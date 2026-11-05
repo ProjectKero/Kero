@@ -119,12 +119,12 @@ LevelPhaseHandler g_attractModePhaseHandlers[10] = {
     SetupAimTurnState,
     UpdateAttractModePowerPhase,
     DispatchAttractModeAimReaction,
-    UpdateAttractModeRetryPhase,
+    UpdateAttractModeNextCoursePhase,
     UpdateAttractModeDialogPhase,
     UpdateAttractModeCameraPhase,
     UpdateLevelPicwickMenu,
     SkipAttractModeCourseIntro,
-    UpdateAttractModeTransitionPhase,
+    UpdateAttractModeFlyoverPhase,
 };
 
 __declspec(section ".data") u8 g_attractZoneEntries[4][3] = {
@@ -140,7 +140,7 @@ GXColor g_attractSlotColors[8] = {
     { 0xFA, 0x66, 0x40, 0xFF }, { 0x80, 0xE6, 0xF5, 0xFF }, { 0xF0, 0xF0, 0x80, 0xFF }, { 0xE8, 0x80, 0xF0, 0xFF },
 };
 
-/* The attract-mode course sequence: the step StartNewGameSetup is on
+/* The attract-mode course sequence: the step AdvanceAttractModeCourse is on
  * (-1 before the first) and the g_levelTable indices it plays. */
 s8 g_attractCourseStep = 4;
 
@@ -150,48 +150,32 @@ f32 g_attractShakeY = 1.0f;
 f32 g_attractShakeX = 1.0f;
 
 
-/* Attract Mode's own 10-entry per-state substate dispatch table
- * (g_attractModePhaseHandlers), keyed by g_levelData[0] exactly
- * like Champion mode's own `g_championStateHandlers` table - but a SEPARATE,
- * smaller table, and a SIMPLER call shape: every entry is called with just
- * `(ctx, activePad, dt)` (activePad NULL when no pad slot is assigned) -
- * NOT champion's 4-arg `(ctx, activePad, table, dt)` shape.
+/* Attract mode's phase table (g_attractModePhaseHandlers), indexed by
+ * LevelData.subState like Champion mode's g_championStateHandlers and
+ * laid out the same way for its first ten phases (see LevelPhase), but
+ * called as `(ctx, activePad, dt)`, activePad NULL when no pad slot is
+ * assigned.
  *
- * This is the generic per-"kind" claim/aim/resolve mini state machine shared
- * with the `g_strokePlayPhaseHandlers`/`g_resultsCostumes` table family and
- * Champion mode's per-item dispatch; no hole-by-hole scoring happens here.
- * Slot 8 (`SkipAttractModeCourseIntro`) is the generic "claim this target" step.
- * Slot 7 (`UpdateLevelPicwickMenu`, the largest entry at 0x1494 bytes)
- * computes a per-throw outcome/proximity code (4-17, read from the active
- * player's throw-record array) and picks one of 4 shared SFX ids via 2
- * identical jump tables; its `UseStockedItem` callee re-points the live
- * caption Actor at one of 14 pre-composed per-outcome caption Actors
- * (`g_actorTable[code+0x12A]`). Slot 9 (UpdateAttractModeTransitionPhase)
- * waits for the throw to land, then picks the next per-kind table via the
- * shared `g_attractZoneEntries` row/col remap. Slot 4
- * (UpdateAttractModeRetryPhase) re-invokes
- * `StartNewGameSetup` and on failure sets the global transition bits
- * (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`,
- * `g_nextGameStateIndex = GAME_STATE_FRONT_END`), which is how the scene
- * auto-cycles to another random course with no player input. None of the 10
- * entries keeps a per-player win counter or calls into the results/scorecard
- * states.
+ * Slot 4 (UpdateAttractModeNextCoursePhase), in place of the next-turn
+ * phase, moves the demo on to its next course (AdvanceAttractModeCourse)
+ * and goes back to the front end once all four have played. Slot 8
+ * (SkipAttractModeCourseIntro) returns LEVEL_PHASE_FLYOVER (10), one past
+ * the end of this table; the fly-over itself is slot 9
+ * (UpdateAttractModeFlyoverPhase).
  *
- * `AttractSubstate` below names `g_levelData[0]`'s 0-9 slot index: the
- * slots are named after the phase handler that runs them. Storage
- * stays a plain `u8` in `g_levelData`; the enum names the slot values
- * compared. */
+ * `AttractSubstate` names the slots after their handlers. Storage stays a
+ * plain `u8` in `g_levelData`; the enum names the slot values compared. */
 typedef enum AttractSubstate {
-    ATTRACT_SUBSTATE_SETUP_POWER_TURN = 0,      /* SetupBallisticPowerTurnState - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own g_strokePlayPhaseHandlers[1] (SetupStrokePlayAimTurnState) */
-    ATTRACT_SUBSTATE_SETUP_AIM_TURN = 1,      /* SetupAimTurnState - per-turn aim/throw setup, delegates power-charge logic to ApplyAttractAimInput */
-    ATTRACT_SUBSTATE_POWER = 2,      /* UpdateAttractModePowerPhase - the power phase */
-    ATTRACT_SUBSTATE_AIM_REACTION = 3,      /* DispatchAttractModeAimReaction */
-    ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_FRONT_END to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
-    ATTRACT_SUBSTATE_DIALOG = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table */
-    ATTRACT_SUBSTATE_CAMERA = 6,      /* UpdateAttractModeCameraPhase - a render-slot/child-actor sub-state machine */
-    ATTRACT_SUBSTATE_PICWICK_MENU = 7,   /* UpdateLevelPicwickMenu - computes a per-throw outcome/proximity code and picks a caption/SFX */
-    ATTRACT_SUBSTATE_CLAIM = 8,          /* SkipAttractModeCourseIntro - the generic "claim this target" step shared with the g_strokePlayPhaseHandlers/g_resultsCostumes table family */
-    ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* UpdateAttractModeTransitionPhase: waits for the throw to land, then picks the next per-"kind" table via the shared g_attractZoneEntries row/col remap */
+    ATTRACT_SUBSTATE_SETUP_POWER_TURN = 0, /* SetupBallisticPowerTurnState */
+    ATTRACT_SUBSTATE_SETUP_AIM_TURN = 1,   /* SetupAimTurnState */
+    ATTRACT_SUBSTATE_POWER = 2,            /* UpdateAttractModePowerPhase */
+    ATTRACT_SUBSTATE_AIM_REACTION = 3,     /* DispatchAttractModeAimReaction */
+    ATTRACT_SUBSTATE_NEXT_COURSE = 4,      /* UpdateAttractModeNextCoursePhase */
+    ATTRACT_SUBSTATE_DIALOG = 5,           /* UpdateAttractModeDialogPhase */
+    ATTRACT_SUBSTATE_CAMERA = 6,           /* UpdateAttractModeCameraPhase */
+    ATTRACT_SUBSTATE_PICWICK_MENU = 7,     /* UpdateLevelPicwickMenu, the in-level Picwick menu */
+    ATTRACT_SUBSTATE_COURSE_INTRO = 8,     /* SkipAttractModeCourseIntro */
+    ATTRACT_SUBSTATE_FLYOVER = 9           /* UpdateAttractModeFlyoverPhase: the camera flies over the hole */
 } AttractSubstate;
 
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
@@ -213,14 +197,14 @@ static inline AttractCourse *GetAttractCourseEntry(s8 step) {
  * @note Size: 0xD4
  * @note Match: 100%
  *
- * Prepares the attract-mode demo that StartNewGameSetup then plays: picks
+ * Prepares the attract-mode demo that AdvanceAttractModeCourse then plays: picks
  * one of the five worlds at random (`(seed % 5) * 8`, g_levelTable holding
  * 5 worlds of 8 courses), stirs the generator by discarding a
  * time-derived number of draws (the 64-bit OSGetTime value rotated right
  * by 5, masked to 6 bits), resets the step to -1, and fills
  * g_attractCourseOrder with four distinct courses of that world.
  */
-void SeedNewGameRandomOrder(void) {
+void ShuffleAttractModeCourses(void) {
     u16 seed;
     s64 time;
     u8 used[0x28];
@@ -269,10 +253,10 @@ static inline void ClearRanks(void) {
  * are done. Step 0 sets up g_levelTransitionParams for a one-player game
  * on the first shuffled course, with a random character (the "starting
  * hole" byte, g_attractStartHoles[MTRandomSmall() % 27]), and requests the
- * logo/router state. Steps 1-3 aim the current round at the next course's
+ * loading screen (GAME_STATE_NOW_LOADING). Steps 1-3 move the frog to the next course's
  * target and snap its height to the ground.
  */
-s32 StartNewGameSetup(void) {
+s32 AdvanceAttractModeCourse(void) {
     s8 step;
     AttractCourse *entry;
 
@@ -379,7 +363,7 @@ s32 StartNewGameSetup(void) {
  *    `g_sfxBanks` entry and loads it via `LoadAndPlayAmbientTrackFromDvd`
  *    unless `FindAmbientTrackChannel` finds it loaded - not present in Champion's own
  *    init at all. In this state's only caller chain
- *    (`StartNewGameSetup`, see its comment),
+ *    (`AdvanceAttractModeCourse`, see its comment),
  *    `g_levelTransitionParams[4]` is never set by a
  *    character-select screen - it holds a randomly-seeded "starting hole"
  *    value reused as a character index instead, which is why the
@@ -1661,27 +1645,17 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * `g_attractModePhaseHandlers[4]` - Attract Mode's dispatch-table slot 4, called as
- * `(ctx, pad, dt)` like every sibling entry (see the AttractSubstate
- * comment above) though only `ctx` is read here.
- *
- * Re-invokes `StartNewGameSetup` (the same "auto-start a random
- * attract-mode session" entry point the title screen's 30-second idle
- * timeout uses) from inside this already-running state. If it fails (returns
- * 0 - all 4 of its per-tick stages already ran, nothing left to do),
- * bails all the way back to `GAME_STATE_FRONT_END` by directly setting the
- * global transition bits (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`,
- * `g_nextGameStateIndex = GAME_STATE_FRONT_END`, `g_pendingStageIndex = 0`) - this
- * is how the attract-mode demo auto-cycles to another random course
- * preview (or gives up and returns to the front end) on its own, with no
- * player input. On success, just sets a flag bit (`level->flags |= LEVEL_FLAG_TURN_ENDED`);
- * the meaning of that bit is unknown.
+ * `g_attractModePhaseHandlers[4]`, in the next-turn slot: moves the demo
+ * on to its next course (AdvanceAttractModeCourse) and sets
+ * LEVEL_FLAG_TURN_ENDED. Once all four courses have played it goes back to
+ * GAME_STATE_FRONT_END (with `g_pendingStageIndex` 0) instead. `pad` and
+ * `dt` are unused.
  *
  * Always returns 0.
  */
-s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
+s32 UpdateAttractModeNextCoursePhase(LevelData *level, PadSlot *pad, f32 dt) {
 
-    if (StartNewGameSetup() == 0) {
+    if (AdvanceAttractModeCourse() == 0) {
         g_pendingStageIndex = 0;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_FRONT_END;
@@ -1962,7 +1936,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
  *
  * Attract mode's scene-load callback (passed to LoadStateScene by
  * InitLevelStateAttractMode). Picks the kind/sub-kind pair at
- * `g_levelData+0x2CE`/`+0x2CF`, the two indices UpdateAttractModeTransitionPhase
+ * `g_levelData+0x2CE`/`+0x2CF`, the two indices UpdateAttractModeFlyoverPhase
  * uses to choose its camera curve: from the transition params' mode0/mode1
  * when either is set (filling in the other so the two differ), otherwise
  * two distinct random values 0-2. Then sets flags 0x20000040 on render slot
@@ -1982,7 +1956,7 @@ void PickAttractModeKinds(void) {
  *
  * `g_attractModePhaseHandlers[5]` - Attract Mode's own dispatch-table slot 5, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx` actually read,
- * like UpdateAttractModeRetryPhase).
+ * like UpdateAttractModeNextCoursePhase).
  *
  * On the first call for this sub-state (`ctx->2 == 0`): allocates a UI
  * widget via `AllocWidgetRecord(0, 0, 0x1E, 4)` (stored at `ctx->704`),
@@ -2004,7 +1978,7 @@ void PickAttractModeKinds(void) {
  * pad-slot repeat state (`ClearPadSlotFlags(1)`), and - only if the
  * dismiss result was exactly 1 - bails straight to `GAME_STATE_FRONT_END`
  * by setting the global transition bits directly (the same bail-out as
- * UpdateAttractModeRetryPhase); either way returns 0 (done).
+ * UpdateAttractModeNextCoursePhase); either way returns 0 (done).
  */
 s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
     s32 language = GetLanguage();
@@ -2144,7 +2118,8 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  *
  * The same code as stroke play's SkipStrokePlayCourseIntro: on its first
  * call makes player 0 active and moves on to phase 0xA (Champion mode's
- * LEVEL_PHASE_FLYOVER, one past the end of attract mode's table);
+ * LEVEL_PHASE_FLYOVER, one past the end of attract mode's table, whose
+ * fly-over is slot 9);
  * otherwise stays (-1).
  */
 s32 SkipAttractModeCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
@@ -2164,14 +2139,14 @@ static s32 FlyIntroCurve(LevelData *level, SceneView *view);
  * @note Size: 0x318
  * @note Match: 100%
  *
- * Attract mode's twin of stroke play's UpdateStrokePlayTransitionPhase
- * (UpdateStrokePlayTransitionPhase) without the planet tint, and of
- * UpdateChampionFlyoverPhase: aims the camera at the landed throw,
- * waits, then plays the camera curve picked by the course's kind/sub-kind
+ * Attract mode's fly-over, the twin of stroke play's
+ * UpdateStrokePlayFlyoverPhase without the planet tint, and of
+ * UpdateChampionFlyoverPhase: points the camera straight down at the tee,
+ * waits, then plays the camera curve picked by the start and aim zones
  * (g_attractZoneEntries) before handing control back. Any player holding a button
  * in 0xF00 skips straight to the end.
  */
-s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
+s32 UpdateAttractModeFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
     SceneView *view = g_scene->activeView;
     u32 mask = 0;
     s32 count = level->playerCount;

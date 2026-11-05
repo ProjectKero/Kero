@@ -468,9 +468,9 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpGiveFrogEgg, /* 0x2C7 */
     OpGiveGrownFrog, /* 0x2C8 */
     OpGrowFrogs, /* 0x2C9 */
-    OpStartNewGameSetupWithSeed, /* 0x2CA */
+    OpStartAttractMode, /* 0x2CA */
     OpStartChampionOrStrokePlayPreset, /* 0x2CB */
-    OpStartNewGameSetup, /* 0x2CC */
+    OpAdvanceAttractModeCourse, /* 0x2CC */
     OpGetStrokePlaySelected, /* 0x2CD */
     OpSetStrokePlayThrowKind, /* 0x2CE */
     OpGetStrokePlayThrowKind, /* 0x2CF */

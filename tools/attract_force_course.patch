@@ -27,7 +27,7 @@ index 0313bf4e4..067a8f019 100644
  u16 g_attractCourseOrder[6];
  f32 g_attractModeTime;
  
-@@ -257,6 +275,20 @@ void SeedNewGameRandomOrder(void) {
+@@ -257,6 +275,20 @@ void ShuffleAttractModeCourses(void) {
              g_attractCourseOrder[i] = (worldOffset + slot);
          }
      }
@@ -48,7 +48,7 @@ index 0313bf4e4..067a8f019 100644
  }
  
  /* No player has a rank yet. */
-@@ -296,7 +328,7 @@ s32 StartNewGameSetup(void) {
+@@ -296,7 +328,7 @@ s32 AdvanceAttractModeCourse(void) {
          entry = GetAttractCourseEntry(step);
          if (entry != NULL) {
              frog = levelData->playerStates[0].frog;
@@ -57,7 +57,7 @@ index 0313bf4e4..067a8f019 100644
                  f32 teeZ;
  
                  frog->pos.x = entry->teeX;
-@@ -315,6 +347,8 @@ s32 StartNewGameSetup(void) {
+@@ -315,6 +347,8 @@ s32 AdvanceAttractModeCourse(void) {
          u32 randomValue;
  
          entry = &g_levelTable[g_attractCourseOrder[step]];
@@ -66,7 +66,7 @@ index 0313bf4e4..067a8f019 100644
  
          g_levelTransitionParams.flags = 1;
          g_levelTransitionParams.mode1 = entry->mode1;
-@@ -333,8 +367,8 @@ s32 StartNewGameSetup(void) {
+@@ -333,8 +367,8 @@ s32 AdvanceAttractModeCourse(void) {
          g_levelTransitionParams.players[0].score = 0;
          ClearRanks();
          g_levelTransitionParams.exitReason = 6;

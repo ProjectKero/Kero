@@ -470,9 +470,9 @@
 455 OpGiveFrogEgg
 456 OpGiveGrownFrog
 457 OpGrowFrogs
-458 OpStartNewGameSetupWithSeed
+458 OpStartAttractMode
 459 OpStartChampionOrStrokePlayPreset
-460 OpStartNewGameSetup
+460 OpAdvanceAttractModeCourse
 461 OpGetStrokePlaySelected
 462 OpSetStrokePlayThrowKind
 463 OpGetStrokePlayThrowKind

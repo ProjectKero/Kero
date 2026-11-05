@@ -809,8 +809,8 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
  * the same box mid-pulse rather than snapping it.
  *
  * If START is not pressed for 30 seconds, this starts a new game itself
- * (SeedNewGameRandomOrder + StartNewGameSetup) and resets `promptScale`.
- * StartNewGameSetup is the only function that sets `g_pendingLevelKind = 1`,
+ * (ShuffleAttractModeCourses + AdvanceAttractModeCourse) and resets `promptScale`.
+ * AdvanceAttractModeCourse is the only function that sets `g_pendingLevelKind = 1`,
  * which game/NowLoadingState.c's router switches on to reach
  * GAME_STATE_ATTRACT_MODE, the single-player, random-shots
  * "DEMO"-watermarked attract loop (see include/game/GameState.h). A on the
@@ -832,8 +832,8 @@ s32 UpdateTitleScreenState(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds
 
     item->promptScale += elapsedSeconds;
     if (item->promptScale > 30.0f) {
-        SeedNewGameRandomOrder();
-        StartNewGameSetup();
+        ShuffleAttractModeCourses();
+        AdvanceAttractModeCourse();
         item->promptScale = 0.0f;
     }
 

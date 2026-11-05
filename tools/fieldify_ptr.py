@@ -42,7 +42,7 @@ def struct_headers():
 # Functions whose scheduling the rewrite disturbs (both views of the
 # pointer stay live), measured; they keep their byte reads.
 SKIP = {'UpdateChampionFlyoverPhase', 'UpdateChampionSwingPhase',
-        'UpdateAttractModeTransitionPhase', 'ExitLevelState', 'ExitLevelStateStrokePlay',
+        'UpdateAttractModeFlyoverPhase', 'ExitLevelState', 'ExitLevelStateStrokePlay',
         'ExitLevelStateAttractMode', 'TeardownChampionTexBindingCache'}
 
 

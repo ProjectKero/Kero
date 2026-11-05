@@ -4348,13 +4348,13 @@ void OpInitDirtClod(KeroFiber *dest, s32 *stack) {
  * @note Match: 100%
  *
  * Picks a random world and course order for the attract-mode demo
- * (SeedNewGameRandomOrder), then runs StartNewGameSetup; the result is its
+ * (ShuffleAttractModeCourses), then runs AdvanceAttractModeCourse; the result is its
  * return.
  */
-void OpStartNewGameSetupWithSeed(KeroFiber *dest, s32 *stack) {
+void OpStartAttractMode(KeroFiber *dest, s32 *stack) {
 
-    SeedNewGameRandomOrder();
-    dest->result = StartNewGameSetup();
+    ShuffleAttractModeCourses();
+    dest->result = AdvanceAttractModeCourse();
 }
 
 /**
@@ -4362,12 +4362,12 @@ void OpStartNewGameSetupWithSeed(KeroFiber *dest, s32 *stack) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Runs the next attract-mode setup step (StartNewGameSetup); the result is
+ * Runs the next attract-mode setup step (AdvanceAttractModeCourse); the result is
  * 0 once all steps are done.
  */
-void OpStartNewGameSetup(KeroFiber *dest, s32 *stack) {
+void OpAdvanceAttractModeCourse(KeroFiber *dest, s32 *stack) {
 
-    dest->result = StartNewGameSetup();
+    dest->result = AdvanceAttractModeCourse();
 }
 
 /**

@@ -23,7 +23,7 @@ s32 MTRandomSmall(void);
  * MTRandom for the full implementation and citation. */
 /* Seeds the generator - called exactly once, from MainLoop, with a
  * hardcoded literal seed. Not time-randomized by itself; see
- * SeedNewGameRandomOrder (NewGameSetup) for the "spin forward using
+ * ShuffleAttractModeCourses (NewGameSetup) for the "spin forward using
  * OSGetTime" entropy technique used elsewhere. */
 void MTSeed(u32 seed);
 

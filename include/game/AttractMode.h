@@ -18,7 +18,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt);
 
 s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt);
 
-s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt);
+s32 UpdateAttractModeNextCoursePhase(LevelData *level, PadSlot *pad, f32 dt);
 
 /* A course attract mode can demonstrate, with the scripted shot it plays. */
 typedef struct AttractCourse {
@@ -44,7 +44,7 @@ extern AttractCourse g_levelTable[40];
 /* Attract mode's phases, indexed by LevelData.subState. */
 extern LevelPhaseHandler g_attractModePhaseHandlers[10];
 
-s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt);
+s32 UpdateAttractModeFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt);
 
 s32 SkipAttractModeCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt);
 
@@ -58,9 +58,9 @@ void ExitLevelStateAttractMode(void);
 
 void InitLevelStateAttractMode(void);
 
-s32 StartNewGameSetup(void);
+s32 AdvanceAttractModeCourse(void);
 
-void SeedNewGameRandomOrder(void);
+void ShuffleAttractModeCourses(void);
 
 /* Attract mode's running time in seconds; the menu sway takes its sine. */
 extern f32 g_attractModeTime;

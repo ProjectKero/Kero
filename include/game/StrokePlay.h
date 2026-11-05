@@ -6,7 +6,7 @@
 #include "game/GameSystem.h"
 #include "game/Scene.h"
 
-s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt);
+s32 UpdateStrokePlayFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt);
 
 s32 SkipStrokePlayCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt);
 

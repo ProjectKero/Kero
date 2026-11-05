@@ -125,18 +125,18 @@ typedef enum GameStateIndex {
                                        *
                                        * Entry: g_pendingLevelKind (which NowLoadingState switches on to choose this
                                        * state, GAME_STATE_CHAMPION or GAME_STATE_STROKE_PLAY) is set to 1 only by
-                                       * StartNewGameSetup, which UpdateTitleScreenState calls after
+                                       * AdvanceAttractModeCourse, which UpdateTitleScreenState calls after
                                        * g_titlePromptTimeoutSeconds (30.0f) pass with no START press, and which
                                        * UpdateMainMenuState's B-button quick start also reaches. Starting a real game
                                        * never lands here.
                                        *
-                                       * Why it looks like a demo: StartNewGameSetup fixes the player count at 1
+                                       * Why it looks like a demo: AdvanceAttractModeCourse fixes the player count at 1
                                        * (g_levelTransitionParams[2]) and seeds g_levelTransitionParams[4] with a
                                        * weighted-random 0-16 "starting hole" value, which InitLevelStateAttractMode
                                        * reuses as the costume index into g_attractCharacterPicks (so the character is
                                        * random). Nothing in the update loop or the 10-entry g_attractModePhaseHandlers
-                                       * table advances a hole or turn counter; slot 4 (UpdateAttractModeRetryPhase)
-                                       * calls StartNewGameSetup again and re-enters the state (or bails to
+                                       * table advances a hole or turn counter; slot 4 (UpdateAttractModeNextCoursePhase)
+                                       * calls AdvanceAttractModeCourse again and re-enters the state (or bails to
                                        * GAME_STATE_FRONT_END on failure), so the loop cycles to a fresh random preview.
                                        * The "DEMO" watermark is one corner quad drawn by UpdateLevelStateAttractMode
                                        * (g_actorTable[0x256]), centred at (150, 370) with half-extents pulsing between
@@ -154,7 +154,7 @@ typedef enum GameStateIndex {
                                        * (DispatchAttractModeAimReaction) hosts a 31-entry jump table on the target's
                                        * animation-state byte.
                                        *
-                                       * StartNewGameSetup stores its auto-started marker as a byte at
+                                       * AdvanceAttractModeCourse stores its auto-started marker as a byte at
                                        * g_levelTransitionParams[0x96]; every other site treats that offset as a
                                        * big-endian u16 flags field and touches only bit 0, so the byte store sets bit 8
                                        * (0x100). No reader of that bit is known. */

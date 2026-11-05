@@ -13,8 +13,8 @@ void OpGetStrokePlayThrowKind(KeroFiber *dest, s32 *stack);
 void OpSetStrokePlayThrowKind(KeroFiber *unused, s32 *stack);
 void OpGetStrokePlaySelected(KeroFiber *dest, s32 *stack);
 void OpStartChampionOrStrokePlayPreset(KeroFiber *record, s32 *stack);
-void OpStartNewGameSetup(KeroFiber *dest, s32 *stack);
-void OpStartNewGameSetupWithSeed(KeroFiber *dest, s32 *stack);
+void OpAdvanceAttractModeCourse(KeroFiber *dest, s32 *stack);
+void OpStartAttractMode(KeroFiber *dest, s32 *stack);
 void OpInitDirtClod(KeroFiber *dest, s32 *stack);
 void OpCheckMusicEnabled(KeroFiber *dest, s32 *stack);
 

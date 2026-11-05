@@ -74,7 +74,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  *
  * PAD_BUTTON_B (the "back" SFX, 0x17B), from any cursor position, returns
  * FRONT_END_PHASE_TITLE_SCREEN (UpdateTitleScreenState, which calls
- * StartNewGameSetup once its timer elapses unless PAD_BUTTON_START routes
+ * AdvanceAttractModeCourse once its timer elapses unless PAD_BUTTON_START routes
  * back to FRONT_END_PHASE_MAIN_MENU), whatever item is highlighted.
  */
 s32 UpdateMainMenuState(struct FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds);

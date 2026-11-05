@@ -124,10 +124,10 @@ LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
     UpdateStrokePlayCameraPhase,
     AutoAdvanceStrokePlayPicwickMenu,
     SkipStrokePlayCourseIntro,
-    UpdateStrokePlayTransitionPhase,
+    UpdateStrokePlayFlyoverPhase,
 };
 
-/* Indexed [startZone][aimZone] by UpdateStrokePlayTransitionPhase: the
+/* Indexed [startZone][aimZone] by UpdateStrokePlayFlyoverPhase: the
  * byte picks an entry of the level's intro curve table, which is resolved
  * with GetKeroResource (game/KeroVM.c). g_attractZoneEntries in
  * game/AttractMode.c is attract mode's copy. */
@@ -2489,14 +2489,15 @@ static s32 FlyIntroCurve(LevelData *level, SceneView *view);
  * @note Size: 0x36C
  * @note Match: 100%
  *
- * `g_strokePlayPhaseHandlers[9]`, stroke play's twin of attract mode's
- * UpdateAttractModeTransitionPhase: sets the background tint for the
- * course's planet, aims the camera at the landed throw, waits, then plays
- * the camera curve picked by the course's kind/sub-kind (g_strokePlayZoneEntries)
+ * `g_strokePlayPhaseHandlers[9]`, stroke play's fly-over and the twin of
+ * attract mode's UpdateAttractModeFlyoverPhase: sets the background tint
+ * for the course's planet, points the camera straight down at the tee,
+ * waits, then plays the camera curve picked by the start and aim zones
+ * (g_strokePlayZoneEntries)
  * before handing control back. Any player holding a button in 0xF00
  * skips straight to the end.
  */
-s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
+s32 UpdateStrokePlayFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
     SceneView *view = g_scene->activeView;
     u32 mask = 0;
     s32 count = level->playerCount;
