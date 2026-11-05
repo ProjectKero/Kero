@@ -66,7 +66,7 @@
 #include "game/ParticleEffectPresets.h"
 #include "game/BillboardNumberActor.h"
 #include "game/DecalDraws.h"
-#include "game/ChampionDraw.h"
+#include "game/FrolfHud.h"
 #include "game/StickWiggle.h"
 #include "game/TimingCountdown.h"
 #include "game/StrokePlayHudDraw.h"

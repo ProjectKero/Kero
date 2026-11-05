@@ -86,7 +86,7 @@
 
 #include "game/PickNextUnfinishedPlayer.h"
 #include "game/TexCacheEntries.h"
-#include "game/ChampionDraw.h"
+#include "game/FrolfHud.h"
 #include "game/DecalDraws.h"
 #include "game/BillboardNumberActor.h"
 #include "game/StickWiggle.h"

@@ -14,7 +14,7 @@
 #include "game/CatalogDisplay.h"
 #include "game/LevelTransitionParams.h"
 #include "game/SoundPlayback.h"
-#include "game/ChampionDraw.h"
+#include "game/FrolfHud.h"
 #include "game/Scene.h"
 #include "game/AssetTables.h"
 #include "game/ModelExtraData.h"

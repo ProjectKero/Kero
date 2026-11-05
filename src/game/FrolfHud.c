@@ -5,7 +5,7 @@
 #include "game/LocalizedText.h"
 #include "game/RenderPipeline.h"
 #include "game/Quads.h"
-#include "game/ChampionDraw.h"
+#include "game/FrolfHud.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/RenderPipelineState.h"
 #include "game/ParticleTasks.h"
@@ -1351,7 +1351,7 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
     meter->mode = SHOT_METER_SLIDE_OUT;
 }
 
-static void DrawChampionBlink(LevelData *level);
+static void DrawBlinkingHudIcon(LevelData *level);
 
 /* Binds HUD texture `texture` for alpha-tested quads of positions and
  * texture coordinates. */
@@ -1649,13 +1649,13 @@ void DrawFrolfHud(LevelData *level) {
         }
 
         if (level->flags & LEVEL_FLAG_LAVA_BOUNCE) {
-            DrawChampionBlink(level);
+            DrawBlinkingHudIcon(level);
         }
     }
 
     switch (level->overlayMode) {
     case 6:
-        DrawChampionTurnIntro(level, player);
+        DrawTurnIntro(level, player);
         break;
     case 1:
         ShowLevelTextBanner(level, 1, 6, g_textBanner1Rects);
@@ -1729,7 +1729,7 @@ void DrawTextBannerQuadRuns(LevelData *ctx, s32 texture, FloatUvUvCorners *uvA, 
  * @note Size: 0x66C
  * @note Match: 100%
  *
- * The champion overlay's draw for state 6, the start of a turn (the state
+ * The frolf HUD's draw for overlay mode 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
  * faded in and out by `ctx->turnIntroTime` (up to 1 over its first second, back
  * down over the last one after 4), a number row that is the player's
@@ -1740,7 +1740,7 @@ void DrawTextBannerQuadRuns(LevelData *ctx, s32 texture, FloatUvUvCorners *uvA, 
  * Every digit cell, the turn's included, takes its u corners from `x`, the
  * cell's start in 64ths, as SetDigitUv's third row does.
  */
-void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
+void DrawTurnIntro(LevelData *ctx, PlayerState *rec) {
     f32 fade = 1.0f;
     f32 phase = ctx->turnIntroTime;
     u32 color;
@@ -1881,9 +1881,9 @@ void DrawFormattedLevelMessage(s32 unused, s32 player) {
     }
 }
 
-/* The blinking cursor of the champion HUD: five rects always, four more on
+/* The blinking cursor of the frolf HUD: five rects always, four more on
  * odd half-seconds. */
-static void DrawChampionBlink(LevelData *level) {
+static void DrawBlinkingHudIcon(LevelData *level) {
     s32 blink = (2.0f * g_scene->elapsedTime);
 
     BindLevelTexture(level, 11);

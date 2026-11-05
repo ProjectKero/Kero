@@ -14,7 +14,7 @@
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
 #include "game/TextBanner.h"
-#include "game/ChampionDraw.h"
+#include "game/FrolfHud.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/LoadLevelThread.h"

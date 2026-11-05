@@ -1,5 +1,5 @@
-#ifndef GAME_CHAMPIONDRAW_H
-#define GAME_CHAMPIONDRAW_H
+#ifndef GAME_FROLFHUD_H
+#define GAME_FROLFHUD_H
 
 #include <dolphin/types.h>
 #include "game/Quads.h"
@@ -17,7 +17,7 @@ void DrawFormattedLevelMessage(s32 unused, s32 player);
 
 void DrawIndexedLevelBox(u32 index, s32 unused);
 
-void DrawChampionTurnIntro(struct LevelData *ctx, struct PlayerState *rec);
+void DrawTurnIntro(struct LevelData *ctx, struct PlayerState *rec);
 
 void DrawTextBannerQuadRuns(struct LevelData *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth);
 
@@ -40,7 +40,7 @@ void FreeLevelTextureSets(struct LevelData *level);
  * (+0x470 to +0x47F). */
 void LoadLevelTextureSets(struct LevelData *level);
 
-/* The Champion HUD layout (game/ChampionDraw.c). */
+/* The frolf HUD layout (game/FrolfHud.c). */
 extern FloatUvRect g_shotMeterRects[4];
 
 extern FloatUvRect g_hudRects[34];

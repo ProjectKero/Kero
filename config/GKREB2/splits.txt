@@ -34,7 +34,7 @@ game/ChampionLevel.c:
 	.data       start:0x80164760 end:0x80164988 align:32
 	.sdata2     start:0x8029C8C0 end:0x8029C9A8
 
-game/ChampionDraw.c:
+game/FrolfHud.c:
 	.text       start:0x8000D4C4 end:0x800104E8
 	.data       start:0x80164988 end:0x80166450
 	.sdata      start:0x8029BC40 end:0x8029BC48

@@ -64,7 +64,7 @@
 #include "game/Quads.h"
 #include "game/ActorSlots.h"
 #include "game/Font.h"
-#include "game/ChampionDraw.h"
+#include "game/FrolfHud.h"
 #include "game/BillboardNumberActor.h"
 #include "game/StickWiggle.h"
 #include "game/TimingCountdown.h"

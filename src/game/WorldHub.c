@@ -70,7 +70,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/DrawTiledScrollBackground.h"
-#include "game/ChampionDraw.h"
+#include "game/FrolfHud.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/AssetTables.h"
