@@ -71,11 +71,15 @@ static inline void AddShapeRecord(ShapeTable *shapeTable, ShapeRecord *shape, s3
 /* Parses the sections of the course blob at `raw` (header copied to `ch`)
  * into `scene`. The biases are the counts of textures, shapes and texture
  * bindings the scene already had; the new records' indices are rebased past
- * them. The pragma lets it inline: it is bigger than the default limit. */
+ * them; `size` comes in as the shape count (the pool nodes' shape index
+ * bias). The pragma lets it inline: it is bigger than the default limit.
+ *
+ * Artificial: `size` is then reused for each section's byte size instead of
+ * a local of its own, which keeps retail's register allocation (a local:
+ * 13 differing words, this: 10). */
 #pragma inline_max_size(1000)
-static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, void *raw, u32 indexBias, u32 shapeTableGeneration, u32 bindingIndexBias) {
+static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, void *raw, u32 indexBias, u32 size, u32 bindingIndexBias) {
     void *table;
-    u32 size;
     s32 i;
 
     memcpy(ch, raw, sizeof(ResolvedCourseHandle));
@@ -84,7 +88,7 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
         scene->poolNodeListHead = LoadPoolNodeTree(scene->actorPool, NULL,
             ch->poolNodeInitRecordCount,
             BlobOffset(raw, ch->poolNodeInitRecordOffset),
-            ch->poolNodeInitRecordSize, shapeTableGeneration);
+            ch->poolNodeInitRecordSize, size);
     } else {
         scene->poolNodeListHead = NULL;
     }
@@ -152,7 +156,7 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 99.66% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
+ * @note Match: 99.66% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
