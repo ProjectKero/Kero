@@ -352,12 +352,12 @@ static inline void DrawOptionsBackground(FrontEndState *item) {
  *
  * The `prevPhase == 0xa` (10) early-out never fires: `prevPhase` is only
  * ever a copy of an earlier `phase` (UpdateFrontEndState sets it before
- * every phase change), and the phase handlers only ever return
- * {-1, 0, 2, 3, 4, 5, 7}.
+ * every phase change), and there is no FrontEndPhase 10.
  *
- * The `prevPhase == 2` split never fires either: the only way into FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD
- * is FRONT_END_PHASE_MAIN_MENU's `(cursor < 2) ? 5 : 4` (UpdateMainMenuState), so `prevPhase`
- * is always 3 here and only the `else` branch (DrawMenuItemList) draws. */
+ * The title-box branch never draws either: the only way into
+ * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD is the main menu
+ * (UpdateMainMenuState), so `prevPhase` is always FRONT_END_PHASE_MAIN_MENU
+ * here and only DrawMenuItemList draws. */
 static inline void DrawAwaitSaveSlotSelectLoadBackground(FrontEndState *item, u8 prevPhase) {
     if (prevPhase == 0xa) {
         return;
@@ -1258,8 +1258,8 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
  * @note Match: 100%
  *
  * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_frontEndPhaseHandlers
- * (see FrontEndPhases), entered only from UpdateMainMenuState's
- * `(cursor < 2) ? 5 : 4`. Arms g_screenFadeOverlay as a non-visual timer
+ * (see FrontEndPhases), entered only from UpdateMainMenuState when "Start a
+ * game" or "Delete a saved game" is picked. Arms g_screenFadeOverlay as a non-visual timer
  * (SCREEN_FADE_OVERLAY_KIND_TIMER), the same setup as
  * OptionsLanguageSetting's FRONT_END_PHASE_LANGUAGE_SETTING, then waits for that timer to complete
  * before queuing a transition to g_gameStates index 11 or 21 by `cursor` -

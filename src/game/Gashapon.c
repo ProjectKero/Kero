@@ -334,7 +334,7 @@ void InitGashaponState(void) {
         ((DrawItemList *) cacheSlot)->items->alphaPreset = 3;
     }
 
-    state->phase = 1;
+    state->phase = GASHAPON_PHASE_IDLE;
     scrollPitch = 0.0f;
     state->scroll = scrollPitch;
 

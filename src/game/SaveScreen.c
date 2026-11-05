@@ -1209,7 +1209,7 @@ void ExitSaveScreenState(void) {
  * text-window/render-state reset (ResetRenderState/
  * SetScreenRenderState), draws the movie's current frame via
  * DrawMovieFrame(state->movie) if set, calls DrawSaveScreenTextCrawl(state), conditionally
- * ticks `DrawTypewriterText(state->typewriter)` when `state->phase==0`, then runs the
+ * ticks `DrawTypewriterText(state->typewriter)` during SAVE_SCREEN_PHASE_DIALOGUE, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
  * shares: DrawActiveWidgetRecords(); DrawActivePadTriggerPopupRecords(); draw g_screenFadeOverlay/
  * g_fadeState if active (DrawScreenFadeOverlay/DrawFadeState);
@@ -2242,7 +2242,7 @@ s32 SaveScreenPhaseConfirmOverwrite(SaveSlotSelectState *state, PadSlot *pad, f3
  * `g_saveSlotSelectState->textures[0].boundIndex` (read from the global,
  * not through `state`).
  *
- * `state->phase == 0` gates 6 extra quads, 2 of which are built from a local
+ * SAVE_SCREEN_PHASE_DIALOGUE gates 6 extra quads, 2 of which are built from a local
  * copy of a `g_saveCrawlRects` record with its own `x1` field shifted by
  * +0x1D0/+0x1E0 respectively (a horizontal-offset second copy of the same
  * template quad).

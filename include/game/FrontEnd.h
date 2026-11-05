@@ -58,7 +58,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * The main menu's update handler is interactive from its first frame:
  * `initialized` is a one-time float/cursor setup flag, not a sub-state.
  *
- * PAD_BUTTON_A (the "confirm" SFX, 0x179) goes to phase `cursor < 2 ? 5 : 4`:
+ * PAD_BUTTON_A (the "confirm" SFX, 0x179) picks the highlighted item:
  * cursor 2 ("Options") opens the Options menu (FRONT_END_PHASE_OPTIONS_MENU), while cursor 0
  * ("Start a game") and cursor 1 ("Delete a saved game") both go to FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD
  * (FrontEndAwaitSaveSlotSelectLoad), which then queues game state 11 or 21
