@@ -18,7 +18,7 @@ typedef enum AimCurvePhase {
     AIM_CURVE_PHASE_HOVER = 4,            /* timed events 6, 7 and 8 at one, two and three seconds */
     AIM_CURVE_PHASE_PAUSE = 5,            /* a last short wait */
     AIM_CURVE_PHASE_LAUNCH = 6,           /* turns the frog toward the aim point and throws it */
-    AIM_CURVE_PHASE_REBUILD_TRAIL = 7,    /* no player: rebuilds the idle trail from the motion trail buffer (also the phase after Init) */
+    AIM_CURVE_PHASE_REBUILD_TRAIL = 7,    /* no player: rebuilds the idle trail from the aim arc buffer (also the phase after Init) */
     AIM_CURVE_PHASE_IDLE_TRAIL = 8        /* the idle trail plays while there is no player; when one appears, back to WAIT */
 } AimCurvePhase;
 

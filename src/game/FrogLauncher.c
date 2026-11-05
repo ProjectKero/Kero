@@ -17,7 +17,7 @@
 #include "game/EasingAndBasis.h"
 #include "game/Scene.h"
 #include "game/ActorAlloc.h"
-#include "game/MotionTrailBuffer.h"
+#include "game/AimArcBuffer.h"
 #include "game/MathConstants.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
@@ -58,22 +58,22 @@ void SetFrogLauncherAimPoint(Actor *actor, f32 *vec) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Appends to g_motionTrailBuffer (see include/game/MotionTrailBuffer.h):
+ * Appends to g_aimArcBuffer (see include/game/AimArcBuffer.h):
  * writes `actor` into `actorEntries` and `time` into the parallel
  * `floatEntries`, both indexed by the `ptrCount` counter, then
  * increments that counter.
  */
-void AppendMotionTrailActor(Actor *actor, f32 time) {
-    s32 count = g_motionTrailBuffer.ptrCount;
+void AppendAimArcActor(Actor *actor, f32 time) {
+    s32 count = g_aimArcBuffer.ptrCount;
 
-    g_motionTrailBuffer.actorEntries[count] = actor;
-    g_motionTrailBuffer.floatEntries[count] = time;
+    g_aimArcBuffer.actorEntries[count] = actor;
+    g_aimArcBuffer.floatEntries[count] = time;
 
-    count = g_motionTrailBuffer.ptrCount;
-    g_motionTrailBuffer.ptrCount = count + 1;
+    count = g_aimArcBuffer.ptrCount;
+    g_aimArcBuffer.ptrCount = count + 1;
 }
 
-MotionTrailBuffer g_motionTrailBuffer;
+AimArcBuffer g_aimArcBuffer;
 
 static f32 g_aimCurveTimings[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066667f, 4.8f };
 
@@ -128,7 +128,7 @@ static inline AnimationNodeState *PlaceLandingAtCurve(Vec *offset, AlignedMtx44 
  * actor, gives it and `landing` their history carriers, puts `landing` a
  * fixed offset (rotated by the curve's basis) from the curve, then builds its
  * two decals: the rainbow one plays the color track queued in
- * g_motionTrailBuffer's ring, the target one the texture track queued in its
+ * g_aimArcBuffer's ring, the target one the texture track queued in its
  * second list (the texture ids it will bind are noted in trackedKinds). Both
  * decals are started and the curve is returned.
  *
@@ -171,9 +171,9 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     trailExtra->u.frames.decal = rainbow;
     aim->rainbow = rainbow;
     ResetColorKeyframes(rainbow);
-    for (i = 0; i < g_motionTrailBuffer.ringCounter; i++) {
-        j = g_motionTrailBuffer.ring[i].color;
-        AppendColorKeyframe(rainbow, j, g_motionTrailBuffer.ring[i].time);
+    for (i = 0; i < g_aimArcBuffer.ringCounter; i++) {
+        j = g_aimArcBuffer.ring[i].color;
+        AppendColorKeyframe(rainbow, j, g_aimArcBuffer.ring[i].time);
     }
     shape = g_scene->shapeTable->entries[curve->shapeIndex].shape;
     prim = &shape->firstPrimitive;
@@ -190,10 +190,10 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     ((AnimationNodeState *) rainbow->extraData)->u.colorKeys.target = targetDecal;
     aim->targetDecal = targetDecal;
     ResetTextureKeyframes(targetDecal);
-    for (j = 0; j < g_motionTrailBuffer.entryCount2; j++) {
-        g_motionTrailBuffer.trackedKinds[j] = AppendTextureKeyframe(targetDecal, g_motionTrailBuffer.entryKinds2[j], g_motionTrailBuffer.entryTimes2[j], 4);
+    for (j = 0; j < g_aimArcBuffer.entryCount2; j++) {
+        g_aimArcBuffer.trackedKinds[j] = AppendTextureKeyframe(targetDecal, g_aimArcBuffer.entryKinds2[j], g_aimArcBuffer.entryTimes2[j], 4);
     }
-    g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = BindShapeTexturesUpTo(curve);
+    g_aimArcBuffer.trackedKinds[g_aimArcBuffer.entryCount2 - 1] = BindShapeTexturesUpTo(curve);
     SetColorKeyframeFlags(aim->rainbow, 1);
     SetTextureKeyframeFlags(aim->targetDecal, 1);
     return curve;
@@ -246,7 +246,7 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
         SetChannelParams(0, CHANNEL_FIELD_MAT_SRC | CHANNEL_FIELD_MAT_COLOR, 0, *(u32 *) &mixed);
     }
     for (i = 0; i < 5; i++) {
-        if (prim->textureId == g_motionTrailBuffer.trackedKinds[i]) {
+        if (prim->textureId == g_aimArcBuffer.trackedKinds[i]) {
             SetTexObjByIndex(0, ((AnimationNodeState *) fade->target->extraData)->u.keys.out0);
             break;
         }
@@ -299,7 +299,7 @@ static inline void AimLandingAtFrog(FrogLauncherExtraData *mark, Actor *frog) {
     BuildBasisFromDirection(&mark->toLanding, basis);
     CopyMtx34ToVecRows(mark->landing->rot, basis);
     mark->landing->flags |= ACTOR_FLAG_ROTATED;
-    mark->flightTime = ComputeDistance3D(&mark->toLanding.x) / g_motionTrailBuffer.distanceScale;
+    mark->flightTime = ComputeDistance3D(&mark->toLanding.x) / g_aimArcBuffer.distanceScale;
 }
 
 /* Throws `frog` toward the aim point at 45 degrees with the speed that
@@ -319,9 +319,9 @@ static void BuildAimTrails(FrogLauncherExtraData *mark);
 static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
     s32 i;
 
-    for (i = 0; i < g_motionTrailBuffer.ptrCount; i++) {
-        Actor *entry = g_motionTrailBuffer.actorEntries[i];
-        AppendAnimationFrame(mark->trailA, entry->shapeIndex, g_motionTrailBuffer.floatEntries[i], 0);
+    for (i = 0; i < g_aimArcBuffer.ptrCount; i++) {
+        Actor *entry = g_aimArcBuffer.actorEntries[i];
+        AppendAnimationFrame(mark->trailA, entry->shapeIndex, g_aimArcBuffer.floatEntries[i], 0);
     }
 }
 
@@ -387,7 +387,7 @@ static inline void ThrowFrog(Actor *actor, Actor *frog, FrogLauncherExtraData *m
  * trail and the frog along it (through TrailHold), HOVER fires timed events,
  * PAUSE waits, and LAUNCH turns the frog toward the aim point and throws it
  * (ThrowFrog). REBUILD_TRAIL and IDLE_TRAIL rebuild the idle trail from the
- * motion trail buffer and wait for the player to leave. Phase changes
+ * aim arc buffer and wait for the player to leave. Phase changes
  * run the curve actor's event script, if it has one (RunCurveEvent).
  */
 void TickFrogLauncher(Scene *scene, Actor *actor) {
@@ -398,7 +398,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     mark->timer += scene->frameDt;
     switch (mark->phase) {
     case AIM_CURVE_PHASE_REBUILD_TRAIL: {
-        if (g_motionTrailBuffer.ptrCount != 0) {
+        if (g_aimArcBuffer.ptrCount != 0) {
             ResetAnimationPlayback(mark->trailA);
             AppendLaunchTrailFrames(mark);
             SetAnimationFramesRepeats(mark->trailA, -1);
@@ -529,7 +529,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     }
 }
 
-/* Refills both trail carriers from the motion trail buffer for one pass:
+/* Refills both trail carriers from the aim arc buffer for one pass:
  * trailA with the buffer's entries, trailB with the half-second pair the
  * curve eases along. */
 static void BuildAimTrails(FrogLauncherExtraData *mark) {
@@ -537,12 +537,12 @@ static void BuildAimTrails(FrogLauncherExtraData *mark) {
 
     ResetAnimationPlayback(mark->trailA);
     ResetAnimationPlayback(mark->trailB);
-    for (i = 0; i < g_motionTrailBuffer.entryCount; i++) {
-        AppendAnimationFrame(mark->trailA, g_motionTrailBuffer.entryKinds[i], g_motionTrailBuffer.entryTimes[i], 0);
+    for (i = 0; i < g_aimArcBuffer.entryCount; i++) {
+        AppendAnimationFrame(mark->trailA, g_aimArcBuffer.entryKinds[i], g_aimArcBuffer.entryTimes[i], 0);
     }
-    AppendAnimationFrame(mark->trailB, g_motionTrailBuffer.pairKindA, 0.5f, 0);
-    AppendAnimationFrame(mark->trailB, g_motionTrailBuffer.pairKindB, 0.5f, 0);
-    AppendAnimationFrame(mark->trailB, g_motionTrailBuffer.pairKindADup, 0.0f, 0);
+    AppendAnimationFrame(mark->trailB, g_aimArcBuffer.pairKindA, 0.5f, 0);
+    AppendAnimationFrame(mark->trailB, g_aimArcBuffer.pairKindB, 0.5f, 0);
+    AppendAnimationFrame(mark->trailB, g_aimArcBuffer.pairKindADup, 0.0f, 0);
     SetAnimationFramesRepeats(mark->trailA, 1);
     SetAnimationFramesRepeats(mark->trailB, 1);
 }

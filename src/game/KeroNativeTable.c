@@ -89,10 +89,10 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitLilyPad, /* 0x14C */
     OpInitFrogLauncher, /* 0x14D */
     OpInitExplosion, /* 0x14E */
-    OpAppendTrailBufferEntry, /* 0x14F */
-    OpSetTrailBufferPairKindsAndMode, /* 0x150 */
-    OpAppendMotionTrailHistoryEntries, /* 0x151 */
-    OpResetTrailBufferAndComputeScale, /* 0x152 */
+    OpAppendAimArcEntry, /* 0x14F */
+    OpSetAimArcPairKinds, /* 0x150 */
+    OpAppendAimArcColorAndDecalKeys, /* 0x151 */
+    OpResetAimArcBuffer, /* 0x152 */
     OpPlaceActorAtAimTarget, /* 0x153 */
     OpGetLevelDataValue, /* 0x154 */
     OpGetRivalWins, /* 0x155 */
@@ -286,7 +286,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpTriggerBubbleGhostEffect, /* 0x211 */
     OpSetViewDuelOrbit, /* 0x212 */
     RequestShopTransition, /* 0x213 */
-    OpAppendMotionTrailActor, /* 0x214 */
+    OpAppendAimArcActor, /* 0x214 */
     OpInitBubbleTower, /* 0x215 */
     OpSetBubbleTowerParams, /* 0x216 */
     OpSpawnFrozo, /* 0x217 */

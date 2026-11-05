@@ -243,12 +243,12 @@ void OpInitFrogLauncher(KeroFiber *record, s32 *stack) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Zeroes g_motionTrailBuffer and sets its distanceScale to 0.4575 /
+ * Zeroes g_aimArcBuffer and sets its distanceScale to 0.4575 /
  * SinPoly(Atan2Poly(0.4575, 3.2)).
  */
-void OpResetTrailBufferAndComputeScale(KeroFiber *record, s32 *stack) {
-    memset(&g_motionTrailBuffer, 0, sizeof(g_motionTrailBuffer));
-    g_motionTrailBuffer.distanceScale = 0.4575f / SinPoly(Atan2Poly(0.4575f, 3.2f));
+void OpResetAimArcBuffer(KeroFiber *record, s32 *stack) {
+    memset(&g_aimArcBuffer, 0, sizeof(g_aimArcBuffer));
+    g_aimArcBuffer.distanceScale = 0.4575f / SinPoly(Atan2Poly(0.4575f, 3.2f));
 }
 
 /**
@@ -256,16 +256,16 @@ void OpResetTrailBufferAndComputeScale(KeroFiber *record, s32 *stack) {
  * @note Size: 0x80
  * @note Match: 100%
  *
- * Appends an entry to g_motionTrailBuffer: the shapeIndex of the actor in slot
+ * Appends an entry to g_aimArcBuffer: the shapeIndex of the actor in slot
  * stack[-2] as its kind and stack[-1] frames in seconds (1/30 s) as its
  * time.
  */
-void OpAppendTrailBufferEntry(KeroFiber *record, s32 *stack) {
+void OpAppendAimArcEntry(KeroFiber *record, s32 *stack) {
     Actor *ptr = g_actorTable[stack[-2] - 1];
 
-    g_motionTrailBuffer.entryKinds[g_motionTrailBuffer.entryCount] = ptr->shapeIndex;
-    g_motionTrailBuffer.entryTimes[g_motionTrailBuffer.entryCount] = (1.0f / 30.0f) * stack[-1];
-    g_motionTrailBuffer.entryCount++;
+    g_aimArcBuffer.entryKinds[g_aimArcBuffer.entryCount] = ptr->shapeIndex;
+    g_aimArcBuffer.entryTimes[g_aimArcBuffer.entryCount] = (1.0f / 30.0f) * stack[-1];
+    g_aimArcBuffer.entryCount++;
 }
 
 /**
@@ -273,23 +273,23 @@ void OpAppendTrailBufferEntry(KeroFiber *record, s32 *stack) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Sets g_motionTrailBuffer's pairKindA and pairKindADup to the shapeIndex of
+ * Sets g_aimArcBuffer's pairKindA and pairKindADup to the shapeIndex of
  * the actor in slot stack[-2], pairKindB to that of the actor in slot
  * stack[-1], and mode to 3.
  */
-void OpSetTrailBufferPairKindsAndMode(KeroFiber *record, s32 *stack) {
+void OpSetAimArcPairKinds(KeroFiber *record, s32 *stack) {
     u16 kindA = g_actorTable[stack[-2] - 1]->shapeIndex;
 
-    g_motionTrailBuffer.pairKindA = kindA;
+    g_aimArcBuffer.pairKindA = kindA;
 
     {
         u16 kindB = g_actorTable[stack[-1] - 1]->shapeIndex;
 
-        g_motionTrailBuffer.pairKindB = kindB;
+        g_aimArcBuffer.pairKindB = kindB;
     }
 
-    g_motionTrailBuffer.pairKindADup = kindA;
-    g_motionTrailBuffer.mode = 3;
+    g_aimArcBuffer.pairKindADup = kindA;
+    g_aimArcBuffer.mode = 3;
 }
 
 /**
@@ -297,11 +297,11 @@ void OpSetTrailBufferPairKindsAndMode(KeroFiber *record, s32 *stack) {
  * @note Size: 0x60
  * @note Match: 100%
  *
- * Calls AppendMotionTrailActor with the actor in slot stack[-2] and
+ * Calls AppendAimArcActor with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
  */
-void OpAppendMotionTrailActor(KeroFiber *dest, s32 *stack) {
-    AppendMotionTrailActor(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * stack[-1]);
+void OpAppendAimArcActor(KeroFiber *dest, s32 *stack) {
+    AppendAimArcActor(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * stack[-1]);
 }
 
 /**
@@ -309,33 +309,33 @@ void OpAppendMotionTrailActor(KeroFiber *dest, s32 *stack) {
  * @note Size: 0x130
  * @note Match: 100%
  *
- * Appends to g_motionTrailBuffer. If stack[-3] >= 0, writes the color
+ * Appends to g_aimArcBuffer. If stack[-3] >= 0, writes the color
  * (stack[-6], stack[-5], stack[-4], 0xFF) and stack[-3] frames in seconds
  * to ring[ringCounter], stores ringCounter in the previous entry's
  * prevCounter, and increments ringCounter without wrapping. If stack[-1] >=
  * 0, appends the shapeIndex of the actor in slot stack[-2] and stack[-1] frames
  * in seconds to entryKinds2/entryTimes2.
  */
-void OpAppendMotionTrailHistoryEntries(KeroFiber *record, s32 *stack) {
+void OpAppendAimArcColorAndDecalKeys(KeroFiber *record, s32 *stack) {
 
     if (stack[-3] >= 0) {
-        s32 counter = g_motionTrailBuffer.ringCounter;
+        s32 counter = g_aimArcBuffer.ringCounter;
         u32 color = ((u8) stack[-6] << 24) | ((u8) stack[-5] << 16) | ((u8) stack[-4] << 8) | 0xFF;
         s32 prevIdx;
 
-        g_motionTrailBuffer.ring[counter].color = color;
-        g_motionTrailBuffer.ring[counter].time = (1.0f / 30.0f) * stack[-3];
+        g_aimArcBuffer.ring[counter].color = color;
+        g_aimArcBuffer.ring[counter].time = (1.0f / 30.0f) * stack[-3];
         prevIdx = (counter >= 1) ? counter - 1 : 0;
-        g_motionTrailBuffer.ring[prevIdx].prevCounter = counter;
-        g_motionTrailBuffer.ringCounter++;
+        g_aimArcBuffer.ring[prevIdx].prevCounter = counter;
+        g_aimArcBuffer.ringCounter++;
     }
 
     if (stack[-1] >= 0) {
         Actor *ptr = g_actorTable[stack[-2] - 1];
 
-        g_motionTrailBuffer.entryKinds2[g_motionTrailBuffer.entryCount2] = ptr->shapeIndex;
-        g_motionTrailBuffer.entryTimes2[g_motionTrailBuffer.entryCount2] = (1.0f / 30.0f) * stack[-1];
-        g_motionTrailBuffer.entryCount2++;
+        g_aimArcBuffer.entryKinds2[g_aimArcBuffer.entryCount2] = ptr->shapeIndex;
+        g_aimArcBuffer.entryTimes2[g_aimArcBuffer.entryCount2] = (1.0f / 30.0f) * stack[-1];
+        g_aimArcBuffer.entryCount2++;
     }
 }
 

@@ -123,7 +123,7 @@ void ResetColorKeyframes(Actor *ctx) {
  * Appends a color keyframe held for `duration` seconds to the actor's
  * keyframe sub-object (reset by ResetColorKeyframes): stores `color`,
  * and extends the cumulative end-time table by `duration`. Called by
- * InitFrogLauncher once per motion-trail entry.
+ * InitFrogLauncher once per aim arc entry.
  */
 void AppendColorKeyframe(Actor *actor, u32 color, f32 duration) {
     AnimationNodeState *node = actor->extraData;

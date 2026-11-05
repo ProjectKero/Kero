@@ -91,10 +91,10 @@
 76 OpInitLilyPad
 77 OpInitFrogLauncher
 78 OpInitExplosion
-79 OpAppendTrailBufferEntry
-80 OpSetTrailBufferPairKindsAndMode
-81 OpAppendMotionTrailHistoryEntries
-82 OpResetTrailBufferAndComputeScale
+79 OpAppendAimArcEntry
+80 OpSetAimArcPairKinds
+81 OpAppendAimArcColorAndDecalKeys
+82 OpResetAimArcBuffer
 83 OpPlaceActorAtAimTarget
 84 OpGetLevelDataValue
 85 OpGetRivalWins
@@ -288,7 +288,7 @@
 273 OpTriggerBubbleGhostEffect
 274 OpSetViewDuelOrbit
 275 RequestShopTransition
-276 OpAppendMotionTrailActor
+276 OpAppendAimArcActor
 277 OpInitBubbleTower
 278 OpSetBubbleTowerParams
 279 OpSpawnFrozo
