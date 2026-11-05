@@ -238,15 +238,16 @@ BOOL IsBonusBubbleUnpopped(Actor *actor) {
  * @note Size: 0x2BC
  * @note Match: 100%
  *
- * The tick of a bonus bubble. While it waits (state 0) it wobbles: unless
- * mode bit 8 is set the position, and always the scale, follow noise2 of the
- * start values and the running time. While the actor has flag 0x80000 a
- * flicker runs, and in each even half of it a new random angle is picked. An
- * event bubble (code 0x42)
- * also fires its event (-1) once the level player, in state 0x13, comes
- * within its radius, but only if the player is hurt (bit 1 of its record) or
- * the level asks for sub-state 0xD. State 1 counts `timer` to 1 and then
- * hides it (state 2): the pop takes a second.
+ * The tick of a bonus bubble. While it waits (BONUS_BUBBLE_WAITING) it
+ * wobbles: unless BONUS_BUBBLE_MODE_STILL is set the position, and always
+ * the scale, follow noise2 of the start values and the running time. While
+ * the actor has ACTOR_FLAG_FLICKER a flicker runs, and in each even half of
+ * it a new random angle is picked. An event bubble
+ * (ACTOR_CODE_EVENT_BONUS_BUBBLE) also fires its event (-1) once the level
+ * player, in MOVEMENT_POSE_SWING_ROTATE, comes within its radius (on the
+ * ground plane), but only if the active player can dive (ABILITY_FLAG_DIVE)
+ * or is using ITEM_SCUBA_FROG. BONUS_BUBBLE_POPPING counts `timer` to 1 and
+ * then hides it (BONUS_BUBBLE_GONE): the pop takes a second.
  */
 void TickBonusBubble(Scene *scene, Actor *actor) {
     Actor *player;
