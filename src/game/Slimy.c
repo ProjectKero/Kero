@@ -1068,7 +1068,7 @@ static inline void SendDentedTexCorner(ShapeVertex *verts, u16 *entry, f32 cente
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 99.72% (fuzzy) 54 (objcmp) 54 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
@@ -1081,6 +1081,9 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
     s32 i;
+    u16 quadCount;
+    u16 triangleCount;
+    u16 *indices;
     f32 depth = GetPullDepth(body);
     centerX = body->pullX;
     centerZ = body->pullZ;
@@ -1089,17 +1092,19 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
     if (!(prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
-        ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
-        u16 *stream = (u16 *) (verts + prim->vertexCount);
+        u16 *stream;
+        u16 *idx;
+        ShapeSkinVertex *verts;
+
+        verts = (ShapeSkinVertex *) prim->vertices;
+        stream = (u16 *) (verts + prim->vertexCount);
 
         FlushChannelState();
         GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
         if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
             s16 (*uvs)[2] = (s16 (*)[2]) stream;
-            u16 *idx = (u16 *) (uvs + prim->uvCount);
-            u16 triangleCount;
-            u16 quadCount;
 
+            idx = (u16 *) (uvs + prim->uvCount);
             GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
             GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 10);
             GXSetArray(GX_VA_TEX0, uvs, sizeof(*uvs));
@@ -1159,35 +1164,33 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
         /* Texture coordinates in the vertices, set
          * with a 0x14 stride although the vertices are 0x18 bytes. */
         ShapeVertex *verts = prim->vertices;
-        u16 *idx = (u16 *) (verts + prim->vertexCount);
-        u16 triangleCount;
-        u16 quadCount;
 
+        indices = (u16 *) (verts + prim->vertexCount);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
         FlushChannelState();
         GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
         GXSetArray(GX_VA_TEX0, &verts->u, sizeof(ShapeSkinVertex));
-        triangleCount = idx[0];
-        quadCount = idx[1];
-        idx += 2;
+        triangleCount = indices[0];
+        quadCount = indices[1];
+        indices += 2;
         if ((s32) triangleCount > 0) {
             GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
             for (i = 0; i < triangleCount; i++) {
-                SendDentedTexCorner(verts, &idx[0], centerX, centerZ, depth);
-                SendDentedTexCorner(verts, &idx[1], centerX, centerZ, depth);
-                SendDentedTexCorner(verts, &idx[2], centerX, centerZ, depth);
-                idx += 3;
+                SendDentedTexCorner(verts, &indices[0], centerX, centerZ, depth);
+                SendDentedTexCorner(verts, &indices[1], centerX, centerZ, depth);
+                SendDentedTexCorner(verts, &indices[2], centerX, centerZ, depth);
+                indices += 3;
             }
             GXEnd();
         }
         if ((s32) quadCount > 0) {
             GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
             for (i = 0; i < quadCount; i++) {
-                SendDentedTexCorner(verts, &idx[0], centerX, centerZ, depth);
-                SendDentedTexCorner(verts, &idx[1], centerX, centerZ, depth);
-                SendDentedTexCorner(verts, &idx[2], centerX, centerZ, depth);
-                SendDentedTexCorner(verts, &idx[3], centerX, centerZ, depth);
-                idx += 4;
+                SendDentedTexCorner(verts, &indices[0], centerX, centerZ, depth);
+                SendDentedTexCorner(verts, &indices[1], centerX, centerZ, depth);
+                SendDentedTexCorner(verts, &indices[2], centerX, centerZ, depth);
+                SendDentedTexCorner(verts, &indices[3], centerX, centerZ, depth);
+                indices += 4;
             }
             GXEnd();
         }
