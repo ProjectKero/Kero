@@ -184,9 +184,8 @@ void AppendAnimationFrame(Actor *actor, u16 frame, f32 duration, s32 mode) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Stores a s16 into the actor's own extra-data buffer at +0x28. Reached
- * only through g_keroNatives via ForwardTwoValues2,
- * which forwards 2 raw stack values as (actor, value).
+ * Stores a s16 into the actor's own extra-data buffer at +0x28. Called
+ * only by OpSetAnimationFramesRepeats, as (actor, value).
  */
 void *SetAnimationFramesRepeats(Actor *actor, s32 value) {
     AnimationNodeState *extraData = actor->extraData;

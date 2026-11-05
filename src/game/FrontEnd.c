@@ -333,7 +333,7 @@ static inline void DrawMainMenuBackground(FrontEndState *item) {
  * entry only, draws the shared background + the interactive 3-item menu
  * list (not the pulsing title box, unlike FRONT_END_PHASE_MAIN_MENU's entry frame); every
  * frame after that defers to the Options menu's own draw routine
- * (DrawSoundOptionsMenu, game/SoundOptionsMenuDraw.c), which draws its own
+ * (DrawSoundOptionsMenu, game/FrontEnd.c), which draws its own
  * background from entries[4]. */
 static inline void DrawOptionsBackground(FrontEndState *item) {
     if (item->initialized == 0) {
@@ -347,7 +347,7 @@ static inline void DrawOptionsBackground(FrontEndState *item) {
 /* FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD (FrontEndAwaitSaveSlotSelectLoad) draw case: the background shown
  * while waiting for the ScreenFadeOverlay timer that gates entry into
  * GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE (see
- * FrontEndPhases's FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD and SaveSlotSelectDraw for the save-slot-select
+ * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD and DrawSaveSlotSelectScreen for the save-slot-select
  * screen's own draw routines, which run once the timer completes).
  *
  * The `prevPhase == 0xa` (10) early-out never fires: `prevPhase` is only
@@ -372,7 +372,7 @@ static inline void DrawAwaitSaveSlotSelectLoadBackground(FrontEndState *item, u8
     }
 }
 
-/* FRONT_END_PHASE_LANGUAGE_SETTING (UpdateLanguageSettingScreen, OptionsLanguageSetting)
+/* FRONT_END_PHASE_LANGUAGE_SETTING (UpdateLanguageSettingScreen)
  * draw case - defers entirely to the real language-select
  * widget draw routine. */
 static inline void DrawLanguageSelectBackground(FrontEndState *item) {
@@ -450,7 +450,7 @@ void ExitFrontEndState(void) {
  * @note Size: 0x128
  * @note Match: 100%
  *
- * FRONT_END_PHASE_ENTRY of g_frontEndPhaseHandlers (FrontEndPhases) - the front end's
+ * FRONT_END_PHASE_ENTRY of g_frontEndPhaseHandlers - the front end's
  * "entry" phase, the first phase InitFrontEndState sets.
  *
  * It loads `title%s.cat` (via the usual
@@ -462,7 +462,7 @@ void ExitFrontEndState(void) {
  * texture cache via LoadTextureCacheImage, into `item->entries[0..4]`:
  * entries[0]/[1] feed the loading-screen crossfade, entries[2]/[3] the
  * shared title/menu/options background pair, and entries[4] the Options
- * menu's background (SoundOptionsMenuDraw). The buffer pointer is stored in
+ * menu's background (DrawSoundOptionsMenu). The buffer pointer is stored in
  * `item->titleCatBuffer` either way (NULL on a failed load) and freed by
  * ExitFrontEndState.
  *
@@ -521,7 +521,7 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * @note Match: 100%
  *
  * State 0 (GAME_STATE_FRONT_END)'s update. Runs the current phase's
- * handler from g_frontEndPhaseHandlers (FrontEndPhases) `tickCount`
+ * handler from g_frontEndPhaseHandlers `tickCount`
  * times, then draws the current phase once.
  *
  * When a handler returns a phase other than the current one, the old phase
@@ -773,7 +773,7 @@ s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSecond
  * @note Match: 100%
  *
  * FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN of g_frontEndPhaseHandlers (see
- * FrontEndPhases): always forwards straight to FRONT_END_PHASE_TITLE_SCREEN
+ * g_frontEndPhaseHandlers): always forwards straight to FRONT_END_PHASE_TITLE_SCREEN
  * (UpdateTitleScreenState's post-confirm delay). No phase is known to
  * enter it.
  */
@@ -786,7 +786,7 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
  * @note Size: 0xC4
  * @note Match: 100%
  *
- * FRONT_END_PHASE_TITLE_SCREEN of g_frontEndPhaseHandlers (FrontEndPhases): the "press START"
+ * FRONT_END_PHASE_TITLE_SCREEN of g_frontEndPhaseHandlers : the "press START"
  * title screen, shown after the boot loading sequence (RunFrontEndLoadSequence
  * moves here once its step counter reaches 9) and when B backs out of the
  * main menu.
@@ -1258,10 +1258,10 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
  * @note Match: 100%
  *
  * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_frontEndPhaseHandlers
- * (see FrontEndPhases), entered only from UpdateMainMenuState when "Start a
+ * (see g_frontEndPhaseHandlers), entered only from UpdateMainMenuState when "Start a
  * game" or "Delete a saved game" is picked. Arms g_screenFadeOverlay as a non-visual timer
  * (SCREEN_FADE_OVERLAY_KIND_TIMER), the same setup as
- * OptionsLanguageSetting's FRONT_END_PHASE_LANGUAGE_SETTING, then waits for that timer to complete
+ * UpdateLanguageSettingScreen's FRONT_END_PHASE_LANGUAGE_SETTING, then waits for that timer to complete
  * before queuing a transition to g_gameStates index 11 or 21 by `cursor` -
  * both indices hold the same init/update/exit handlers
  * (InitSaveSlotSelectState/UpdateSaveSlotSelectState/ExitSaveSlotSelectState).
@@ -1339,7 +1339,7 @@ void SetGameLanguage(s32 language) {
  * @note Match: 100%
  *
  * Boot-splash-screen counterpart of DrawLanguageSelectMenu
- * (LanguageSelectMenuDraw) - called from GameBoot's own stage-0
+ * (DrawLanguageSelectMenu) - called from GameBoot's own stage-0
  * draw branch with the same renderCtx-shaped scratch buffer (texture ID at
  * +8). Same render-state reset sequence
  * (gradient quad, texture bind, render options, channel params, Tev setup,

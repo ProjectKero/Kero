@@ -92,8 +92,8 @@ static inline void SetPopupScale(Actor *ctx, f32 scale) {
  *
  * Writes the actor's FadeSequenceExtraData kind (`kind`), state (0), timer
  * (`timer`) and the never-read `unused`. When kind == 1, additionally zeroes the actor's
- * scale and the extra data's phase and sets bit 0x10000000 in its flags. Part of the SpawnParamsN family (see
- * game/ForwardSpawnParams1-6.c) - sole caller: OpSetNumberPopupMode.
+ * scale and the extra data's phase and sets bit 0x10000000 in its flags. Sole caller:
+ * OpSetNumberPopupMode.
  */
 void SetNumberPopupMode(Actor *ctx, s32 kind, f32 timer, f32 unused) {
     FadeSequenceExtraData *extraData = ctx->extraData;

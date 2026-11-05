@@ -107,7 +107,7 @@ static void InitSceneView(SceneView *view);
  * +0x44 = 0x30, +0x46 = 1, +0x47 = 0x85) plus a self-pointer at +0x48
  * and `count` itself at +0x54 - a per-slot descriptor/config block, not
  * a plain counted array. The `+8 == -1` field matches
- * game/ResetActorMarkerQueue.c's own ResetActorMarkerQueue, which
+ * ResetActorMarkerQueue's own ResetActorMarkerQueue, which
  * resets that same object's +8 back to -1 and +0x50 to 0, and frees an
  * IndexedElementArray (GetIndexedElementPtr's struct family) held
  * at its own +0x4C if present - that array isn't allocated here (still
@@ -804,7 +804,7 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
  * Forwards its own 2nd/3rd arguments (`msfPath`, `name`) to AllocActorFromKey(msfPath, name)
  * (AllocActorFromKey, part of the separate 0x800B1E40-0x800B7B3C cluster),
  * and on a non-NULL result calls SwitchAnimChannel(result, 0) - the same
- * finishing call used by InitActorFromTemplate/HoldModelPose.c. Own 1st
+ * finishing call used by InitActorFromTemplate/HoldModelPose (game/ActorWalker.c). Own 1st
  * argument is dead (never read).
  */
 Actor *SpawnSceneModel(Scene *unused, char **msfPath, char *name) {

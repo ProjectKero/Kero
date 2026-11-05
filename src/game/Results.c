@@ -761,7 +761,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * also registers into `g_actorTable[characterCount]`.
  *
  * Every spawned part gets the same field setup as
- * `WorldHubStateInit`'s own sibling spawn call (flags/eventIndex
+ * `InitWorldHubState`'s own sibling spawn call (flags/eventIndex
  * reset, render-slot scale/modelKind/modelScale/height init, position
  * zeroed, rotation basis set to a Y-axis half turn,
  * `SnapActorToGroundHeight` finalize) plus a subtype byte (1 for the first/primary

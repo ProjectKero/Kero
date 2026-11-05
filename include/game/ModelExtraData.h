@@ -16,7 +16,7 @@ struct Actor;
 struct MotionSweep;
 
 /* ModelExtraData.pose of a frog (the player's model, set by SetMovementPose): the movement state
- * it is in. The handler for each pose is UpdateActorMovementState's switch. */
+ * it is in. The handler for each pose is DispatchActorMovementState's switch. */
 typedef enum MovementPose {
     MOVEMENT_POSE_IDLE = 0,             /* standing at its spot, idle animation */
     MOVEMENT_POSE_CATAPULT_READY = 1,   /* aiming at the catapult, ready to swing */

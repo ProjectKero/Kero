@@ -20,7 +20,7 @@ typedef enum ItemId {
     ITEM_FROCKET = 12,      /* the shot is 1.3 times as fast, and the frog is dizzy afterward */
     ITEM_SCUBA_FROG = 13,   /* dives in rivers and lakes */
     ITEM_DE_BOUNCER = 14,   /* hops less after landing */
-    ITEM_POWER_STAR = 15,   /* invincible: while it is active, SetFrogEnergy ignores any change that would leave the frog more tired */
+    ITEM_POWER_STAR = 15,   /* invincible: while it is active, OpSetFrogEnergy ignores any change that would leave the frog more tired */
     ITEM_ROCK = 16,         /* too heavy to be pushed by the wind */
     ITEM_LUCKY_PLAQUE = 17,
     ITEM_BIG_10_BANG = 18

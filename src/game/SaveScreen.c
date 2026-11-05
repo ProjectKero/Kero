@@ -1176,8 +1176,8 @@ void ExitSaveScreenState(void) {
  * `widget`/+0x10, `movie`/+0x54, `prevMessageKind`/+0x6D and
  * `messageKind`/+0x72, the same shared g_screenFadeOverlay/g_fadeState/
  * g_saveMessageTexts globals and the same tail), an update shape several
- * game states share (also PlanetSelectState, WorldHubStateUpdate,
- * game/FrontEnd.c, LevelStateUpdate).
+ * game states share (also PlanetSelectState, UpdateWorldHubState,
+ * game/FrontEnd.c, UpdateLevelState).
  *
  * First advances `state->pulsePhase` (a continuously-running phase
  * accumulator, same role/wrap-at-`12*pi` idiom as
@@ -1190,7 +1190,7 @@ void ExitSaveScreenState(void) {
  * and applies any non-negative result other than the current phase as a
  * phase transition
  * (saving the old index to `state->prevPhase`, resetting `state->subStep`'s
- * own first-tick flag - see SaveScreenPhaseExit/SaveScreenPhaseDialogue.c's own use of
+ * own first-tick flag - see SaveScreenPhaseExit/SaveScreenPhaseDialogue's own use of
  * both), updates the shared hint/message widget at `state->widget`
  * whenever `state->messageKind` (current message kind) differs from
  * `state->prevMessageKind` (the last-applied one) via ClearWidgetRecordText +

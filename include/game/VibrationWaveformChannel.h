@@ -5,7 +5,7 @@
 #include "game/VibrationWaveformFlags.h"
 
 /* One vibration-waveform channel record - the object the g_rumbleWaveformSteps callback
- * table entries are invoked with as `channel + 4` (see AdvanceRumbleWaveforms.c). Shared by
+ * table entries are invoked with as `channel + 4` (see AdvanceRumbleWaveforms (game/PadRumble.c)). Shared by
  * the four table callbacks: RumbleWaveformPulse, RumbleWaveformDecay,
  * RumbleWaveformSine, RumbleWaveformRamp. */
 typedef struct VibrationWaveformChannel {

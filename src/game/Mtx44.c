@@ -102,12 +102,12 @@ void RotatePoint(register void *dst, register void *src, register void *mtx) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Single-point version of game/TransformPoints.c's per-point math:
+ * Single-point version of TransformPoints's per-point math:
  * transforms one packed vec3 point (`pt`) by the 4x3 part of `mtx` plus a
  * translation bias (`mtx+0x30`/`mtx+0x38`), writing the result to `dst`.
  * Gekko paired-single asm.
  *
- * Callers: DrawItemListSetup, TestPointWithinScaledRadiusOfAabb,
+ * Callers: ApplyDrawItemList, TestPointWithinScaledRadiusOfAabb,
  * TestPointInsideConvexFaceRegion, game/ActorItems.c.
  */
 void TransformPoint(register void *dst, register void *pt, register void *mtx) {
@@ -152,7 +152,7 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Same shape as game/TransformPoints.c's per-point paired-single
+ * Same shape as TransformPoints's per-point paired-single
  * multiply-accumulate loop, but only reads the first 3 matrix row-pairs
  * (0x30 bytes) and never adds a translation bias - i.e. rotates `count`
  * packed vec3 direction vectors from `src` into `dst` by the 3x3 part of
@@ -160,7 +160,7 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
  *
  * No callers are known. Part of the same small matrix-transform group
  * (0x8014038C-0x80140570) as TransformPoints, TransformAndNormalizeVectors,
- * TransformPoint and game/RotatePoint.c.
+ * TransformPoint and RotatePoint (game/Mtx44.c).
  */
 void RotateVectors(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
@@ -212,10 +212,10 @@ void RotateVectors(register void *mtx, register void *dst, register void *src, r
  * @note Size: 0xA4
  * @note Match: 100%
  *
- * Same 4x4-matrix point transform as game/TransformPoints.c, but also
+ * Same 4x4-matrix point transform as TransformPoints (game/Mtx44.c), but also
  * re-normalizes each transformed point afterward with the paired-single
  * fast inverse magnitude (`ps_rsqrte` + one Newton-Raphson step against the
- * same `kRsqrtNRCoeffs` pair game/Vec3NormalizeH.c uses, always refined, with
+ * same `kRsqrtNRCoeffs` pair NormalizeVec3 uses, always refined, with
  * no threshold skip). Gekko paired-single asm; it needs every volatile float
  * register for the matrix rows and accumulators, so the Newton-Raphson
  * coefficient lives in f31.
@@ -365,7 +365,7 @@ void TransformPoints(register void *mtx, register void *dst, register void *src,
  * row-vector*matrix multiply-accumulate idiom (ps_muls0/ps_madds0/ps_madds1),
  * writing 4 output rows to `dst`. Not the SDK's PSMTXConcat, which works on
  * 3x4 Mtx (0x30 bytes); this one works on 4x4 (0x40-byte) matrices, e.g.
- * Mtx44. Called from game/DrawEngineFlush.c and DrawItemListSetup as
+ * Mtx44. Called from game/DrawEngineFlush.c and ApplyDrawItemList as
  * `ConcatMtx44(dst, rowSrc, heldMtx)` (their `base`/`src` parameters are
  * rowSrc/heldMtx). Gekko paired-single asm.
  */
@@ -459,7 +459,7 @@ void ConcatMtx44(register void *dst, register void *rowSrc, register void *heldM
  * @note Size: 0x64
  * @note Match: 100%
  *
- * In-place sibling of game/MtxTranspose44.c (TransposeMtx44) - the same
+ * In-place sibling of TransposeMtx44 - the same
  * paired-single 4x4 transpose shuffle, with a single `mtx` argument used as
  * both the source and the destination instead of separate `dst`/`src`.
  * Gekko paired-single asm.

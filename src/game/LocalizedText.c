@@ -1261,7 +1261,7 @@ char *g_helpPopupTitleTexts[6] = {
 };
 
 /* The language-select screen's preview sentence for each language, indexed
- * by the cursor and passed to DrawText (LanguageSelectMenuDraw). */
+ * by the cursor and passed to DrawText (DrawLanguageSelectMenu). */
 char *g_languagePreviewStrings[5] = {
     "Text Displayed in English.",
     "Texto mostrado en espa\361ol.",

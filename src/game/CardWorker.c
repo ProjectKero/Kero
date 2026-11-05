@@ -502,7 +502,7 @@ s32 GetCardWorkerResult(void) {
  *
  * Submits opcode 1 to the card worker thread: CARDMount(channel,
  * workArea, NULL) followed by CARDGetSectorSize/CARDCheck/CARDFreeBlocks
- * as needed (see game/CardWorkerThread.c's own opcode-1 case). Real
+ * as needed (see game/CardWorker.c's own opcode-1 case). Real
  * callers (SaveScreenPhaseMountCard, game/SaveSlotSelect.c) always call
  * `SubmitCardMountJob(0, state+0x2D49E0)` - channel 0, `workArea` a
  * CARD_WORKAREA_SIZE-class buffer embedded in the save-screen state.
@@ -517,7 +517,7 @@ s32 SubmitCardMountJob(s32 channel, void *workArea) {
  * @note Match: 100%
  *
  * Submits opcode 2 to the card worker thread: CARDUnmount(channel) (see
- * game/CardWorkerThread.c's own opcode-2 case).
+ * game/CardWorker.c's own opcode-2 case).
  */
 s32 SubmitCardUnmountJob(s32 channel) {
     return QueueCardWorkerJob(channel, 2, 0, 0);
@@ -559,7 +559,7 @@ s32 SubmitCardScanRecordsJob(s32 channel, CardFileRecord *data) {
  *
  * Submits opcode 3 to the card worker thread: CARDFormat(channel), then
  * (on success) refreshes the cached free-space fields via CARDFreeBlocks
- * (see game/CardWorkerThread.c's own opcode-3 case).
+ * (see game/CardWorker.c's own opcode-3 case).
  */
 s32 SubmitCardFormatJob(s32 channel) {
     return QueueCardWorkerJob(channel, 3, 0, 0);
@@ -573,7 +573,7 @@ s32 SubmitCardFormatJob(s32 channel) {
  * Submits opcode 5 to the card worker thread: CARDFastDelete(channel,
  * fileNo), then (on success) shifts the game's own 0x5B40-stride
  * save-record array down over the deleted slot and refreshes the cached
- * free-space fields via CARDFreeBlocks (see game/CardWorkerThread.c's
+ * free-space fields via CARDFreeBlocks (see game/CardWorker.c's
  * own opcode-5 case).
  */
 s32 SubmitCardDeleteJob(s32 channel, s32 fileNo) {
@@ -587,7 +587,7 @@ s32 SubmitCardDeleteJob(s32 channel, s32 fileNo) {
  *
  * Submits opcode 6 to the card worker thread: CARDGetStatus+CARDFastOpen
  * by `fileNo` followed by a full CARDRead into `buffer` (see
- * game/CardWorkerThread.c's own opcode-6 case) - the by-index
+ * game/CardWorker.c's own opcode-6 case) - the by-index
  * counterpart of SubmitCardReadByNameJob above.
  */
 s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
@@ -601,7 +601,7 @@ s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
  *
  * Submits opcode 7 to the card worker thread: CARDOpen(channel,
  * fileStat->fileName, ...) followed by a full CARDRead into `buffer`
- * (see game/CardWorkerThread.c's own opcode-7 case).
+ * (see game/CardWorker.c's own opcode-7 case).
  */
 s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *buffer) {
     return QueueCardWorkerJob(channel, 7, (s32) fileStat, (s32) buffer);
@@ -612,7 +612,7 @@ s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *buffe
  * @note Size: 0xB4
  * @note Match: 100%
  *
- * Submits opcode 8 to the card worker thread (game/CardWorkerThread.c) -
+ * Submits opcode 8 to the card worker thread (game/CardWorker.c) -
  * delegates entirely to WriteCardFileByName(channel,
  * fileStat, data) (game/CardFileRecordScan.c). Real callers (SaveScreenPhaseWriteSaveFile,
  * game/SaveSlotSelect.c) always pass the SAME per-entry filename
@@ -723,7 +723,7 @@ s32 StartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority) {
  * @note Match: 100%
  *
  * Submits opcode 9 to the card-worker thread (see
- * include/game/CardWorkerState.h and game/CardWorkerThread.c): if a job
+ * include/game/CardWorkerState.h and game/CardWorker.c): if a job
  * is already outstanding, just returns the cached result of the last
  * completed job; otherwise submits opcode 9 (the worker's own "exit"
  * signal - CardWorkerThreadMain forces the result to 0 and

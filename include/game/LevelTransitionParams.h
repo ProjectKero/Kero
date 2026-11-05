@@ -28,15 +28,15 @@ typedef enum LevelMode {
  */
 typedef struct {
     u8 id;    /* +0x0 - the player/rank identifier: the costume index
-               * NewGameSetup writes and PlanetSelectState reads, and the
+               * AdvanceAttractModeCourse writes and PlanetSelectState reads, and the
                * 1st/2nd place player index DrawChampionCourseIntro reads.
                */
     u8 unused1; /* +0x1 - zeroed alongside `id`/`frogKind` by every per-player
-                 * reset (PlanetSelectState, NewGameSetup,
+                 * reset (PlanetSelectState, AdvanceAttractModeCourse,
                  * OpStartTutorialPreset) and randomized (0-3) by
                  * SeedPreviewTransitionParams; never read. */
     u8 frogKind; /* +0x2 - a looked-up byte, not just a boolean flag:
-                * NewGameSetup writes `g_attractRivalByHole[startHole]` here;
+                * AdvanceAttractModeCourse writes `g_attractRivalByHole[startHole]` here;
                 * ExitVsSetupState and ExitVsArenaState both read
                 * it (+1) into g_currentSaveSlot's "recently used key
                 * cache" (+6). OpStartTutorialPreset also writes
@@ -55,7 +55,7 @@ typedef struct {
                 * `holeInfo[0x74]`); no known reader. */
     u32 score; /* +0xC - the multi-purpose score/time field: ExitLevelState
                * copies PlayerState.score here when the level ends;
-               * ScorecardStateInit both reads it (Stroke Play: ranks the
+               * InitScorecardState both reads it (Stroke Play: ranks the
                * players by it, descending; Match Play: compares it with
                * player 1's for ahead/tied/behind) and, in Match Play only,
                * recomputes it as the running "holes won so far" count
@@ -67,7 +67,7 @@ typedef struct {
     s8 holeResults[4]; /* +0x10..+0x13 - the per-hole win/lose/tie history
                * of a 2-player Match Play round: each hole's slot (indexed by
                * `g_currentSaveSlot+0x41`, the current 0-based hole) is
-               * stamped +1/0/-1 (ahead/tied/behind) by ScorecardStateInit
+               * stamped +1/0/-1 (ahead/tied/behind) by InitScorecardState
                * every time the scorecard is shown, mirrored between players
                * 0 and 1. Players 2/3's copies are unused (Match Play is
                * 2-player only). */
@@ -108,18 +108,18 @@ typedef struct {
  *
  * Fields:
  *  - exitReason: a LevelMode, the mode of the round: read back by ExitLevelState
- *    (LEVEL_MODE_TUTORIAL selects a simplified copy-out path), ScorecardStateInit (the
- *    Vs hole-match and sudden-death modes) and ResultsStateExit (reward
+ *    (LEVEL_MODE_TUTORIAL selects a simplified copy-out path), InitScorecardState (the
+ *    Vs hole-match and sudden-death modes) and ExitResultsState (reward
  *    bookkeeping), and copied into g_levelData+0x85F1 (levelMode) by every
  *    InitLevelState* variant.
  *  - courseIndex: the selected course/state index, copied into
  *    g_levelData+0x85F0 by every InitLevelState* variant and fed to
  *    `g_stateAssetTable`/course-group lookups by
- *    ScorecardStateInit/game/ResultsStateExit.c (`(courseIndex-8)/4`
+ *    InitScorecardState/ExitResultsState (game/Results.c) (`(courseIndex-8)/4`
  *    special-cased for 28/29). 0xFF is used as a sentinel by
  *    RequestWorldHubTransitionOut.
  *  - playerCount: active player count (1-4), read by
- *    ScorecardStateInit/game/InitResultsState (character slot layout)
+ *    InitScorecardState/game/InitResultsState (character slot layout)
  *    and OpSelectLevelTransitionCandidates as a copy-out bound; doubles as
  *    a small ring-buffer cursor (0-4) for
  *    OpAppendLevelTransitionRank/OpSelectLevelTransitionCandidates during
@@ -132,11 +132,11 @@ typedef struct {
  *  - players: the 4-entry per-player candidate/result record array - see
  *    LevelTransitionPlayerRecord above.
  *  - mode0/mode1: a small {icon?,name?} or similar pair, written directly
- *    by OpStartTutorialPreset/NewGameSetup.c/
+ *    by OpStartTutorialPreset/AdvanceAttractModeCourse (game/AttractMode.c)/
  *    ForwardLevelTransitionFields0x94.c (from an actor-event `list[-1]`/
- *    `list[-2]` pair) and by game/SortLevelTransitionPlayers.c (from a `g_holeModePairs`
+ *    `list[-2]` pair) and by SortLevelTransitionPlayers (game/LevelTransition.c) (from a `g_holeModePairs`
  *    lookup table indexed by a save-slot-derived value); reset to -1/-1
- *    (none) by WorldHubStateInit and PlanetSelectState.
+ *    (none) by InitWorldHubState and PlanetSelectState.
  *    Read by PickAttractModeKinds (game/AttractMode.c), which treats a
  *    negative value as unset.
  *  - flags: a big-endian u16 flags field; bit 0 is a "started"/cursor-state
@@ -144,8 +144,8 @@ typedef struct {
  *    handling; bit 0x4 is OR'd in by
  *    OpSetLevelTransitionOpponent; ForwardLevelTransitionFlagBits ORs an
  *    arbitrary actor-event-supplied mask in. Set to a plain `1` (not OR'd)
- *    by OpStartTutorialPreset/NewGameSetup.c; cleared by
- *    WorldHubStateInit.
+ *    by OpStartTutorialPreset/AdvanceAttractModeCourse (game/AttractMode.c); cleared by
+ *    InitWorldHubState.
  *  - time: per-player s32 time/score copy-out array, written by
  *    ExitLevelState/ExitLevelStateAttractMode (both branches) and
  *    ExitVsArenaState (indirectly, via the shared
@@ -154,12 +154,12 @@ typedef struct {
  *    rank against `players[j].id`).
  *  - rank: per-player placement/rank byte array (`s8`, sentinel -1 = "no
  *    rank"), written by ExitLevelState/ExitLevelStateAttractMode/
- *    LevelStateExitStrokePlay.c (from the live PlayerState.character
+ *    ExitLevelStateStrokePlay (game/StrokePlay.c) (from the live PlayerState.character
  *    field) and by OpAppendLevelTransitionRank and
  *    OpSelectLevelTransitionCandidates (pre-level candidate selection -
  *    same bytes, disjoint lifecycle phase from the post-level "rank" use);
  *    read by game/InitResultsState (which spawns it as a character id) and
- *    ResultsStateExit (`== 0` "placed 1st" check for reward payout).
+ *    ExitResultsState (`== 0` "placed 1st" check for reward payout).
  *
  * NOTE: `time`/`rank` are indexed together with `players`: player i's
  * time/rank live at `time[i]`/`rank[i]`, not inside `players[i]`

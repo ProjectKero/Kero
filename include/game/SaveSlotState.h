@@ -119,14 +119,14 @@ typedef struct SaveSlotData {
                    * creation (game/SaveSlotSelect.c); the per-slot "this slot
                    * is populated" test, used by SaveSlotPhaseReadSaveFile's
                    * slot-scan loop and the save-slot-select screen's
-                   * occupied/empty check (game/SaveSlotSelectDraw.c's
+                   * occupied/empty check (DrawSaveSlotSelectScreen's
                    * DrawSaveSlotBox). */
     u16 version; /* +0x2 - 0x104 at fresh-slot creation */
     s8 leadFrog; /* +0x4 - partyFrogs[0] - 1, the lead frog as a roster index; set on leaving Picwick */
     u8 pad05;
     u8 partyFrogs[3]; /* +0x6 - the frogs taken into a level (the Picwick party), each
                        * one more than its g_playerKindPresets index (0 = none): [0] the
-                       * player's own (LevelTransitionPlayer.frogKind in Champion mode),
+                       * player's own (LevelTransitionPlayerRecord.frogKind in Champion mode),
                        * [1]/[2] the companions SpawnLevelPlayer spawns beside it */
     u8 frogGrowth[0xF]; /* +0x09 - per frog: its FrogGrowth stage (the Picwick roster
                          * draws one sprite per stage and lists it from stage 3),
@@ -134,7 +134,7 @@ typedef struct SaveSlotData {
                          * OpGiveFrogEgg/3, advanced by OpGrowFrogs */
     u8 pad18;
     u8 stockedItems[5]; /* +0x19 - the items taken into a level, item + 1 (0 for an
-                         * empty slot); copied back from the LevelTransitionPlayer
+                         * empty slot); copied back from the LevelTransitionPlayerRecord
                          * record (+0x71..+0x75) on leaving it (CopyPlayerCustomization) */
     u8 itemCounts[20];  /* +0x1E - the items held, by item; GetOwnedItemCount adds the stocked ones */
     u8 bottleCaps[7];   /* +0x32 - a bit per Bottle Cap collected (50); the first ones
@@ -152,7 +152,7 @@ typedef struct SaveSlotData {
                        * course was won with character 1 in the field, all five
                        * unlocking Bottle Cap 1; 0x40: set when the player goes on to the
                        * world hub from the title menu; 0x80: set by an exit-reason-7
-                       * win (ResultsStateExit). Zero sends the title menu to the
+                       * win (ExitResultsState). Zero sends the title menu to the
                        * first-time path (JpTitleState, UpdateHolePreviewLogic). */
     u8 soloClears;    /* +0x43 - rival-less course finishes (exit reason 0), up to 10;
                        * the 10th unlocks Bottle Cap 0x28 */

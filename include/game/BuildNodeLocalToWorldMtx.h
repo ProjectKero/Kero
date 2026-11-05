@@ -7,7 +7,7 @@
 #include "game/Mtx44.h"
 
 /* The bodies of the two builders above, which the model draw functions
- * (DrawModelNodes) have inlined. */
+ * (DrawShapeNode) have inlined. */
 static inline void NodeLocalToWorldMtx(Mtx44 m, Actor *node) {
     m[0][0] = node->rot[0].x;
     m[0][1] = node->rot[0].y;

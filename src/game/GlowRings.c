@@ -279,7 +279,7 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
  * @note Match: 100%
  *
  * Task tick callback for the fade-out countdown task
- * (game/SpawnGlowRingNode.c's SpawnGlowRingNode). While `base`'s timer is above the floor value 0.0f,
+ * (SpawnGlowRingNode's SpawnGlowRingNode). While `base`'s timer is above the floor value 0.0f,
  * subtracts `delta` from it, clamping back up to the floor if it
  * undershoots. Always returns 0.
  */

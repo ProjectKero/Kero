@@ -530,7 +530,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
             if (state->xHeld != 0) {
                 /* The active player's portrait: render slot 7, the camera
                  * target slot Champion mode and
-                 * LevelStateUpdateAttractMode also use. */
+                 * UpdateLevelStateAttractMode also use. */
                 Actor *slot = g_actorTable[7];
 
                 BindActorShapeQuads(slot);

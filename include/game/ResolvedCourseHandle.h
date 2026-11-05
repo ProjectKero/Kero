@@ -7,8 +7,8 @@
 
 /* Per-course "spawn template" record - the shared record type consumed by
  * ResolvedCourseHandle's own `templates` array (+0x180). Read the same
- * way by 3 per-template spawn loops (WorldHubStateInit's carousel-planet spawn loop,
- * LevelStateAttractMode's, LevelStateStrokePlay's scene-entity
+ * way by 3 per-template spawn loops (InitWorldHubState's carousel-planet spawn loop,
+ * attract mode's, stroke play's scene-entity
  * spawn loops, and ResultsState's character-scene loop, which only
  * consumes the position/angle sub-fields):
  *  - kind: selects which per-course-kind descriptor row (g_courseSelectModels-style
@@ -70,7 +70,7 @@ typedef Vec CourseZoneRecord;
  *  - courseEventId: an `s16` id, gated `!= 0`, passed as StartKeroEvent's
  *    `b` argument by the aim/turn dispatch handlers, Attract Mode, Stroke
  *    Play and the world hub menus - the same event/
- *    hit-reaction id EatFly and ObjectTriggerCheck pass.
+ *    hit-reaction id EatFly and CheckObjectTrigger pass.
  *    DispatchActorMovementState gates a timed event accumulator on it
  *    being set.
  *  - sceneRenderParam: an `s32`, copied into `scene->0x8` by LoadStateScene only -

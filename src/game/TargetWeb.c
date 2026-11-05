@@ -29,8 +29,7 @@
  * `radius`/`launchPower` feed InitTrampoline's real
  * collision-scale/polynomial logic there, not dead. `actor->subtype` is
  * the same byte ActorTree zero-initializes and
- * ForwardActorFields0x16And0x17/ForwardSwapActorField0x17.c
- * read/write; `extraData` is the actor's extra-data record.
+ * OpSetActorSubtype/OpGetActorSubtype read and write; `extraData` is the actor's extra-data record.
  */
 void InitTargetWeb(Actor *actor, f32 radius, f32 launchPower) {
     InitTrampoline(actor, radius, launchPower);

@@ -33,7 +33,7 @@ typedef enum ScreenFadeOverlayEasing {
  * game/DolphinRuntimeState.c, 0xA0 bytes). Used both for its visual role (a
  * fullscreen fade-to/from-color quad, see DrawScreenFadeOverlay) and as a
  * generic non-visual elapsed/duration completion timer ("GrowState" - see
- * AdvanceGrowState) for unrelated progress gates (e.g. in GameBoot). The mechanism is SetScreenFadeOverlayThresholds ->
+ * AdvanceScreenFadeOverlay) for unrelated progress gates (e.g. in GameBoot). The mechanism is SetScreenFadeOverlayThresholds ->
  * DrawScreenFadeOverlay -> LerpVec4.
  *
  * Fields:
@@ -53,7 +53,7 @@ typedef enum ScreenFadeOverlayEasing {
  *    elapsed always starts at kScreenFadeOverlayZero (0.0)
  *    (SetScreenFadeOverlayThresholds's own store); duration is the caller-
  *    supplied fade length. These are also the exact fields AdvanceScreenFadeOverlay
- *    (AdvanceGrowState) grows/clamps every frame while kind is 1 or 2.
+ *    (AdvanceScreenFadeOverlay) grows/clamps every frame while kind is 1 or 2.
  *  - colorStart/colorEnd: the lerped RGBA color's start (t=0) and end (t=1)
  *    endpoints (see Color4f above).
  *  - z: the Z/depth value used for all 4 vertices of DrawScreenFadeOverlay's

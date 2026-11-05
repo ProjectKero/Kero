@@ -6,7 +6,7 @@
 
 /* The 3 per-language string-table families SetLanguageStringTables
  * selects, each an array of a shared entry struct. */
-/* Indexed by item id (ShopStateUpdate, DrawVsArenaItemShop,
+/* Indexed by item id (UpdateShopState, DrawVsArenaItemShop,
  * DrawLevelPicwickMenu). 20 entries: the 18 stocked items
  * (#1 Frog-Fuel .. #18 Big 10 Bang) followed by 2 frog-character bios
  * (Sebastian/Slugger). */
@@ -36,7 +36,7 @@ typedef struct {
  * 24 mostly unrelated UI strings (Options-menu descriptions, VS-mode
  * ruleset blurbs, inventory messages), read at fixed slots by
  * DrawHolePreviewModeSelector, DrawBottleCapGalleryPanel,
- * UpdateHolePreviewState, ScorecardStateUpdate and
+ * UpdateHolePreviewState, UpdateScorecardState and
  * DrawLevelPicwickMenu. It also holds 2 small runs (a 5-entry
  * item action-kind prompt selected by `kind` 0-4, and a 2-entry frog
  * action prompt selected by a direction/equality test) and a 3-entry

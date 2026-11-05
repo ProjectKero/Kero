@@ -77,7 +77,7 @@ ParticleTask *AllocParticleTaskFromPreset(Actor *unused, s32 kind, s32 count, Ve
  * @note Size: 0x168
  * @note Match: 100%
  *
- * Called from LevelStateUpdate's per-other-player visibility loop once
+ * Called from UpdateLevelState's per-other-player visibility loop once
  * per other active/visible player whose actor has +0x10 bit 0x40 set.
  *
  * Builds a channel matrix (`GetChannelMtx(1, mtx)`/`TransposeMtx44InPlace(mtx)`):

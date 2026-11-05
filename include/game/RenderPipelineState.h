@@ -50,14 +50,14 @@ typedef enum RenderMtxChannel {
 #define TEV_PRESET_APPLIED 0x80
 
 /* Light slot (g_renderState.lights[8], 0x60 bytes): a 0x20-byte header
- * DrawItemListSetup accumulates from, then the GXLightObj
+ * ApplyDrawItemList accumulates from, then the GXLightObj
  * FlushChannelState passes to GXLoadLightObjImm. */
 typedef struct LightRecord {
     u16 type;         /* +0x0 - a LightDesc type: 1 point, 2 spot, 3 directional */
     u16 flags;        /* +0x2 - LightDesc.flags & 7 */
     Vec pos;          /* +0x4 - world space (point/spot) */
     Vec dir;          /* +0x10 - world space, normalized */
-    s32 ambient;      /* +0x1C - packed GXColor; DrawItemListSetup sums the enabled lights' into the channel ambient color */
+    s32 ambient;      /* +0x1C - packed GXColor; ApplyDrawItemList sums the enabled lights' into the channel ambient color */
     GXLightObj obj;   /* +0x20 */
 } LightRecord;
 
@@ -263,7 +263,7 @@ typedef struct RenderState {
      * fires: the projection matrix's [2][2], cached by SetChannelMtx. */
     f32 projDepthScale;
     s32 dirtyChannelMask;
-    u8 drawListApplied;  /* set to 1 by DrawItemListSetup; nothing reads it */
+    u8 drawListApplied;  /* set to 1 by ApplyDrawItemList; nothing reads it */
     /* Packed clear-mode byte set by SetCopyClearParams: bit7 = a one-shot
      * "GXSetCopyClear needs reapplying" flag (cleared once consumed by
      * FinishFrameCopy), bit1 = the value RenderOptionCode 0xE
@@ -275,7 +275,7 @@ typedef struct RenderState {
      * when asked for this ID; it and SetDrawItemList reset it to 0xFFFF
      * (none), the latter whenever drawItemList changes. */
     u16 cachedTextureId;
-    struct DrawItemList *drawItemList; /* DrawItemListSetup */
+    struct DrawItemList *drawItemList; /* ApplyDrawItemList */
     /* Lighting-flush cluster: when lightingEnabled is set,
      * FlushChannelState (game/RenderPipeline.c) computes
      * `lightEnableMask & lightRequestMask` and, only if that differs from
@@ -365,7 +365,7 @@ typedef struct RenderState {
     u8 texGenDirtyMask;    /* +0x6E9: bit n -> texGens[n] needs GXSetTexCoordGen2 */
     u8 drawListNumTexGens; /* +0x6EA: highest texgen index the bound draw list uses, plus 1 */
     /* Texture slots whose texture matrix (channel 6+n and 0x10+n) was set;
-     * DrawItemListSetup and ResetRenderState put those back to identity
+     * ApplyDrawItemList and ResetRenderState put those back to identity
      * and clear the bits. Not a SetRenderOption target. */
     u8 texMtxSlotMask;
     u8 unused6EC;          /* +0x6EC: write-only: ResetRenderState clears it, nothing reads it */
@@ -409,7 +409,7 @@ typedef struct RenderState {
     TexObjCache *texObjCache;       /* +0x116C: the loaded textures */
     TexObjCacheEntry *texObjs[8];  /* +0x1170: bound to GX_TEXMAP0-7 by GXLoadTexObj when texObjDirtyMask says so */
     Mtx44 texMtx[10];      /* +0x1190: GX_TEXMTX0-9 (SetChannelMtx chan 6-15) */
-    Vec reflectionCenter;  /* +0x1410: copied in by SetReflectionCenter; transformed by chanMtx[2] in DrawItemListSetup */
+    Vec reflectionCenter;  /* +0x1410: copied in by SetReflectionCenter; transformed by chanMtx[2] in ApplyDrawItemList */
     u8 pad141C[4];
 } RenderState;
 

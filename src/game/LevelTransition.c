@@ -55,7 +55,7 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Qsort comparator (see the sole real caller, game/SortLevelTransitionPlayers.c:
+ * Qsort comparator (see the sole real caller, SortLevelTransitionPlayers (game/LevelTransition.c):
  * `qsort(g_levelTransitionParams + 4, g_levelTransitionParams[2], 0x24,
  * (_compare_function) CompareLevelTransitionParamRecords)`) - a plain
  * signed-32-bit subtraction of both records' `score`.

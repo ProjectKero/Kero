@@ -199,7 +199,7 @@ static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 
  * @note Match: 100%
  *
  * Sets the gate byte that picks the direction of the g_strokePlayRamp ramp in
- * StrokePlayLevelState (unrelated to the throw kind).
+ * UpdateLevelStateStrokePlay (unrelated to the throw kind).
  */
 void SetStrokePlayRampGate(s32 rampUp) {
     g_strokePlayRampUp = rampUp;
@@ -278,7 +278,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * @note Match: 100%
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
- * sibling of LevelStateAttractMode's own InitLevelStateAttractMode
+ * sibling of attract mode's InitLevelStateAttractMode
  * (itself a sibling of Champion mode's InitLevelState): allocates and
  * zeroes the same 0x86B0-byte `g_levelData` blob, copies the same
  * course/mode byte pair out of `g_levelTransitionParams` (`+0x85F0`=course
@@ -313,7 +313,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * 2) Resets ambient sound channels 7 down to 4 (inclusive) at INIT time
  *    (`do { StopAmbientTrack(i); } while (i-- >= 4)`, i starting at 7).
  *    Attract Mode (and Champion) only run this exact
- *    sweep at EXIT time (see LevelStateExitAttractMode's own top
+ *    sweep at EXIT time (see ExitLevelStateAttractMode's own top
  *    comment) - StrokePlay's init runs it a SECOND time, immediately after
  *    copying the course/mode byte pair, before touching DVD state at all.
  *
@@ -324,7 +324,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  *
  * 4) No "already-shuffled round-data" special case: Attract Mode's own init
  *    has an extra block (gated on `g_attractCourseStep`) that feeds a pre-shuffled
- *    `NewGameSetup.c` course-table entry into the newly spawned main actor's
+ *    `AdvanceAttractModeCourse (game/AttractMode.c)` course-table entry into the newly spawned main actor's
  *    height/pitch fields when this level was entered via the "Start a game"
  *    flow. StrokePlay's init has NO such block anywhere - it goes straight
  *    from the per-player registration loop into the entity-spawn loop.
@@ -351,7 +351,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * Spawn loop notes: `LoadStateScene`'s 4th argument is `PickStrokePlayKinds`.
  * The rotation matrix is a local Mtx44 built by `RotYToMtx44` from the
  * per-course carousel angle at `tmpl+0x14`; its 3x3 upper-left submatrix is
- * copied into the object's rotation, as in WorldHubStateInit's spawn loop.
+ * copied into the object's rotation, as in InitWorldHubState's spawn loop.
  */
 void InitLevelStateStrokePlay(void) {
     Scene *scene;

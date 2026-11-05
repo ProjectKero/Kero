@@ -139,12 +139,12 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * as a direct index into `g_levelTransitionParams`), resets 2 persistent
  * 4-byte per-hole result arrays living inside `g_levelTransitionParams`
  * itself (`+0x14..0x17` for player 0, `+0x38..0x3B` for player 1 - i.e.
- * this reuses the SAME global `LevelStateExit`'s own per-player
+ * this reuses the SAME global `ExitLevelState`'s own per-player
  * copy-out already writes `field0x7C`/rank into, just past the 4-player
  * array's own 0x90-byte span). Then - EVERY time the scorecard is shown,
  * not just hole 0 - compares the 2 players' own RUNNING CUMULATIVE
  * hole-win counts (`g_levelTransitionParams[0x10]` vs `[0x34]`, the SAME
- * 2 fields `ScorecardStateUpdate`'s own `UpdateScorecardState`
+ * 2 fields `UpdateScorecardState`'s own `UpdateScorecardState`
  * checks for equality) and stamps the CURRENT hole's own result slot
  * (indexed by `g_currentSaveSlot+0x41`) with +1/0/-1 (player 0 ahead/
  * tied/behind so far), the exact mirror image into player 1's own array.
@@ -162,7 +162,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * If `ctx+0x18 == 0` (the normal, non-head-to-head scorecard - Stroke
  * Play or Champion): builds a full DESCENDING RANKING of all
  * `g_levelTransitionParams[2]` players by their own `+0x10` field (the
- * SAME `field0x7C` "score/time value" `LevelStateExit`'s own
+ * SAME `field0x7C` "score/time value" `ExitLevelState`'s own
  * per-player copy-out writes) via a real selection-sort ("repeatedly pick
  * the highest not-yet-picked value" using a stack-local `used[]` marker
  * array, zero-initialized) - ties correctly share the same rank
@@ -177,7 +177,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * showing, not incrementally during gameplay.
  *
  * Neither ranking is computed from raw per-hole throws - both consume the
- * `field0x7C`/rank values `LevelStateExit`'s per-player copy-out produces
+ * `field0x7C`/rank values `ExitLevelState`'s per-player copy-out produces
  * every time a level exits - but this function is where those values are
  * turned into a win determination (a sorted placement, or a head-to-head
  * ahead/behind/tied comparison). `InitResultsState` only reads an
@@ -406,8 +406,8 @@ void InitScorecardState(void) {
  * @note Match: 100%
  *
  * Exit handler for game state 9 (scorecard). See
- * ScorecardStateInit (InitScorecardState) and
- * ScorecardStateUpdate (UpdateScorecardState) for this same
+ * InitScorecardState (InitScorecardState) and
+ * UpdateScorecardState (UpdateScorecardState) for this same
  * state's `init`/`update`.
  */
 void ExitScorecardState(void) {

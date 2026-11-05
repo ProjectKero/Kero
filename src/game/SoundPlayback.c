@@ -27,7 +27,7 @@ s8 g_volumeLevels[4] = {0, 60, 100, 127};
  * @note Match: 100%
  *
  * Does nothing; takes (and ignores) the level message argument its caller
- * LevelStateUpdate sets up.
+ * UpdateLevelState sets up.
  */
 void OnLevelMessageClosed(s32 message) {
 }
@@ -352,7 +352,7 @@ BOOL StopSfx(SND_VOICEID vid) {
  * @note Match: 100%
  *
  * Stops the music stream (forwards to CancelMusicStream).
- * Callers are ExitLevelState (LevelStateExit) and
+ * Callers are ExitLevelState (ExitLevelState) and
  * SoundTestState.
  */
 void StopMusicStream(void) {

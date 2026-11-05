@@ -116,8 +116,7 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
  *
  * Takes the actor pointer directly (not an KeroFiber/list[-N]
  * indirection like the g_keroNatives-siblings in this same family -
- * see
- * InitActorExtraDataPositionFields/game/SetActorExtraDataFloatField0xC.c)
+ * see the natives in game/GimmickNatives.c)
  * and writes 2 fields of its ModelExtraData: markerSfx (+0x114)
  * and markerTime (+0x7E).
  */

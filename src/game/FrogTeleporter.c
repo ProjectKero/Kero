@@ -458,7 +458,7 @@ void SetFrogTeleporterLaunch(Actor *actor, f32 speed, f32 angle) {
  *
  * Writes ctx's own extra-data buffer at +0x6C/+0x70/+0x74: pitch
  * (degrees->radians), a value stored verbatim, and yaw (degrees->radians).
- * Called from ForwardIntThreeFloats1's OpSetFrogTeleporterLaunchSpread, one
+ * Called from OpSetFrogTeleporterLaunchSpread, one
  * of 4 setters of the same form (see SetTinyTeeLaunchSpread,
  * SetSmushySpread, SetBlizzardMonsterLaunchSpread for the others).
  */

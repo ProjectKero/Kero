@@ -939,7 +939,7 @@ s32 UpdateWorldHubMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * (WORLD_HUB_PHASE_MENU) "line 3" choice and built the same way. The
  * first frame opens the 3-line quit menu ("Save and Quit", "Quit without
  * saving", "Return") via `SetupHelpPopupWidget(8, 0,
- * GetResourceSlot(9))` (kind 8: see game/SetupHelpPopupWidget.c's own
+ * GetResourceSlot(9))` (kind 8: see SetupHelpPopupWidget's own
  * kind switch - box position (0xAC,0xA4), 3-line per-language `g_helpPopupTexts6`
  * table).
  *
@@ -995,14 +995,14 @@ s32 UpdateWorldHubQuitMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * - 0: opens the 4-line goods category menu (toys, objects, fashion,
  *   makeover) via
  *   `SetupHelpPopupWidget(9, 0, GetResourceSlot(9))` (kind 9: see
- *   game/SetupHelpPopupWidget.c's own kind switch - box (0x9C,0x98), `g_goodsCategoryNames`
+ *   SetupHelpPopupWidget's own kind switch - box (0x9C,0x98), `g_goodsCategoryNames`
  *   table, plus its own per-category "none unlocked" bit tests) into
  *   `state->activePopupWidget`; advances its own sub-state to 1.
  * - 1: polls that widget. Once a category line is chosen: if the result
  *   is negative, closes the widget and goes back up to
  *   WORLD_HUB_PHASE_MENU. Otherwise opens a SECOND, detail-list widget
  *   via `SetupHelpPopupWidget(10 + category, 0, GetResourceSlot(9))` - kinds 10-13 are
- *   game/SetupHelpPopupWidget.c's own per-bit-range unlocked-goods
+ *   SetupHelpPopupWidget's own per-bit-range unlocked-goods
  *   lists, one per category - clears bit 0x4000 of
  *   that new widget's own +0x28 flags halfword (real per-bit meaning
  *   unconfirmed), and advances its own sub-state to 2.
@@ -2034,7 +2034,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
  * @note Match: 100%
  *
  * Returns g_selectScreenState's own +0x1C field if g_selectScreenState is non-NULL, else
- * NULL. Sole caller is CheckObjectTrigger (ObjectTriggerCheck),
+ * NULL. Sole caller is CheckObjectTrigger (CheckObjectTrigger),
  * which uses the result as a target object pointer when g_gameStateIndex is
  * GAME_STATE_WORLD_HUB (3).
  */

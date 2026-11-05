@@ -90,7 +90,7 @@ extern u8 g_holeModePairs[6][2];
 /* Per hub-world course, which others it conflicts with (WorldHub's FUV object lists). */
 extern u8 g_fuvConflicts[34][4];
 
-/* Per character (characterId): the rival's LevelTransitionPlayer.frogKind in
+/* Per character (characterId): the rival's LevelTransitionPlayerRecord.frogKind in
  * a Champion mode course (SetupChampionCourseHole). */
 extern u8 g_rivalPresetIds[20];
 

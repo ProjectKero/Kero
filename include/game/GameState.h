@@ -91,7 +91,7 @@ typedef enum GameStateIndex {
                                        * texture pack). Where save.db itself is loaded is not known. */
     GAME_STATE_SAVE_SLOT_SELECT = 11, /* the "PLAY WHICH GAME?" 4-save-slot picker: reads the four save-slot records from
                                        * g_saveDataBuffer and draws each one's localized "Play Time" / "Money" / "NEW"
-                                       * labels (SaveSlotSelectDraw). Reached from UpdateMainMenuState's "Start a game"
+                                       * labels (DrawSaveSlotSelectScreen). Reached from UpdateMainMenuState's "Start a game"
                                        * (via FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD), UpdateHolePreviewLogic's B-button quit
                                        * path, and UpdateWorldHubTransitionOut's pendingTransitionKind == 1. See
                                        * GAME_STATE_SAVE_SLOT_DELETE, which shares this implementation. */
@@ -220,7 +220,7 @@ extern s16 g_prevGameStateIndex;
 
 /* How energetic a frog is, PlayerKindPreset.energy: it scales the launch speed (g_launchSpeedScales),
  * picks the frog's portrait in the HUD and the colour of the ring around it. The scripts move it
- * (SetFrogEnergy: flies, portals, the target web's shock) and so do the fuel items; the Power-Star
+ * (OpSetFrogEnergy: flies, portals, the target web's shock) and so do the fuel items; the Power-Star
  * keeps it from getting worse. */
 typedef enum FrogEnergy {
     FROG_ENERGY_MAX = 0,         /* rainbow ring, spiral eyes; the strongest launch (1.2) */

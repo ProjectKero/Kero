@@ -3160,7 +3160,7 @@ void FlushChannelState(void) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Sets the point DrawItemListSetup's reflection texgen transforms by
+ * Sets the point ApplyDrawItemList's reflection texgen transforms by
  * chanMtx[2] (RenderState.reflectionCenter); DrawShapePrimitive centers it on a
  * primitive's bounding box.
  */

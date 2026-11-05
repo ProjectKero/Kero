@@ -18,17 +18,17 @@ typedef struct CardFileRecord {
     u8 pad5B24[0x1C];
 } CardFileRecord;
 
-/* State of the memory-card worker - see game/StopCardWorkerThread.c,
- * game/CardWorkerThread.c and game/CardWorkerJobs.c. This is a tiny mutex/cond-guarded async job
+/* State of the memory-card worker - see StopCardWorkerThread (game/CardWorker.c),
+ * game/CardWorker.c. This is a tiny mutex/cond-guarded async job
  * queue: a bunch of small "submit a card job, or if one's already
  * outstanding just return the last cached result" wrapper functions
- * (game/CardWorkerJobs.c, game/StopCardWorkerThread.c) hand a
+ * (game/CardWorker.c) hand a
  * (channel, opcode, arg1, arg2) tuple to a single background OSThread
  * (g_cardWorkerThread, started by StartCardWorkerThread) that
  * dispatches on `opcode` and does the actual
  * dolphin/card.h CARD* call (CARDMount/CARDUnmount/CARDFormat/
  * CARDFastDelete/CARDGetStatus+CARDFastOpen+CARDRead/CARDOpen+CARDRead,
- * see game/CardWorkerThread.c's own CardWorkerThreadMain). Opcode 9
+ * see game/CardWorker.c's own CardWorkerThreadMain). Opcode 9
  * is special-cased as "stop the thread" rather than a CARD call - see
  * StopCardWorkerThread.
  *

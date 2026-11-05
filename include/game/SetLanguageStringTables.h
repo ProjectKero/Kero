@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Applies a language ID to the game's active string tables
- * (OptionsLanguageSetting accepts 1 and 2). */
+ * (UpdateLanguageSettingScreen accepts 1 and 2). */
 void SetLanguageStringTables(s32 language);
 
 #endif

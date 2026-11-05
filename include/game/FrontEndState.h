@@ -9,8 +9,8 @@
 #include "game/PadTriggerPopup.h"
 
 /*
- * The front-end state block shared by every g_frontEndPhaseHandlers phase
- * (FrontEndPhases), which each phase calls `item`; held in
+ * The front-end state block shared by every g_frontEndPhaseHandlers phase,
+ * which each phase calls `item`; held in
  * `g_frontEndState`.
  *
  * InitFrontEndState allocates it (0x500 bytes, zeroed) and sets `phase` to
@@ -37,13 +37,13 @@ typedef struct FrontEndState {
     u8 phase;             /* 0x00 - a FrontEndPhase value (game/FrontEndPhase.h) */
     u8 prevPhase;         /* 0x01 - a FrontEndPhase value (game/FrontEndPhase.h) */
     u8 initialized;       /* 0x02 - also used by
-                            * OptionsLanguageSetting's own FRONT_END_PHASE_LANGUAGE_SETTING as
+                            * FRONT_END_PHASE_LANGUAGE_SETTING (UpdateLanguageSettingScreen) as
                             * a 0/1/2 sub-step counter, same "own byte 2"
                             * convention every phase reuses. */
     u8 cursor;            /* 0x03 */
     f32 promptScale;      /* 0x04 - ALSO written
                             * (to g_menuCursorScaleMin, never read back) by
-                            * OptionsLanguageSetting's own FRONT_END_PHASE_LANGUAGE_SETTING on
+                            * FRONT_END_PHASE_LANGUAGE_SETTING (UpdateLanguageSettingScreen) on
                             * entry - i.e. this is really a generic
                             * "whichever phase is active gets a scratch
                             * float here" slot, not exclusively the title-
@@ -57,7 +57,7 @@ typedef struct FrontEndState {
     u8 xHeld;             /* 0x24 - X is held; read and reset by the
                             * dispatcher (UpdateFrontEndState) to gate
                             * the helpOverlayHandle widget below, and
-                            * reset to 0 by OptionsLanguageSetting's
+                            * reset to 0 by UpdateLanguageSettingScreen's
                             * own FRONT_END_PHASE_LANGUAGE_SETTING on entry */
     /* 0x25-0x29: the options menu's copies of the GameSettings it edits */
     u8 stereoMono;        /* 0x25 - GameSettings.optionFlags bit 0: 0/1 */
@@ -107,7 +107,7 @@ typedef struct FrontEndState {
     u8 pad_a8[0x430];     /* 0xA8-0x4D7 - unknown */
     LanguageMenuState languageMenu; /* 0x4D8-0x4F3 - FRONT_END_PHASE_LANGUAGE_SETTING's own private
                             * UpdateLanguageSelectMenu/DrawLanguageSelectMenu
-                            * widget instance (OptionsLanguageSetting),
+                            * widget instance (UpdateLanguageSettingScreen),
                             * the same reusable widget GameBoot's
                             * separate boot-time scratch buffer also embeds
                             * (a DIFFERENT allocation, not this one - see

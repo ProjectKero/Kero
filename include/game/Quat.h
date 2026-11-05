@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 
 /* Converts a unit quaternion (x,y,z,w) into a 4x4 pure-rotation matrix -
- * see game/QuatToMtx44.c for the real formula. */
+ * see QuatToMtx44 (game/Quat.c) for the real formula. */
 void QuatToMtx44(Mtx44 dst, Quaternion *quat);
 
 /* A rotation as a unit axis and an angle in radians about it. */
@@ -38,7 +38,7 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m);
 void QuatToMtx33(Mtx33 dst, Quaternion *q);
 
 /* Spherical linear interpolation between two quaternions (x,y,z,w each).
- * Result is written to `outQuat` (also returned - see game/QuatSlerp.c). */
+ * Result is written to `outQuat` (also returned - see QuatSlerp (game/Quat.c)). */
 Quaternion *QuatSlerp(Quaternion *outQuat, Quaternion *fromQuat, Quaternion *toQuat, f32 ratio);
 
 #endif

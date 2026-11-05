@@ -28,7 +28,7 @@ BOOL IsWorkerThreadRunning(WorkerThreadBlock *block);
 void DestroyWorkerThread(struct LevelData *level);
 
 /* Loads one DVD asset-table entry, LZ-decompresses it if compressed, and
- * returns the decompressed buffer. See game/LoadDvdAssetEntry.c.
+ * returns the decompressed buffer. See LoadDvdAssetEntry (game/LoadLevelThread.c).
  * `path` is the ADDRESS of a `char*` format-string slot inside one
  * of the game's DVD asset-descriptor tables (e.g. g_stateAssetTable /
  * g_titleCatPath) - forwarded verbatim to LoadStreamFile, never dereferenced

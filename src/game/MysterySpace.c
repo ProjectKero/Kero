@@ -114,7 +114,7 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 radius) {
  * Spawns 17 coded actor, one per slot at g_actorTable[0x12B + i]
  * (0x4AC / 4 == 0x12B), reading each slot's own sub-object's +0x14 u16 as
  * AllocActor's shapeIndex. Stores the new actor pointers into the shared
- * g_gimmickModelActors table (see game/SetMysterySpacePrize.c), gives each a
+ * g_gimmickModelActors table (see SetMysterySpacePrize (game/MysterySpace.c)), gives each a
  * (9,9,9) scale, and OR's in flags 0x30000040.
  *
  */
@@ -166,7 +166,7 @@ s32 GetMysterySpaceKind(Actor *actor) {
  * @note Match: 100%
  *
  * Part of the Mystery Space cluster (between
- * game/GetMysterySpaceRadius.c and game/GetMysterySpaceKind.c).
+ * GetMysterySpaceRadius (game/MysterySpace.c) and GetMysterySpaceKind (game/MysterySpace.c)).
  * Stores `value`'s low byte as the MysterySpaceExtraData mode; only when
  * `value == 1` does it ALSO set the actor's draw kind to 13 (0xD) - the
  * same 6-bit field InitWaterSplash sets (to 2 there).

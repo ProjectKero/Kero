@@ -56,7 +56,7 @@ void InitMusicStream(void);
 /* GetAppliedSoundMode through a forwarder. */
 s32 GetSoundMode(void);
 
-/* A no-op hook LevelStateUpdate calls with 0. */
+/* A no-op hook UpdateLevelState calls with 0. */
 void OnLevelMessageClosed(s32 message);
 
 void InitSoundBankAndAmbientChannels(void);

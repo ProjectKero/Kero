@@ -770,7 +770,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * dispatch table. First runs RunGashaponFrames, the screen's phase machine,
  * unconditionally. The per-frame draw only runs when g_frameUpdateSuspended
  * is zero - the same gate every other GAME_STATE_*'s `update` checks (see
- * ShopStateUpdate).
+ * UpdateShopState).
  *
  * The draw itself: resets the render state, paints a gradient fullscreen
  * quad, binds the texture of the render slot in g_actorTable[4] and draws a
@@ -786,7 +786,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * that box and DrawGashaponPrizePopup(state) for case 4, and only
  * DrawGashaponPrizePopup for case 11. Finishes with the same "flush the
  * screen-fade overlay/fade state, then finish the frame" tail as every
- * other GAME_STATE_*'s `update` (see ShopStateUpdate).
+ * other GAME_STATE_*'s `update` (see UpdateShopState).
  */
 void UpdateGashaponState(s32 elapsedFrames) {
     GashaponState *state = g_gashaponState;

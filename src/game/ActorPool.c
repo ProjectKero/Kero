@@ -35,22 +35,22 @@ ActorPool *AllocActorPool(s32 count) {
  * Iterates ctx's own fixed-stride (0x80-byte) node array (base at ctx+0x10,
  * count at ctx+8) and, for each node whose +0x16 "in use" flag is set, runs
  * the same release logic as ReleaseActor's inner branch (see
- * game/ReleaseActor.c): calls the optional g_poolNodeReleaseHook, frees
+ * ReleaseActor (game/ActorPool.c)): calls the optional g_poolNodeReleaseHook, frees
  * the node's own +0x74 sub-object via Z_Free unless the node's +0x10
  * flags word has its top bit set, clears +0x16, pushes the node onto its own
  * +0xC pool's freelist - but WITHOUT UnpoolActor's list-removal step and
  * WITHOUT ReleaseActor's "node has children" (+8) skip-check, since
  * this bulk-releases every node in the array unconditionally rather than
  * removing one live node from a list. Finishes by zeroing ctx's own +8
- * (count) and +0xC fields. `ctx` is game/AllocActorPool.c's returned
+ * (count) and +0xC fields. `ctx` is AllocActorPool's returned
  * buffer - g_scene+0x48, the actor pool ActorTree pulls slots from (see
  * InitScene/ResetScene): that allocator's `count` store at +4 is the
  * array's fixed CAPACITY (0x400 here), while +8 is a separate live-count
  * that starts at 0 and only grows as actors are allocated - different
  * fields of the same 0x10-byte header. The header's +0 field is set by
- * SetActorPoolShapeTable (game/SetActorPoolShapeTable.c) right after
+ * SetActorPoolShapeTable (game/ShapeVertexBuffers.c) right after
  * allocation to point at a companion 0x200-entry word array
- * (game/AllocShapeTable.c's g_scene+0x4C).
+ * (AllocShapeTable's g_scene+0x4C).
  */
 void ReleaseAllPoolNodesInArray(ActorPool *ctx) {
     ActorPool *pool;
@@ -141,7 +141,7 @@ PoolNodeReleaseFunc g_poolNodeReleaseHook;
  * @note Match: 100%
  *
  * Sets the global g_poolNodeReleaseHook to `hook`. Sibling of
- * game/SetActorPool.c (same shape, different global).
+ * SetActorPool (game/PoolNodeList.c) (same shape, different global).
  */
 void SetPoolNodeReleaseHook(PoolNodeReleaseFunc hook) {
     g_poolNodeReleaseHook = hook;

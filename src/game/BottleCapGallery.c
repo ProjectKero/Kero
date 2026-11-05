@@ -587,7 +587,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
 /*
  * 3-iteration Newton-Raphson refined reciprocal square root - the same
- * classic Gekko paired-single idiom as Vec3NormalizeH's
+ * classic Gekko paired-single idiom as NormalizeVec3's
  * NormalizeVec3 (y1 = y0 * 0.5*(3 - x*y0^2)), but chained 3 times instead
  * of once for extra precision, starting from the ps_rsqrte estimate. */
 static f32 RsqrtNewtonRaphson3(register f32 x) {

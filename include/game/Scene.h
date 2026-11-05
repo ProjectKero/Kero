@@ -256,7 +256,7 @@ typedef struct Scene {
      * Released (FreeShapeTexAnimNoisyUVs) and zeroed by ResetScene. */
     void *spawnQueueAHead;
     /* +0x28: the current player's actor while the player-state update runs
-     * (LevelStateUpdate and siblings set and clear it). DrawSceneFrame
+     * (UpdateLevelState and siblings set and clear it). DrawSceneFrame
      * aims the active view's focus data at its bounds. */
     Actor *focusNode;
     /* +0x2C: an inline pointer array stored in the struct itself, not a
@@ -272,7 +272,7 @@ typedef struct Scene {
      * (AllocActorPool(0x400) in InitScene,
      * released via ReleaseAllPoolNodesInArray in
      * ResetScene). ActorTree/
-     * game/AllocActorSlot.c pull slots from this exact array. */
+     * AllocActorSlot (game/ActorPool.c) pull slots from this exact array. */
     ActorPool *actorPool;
     /* +0x4C: allocated via AllocShapeTable(0x200) in
      * InitScene, released via ResetShapeTable in

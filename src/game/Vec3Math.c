@@ -168,7 +168,7 @@ f32 ComputeDistance3D(register f32 *delta) {
  *
  * `sqrt(delta[0]^2 + delta[2]^2)` - a horizontal/XZ-plane distance
  * (`delta[1]`/y is never read). Computed via the same `x *
- * rsqrte(x)`-refined-by-one-Newton-Raphson-step idiom as Vec3NormalizeH (same
+ * rsqrte(x)`-refined-by-one-Newton-Raphson-step idiom as NormalizeVec3 (same
  * `kRsqrtNRCoeffs` coefficients, same `kZeroFloat` skip-if-already-zero gate
  * returning the exact input unchanged), just returning the length itself
  * rather than normalizing a vector in place. Used by four of OpQueryShot's

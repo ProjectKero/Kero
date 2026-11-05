@@ -327,8 +327,8 @@ void PoolNodeReleaseHook(Actor *actor) {
  * @note Match: 100%
  *
  * Ground-snap step run as the last part of "finalize a freshly spawned
- * actor" (called by WorldHubStateInit, LevelStateAttractMode,
- * LevelStateStrokePlay, SpawnCharacterActor, always right
+ * actor" (called by InitWorldHubState, InitLevelStateAttractMode,
+ * InitLevelStateStrokePlay, SpawnCharacterActor, always right
  * after the actor's own position/scale fields are set up) - picks a
  * candidate ground Y for `actor` from up to 2 independent height sources
  * and, if it clears a sentinel floor, writes it into `actor`'s own

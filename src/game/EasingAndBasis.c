@@ -159,7 +159,7 @@ void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
  * Calls ResetSpiderGlobals (resets 6 s32
  * globals) then ResetFlyKindCounts (game/Fly.c,
  * resets 2 more). Sole caller is ExitLevelState
- * (LevelStateExit), called unconditionally as its very first
+ * (ExitLevelState), called unconditionally as its very first
  * step.
  */
 void ResetLevelExitState(void) {

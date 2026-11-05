@@ -6,7 +6,7 @@
 /* An array of 8 per-hardware-sound-channel entries, 8 bytes each:
  *
  *   - PlayAmbientTrack and StopAmbientTrack index it by channel (0-7);
- *     LevelStateExit stops channels 7 down to 2, and GameBoot plays
+ *     ExitLevelState stops channels 7 down to 2, and GameBoot plays
  *     tracks on channels 0 and 1 right after the language-select confirm.
  *   - UpdateAmbientSoundChannel, SetAmbientSoundChannelVolume and
  *     SetAmbientSoundChannel only touch slot [0]'s `phase`/

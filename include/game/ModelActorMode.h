@@ -2,7 +2,7 @@
 #define GAME_MODELACTORMODE_H
 
 /* What a render-slot model actor (type 4) does each frame: its subtype byte (Actor::subtype, +0x17), which
- * UpdateModelActor switches on. Event scripts change it with SetActorSubtype (a character is held in a pose with
+ * UpdateModelActor switches on. Event scripts change it with OpSetActorSubtype (a character is held in a pose with
  * HELD and put back to WALKER afterwards). Type-12 actors keep an ActorCode there instead. */
 typedef enum ModelActorMode {
     MODEL_MODE_INERT = 0,               /* does nothing each frame */

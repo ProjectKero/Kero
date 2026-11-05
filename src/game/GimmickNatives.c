@@ -4007,8 +4007,7 @@ void OpPlayStreamTrack(KeroFiber *record, s32 *stack) {
  * @note Match: 100%
  *
  * Stops the music stream (StopMusicStream, in
- * game/LevelExitDebugFlagAndSoundThunks.c, which forwards to
- * CancelMusicStream). Reached only through g_keroNatives.
+ * game/SoundPlayback.c, which forwards to CancelMusicStream). Reached only through g_keroNatives.
  */
 void OpStopMusicStream(KeroFiber *record, s32 *stack) {
     StopMusicStream();

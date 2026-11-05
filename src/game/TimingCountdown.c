@@ -180,11 +180,11 @@ void LatchTimingPress(s32 unused, s32 ticks, LevelData *level) {
  * @note Size: 0x328
  * @note Match: 100%
  *
- * Called once per frame from LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/
- * LevelStateUpdateAttractMode.c's own shared draw-path tail, right after
+ * Called once per frame from the shared draw-path tail of UpdateLevelState,
+ * UpdateLevelStateStrokePlay and UpdateLevelStateAttractMode, right after
  * DrawStickWigglePrompt and before the pending-message-formatting block
  * (DrawFormattedLevelMessage/DrawIndexedLevelBox). Entirely gated on `g_timingCountdown.enabled` (reset to 0
- * by StopTimingCountdown, game/GetTimingPressError.c) - draws nothing while
+ * by StopTimingCountdown, GetTimingPressError (game/TimingCountdown.c)) - draws nothing while
  * that flag is clear.
  *
  * Binds a texObjCache texture keyed on `g_levelData + 0x4F4`'s own +0x4
@@ -196,7 +196,7 @@ void LatchTimingPress(s32 unused, s32 ticks, LevelData *level) {
  * index 2 repeated up to 3 more times, then index 1 once more) via
  * `DrawQuadAtPoints` - the quad count is
  * `5 - g_timingCountdown.remaining`, i.e. the more remain, the fewer quads
- * are drawn. See game/GetTimingPressError.c's own top comment for what else
+ * are drawn. See GetTimingPressError's own top comment for what else
  * is known about g_timingCountdown.
  */
 void DrawTimingCountdown(void) {

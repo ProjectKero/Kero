@@ -152,7 +152,7 @@ void RumbleWaveformPulse(VibrationWaveformChannel *channel, f32 dt) {
  * @note Match: 100%
  *
  * Vibration-waveform table entry 2 of 4 (g_rumbleWaveformSteps[2] - see
- * game/AdvanceRumbleWaveforms.c's own doc comment for the table). Decrements the
+ * AdvanceRumbleWaveforms's own doc comment for the table). Decrements the
  * channel's own level (+0x4) by `dt`; once it drops to/below zero, clears the
  * "active" bit and pins +0x10 to zero. Otherwise ramps +0x10 toward a bound:
  * if the "direction" flag (+0x2) is clear, ramps up by rate +0x14 toward max
@@ -230,7 +230,7 @@ void RumbleWaveformSine(VibrationWaveformChannel *channel, f32 dt) {
  * @note Match: 100%
  *
  * Per-frame "advance the vibration waveform" driver: for each of the 4
- * channels in `table` (game/InitRumbleChannelPattern.c's own array) with a
+ * channels in `table` (InitRumbleChannelPattern's own array) with a
  * waveform selected (`flags.kind` non-zero), calls that waveform's
  * g_rumbleWaveformSteps entry with `(channel, dt)`.
  */

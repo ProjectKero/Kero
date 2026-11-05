@@ -17,8 +17,8 @@ VsSetupStringTable *g_activeVsSetupStringTable = &g_vsSetupStringTableJapanese;
  * other value is a no-op (leaves all 4 selectors unchanged).
  *
  * Callers pass either `g_gameSettings.language` (SetGameLanguage,
- * OptionsLanguageSetting) or the literal `1` (English) as a hard
- * fallback (GetLanguage, FrontEndPhases) - see those files' own
+ * UpdateLanguageSettingScreen) or the literal `1` (English) as a hard
+ * fallback (GetLanguage, g_frontEndPhaseHandlers) - see those files' own
  * comments.
  */
 void SetLanguageStringTables(s32 language) {

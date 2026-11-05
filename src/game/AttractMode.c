@@ -417,7 +417,7 @@ void InitLevelStateAttractMode(void) {
         level->playerCount++;
     }
 
-    /* Optional "already-shuffled" round-data feed from NewGameSetup.c's
+    /* Optional "already-shuffled" round-data feed from AdvanceAttractModeCourse's
      * own multi-tick "start a new game" sequence - only live when this
      * level was entered via that exact flow. */
     entry = GetAttractCourseEntry(g_attractCourseStep);
@@ -764,7 +764,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         {
             /* BOTH calls read pad slot 0's own `trg` field
              * directly - NOT an OR across every active player's pad like
-             * LevelStateUpdate's own equivalent block. */
+             * UpdateLevelState's own equivalent block. */
             UpdateActiveWidgetRecords((level->pads[0])->trg, (1.0f / 30.0f));
             UpdateActivePadTriggerPopupRecords(1.0f / 30.0f, (level->pads[0])->trg);
         }

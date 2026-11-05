@@ -5,7 +5,7 @@
 #include "game/Color4f.h"
 #include "game/ScreenFadeOverlay.h"
 
-/* Draws the shared screen-fade overlay. FrontEnd and LevelStateUpdate
+/* Draws the shared screen-fade overlay. FrontEnd and UpdateLevelState
  * call it with g_screenFadeOverlay when its dirty byte at +0 is set. */
 void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay);
 

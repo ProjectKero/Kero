@@ -38,7 +38,7 @@ typedef struct GameSettings {
 extern GameSettings g_gameSettings;
 
 /* Values of GameSettings.language. Every setter (SetGameLanguage,
- * OptionsLanguageSetting) falls back to 1 for anything else.
+ * UpdateLanguageSettingScreen) falls back to 1 for anything else.
  * g_languagePreviewStrings also has French/German/Italian string data
  * (values 3-5), but the selector is a 2-way English/Spanish toggle and no
  * code sets or compares against 3-5. */

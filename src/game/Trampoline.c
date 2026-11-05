@@ -158,7 +158,7 @@ s32 ResetSpidersSettled(void) {
  * g_spidersSettled/g_currentSpiderweb/g_spiderCount/g_spiderLoadCount to 0. Called
  * by ResetLevelExitState (game/EasingAndBasis.c), called
  * unconditionally as the first step of ExitLevelState
- * (LevelStateExit).
+ * (ExitLevelState).
  */
 void ResetSpiderGlobals(void) {
     g_ringShapeIndex = -1;
@@ -598,7 +598,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *    centre fan at +0x36c and 24 quads joining each ring to the next at
  *    +0x39c,
  *  - flushes the whole record from cache (DCFlushRange) and appends it
- *    to `g_scene->shapeTable` via game/AppendShapeTableEntry.c,
+ *    to `g_scene->shapeTable` via AppendShapeTableEntry (game/ShapeTable.c),
  *    returning ITS return value (the new shape's own index)
  *    as this function's own result - this is the value
  *    InitTrampoline caches into

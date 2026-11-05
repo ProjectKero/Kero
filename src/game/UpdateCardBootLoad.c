@@ -16,7 +16,7 @@
  * (`cardState->phase`) memory-card bring-up sequencer that mounts the card,
  * scans its directory into `cardState->records`, searches those records for
  * one whose CARDStat.fileName equals "RibbitKing" (the game's fixed save
- * file name - see game/CardWorkerJobs.c and game/SaveSlotSelect.c's
+ * file name - see game/CardWorker.c and game/SaveSlotSelect.c's
  * identical search), and
  * reads that file's contents in if found. `cardState->saveLoaded` (checked by
  * RunBootSequence right after this returns) records whether that read

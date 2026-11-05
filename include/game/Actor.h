@@ -64,7 +64,7 @@ typedef struct Actor {
     struct Actor *parent;     /* 0x00 - owning node, NULL at the root (LoadPoolNodeTree); a child's position is offset by it (QueueCallbackNodeDraw) */
     struct Actor *next;       /* 0x04 - sibling/walk-next link: CollectAabbNodesAlongClippedSegment walks it, QueryCollisionTreeRange follows the octree sibling chain */
     struct Actor *child;      /* 0x08 - first-child link of a "branch" tree node (QueryCollisionTreeRange, type == 2) */
-    void *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot.c) - NOT the free-list link, see listNext at +0x1C */
+    void *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot (game/ActorPool.c)) - NOT the free-list link, see listNext at +0x1C */
     u32 flags;                /* 0x10 - flag bits, see ACTOR_FLAG_*; low 2 bits identify shape-kind (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) */
     u16 shapeIndex;           /* 0x14 - the actor's scene shape-table index (g_scene->shapeTable,
                                * 8-byte entries): its model for render-slot actors, and the id
@@ -72,7 +72,7 @@ typedef struct Actor {
                                * take. Marker actors keep a marker kind here instead (InitSpinSwitch,
                                * g_motionTrailBuffer). -1 from AllocActor callers */
     u8 type;                /* 0x16 - actor node kind, see ActorType (0 = freed slot) */
-    u8 subtype;               /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */
+    u8 subtype;               /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/InitWorldHubState */
     s16 eventIndex;         /* 0x18 - actor-event script index, negative for none (ACTOR_FLAG_HAS_EVENT) */
     /* 0x1A: two bit views of the same word - per-byte, or packed render-slot/draw-kind.
      * Most actor init code sets the draw kind through the byte view. */
@@ -84,7 +84,7 @@ typedef struct Actor {
         };
         struct {
             u16 actorSlot : 10; /* 0x1A - 1-based g_actorTable slot (LoadPoolNodeTree) */
-            u16 drawKind : 6;    /* selects the node's draw callbacks (DrawModelNodes, DrawDepthSortedDraws) */
+            u16 drawKind : 6;    /* selects the node's draw callbacks (DrawShapeNode, DrawDepthSortedDraws) */
         };
     };
     struct Actor *listNext;   /* 0x1C - a list link apart from the tree's `next`: while the slot is
@@ -119,7 +119,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_SOLID 0x00000004 /* walkers collide with it: TestPointVsActor candidates, pushed out of by
                                      * PushSweepEndOutOfNode; gadgets clear it while they hold or launch the player */
 #define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* taken out of the octree onto Scene.detachedTableNodes (DetachFlaggedSceneNodes); the sweep queries skip it */
-#define ACTOR_FLAG_NO_FADE 0x00000020 /* never faded when it blocks the camera's view of the focus (DrawModelNodes); set on the gadgets */
+#define ACTOR_FLAG_NO_FADE 0x00000020 /* never faded when it blocks the camera's view of the focus (DrawShapeNode); set on the gadgets */
 #define ACTOR_FLAG_HIDDEN 0x00000040 /* not drawn: every draw path of DrawRenderTree/DrawTransformedSubtree skips it */
 #define ACTOR_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsActor) */
 #define ACTOR_FLAG_STEPPABLE 0x00000100 /* "step up onto this instead of colliding" (ResolveSweepVsCapsuleNode/ResolveActorSweepCollision) */
@@ -145,7 +145,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_UNUSED_2000000 0x02000000 /* only SpawnMeshParticleBurstActor sets it; no code, script or level data reads it */
 #define ACTOR_FLAG_ANIM_BLEND 0x04000000 /* drawn with DrawAnimBlendShapeNode instead of DrawShapeNode */
 #define ACTOR_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
-#define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - BuildNodeWorldToLocalMtx (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
+#define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - BuildNodeWorldToLocalMtx (applies 1/scale)/BuildNodeLocalToWorldMtx (game/ModelNodeDraw.c) (applies scale directly)/BuildNodeWorldAabbCorners (game/ClassifyAabbCorners.c) */
 #define ACTOR_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */
 #define ACTOR_FLAG_HIDDEN_TREE 0x40000000 /* DrawRenderTree skips the node and everything under it */
 #define ACTOR_FLAG_EXTRA_BORROWED 0x80000000 /* extraData points into memory the node doesn't own: releasing the node or reallocating its extra data doesn't free it */

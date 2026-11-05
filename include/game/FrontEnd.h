@@ -46,7 +46,7 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
 
 /* The interactive 2-way language-toggle widget (LanguageSelectMenu), used
  * by both the one-time boot prompt (GameBoot) and a second screen
- * (OptionsLanguageSetting) that may not be reachable.
+ * (UpdateLanguageSettingScreen) that may not be reachable.
  * Returns 0 while running, 1 once confirmed. */
 s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 elapsedSeconds);
 

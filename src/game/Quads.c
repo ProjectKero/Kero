@@ -255,7 +255,7 @@ void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
  *
  * DrawQuad with y0/y1 shifted by dy; x/u/v are untouched. Works on a stack
  * copy of the rect. Called from game/FrontEnd.c's main-menu icon row and
- * SoundOptionsMenuDraw's row-highlight box.
+ * DrawSoundOptionsMenu's row-highlight box.
  */
 void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
     TexturedRect r = *rect;
@@ -284,7 +284,7 @@ void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
  * @note Match: 100%
  *
  * DrawQuad with the position shifted by (dx, dy); u/v are untouched. Works
- * on a stack copy of the rect. Called from SoundOptionsMenuDraw's
+ * on a stack copy of the rect. Called from DrawSoundOptionsMenu's
  * controller-icon decoration loop.
  */
 void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
@@ -466,7 +466,7 @@ void SetTexturedQuadState(s32 flush) {
  * @note Match: 100%
  *
  * Same render-state Tev-preset shape as DrawLanguageSelectMenu's
- * own inline setup (LanguageSelectMenuDraw) and
+ * own inline setup (DrawLanguageSelectMenu) and
  * THPGXYuv2RgbSetup (thp/THPDraw.c) - a 3-stage Tev
  * config plus channel 0/2 params, only flushing if `flush` is nonzero.
  */

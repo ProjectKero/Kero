@@ -5,9 +5,9 @@
 
 /* A single-shot zlib 1.1.3 `inflate` wrapper - decompresses one whole
  * buffer via inflateInit_/inflate(Z_FINISH)/inflateEnd in one call each.
- * Called by game/LoadDvdAssetEntry.c (the generic "load a DVD asset-table
+ * Called by LoadDvdAssetEntry (game/LoadLevelThread.c) (the generic "load a DVD asset-table
  * entry, decompress if LZ-tagged" step) and by
- * game/LoadResultsDemoArchive.c, the multi-section archive loader.
+ * LoadResultsDemoArchive (game/Results.c), the multi-section archive loader.
  *
  * `dst` is the pre-allocated destination buffer (must already be sized to
  * fit the whole decompressed payload), `sizeInOut` is that buffer's size in
