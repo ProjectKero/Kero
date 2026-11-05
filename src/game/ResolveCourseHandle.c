@@ -25,8 +25,7 @@ static inline void *BlobOffset(void *base, u32 offset) {
 
 /* Adds the `count` draw item lists from `first` on to `cache`, rebasing their
  * texture indices by `firstTexIndex`. */
-static inline void AppendTextureBindings(TexBindingCache *cache, DrawItemListDesc *first, s32 count, s32 firstTexIndex) {
-    DrawItemListDesc *desc = first;
+static inline void AppendTextureBindings(TexBindingCache *cache, DrawItemListDesc *desc, s32 count, s32 firstTexIndex) {
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -56,26 +55,17 @@ static inline void RebasePrimitiveTextures(ShapeRecord *shape, u32 bias) {
     }
 }
 
-/* Copies the `count` shape records (`size` bytes, an offset table first) out of
- * the loaded file and adds them to `shapeTable`; returns the copy. */
-static inline u8 *LoadShapeRecords(ShapeTable *shapeTable, u8 *shapeBlobRaw, s32 count, u32 size, u32 bias) {
-    u8 *shapeBlob = CopyBlob(shapeBlobRaw, size);
-    u32 *offsetTable = (u32 *) shapeBlob;
-    s32 i;
-    ShapeRecord *shape = (ShapeRecord *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF);
+/* Adds `shape` to `shapeTable`: a disabled shape loses its face mesh link, and
+ * the others' primitives have their texture binding indices rebased by `bias`. */
+static inline void AddShapeRecord(ShapeTable *shapeTable, ShapeRecord *shape, s32 bias) {
+    AppendShapeTableEntry(shapeTable, shape);
 
-    for (i = 0; i < count; i++) {
-        AppendShapeTableEntry(shapeTable, shape);
-
-        if (shape->flags & SHAPE_RECORD_DISABLED) {
-            shape->faceMesh.next = NULL;
-            shape->faceMesh.unused2A = 0;
-        } else if ((s32) bias > 0) {
-            RebasePrimitiveTextures(shape, bias);
-        }
-        shape = BlobOffset(shape, offsetTable[i + 1] - offsetTable[i]);
+    if (shape->flags & SHAPE_RECORD_DISABLED) {
+        shape->faceMesh.next = NULL;
+        shape->faceMesh.unused2A = 0;
+    } else if (bias > 0) {
+        RebasePrimitiveTextures(shape, bias);
     }
-    return shapeBlob;
 }
 
 /* Parses the sections of the course blob at `raw` (header copied to `ch`)
@@ -84,8 +74,9 @@ static inline u8 *LoadShapeRecords(ShapeTable *shapeTable, u8 *shapeBlobRaw, s32
  * them. The pragma lets it inline: it is bigger than the default limit. */
 #pragma inline_max_size(1000)
 static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, void *raw, u32 indexBias, u32 shapeTableGeneration, u32 bindingIndexBias) {
-    s32 i;
+    void *table;
     u32 size;
+    s32 i;
 
     memcpy(ch, raw, sizeof(ResolvedCourseHandle));
 
@@ -99,35 +90,48 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
     }
 
     if (ch->indexFixupRecordCount != 0) {
-        AppendTextureBindings(scene->texBindingCache, BlobOffset(raw, ch->indexFixupRecordOffset), ch->indexFixupRecordCount, indexBias);
+        table = scene->texBindingCache;
+        AppendTextureBindings(table, BlobOffset(raw, ch->indexFixupRecordOffset), ch->indexFixupRecordCount, indexBias);
     }
 
     if (ch->shapeRecordCount != 0) {
         s32 count;
         u8 *shapeBlobRaw;
+        u32 *offsetTable;
+        ShapeRecord *shape;
+        u8 *shapeBlob;
 
         count = ch->shapeRecordCount;
         size = ch->shapeRecordSize;
         shapeBlobRaw = BlobOffset(raw, ch->shapeRecordOffset);
-        scene->shapeBlob = LoadShapeRecords(scene->shapeTable, shapeBlobRaw, count, size, bindingIndexBias);
+        table = scene->shapeTable;
+        shapeBlob = Z_Malloc(size);
+        memcpy(shapeBlob, shapeBlobRaw, size);
+        offsetTable = (u32 *) shapeBlob;
+        shape = (ShapeRecord *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF);
+
+        for (i = 0; i < count; i++) {
+            AddShapeRecord(table, shape, bindingIndexBias);
+            shape = BlobOffset(shape, offsetTable[i + 1] - offsetTable[i]);
+        }
+        scene->shapeBlob = shapeBlob;
     }
 
     if (ch->texCacheRecordCount != 0) {
         s32 count;
-        TexObjCache *texObjCache;
         u8 *texCacheBlobRaw;
         u8 *texCacheBlob;
         TexImageDesc *image;
 
         count = ch->texCacheRecordCount;
         size = ch->texCacheRecordSize;
-        texObjCache = scene->texObjCache;
+        table = scene->texObjCache;
         texCacheBlobRaw = BlobOffset(raw, ch->texCacheRecordOffset);
         texCacheBlob = CopyBlob(texCacheBlobRaw, size);
         image = (TexImageDesc *) texCacheBlob;
 
         for (i = 0; i < count; i++) {
-            AddTexObjCacheEntry(texObjCache, image + 1, image);
+            AddTexObjCacheEntry(table, image + 1, image);
             image = BlobOffset(image + 1, image->size);
         }
         scene->texCacheBlob = texCacheBlob;
@@ -148,7 +152,7 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 99.59% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
+ * @note Match: 99.66% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
