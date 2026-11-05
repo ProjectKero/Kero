@@ -86,7 +86,6 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
     f32 x = pos->x;
     f32 dent;
     s32 outside;
-    f32 y;
 
     d = x - centerX;
     d = ABS(d);
@@ -94,18 +93,14 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
     dx = (10.0f / 3.0f) * d;
     d = z - centerZ;
     d = ABS(d);
-    y = pos->y;
     dz = (10.0f / 3.0f) * d;
-    outside = 0;
-    if (dx > 2.3f || dz > 2.3f) {
-        outside = 1;
-    }
+    outside = dx > 2.3f || dz > 2.3f;
     if (outside) {
         dent = 0.0f;
     } else {
         dent = depth * ((2.3f - dx) * (2.3f - dz));
     }
-    GXPosition3f32(x, y - dent, z);
+    GXPosition3f32(x, pos->y - dent, z);
 }
 
 /* Shows `actor` in place of its copy and drops the callbacks of its child. */
@@ -1023,7 +1018,7 @@ static inline f32 GetPullDepth(SlimyBody *body) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 99.32% (fuzzy) 135 (objcmp) 135 (rawdiff) equivalent
+ * @note Match: 99.72% (fuzzy) 54 (objcmp) 54 (rawdiff) equivalent
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
