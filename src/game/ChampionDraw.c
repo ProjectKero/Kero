@@ -1384,6 +1384,21 @@ static inline void DrawScoreRow(FloatUvRect *digits, s32 *number, f32 rowY, f32 
     } while (*number > 0);
 }
 
+/* Draws `level`'s text banner from the atlas texture `texture`, laid out by
+ * `lists`' entry for the current language. */
+static inline void DrawLevelTextBanner(LevelData *level, s32 texture, UvRectList *lists) {
+    DrawTextBanner(level->banner, &level->textures[texture], lists[GetLanguage()].rects, lists[GetLanguage()].count, 1.0f);
+}
+
+/* Starts `level`'s text banner animation `anim` if it isn't playing, then
+ * draws the banner (DrawLevelTextBanner). */
+static inline void ShowLevelTextBanner(LevelData *level, s32 anim, s32 texture, UvRectList *lists) {
+    if (GetTextBannerAnim(level->banner) != anim) {
+        SetTextBannerAnim(level->banner, anim, 0);
+    }
+    DrawLevelTextBanner(level, texture, lists);
+}
+
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
@@ -1612,25 +1627,16 @@ void DrawChampionOverlay(LevelData *level) {
         DrawChampionTurnIntro(level, player);
         break;
     case 1:
-        if (GetTextBannerAnim(level->banner) != 1) {
-            SetTextBannerAnim(level->banner, 1, 0);
-        }
-        DrawTextBanner(level->banner, &level->textures[6], g_textBanner1Rects[GetLanguage()].rects, g_textBanner1Rects[GetLanguage()].count, 1.0f);
+        ShowLevelTextBanner(level, 1, 6, g_textBanner1Rects);
         break;
     case 3:
-        if (GetTextBannerAnim(level->banner) != 3) {
-            SetTextBannerAnim(level->banner, 3, 0);
-        }
-        DrawTextBanner(level->banner, &level->textures[8], g_textBanner3Rects[GetLanguage()].rects, g_textBanner3Rects[GetLanguage()].count, 1.0f);
+        ShowLevelTextBanner(level, 3, 8, g_textBanner3Rects);
         break;
     case 2:
-        if (GetTextBannerAnim(level->banner) != 2) {
-            SetTextBannerAnim(level->banner, 2, 0);
-        }
-        DrawTextBanner(level->banner, &level->textures[6], g_textBanner2Rects[GetLanguage()].rects, g_textBanner2Rects[GetLanguage()].count, 1.0f);
+        ShowLevelTextBanner(level, 2, 6, g_textBanner2Rects);
         break;
     case 4:
-        DrawTextBanner(level->banner, &level->textures[7], g_textBanner4Rects[GetLanguage()].rects, g_textBanner4Rects[GetLanguage()].count, 1.0f);
+        DrawLevelTextBanner(level, 7, g_textBanner4Rects);
         break;
     case 10: {
         s32 lang = GetLanguage();
