@@ -148,7 +148,7 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 98.40% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
+ * @note Match: 99.59% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears

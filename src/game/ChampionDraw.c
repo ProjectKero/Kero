@@ -1402,7 +1402,7 @@ static inline void ShowLevelTextBanner(LevelData *level, s32 anim, s32 texture, 
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 99.58% (fuzzy) 92 (objcmp) 92 (rawdiff) equivalent
+ * @note Match: 99.64% (fuzzy) 92 (objcmp) 92 (rawdiff) equivalent
  *
  * The Champion HUD, drawn every frame by the level states. Outside
  * LEVEL_PHASE_COURSE_INTRO and LEVEL_PHASE_FLYOVER it draws:
