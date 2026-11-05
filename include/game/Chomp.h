@@ -5,7 +5,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-Actor *AttachActorEffect(Actor *actor, void *callback);
+Actor *AttachCallbackAnimation(Actor *actor, void *callback);
 
 void TickChomp(Scene *scene, Actor *actor);
 

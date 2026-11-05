@@ -9,7 +9,7 @@
 
 void UpdateFollowerActor(Actor *actor, ModelExtraData *extra, f32 dt);
 void UpdateWalkerPose(Actor *actor, ModelExtraData *extra, f32 delta);
-void SetTargetIdAndFlag(Actor *ctx, s8 id);
+void HoldModelPose(Actor *ctx, s8 id);
 void UpdateActorWalker(Actor *actor, ModelExtraData *extra, f32 dt);
 
 /* Whether the actor's current animation (3 to 6) has reached its model's

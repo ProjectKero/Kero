@@ -48,7 +48,7 @@ Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 eventCode) {
     actor->drawKindByte = 0;
     FlagAncestorGroups(actor, 4);
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SMUSHY);
-    child = AllocChildActorWithShapeRecordBuffer(actor);
+    child = AllocShapeFramesAnimation(actor);
     extra = actor->extraData;
     extra->state.phase = SMUSHY_PHASE_WAITING;
     extra->state.log = child;

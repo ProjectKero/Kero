@@ -38,7 +38,7 @@ struct Actor *SwapActivePlayerActor(s32 kind, struct Actor *newFrog);
 
 void PointAimAt(Vec *target);
 
-void IncrementStickyErrorCounter(void);
+void CountFrogOutOfBoundsFrame(void);
 
 s32 GetLevelDataValue(s32 kind, s32 player);
 

@@ -239,7 +239,7 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 eventIndex) {
     copy->flags |= ACTOR_FLAG_HIDDEN;
     copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
     copy->shapeIndex = owner->shapeIndex;
-    child = AllocChildActorWithShapeRecordBuffer(copy);
+    child = AllocShapeFramesAnimation(copy);
     InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_SLIMY);
     extra = owner->extraData;
     body = &extra->body;

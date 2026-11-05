@@ -109,7 +109,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_GHOST);
     extra = actor->extraData;
-    extra->child = AllocChildActorWithShapeRecordBuffer(actor);
+    extra->child = AllocShapeFramesAnimation(actor);
     linkedExtra = extra->anim.shapeChild->extraData;
     extra->home = actor->pos;
     extra->bubble = bubble;
@@ -130,8 +130,8 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     StopFadeAndDisable(extra->effectA);
     extra->effectB = AllocAnimationNode(extra->bubble, ANIMATION_KIND_FADE, ANIMATION_EASING_EASE_OUT);
     StopFadeAndDisable(extra->effectB);
-    ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
-    ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
+    SetFadeAnimationTarget(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
+    SetFadeAnimationTarget(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
     bubbleExtra = bubble->extraData;
     bubbleExtra->mode = BONUS_BUBBLE_MODE_UNUSED_2;
     bubbleExtra->ghostFade = &((AnimationNodeState *) extra->effectB->extraData)->u.fade.remaining;
@@ -247,9 +247,9 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
     player = g_levelData->player;
     near = IsPlayerInGadgetRange(player, actor);
     if (near) {
-        ConfigureActorSubStateEffect(extra->effectA, actor, 2, 0.5f);
+        SetFadeAnimationTarget(extra->effectA, actor, 2, 0.5f);
         StartFadeAnimation(extra->effectA, 2, NULL);
-        ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, 0.5f);
+        SetFadeAnimationTarget(extra->effectB, extra->bubble, 2, 0.5f);
         StartFadeAnimation(extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
         extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
         extra->state = BUBBLE_GHOST_STATE_WAIT_PLAYER_AWAY;
@@ -374,7 +374,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
  * @note Match: 100%
  *
  * Given `actor`'s extra data (`tr`): calls
- * ConfigureActorSubStateEffect(tr->effectA, actor, 2, 1.0f), then
+ * SetFadeAnimationTarget(tr->effectA, actor, 2, 1.0f), then
  * StartFadeAnimation on the same effect, then plays SFX_BUBBLE_GHOST_SPIN_END at `actor`.
  * Increments `pointColumn` and sets `state` to 8 while it is still < 4,
  * else 9. Called by OpTriggerBubbleGhostEffect.
@@ -382,7 +382,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
 void TriggerBubbleGhostEffect(Actor *actor) {
     BubbleGhostExtraData *tr = actor->extraData;
 
-    ConfigureActorSubStateEffect(tr->effectA, actor, 2, 1.0f);
+    SetFadeAnimationTarget(tr->effectA, actor, 2, 1.0f);
     StartFadeAnimation(tr->effectA, 2, NULL);
     PlaySfxAtPositionB(SFX_BUBBLE_GHOST_SPIN_END, &actor->pos, 15.0f);
 
@@ -528,8 +528,8 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         SetAnimationFramesRepeats(extra->child, -1);
         extra->timer = 0.0f;
         extra->state = BUBBLE_GHOST_STATE_IDLE;
-        ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
-        ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
+        SetFadeAnimationTarget(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
+        SetFadeAnimationTarget(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
         extra->bubble->flags &= ~ACTOR_FLAG_SOLID;
         extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
         actor->flags &= ~ACTOR_FLAG_HIDDEN;

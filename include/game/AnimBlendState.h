@@ -17,7 +17,7 @@ typedef struct AnimBlendState {
     u8 *vertexBuffer;         /* 0x0C: the blended vertices */
     s32 vertexStride;         /* 0x10: bytes per blended vertex */
     u8 pad14[4];
-    struct Actor *shapeChild; /* 0x18: the child that owns vertexBuffer (AllocChildActorWithShapeRecordBuffer) */
+    struct Actor *shapeChild; /* 0x18: the child that owns vertexBuffer (AllocShapeFramesAnimation) */
 } AnimBlendState;
 
 #endif

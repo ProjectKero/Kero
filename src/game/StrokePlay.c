@@ -1748,7 +1748,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 level->snapshotCount = 0;
                 level->snapshotHead = 0;
                 level->player = anim;
-                SetTargetIdAndFlag(childB, 1);
+                HoldModelPose(childB, 1);
                 if (lv->flags & LEVEL_FLAG_WHIFF) {
                     SetMovementPose(anim, MOVEMENT_POSE_CATAPULT_WHIFF);
                     PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 20.0f);

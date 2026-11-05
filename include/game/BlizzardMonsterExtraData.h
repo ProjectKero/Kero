@@ -30,7 +30,7 @@ struct BlizzardMonsterBody;
 typedef struct BlizzardMonsterPart {
     struct BlizzardMonsterBody *body; /* 0x00 */
     Actor *copy;                  /* 0x04: the duplicate of the owner */
-    Actor *child;                 /* 0x08: its AllocChildActorWithShapeRecordBuffer child */
+    Actor *child;                 /* 0x08: its AllocShapeFramesAnimation child */
     u16 shape;                    /* 0x0C: the shape index shown now */
     u16 step;                     /* 0x0E: where in the current animation it is */
 } BlizzardMonsterPart;

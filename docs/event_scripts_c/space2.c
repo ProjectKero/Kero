@@ -141,7 +141,7 @@ sub_00F79(arg0, arg1) {
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
             local_3 = GetMeteorCraterMeteor(arg0);
             PlaceActorAtOffset(local_2, local_3, 0, 0.3f, 0);
-            local_4 = ClassifySlotHeight(arg0);
+            local_4 = GetMeteorCraterSize(arg0);
             if (local_4 == 1) {
                 StepTrailPool(local_2, 0, 4, 43);
             } else {

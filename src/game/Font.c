@@ -21,22 +21,22 @@
  * Loads the boot language menu's texture, the first image of g_bootImages,
  * into `entry`.
  */
-void FlushLanguageMenuImage(TextureCacheEntry *entry) {
+void LoadLanguageMenuImage(TextureCacheEntry *entry) {
     TexturePair *pair = g_bootImages;
-    FlushTextureCacheEntry(entry, TexturePairFirst(pair), TexturePairFirstSize(pair), 0);
+    LoadTextureCacheImage(entry, TexturePairFirst(pair), TexturePairFirstSize(pair), 0);
 }
 
 /**
- * @note Address: 0x800CE738 (FlushSplashImage), 0x800CE770 (FlushLanguageMenuImage)
+ * @note Address: 0x800CE738 (LoadSplashImage), 0x800CE770 (LoadLanguageMenuImage)
  * @note Size: 0x38 each
  * @note Match: 100%
  *
  * Loads the boot splash texture, the second image of g_bootImages, into
  * `entry`.
  */
-void FlushSplashImage(TextureCacheEntry *entry) {
+void LoadSplashImage(TextureCacheEntry *entry) {
     TexturePair *pair = g_bootImages;
-    FlushTextureCacheEntry(entry, TexturePairSecond(pair), TexturePairSecondSize(pair), 0);
+    LoadTextureCacheImage(entry, TexturePairSecond(pair), TexturePairSecondSize(pair), 0);
 }
 
 /**

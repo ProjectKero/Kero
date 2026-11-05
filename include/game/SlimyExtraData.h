@@ -73,7 +73,7 @@ typedef struct SlimyBody {
     f32 bounceSpeed;        /* 0x78: ResetWalkerForLaunch speed of the bounce off its top (SetSlimyBounceSpeed) */
     f32 pullLimit;          /* 0x7C: the most `pull` gets; 0.2 once the player is on top */
     struct Actor *copy;     /* 0x80: the duplicate actor made from the owner */
-    struct Actor *child;    /* 0x84: its AllocChildActorWithShapeRecordBuffer child */
+    struct Actor *child;    /* 0x84: its AllocShapeFramesAnimation child */
     u16 frames[2][7];       /* 0x88: shape indices, one row of seven per pose */
     u16 texture;            /* 0xA4: scene texture id */
     s32 eventIndex;         /* 0xA8: the script event its states start */

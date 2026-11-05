@@ -403,7 +403,7 @@ typedef struct RenderState {
     u8 windingFlipped;
     /* Message-texture-cache array base (0x24-byte entries, indexed with
      * GetTextureCacheSlot). Set by SetTexBindingCacheBase; read by
-     * BindTexture, BindTextRenderState and FlushTextureCacheEntry. A
+     * BindTexture, BindTextRenderState and LoadTextureCacheImage. A
      * different array from texObjCache below (0x40-byte entries). */
     void *texBindingCache;
     TexObjCache *texObjCache;       /* +0x116C: the loaded textures */

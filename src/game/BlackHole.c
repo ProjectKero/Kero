@@ -68,10 +68,10 @@ void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *se
     second->flags |= ACTOR_FLAG_NO_FADE;
     firstAux->flags |= ACTOR_FLAG_NO_FADE;
     secondAux->flags |= ACTOR_FLAG_NO_FADE;
-    firstExtra->logA = AllocChildActorWithShapeRecordBuffer(first);
-    secondExtra->logA = AllocChildActorWithShapeRecordBuffer(second);
-    firstExtra->logB = AllocChildActorWithShapeRecordBuffer(firstAux);
-    secondExtra->logB = AllocChildActorWithShapeRecordBuffer(secondAux);
+    firstExtra->logA = AllocShapeFramesAnimation(first);
+    secondExtra->logA = AllocShapeFramesAnimation(second);
+    firstExtra->logB = AllocShapeFramesAnimation(firstAux);
+    secondExtra->logB = AllocShapeFramesAnimation(secondAux);
     firstExtra->partC = firstTag;
     secondExtra->partC = secondTag;
     secondLinked = (secondExtra->anim.shapeChild)->extraData;

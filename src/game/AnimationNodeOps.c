@@ -38,7 +38,7 @@ DrawItemList g_drawItemListCopy;
  * UpdateYawSpinAnimation); `actor` is only used to re-read the extra data on the
  * pause path.
  */
-void StepKeyframeTimerAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
+void StepColorKeyframeAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
     AnimationColorKeys *keys = &motion->u.colorKeys;
     u8 index;
 
@@ -85,7 +85,7 @@ void StepKeyframeTimerAnimation(Actor *actor, AnimationNodeState *motion, f32 dt
  * `flags` is set, also zeroes its timer and blend and restarts it at
  * color 0.
  */
-void SetActorModelFlags(Actor *ctx, s32 flags) {
+void SetColorKeyframeFlags(Actor *ctx, s32 flags) {
     AnimationColorKeys *keys = &((AnimationNodeState *) ctx->extraData)->u.colorKeys;
 
     keys->flags |= flags;
@@ -197,7 +197,7 @@ void SetTextureKeyframeFlags(Actor *actor, s32 flags) {
 /**
  * @note Match: 100%
  */
-void AddTextureKeyframe(Actor *actor) {
+void ResetTextureKeyframes(Actor *actor) {
     AnimationKeyframes *keys = &((AnimationNodeState *) actor->extraData)->u.keys;
 
     keys->timer = 0.0f;
@@ -306,7 +306,7 @@ void StopFadeAndDisable(Actor *actor) {
  * callback. Also sets bit 0x20000000 in `actor`'s own +0x10
  * flags word and always returns 1.
  */
-s32 ConfigureActorSubStateEffect(Actor *actor, void *ctx, s8 kind, f32 duration) {
+s32 SetFadeAnimationTarget(Actor *actor, void *ctx, s8 kind, f32 duration) {
     ActorDrawHook callback = ((Actor *) ctx)->callback;
     AnimationNodeState *sub = ((Actor *) actor)->extraData;
 

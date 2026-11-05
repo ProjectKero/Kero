@@ -113,7 +113,7 @@ typedef struct AnimationFrames {
     u16 nextFrame;   /* 0x02: the one after it */
     f32 blend;       /* 0x04: how far it is from frame to nextFrame */
     f32 hold;        /* 0x08: a fixed blend to show instead, or 0 to animate it */
-    void *vertexBuffer; /* 0x0C: a shape child's skinned vertex buffer (AllocChildActorWithShapeRecordBuffer) */
+    void *vertexBuffer; /* 0x0C: a shape child's skinned vertex buffer (AllocShapeFramesAnimation) */
     s32 vertexStride;   /* 0x10: its bytes per vertex, 0x14 or 0x18 */
     u8 index;        /* 0x14: the entry that plays next */
     u8 count;        /* 0x15: entries in the sequence, 0 for none */

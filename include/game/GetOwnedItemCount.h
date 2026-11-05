@@ -6,6 +6,6 @@
 
 struct SaveSlotData;
 
-s32 GetItemPurchaseCount(struct SaveSlotData *save, s32 item);
+s32 GetOwnedItemCount(struct SaveSlotData *save, s32 item);
 
 #endif

@@ -4270,7 +4270,7 @@ void OpFireActorMovementEvent(KeroFiber *dest, s32 *stack) {
  *
  * Reached only through g_keroNatives - `dest`/`stack` are
  * the real record/stack pair. Forwards the pose of `stack[-1]`'s extra
- * data (the byte SetTargetIdAndFlag writes) into `dest->result`.
+ * data (the byte HoldModelPose writes) into `dest->result`.
  */
 void OpGetActorPose(KeroFiber *dest, s32 *stack) {
     Actor *actor = (Actor *) stack[-1];

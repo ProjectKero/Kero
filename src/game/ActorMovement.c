@@ -4585,7 +4585,7 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
             switch (g_levelData->courseIndex) {
             case 0x14: {
                 if (extra->pose != MOVEMENT_POSE_CARRIED && extra->pose != MOVEMENT_POSE_GRABBED && actor->pos.y < 0.05f) {
-                    IncrementStickyErrorCounter();
+                    CountFrogOutOfBoundsFrame();
                 }
                 break;
             }
@@ -4593,7 +4593,7 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
             case 0x16:
             case 0x17: {
                 if (extra->pose != MOVEMENT_POSE_CARRIED && extra->pose != MOVEMENT_POSE_GRABBED && actor->pos.y < -0.95f) {
-                    IncrementStickyErrorCounter();
+                    CountFrogOutOfBoundsFrame();
                 }
                 break;
             }

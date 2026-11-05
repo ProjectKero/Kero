@@ -36,8 +36,8 @@ typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
  * cast; the others return 0 and the dispatcher ignores the result. */
 ActorTypeCallback g_actorTypeCallbacks[13] = {
     NULL,
-    TreeStateCallbackNoop1,
-    UpdateBranchActor,
+    TickBranchActor,
+    TickShapeActor,
     UpdateModelActor,
     TickActorTrailPools,
     StepActorTrailTasks,
@@ -257,20 +257,20 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
  * @note Size: 0x8
  * @note Match: 100%
  */
-s32 TreeStateCallbackNoop1(Scene *scene, Actor *actor) {
+s32 TickBranchActor(Scene *scene, Actor *actor) {
     return 0;
 }
 
 /**
- * Slots 2 and 1 of the type callback table above (note the
- * reversed order versus the functions' own address order): those two
- * types have nothing to do, so both callbacks just return 0.
+ * The tick callbacks of shape nodes (type 3, table slot 2) and of branch
+ * nodes (type 2, slot 1, TickBranchActor), in reverse address order: those
+ * two types have nothing to do, so both callbacks just return 0.
  *
  * @note Address: 0x80022848
  * @note Size: 0x8
  * @note Match: 100%
  */
-s32 UpdateBranchActor(Scene *scene, Actor *actor) {
+s32 TickShapeActor(Scene *scene, Actor *actor) {
     return 0;
 }
 

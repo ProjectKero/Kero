@@ -350,8 +350,8 @@ void RunBootSequence(void) {
     g_resetHandled = FALSE;
 
     ResetFontAtlases();
-    FlushLanguageMenuImage(&languageMenuTextureCache);
-    FlushSplashImage(&splashTextureCache);
+    LoadLanguageMenuImage(&languageMenuTextureCache);
+    LoadSplashImage(&splashTextureCache);
 
     saveBlob = Z_Malloc(0x800000);
     cardState = Z_Malloc(sizeof(BootCardState));

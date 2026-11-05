@@ -1138,7 +1138,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->aimPoint.y = targetY - 1.0f;
                 level->aimPoint.z = level->aimTarget.z;
                 level->player = NULL;
-                level->stickyErrorCount = 0;
+                level->outOfBoundsFrames = 0;
                 StepSceneViewFrames(view, 0x3C);
             }
             lv->phaseStep += 1;
@@ -1505,7 +1505,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 level->snapshotCount = 0;
                 level->snapshotHead = 0;
                 level->player = anim;
-                SetTargetIdAndFlag(childB, 1);
+                HoldModelPose(childB, 1);
                 if (lv->flags & LEVEL_FLAG_WHIFF) {
                     SetMovementPose(anim, MOVEMENT_POSE_CATAPULT_WHIFF);
                     PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 20.0f);

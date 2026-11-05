@@ -63,7 +63,7 @@ extern PadSlot *g_padStatus;
 
 void ClearPadSlotFlags(u32 mask);
 
-int ClearStartupFlag(int);
+int ClearStreamBufferMask(int);
 
 /* Called from inside the DVD async-read wait loop with the current
  * DVDCommandBlock status (a DVD_STATE_* value from dolphin/dvd.h, a plain

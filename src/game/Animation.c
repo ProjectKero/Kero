@@ -1050,7 +1050,7 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
         break;
     }
     case ANIMATION_KIND_KEYFRAME_TIMER:
-        StepKeyframeTimerAnimation(node, state, scene->frameDt);
+        StepColorKeyframeAnimation(node, state, scene->frameDt);
         break;
     case ANIMATION_KIND_TEXTURE_KEYFRAMES:
         StepTextureKeyframeAnimation(node, state, scene->frameDt);

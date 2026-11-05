@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/DrawItemList.h"
 
-/* The callback motion block (kind 26, AnimationCallback) AttachActorEffect sets
+/* The callback motion block (kind 26, AnimationCallback) AttachCallbackAnimation sets
  * up for SpawnScaledActorCopy, stepped by StepFlickerTexture: the copy is
  * drawn with `texture`, which cycles through eight texture bindings while
  * its alpha flickers. */

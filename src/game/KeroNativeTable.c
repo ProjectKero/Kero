@@ -236,7 +236,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitConveyorBeltAnimation, /* 0x1DF */
     OpSetActorBorrowedExtraData, /* 0x1E0 */
     OpInitSpinSwitch, /* 0x1E1 */
-    OpClassifySlotHeight, /* 0x1E2 */
+    OpGetMeteorCraterSize, /* 0x1E2 */
     OpInitElectricBall, /* 0x1E3 */
     OpStartElectricBall, /* 0x1E4 */
     OpPauseSlimy, /* 0x1E5 */
@@ -337,7 +337,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpResetTargetZoneSets, /* 0x244 */
     OpSetCurrentBonusBubble, /* 0x245 */
     OpSetCurrentBonusBubblePoints, /* 0x246 */
-    OpSlotGroundPosition, /* 0x247 */
+    OpSetSalamanderPoint, /* 0x247 */
     OpNop, /* 0x248 */
     OpPlayStreamTrack, /* 0x249 */
     OpStopMusicStream, /* 0x24A */
@@ -421,7 +421,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetTargetTable, /* 0x298 */
     OpStartCameraBlendBetweenEyes, /* 0x299 */
     OpStartSceneViewDuel, /* 0x29A */
-    OpGetActorVecBXAsInt, /* 0x29B */
+    OpGetActorExtentMaxX, /* 0x29B */
     OpSetSceneViewLookAt, /* 0x29C */
     OpGetSnakeTarget, /* 0x29D */
     OpPlayStreamTrackAndShowMessage, /* 0x29E */

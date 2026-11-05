@@ -121,7 +121,7 @@ Actor *InitChomp(Actor *ctx) {
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_CHOMP);
     extra = ctx->extraData;
-    extra->child = AllocChildActorWithShapeRecordBuffer(ctx);
+    extra->child = AllocShapeFramesAnimation(ctx);
     extra->owner = ctx;
     extra->home = extra->owner->pos;
     extra->flags = 0;
@@ -332,7 +332,7 @@ void TickChomp(Scene *scene, Actor *actor) {
  * +0x10 flags word, and stores extraData+0x10 (the callback block of the new
  * animation node) into `actor`'s own +0x74 field. Returns the new actor.
  */
-Actor *AttachActorEffect(Actor *actor, void *callback) {
+Actor *AttachCallbackAnimation(Actor *actor, void *callback) {
     Actor *obj = AllocActor(ACTOR_TYPE_ANIMATION, actor, -1);
     AnimationNodeState *sub = obj->extraData;
     AnimationCallback *extra = &sub->u.call;

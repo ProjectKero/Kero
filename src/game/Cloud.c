@@ -60,7 +60,7 @@ Actor *InitCloud(Actor *actor, s32 eventCode, s32 order, u16 first, u16 second, 
     actor->flags |= ACTOR_FLAG_DYNAMIC;
     actor->flags &= ~ACTOR_FLAG_SOLID;
     actor->drawKindByte = 0;
-    child = AllocChildActorWithShapeRecordBuffer(actor);
+    child = AllocShapeFramesAnimation(actor);
     child->flags &= ~ACTOR_FLAG_SOLID;
     extra = actor->extraData;
     extra->phase = CLOUD_PHASE_WAITING;
@@ -321,7 +321,7 @@ void StepFlickerTexture(void *owner, FlickerTextureAnimation *rec, f32 dt) {
  *
  * Makes a coded actor that copies `source`'s vectors, scaled by
  * 1.9499999f, flagged (0x10100000, plus bit 0x08000000 of `model`'s flags) and
- * with `model`'s shapeIndex. Gives it an effect (AttachActorEffect with StepFlickerTexture as the
+ * with `model`'s shapeIndex. Gives it an effect (AttachCallbackAnimation with StepFlickerTexture as the
  * callback) and fills that effect's eight texture ids from the render slots
  * `slotIds` lists. Returns the actor.
  */
@@ -343,7 +343,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
     copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     copy->flags |= (model->flags & ACTOR_FLAG_ROTATED) | ACTOR_FLAG_SCALED | ACTOR_FLAG_DYNAMIC;
     copy->shapeIndex = model->shapeIndex;
-    effect = AttachActorEffect(copy, StepFlickerTexture);
+    effect = AttachCallbackAnimation(copy, StepFlickerTexture);
     ids = (s16 *) ((FlickerTextureAnimation *) &((AnimationNodeState *) effect->extraData)->u)->anim.textureIds;
     ((FlickerAnim *) ids)->brightness = 0.0f;
     for (i = 0; i < 8; i++) {

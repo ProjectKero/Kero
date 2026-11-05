@@ -774,7 +774,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
     if (!(level->flags & LEVEL_FLAG_WHIFF)) {
         PlaceAimTurnChildActors(rec, frog, catapult);
         catapult->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-        SetTargetIdAndFlag(catapult, 0);
+        HoldModelPose(catapult, 0);
         SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_READY);
         if (rec->character == CHARACTER_PEPE_PAPPY_PAPOO) {
             SetAnimChannelNodeFlag(rec->parts[0], 5, TRUE);
@@ -989,7 +989,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 if (!(level->flags & LEVEL_FLAG_WHIFF)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     childB->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                    SetTargetIdAndFlag(childB, 0);
+                    HoldModelPose(childB, 0);
                     SetMovementPose(childA, MOVEMENT_POSE_CATAPULT_READY);
                     if (rec2->character == CHARACTER_PEPE_PAPPY_PAPOO) {
                         SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
@@ -1063,7 +1063,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         level->aimPoint.y = (level->aimTarget.y - 1.0f);
                         level->aimPoint.z = level->aimTarget.z;
                         level->player = NULL;
-                        level->stickyErrorCount = 0;
+                        level->outOfBoundsFrames = 0;
                         StepSceneViewFrames(newActor, 0x3C);
                         level->phaseStep = (level->phaseStep + 1);
                     }
@@ -1671,7 +1671,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         level->snapshotCount = 0;
                         level->snapshotHead = 0;
                         level->player = frog;
-                        SetTargetIdAndFlag(childB, 1);
+                        HoldModelPose(childB, 1);
                         if (level->flags & LEVEL_FLAG_WHIFF) {
                             SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_WHIFF);
                             PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 100.0f);
@@ -3751,12 +3751,12 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * If g_levelData's flags already have bit 0x800 or bit 0x20 set, returns
- * immediately (already flagged, nothing to do). Otherwise increments the
- * sticky byte counter stickyErrorCount, and once it reaches 3, sets flags bit 0x20. Reads as an error/retry
- * counter that becomes "sticky" after 3 occurrences.
+ * Counts a frame the player's frog spends below the course's out-of-bounds
+ * height (DispatchActorMovementState checks it per course); on the third,
+ * the shot is lost (LEVEL_FLAG_SHOT_LOST). Does nothing while a round is
+ * ending (LEVEL_FLAGS_ROUND_ENDING). The turn setup resets the count.
  */
-void IncrementStickyErrorCounter(void) {
+void CountFrogOutOfBoundsFrame(void) {
     LevelData *level = g_levelData;
     u32 flags = level->flags;
     s32 count;
@@ -3765,8 +3765,8 @@ void IncrementStickyErrorCounter(void) {
         return;
     }
 
-    count = level->stickyErrorCount + 1;
-    level->stickyErrorCount = count;
+    count = level->outOfBoundsFrames + 1;
+    level->outOfBoundsFrames = count;
 
     if ((u8) count < 3) {
         return;

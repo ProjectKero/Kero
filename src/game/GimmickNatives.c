@@ -91,7 +91,7 @@
 #include "game/TimingCountdown.h"
 #include "game/LevelPicwickMenu.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/GetItemPurchaseCount.h"
+#include "game/GetOwnedItemCount.h"
 #include "game/SaveSlotState.h"
 #include "game/Character.h"
 #include "game/SeedPreviewTransitionParams.h"
@@ -511,7 +511,7 @@ void OpSpawnSalamanderController(KeroFiber *dest, s32 *stack) {
  * Calls SetSalamanderPoint on the stack[-4] actor with the point (stack[-2],
  * 0, stack[-1]) and mode stack[-3].
  */
-void OpSlotGroundPosition(KeroFiber *dest, s32 *stack) {
+void OpSetSalamanderPoint(KeroFiber *dest, s32 *stack) {
     Vec point;
 
     point.x = *(f32 *) &stack[-2];
@@ -1260,11 +1260,11 @@ void OpResetTargetZoneSets(KeroFiber *record, s32 *stack) {
  * @note Match: 100%
  *
  * Makes the actor in slot stack[-1] the current actor
- * (SetCurrentActorContext).
+ * (SetCurrentBonusBubble).
  */
 void OpSetCurrentBonusBubble(KeroFiber *record, s32 *stack) {
 
-    SetCurrentActorContext(g_actorTable[stack[-1] - 1]);
+    SetCurrentBonusBubble(g_actorTable[stack[-1] - 1]);
 }
 
 /**
@@ -1450,10 +1450,10 @@ void OpGetMeteorCraterMeteor(KeroFiber *dest, s32 *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Returns ClassifySlotHeight for the stack[-1] actor.
+ * Returns GetMeteorCraterSize for the stack[-1] actor.
  */
-void OpClassifySlotHeight(KeroFiber *dest, s32 *stack) {
-    dest->result = ClassifySlotHeight((Actor *) stack[-1]);
+void OpGetMeteorCraterSize(KeroFiber *dest, s32 *stack) {
+    dest->result = GetMeteorCraterSize((Actor *) stack[-1]);
 }
 
 /**
@@ -1911,7 +1911,7 @@ void OpStartSceneViewDuel(KeroFiber *record, s32 *stack) {
  *
  * Returns the stack[-1] actor's vecB.x, truncated to an integer.
  */
-void OpGetActorVecBXAsInt(KeroFiber *dest, s32 *stack) {
+void OpGetActorExtentMaxX(KeroFiber *dest, s32 *stack) {
     Actor *actor = (Actor *) stack[-1];
     dest->result = actor->extentMax.x;
 }
@@ -2612,10 +2612,10 @@ void SetResultToCurrentLanguage(KeroFiber *dest, s32 *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Returns AllocChildActorWithShapeRecordBuffer for the stack[-1] parent.
+ * Returns AllocShapeFramesAnimation for the stack[-1] parent.
  */
 void OpAllocChildActorWithShapeRecordBuffer(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) AllocChildActorWithShapeRecordBuffer((Actor *) stack[-1]);
+    dest->result = (s32) AllocShapeFramesAnimation((Actor *) stack[-1]);
 }
 
 /**
@@ -4071,12 +4071,12 @@ void OpGetLastUsedItem(KeroFiber *dest, s32 *stack) {
 }
 
 /* Adds one of item `index` (item + 1; 0 does nothing) to the save slot's
- * itemCounts, unless GetItemPurchaseCount already gives 99. */
+ * itemCounts, unless GetOwnedItemCount already gives 99. */
 static inline void AddItemToInventory(s32 index) {
     SaveSlotData *state = g_currentSaveSlot;
 
     if (index != 0) {
-        if (GetItemPurchaseCount(state, index - 1) < 0x63) {
+        if (GetOwnedItemCount(state, index - 1) < 0x63) {
             state->itemCounts[index - 1]++;
         }
     }
@@ -4130,7 +4130,7 @@ void OpGivePlayerItem(KeroFiber *record, s32 *stack) {
 
         for (j = 0; j < 5; j++) {
             if (player->stockedItems[j] == 0) {
-                if (GetItemPurchaseCount(state, itemId - 1) > 0x63 - count) {
+                if (GetOwnedItemCount(state, itemId - 1) > 0x63 - count) {
                     state->itemCounts[itemId - 1] = 0x63 - count;
                 }
                 player->stockedItems[j] = itemId;

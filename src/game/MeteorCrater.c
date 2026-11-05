@@ -100,9 +100,9 @@ s32 GetMeteorCraterMeteor(Actor *actor) {
  * @note Match: 100%
  *
  * Returns 1 if the Meteor Crater `ctx`'s `radius` is at most 1.5f, else 2.
- * Called by OpClassifySlotHeight.
+ * Called by OpGetMeteorCraterSize.
  */
-s32 ClassifySlotHeight(Actor *ctx) {
+s32 GetMeteorCraterSize(Actor *ctx) {
     MeteorCraterExtraData *extraData = ctx->extraData;
 
     if (extraData->radius <= 1.5f) {

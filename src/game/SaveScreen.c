@@ -1016,7 +1016,7 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
             s32 start = list->offsets[i];
             s32 end = list->offsets[i + 1];
 
-            FlushTextureCacheEntry(&ctx->textures[i], TextureCatalogImage(list, i), end - start, 0x530);
+            LoadTextureCacheImage(&ctx->textures[i], TextureCatalogImage(list, i), end - start, 0x530);
         }
     }
     ctx->dvdAssetList = list;
@@ -1040,7 +1040,7 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
  * `state->typewriter` via `CreateTypewriterText(0x100)`, then
  * synchronously streams `savetex.cat` via `LoadDvdAssetEntry`, binding each of the
  * loaded sub-asset's own `[start,end)` byte ranges into a
- * `state->textures[i]` via `FlushTextureCacheEntry` and
+ * `state->textures[i]` via `LoadTextureCacheImage` and
  * stashing the raw loaded buffer into `state->dvdAssetList`.
  *
  * Allocates the shared hint/message widget via `AllocWidgetRecord(0x20, 0xE0,

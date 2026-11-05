@@ -388,7 +388,7 @@ void UpdateActorWalker(Actor *actor, ModelExtraData *extra, f32 dt) {
  * @note Size: 0x38
  * @note Match: 100%
  */
-void SetTargetIdAndFlag(Actor *ctx, s8 id) {
+void HoldModelPose(Actor *ctx, s8 id) {
     ModelExtraData *sub = ((Actor *) ctx)->extraData;
 
     sub->pose = id;

@@ -612,7 +612,7 @@ L00F82:
   00FC0  0x001b  OpPushLocalRef 4
   00FC2  0x0032  OpPushLocal -3
   00FC4  0x0019  OpPushImmediate16 1
-  00FC6  0x01e2  native OpClassifySlotHeight
+  00FC6  0x01e2  native OpGetMeteorCraterSize
   00FC7  0x001c  OpPop
   00FC8  0x001c  OpPop
   00FC9  0x002c  OpPushResult

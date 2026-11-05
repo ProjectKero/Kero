@@ -25,7 +25,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower);
 
 Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *pos);
 void TickMeteorCrater(Scene *scene, Actor *actor);
-s32 ClassifySlotHeight(Actor *ctx);
+s32 GetMeteorCraterSize(Actor *ctx);
 s32 GetMeteorCraterMeteor(Actor *actor);
 
 /* `shortValue` is stored into a 16-bit field of the extra data (+0x34). The

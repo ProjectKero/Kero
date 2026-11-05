@@ -238,7 +238,7 @@
 223 OpInitConveyorBeltAnimation
 224 OpSetActorBorrowedExtraData
 225 OpInitSpinSwitch
-226 OpClassifySlotHeight
+226 OpGetMeteorCraterSize
 227 OpInitElectricBall
 228 OpStartElectricBall
 229 OpPauseSlimy
@@ -339,7 +339,7 @@
 324 OpResetTargetZoneSets
 325 OpSetCurrentBonusBubble
 326 OpSetCurrentBonusBubblePoints
-327 OpSlotGroundPosition
+327 OpSetSalamanderPoint
 328 OpNop
 329 OpPlayStreamTrack
 330 OpStopMusicStream
@@ -423,7 +423,7 @@
 408 OpSetTargetTable
 409 OpStartCameraBlendBetweenEyes
 410 OpStartSceneViewDuel
-411 OpGetActorVecBXAsInt
+411 OpGetActorExtentMaxX
 412 OpSetSceneViewLookAt
 413 OpGetSnakeTarget
 414 OpPlayStreamTrackAndShowMessage

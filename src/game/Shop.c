@@ -24,7 +24,7 @@
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/GetItemPurchaseCount.h"
+#include "game/GetOwnedItemCount.h"
 #include "game/ShapeSkinning.h"
 #include "game/Mtx44Mtx33Convert.h"
 #include "game/CameraMatrices.h"
@@ -168,7 +168,7 @@ static inline void StockShopItems(ShopState *ctx, SaveSlotData *slot) {
         ctx->fullFlags |= SHOP_FULL_STOCK;
         ctx->countersSelected = 1;
     }
-    if (GetItemPurchaseCount(slot, 0) >= 0x63 && GetItemPurchaseCount(slot, 1) >= 0x63 && GetItemPurchaseCount(slot, 2) >= 0x63) {
+    if (GetOwnedItemCount(slot, 0) >= 0x63 && GetOwnedItemCount(slot, 1) >= 0x63 && GetOwnedItemCount(slot, 2) >= 0x63) {
         ctx->fullFlags |= SHOP_FULL_COUNTS;
         ctx->countersSelected = 0;
     }
@@ -580,7 +580,7 @@ static inline void UpdateShopItemBlock(ShopState *ctx, ShopItem *item, SaveSlotD
         break;
     default:
         if (ctx->countersSelected != 0) {
-            if (GetItemPurchaseCount(slot, item->kind) >= 0x63) {
+            if (GetOwnedItemCount(slot, item->kind) >= 0x63) {
                 item->blocked = 2;
             } else if (g_currentSaveSlot->money < item->price) {
                 item->blocked = 1;
@@ -588,7 +588,7 @@ static inline void UpdateShopItemBlock(ShopState *ctx, ShopItem *item, SaveSlotD
                 item->blocked = 0;
             }
         } else {
-            if (GetItemPurchaseCount(slot, item->kind) >= 0x63) {
+            if (GetOwnedItemCount(slot, item->kind) >= 0x63) {
                 item->blocked = 2;
             } else if (g_currentSaveSlot->money < item->price) {
                 item->blocked = 1;

@@ -19,6 +19,6 @@ void AppendAnimationFrame(Actor *actor, u16 frame, f32 duration, s32 mode);
 
 void ResetAnimationPlayback(Actor *actor);
 void ReleaseActorPoolNode(Actor *node);
-Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent);
+Actor *AllocShapeFramesAnimation(Actor *parent);
 
 #endif

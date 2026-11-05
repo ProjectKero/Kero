@@ -48,7 +48,7 @@ static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *b
     copy->flags |= ACTOR_FLAG_HIDDEN;
     part->copy = copy;
     part->copy->flags |= ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED | ACTOR_FLAG_DYNAMIC;
-    part->child = AllocChildActorWithShapeRecordBuffer(part->copy);
+    part->child = AllocShapeFramesAnimation(part->copy);
     part->child->flags |= ACTOR_FLAG_DYNAMIC;
     childExtra = part->child->extraData;
     part->copy->shapeIndex = shape;
@@ -686,7 +686,7 @@ static inline void ResetBlizzardSteps(BlizzardMonsterBody *body) {
  * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
  * StartKeroFiberAt(g_scene->0x44, body->0xF8, (s32) self, 2) - the same
  * g_scene->0x44 first-argument shape as StartKeroEvent's dispatch calls
- * (see StartHitReaction). The single caller is TickBlizzardMonster.
+ * (see StartBombGrab). The single caller is TickBlizzardMonster.
  */
 void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     f32 cosAngle;

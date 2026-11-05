@@ -31,7 +31,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * @note Match: 100%
  *
  * Subtype-0x1D init. Allocates the extra-data substruct also used by
- * DisableBombHold/RestoreActorScaleAndFlags (whose reset undoes this
+ * DisableBombHold/ResetBomb (whose reset undoes this
  * init): sets +0x40 to `launchSpeed`, clears
  * the +0x28 linked-actor pointer, clears +0x20, resets the +0x24 timer
  * to 0.0f, ORs bit 0x2 into the +0x22 flags halfword,
@@ -73,9 +73,10 @@ void InitBomb(Actor *ctx, f32 launchSpeed) {
  * Clears bits 0x20000000|0x40 on `actor`'s own flags, and if the
  * substruct's own +0x28 pointer (another Actor-like object) is
  * non-NULL, clears the same 2 bits on ITS flags too. Finally clears
- * the substruct's own +0x21 byte. Called by TickBubbleTower.
+ * the substruct's own +0x21 byte: the bomb goes back to idle and lets go.
+ * Called by TickBubbleTower for the tower's spare actor, a bomb.
  */
-void RestoreActorScaleAndFlags(Actor *actor) {
+void ResetBomb(Actor *actor) {
     BombExtraData *extra = actor->extraData;
     Actor *other;
     f32 timerZero = 0.0f;
@@ -231,16 +232,11 @@ void TickBomb(Scene *scene, Actor *actor) {
  * @note Size: 0x8C
  * @note Match: 100%
  *
- * Probably the start half of a Start/Finish event pair with EatFly: same
- * extra-data sub-struct and the same StartKeroEvent(g_scene->0x44,
- * ctx->eventIndex, (s32) ctx, N) dispatch (N=1 here vs EatFly's N=2).
- *
- * Sets sub->0x20 = 1, sub->0x24 = 0.0f. If `ctx->flags` bit 0x800000 is set,
- * dispatches via StartKeroEvent and stores its result into sub->0x2C. Always
- * sets sub->0x1C = source (arg1), calls GrabFrog(source, -1, 1),
- * then ORs bit 0x1 into sub->0x22.
+ * Makes the bomb `ctx` take hold of `source` (BOMB_STATE_GRABBED, timer 0)
+ * through GrabBombTarget, as TickBomb does when the player comes close.
+ * Called by TickBubbleTower for the tower's spare actor, a bomb.
  */
-void StartHitReaction(Actor *ctx, Actor *source) {
+void StartBombGrab(Actor *ctx, Actor *source) {
     BombExtraData *sub = ctx->extraData;
 
     sub->state = BOMB_STATE_GRABBED;

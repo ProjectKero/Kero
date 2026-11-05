@@ -22,14 +22,14 @@ void SetTargetTable(Actor *actor, s32 value);
 
 void ResetTargetZoneSets(void);
 
-void SetCurrentActorContext(Actor *actor);
+void SetCurrentBonusBubble(Actor *actor);
 
 /* `value` is forwarded to SetBonusBubblePoints, which stores it into a
  * 16-bit field. The script natives pass raw argSlot words. */
 void ArmCurrentBonusBubble(Actor *dest, s32 value);
 void SetCurrentBonusBubblePoints(s32 value);
 
-/* The actor set by SetCurrentActorContext, and its extraData. */
+/* The actor set by SetCurrentBonusBubble, and its extraData. */
 extern Actor *g_currentActor;
 extern void *g_currentActorExtra;
 

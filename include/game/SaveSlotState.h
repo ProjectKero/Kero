@@ -136,7 +136,7 @@ typedef struct SaveSlotData {
     u8 stockedItems[5]; /* +0x19 - the items taken into a level, item + 1 (0 for an
                          * empty slot); copied back from the LevelTransitionPlayer
                          * record (+0x71..+0x75) on leaving it (CopyPlayerCustomization) */
-    u8 itemCounts[20];  /* +0x1E - the items held, by item; GetItemPurchaseCount adds the stocked ones */
+    u8 itemCounts[20];  /* +0x1E - the items held, by item; GetOwnedItemCount adds the stocked ones */
     u8 bottleCaps[7];   /* +0x32 - a bit per Bottle Cap collected (50); the first ones
                          * also unlock Vs characters and frogs */
     u8 pad39;

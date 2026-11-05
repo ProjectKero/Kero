@@ -21,7 +21,7 @@ typedef struct TinyTeeBody {
     Actor *next;                  /* 0x00: the next actor of the list these are kept in */
     Actor *prev;                  /* 0x04: the one before */
     u8 pad08[4];
-    Actor *child;                 /* 0x0C: its AllocChildActorWithShapeRecordBuffer child */
+    Actor *child;                 /* 0x0C: its AllocShapeFramesAnimation child */
     s32 event;                    /* 0x10: the event index the actor starts at each phase */
     u8 state;                     /* 0x14: a TinyTeeState */
     u8 unused15;                  /* 0x15: cleared by InitTinyTee, never read */

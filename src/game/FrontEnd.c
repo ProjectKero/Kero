@@ -459,7 +459,7 @@ void ExitFrontEndState(void) {
  * sub-images by reading 6 consecutive u32 offsets packed at the start of
  * the buffer (buf[1..6], a small embedded directory - each image is
  * `buf + offset[i]`..`buf + offset[i+1]`) and registers each one into the
- * texture cache via FlushTextureCacheEntry, into `item->entries[0..4]`:
+ * texture cache via LoadTextureCacheImage, into `item->entries[0..4]`:
  * entries[0]/[1] feed the loading-screen crossfade, entries[2]/[3] the
  * shared title/menu/options background pair, and entries[4] the Options
  * menu's background (SoundOptionsMenuDraw). The buffer pointer is stored in
@@ -489,15 +489,15 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     if (buf != NULL) {
         TextureCatalog *catalog = buf;
 
-        FlushTextureCacheEntry(&item->entries[0],
+        LoadTextureCacheImage(&item->entries[0],
             TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 0);
-        FlushTextureCacheEntry(&item->entries[2],
+        LoadTextureCacheImage(&item->entries[2],
             TextureCatalogImage(catalog, 1), TextureCatalogImageSize(catalog, 1), 0x430);
-        FlushTextureCacheEntry(&item->entries[3],
+        LoadTextureCacheImage(&item->entries[3],
             TextureCatalogImage(catalog, 2), TextureCatalogImageSize(catalog, 2), 0x430);
-        FlushTextureCacheEntry(&item->entries[1],
+        LoadTextureCacheImage(&item->entries[1],
             TextureCatalogImage(catalog, 3), TextureCatalogImageSize(catalog, 3), 0);
-        FlushTextureCacheEntry(&item->entries[4],
+        LoadTextureCacheImage(&item->entries[4],
             TextureCatalogImage(catalog, 4), TextureCatalogImageSize(catalog, 4), 0x430);
     }
 

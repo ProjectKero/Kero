@@ -74,7 +74,7 @@ extern GlyphTableEntry g_fontGlyphTable1[0xC0];
  * this struct to the first image, the second image and the end of the
  * buffer. g_fontAtlasData holds the two font atlases' pixels (read by
  * InitFontAndBootImages), and g_bootImages the boot language menu and
- * splash textures (FlushLanguageMenuImage / FlushSplashImage). */
+ * splash textures (LoadLanguageMenuImage / LoadSplashImage). */
 typedef struct TexturePair {
     u32 pad00;
     u32 firstOffset;
@@ -128,9 +128,9 @@ FontAtlasContext *SetFontAtlas(s32 atlas);
 
 void ResetFontAtlases(void);
 
-void FlushLanguageMenuImage(TextureCacheEntry *entry);
+void LoadLanguageMenuImage(TextureCacheEntry *entry);
 
-void FlushSplashImage(TextureCacheEntry *entry);
+void LoadSplashImage(TextureCacheEntry *entry);
 
 /* Draws one line of localized text: measures the string against a global
  * font resource (glyph widths/kerning), sets up GX render state, then

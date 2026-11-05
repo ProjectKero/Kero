@@ -7755,7 +7755,7 @@ void DrawTextWindow(TextWindowState *window) {
  *   - g_fontAtlasBlob, size 34988 (g_fontAtlasBlobSize) - decompresses into
  *     g_fontAtlas0's and g_fontAtlas1's glyph pixel data.
  *   - g_bootImagesBlob, size 9656 (g_bootImagesBlobSize) - decompresses into
- *     whatever game/Font.c's FlushLanguageMenuImage/2 stream out via
+ *     whatever game/Font.c's LoadLanguageMenuImage/2 stream out via
  *     g_bootImages (a separate TexturePair consumer this function
  *     fills in).
  *

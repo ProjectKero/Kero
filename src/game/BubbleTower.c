@@ -120,7 +120,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
     extra->state = BUBBLE_TOWER_STATE_RESET;
     if (shapeSource != NULL) {
         extra->shadow = AllocAnimationNode(actor, ANIMATION_KIND_TEXTURE_KEYFRAMES, ANIMATION_EASING_EASE_OUT);
-        AddTextureKeyframe(extra->shadow);
+        ResetTextureKeyframes(extra->shadow);
         AppendTextureKeyframe(extra->shadow, actor->shapeIndex, 3.0f, 1);
         AppendTextureKeyframe(extra->shadow, shapeSource->shapeIndex, 6.0f, 0);
         ((AnimationNodeState *) extra->shadow->extraData)->u.keys.flags = ANIM_KEYS_FLAG_PAUSED;
@@ -538,7 +538,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         extra->timer += scene->frameDt;
         if (extra->flags & BUBBLE_TOWER_FLAG_SKIP_CATCH) {
             if (extra->spare != NULL) {
-                StartHitReaction(extra->spare, extra->held);
+                StartBombGrab(extra->spare, extra->held);
             }
             extra->flags &= ~BUBBLE_TOWER_FLAG_SKIP_CATCH;
         }
@@ -546,7 +546,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             StartActorEvent(extra->center, 3);
             StartActorEvent(extra->center, 5);
             if (extra->spare != NULL) {
-                RestoreActorScaleAndFlags(extra->spare);
+                ResetBomb(extra->spare);
             }
             extra->held = NULL;
             extra->state = BUBBLE_TOWER_STATE_RESET;

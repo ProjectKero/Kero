@@ -183,8 +183,8 @@ void InitJpTitleState(void) {
     if (asset != NULL) {
         TextureCatalog *catalog = (TextureCatalog *) asset;
 
-        FlushTextureCacheEntry(&blob->tex[0], TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 0x430);
-        FlushTextureCacheEntry(&blob->tex[1], TextureCatalogImage(catalog, 1), TextureCatalogImageSize(catalog, 1), 0x430);
+        LoadTextureCacheImage(&blob->tex[0], TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 0x430);
+        LoadTextureCacheImage(&blob->tex[1], TextureCatalogImage(catalog, 1), TextureCatalogImageSize(catalog, 1), 0x430);
     }
     blob->asset = asset;
 

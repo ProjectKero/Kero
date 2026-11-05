@@ -201,7 +201,7 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
  * header word is a sub-asset count, followed by a cumulative byte-offset
  * table (each sub-asset spans [offsets[i], offsets[i + 1])). For each of the `count` sub-assets, evicts/(re)binds one
  * `ctx->textures[i]` via
- * FlushTextureCacheEntry, pointing it at that sub-asset's own
+ * LoadTextureCacheImage, pointing it at that sub-asset's own
  * byte range inside the loaded blob. Finally stores the raw loaded-blob
  * pointer into `ctx->dvdAssetList` (+0x50) so ExitSaveSlotSelectState
  * can free it later. Sole caller: InitSaveSlotSelectState below, with
@@ -222,7 +222,7 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
             s32 start = list->offsets[i];
             s32 end = list->offsets[i + 1];
 
-            FlushTextureCacheEntry(&ctx->textures[i], TextureCatalogImage(list, i), end - start, 0x530);
+            LoadTextureCacheImage(&ctx->textures[i], TextureCatalogImage(list, i), end - start, 0x530);
         }
     }
     ctx->dvdAssetList = list;

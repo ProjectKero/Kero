@@ -67,7 +67,7 @@ static inline void ClearAnimationFrames(AnimationNodeState *node, f32 blend) {
  * the DONE flag. If the shape has vertices, a skinned vertex buffer (0x14 or 0x18 bytes a
  * vertex) is allocated and stored in whichever frame block `ctx` now points at.
  */
-Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
+Actor *AllocShapeFramesAnimation(Actor *parent) {
     Actor *actor = AllocActor(ACTOR_TYPE_ANIMATION, parent, -1);
     s32 kind = parent->type;
     AnimationNodeState *newExtra = actor->extraData;

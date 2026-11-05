@@ -24,7 +24,7 @@ static inline void RefreshAimReticle(LevelData *level) {
     if (!(level->flags & 1)) {
         PlaceAimTurnChildActors(rec, frog, marker);
         marker->flags &= ~(0x20000000 | 0x40);
-        SetTargetIdAndFlag(marker, 0);
+        HoldModelPose(marker, 0);
         SetMovementPose(frog, 1);
     } else {
         PlaceAimTurnChildActors(rec, frog, NULL);

@@ -254,7 +254,7 @@ void PollForResetOrDiscError(s32 dvdState)
  */
 void main(void)
 {
-    ClearStartupFlag(0);
+    ClearStreamBufferMask(0);
     GameInit();
     DVDSetAutoFatalMessaging(1);
     SetDvdStreamStatusCallback(PollForResetOrDiscError);

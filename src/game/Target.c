@@ -122,7 +122,7 @@ void *g_currentActorExtra;
  * Makes `actor` the current bonus bubble, the one a Target raises for the
  * frog it catches, and hides it until then.
  */
-void SetCurrentActorContext(Actor *actor) {
+void SetCurrentBonusBubble(Actor *actor) {
 
     g_currentActor = actor;
     g_currentActorExtra = actor->extraData;
@@ -134,7 +134,7 @@ void SetCurrentActorContext(Actor *actor) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Sets the points of the current bonus bubble (SetCurrentActorContext).
+ * Sets the points of the current bonus bubble (SetCurrentBonusBubble).
  */
 void SetCurrentBonusBubblePoints(s32 value) {
 
@@ -146,7 +146,7 @@ void SetCurrentBonusBubblePoints(s32 value) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Sets the current bonus bubble's points (SetCurrentActorContext) and marks
+ * Sets the current bonus bubble's points (SetCurrentBonusBubble) and marks
  * `dest`, the Target holding it, as armed (TargetExtraData.flags bit 1).
  */
 void ArmCurrentBonusBubble(Actor *dest, s32 value) {

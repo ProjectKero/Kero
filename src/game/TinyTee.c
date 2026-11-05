@@ -120,7 +120,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
     actor->scale.x = 1.0f;
     actor->flags = (actor->flags & ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) | (ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED | ACTOR_FLAG_DYNAMIC);
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_TINY_TEE);
-    child = AllocChildActorWithShapeRecordBuffer(actor);
+    child = AllocShapeFramesAnimation(actor);
     body = &((TinyTeeExtraData *) actor->extraData)->body;
     childExtra = child->extraData;
     body->swell = 0.0f;

@@ -4,10 +4,10 @@
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
 
-/* Called from game/Font.c's FlushLanguageMenuImage and FlushSplashImage and from
+/* Called from game/Font.c's LoadLanguageMenuImage and LoadSplashImage and from
  * PlanetSelectState and its siblings. Every caller passes `size`, but it is
  * never read. */
-void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
+void LoadTextureCacheImage(void *entry, void *srcPtr, s32 size, s32 flags);
 
 /* Points `entry` at the image data `image`, loads and binds it (`bind`,
  * `bindFlags`, see LoadTextureCacheEntry) and starts its fade at `alpha`;

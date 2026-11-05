@@ -30,7 +30,7 @@
 #include "game/SaveSlotState.h"
 #include "game/FrogKind.h"
 #include "game/KeroNatives.h"
-#include "game/GetItemPurchaseCount.h"
+#include "game/GetOwnedItemCount.h"
 #include "game/ActorPool.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "doom/z_zone.h"
@@ -709,7 +709,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             break;
         }
         case GASHAPON_PHASE_PRIZE:
-            if (state->prize < 0x11U && GetItemPurchaseCount(save, state->prize) >= 0x63) {
+            if (state->prize < 0x11U && GetOwnedItemCount(save, state->prize) >= 0x63) {
                 PlayUISound(SFX_MENU_NOT_ALLOWED);
                 state->phase = GASHAPON_PHASE_FULL;
             } else if (state->pads[0]->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) {

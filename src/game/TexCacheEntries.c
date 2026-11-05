@@ -98,7 +98,7 @@ s32 AppendTextureCacheEntryIndex(TexBindingCache *cache, DrawItemListDesc *desc)
  * Returns entry `index` of a message texture cache (the array
  * g_renderState.texBindingCache points at). The counterpart of
  * GetTexCacheEntryPtr for this cache; used by BindTexture,
- * BindTextRenderState and FlushTextureCacheEntry.
+ * BindTextRenderState and LoadTextureCacheImage.
  */
 DrawItemList *GetTextureCacheSlot(TexBindingCache *cache, s32 index) {
     return &cache->entries[index];

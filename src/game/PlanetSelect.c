@@ -125,9 +125,9 @@ void InitPlanetSelectState(void) {
     if (asset != NULL) {
         TextureCatalog *catalog = (TextureCatalog *) asset;
 
-        FlushTextureCacheEntry(&g_selectScreenState.planetSelect->texCacheEntry16C, TextureCatalogImage(catalog, 1),
+        LoadTextureCacheImage(&g_selectScreenState.planetSelect->texCacheEntry16C, TextureCatalogImage(catalog, 1),
                                TextureCatalogImageSize(catalog, 1), 0x530);
-        FlushTextureCacheEntry(&g_selectScreenState.planetSelect->texCacheEntry178, TextureCatalogImage(catalog, 2),
+        LoadTextureCacheImage(&g_selectScreenState.planetSelect->texCacheEntry178, TextureCatalogImage(catalog, 2),
                                TextureCatalogImageSize(catalog, 2), 0x530);
     }
     g_selectScreenState.planetSelect->dvdAssetEntry = asset;

@@ -91,7 +91,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
  * Copies 3 floats (a Vec3) from `values` into one of 2 points of `ctx`'s
  * controller depending on `mode`: mode==2 writes `secondPoint`, mode==1 writes
  * `target`, any other mode is a no-op. The only caller is
- * `OpSlotGroundPosition`.
+ * `OpSetSalamanderPoint`.
  */
 void SetSalamanderPoint(Actor *ctx, void *values, s32 mode) {
     SalamanderExtraData *dst = ctx->extraData;
@@ -566,7 +566,7 @@ Actor *InitWaterSplash(Actor *node) {
     sub = node->extraData;
     node->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     node->drawKind = 2;
-    sub->sequence = AllocChildActorWithShapeRecordBuffer(node);
+    sub->sequence = AllocShapeFramesAnimation(node);
     return node;
 }
 

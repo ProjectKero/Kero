@@ -26,7 +26,7 @@ static inline void SetSlotAlpha(DrawItemList *slot, s8 alpha) {
  * g_renderState.texBindingCache as WorldHubStateInit) and, if the slot exists
  * and has items, stores `alpha` into its `transparency`, writes `wrapS`/`wrapT` into
  * the first item's wrapS/wrapT bytes, converts `alpha` to a byte via the same
- * `(255.0f*(1.0f-alpha))` shape as FlushTextureCacheEntry, and
+ * `(255.0f*(1.0f-alpha))` shape as LoadTextureCacheImage, and
  * stores that byte as the alpha of defaultChanColor and color0C plus sets
  * unused04 to -1. Always returns 1. `unused` is not read.
  */
@@ -70,10 +70,10 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * found) sets the first item's color and alpha presets (type, alphaPreset)
  * and texture remaps (colorRemapTex, alphaRemapTex) to 2.
  *
- * All 11 callers pass `size`, which is not read. FlushLanguageMenuImage and FlushSplashImage
+ * All 11 callers pass `size`, which is not read. LoadLanguageMenuImage and LoadSplashImage
  * forward their own `entry` unmodified (see their comments).
  */
-void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
+void LoadTextureCacheImage(void *entry, void *srcPtr, s32 size, s32 flags) {
     RenderState *rs;
     DrawItemList *slot;
 

@@ -439,11 +439,11 @@ void InitWorldHubState(void) {
     if (asset != NULL) {
         TextureCatalog *catalog = (TextureCatalog *) asset;
 
-        FlushTextureCacheEntry(&state->texCache[0], TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 0x530);
-        FlushTextureCacheEntry(&state->texCache[2], TextureCatalogImage(catalog, 2), TextureCatalogImageSize(catalog, 2), 0x530);
-        FlushTextureCacheEntry(&state->texCache[3], TextureCatalogImage(catalog, 3), TextureCatalogImageSize(catalog, 3), 0x530);
-        FlushTextureCacheEntry(&state->texCache[4], TextureCatalogImage(catalog, 4), TextureCatalogImageSize(catalog, 4), 0x530);
-        FlushTextureCacheEntry(&state->texCache[5], TextureCatalogImage(catalog, 5), TextureCatalogImageSize(catalog, 5), 0x530);
+        LoadTextureCacheImage(&state->texCache[0], TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 0x530);
+        LoadTextureCacheImage(&state->texCache[2], TextureCatalogImage(catalog, 2), TextureCatalogImageSize(catalog, 2), 0x530);
+        LoadTextureCacheImage(&state->texCache[3], TextureCatalogImage(catalog, 3), TextureCatalogImageSize(catalog, 3), 0x530);
+        LoadTextureCacheImage(&state->texCache[4], TextureCatalogImage(catalog, 4), TextureCatalogImageSize(catalog, 4), 0x530);
+        LoadTextureCacheImage(&state->texCache[5], TextureCatalogImage(catalog, 5), TextureCatalogImageSize(catalog, 5), 0x530);
     }
     state->dvdAssetEntry = asset;
     SetSyncDvdRead();

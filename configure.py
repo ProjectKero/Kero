@@ -686,7 +686,7 @@ config.libs = [
             Object(Matching, "game/ParticlePools.c"),
             Object(Matching, "game/TouchMammothEventChild.c"),
             Object(Matching, "game/DispatchActorHit.c"),
-            Object(Matching, "game/GetItemPurchaseCount.c"),
+            Object(Matching, "game/GetOwnedItemCount.c"),
             Object(Matching, "game/StreamBuffer.c"),
             Object(Matching, "game/FormatLangSuffixedFilename.c"),
             Object(Matching, "game/UpdateCardBootLoad.c"),

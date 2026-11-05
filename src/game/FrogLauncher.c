@@ -45,7 +45,7 @@ static f32 g_aimCurveTimings[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 
 
 /* The launcher's carrier actors. */
 static inline Actor *AllocCarrier(Actor *parent) {
-    return AllocChildActorWithShapeRecordBuffer(parent);
+    return AllocShapeFramesAnimation(parent);
 }
 
 /* Binds the textures of `actor`'s shape primitives in turn, up to the fifth,
@@ -155,12 +155,12 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     targetDecal = AllocAnimationNode(curve, ANIMATION_KIND_TEXTURE_KEYFRAMES, ANIMATION_EASING_LINEAR);
     ((AnimationNodeState *) rainbow->extraData)->u.colorKeys.target = targetDecal;
     aim->targetDecal = targetDecal;
-    AddTextureKeyframe(targetDecal);
+    ResetTextureKeyframes(targetDecal);
     for (j = 0; j < g_motionTrailBuffer.entryCount2; j++) {
         g_motionTrailBuffer.trackedKinds[j] = AppendTextureKeyframe(targetDecal, g_motionTrailBuffer.entryKinds2[j], g_motionTrailBuffer.entryTimes2[j], 4);
     }
     g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = BindShapeTexturesUpTo(curve);
-    SetActorModelFlags(aim->rainbow, 1);
+    SetColorKeyframeFlags(aim->rainbow, 1);
     SetTextureKeyframeFlags(aim->targetDecal, 1);
     return curve;
 }
@@ -485,7 +485,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         }
 
         if (mark->timer > g_aimCurveTimings[6]) {
-            SetActorModelFlags(mark->rainbow, 1);
+            SetColorKeyframeFlags(mark->rainbow, 1);
             SetTextureKeyframeFlags(mark->targetDecal, 1);
             StartActorEvent(mark->curve, 5);
             mark->phase = AIM_CURVE_PHASE_REBUILD_TRAIL;
