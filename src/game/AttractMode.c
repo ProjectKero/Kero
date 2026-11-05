@@ -895,7 +895,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
     DrawCameraTargetBillboard(ctx, g_scene);
     SetScreenRenderState();
-    DrawChampionOverlay(ctx);
+    DrawFrolfHud(ctx);
     DrawStickWigglePrompt();
     DrawTimingCountdown();
 

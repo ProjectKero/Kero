@@ -723,7 +723,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawCameraTargetBillboard(level, g_scene);
 
             SetScreenRenderState();
-            DrawChampionOverlay(level);
+            DrawFrolfHud(level);
             DrawStickWigglePrompt();
             DrawTimingCountdown();
 

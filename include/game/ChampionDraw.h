@@ -21,7 +21,7 @@ void DrawChampionTurnIntro(struct LevelData *ctx, struct PlayerState *rec);
 
 void DrawTextBannerQuadRuns(struct LevelData *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth);
 
-void DrawChampionOverlay(struct LevelData *level);
+void DrawFrolfHud(struct LevelData *level);
 
 void SlideShotHud(ShotMeter *meter, s32 show);
 

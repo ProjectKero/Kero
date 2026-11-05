@@ -649,7 +649,7 @@ static inline void SetLevelFadeColor(LevelData *level, f32 r, f32 g) {
  * draw, exactly bracketing `DrawActiveWidgetRecords`/the `g_strokePlayRamp`-gated
  * `DrawStrokePlayOverlayPanel` call - a StrokePlay-specific bracket not
  * present in Champion's own update), `DrawCameraTargetBillboard`,
- * `DrawChampionOverlay`, `DrawStickWigglePrompt`, `DrawTimingCountdown`, and the same
+ * `DrawFrolfHud`, `DrawStickWigglePrompt`, `DrawTimingCountdown`, and the same
  * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
  * `ctx->messageShown`.
  */
@@ -850,7 +850,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     DrawCameraTargetBillboard(ctx, g_scene);
     SetScreenRenderState();
-    DrawChampionOverlay(ctx);
+    DrawFrolfHud(ctx);
     DrawStickWigglePrompt();
     DrawTimingCountdown();
 

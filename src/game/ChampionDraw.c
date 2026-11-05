@@ -60,7 +60,7 @@
 
 extern u32 g_playerRingColors[8];
 
-/* The Champion HUD's layout, drawn by DrawChampionOverlay: the shot meter (frame, power fill and cursor; the
+/* The frolf HUD's layout, drawn by DrawFrolfHud: the shot meter (frame, power fill and cursor; the
  * fourth is not drawn there), the HUD readouts, the character icons (by
  * model kind) and the frog portraits (by PlayerState.preset.energy). */
 FloatUvRect g_shotMeterRects[4] = {
@@ -884,7 +884,7 @@ FloatUvUvCorners g_nameBannerUvRects_29[8] = {
     { 0x2400, 0x1800, 0x3000, 0x2400 },
 };
 
-/* The runs DrawChampionOverlay's results state draws after the header,
+/* The runs DrawFrolfHud's results state draws after the header,
  * by language and course group. */
 UvRectList g_courseNumberDigitRects[6][5] = {
     {
@@ -968,7 +968,7 @@ FloatUvRect g_levelBoxUvRects[2] = {
     { 191.0f, 159.0f, 447.0f, 199.0f, {  0x0000, 0x2C00, 0x4000, 0x4000 } },
 };
 
-/* The nine pieces of the icon DrawChampionOverlay draws at (522, 185): five
+/* The nine pieces of the icon DrawFrolfHud draws at (522, 185): five
  * always, the last four blinking. */
 FloatUvRect g_championBlinkRects[9] = {
     { 23.0f, 23.0f, 87.0f, 87.0f, {  0x0000, 0x0000, 0x2000, 0x2000 } },
@@ -1434,7 +1434,8 @@ static inline void DrawCourseNumberBanner(LevelData *level, s32 *number) {
  * @note Size: 0x1B5C
  * @note Match: 99.65% (fuzzy) 90 (objcmp) 90 (rawdiff) equivalent
  *
- * The Champion HUD, drawn every frame by the level states. Outside
+ * The frolf HUD (Champion, Vs Stroke Play and the attract demo), drawn
+ * every frame by the level states. Outside
  * LEVEL_PHASE_COURSE_INTRO and LEVEL_PHASE_FLYOVER it draws:
  *  - while the shot HUD is up (flags bit 31, sliding in with hudSlide): the
  *    shot meter's frame, its power fill (464 pixels at full power) and the
@@ -1461,7 +1462,7 @@ static inline void DrawCourseNumberBanner(LevelData *level, s32 *number) {
  * Every slid draw and score digit is at depth 1, and the power fill widens
  * only its u1 texture coordinate.
  */
-void DrawChampionOverlay(LevelData *level) {
+void DrawFrolfHud(LevelData *level) {
     PlayerState *player = &level->playerStates[level->activePlayer];
     FloatUvRect rect;
     f32 slide;
