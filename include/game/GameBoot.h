@@ -9,9 +9,10 @@
  * `records` holds one CardFileRecord (0x5B40 bytes) per card file, searched
  * by UpdateCardBootLoad's case 4. `workArea` is the CARD work area
  * SubmitCardMountJob hands to CARDMount. The tail past that is reused over
- * time: it is StartCardWorkerThread's stack early on (phase 0), then becomes
- * the RibbitKing save's read destination once the thread is idle (phase 4+,
- * parked on its condvar with shallow stack usage). The save's actual length
+ * time: it is StartCardWorkerThread's stack early on (UpdateCardBootLoad's
+ * step 0), then becomes the RibbitKing save's read destination once the
+ * thread is idle (step 4 on, parked on its condvar with shallow stack
+ * usage). The save's actual length
  * comes from the file; `data` is the most this allocation can hold. */
 typedef struct BootCardState {
     u8 started;

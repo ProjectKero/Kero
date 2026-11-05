@@ -159,18 +159,20 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  * @note Match: 100%
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
- * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
- * of the level's player when the player is within g_chompGrabRadius of it on the
- * ground plane and just above it (the player is moved onto it, event 1 and the
- * first log run), state 1. 1: waits the first duration, then plays the second
- * log, starts the tracker and a sound (2). 2: waits the second duration, then
- * either replays the second log (tracker still running) or plays the third log
- * and lets the tracker's event and the sound go, moving to 3 and running the
- * state machine again. 3: waits the third duration then event 3, the fourth
- * log and 4; before that, at 0.73333335f seconds with the player held, the
- * player is shot out at a random speed and yaw (its launch direction is set,
- * ResetWalkerForLaunch) and event 2 runs. 4: rests 1.0f seconds. 5:
- * plays the fourth log, puts the actor back at its home and goes to 0.
+ * over the phase logs (TimedEventPhaseLogs). By ChompState: WAITING, after
+ * a rest of 1.0f seconds, takes hold of the level's player when the player
+ * is within g_chompGrabRadius of it on the ground plane and just above it
+ * (the player is moved onto it, event 1 and the first log run) and goes to
+ * GRAB. GRAB waits the first duration, then plays the second log, starts
+ * the tracker and a sound (CHEW). CHEW waits the second duration, then
+ * either replays the second log (tracker still running) or plays the third
+ * log and lets the tracker's event and the sound go, moving to SPIT and
+ * running the state machine again. SPIT waits the third duration, then runs
+ * event 3, plays the fourth log and goes to REST; before that, at
+ * 0.73333335f seconds with the player held, the player is shot out at a
+ * random speed and yaw (its launch direction is set, ResetWalkerForLaunch)
+ * and event 2 runs. REST rests 1.0f seconds. RESET plays the fourth log,
+ * puts the actor back at its home and goes to WAITING.
  */
 void TickChomp(Scene *scene, Actor *actor) {
     ChompExtraData *extra = actor->extraData;

@@ -12,7 +12,7 @@
  * @note Size: 0x29C
  * @note Match: 100%
  *
- * RunBootSequence's BOOT_STAGE_CARD_LOAD handler - a 6-phase
+ * RunBootSequence's BOOT_STAGE_CARD_LOAD handler - a 6-step
  * (`cardState->phase`) memory-card bring-up sequencer that mounts the card,
  * scans its directory into `cardState->records`, searches those records for
  * one whose CARDStat.fileName equals "RibbitKing" (the game's fixed save

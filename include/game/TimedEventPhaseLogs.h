@@ -4,9 +4,10 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* Four (id, time) logs replayed one per phase by TickChomp. Phases 0-2
- * each end once the phase timer reaches that log's duration, the running sum
- * of its appended times; the last log has no duration. Appended to by
+/* Four (id, time) logs that TickChomp replays, one per ChompState (GRAB,
+ * CHEW, SPIT, then RESET). Logs 0-2 each end once the state's timer reaches
+ * that log's duration, the running sum of its appended times; the last log
+ * has no duration. Appended to by
  * AppendTimedEventPhase0-3, cleared by ResetTimedEventPhaseLogs. */
 typedef struct TimedEventPhaseLogs {
     Actor *ids0[5];         /* 0x00 */

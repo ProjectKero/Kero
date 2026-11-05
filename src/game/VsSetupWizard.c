@@ -724,7 +724,7 @@ static inline u8 GetOrderedPad(VsSetupWizard *wizard, int index) {
  * menu; UpdateVsArenaSetupState is the per-hole setup reached later through
  * the hole preview.
  *
- * GET READY (phase 6): the active player moves a cursor over the item grid
+ * GET READY (VS_WIZARD_PHASE_GET_READY): the active player moves a cursor over the item grid
  * (gridIcons, positions from g_vsWizardIconPos) and the pick list
  * (pickIcons); picking an item flies its icon into the next pick slot,
  * and removing a pick shifts the later ones down. When every player is

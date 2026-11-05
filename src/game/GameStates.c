@@ -305,8 +305,8 @@ void MainLoop(void) {
  * stages are named by include/game/GameBoot.h's BootStage enum.
  *
  * `cardState` is a BootCardState (game/GameBoot.h, 0x2E39A0 bytes):
- *   +0x00 u8  started      - set by UpdateCardBootLoad's phase 0
- *   +0x01 u8  phase        - UpdateCardBootLoad's sub-state, 0-5
+ *   +0x00 u8  started      - set by UpdateCardBootLoad's step 0
+ *   +0x01 u8  phase        - UpdateCardBootLoad's step, 0-5
  *   +0x02 u8  cardMounted
  *   +0x03 u8  saveLoaded   - gates the language-byte read below
  *   +0x04 u8  done

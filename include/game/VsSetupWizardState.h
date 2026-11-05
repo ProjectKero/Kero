@@ -82,7 +82,7 @@ typedef struct VsSetupWizard {
             ApproachValue gridScale;       /* 0xB04: the item grid, 0.7 while a player picks */
         };
     };
-    f32 startDelay;                /* 0xB14: phase 5 counts it down from 1 before the level starts */
+    f32 startDelay;                /* 0xB14: VS_WIZARD_PHASE_TRANSITION counts it down from 1 before GET READY */
     u8 frameCount;                 /* 0xB18 */
     u8 setupPlayer;                /* 0xB19: the player being set up, up to optionCursor */
     u8 unused1A;                   /* 0xB1A: a second frame counter, never read */
