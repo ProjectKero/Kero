@@ -15,4 +15,10 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing);
 
 extern MotionTrailBuffer g_motionTrailBuffer;
 
+void SetFrogLauncherAimPoint(Actor *actor, f32 *vec);
+
+/* Queues `actor` with a `time` on g_motionTrailBuffer; TickFrogLauncher
+ * drains the queue into the actor history. */
+void AppendMotionTrailActor(Actor *actor, f32 time);
+
 #endif

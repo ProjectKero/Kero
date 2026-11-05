@@ -63,7 +63,6 @@
 #include "game/LilyPad.h"
 #include "game/DinoBird.h"
 #include "game/FrogLauncher.h"
-#include "game/SetFrogLauncherAimPoint.h"
 #include "game/SpinSwitch.h"
 #include "game/TargetWeb.h"
 #include "game/FlyingWhale.h"

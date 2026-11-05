@@ -887,7 +887,6 @@ config.libs = [
             Object(Matching, "game/DinoBird.c"),
             Object(Matching, "game/ShapeEffect.c"),
             Object(Matching, "game/Snake.c"),
-            Object(Matching, "game/SetFrogLauncherAimPoint.c"),
             Object(Matching, "game/TargetWeb.c"),
             Object(Matching, "game/DrawShapePrimitiveListed.c"),
             Object(Matching, "game/UpdateCallbackAnimation.c"),  # fn_8005A32C: kind 26 of UpdateMotionNode, calls the motion's optional callback.
