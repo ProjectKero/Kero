@@ -42,7 +42,6 @@
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/ActorMovement.h"
-#include "game/GetReflectionAngle.h"
 #include "game/PadRumble.h"
 #include "game/ActorWalker.h"
 #include "game/TextBanner.h"
@@ -1811,7 +1810,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                         if (dot < 0.9848077f) {
                             CrossVec(&delta, &dir, &delta);
                             NormalizeVec3(&delta);
-                            AxisAngleToMtx44(rotMtx.m, &delta, GetReflectionAngle(dot) / 16.0f);
+                            AxisAngleToMtx44(rotMtx.m, &delta, ArcCosPoly(dot) / 16.0f);
                             SubVec(&delta, &actor->camera.eye, &anim->pos);
                             RotatePoint(&delta, &delta, rotMtx.m);
                             AddVec(&actor->camera.eye, &anim->pos, &delta);

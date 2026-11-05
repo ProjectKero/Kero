@@ -33,7 +33,7 @@
 #include "game/SetUnlockFlag.h"
 #include "game/TableSearch.h"
 #include "game/ProjectileSweep.h"
-#include "game/GetReflectionAngle.h"
+#include "game/TrigPoly.h"
 #include "game/ChampionLevel.h"
 #include "game/IndexedElementArray.h"
 #include "game/AlignedVec4.h"
@@ -3881,7 +3881,7 @@ void OpQueryShot(KeroFiber *record, s32 *stack) {
                 sign = -1;
             }
         }
-        value = sign * ((180.0f * GetReflectionAngle(value)) / PI_F);
+        value = sign * ((180.0f * ArcCosPoly(value)) / PI_F);
         record->result = *(s32 *) &value;
         return;
     }
@@ -3996,7 +3996,7 @@ void OpQueryShot(KeroFiber *record, s32 *stack) {
         NormalizeVec3(&delta);
         NormalizeVec3(&deltaXZ);
         value = DotVec(&deltaXZ, &delta);
-        angle = GetReflectionAngle(value);
+        angle = ArcCosPoly(value);
         value = (180.0f * angle) / PI_F;
         if (delta.y > 0.0f) {
             value = -value;

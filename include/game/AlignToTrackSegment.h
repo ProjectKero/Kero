@@ -7,7 +7,7 @@
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
 #include "game/DispatchActorMovementState.h"
-#include "game/GetReflectionAngle.h"
+#include "game/TrigPoly.h"
 #include "game/PsVec.h"
 #include "game/Mtx44.h"
 #include "game/ShapeSkinning.h"
@@ -33,7 +33,7 @@ static inline void TurnActorAttachPointsToward(Actor *actor, Vec *dir, AttachPoi
     if (!(NormalizeVec3(&span->to) < 1e-07f)) {
         CrossVec(dir, &span->to, &span->from);
         NormalizeVec3(&span->from);
-        AxisAngleToMtx44(rotMtx, &span->from, GetReflectionAngle(DotVec(dir, &span->to)));
+        AxisAngleToMtx44(rotMtx, &span->from, ArcCosPoly(DotVec(dir, &span->to)));
         TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
     }
 }

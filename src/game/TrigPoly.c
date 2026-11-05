@@ -667,3 +667,14 @@ f32 ArcSinPoly(register f32 x) {
     return result;
 #endif
 }
+
+/**
+ * @note Address: 0x801405A4
+ * @note Size: 0x14
+ * @note Match: 100%
+ *
+ * acos(x), as pi/2 - ArcSinPoly(x).
+ */
+f32 ArcCosPoly(f32 x) {
+    return kHalfPi - ArcSinPoly(x);
+}

@@ -45,7 +45,6 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/TouchMammothEventChild.h"
 #include "game/DispatchActorHit.h"
-#include "game/GetReflectionAngle.h"
 #include "game/TryCollectMotionSweep.h"
 #include "game/SceneViewCameras.h"
 #include "game/GetActorWorldBounds.h"
@@ -3716,7 +3715,7 @@ static inline void CarryAndTurnAlongScroll(Actor *actor, Vec *total, f32 dt, s32
     if (*cosine < 0.99939084f) {
         CrossVec(&actor->rot[2], total, velocity);
         NormalizeVec3(velocity);
-        AxisAngleToMtx44(turn->m, velocity, GetReflectionAngle(*cosine));
+        AxisAngleToMtx44(turn->m, velocity, ArcCosPoly(*cosine));
         TransformAndNormalizeVectors(turn->m, actor->rot, actor->rot, 3);
     }
 }
@@ -3778,7 +3777,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
                         if (cosine < 0.99939084f) {
                             CrossVec(&actor->rot[1], &probe.normal, &velocity);
                             NormalizeVec3(&velocity);
-                            AxisAngleToMtx44(mtx.m, &velocity, GetReflectionAngle(cosine));
+                            AxisAngleToMtx44(mtx.m, &velocity, ArcCosPoly(cosine));
                             TransformAndNormalizeVectors(mtx.m, actor->rot, actor->rot, 3);
                         }
                         count = 1;
@@ -4307,7 +4306,7 @@ static inline void AlignActorToMotionDirect(Actor *actor, ModelExtraData *obj) {
     if (!(NormalizeVec3(&span.to) < 1e-07f)) {
         CrossVec(&span.dir, &span.to, &span.from);
         NormalizeVec3(&span.from);
-        AxisAngleToMtx44(rotMtx, &span.from, GetReflectionAngle(DotVec(&span.dir, &span.to)));
+        AxisAngleToMtx44(rotMtx, &span.from, ArcCosPoly(DotVec(&span.dir, &span.to)));
         TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
     }
 }
@@ -4665,7 +4664,7 @@ static void TiltTowardUpright(Actor *actor) {
         CrossVec(&g_unitAxes[1], &actor->rot[1], &axis);
         if (NormalizeVec3(&axis) > 1e-07f) {
             Mtx44 rotMtx;
-            f32 angle = -GetReflectionAngle(dot) / 4.0f;
+            f32 angle = -ArcCosPoly(dot) / 4.0f;
 
             AxisAngleToMtx44(rotMtx, &axis, angle);
             TransformAndNormalizeVectors(rotMtx, &actor->rot[0], &actor->rot[0], 3);

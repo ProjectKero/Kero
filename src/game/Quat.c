@@ -2,7 +2,6 @@
 #include "game/TrigPoly.h"
 #include "game/Quat.h"
 #include "game/Mtx44.h"
-#include "game/GetReflectionAngle.h"
 #include "dolphin/mtx.h"
 #include "game/MathConstants.h"
 #include "game/FastSqrt.h"
@@ -248,7 +247,7 @@ Quaternion *QuatSlerp(Quaternion *outQuat, Quaternion *fromQuat, Quaternion *toQ
 
     coeffFrom = kFloatOne - ratio;
     if (kFloatOne - dot > 0.001f) {
-        f32 angle = GetReflectionAngle(dot);
+        f32 angle = ArcCosPoly(dot);
         f32 invSinAngle = kFloatOne / SinPoly(angle);
 
         coeffFrom = SinPoly(angle * coeffFrom) * invSinAngle;

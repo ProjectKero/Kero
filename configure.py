@@ -1016,7 +1016,6 @@ config.libs = [
             Object(Matching, "game/FadeState.c"),
             Object(Matching, "game/PadRumble.c"),
             Object(Matching, "game/ScreenFade.c"),
-            Object(Matching, "game/GetReflectionAngle.c"),
             Object(Matching, "game/TrigPoly.c"),
             Object(Matching, "game/MathConstants.c"),
             Object(Matching, "game/RandomAndFloatSplitUtils.c"),

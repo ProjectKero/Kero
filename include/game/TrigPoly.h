@@ -30,5 +30,6 @@ f32 TanPoly(f32 angle);
 f32 ArcTanPoly(f32 x);
 f32 Atan2Poly(f32 y, f32 x);
 f32 ArcSinPoly(f32 x);
+f32 ArcCosPoly(f32 x);
 
 #endif

@@ -1927,11 +1927,8 @@ game/Mtx44.c:
 	.text       start:0x80140120 end:0x801405A4
 	.sbss       start:0x8029C898 end:0x8029C89C
 
-game/GetReflectionAngle.c:
-	.text       start:0x801405A4 end:0x801405CC
-
 game/TrigPoly.c:
-	.text       start:0x801405CC end:0x80140AC8
+	.text       start:0x801405A4 end:0x80140AC8
 	.sdata      start:0x8029BFA8 end:0x8029BFC8
 	.sdata2     start:0x8029FF58 end:0x802A0044
 

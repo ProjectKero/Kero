@@ -14,7 +14,7 @@
 #include "game/DrawItemList.h"
 #include "game/TexCacheEntries.h"
 #include "game/Mtx44.h"
-#include "game/GetReflectionAngle.h"
+#include "game/TrigPoly.h"
 #include "game/Vec3Math.h"
 #include "game/AlignedMtx44.h"
 #include "game/PsVec.h"
@@ -2198,7 +2198,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
                 f32 angle;
 
                 CrossVec(&dir, (Vec *) g_texIdentityMtx[2], &axis);
-                angle = GetReflectionAngle(gate);
+                angle = ArcCosPoly(gate);
                 AxisAngleToMtx44(reflected.m, &axis, angle);
                 ConcatMtx44(texMtx.m, texMtx.m, reflected.m);
             }

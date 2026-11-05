@@ -13,7 +13,6 @@
 #include "game/GameSystem.h"
 #include "game/PsVec.h"
 #include "game/FastSqrt.h"
-#include "game/GetReflectionAngle.h"
 #include "game/CameraMatrices.h"
 #include "game/KeroVM.h"
 #include "game/SceneViewCameras.h"
@@ -1566,7 +1565,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     if (dot < 0.9848077f) {
                         CrossVec(&delta, &dir, &delta);
                         NormalizeVec3(&delta);
-                        AxisAngleToMtx44(rotMtx.m, &delta, GetReflectionAngle(dot) / 16.0f);
+                        AxisAngleToMtx44(rotMtx.m, &delta, ArcCosPoly(dot) / 16.0f);
                         SubVec(&delta, &actor->camera.eye, &anim->pos);
                         RotatePoint(&delta, &delta, rotMtx.m);
                         AddVec(&actor->camera.eye, &anim->pos, &delta);

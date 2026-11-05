@@ -82,7 +82,6 @@
 #include "game/SparkParticles.h"
 #include "game/TrigPoly.h"
 #include "game/PadRumble.h"
-#include "game/GetReflectionAngle.h"
 #include "game/IndexedElementArray.h"
 
 #include "game/PickNextUnfinishedPlayer.h"
@@ -1753,7 +1752,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
                                         CrossVec(&delta, &dir, &delta);
                                         NormalizeVec3(&delta);
-                                        AxisAngleToMtx44(rotMtx.m, &delta, GetReflectionAngle(dot) / 16.0f);
+                                        AxisAngleToMtx44(rotMtx.m, &delta, ArcCosPoly(dot) / 16.0f);
                                         SubVec(&delta, &view->camera.eye, &frog->pos);
                                         RotatePoint(&delta, &delta, rotMtx.m);
                                         AddVec(&view->camera.eye, &frog->pos, &delta);
