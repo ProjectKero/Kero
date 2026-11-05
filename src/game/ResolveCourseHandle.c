@@ -84,6 +84,7 @@ static inline u8 *LoadShapeRecords(ShapeTable *shapeTable, u8 *shapeBlobRaw, s32
 #pragma inline_max_size(1000)
 static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, void *raw, u32 indexBias, u32 shapeTableGeneration, u32 bindingIndexBias) {
     s32 i;
+    u32 size;
 
     memcpy(ch, raw, sizeof(ResolvedCourseHandle));
 
@@ -101,21 +102,27 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
     }
 
     if (ch->shapeRecordCount != 0) {
-        s32 count = ch->shapeRecordCount;
-        u32 size = ch->shapeRecordSize;
-        u8 *shapeBlobRaw = BlobOffset(raw, ch->shapeRecordOffset);
+        s32 count;
+        u8 *shapeBlobRaw;
 
+        count = ch->shapeRecordCount;
+        size = ch->shapeRecordSize;
+        shapeBlobRaw = BlobOffset(raw, ch->shapeRecordOffset);
         scene->shapeBlob = LoadShapeRecords(scene->shapeTable, shapeBlobRaw, count, size, bindingIndexBias);
     }
 
     if (ch->texCacheRecordCount != 0) {
-        s32 count = ch->texCacheRecordCount;
-        u32 size = ch->texCacheRecordSize;
-        TexObjCache *texObjCache = scene->texObjCache;
-        u8 *texCacheBlobRaw = BlobOffset(raw, ch->texCacheRecordOffset);
-        u8 *texCacheBlob = CopyBlob(texCacheBlobRaw, size);
+        s32 count;
+        TexObjCache *texObjCache;
+        u8 *texCacheBlobRaw;
+        u8 *texCacheBlob;
         TexImageDesc *image;
 
+        count = ch->texCacheRecordCount;
+        size = ch->texCacheRecordSize;
+        texObjCache = scene->texObjCache;
+        texCacheBlobRaw = BlobOffset(raw, ch->texCacheRecordOffset);
+        texCacheBlob = CopyBlob(texCacheBlobRaw, size);
         image = (TexImageDesc *) texCacheBlob;
 
         for (i = 0; i < count; i++) {
@@ -126,9 +133,12 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
     }
 
     if (ch->eventScriptBlobSize != 0) {
-        u32 size = ch->eventScriptBlobSize;
-        u8 *eventBlobRaw = BlobOffset(raw, ch->eventScriptBlobOffset);
-        u32 *eventBlob = CopyBlob(eventBlobRaw, size);
+        u8 *eventBlobRaw;
+        u32 *eventBlob;
+
+        size = ch->eventScriptBlobSize;
+        eventBlobRaw = BlobOffset(raw, ch->eventScriptBlobOffset);
+        eventBlob = CopyBlob(eventBlobRaw, size);
         LoadKeroScripts(scene->vm, eventBlob);
     }
 }
@@ -137,7 +147,7 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 98.40% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
+ * @note Match: 98.40% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
