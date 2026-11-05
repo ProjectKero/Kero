@@ -25,7 +25,7 @@ void ResetLanguageToDefault(void);
 
 s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 
-/* The Options menu's update handler (phase 4 of g_frontEndPhaseHandlers),
+/* The Options menu's update handler (FRONT_END_PHASE_OPTIONS_MENU of g_frontEndPhaseHandlers),
  * drawn by DrawSoundOptionsMenu. Its state is FrontEndState's
  * (stereoMono..controllerLayoutScale, itemScale[5], and the shared
  * scrollPhase the dispatcher advances). The 5 rows (cursor 0-4) are Sound
@@ -33,10 +33,10 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
  * Controller Type (A/B/C) - GameSettings' bgmVolume/seVolume/
  * controllerLayout fields plus two bits of GameSettings.optionFlags
  * (bit 0 the Stereo/Mono choice, bit 2 a second on/off toggle).
- * Reached from the main menu (UpdateMainMenuState, phase 3) with "Options"
- * selected, or from FrontEndEntry (phase 7) when resuming from a paused
+ * Reached from the main menu (UpdateMainMenuState, FRONT_END_PHASE_MAIN_MENU) with "Options"
+ * selected, or from FrontEndEntry (FRONT_END_PHASE_ENTRY) when resuming from a paused
  * Hole Preview (state 19). The confirm button (PAD_BUTTON_A) always
- * returns to phase 3; the back button (PAD_BUTTON_B) re-requests state 19
+ * returns to FRONT_END_PHASE_MAIN_MENU; the back button (PAD_BUTTON_B) re-requests state 19
  * if g_prevGameStateIndex is still 19, resuming the paused round, else
  * returns to the main menu. Both save every row back into g_gameSettings
  * first. */
@@ -50,7 +50,7 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
  * Returns 0 while running, 1 once confirmed. */
 s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 elapsedSeconds);
 
-/* The interactive main menu is phase 3 of g_frontEndPhaseHandlers; its
+/* The interactive main menu is FRONT_END_PHASE_MAIN_MENU of g_frontEndPhaseHandlers; its
  * state is FrontEndState's: `initialized`, `cursor` (0 "Start a game",
  * 1 "Delete a saved game", 2 "Options"), `promptScale`, the first three `itemScale` and `xHeld` (hold X for the
  * Help overlay, the same convention the options menu uses).
@@ -59,8 +59,8 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * `initialized` is a one-time float/cursor setup flag, not a sub-state.
  *
  * PAD_BUTTON_A (the "confirm" SFX, 0x179) goes to phase `cursor < 2 ? 5 : 4`:
- * cursor 2 ("Options") opens the Options menu (phase 4), while cursor 0
- * ("Start a game") and cursor 1 ("Delete a saved game") both go to phase 5
+ * cursor 2 ("Options") opens the Options menu (FRONT_END_PHASE_OPTIONS_MENU), while cursor 0
+ * ("Start a game") and cursor 1 ("Delete a saved game") both go to FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD
  * (FrontEndAwaitSaveSlotSelectLoad), which then queues game state 11 or 21
  * by the same cursor. States 11 and 21 share their init/update/exit
  * handlers (InitSaveSlotSelectState/UpdateSaveSlotSelectState/
@@ -72,10 +72,9 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * picked by GetLanguage).
  *
  * PAD_BUTTON_B (the "back" SFX, 0x17B), from any cursor position, returns
- * phase 2 (ConfirmMainMenuSelection, a delay gate that calls
- * StartNewGameSetup once its timer elapses, unless canceled with
- * PAD_BUTTON_START, which routes back to phase 3) - a "quick start a new
- * game" shortcut independent of the highlighted item.
+ * FRONT_END_PHASE_TITLE_SCREEN (UpdateTitleScreenState, which calls
+ * StartNewGameSetup once its timer elapses unless PAD_BUTTON_START routes
+ * back to FRONT_END_PHASE_MAIN_MENU), whatever item is highlighted.
  */
 s32 UpdateMainMenuState(struct FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds);
 

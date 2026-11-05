@@ -22,7 +22,7 @@
  *   (1) a header (0x00-0x0F, plus xHeld at 0x24 and scrollPhase at 0x2A)
  *       that the dispatcher (UpdateFrontEndState) reads and writes whatever
  *       the phase;
- *   (2) the title%s.cat sub-images (0x54-0x9C), loaded once by phase 7
+ *   (2) the title%s.cat sub-images (0x54-0x9C), loaded once by FRONT_END_PHASE_ENTRY
  *       (FrontEndEntry) and drawn by whichever phase wants them;
  *   (3) the per-item highlight scales (0x10-0x23): three in the main menu,
  *       five in the options menu;
@@ -37,17 +37,17 @@ typedef struct FrontEndState {
     u8 phase;             /* 0x00 - a FrontEndPhase value (game/FrontEndPhase.h) */
     u8 prevPhase;         /* 0x01 - a FrontEndPhase value (game/FrontEndPhase.h) */
     u8 initialized;       /* 0x02 - also used by
-                            * OptionsLanguageSetting's own phase 8 as
+                            * OptionsLanguageSetting's own FRONT_END_PHASE_LANGUAGE_SETTING as
                             * a 0/1/2 sub-step counter, same "own byte 2"
                             * convention every phase reuses. */
     u8 cursor;            /* 0x03 */
     f32 promptScale;      /* 0x04 - ALSO written
                             * (to g_menuCursorScaleMin, never read back) by
-                            * OptionsLanguageSetting's own phase 8 on
+                            * OptionsLanguageSetting's own FRONT_END_PHASE_LANGUAGE_SETTING on
                             * entry - i.e. this is really a generic
                             * "whichever phase is active gets a scratch
                             * float here" slot, not exclusively the title-
-                            * screen pulse value (that's just phases 2/3/4's
+                            * screen pulse value (that's just FRONT_END_PHASE_TITLE_SCREEN/FRONT_END_PHASE_MAIN_MENU/FRONT_END_PHASE_OPTIONS_MENU's
                             * OWN use of it). */
     Movie *movie;         /* 0x08 - the video playing behind the menus, if any;
                             * drawn and released by UpdateFrontEndState */
@@ -58,7 +58,7 @@ typedef struct FrontEndState {
                             * dispatcher (UpdateFrontEndState) to gate
                             * the helpOverlayHandle widget below, and
                             * reset to 0 by OptionsLanguageSetting's
-                            * own phase 8 on entry */
+                            * own FRONT_END_PHASE_LANGUAGE_SETTING on entry */
     /* 0x25-0x29: the options menu's copies of the GameSettings it edits */
     u8 stereoMono;        /* 0x25 - GameSettings.optionFlags bit 0: 0/1 */
     u8 bgmVolume;         /* 0x26 - 0-3 */
@@ -81,15 +81,15 @@ typedef struct FrontEndState {
     TextureCacheEntry languageBgEntry; /* 0x54-0x5F - the language menu's
                             * background, passed as `renderCtx` to
                             * DrawLanguageSelectMenu by
-                            * DrawLanguageSelectBackground (phase 8's draw
+                            * DrawLanguageSelectBackground (FRONT_END_PHASE_LANGUAGE_SETTING's draw
                             * case). FrontEndEntry's loop does not fill it;
                             * what does is unknown. */
     TextureCacheEntry entries[5]; /* 0x60-0x9B - the five title%s.cat
-                            * sub-images, loaded once by phase 7
+                            * sub-images, loaded once by FRONT_END_PHASE_ENTRY
                             * (FrontEndEntry) from one LZ-compressed
-                            * archive. DrawLoadingScreenBackground (phase 0)
+                            * archive. DrawLoadingScreenBackground (FRONT_END_PHASE_LOAD_SEQUENCE)
                             * draws entries[0]/[1], DrawFrontEndBackground
-                            * (the background of phases 2-5) entries[2]/[3]. */
+                            * (the background of FRONT_END_PHASE_TITLE_SCREEN, FRONT_END_PHASE_MAIN_MENU, FRONT_END_PHASE_OPTIONS_MENU and FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD) entries[2]/[3]. */
     void *titleCatBuffer; /* 0x9C - the decompressed title%s.cat buffer,
                             * set by FrontEndEntry (NULL on a failed load)
                             * and freed by ExitFrontEndState */
@@ -105,7 +105,7 @@ typedef struct FrontEndState {
                             * NULL) when X is let go, and released by
                             * ExitFrontEndState if still up. */
     u8 pad_a8[0x430];     /* 0xA8-0x4D7 - unknown */
-    LanguageMenuState languageMenu; /* 0x4D8-0x4F3 - phase 8's own private
+    LanguageMenuState languageMenu; /* 0x4D8-0x4F3 - FRONT_END_PHASE_LANGUAGE_SETTING's own private
                             * UpdateLanguageSelectMenu/DrawLanguageSelectMenu
                             * widget instance (OptionsLanguageSetting),
                             * the same reusable widget GameBoot's

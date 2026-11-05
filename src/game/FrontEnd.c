@@ -58,9 +58,9 @@ FrontEndState *g_frontEndState;
 
 /* The front end's phases, in FrontEndPhase order. UpdateFrontEndState runs
  * g_frontEndPhaseHandlers[item->phase] each tick and moves to whatever phase
- * the handler returns (-1 = stay). InitFrontEndState starts at phase 7
+ * the handler returns (-1 = stay). InitFrontEndState starts at FRONT_END_PHASE_ENTRY
  * (FrontEndEntry), which picks the next phase from g_prevGameStateIndex.
- * The main menu (phase 3) has three items: "Start a game" (cursor 0),
+ * The main menu (FRONT_END_PHASE_MAIN_MENU) has three items: "Start a game" (cursor 0),
  * "Delete a saved game" (cursor 1) and "Options" (cursor 2). */
 FrontEndPhaseHandler g_frontEndPhaseHandlers[10] = {
     RunFrontEndLoadSequence, /* FRONT_END_PHASE_LOAD_SEQUENCE */
@@ -228,7 +228,7 @@ static void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale);
 
 static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc);
 
-/* The opaque background-quad pair every phase 2/3/4/5 draw case below
+/* The opaque background-quad pair every FRONT_END_PHASE_TITLE_SCREEN/FRONT_END_PHASE_MAIN_MENU/FRONT_END_PHASE_OPTIONS_MENU/FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD draw case below
  * starts with - title%s.cat sub-images entries[2] and entries[3], loaded by
  * FrontEndEntry. This is the title-screen background, shared by every
  * front-end screen that shows it (title prompt, main menu, options,
@@ -257,8 +257,8 @@ static inline void DrawMenuItemBox(FrontEndState *item, s32 index) {
     DrawQuad(&g_frontEndMenuRects[4 + 2 * index + (item->cursor == index)], 0x32);
 }
 
-/* The interactive 3-item cursor list itself - shared verbatim by phase 3
- * (the main menu) and phase 5 (the save-slot-select-await gate, when it was
+/* The interactive 3-item cursor list itself - shared verbatim by FRONT_END_PHASE_MAIN_MENU
+ * (the main menu) and FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD (the save-slot-select-await gate, when it was
  * entered from the main menu rather than the title screen - see
  * DrawAwaitSaveSlotSelectLoadBackground). */
 static inline void DrawMenuItemList(FrontEndState *item) {
@@ -271,10 +271,10 @@ static inline void DrawMenuItemList(FrontEndState *item) {
     DrawMenuItemBox(item, 2);
 }
 
-/* Phase 0 (RunFrontEndLoadSequence) draw case - the loading screen,
+/* FRONT_END_PHASE_LOAD_SEQUENCE (RunFrontEndLoadSequence) draw case - the loading screen,
  * crossfading between title%s.cat sub-images entries[0] and entries[1]
  * (not the pair every later phase's background uses), keyed by the 0-14
- * step counter phase 0's update handler advances (FrontEndState.initialized,
+ * step counter FRONT_END_PHASE_LOAD_SEQUENCE's update handler advances (FrontEndState.initialized,
  * used here as the loading sequence's step, not an "initialized" flag). */
 static inline void DrawLoadingScreenBackground(FrontEndState *item) {
     /* The fullscreen gradient quad draws during the later half of the
@@ -299,20 +299,20 @@ static inline void DrawLoadingScreenBackground(FrontEndState *item) {
     }
 }
 
-/* Phase 2 (UpdateTitleScreenState, TitleScreenState) draw case - the
+/* FRONT_END_PHASE_TITLE_SCREEN (UpdateTitleScreenState, TitleScreenState) draw case - the
  * "PRESS START" title screen: the shared background pair plus the
- * sinusoidally pulsing box, every frame (unlike phase 3's one-frame copy
+ * sinusoidally pulsing box, every frame (unlike FRONT_END_PHASE_MAIN_MENU's one-frame copy
  * of the same box below). */
 static inline void DrawTitleScreenBackground(FrontEndState *item) {
     DrawFrontEndBackground(item);
     DrawPulsingTitleBox(item, &g_frontEndTitleBox);
 }
 
-/* Phase 3 (UpdateMainMenuState) draw case - the
+/* FRONT_END_PHASE_MAIN_MENU (UpdateMainMenuState) draw case - the
  * interactive 3-item cursor menu. On the very first frame after entering
  * (`initialized==0`, reset by the outer dispatcher on every phase change),
  * draws ONE final pose of the SAME pulsing box using whatever `promptScale`
- * was left over from phase 2 (frozen, not reset across the transition -
+ * was left over from FRONT_END_PHASE_TITLE_SCREEN (frozen, not reset across the transition -
  * see TitleScreenState's own comment) instead of the cursor list;
  * every frame after that draws the interactive list. So the title screen
  * and main menu look the same on that first frame: the same background and
@@ -329,9 +329,9 @@ static inline void DrawMainMenuBackground(FrontEndState *item) {
     }
 }
 
-/* Phase 4 (UpdateSoundOptionsMenu, OptionsMenu) draw case - on
+/* FRONT_END_PHASE_OPTIONS_MENU (UpdateSoundOptionsMenu, OptionsMenu) draw case - on
  * entry only, draws the shared background + the interactive 3-item menu
- * list (not the pulsing title box, unlike phase 3's entry frame); every
+ * list (not the pulsing title box, unlike FRONT_END_PHASE_MAIN_MENU's entry frame); every
  * frame after that defers to the Options menu's own draw routine
  * (DrawSoundOptionsMenu, game/SoundOptionsMenuDraw.c), which draws its own
  * background from entries[4]. */
@@ -344,10 +344,10 @@ static inline void DrawOptionsBackground(FrontEndState *item) {
     }
 }
 
-/* Phase 5 (FrontEndAwaitSaveSlotSelectLoad) draw case: the background shown
+/* FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD (FrontEndAwaitSaveSlotSelectLoad) draw case: the background shown
  * while waiting for the ScreenFadeOverlay timer that gates entry into
  * GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE (see
- * FrontEndPhases's phase 5 and SaveSlotSelectDraw for the save-slot-select
+ * FrontEndPhases's FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD and SaveSlotSelectDraw for the save-slot-select
  * screen's own draw routines, which run once the timer completes).
  *
  * The `prevPhase == 0xa` (10) early-out never fires: `prevPhase` is only
@@ -355,8 +355,8 @@ static inline void DrawOptionsBackground(FrontEndState *item) {
  * every phase change), and the phase handlers only ever return
  * {-1, 0, 2, 3, 4, 5, 7}.
  *
- * The `prevPhase == 2` split never fires either: the only way into phase 5
- * is phase 3's `(cursor < 2) ? 5 : 4` (UpdateMainMenuState), so `prevPhase`
+ * The `prevPhase == 2` split never fires either: the only way into FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD
+ * is FRONT_END_PHASE_MAIN_MENU's `(cursor < 2) ? 5 : 4` (UpdateMainMenuState), so `prevPhase`
  * is always 3 here and only the `else` branch (DrawMenuItemList) draws. */
 static inline void DrawAwaitSaveSlotSelectLoadBackground(FrontEndState *item, u8 prevPhase) {
     if (prevPhase == 0xa) {
@@ -372,7 +372,7 @@ static inline void DrawAwaitSaveSlotSelectLoadBackground(FrontEndState *item, u8
     }
 }
 
-/* Phase 8 (UpdateLanguageSettingScreen, OptionsLanguageSetting)
+/* FRONT_END_PHASE_LANGUAGE_SETTING (UpdateLanguageSettingScreen, OptionsLanguageSetting)
  * draw case - defers entirely to the real language-select
  * widget draw routine. */
 static inline void DrawLanguageSelectBackground(FrontEndState *item) {
@@ -450,7 +450,7 @@ void ExitFrontEndState(void) {
  * @note Size: 0x128
  * @note Match: 100%
  *
- * Phase 7 of g_frontEndPhaseHandlers (FrontEndPhases) - the front end's
+ * FRONT_END_PHASE_ENTRY of g_frontEndPhaseHandlers (FrontEndPhases) - the front end's
  * "entry" phase, the first phase InitFrontEndState sets.
  *
  * It loads `title%s.cat` (via the usual
@@ -473,10 +473,10 @@ void ExitFrontEndState(void) {
  * later phase reuses.
  *
  * After the load, picks the next phase by `g_prevGameStateIndex`: -1 (first
- * boot) -> phase 0 (the loading sequence), 0x10 (Attract Mode) -> phase 2
+ * boot) -> FRONT_END_PHASE_LOAD_SEQUENCE (the loading sequence), 0x10 (Attract Mode) -> FRONT_END_PHASE_TITLE_SCREEN
  * (skip straight to the post-confirm delay, i.e. resume in progress), 0x13
- * (Hole Preview) -> phase 4 (Options), anything else -> starts ambient
- * channel 0 and enters phase 3 (the main menu).
+ * (Hole Preview) -> FRONT_END_PHASE_OPTIONS_MENU (Options), anything else -> starts ambient
+ * channel 0 and enters FRONT_END_PHASE_MAIN_MENU (the main menu).
  */
 s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     s32 size;
@@ -533,11 +533,11 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * `sin(2x)`, so the pulse's sine argument stays bounded without a visible
  * jump.
  *
- * Holding X (outside phase 6) shows the Help overlay: SetupHelpPopupWidget
+ * Holding X (outside FRONT_END_PHASE_FIRST_BOOT) shows the Help overlay: SetupHelpPopupWidget
  * creates it into `helpOverlayHandle` and ReleasePadTriggerPopupRecord frees
  * it on release (ExitFrontEndState frees it the same way).
  *
- * Phases 1, 6, 7 and 9 draw nothing.
+ * FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN, FRONT_END_PHASE_FIRST_BOOT, FRONT_END_PHASE_ENTRY and FRONT_END_PHASE_IDLE draw nothing.
  */
 void UpdateFrontEndState(s32 tickCount) {
     s32 i;
@@ -701,7 +701,7 @@ void StartBootFinalLoadFade(void) {
  * @note Size: 0x348
  * @note Match: 100%
  *
- * Front-end phase 0: the boot loading screens. Three rounds of: fade in,
+ * FRONT_END_PHASE_LOAD_SEQUENCE: the boot loading screens. Three rounds of: fade in,
  * hold for waits[cursor] seconds (Start skips once a save is loaded),
  * fade out, then fade back in for the next round; after the ninth step it
  * hands over to the title screen.
@@ -786,7 +786,7 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
  * @note Size: 0xC4
  * @note Match: 100%
  *
- * Phase 2 of g_frontEndPhaseHandlers (FrontEndPhases): the "press START"
+ * FRONT_END_PHASE_TITLE_SCREEN of g_frontEndPhaseHandlers (FrontEndPhases): the "press START"
  * title screen, shown after the boot loading sequence (RunFrontEndLoadSequence
  * moves here once its step counter reaches 9) and when B backs out of the
  * main menu.
@@ -804,7 +804,7 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
  *
  * START (pressed this frame) plays SFX_MENU_DECIDE, clears
  * `initialized` (so the pulse restarts from its dimmest point the next time
- * this phase is entered) and returns phase 3 (UpdateMainMenuState).
+ * this phase is entered) and returns FRONT_END_PHASE_MAIN_MENU (UpdateMainMenuState).
  * `promptScale` is left as it is, so the main menu's first frame freezes
  * the same box mid-pulse rather than snapping it.
  *
@@ -1007,13 +1007,13 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * @note Size: 0x1E0
  * @note Match: 100%
  *
- * Phase 8: the Options-menu-reachable "change language" screen, another
+ * FRONT_END_PHASE_LANGUAGE_SETTING: the Options-menu-reachable "change language" screen, another
  * instance of the UpdateLanguageSelectMenu widget the one-time boot prompt
  * uses (see LanguageSelectMenu). On confirm, maps the widget's 0/1 cursor
  * through the local {1, 2} codes array into `g_gameSettings.language` -
  * falling back to 1 if the mapped value isn't 1 or 2 - applies it via
  * SetLanguageStringTables, starts a brief "applying" screen-fade overlay
- * (sub-state 2), then waits for it to finish before returning to phase 7
+ * (sub-state 2), then waits for it to finish before returning to FRONT_END_PHASE_ENTRY
  * (the entry phase). `initialized` is the phase's sub-state (0=first entry,
  * 1=selecting, 2=applying).
  */
@@ -1261,7 +1261,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
  * (see FrontEndPhases), entered only from UpdateMainMenuState's
  * `(cursor < 2) ? 5 : 4`. Arms g_screenFadeOverlay as a non-visual timer
  * (SCREEN_FADE_OVERLAY_KIND_TIMER), the same setup as
- * OptionsLanguageSetting's phase 8, then waits for that timer to complete
+ * OptionsLanguageSetting's FRONT_END_PHASE_LANGUAGE_SETTING, then waits for that timer to complete
  * before queuing a transition to g_gameStates index 11 or 21 by `cursor` -
  * both indices hold the same init/update/exit handlers
  * (InitSaveSlotSelectState/UpdateSaveSlotSelectState/ExitSaveSlotSelectState).
@@ -1361,11 +1361,11 @@ void DrawBootSplashBackground(TextureCacheEntry *cache) {
 
 /**
  * The "Press Start" pulse: `promptScale` (grown every frame by
- * UpdateTitleScreenState while phase 2 is showing) drives a
+ * UpdateTitleScreenState while FRONT_END_PHASE_TITLE_SCREEN is showing) drives a
  * `0.05*sin(2*promptScale)+1.0f` scale, applied to `box` about its own
- * center. Drawn every frame by phase 2's title-prompt background (and
- * phase 5's "came from the title screen" case), and only on the first
- * frame of phase 3, which freezes whatever pulse was left over - see
+ * center. Drawn every frame by FRONT_END_PHASE_TITLE_SCREEN's title-prompt background (and
+ * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD's "came from the title screen" case), and only on the first
+ * frame of FRONT_END_PHASE_MAIN_MENU, which freezes whatever pulse was left over - see
  * DrawMainMenuBackground above.
  */
 static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc) {
@@ -1448,8 +1448,9 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
 
 /**
  * Scales `box` about its own center by `scale` and submits it as a single
- * quad via DrawFloatUvRectQuad. Used through DrawPulsingTitleBox by phase
- * 2 (title prompt), phase 3 (the main menu's entry frame) and phase 5
+ * quad via DrawFloatUvRectQuad. Used through DrawPulsingTitleBox by
+ * FRONT_END_PHASE_TITLE_SCREEN (title prompt), FRONT_END_PHASE_MAIN_MENU (the
+ * main menu's entry frame) and FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD
  * (save-slot-select-await's "came from the title screen" case).
  *
  * Both corners are scaled about the center with include/game/PsVec.h's
@@ -1620,8 +1621,8 @@ void DrawSoundOptionsMenu(FrontEndState *menuState) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Phase 6 of g_frontEndPhaseHandlers: a one-time default-language
- * bootstrap. Sets the default language (1) and returns to phase 7 (the
+ * FRONT_END_PHASE_FIRST_BOOT of g_frontEndPhaseHandlers: a one-time default-language
+ * bootstrap. Sets the default language (1) and returns to FRONT_END_PHASE_ENTRY (the
  * entry phase).
  */
 s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
@@ -1637,7 +1638,7 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * @note Size: 0x8
  * @note Match: 100%
  *
- * Phase 9 of g_frontEndPhaseHandlers: an always-idle placeholder ("stay in
+ * FRONT_END_PHASE_IDLE of g_frontEndPhaseHandlers: an always-idle placeholder ("stay in
  * place"); no phase is known to enter it.
  */
 s32 FrontEndIdle(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
