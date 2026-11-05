@@ -23,9 +23,10 @@ static inline void *BlobOffset(void *base, u32 offset) {
     return (u8 *) base + offset;
 }
 
-/* Adds the `count` draw item lists at `desc` to `cache`, rebasing their
+/* Adds the `count` draw item lists from `first` on to `cache`, rebasing their
  * texture indices by `firstTexIndex`. */
-static inline void AppendTextureBindings(TexBindingCache *cache, DrawItemListDesc *desc, s32 count, s32 firstTexIndex) {
+static inline void AppendTextureBindings(TexBindingCache *cache, DrawItemListDesc *first, s32 count, s32 firstTexIndex) {
+    DrawItemListDesc *desc = first;
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -147,7 +148,7 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 98.40% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 98.40% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
