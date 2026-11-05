@@ -148,7 +148,9 @@ def main():
     if not gpr or not (a.names or a.graph):
         return
     end = gpr[0]
-    fpr = max(k for k in range(end) if lines[k].startswith('st.precolor.fpr'))
+    # A function with no float values has no FPR stage: start from its own optimized snapshot.
+    fpr = max(k for k in range(end) if lines[k].startswith('st.precolor.fpr')
+              or lines[k].startswith(f'st.optimized function={a.func} '))
     if a.names:
         vals = [lines[k] for k in range(fpr, end) if lines[k].startswith('ra.value')]
         print(' '.join(re.sub(r'ra.value v=(\d+).*name=(.*)', r'\1:\2', x) for x in vals))
