@@ -274,14 +274,14 @@ void InitLevelState(void) {
             break;
         }
 
-        level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[tableIndex], &assetSize);
+        level->introCatalog = LoadCompressedAsset(&g_courseIntroCatPaths[tableIndex], &assetSize);
         if (level->introCatalog != NULL) {
             break;
         }
         level->subState = LEVEL_PHASE_LOADING_SCREEN;
         /* fallthrough */
     case 9:
-        level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[6], &assetSize);
+        level->introCatalog = LoadCompressedAsset(&g_courseIntroCatPaths[6], &assetSize);
         break;
     }
 

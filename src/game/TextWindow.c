@@ -7761,7 +7761,7 @@ void DrawTextWindow(TextWindowState *window) {
  *
  * Both blobs start with the same "LZ" + little-endian decompressed
  * size + zlib stream header as the DVD assets (see
- * LoadDvdAssetEntry (game/LoadLevelThread.c) / game/InflateBuffer.c) -
+ * LoadCompressedAsset (game/LoadLevelThread.c) / game/InflateBuffer.c) -
  * DecompressLzBuffer takes a handle+size, decompresses into a
  * freshly-allocated buffer, and writes the decompressed size to *out (the "old handle" here is static DOL
  * storage, never freed).

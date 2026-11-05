@@ -1155,7 +1155,7 @@ static inline void DrawScaledColoredQuadInPlace(FloatUvRect *icon, f32 yShift, f
 void LoadLevelTextureSets(LevelData *level) {
     s32 size;
     s32 variant = GetCoursePlanetIndex();
-    TextureCatalog *catalog = LoadDvdAssetEntry(&g_gameTexCatPath, &size);
+    TextureCatalog *catalog = LoadCompressedAsset(&g_gameTexCatPath, &size);
     void *variantCatalog;
     s32 keepFirst;
     s32 keepSecond;
@@ -1190,7 +1190,7 @@ void LoadLevelTextureSets(LevelData *level) {
         LoadTextureCacheEntryWithAlpha(LEVEL_TEX(1), TextureCatalogImage(catalog, 27), TextureCatalogImageSize(catalog, 27), 1, 0x520, 0, 0, 0.0f);
     }
     level->textureCatalog = catalog;
-    variantCatalog = LoadDvdAssetEntry(&g_planetVariantCatalogPaths[GetCoursePlanetIndex()], &size);
+    variantCatalog = LoadCompressedAsset(&g_planetVariantCatalogPaths[GetCoursePlanetIndex()], &size);
     if (variantCatalog != NULL) {
         TextureCatalog *variantTextures = variantCatalog;
         LoadTextureCacheEntryWithAlpha(LEVEL_TEX(28), TextureCatalogImage(variantTextures, 0), TextureCatalogImageSize(variantTextures, 0), 1, 0x520, 0, 0, 0.0f);

@@ -28,7 +28,7 @@ void *g_resourceSlotBlob;
  */
 void InitResourceSlotTable(void) {
     s32 size;
-    TextureCatalog *catalog = LoadDvdAssetEntry(&g_commTexCatPath, &size);
+    TextureCatalog *catalog = LoadCompressedAsset(&g_commTexCatPath, &size);
     s32 count;
     TextureCacheEntry *slot;
     s32 i;

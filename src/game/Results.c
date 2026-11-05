@@ -402,7 +402,7 @@ void InitResultsState(void) {
 
     {
         s32 entrySize;
-        TextureCatalog *entry = LoadDvdAssetEntry(&g_awardTexCatPath, &entrySize);
+        TextureCatalog *entry = LoadCompressedAsset(&g_awardTexCatPath, &entrySize);
 
         if (entry != NULL) {
             LoadTextureCacheImage(&g_resultsScreenContext->texCache[0], TextureCatalogImage(entry, 0),

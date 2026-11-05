@@ -136,7 +136,7 @@ typedef struct WorldHubState {
     u8 pad158[0x15C - 0x158]; /* 0x158: unconfirmed */
     u32 worldMask; /* 0x15C: bit per world with a course the save slot has unlocked, OR the save slot's own world mask (SetupWorldHubScene) */
     TextureCacheEntry texCache[6]; /* 0x160: filled from the map-select asset by Init, except [1] */
-    void *dvdAssetEntry; /* 0x1A8: SAME offset/role as PlanetSelectState's own field - LoadDvdAssetEntry's returned decompressed-asset pointer, cached for teardown */
+    void *dvdAssetEntry; /* 0x1A8: SAME offset/role as PlanetSelectState's own field - LoadCompressedAsset's returned decompressed-asset pointer, cached for teardown */
     Movie *movie; /* 0x1AC: the video playing, if any; drawn by Update */
     s32 movieIndex; /* 0x1B0: which movie (g_moviePaths index) and subtitle set is playing */
     TextWindowState *textWindow; /* 0x1B4: the video's subtitles, drawn by Update */

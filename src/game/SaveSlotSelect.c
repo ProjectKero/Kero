@@ -196,7 +196,7 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
  * @note Match: 100%
  *
  * Loads the save-slot-select screen's own small DVD sub-asset group via
- * LoadDvdAssetEntry(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own
+ * LoadCompressedAsset(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own
  * header word is a sub-asset count, followed by a cumulative byte-offset
  * table (each sub-asset spans [offsets[i], offsets[i + 1])). For each of the `count` sub-assets, evicts/(re)binds one
  * `ctx->textures[i]` via
@@ -213,7 +213,7 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
     s32 i;
     s32 size;
 
-    list = LoadDvdAssetEntry(path, &size);
+    list = LoadCompressedAsset(path, &size);
     if (list != NULL) {
         s32 count = list->count;
 

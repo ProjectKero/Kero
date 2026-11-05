@@ -187,7 +187,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
         link->skeletons[0] = *rec;
     } else {
         s32 size;
-        MsfFile *blob = LoadDvdAssetEntry(msfPath, &size);
+        MsfFile *blob = LoadCompressedAsset(msfPath, &size);
 
         if (blob != NULL) {
             s32 modelOffset = blob->modelOffset;

@@ -176,7 +176,7 @@ void InitJpTitleState(void) {
     memset(blob, 0, sizeof(JpTitleState));
 
     SetDvdReadMode(1);
-    asset = LoadDvdAssetEntry(&g_modeSelCatPath, &assetSize);
+    asset = LoadCompressedAsset(&g_modeSelCatPath, &assetSize);
     SetSyncDvdRead();
 
     if (asset != NULL) {

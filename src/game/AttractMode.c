@@ -331,7 +331,7 @@ s32 AdvanceAttractModeCourse(void) {
  * 3 structural differences from Champion's own init:
  *
  * 1) NO DVD-asset-streaming state machine at all: unlike Champion's init
- *    (which sets `level->subState` to 8 or 9 and calls `LoadDvdAssetEntry`/
+ *    (which sets `level->subState` to 8 or 9 and calls `LoadCompressedAsset`/
  *    `SetDvdReadMode(1)` to stream a new course archive off the disc), this
  *    function leaves `level->subState` at its zeroed value (state 0) and instead
  *    calls the SAME shared "populate the 3D scene from a template list"
@@ -340,7 +340,7 @@ s32 AdvanceAttractModeCourse(void) {
  *    `g_stateAssetTable` entry (`g_stateAssetTable[courseIndex]`) Champion
  *    mode's own DVD-loading table references, but used directly and
  *    synchronously rather than through an async DVD stream + worker
- *    thread. No `LoadDvdAssetEntry`/`SetDvdReadMode(1)`/worker-thread-
+ *    thread. No `LoadCompressedAsset`/`SetDvdReadMode(1)`/worker-thread-
  *    creation call anywhere in this function.
  *
  * 2) The selected course's index feeds a small fixed background-color
