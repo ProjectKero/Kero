@@ -119,7 +119,7 @@ static inline void PerturbUV(register s16 *dst, register s16 *src, register PsPa
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
- * @note Match: 99.89% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 99.96% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * Draws `prim` with `node`'s texture animation at `time`: the texgens in
  * the animation's texGenMask get a texture matrix whose u and v scales
@@ -139,6 +139,7 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     s32 uvCount;
     ShapeTexAnim *anim = node->extraData;
     u8 *vertices;
+    u8 *uncoloredVertices;
     f32 value;
     f32 noise[2];
     s16 *dst;
@@ -183,10 +184,10 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
         GXSetArray(GX_VA_NRM, vertices + 0xC, 0x18);
         GXSetArray(GX_VA_CLR0, vertices + 0x14, 0x18);
     } else {
-        vertices = (u8 *) prim->vertices;
-        uvData = (u16 *) (vertices + prim->vertexCount * 0x14);
-        GXSetArray(GX_VA_POS, vertices, 0x14);
-        GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
+        uncoloredVertices = (u8 *) prim->vertices;
+        uvData = (u16 *) (uncoloredVertices + prim->vertexCount * 0x14);
+        GXSetArray(GX_VA_POS, uncoloredVertices, 0x14);
+        GXSetArray(GX_VA_NRM, uncoloredVertices + 0xC, 0x14);
     }
     uvs = (s16 *) uvData;
     uvCount = prim->uvCount * uvSetCount;
