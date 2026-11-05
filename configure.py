@@ -739,7 +739,7 @@ config.libs = [
             Object(Matching, "game/Smushy.c"),
             Object(Matching, "game/Cloud.c"),
             Object(Matching, "game/WorldHub.c"),
-            Object(NonMatching, "game/Snake.c"),
+            Object(Matching, "game/Snake.c"),
             Object(Matching, "game/FrogLauncher.c"),
             Object(Matching, "game/Fly.c"),
             Object(Matching, "game/MammothEvent.c"),

@@ -303,9 +303,8 @@ static inline void ReleaseSnakeCaptive(Actor **rec, SnakeState *st, Actor *playe
         f32 dz;
         f32 inv;
 
+        dx = player->pos.x - (*rec)->pos.x;
         dz = player->pos.z - (*rec)->pos.z;
-        dx = player->pos.x;
-        dx -= (*rec)->pos.x;
         inv = FastInvSqrt(dx * dx + dz * dz);
         dx *= inv;
         dz *= inv;
@@ -563,7 +562,7 @@ static inline void TickSnakeAmbientEmerge(Scene *scene, Actor *actor, SnakeState
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 99.49% (fuzzy) 11 (objcmp) 11 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (SFX_SNAKE_BITE, then SFX_SNAKE_HOLD), holds it at its mouth while the player shakes the
@@ -614,7 +613,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             break;
         }
         case SNAKE_PHASE_GRAB: {
-            Actor *player = GetLevelPlayer();
+            Actor *player = g_levelData->player;
             u16 idx;
             Vec pos;
 
