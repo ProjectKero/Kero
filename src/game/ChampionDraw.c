@@ -1089,19 +1089,6 @@ static inline void DrawShiftedRect(FloatUvRect *src, s16 du) {
     DrawFloatUvRectQuad(&rect, 1.0f);
 }
 
-/* Draws `digit` of a player's score: `src` moved down to the player's row
- * and `dx` along it. */
-static inline void DrawScoreDigit(FloatUvRect *src, s32 digit, f32 rowY, f32 dx) {
-    FloatUvRect rect = *src;
-
-    rect.y0 += rowY;
-    rect.y1 += rowY;
-    ShiftRectU(&rect, ATLAS_U(digit * 16));
-    rect.x0 += dx;
-    rect.x1 += dx;
-    DrawFloatUvRectQuad(&rect, 1.0f);
-}
-
 /* Draws a copy of `icon` shifted down by yShift and scaled about its own
  * centre by `scale`, tinted grey by the same factor (0.8 gives the dim
  * default 0xCCCCCCFF). */
@@ -1375,10 +1362,32 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
     FlushChannelState();
 }
 
+/* Draws the score in `*number` least significant digit first, right to
+ * left: `digits` moved down to the player's row at `rowY`, the digit in place
+ * p (from 0) `spacing` * (5 - p) along it. Leaves `*number` at 0. The score
+ * goes through the caller's `number`, which lives in memory (its address is
+ * taken for SplitFloatToInt), as retail's reloads around each draw show. */
+static inline void DrawScoreRow(FloatUvRect *digits, s32 *number, f32 rowY, f32 spacing) {
+    s32 place = 0;
+
+    do {
+        FloatUvRect rect = *digits;
+
+        rect.y0 += rowY;
+        rect.y1 += rowY;
+        ShiftRectU(&rect, ATLAS_U(*number % 10 * 16));
+        rect.x0 += spacing * (5 - place);
+        rect.x1 += spacing * (5 - place);
+        DrawFloatUvRectQuad(&rect, 1.0f);
+        place++;
+        *number /= 10;
+    } while (*number > 0);
+}
+
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 99.58% (fuzzy) 114 (objcmp) 114 (rawdiff) equivalent
+ * @note Match: 99.58% (fuzzy) 92 (objcmp) 92 (rawdiff) equivalent
  *
  * The Champion HUD, drawn every frame by the level states. Outside
  * LEVEL_PHASE_COURSE_INTRO and LEVEL_PHASE_FLYOVER it draws:
@@ -1415,7 +1424,6 @@ void DrawChampionOverlay(LevelData *level) {
     f32 fraction;
     s32 number;
     s32 i;
-    s32 place;
 
     if (level->subState != LEVEL_PHASE_FLYOVER && level->subState != LEVEL_PHASE_COURSE_INTRO) {
         if (level->flags & LEVEL_FLAG_SHOT_HUD) {
@@ -1515,25 +1523,15 @@ void DrawChampionOverlay(LevelData *level) {
             for (i = 0; i < 2; i++) {
                 f32 rowY = i * 88;
 
-                place = 0;
                 number = level->playerStates[i].score;
-                do {
-                    DrawScoreDigit(&g_hudRects[21], number % 10, rowY, 11.0f * (5 - place));
-                    place++;
-                    number /= 10;
-                } while (number > 0);
+                DrawScoreRow(&g_hudRects[21], &number, rowY, 11.0f);
             }
         } else {
             for (i = 0; i < level->playerCount; i++) {
                 f32 rowY = i * 48;
 
-                place = 0;
                 number = level->playerStates[i].score;
-                do {
-                    DrawScoreDigit(&g_hudRects[20], number % 10, rowY, 10.0f * (5 - place));
-                    place++;
-                    number /= 10;
-                } while (number > 0);
+                DrawScoreRow(&g_hudRects[20], &number, rowY, 10.0f);
             }
         }
 
