@@ -22,7 +22,7 @@
 #include "game/DirtClod.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/DrawParticleLines.h"
-#include "game/DrawQuadBatchNode.h"
+#include "game/Snake.h"
 #include "game/BubbleGhost.h"
 #include "game/DrawShapePrimitiveListed.h"
 #include "game/DrawShapePrimitiveWithVerticesBlended.h"

@@ -24,7 +24,6 @@
 #include "game/Mtx44.h"
 #include "game/ActorAlloc.h"
 #include "game/ActorWalker.h"
-#include "game/GetSnakeTarget.h"
 #include "game/SquareTarget.h"
 #include "game/QuadParticleEmitters.h"
 #include "game/SceneView.h"

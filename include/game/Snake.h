@@ -17,4 +17,8 @@ void ResumeSnake(Actor *actor);
 void PauseSnake(Actor *actor);
 void *InitSnake(void *target, void *actor, s32 eventIndex, f32 aimX, f32 aimZ);
 
+s32 GetSnakeTarget(Actor *actor);
+
+void DrawQuadBatchNode(Actor *node, void *item);
+
 #endif

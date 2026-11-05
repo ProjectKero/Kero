@@ -739,7 +739,6 @@ config.libs = [
             Object(Matching, "game/Smushy.c"),
             Object(Matching, "game/Cloud.c"),
             Object(Matching, "game/WorldHub.c"),
-            Object(Matching, "game/Snake.c"),
             Object(Matching, "game/FrogLauncher.c"),
             Object(Matching, "game/Fly.c"),
             Object(Matching, "game/MammothEvent.c"),
@@ -893,8 +892,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/DinoBird.c"),
             Object(Matching, "game/ShapeEffect.c"),
-            Object(Matching, "game/GetSnakeTarget.c"),
-            Object(Matching, "game/DrawQuadBatchNode.c"),
+            Object(Matching, "game/Snake.c"),
             Object(Matching, "game/SetFrogLauncherAimPoint.c"),
             Object(Matching, "game/TargetWeb.c"),
             Object(Matching, "game/DrawShapePrimitiveListed.c"),
