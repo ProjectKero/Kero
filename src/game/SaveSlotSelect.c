@@ -1070,8 +1070,8 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *
  * Shows save-screen message `code` (1-based) in the state's widget right
  * away. Called by several `g_saveScreenStateHandlers` entries
- * (RunSaveConfirmPopup, SaveScreenPhase8, SaveScreenPhase14,
- * SaveScreenPhase9) with codes 2/0x11/0xF/3. It is the same lookup
+ * (RunSaveConfirmPopup, SaveScreenPhaseConfirmSave, SaveScreenPhaseConfirmOverwrite,
+ * SaveScreenPhaseConfirmDeleteFile) with codes 2/0x11/0xF/3. It is the same lookup
  * UpdateSaveScreenState makes when `messageKind` changes, done directly:
  * it clears `messageKind`/`prevMessageKind` so nothing stays pending.
  */

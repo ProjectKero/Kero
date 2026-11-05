@@ -50,9 +50,9 @@
 #include "game/SfxIds.h"
 
 
-/* A save screen phase (g_saveScreenStateHandlers, indexed by `state->phase`;
- * slots 3 and 4 share WaitAndFadeSaveScreenTransition). Returns the phase to
- * run next, or a negative value to stay. */
+/* One save screen phase handler (g_saveScreenStateHandlers; SAVE_SCREEN_PHASE_EXIT
+ * and SAVE_SCREEN_PHASE_EXIT_ALT share WaitAndFadeSaveScreenTransition).
+ * Returns the SaveScreenPhase to run next, or a negative value to stay. */
 typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 
 /* The save screen's fades: in from black on entry and out to black on exit. */
@@ -964,7 +964,8 @@ u8 g_saveBannerIcons[0x3800] = {
     0x08, 0x88, 0x08, 0x88, 0x08, 0x88, 0x08, 0x88, 0x08, 0x88, 0x08, 0x88, 0x08, 0x88, 0x08, 0x88,
 };
 
-/* The save screen's phases, by SaveSlotSelectState::phase. */
+/* The save screen's phase handlers in SaveScreenPhase order, indexed by
+ * SaveSlotSelectState.phase. */
 SaveScreenStateHandler g_saveScreenStateHandlers[15] = {
     UpdateSaveScreenActorState,
     InitConfigDependentState,
@@ -972,15 +973,15 @@ SaveScreenStateHandler g_saveScreenStateHandlers[15] = {
     WaitAndFadeSaveScreenTransition,
     WaitAndFadeSaveScreenTransition,
     UpdateSaveCardMountPhase,
-    UpdateSaveCardWritePhase,
+    UpdateSaveCardScanPhase,
     ValidateSaveRecordMagicChecksum,
-    SaveScreenPhase8,
-    SaveScreenPhase9,
+    SaveScreenPhaseConfirmSave,
+    SaveScreenPhaseConfirmDeleteFile,
     RunSaveConfirmPopup,
     BuildOrRepairSaveRecord,
     PollCardStatusChange,
     ReprobeCardAfterUnmount,
-    SaveScreenPhase14,
+    SaveScreenPhaseConfirmOverwrite,
 };
 
 TexturedRect g_saveCrawlRects[13] = {
@@ -1286,7 +1287,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
 
         DrawSaveScreenTextCrawl(state);
 
-        if (state->phase == 0) {
+        if (state->phase == SAVE_SCREEN_PHASE_DIALOGUE) {
             DrawTypewriterText(state->typewriter);
         }
 
@@ -1311,17 +1312,19 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
  * @note Size: 0x240
  * @note Match: 100%
  *
- * Save screen phase 0: runs the save dialogue with the event scripts.
+ * SAVE_SCREEN_PHASE_DIALOGUE: runs the save dialogue with the event scripts.
  * The first frame hides the widget, drops any popup, starts the dialogue
- * at step 10 with the save result (after another phase) or at step 0,
- * and unmounts the memory card if mounted; the unmount is retried until
- * the card worker reports done (0) or no card (-3).
+ * at step 10 with the save result (when coming back from another phase) or
+ * at step 0, and unmounts the memory card if mounted; the unmount is retried
+ * until the card worker reports done (0) or no card (-3).
  *
- * By the dialogue step (SCRIPT_GLOBAL_DIALOG_STEP): 0 and 2 put the cursor on yes and no; 1 and 3 ask yes
- * or no (up/down moves, A answers with the cursor, B cancels with -1)
- * and advance the step; 5 and 6 go to phases 3 and 4; 10 shows the save
+ * By the dialogue step (SCRIPT_GLOBAL_DIALOG_STEP): 0 and 2 put the cursor on
+ * yes and no; 1 and 3 ask yes or no (up/down moves, A answers with the cursor,
+ * B cancels with -1) and advance the step; 5 and 6 leave the save screen
+ * (SAVE_SCREEN_PHASE_EXIT, SAVE_SCREEN_PHASE_EXIT_ALT); 10 shows the save
  * result; 20 counts the save (the 50th unlocks King Hippity-Hop,
- * UnlockBottleCap 0x29) and returns phase 1.
+ * UnlockBottleCap 0x29) and goes on to SAVE_SCREEN_PHASE_RESET_CARD to start
+ * saving.
  */
 s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     KeroVM *events = g_scene->vm;
@@ -1335,7 +1338,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
             state->popup = NULL;
         }
 
-        if (state->prevPhase != 0) {
+        if (state->prevPhase != SAVE_SCREEN_PHASE_DIALOGUE) {
             events->globals[SCRIPT_GLOBAL_DIALOG_STEP] = 0xA;
             events->globals[SCRIPT_GLOBAL_DIALOG_CHOICE] = state->saveResult;
         } else {
@@ -1397,10 +1400,10 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         break;
 
     case 5:
-        return 3;
+        return SAVE_SCREEN_PHASE_EXIT;
 
     case 6:
-        return 4;
+        return SAVE_SCREEN_PHASE_EXIT_ALT;
 
     case 10:
         state->cursor = (state->saveResult == 1);
@@ -1411,7 +1414,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
             UnlockBottleCap(BOTTLE_CAP_KING);
         }
         state->saveResult = 0;
-        return 1;
+        return SAVE_SCREEN_PHASE_RESET_CARD;
 
     default:
         break;
@@ -1425,11 +1428,12 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * @note Size: 0x1A4
  * @note Match: 100%
  *
- * Save screen phases 3 and 4: fades to black (alpha 0 to 1), unmounting the memory card if it is
- * mounted (otherwise just stopping the card worker) and waiting for that
- * job. Once the fade is done and the card worker is idle it leaves the
- * save screen: to state 0 if the scripts' dialogue answer was yes, else
- * back to the previous state. `pad` and `dt` are unused.
+ * SAVE_SCREEN_PHASE_EXIT and SAVE_SCREEN_PHASE_EXIT_ALT: fades to black,
+ * unmounting the memory card if it is mounted (otherwise just stopping the
+ * card worker) and waiting for that job. Once the fade is done and the card
+ * worker is idle it leaves the save screen: to GAME_STATE_FRONT_END if the
+ * dialogue's answer was yes, else back to the previous game state. `pad` and
+ * `dt` are unused.
  */
 s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     KeroVM *events = g_scene->vm;
@@ -1480,13 +1484,9 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
  * @note Size: 0xDC
  * @note Match: 100%
  *
- * First-time init of a state block (`subStep` guard): resets
- * several flag/counter bytes and clears bits 16..19 of `flags`, then
- * (if `cardMounted` is set) calls SubmitCardUnmountJob(0). Afterward,
- * if `cardMounted` is still set, reads GetCardWorkerResult() and
- * clears `cardMounted` (result 0 or -3), waits (result -1), or calls
- * SubmitCardUnmountJob(0) again (any other result). Returns -1 if
- * `cardMounted` is set, else 2.
+ * SAVE_SCREEN_PHASE_RESET_CARD: clears the card state (records, status,
+ * cursor, message) and unmounts the card if it is mounted. Stays (-1) until
+ * the unmount finishes, then goes on to SAVE_SCREEN_PHASE_PROBE_CARD.
  */
 s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 workerResult;
@@ -1521,7 +1521,7 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             break;
         }
     }
-    nextState = 2;
+    nextState = SAVE_SCREEN_PHASE_PROBE_CARD;
     if (state->cardMounted != 0) {
         nextState = -1;
     }
@@ -1533,13 +1533,11 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0xE4
  * @note Match: 100%
  *
- * One-time-init clears `recordCount`, `unused69` and `cardStatus` (guarded
- * by `subStep`). If `pad->trg` has
- * bit 0x200 set, plays SFX_MENU_CANCEL, clears `saveResult`, and
- * returns 0 early. Otherwise calls ProbeCardStatus(state, 0); if the result
- * differs from the cached `cardStatus`, updates it and (for result
- * 1/2/3 only) sets `messageKind` to 0/5/1 respectively, returning
- * 5 only for the result==1 case (else -1).
+ * SAVE_SCREEN_PHASE_PROBE_CARD: waits for a usable card in slot A. B goes
+ * back to SAVE_SCREEN_PHASE_DIALOGUE with `saveResult` 0 (not saved). When the
+ * card's status (ProbeCardStatus) changes, a ready card goes on to
+ * SAVE_SCREEN_PHASE_MOUNT_CARD; no card shows message 1 and a wrong device
+ * message 5, and both keep waiting.
  */
 s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result = -1;
@@ -1554,14 +1552,14 @@ s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     if (pad->trg & PAD_BUTTON_B) {
         PlayUISound(SFX_MENU_CANCEL);
         state->saveResult = 0;
-        return 0;
+        return SAVE_SCREEN_PHASE_DIALOGUE;
     }
     newState = ProbeCardStatus(state, 0);
     if (state->cardStatus != newState) {
         state->cardStatus = newState;
         switch (newState) {
         case 1:
-            result = 5;
+            result = SAVE_SCREEN_PHASE_MOUNT_CARD;
             state->messageKind = 0;
             break;
         case 3:
@@ -1580,18 +1578,12 @@ s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0xF8
  * @note Match: 100%
  *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * run by UpdateSaveScreenState,
- * entry 5 of its own 15-entry `g_saveScreenStateHandlers`
- * function-pointer dispatch table (indexed by `state->phase`, called
- * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
- * by the byte flag at `state->subStep`) calls
- * `SubmitCardMountJob(0, state+0x2D49E0)` to mount the memory card
- * into a work area embedded in this save-screen state, then every tick
- * dispatches on `GetCardWorkerResult()`'s result (the mount job's
- * own cached CARD_RESULT_* completion code) to pick the next sub-state
- * (`state->messageKind`, or `state->cardMounted` for the 0 case) and a return
- * status code.
+ * SAVE_SCREEN_PHASE_MOUNT_CARD: mounts the memory card into the state's work
+ * area and goes on to SAVE_SCREEN_PHASE_SCAN_CARD. A card that needs
+ * formatting goes to SAVE_SCREEN_PHASE_CONFIRM_FORMAT; no card, a wrong
+ * device or a broken card set a message and go to
+ * SAVE_SCREEN_PHASE_SHOW_CARD_ERROR. Anything else keeps waiting. `pad` and
+ * `dt` are unused.
  */
 s32 UpdateSaveCardMountPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -1605,25 +1597,25 @@ s32 UpdateSaveCardMountPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     switch (result) {
     case 0:
         state->cardMounted = 1;
-        return 6;
+        return SAVE_SCREEN_PHASE_SCAN_CARD;
 
     case -13:
     case -6:
         state->messageKind = 2;
-        return 0xA;
+        return SAVE_SCREEN_PHASE_CONFIRM_FORMAT;
 
     case -3:
         state->messageKind = 1;
-        return 0xC;
+        return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     case -2:
         state->messageKind = 5;
-        return 0xC;
+        return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     case -5:
     case -128:
         state->messageKind = 4;
-        return 0xC;
+        return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     default:
         return -1;
@@ -1635,17 +1627,13 @@ s32 UpdateSaveCardMountPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0xDC
  * @note Match: 100%
  *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * run by UpdateSaveScreenState,
- * entry 6 of its own 15-entry `g_saveScreenStateHandlers`
- * function-pointer dispatch table (indexed by `state->phase`, called
- * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
- * by the byte flag at `state->subStep`) calls
- * `SubmitCardScanRecordsJob(0, state+0x520)`, then every tick
- * dispatches on `GetCardWorkerResult()`'s result to pick the next
- * sub-state (`state->messageKind`) and a return status code.
+ * SAVE_SCREEN_PHASE_SCAN_CARD: lists the card's files. With files it goes on
+ * to SAVE_SCREEN_PHASE_READ_SAVE_FILE; an empty card with room for the save
+ * (2 files, 4 blocks) goes to SAVE_SCREEN_PHASE_CONFIRM_SAVE, and one without
+ * room shows message 6 or 7 in SAVE_SCREEN_PHASE_SHOW_CARD_ERROR. Errors start
+ * over at SAVE_SCREEN_PHASE_RESET_CARD. `pad` and `dt` are unused.
  */
-s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 UpdateSaveCardScanPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 cfg64;
 
@@ -1659,23 +1647,23 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     case -3:
         state->messageKind = 1;
     default:
-        return 1;
+        return SAVE_SCREEN_PHASE_RESET_CARD;
 
     case 0:
         cfg64 = GetCardRecordCount();
         if (cfg64 > 0) {
             state->recordCount = cfg64;
-            return 7;
+            return SAVE_SCREEN_PHASE_READ_SAVE_FILE;
         }
         if (GetCardFreeFileCount() >= 2) {
             if (GetCardFreeBlockCount() >= 4) {
-                return 8;
+                return SAVE_SCREEN_PHASE_CONFIRM_SAVE;
             }
             state->messageKind = 7;
-            return 0xC;
+            return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
         }
         state->messageKind = 6;
-        return 0xC;
+        return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     case -1:
         return -1;
@@ -1687,31 +1675,17 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x248
  * @note Match: 100%
  *
- * Save screen phase 7 (entry 7 of g_saveScreenStateHandlers, run by
- * UpdateSaveScreenState). `pad` and `dt` are unused.
- *
- * One-time init (guarded by the byte flag at `state->subStep`): scans up to
- * `state->recordCount` entries of `state->records` looking for one whose
- * file name equals "RibbitKing" via
- * strcmp; if none match (loop runs out), returns 8 immediately without
- * setting the init flag (so the NEXT tick retries the same scan - the flag
- * is only latched once a match is found). On a match, calls
- * `SubmitCardReadByIdJob(0, record->fileNo, &state->cardFile)` for the matched
- * record and latches `state->subStep`.
- *
- * Every tick: dispatches on `GetCardWorkerResult()`'s result to pick the
- * next sub-state (`state->messageKind`) and a return status code, the same table
- * shape every sibling handler in this cluster uses - EXCEPT case 0, which
- * here does real extra work instead of just falling through: compares
- * `state->fileLength` against `GetCardJobSize()`, and if they match,
- * runs a checksum check (`crc32_with_table(state->crcTable, 0, saveData + 4, 0x414)`
- * against the checksum word stored at the start of the read file's
- * `cardFile.saveData`) gated behind
- * `GetCardFreeFileCount()`/`GetCardFreeBlockCount()`
- * threshold checks, then cross-checks the read save data's +4 word and +8
- * u64 against `g_saveDataBuffer`'s same header fields (return 0xE on
- * mismatch, 8 on match). If `state->fileLength` does NOT match
- * `GetCardJobSize()`, returns `isNewFile != 0 ? 8 : 9`.
+ * SAVE_SCREEN_PHASE_READ_SAVE_FILE: reads the card's "RibbitKing" file
+ * (going straight to SAVE_SCREEN_PHASE_CONFIRM_SAVE when there is none) and
+ * checks it. A file of the right length whose CRC checks out goes to
+ * SAVE_SCREEN_PHASE_CONFIRM_SAVE if it is this game's save (same saveId and
+ * createdTime as g_saveDataBuffer), or SAVE_SCREEN_PHASE_CONFIRM_OVERWRITE if
+ * it is another one; too little free space shows message 6 or 7 in
+ * SAVE_SCREEN_PHASE_SHOW_CARD_ERROR. A bad CRC offers to delete the file
+ * (SAVE_SCREEN_PHASE_CONFIRM_DELETE_FILE, message 3), and a file of the wrong
+ * length does the same unless this is a new save file. Card errors go to
+ * SAVE_SCREEN_PHASE_CONFIRM_FORMAT, SAVE_SCREEN_PHASE_SHOW_CARD_ERROR or back
+ * to SAVE_SCREEN_PHASE_RESET_CARD. `pad` and `dt` are unused.
  *
  * The buffer's +8..+0xF header is one u64, compared whole.
  */
@@ -1729,7 +1703,7 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
         }
 
         if (index >= state->recordCount) {
-            return 8;
+            return SAVE_SCREEN_PHASE_CONFIRM_SAVE;
         }
 
         SubmitCardReadByIdJob(0, state->records[index].fileNo, &state->cardFile);
@@ -1745,45 +1719,48 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
             if (((SaveDataBuffer *) saveData)->crc == crc32_with_table(state->crcTable, 0, saveData + 4, 0x414)) {
                 if (GetCardFreeFileCount() < 1) {
                     state->messageKind = 6;
-                    return 0xC;
+                    return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
                 }
                 if (GetCardFreeBlockCount() < 2) {
                     state->messageKind = 7;
-                    return 0xC;
+                    return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
                 }
                 if (g_saveDataBuffer.saveId != ((SaveDataBuffer *) saveData)->saveId ||
                     g_saveDataBuffer.createdTime != ((SaveDataBuffer *) saveData)->createdTime) {
-                    return 0xE;
+                    return SAVE_SCREEN_PHASE_CONFIRM_OVERWRITE;
                 }
-                return 8;
+                return SAVE_SCREEN_PHASE_CONFIRM_SAVE;
             }
             state->messageKind = 3;
-            return 9;
+            return SAVE_SCREEN_PHASE_CONFIRM_DELETE_FILE;
         }
-        return g_saveDataBuffer.isNewFile != 0 ? 8 : 9;
+        /* Artificial: the s32 casts keep retail's branchless select; with two
+         * bare enum constants mwcc branches instead. */
+        return g_saveDataBuffer.isNewFile != 0 ? (s32)SAVE_SCREEN_PHASE_CONFIRM_SAVE
+                                               : (s32)SAVE_SCREEN_PHASE_CONFIRM_DELETE_FILE;
 
     case -4:
-        return 8;
+        return SAVE_SCREEN_PHASE_CONFIRM_SAVE;
 
     case -13:
     case -6:
-        return 0xA;
+        return SAVE_SCREEN_PHASE_CONFIRM_FORMAT;
 
     case -3:
         state->messageKind = 1;
-        return 1;
+        return SAVE_SCREEN_PHASE_RESET_CARD;
 
     case -2:
         state->messageKind = 5;
-        return 0xC;
+        return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     case -5:
     case -128:
         state->messageKind = 4;
-        return 0xC;
+        return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     default:
-        return 1;
+        return SAVE_SCREEN_PHASE_RESET_CARD;
 
     case -1:
         return -1;
@@ -1810,27 +1787,14 @@ static inline void CloseSaveConfirm(SaveSlotSelectState *state) {
  * @note Size: 0x104
  * @note Match: 100%
  *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * run by UpdateSaveScreenState,
- * entry 8 of its own 15-entry `g_saveScreenStateHandlers`
- * function-pointer dispatch table (indexed by `state->phase`, called
- * `(state, pad, dt)` - `pad`/`dt` unused here).
- *
- * One-time init (guarded by the byte flag at `state->subStep`): calls
- * `ShowSaveScreenMessage(state, 0x11)`, opens/starts something via
- * `OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0)` caching its handle into `state->popup`.
- *
- * Every tick: polls `ProbeCardStatus(state, 0)` - result 3 also sets
- * `state->messageKind` to 1; results 2/3/anything>=4/negative all set the
- * return value to 1, results 0/1 leave it at -1. If still -1,
- * additionally polls `GetPadTriggerPopupResult(state->popup, &result)`: a nonzero
- * poll result with a zero `result` sets the return value to 0xB, a
- * nonzero `result` sets it to 0 and clears `state->saveResult`. Once the
- * return value is no longer -1, sets bit 0x4 on `state->widget`'s
- * flags, closes the handle via `ReleasePadTriggerPopupRecord(state->popup)`,
- * and clears `state->popup`.
+ * SAVE_SCREEN_PHASE_CONFIRM_SAVE: asks "Do you wish to save the Ribbit King
+ * game file onto the Memory Card in Slot A?" (message 0x11) with a yes/no
+ * popup (yes highlighted) while watching the card; anything but a ready card
+ * starts over at SAVE_SCREEN_PHASE_RESET_CARD (no card also shows message 1).
+ * Yes writes the file (SAVE_SCREEN_PHASE_WRITE_SAVE_FILE); no goes back to
+ * SAVE_SCREEN_PHASE_DIALOGUE with `saveResult` 0 (not saved).
  */
-s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 pollResult;
 
@@ -1849,15 +1813,15 @@ s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         state->messageKind = 1;
         /* fallthrough */
     default:
-        result = 1;
+        result = SAVE_SCREEN_PHASE_RESET_CARD;
         break;
     }
 
     if (result == -1 && GetPadTriggerPopupResult(state->popup, &pollResult) != 0) {
         if (pollResult == 0) {
-            result = 0xB;
+            result = SAVE_SCREEN_PHASE_WRITE_SAVE_FILE;
         } else {
-            result = 0;
+            result = SAVE_SCREEN_PHASE_DIALOGUE;
             state->saveResult = 0;
         }
     }
@@ -1914,24 +1878,12 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
  * @note Size: 0x25C
  * @note Match: 100%
  *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - run by
- * UpdateSaveScreenState, entry 11 of its own
- * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
- * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
- * signature consistency with sibling entries).
- *
- * One-time init (guarded by `subStep`): clears `prevMessageKind`, sets
- * `messageKind` to 0x10, builds the save file with PrepareSaveCardFile (the
- * checksummed g_saveDataBuffer snapshot it writes into the file is what
- * ValidateSaveRecordMagicChecksum later verifies), sets
- * `g_resetHandled` and starts the card write with SubmitCardWriteByNameJob.
- *
- * Every tick: dispatches on `GetCardWorkerResult()`'s result. Result 0
- * clears `messageKind` and `g_resetHandled`, sets `saveResult` to 1 and
- * returns 0. Result -3 clears `g_resetHandled`, sets `messageKind` to 1,
- * returns 0xC. Result -1 returns -1 unchanged. Anything else clears
- * `g_resetHandled`, sets `saveResult` to 2 and `messageKind` to 0xB,
- * returns 0xC.
+ * SAVE_SCREEN_PHASE_WRITE_SAVE_FILE: shows the "Saving..." message (0x10),
+ * builds the save file with PrepareSaveCardFile, sets `g_resetHandled` and
+ * writes it by name. Success goes back to SAVE_SCREEN_PHASE_DIALOGUE with
+ * `saveResult` 1 (saved). No card shows message 1 and any other error shows
+ * message 0xB with `saveResult` 2 (failed); both go to
+ * SAVE_SCREEN_PHASE_SHOW_CARD_ERROR. `pad` and `dt` are unused.
  */
 s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -1952,18 +1904,18 @@ s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         state->messageKind = 0;
         g_resetHandled = FALSE;
         state->saveResult = 1;
-        return 0;
+        return SAVE_SCREEN_PHASE_DIALOGUE;
 
     case -3:
         g_resetHandled = FALSE;
         state->messageKind = 1;
-        return 0xC;
+        return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     default:
         g_resetHandled = FALSE;
         state->saveResult = 2;
         state->messageKind = 0xB;
-        return 0xC;
+        return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     case -1:
         return -1;
@@ -1975,25 +1927,17 @@ s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x184
  * @note Match: 100%
  *
- * A 4-state (`subStep`) start/poll/finish state machine, run once
- * per tick:
- *  - state 0: calls ShowSaveScreenMessage(state, 2), opens the confirmation
- *    popup via OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1) into `popup`, advances to state 1.
- *  - state 1: polls ProbeCardStatus(state, 0) (as PollCardStatusOrCancel and
- *    PollCardStatusChange do) - a result outside
- *    [0,2) requests an early return of 1. Also polls GetPadTriggerPopupResult(handle,
- *    &result): a 0 result advances the state byte, a nonzero result sets
- *    the return value to 0 and clears `saveResult`. Once either
- *    poll signals done (return value no longer -1) or the state byte has
- *    already advanced past 1, hides `widget` (flags bit 0x4), closes
- *    `popup` via ReleasePadTriggerPopupRecord, and clears it.
- *  - state 2: calls SubmitCardFormatJob(0), sets `messageKind` to
- *    8, advances the state byte.
- *  - state 3: reads GetCardWorkerResult() and returns 1 (clearing
- *    `messageKind`) for a result of 0 or -3, 0xC (setting it to 0xE) for any
- *    other result, or nothing (falls through, returns -1) for -1.
- * Returns -1 unless a terminal condition above set a different value.
- * Entry 10 of g_saveScreenStateHandlers.
+ * SAVE_SCREEN_PHASE_CONFIRM_FORMAT, in sub-steps (`subStep`):
+ *  - 0: shows message 2 ("...needs to be formatted. Do you want to
+ *    format?") and opens the yes/no popup with no highlighted.
+ *  - 1: watches the card; anything but a ready card starts over at
+ *    SAVE_SCREEN_PHASE_RESET_CARD. Yes goes to sub-step 2; no goes back to
+ *    SAVE_SCREEN_PHASE_DIALOGUE with `saveResult` 0 (not saved). The popup is
+ *    closed once either happens.
+ *  - 2: starts the format and shows message 8 ("Formatting...").
+ *  - 3: waits for it: done (or no card) starts over at
+ *    SAVE_SCREEN_PHASE_RESET_CARD; failure shows message 0xE in
+ *    SAVE_SCREEN_PHASE_SHOW_CARD_ERROR.
  */
 s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -2009,13 +1953,13 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         s32 cardStatus = ProbeCardStatus(state, 0);
 
         if (cardStatus >= 2 || cardStatus < 0) {
-            result = 1;
+            result = SAVE_SCREEN_PHASE_RESET_CARD;
         }
         if (result == -1 && GetPadTriggerPopupResult(state->popup, &outResult) != 0) {
             if (outResult == 0) {
                 state->subStep += 1;
             } else {
-                result = 0;
+                result = SAVE_SCREEN_PHASE_DIALOGUE;
                 state->saveResult = 0;
             }
         }
@@ -2036,11 +1980,11 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             break;
         case 0:
         case -3:
-            result = 1;
+            result = SAVE_SCREEN_PHASE_RESET_CARD;
             state->messageKind = 0;
             break;
         default:
-            result = 0xC;
+            result = SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
             state->messageKind = 0xE;
             break;
         }
@@ -2054,42 +1998,21 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x224
  * @note Match: 100%
  *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - run by
- * UpdateSaveScreenState, entry 9 of its own
- * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
- * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
- * signature consistency with sibling entries). Unlike its siblings,
- * `state->subStep` here is a genuine 4-value sub-phase index (0-3), not just a
- * one-time-init boolean flag:
- *  - phase 0: scans the first `state->recordCount` `state->records` for one
- *    whose file name equals "RibbitKing"
- *    ("RibbitKing\0", see ValidateSaveRecordMagicChecksum's own top comment) - if none
- *    found, returns 1 immediately; on a match, opens/starts something via
- *    `ShowSaveScreenMessage(state, 3)`/`OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1)` (the SAME
- *    "open" pair RunSaveConfirmPopup, SaveScreenPhase8 already use, just
- *    different trailing constants), caches the handle into `state->popup`,
- *    and advances to phase 1.
- *  - phase 1: polls `ProbeCardStatus(state, 0)` (same family as
- *    PollCardStatusOrCancel, PollCardStatusChange/game/RunSaveConfirmPopup.c/
- *    SaveScreenPhase8); a result outside `[0,2)` sets the return value to
- *    1. If still unset, also polls `GetPadTriggerPopupResult(state->popup, &result)`: a
- *    nonzero poll result with a zero `result` advances `state->subStep` to the
- *    next phase, a nonzero `result` sets the return value to 0 and clears
- *    `state->saveResult`. Closes the handle (same widget-hide +
- *    `ReleasePadTriggerPopupRecord` + clear `popup` sequence as SaveScreenPhase8) unless
- *    the return value is still unset AND the phase just advanced to 1
- *    (i.e. keeps the handle open only while transitioning phase 0->1 with
- *    nothing else to report yet).
- *  - phase 2: the SAME magic-string scan loop as phase 0 - not found sets the return
- *    value to 1; found calls `SubmitCardDeleteJob(0, record->fileNo)` and
- *    advances `state->subStep` to the next phase.
- *  - phase 3: dispatches on `GetCardWorkerResult()`'s result - -1
- *    leaves the return value unset, -5 sets it to 0xC (`state->messageKind`=0xD),
- *    0 sets `state->messageKind` to 0 and the return value to 1, anything else
- *    just sets the return value to 1.
- *  - any other `state->subStep` value (4+): no-op, returns -1 (unset).
+ * SAVE_SCREEN_PHASE_CONFIRM_DELETE_FILE, in sub-steps (`subStep`):
+ *  - 0: finds the card's "RibbitKing" file (starting over at
+ *    SAVE_SCREEN_PHASE_RESET_CARD if it's gone), shows message 3 ("The Ribbit
+ *    King save file ... is corrupted ... Do you want to delete?") and opens
+ *    the yes/no popup with no highlighted.
+ *  - 1: watches the card; anything but a ready card starts over. Yes goes
+ *    to sub-step 2; no goes back to SAVE_SCREEN_PHASE_DIALOGUE with
+ *    `saveResult` 0 (not saved). The popup is closed once either happens.
+ *  - 2: finds the file again (starting over if it's gone) and deletes it.
+ *  - 3: waits for the delete: done or failed starts over at
+ *    SAVE_SCREEN_PHASE_RESET_CARD; error -5 shows message 0xD in
+ *    SAVE_SCREEN_PHASE_SHOW_CARD_ERROR.
+ * `pad` and `dt` are unused.
  */
-s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 pollResult;
     s32 pollResult2;
@@ -2108,7 +2031,7 @@ s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         }
 
         if (index >= state->recordCount) {
-            return 1;
+            return SAVE_SCREEN_PHASE_RESET_CARD;
         }
 
         OpenSaveConfirm(state, 3, 1);
@@ -2118,14 +2041,14 @@ s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     case 1:
         pollResult = ProbeCardStatus(state, 0);
         if (pollResult >= 2 || pollResult < 0) {
-            result = 1;
+            result = SAVE_SCREEN_PHASE_RESET_CARD;
         }
 
         if (result == -1 && GetPadTriggerPopupResult(state->popup, &pollResult2) != 0) {
             if (pollResult2 == 0) {
                 state->subStep += 1;
             } else {
-                result = 0;
+                result = SAVE_SCREEN_PHASE_DIALOGUE;
                 state->saveResult = 0;
             }
         }
@@ -2145,7 +2068,7 @@ s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         }
 
         if (index >= state->recordCount) {
-            result = 1;
+            result = SAVE_SCREEN_PHASE_RESET_CARD;
         } else {
             SubmitCardDeleteJob(0, state->records[index].fileNo);
             state->subStep += 1;
@@ -2162,11 +2085,11 @@ s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             state->messageKind = 0;
             /* fallthrough */
         default:
-            result = 1;
+            result = SAVE_SCREEN_PHASE_RESET_CARD;
             break;
 
         case -5:
-            result = 0xC;
+            result = SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
             state->messageKind = 0xD;
             break;
         }
@@ -2184,12 +2107,11 @@ s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x88
  * @note Match: 100%
  *
- * If `pad->trg` has either of bits 0x200/0x100 set,
- * clears `messageKind`, sets `saveResult` to 2, and
- * returns 0 early. Otherwise calls ProbeCardStatus(state, 0); if the result
- * differs from the cached `cardStatus` and is one of 1/2/3, sets
- * `messageKind` to 1 and returns 1 (does NOT update `cardStatus`). Returns
- * -1 otherwise.
+ * SAVE_SCREEN_PHASE_SHOW_CARD_ERROR: leaves a card message on screen. A or B
+ * gives up and goes back to SAVE_SCREEN_PHASE_DIALOGUE with `saveResult` 2
+ * (failed). A card whose status (ProbeCardStatus) changes shows message 1 and
+ * starts over at SAVE_SCREEN_PHASE_RESET_CARD; `cardStatus` is not updated
+ * here.
  */
 s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 newState;
@@ -2197,7 +2119,7 @@ s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     if (pad->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) {
         state->messageKind = 0;
         state->saveResult = 2;
-        return 0;
+        return SAVE_SCREEN_PHASE_DIALOGUE;
     }
     newState = ProbeCardStatus(state, 0);
     if (state->cardStatus != newState) {
@@ -2206,7 +2128,7 @@ s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         case 2:
         case 3:
             state->messageKind = 1;
-            return 1;
+            return SAVE_SCREEN_PHASE_RESET_CARD;
         }
     }
     return -1;
@@ -2217,11 +2139,9 @@ s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0xC4
  * @note Match: 100%
  *
- * First-time-init of state's own `subStep` guard byte (calls
- * SubmitCardUnmountJob(0) if `cardMounted` is set), then a `cardMounted` flag
- * clear/re-arm gated by GetCardWorkerResult, then polls ProbeCardStatus(state,
- * 0) and updates the cached `cardStatus` byte, returning 1 only when the new
- * status is 1 or 2.
+ * SAVE_SCREEN_PHASE_REPROBE_CARD (no phase returns it): unmounts the card if
+ * it is mounted, then probes slot A and records a changed `cardStatus`. A
+ * ready card or a wrong device starts over at SAVE_SCREEN_PHASE_RESET_CARD.
  */
 s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 newState;
@@ -2248,7 +2168,7 @@ s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             break;
         case 1:
         case 2:
-            return 1;
+            return SAVE_SCREEN_PHASE_RESET_CARD;
         }
     }
     return -1;
@@ -2259,18 +2179,14 @@ s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x104
  * @note Match: 100%
  *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * run by UpdateSaveScreenState,
- * entry 14 of its own 15-entry `g_saveScreenStateHandlers`
- * function-pointer dispatch table (indexed by `state->phase`, called
- * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init calling
- * `ShowSaveScreenMessage(state, 0xF)` / `OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0)`,
- * then polls `ProbeCardStatus(state, 0)` (case 3 additionally sets `messageKind`),
- * then `GetPadTriggerPopupResult` (translating its poll result to 0xB/0/-1), and on
- * completion hides `state->widget` (flags bit 4) and closes `state->popup`
- * via `ReleasePadTriggerPopupRecord`.
+ * SAVE_SCREEN_PHASE_CONFIRM_OVERWRITE: the card holds a different Ribbit King
+ * save. Asks "Overwrite existing game file?" (message 0xF) with a yes/no
+ * popup (yes highlighted) while watching the card; anything but a ready card
+ * starts over at SAVE_SCREEN_PHASE_RESET_CARD (no card also shows message 1).
+ * Yes writes the file (SAVE_SCREEN_PHASE_WRITE_SAVE_FILE); no goes back to
+ * SAVE_SCREEN_PHASE_DIALOGUE with `saveResult` 0 (not saved).
  */
-s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseConfirmOverwrite(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 pollResult;
 
@@ -2289,15 +2205,15 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         state->messageKind = 1;
         /* fallthrough */
     default:
-        result = 1;
+        result = SAVE_SCREEN_PHASE_RESET_CARD;
         break;
     }
 
     if (result == -1 && GetPadTriggerPopupResult(state->popup, &pollResult) != 0) {
         if (pollResult == 0) {
-            result = 0xB;
+            result = SAVE_SCREEN_PHASE_WRITE_SAVE_FILE;
         } else {
-            result = 0;
+            result = SAVE_SCREEN_PHASE_DIALOGUE;
             state->saveResult = 0;
         }
     }
@@ -2351,7 +2267,7 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
     DrawQuad(&g_saveCrawlRects[1], 1);
     DrawQuad(&g_saveCrawlRects[2], 1);
 
-    if (state->phase == 0) {
+    if (state->phase == SAVE_SCREEN_PHASE_DIALOGUE) {
         DrawQuad(&g_saveCrawlRects[6], 1);
 
         rect = g_saveCrawlRects[7];
