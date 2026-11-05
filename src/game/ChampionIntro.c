@@ -122,25 +122,27 @@ static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progres
  * @note Size: 0x2D4
  * @note Match: 100%
  *
- * State 8 of g_championStateHandlers, the course intro, entered when a
- * course starts on its first hole (InitLevelState): plays while the
- * level's loader thread runs, then finishes the level load. Dispatched on
- * phaseStep. DrawChampionCourseIntro draws it.
+ * LEVEL_PHASE_COURSE_INTRO, entered when a Champion course starts on its
+ * first hole (InitLevelState): plays the course's title card while the
+ * level's loader thread runs, then finishes the level load. Its steps
+ * (`phaseStep`):
  *
- * - Phase 0: resets activePlayer, allocates and zeroes the banner
- *   (freeing introCatalog and bailing with 0xA on OOM), then loads images
- *   0-3 of `level->introCatalog` into textures 0, 2, 1 and 3, starts
- *   ambient sound channel 0x10 and advances to phase 1.
- * - Phase 1/2/5: each advances one of the banner's timers (slideTime,
+ * - Step 0: resets activePlayer, allocates and zeroes the banner (freeing
+ *   introCatalog and going straight to LEVEL_PHASE_FLYOVER on OOM), then
+ *   loads images 0-3 of `level->introCatalog` into textures 0, 2, 1 and 3,
+ *   starts ambient sound channel 0x10 and advances to step 1.
+ * - Steps 1, 2 and 5: each advances one of the banner's timers (slideTime,
  *   bounceTime, namesTime) by dt until it passes its threshold in 30 fps
- *   frames (5, 33 and 33), advancing to phase 2/3/6. Phase 1 first waits
+ *   frames (5, 33 and 33), advancing to step 2, 3 or 6. Step 1 first waits
  *   0.5s.
- * - Phase 3: starts the scale record on type `GetCoursePlanetIndex() +
- *   0x15`; phase 4 waits for it to finish.
- * - Phase 6: waits 1.5s.
- * - Phase 7: the same loader-thread wait and teardown as
- *   UpdateChampionLoadingScreen's phase 1, plus resetting the scale record
- *   to type 0, then returns 0xA.
+ * - Step 3: starts the planet's title banner (`GetCoursePlanetIndex() +
+ *   TEXT_BANNER_PLANET_TITLE`); step 4 waits for it to finish.
+ * - Step 6: waits 1.5s.
+ * - Step 7: the same loader-thread wait and teardown as
+ *   UpdateChampionLoadingScreen's step 1, plus clearing the banner, then
+ *   goes on to LEVEL_PHASE_FLYOVER.
+ *
+ * DrawChampionCourseIntro draws it.
  */
 s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
     ChampionIntroBanner *banner = level->introBanner;
@@ -160,7 +162,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
         created = level->introBanner;
         if (created == NULL) {
             FREE(level->introCatalog);
-            return 0xA;
+            return LEVEL_PHASE_FLYOVER;
         }
 
         memset(created, 0, sizeof(*created));
@@ -228,7 +230,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
             Z_Free(level->introBanner);
             FREE(level->introCatalog);
             g_frameTimeNeedsReset = 1;
-            return 0xA;
+            return LEVEL_PHASE_FLYOVER;
         }
         break;
     }
@@ -241,13 +243,13 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Size: 0x114
  * @note Match: 100%
  *
- * State 9 of g_championStateHandlers, the loading screen, entered when the
- * course doesn't start with its intro (InitLevelState). Phase 0 allocates
+ * LEVEL_PHASE_LOADING_SCREEN, entered when the level doesn't start with
+ * the course intro (InitLevelState). Step 0 allocates
  * a zeroed ChampionIntroBanner at `level->introBanner` and loads image 0 of
  * `level->introCatalog` (n_intro.cat) into its textures[0] (on a failed allocation it
- * frees the catalogue and returns 0xA). Phase 1 waits for the level's
+ * frees the catalogue and goes to LEVEL_PHASE_FLYOVER). Step 1 waits for the level's
  * loader thread, then destroys it, finishes the level load, frees both,
- * asks for a frame-time reset and returns 0xA. Otherwise it returns -1
+ * asks for a frame-time reset and goes on to LEVEL_PHASE_FLYOVER. Otherwise it returns -1
  * (stay). DrawChampionLoadingScreen draws it.
  */
 s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
@@ -263,7 +265,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (banner == NULL) {
             FREE(level->introCatalog);
-            return 0xA;
+            return LEVEL_PHASE_FLYOVER;
         }
 
         memset(banner, 0, sizeof(*banner));
@@ -281,7 +283,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
             Z_Free(level->introBanner);
             FREE(level->introCatalog);
             g_frameTimeNeedsReset = 1;
-            return 0xA;
+            return LEVEL_PHASE_FLYOVER;
         }
         break;
     }

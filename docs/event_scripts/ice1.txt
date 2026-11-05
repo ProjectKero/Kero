@@ -534,7 +534,7 @@ L01ECD:
   01F02  0x001c  OpPop
 L01F03:
   01F03  0x0019  OpPushImmediate16 0
-  01F05  0x01d1  native OpSetLevelSubState6
+  01F05  0x01d1  native OpEnterLevelCameraPhase
   01F06  0x001c  OpPop
   01F07  0x0019  OpPushImmediate16 62
   01F09  0x0019  OpPushImmediate16 500
@@ -1032,7 +1032,7 @@ L02227:
   02238  0x001d  OpDrop 2
   0223A  0x001c  OpPop
   0223B  0x0019  OpPushImmediate16 0
-  0223D  0x01d2  native OpSetLevelSubState4
+  0223D  0x01d2  native OpEnterLevelNextTurnPhase
   0223E  0x001c  OpPop
   0223F  0x0013  OpJumpRelative2 -> L02241
 L02241:

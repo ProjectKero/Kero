@@ -79,7 +79,7 @@ event_0(arg0, arg1) {
     if (GetSaveSlotValue(0) == 0 && !(SetResultToUnlockMask() & UNLOCK_MASK_INTRO_MOVIE)) {
         ApplyUnlockMask(UNLOCK_MASK_INTRO_MOVIE);
         PlayWorldHubMovie(2);
-        while (IsSelectScreenPhase9() == 1) {
+        while (IsWorldHubMoviePlaying() == 1) {
             Wait(1);
         }
         SetScreenFadeOverlayColors(2, 255, 255, 0.1f);
@@ -90,7 +90,7 @@ event_0(arg0, arg1) {
     } else if (local_2 & 1 << HUB_COURSE_FROSTICLE_WADDLELOT_2 && !(SetResultToUnlockMask() & UNLOCK_MASK_MOVIE_21)) {
         ApplyUnlockMask(UNLOCK_MASK_MOVIE_21);
         PlayWorldHubMovie(21);
-        while (IsSelectScreenPhase9() == 1) {
+        while (IsWorldHubMoviePlaying() == 1) {
             Wait(1);
         }
         SetScreenFadeOverlayColors(2, 255, 255, 0.1f);
@@ -101,12 +101,12 @@ event_0(arg0, arg1) {
     } else if (local_2 & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO && !(SetResultToUnlockMask() & UNLOCK_MASK_SECRET_1)) {
         ApplyUnlockMask(UNLOCK_MASK_SECRET_1);
         PlayWorldHubMovie(1);
-        while (IsSelectScreenPhase9() == 1) {
+        while (IsWorldHubMoviePlaying() == 1) {
             Wait(1);
         }
         GiveFrogEgg(12);
         PlayWorldHubMovie(28);
-        while (IsSelectScreenPhase9() == 1) {
+        while (IsWorldHubMoviePlaying() == 1) {
             Wait(1);
         }
         SetScreenFadeOverlayColors(2, 255, 255, 0.1f);
@@ -116,11 +116,11 @@ event_0(arg0, arg1) {
     } else if (local_2 & 1 << HUB_COURSE_RIBBETOPIA_SPARKY_WHOOSH_2 && !(SetResultToUnlockMask() & UNLOCK_MASK_KING)) {
         ApplyUnlockMask(UNLOCK_MASK_KING);
         PlayWorldHubMovie(19);
-        while (IsSelectScreenPhase9() == 1) {
+        while (IsWorldHubMoviePlaying() == 1) {
             Wait(1);
         }
         PlayWorldHubMovie(29);
-        while (IsSelectScreenPhase9() == 1) {
+        while (IsWorldHubMoviePlaying() == 1) {
             Wait(1);
         }
         SetScreenFadeOverlayColors(2, 255, 255, 0.1f);
@@ -135,7 +135,7 @@ event_0(arg0, arg1) {
     if (GetSaveSlotValue(0) == 14 && !(SetResultToUnlockMask() & UNLOCK_MASK_ALL_RIVALS)) {
         ApplyUnlockMask(UNLOCK_MASK_ALL_RIVALS);
         PlayWorldHubMovie(17);
-        while (IsSelectScreenPhase9() == 1) {
+        while (IsWorldHubMoviePlaying() == 1) {
             Wait(1);
         }
         SetScreenFadeOverlayColors(2, 255, 255, 0.1f);
@@ -156,7 +156,7 @@ event_1(arg0, arg1) {
     if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(SetResultToUnlockMask() & UNLOCK_MASK_MOVIE_20)) {
         ApplyUnlockMask(UNLOCK_MASK_MOVIE_20);
         PlayWorldHubMovie(20);
-        while (IsSelectScreenPhase9() == 1) {
+        while (IsWorldHubMoviePlaying() == 1) {
             Wait(1);
         }
         ClearActorFlags(GetActor(502), ACTOR_FLAG_DISABLED);
@@ -182,7 +182,7 @@ event_2(arg0, arg1) {
 event_3(arg0, arg1) {
     BeginBlockingEvent();
     g[0] = -1;
-    SetSelectScreenPhase1();
+    OpenWorldHubHintMenu();
     while (g[0] == -1) {
         Wait(1);
     }

@@ -219,8 +219,8 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetSpinAnimationAxisAndTurn, /* 0x1CE */
     OpSetCollisionTreeFlags, /* 0x1CF */
     OpClearCollisionTreeFlags, /* 0x1D0 */
-    OpSetLevelSubState6, /* 0x1D1 */
-    OpSetLevelSubState4, /* 0x1D2 */
+    OpEnterLevelCameraPhase, /* 0x1D1 */
+    OpEnterLevelNextTurnPhase, /* 0x1D2 */
     OpProjectActorDecal, /* 0x1D3 */
     OpGetMeteorCraterMeteor, /* 0x1D4 */
     OpSetPhaseStep, /* 0x1D5 */

@@ -518,9 +518,9 @@ typedef enum LevelPhase {
     LEVEL_PHASE_DIALOG = 5,             /* a dialog box is up */
     LEVEL_PHASE_CAMERA = 6,             /* a scripted camera shot plays */
     LEVEL_PHASE_PICWICK_MENU = 7,       /* the in-level Picwick menu */
-    LEVEL_PHASE_COURSE_INTRO = 8,       /* the course intro fly-over */
-    LEVEL_PHASE_LOADING_SCREEN = 9,     /* the loading screen */
-    LEVEL_PHASE_RESULTS_TRANSITION = 10, /* the course is done: on to the results */
+    LEVEL_PHASE_COURSE_INTRO = 8,       /* Champion mode's first hole: the course's title card while the level loads */
+    LEVEL_PHASE_LOADING_SCREEN = 9,     /* the loading screen, for every other hole */
+    LEVEL_PHASE_FLYOVER = 10,           /* the camera flies over the hole, then the first turn */
     LEVEL_PHASE_COMPLETION = 11         /* the level's completion sequence */
 } LevelPhase;
 

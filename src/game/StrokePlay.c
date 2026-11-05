@@ -2467,16 +2467,17 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * One-shot "claim" helper: if the byte flag at +2 is still 0, sets it to 1,
- * clears the byte at +0xE, and returns 0xA (claimed); otherwise returns -1
- * (already claimed).
+ * Stroke play's LEVEL_PHASE_COURSE_INTRO slot, which skips the intro: on
+ * its first call (`phaseStep` 0) makes player 0 active and moves on to
+ * LEVEL_PHASE_FLYOVER, one past the end of stroke play's table; otherwise
+ * stays (-1).
  */
 s32 SkipStrokePlayCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
 
     if (ctx->phaseStep == 0) {
         ctx->phaseStep = 1;
         ctx->activePlayer = 0;
-        return LEVEL_PHASE_RESULTS_TRANSITION;
+        return LEVEL_PHASE_FLYOVER;
     }
     return LEVEL_PHASE_STAY;
 }

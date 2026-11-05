@@ -134,7 +134,7 @@ LevelPhaseHandler g_championStateHandlers[12] = {
     UpdateLevelPicwickMenu,
     UpdateChampionCourseIntro,
     UpdateChampionLoadingScreen,
-    UpdateChampionResultsTransitionPhase,
+    UpdateChampionFlyoverPhase,
     UpdateChampionCompletionPhase,
 };
 
@@ -2559,20 +2559,22 @@ static s32 FlyIntroCurve(LevelData *level, SceneView *view);
  * @note Size: 0x3A8
  * @note Match: 100%
  *
- * `g_championStateHandlers` state 10, the course intro fly-over. Every
- * phase ends early when any player's pad holds a 0xF00 button.
+ * LEVEL_PHASE_FLYOVER: the camera flies over the hole before the first
+ * turn. Its steps (`phaseStep`) all end early when any player's pad holds
+ * a 0xF00 button.
  *  - 0: sets the clear colour for the course's planet, points the view
  *    straight down from 25 units above the tee (screen up toward the aim
  *    target) and sets overlayMode to 0xA.
  *  - 1: after 2 seconds, resolves the course zone's camera curve from
- *    introCurveTable into introCurve (phase 2), or skips to phase 3 without one.
+ *    introCurveTable into introCurve (step 2), or skips to step 3 without one.
  *  - 2: plays that curve (a word count, 11 words per key, then the keys)
- *    into the camera's eye and basis at 30 frames a second, then phase 3.
+ *    into the camera's eye and basis at 30 frames a second, then step 3.
  *  - 3: holds for 10 seconds.
- *  - 4: sets overlayMode to 6, clears turnIntroTime and returns 0.
+ *  - 4: sets overlayMode to 6, clears turnIntroTime and goes on to
+ *    LEVEL_PHASE_TURN_SETUP.
  * Every other pass returns -1.
  */
-s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
+s32 UpdateChampionFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
     SceneView *view = g_scene->activeView;
     u32 mask = 0;
     s32 count = level->playerCount;
@@ -2690,34 +2692,12 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
  * @note Size: 0x104
  * @note Match: 100%
  *
- g_championStateHandlers[6], reached only through UpdateLevelState's
- * dispatch, so it has the LevelPhaseHandler signature; it reads only the
- * level and `dt`.
- *
- * Two-phase per-frame body, gated by `ctx+2` (the "phase" scratch byte
- * `SetLevelSubState` zeroes on every sub-state transition):
- *
- * Phase 0 (first frame in this sub-state): appends the active player to
- * the finish order and marks them finished, so the per-frame draw loop
- * stops drawing them. Also writes the literal 4 to `ctx+0x778` (a scratch field
- * LevelStateUpdate separately reads back against the literal 6
- * while sub-state 6 is active). Rebuilds record-type 4's ~0x88-byte
- * curve/range descriptor into this level's already-allocated "resolved
- * course handle" (`*(TextBanner**)(ctx+0x85F4)`, see game/TextBanner.h)
- * via `SetTextBannerAnim`, resets the sub-state's own `+0x70C` float timer to
- * 0.0f, then advances the phase to 1.
- *
- * Phase 1 (every subsequent frame): accumulates the per-frame delta time
- * (`dt`) into `+0x70C` until it reaches >= 0.5s, then plays UI sound
- * 0x174 and advances the phase again (past 1, so this branch never
- * re-fires).
- *
- * Every frame regardless of phase: calls `IsTextBannerFinished` on that
- * same resolved-course handle, and once it reports true, ORs
- * `0x10000000` into `ctx+4` and returns 0; otherwise returns -1. The
- * completion signal lives in the `ctx+4` flag bit rather than the return
- * value, which never itself drives a sub-state transition (per
- * `UpdateLevelState`'s own dispatch rules).
+ * LEVEL_PHASE_COMPLETION: the course is complete. Step 0 (`phaseStep`)
+ * records the active player's finish (RecordPlayerTurn), sets overlayMode
+ * to 4, starts text banner 4 and resets phaseTime; step 1 waits 0.5s, then
+ * plays SFX_COURSE_COMPLETE. Every frame, once the banner has finished, it
+ * sets LEVEL_FLAG_TURN_ENDED and returns LEVEL_PHASE_TURN_SETUP; otherwise
+ * it stays.
  */
 s32 UpdateChampionCompletionPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
 
@@ -2756,11 +2736,11 @@ s32 UpdateChampionCompletionPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
  * g_gameStateIndex/g_nextGameStateIndex/g_prevGameStateIndex (see
  * game/GameState.h) - it lives inside the level-session blob
  * (g_levelData) that LevelState's InitLevelState allocates and
- * directly seeds with the literal values 8/9 (bypassing this setter for
+ * directly seeds with LEVEL_PHASE_COURSE_INTRO/LEVEL_PHASE_LOADING_SCREEN (bypassing this setter for
  * that initial entry, consistent with there being no "previous
  * sub-state"/timer to reset yet). Called (at least) with the literal
- * states 4 and 6 - see EnterLevelSubStateThunks's
- * OpSetLevelSubState4/OpSetLevelSubState6.
+ * phases LEVEL_PHASE_NEXT_TURN and LEVEL_PHASE_CAMERA - see
+ * OpEnterLevelNextTurnPhase/OpEnterLevelCameraPhase.
  */
 void SetLevelSubState(s32 newState) {
     LevelData *level = g_levelData;
@@ -3944,7 +3924,7 @@ s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
         g_resetButtonPressed = TRUE;
         return 0;
     }
-    if (level->subState == LEVEL_PHASE_LOADING_SCREEN || level->subState == LEVEL_PHASE_RESULTS_TRANSITION || level->subState == LEVEL_PHASE_DIALOG || level->subState == LEVEL_PHASE_PICWICK_MENU || level->subState == LEVEL_PHASE_COURSE_INTRO) {
+    if (level->subState == LEVEL_PHASE_LOADING_SCREEN || level->subState == LEVEL_PHASE_FLYOVER || level->subState == LEVEL_PHASE_DIALOG || level->subState == LEVEL_PHASE_PICWICK_MENU || level->subState == LEVEL_PHASE_COURSE_INTRO) {
         return 0;
     }
     return level->messageShown;

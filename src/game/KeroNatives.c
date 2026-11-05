@@ -2787,8 +2787,8 @@ void OpAddToScore(KeroFiber *dest, s32 *stack) {
 /**
  * @note Match: 100%
  */
-void OpSetLevelSubState6(KeroFiber *record, s32 *stack) {
-    SetLevelSubState(6);
+void OpEnterLevelCameraPhase(KeroFiber *record, s32 *stack) {
+    SetLevelSubState(LEVEL_PHASE_CAMERA);
 }
 
 /**
@@ -2796,10 +2796,11 @@ void OpSetLevelSubState6(KeroFiber *record, s32 *stack) {
  * @note Size: 0x24 each
  * @note Match: 100%
  *
- * Set the level's sub-state to 4 and 6 respectively (SetLevelSubState).
+ * Moves the level to LEVEL_PHASE_NEXT_TURN and LEVEL_PHASE_CAMERA
+ * respectively (SetLevelSubState).
  */
-void OpSetLevelSubState4(KeroFiber *record, s32 *stack) {
-    SetLevelSubState(4);
+void OpEnterLevelNextTurnPhase(KeroFiber *record, s32 *stack) {
+    SetLevelSubState(LEVEL_PHASE_NEXT_TURN);
 }
 
 /**

@@ -2143,8 +2143,9 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Match: 100%
  *
  * The same code as stroke play's SkipStrokePlayCourseIntro: on its first
- * call makes player 0 active and moves on to phase 0xA; otherwise stays
- * (-1).
+ * call makes player 0 active and moves on to phase 0xA (Champion mode's
+ * LEVEL_PHASE_FLYOVER, one past the end of attract mode's table);
+ * otherwise stays (-1).
  */
 s32 SkipAttractModeCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
 
@@ -2165,7 +2166,7 @@ static s32 FlyIntroCurve(LevelData *level, SceneView *view);
  *
  * Attract mode's twin of stroke play's UpdateStrokePlayTransitionPhase
  * (UpdateStrokePlayTransitionPhase) without the planet tint, and of
- * UpdateChampionResultsTransitionPhase: aims the camera at the landed throw,
+ * UpdateChampionFlyoverPhase: aims the camera at the landed throw,
  * waits, then plays the camera curve picked by the course's kind/sub-kind
  * (g_attractZoneEntries) before handing control back. Any player holding a button
  * in 0xF00 skips straight to the end.

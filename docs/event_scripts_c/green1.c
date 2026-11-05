@@ -256,7 +256,7 @@ sub_02B90(arg0) {
     if (local_11) {
         SetActorFlags(local_11, ACTOR_FLAG_HIDDEN);
     }
-    SetLevelSubState6();
+    EnterLevelCameraPhase();
     SetMusicStreamVolumeRamp(62, 500);
     PlayUISound(336);
     Wait(10);
@@ -336,7 +336,7 @@ sub_02B90(arg0) {
         case 4:
             sub_05458();
             SetMusicStreamVolumeRamp(127, 500);
-            SetLevelSubState4();
+            EnterLevelNextTurnPhase();
             break;
         }
     }

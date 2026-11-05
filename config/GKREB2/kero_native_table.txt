@@ -221,8 +221,8 @@
 206 OpSetSpinAnimationAxisAndTurn
 207 OpSetCollisionTreeFlags
 208 OpClearCollisionTreeFlags
-209 OpSetLevelSubState6
-210 OpSetLevelSubState4
+209 OpEnterLevelCameraPhase
+210 OpEnterLevelNextTurnPhase
 211 OpProjectActorDecal
 212 OpGetMeteorCraterMeteor
 213 OpSetPhaseStep

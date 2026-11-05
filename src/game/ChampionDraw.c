@@ -1380,8 +1380,8 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
  * @note Size: 0x1B5C
  * @note Match: 99.58% (fuzzy) 114 (objcmp) 114 (rawdiff) equivalent
  *
- * The Champion HUD, drawn every frame by the level states. Outside level
- * phases 8 and 10 it draws:
+ * The Champion HUD, drawn every frame by the level states. Outside
+ * LEVEL_PHASE_COURSE_INTRO and LEVEL_PHASE_FLYOVER it draws:
  *  - while the shot HUD is up (flags bit 31, sliding in with hudSlide): the
  *    shot meter's frame, its power fill (464 pixels at full power) and the
  *    cursor riding on it, then the panel behind the readouts and, with
@@ -1417,7 +1417,7 @@ void DrawChampionOverlay(LevelData *level) {
     s32 i;
     s32 place;
 
-    if (level->subState != LEVEL_PHASE_RESULTS_TRANSITION && level->subState != LEVEL_PHASE_COURSE_INTRO) {
+    if (level->subState != LEVEL_PHASE_FLYOVER && level->subState != LEVEL_PHASE_COURSE_INTRO) {
         if (level->flags & LEVEL_FLAG_SHOT_HUD) {
             slide = SinPoly(PI_F * level->shot.hudSlide / 2.0f);
         } else if (level->flags & LEVEL_FLAG_REST_HUD) {
