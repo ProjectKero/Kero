@@ -356,18 +356,15 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     easedAngle = 0.35f * SinPoly(ctx->spin) + 0.65f;
 
     iconActor = g_actorTable[4];
-    BindActorShape(iconActor);
-    SetTexturedQuadState(1);
+    BindActorShapeQuads(iconActor);
     DrawQuad(&g_bottleCapGalleryBackdropRects[0], 1);
 
     iconActor = g_actorTable[5];
-    BindActorShape(iconActor);
-    SetTexturedQuadState(1);
+    BindActorShapeQuads(iconActor);
     DrawQuad(&g_bottleCapGalleryShelfRects[0], 1);
 
     iconActor = g_actorTable[7];
-    BindActorShape(iconActor);
-    SetColoredTexturedQuadState(1);
+    BindActorShapeColoredQuads(iconActor);
 
     highlightByte = (u8) (s32) (255.0f * easedAngle);
     highlightColor = ((u32) highlightByte << 24) | ((u32) highlightByte << 16) | 0xFFU;
@@ -389,8 +386,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
                       0x362F2DFFU);
 
     if (ctx->hideUi != 0) {
-        BindActorPrimitive(g_actorTable[6]);
-        SetTexturedQuadState(1);
+        BindActorPrimitiveQuads(g_actorTable[6]);
         DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[0], 1, 0xC8, 0x96);
         DrawQuadAtCorners(&g_bottleCapGalleryDetailRects[1], 1, 0xC8, 0xCE, 0xE8, 0x106);
         DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[2], 1, 0xC8, 0x106);
@@ -563,12 +559,10 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     if (ctx->infoAlpha != 0) {
         u32 cursorColor = 0xFFFFFF00U | (u8) ctx->infoAlpha;
 
-        BindActorPrimitive(g_actorTable[9]);
-        SetColoredTexturedQuadState(1);
+        BindActorPrimitiveColoredQuads(g_actorTable[9]);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoRect, 1, cursorColor, 0x1E0, 0x120);
 
-        BindActorPrimitive(g_actorTable[10]);
-        SetColoredTexturedQuadState(1);
+        BindActorPrimitiveColoredQuads(g_actorTable[10]);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoCornerRects[0], 1, cursorColor, 0x20, 0x20);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoCornerRects[1], 1, cursorColor, 0x220, 0x20);
     }

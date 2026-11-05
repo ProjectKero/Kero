@@ -369,8 +369,7 @@ void DrawShopGridBadges(ShopState *ctx) {
     u8 tab;
     s32 i;
 
-    BindActorShape(g_actorTable[4]);
-    SetTexturedQuadState(1);
+    BindActorShapeQuads(g_actorTable[4]);
 
     tab = ctx->cursorTab;
     DrawQuadOffsetXY(&g_shopRects[tab + 0x23], 1,
@@ -444,8 +443,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   }
 
   iconActor = g_actorTable[5];
-  BindActorShape(iconActor);
-  SetTexturedQuadState(1);
+  BindActorShapeQuads(iconActor);
   DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x2B);
   DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x2B, 0xD2, 0x63);
   DrawQuadOffsetXY(&g_shopGlowPanelRects[2], 1, 0xD2, 0x2B);
@@ -474,8 +472,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   DrawColoredQuadOffset(&g_shopGlowPanelRects[16], 1, SHOP_GLOW_COLOR(ctx->glowAlpha[2]), 0x2F, 0x96);
   DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, SHOP_GLOW_COLOR(ctx->glowAlpha[3]), 0x2F, 0x96);
   iconActor = g_actorTable[4];
-  BindActorShape(iconActor);
-  SetTexturedQuadState(1);
+  BindActorShapeQuads(iconActor);
   DrawQuadOffsetXY(&g_shopRects[1], 1, 0x14, 0x2D);
   DrawQuadOffsetXY(&g_shopRects[3], 1, 0x14, 0x5D);
   DrawQuadOffsetXY(&g_shopRects[0x16], 1, 0x12, 0x162);

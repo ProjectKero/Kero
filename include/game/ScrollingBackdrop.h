@@ -26,8 +26,7 @@ static inline void DrawBackdropTiles(TexturedRect *rect, u8 *scroll) {
 /* The scrolling tile backdrop of the menu screens: binds the icon of the
  * render slot's actor, then draws the tiles. */
 static inline void DrawScrollingBackdrop(TexturedRect *rect, u8 *scroll, Actor *iconSlot) {
-    BindActorPrimitive(iconSlot);
-    SetTexturedQuadState(1);
+    BindActorPrimitiveQuads(iconSlot);
     DrawBackdropTiles(rect, scroll);
 }
 

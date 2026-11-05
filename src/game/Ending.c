@@ -374,8 +374,7 @@ void UpdateEndingState(s32 elapsedFrames) {
             u16 (*size)[2];
             s32 count;
 
-            BindActorPrimitive(entry);
-            SetTexturedQuadState(1);
+            BindActorPrimitiveQuads(entry);
 
             rect = (blob->variant != 0) ? g_endingRects1 : g_endingRects0;
             size = (blob->variant != 0) ? g_endingSizes1 : g_endingSizes0;
@@ -390,8 +389,7 @@ void UpdateEndingState(s32 elapsedFrames) {
             u16 *size;
             s32 half;
 
-            BindActorPrimitive(entry);
-            SetColoredTexturedQuadState(1);
+            BindActorPrimitiveColoredQuads(entry);
             rect = (blob->variant != 0) ? &g_endingRects1[17] : &g_endingRects0[14];
             size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
             half = size[1] >> 1;
@@ -402,8 +400,7 @@ void UpdateEndingState(s32 elapsedFrames) {
         if (!(blob->overlayAlpha < 0.003921569f)) {
             Actor *entry = g_actorTable[5];
 
-            BindActorPrimitive(entry);
-            SetColoredTexturedQuadState(1);
+            BindActorPrimitiveColoredQuads(entry);
             DrawColoredQuadAtCorners(&g_endingOverlayRect, 1,
                                      (u8) (s32) (255.0f * blob->overlayAlpha) | 0xFFFFFF00, 0, 0, 0x280, 0x1e0);
         }

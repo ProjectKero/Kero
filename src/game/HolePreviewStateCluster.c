@@ -533,8 +533,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
                  * LevelStateUpdateAttractMode also use. */
                 Actor *slot = g_actorTable[7];
 
-                BindActorShape(slot);
-                SetTexturedQuadState(1);
+                BindActorShapeQuads(slot);
 
                 DrawQuadOffsetXY(&g_holePreviewMapRects[0], 1, 0xC8, 0x96);
                 DrawQuadAtCorners(&g_holePreviewMapRects[1], 1, 0xC8, 0xCE, 0xE8, 0x106);

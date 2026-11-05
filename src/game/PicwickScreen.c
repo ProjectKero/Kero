@@ -458,11 +458,6 @@ void DrawPicwickSelectionWindow(PicwickScreen *state) {
     }
 }
 
-static inline void BindColoredIconSheet(s32 slot) {
-    BindActorShape(g_actorTable[slot]);
-    SetColoredTexturedQuadState(1);
-}
-
 /**
  * @note Address: 0x8005EA24
  * @note Size: 0x46C
@@ -486,13 +481,13 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
     TexturedRect *capLeft;
 
     color = (u8) (s32) (255.0f * state->tabPanels[2].level) | 0xFFFF0000 | 0xFF00;
-    BindColoredIconSheet(5);
+    BindActorShapeColoredQuads(g_actorTable[5]);
     DrawColoredQuad(&g_picwickTabRects[6], 1, color);
     DrawColoredQuad(&g_picwickTabRects[9], 1, color);
     DrawColoredQuad(&g_picwickTabRects[42], 1, color);
     DrawColoredQuad(&g_picwickTabRects[43], 1, color);
 
-    BindColoredIconSheet(4);
+    BindActorShapeColoredQuads(g_actorTable[4]);
     capLeft = &g_picwickFrameRects[0x30];
     DrawColoredQuadAtCorners(capLeft, 1, color, 0x12E, 0xBD, 0x22E, 0xDD);
     capRight = &g_picwickFrameRects[0x31];
@@ -558,11 +553,11 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
     u32 backdropColor;
 
     backdropColor = (u8) (s32) (255.0f * state->tabPanels[0].level) | 0xFFFF0000 | 0xFF00;
-    BindColoredIconSheet(5);
+    BindActorShapeColoredQuads(g_actorTable[5]);
     DrawColoredQuad(&g_picwickTabRects[4], 1, backdropColor);
     DrawColoredQuad(&g_picwickTabRects[39], 1, backdropColor);
 
-    BindColoredIconSheet(4);
+    BindActorShapeColoredQuads(g_actorTable[4]);
 
     for (i = 0; i < 0xD; i++) {
         u8 count = saveSlot->frogGrowth[i];
@@ -619,7 +614,7 @@ void DrawPicwickItemsTab(PicwickScreen *screen) {
     s32 i;
 
     color = (u8) (s32) (255.0f * screen->tabPanels[1].level) | 0xFFFF0000 | 0xFF00;
-    BindColoredIconSheet(5);
+    BindActorShapeColoredQuads(g_actorTable[5]);
     DrawColoredQuad(&g_picwickTabRects[5], 1, color);
     DrawColoredQuad(&g_picwickTabRects[0x28], 1, color);
 
@@ -710,21 +705,18 @@ void DrawPicwickItemsTab(PicwickScreen *screen) {
 void DrawPicwickScreenBackdrop(PicwickScreen *state) {
     s32 i;
 
-    BindActorShape(g_actorTable[4]);
-    SetTexturedQuadState(1);
+    BindActorShapeQuads(g_actorTable[4]);
     for (i = 0; i < 2; i++) {
         DrawQuad(&g_picwickFrameRects[i], 1);
     }
     DrawQuadAtCorners(&g_picwickFrameRects[2], 1, 0x64, 0xA7, 0x21C, 0x1B7);
 
-    BindActorShape(g_actorTable[5]);
-    SetTexturedQuadState(1);
+    BindActorShapeQuads(g_actorTable[5]);
     for (i = 0; i < 4; i++) {
         DrawQuad(&g_picwickTabRects[i], 1);
     }
 
-    BindActorShape(g_actorTable[6]);
-    SetTexturedQuadState(1);
+    BindActorShapeQuads(g_actorTable[6]);
     DrawQuadOffsetXY(&g_picwickBadgeRects[17], 1, 0x10E, 0x1AA);
 }
 
@@ -793,17 +785,14 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
 
     saveSlot = g_currentSaveSlot;
     slotActor = g_actorTable[5];
-    BindActorPrimitive(slotActor);
-    SetTexturedQuadState(1);
+    BindActorPrimitiveQuads(slotActor);
     DrawPicwickStockBadges(state, saveSlot);
 
-    BindActorPrimitive(g_actorTable[4]);
-    SetTexturedQuadState(1);
+    BindActorPrimitiveQuads(g_actorTable[4]);
     DrawPicwickPartyBadges(state, saveSlot);
 
     slotActor = g_actorTable[5];
-    BindActorPrimitive(slotActor);
-    SetColoredTexturedQuadState(1);
+    BindActorPrimitiveColoredQuads(slotActor);
     tab = &g_picwickTabRects[41];
     for (i = 0, x = 0x17; i < 3; i++, x += 0xC4) {
         u32 color = ((u8) (s32) (255.0f * state->tabIcons[i].level)) | 0xFFFF0000 | 0xFF00;
@@ -823,8 +812,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     }
 
     slotActor = g_actorTable[5];
-    BindActorPrimitive(slotActor);
-    SetColoredTexturedQuadState(1);
+    BindActorPrimitiveColoredQuads(slotActor);
     if (state->cursorFade.alpha < 0xFF) {
         u32 color = ((u8) (s32) (255.0f * (1.0f - state->cursorFade.level))) | 0xFFFF0000 | 0xFF00;
 

@@ -696,16 +696,14 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     Actor *slotActor;
 
     slotActor = g_actorTable[5];
-    BindActorPrimitive(slotActor);
-    SetTexturedQuadState(1);
+    BindActorPrimitiveQuads(slotActor);
     DrawQuadAtCorners(&g_scorecardHeadToHeadPanelRect, 1, ctx->sprites[7].x.current,
                       ((ctx->sprites[7].y.current + (-120.0f * ctx->sprites[7].size.current)) - 16.0f),
                       (416.0f + ctx->sprites[7].x.current),
                       ((ctx->sprites[7].y.current + (128.0f * ctx->sprites[7].size.current)) - 16.0f));
 
     slotActor = g_actorTable[6];
-    BindActorPrimitive(slotActor);
-    SetTexturedQuadState(1);
+    BindActorPrimitiveQuads(slotActor);
     holes = ctx->holeCount;
     if (ctx->viewMode == 2) {
         DrawQuadAtCorners(&g_scorecardHeadToHeadRects[1], 1, (ctx->sprites[4].x.current - (164.0f * ctx->sprites[4].size.current)),
@@ -745,8 +743,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     }
 
     slotActor = g_actorTable[4];
-    BindActorPrimitive(slotActor);
-    SetTexturedQuadState(1);
+    BindActorPrimitiveQuads(slotActor);
     DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[0]], 1, (19.0f + ctx->sprites[7].x.current),
                       ((ctx->sprites[7].y.current + (-49.0f * ctx->sprites[7].size.current)) - 16.0f),
                       (99.0f + ctx->sprites[7].x.current),
@@ -771,8 +768,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     ScorecardSprite *sprite;
     s32 j;
 
-    BindActorPrimitive(g_actorTable[5]);
-    SetTexturedQuadState(1);
+    BindActorPrimitiveQuads(g_actorTable[5]);
     if (ctx->playerCount != 0) {
         for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
             DrawQuadAtCorners(&g_scorecardRankingRowRect, 1, sprite->x.current,
@@ -782,8 +778,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
         }
     }
 
-    BindActorPrimitive(g_actorTable[6]);
-    SetTexturedQuadState(1);
+    BindActorPrimitiveQuads(g_actorTable[6]);
     DrawQuadAtCorners(&g_scorecardRankingRects[1], 1, (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
                       (ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)),
                       (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),

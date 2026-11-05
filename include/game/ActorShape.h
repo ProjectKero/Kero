@@ -33,4 +33,28 @@ static inline void BindActorPrimitive(Actor *actor) {
     BindTexture(prim->textureId);
 }
 
+/* BindActorShape, then the textured-quad draw state. */
+static inline void BindActorShapeQuads(Actor *actor) {
+    BindActorShape(actor);
+    SetTexturedQuadState(1);
+}
+
+/* BindActorShape, then the colored textured-quad draw state. */
+static inline void BindActorShapeColoredQuads(Actor *actor) {
+    BindActorShape(actor);
+    SetColoredTexturedQuadState(1);
+}
+
+/* BindActorPrimitive, then the textured-quad draw state. */
+static inline void BindActorPrimitiveQuads(Actor *actor) {
+    BindActorPrimitive(actor);
+    SetTexturedQuadState(1);
+}
+
+/* BindActorPrimitive, then the colored textured-quad draw state. */
+static inline void BindActorPrimitiveColoredQuads(Actor *actor) {
+    BindActorPrimitive(actor);
+    SetColoredTexturedQuadState(1);
+}
+
 #endif

@@ -929,8 +929,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         if (slotRec != NULL) {
             f32 dx, dy;
 
-            BindActorPrimitive(slotRec);
-            SetTexturedQuadState(1);
+            BindActorPrimitiveQuads(slotRec);
 
             dx = 32.0f * g_attractShakeX;
             dy = 128.0f * g_attractShakeY;
