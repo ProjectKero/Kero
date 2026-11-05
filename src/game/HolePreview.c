@@ -5,7 +5,7 @@
 #include "game/main.h"
 #include "game/AssetTables.h"
 #include "game/GameState.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/HolePreviewState.h"
 #include "game/HolePreview.h"
 #include "game/RenderPipeline.h"

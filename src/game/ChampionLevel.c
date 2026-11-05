@@ -98,7 +98,7 @@
 #include "game/EasingAndBasis.h"
 #include "game/FastSqrt.h"
 #include "game/GlowRings.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/LoadLevelThread.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ActorEvent.h"

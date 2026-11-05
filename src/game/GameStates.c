@@ -68,7 +68,7 @@ GameStateEntry g_gameStates[23] = {
 #include <dolphin/pad.h>
 
 #include "game/main.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "doom/z_zone.h"

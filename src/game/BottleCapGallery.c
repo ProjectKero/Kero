@@ -39,7 +39,7 @@
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/AssetTables.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/SceneCamera.h"
 
 #include "game/DepthSortedDrawList.h"

@@ -32,7 +32,7 @@
 #include <string.h>
 
 #include "game/AssetTables.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/PollPads.h"

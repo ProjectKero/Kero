@@ -26,7 +26,7 @@
 #include "game/LanguageStringTables.h"
 #include "game/AssetTables.h"
 #include "game/PadRumble.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/main.h"

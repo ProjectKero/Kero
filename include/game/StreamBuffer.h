@@ -48,4 +48,8 @@ s32 SeekStreamBufferSlot(StreamBuffer *slot, s32 offset, s32 whence);
 
 s32 ServiceLargeStreamBuffer(void *dst, u32 elemSize, u32 count, StreamBuffer *stream);
 
+void SetSyncDvdRead(void);
+
+void SetDvdReadMode(s32 useAsync);
+
 #endif

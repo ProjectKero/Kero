@@ -59,7 +59,7 @@
 #include "game/DrawItemList.h"
 #include "game/TrigPoly.h"
 #include "game/AssetTables.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/ActorSlots.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"

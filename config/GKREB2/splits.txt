@@ -1799,11 +1799,8 @@ game/TexBindingCache.c:
 game/DepthSortedDrawList.c:
 	.text       start:0x8012DD0C end:0x8012E548
 
-game/DvdReadMode.c:
-	.text       start:0x8012E548 end:0x8012E55C
-
 game/StreamBuffer.c:
-	.text       start:0x8012E55C end:0x8012ECC4
+	.text       start:0x8012E548 end:0x8012ECC4
 	.bss        start:0x802985C0 end:0x8029A740
 	.sbss       start:0x8029C870 end:0x8029C878
 

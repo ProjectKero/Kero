@@ -13,7 +13,7 @@
 #include "game/Ending.h"
 #include "game/EndingState.h"
 #include "game/AssetTables.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/SceneViewCameras.h"

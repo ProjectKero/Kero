@@ -28,7 +28,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/Planet.h"
 #include "game/AssetTables.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/main.h"
 #include "game/SceneViewCameras.h"
 #include "game/Color4f.h"

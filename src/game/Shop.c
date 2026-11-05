@@ -35,7 +35,7 @@
 #include "game/SaveSlotState.h"
 #include "game/AssetTables.h"
 #include "game/GetFontTextureBinding.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/PsVec.h"
 #include "game/VsArenaIcon.h"
 #include "doom/z_zone.h"

@@ -73,7 +73,7 @@
 #include "game/DecalDraws.h"
 #include "game/CatalogDisplay.h"
 #include "game/AssetTables.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/ActorTreeOps.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ResourceSlotTable.h"

@@ -28,7 +28,7 @@
 #include "game/SoundPlayback.h"
 #include "game/LevelTransitionParams.h"
 #include "game/AssetTables.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/CatalogDisplay.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"

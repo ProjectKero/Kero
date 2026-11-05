@@ -28,7 +28,7 @@
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/AssetTables.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/LoadLevelThread.h"
 #include "game/TextureCacheLoad.h"
 #include "dolphin/gx/GXEnum.h"

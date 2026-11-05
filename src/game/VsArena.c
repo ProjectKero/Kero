@@ -32,7 +32,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/SaveSlotState.h"
 #include "game/AssetTables.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/Color4f.h"
 #include "game/ScrollingBackdrop.h"
 #include "game/ShapeRecord.h"

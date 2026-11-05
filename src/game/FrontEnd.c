@@ -37,7 +37,7 @@
 #include "game/Movie.h"
 #include "game/HelpPopup.h"
 #include "game/AssetTables.h"
-#include "game/DvdReadMode.h"
+#include "game/StreamBuffer.h"
 #include "game/LoadLevelThread.h"
 #include "game/TextureCacheLoad.h"
 #include "doom/z_zone.h"

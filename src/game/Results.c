@@ -49,7 +49,6 @@
 #include "game/PoolNodeList.h"
 #include "game/ShapeSkinning.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/DvdReadMode.h"
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/HelpPopup.h"

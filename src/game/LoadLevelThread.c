@@ -11,7 +11,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/CameraMatrices.h"
 #include "game/ChampionLevel.h"
-#include "game/DvdReadMode.h"
 #include "game/CatalogDisplay.h"
 #include "game/LevelTransitionParams.h"
 #include "game/SoundPlayback.h"
