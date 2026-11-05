@@ -919,7 +919,7 @@ BOOL NarrowSortedRange(Vec *path, s32 *lo, s32 *hi, f32 a, f32 b) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 99.51% (fuzzy) 50 (objcmp) 50 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at
@@ -933,13 +933,14 @@ BOOL NarrowSortedRange(Vec *path, s32 *lo, s32 *hi, f32 a, f32 b) {
  * that misses each leg in turn until one crosses. A contact records the
  * leg's first point index, the node and the point on the node, in the world.
  */
-s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 count, s32 apexStep, SweepContact *out) {
+s32 CollectNodeSweepContacts(SweepQuery *query, void *item, Vec *path, s32 count, s32 apexStep, SweepContact *out) {
+    Actor *node = item;
     Vec corners[8];
     AlignedMtx44 mtx;
     AlignedMtx44 nodeToWorld;
     Vec hit;
-    s32 hits;
     ShapeRecord *shape;
+    s32 hits;
     struct {
         f32 low;
         f32 high;
@@ -993,7 +994,7 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 coun
             TransformPoint(&out->position, &hit, nodeToWorld.m);
             hits = 1;
             out->key = first;
-            out->node = node;
+            out->node = item;
             out++;
         }
         mesh = &shape->faceMesh;
