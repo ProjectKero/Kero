@@ -72,18 +72,18 @@ static inline void AddShapeRecord(ShapeTable *shapeTable, ShapeRecord *shape, s3
  * followed by its data) and adds them to `cache`; returns the copy. */
 static inline TexImageDesc *LoadTexImages(TexObjCache *cache, u8 *src, u32 size, s32 count) {
     s32 i;
-    TexImageDesc *blob;
+    TexImageDesc *images;
     TexImageDesc *image;
 
-    blob = Z_Malloc(size);
-    memcpy(blob, src, size);
-    image = blob;
+    images = Z_Malloc(size);
+    memcpy(images, src, size);
+    image = images;
 
     for (i = 0; i < count; i++) {
         AddTexObjCacheEntry(cache, image + 1, image);
         image = BlobOffset(image + 1, image->size);
     }
-    return blob;
+    return images;
 }
 
 /* Parses the sections of the course blob at `raw` (header copied to `ch`)
