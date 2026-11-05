@@ -152,7 +152,7 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
- * g_actorTable, loads the blob (LoadCompressedAsset) and copies
+ * g_actorTable, loads the blob (LoadDvdAssetEntry) and copies
  * its header into g_resolvedCourseHandle. The header describes the blob's
  * sections, parsed in order:
  * - the pool node records, built into scene->poolNodeListHead
@@ -181,7 +181,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
     memset(g_actorTable, 0, sizeof(g_actorTable));
 
-    raw = LoadCompressedAsset(path, &rawSize);
+    raw = LoadDvdAssetEntry(path, &rawSize);
 
     indexBias = scene->texObjCache->count;
 

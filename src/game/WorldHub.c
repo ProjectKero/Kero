@@ -434,7 +434,7 @@ void InitWorldHubState(void) {
     }
 
     g_activeCourse = NULL;
-    asset = LoadCompressedAsset(&g_mapSelCatPath, &sizeOut);
+    asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
     if (asset != NULL) {
         TextureCatalog *catalog = (TextureCatalog *) asset;
 

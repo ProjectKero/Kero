@@ -76,7 +76,7 @@ void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
  * gets the decompressed size whenever the output buffer was allocated,
  * even if the inflate then failed.
  */
-void *LoadCompressedAsset(char **path, s32 *sizeOut) {
+void *LoadDvdAssetEntry(char **path, s32 *sizeOut) {
     u8 *raw = LoadStreamFile(path, sizeOut);
 
     if (raw != NULL) {

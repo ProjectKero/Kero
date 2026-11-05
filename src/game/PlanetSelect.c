@@ -120,7 +120,7 @@ void InitPlanetSelectState(void) {
     SetDvdReadMode(1);
     LoadStateScene(scene, g_stateAssetTable, FALSE, NULL);
 
-    asset = LoadCompressedAsset(&g_mapSelCatPath, &sizeOut);
+    asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
     if (asset != NULL) {
         TextureCatalog *catalog = (TextureCatalog *) asset;
 

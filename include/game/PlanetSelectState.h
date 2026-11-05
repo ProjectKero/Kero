@@ -55,7 +55,7 @@ typedef struct PlanetSelectState {
     TextureCacheEntry texCacheEntry16C; /* 0x16C: the main selection-screen texture */
     TextureCacheEntry texCacheEntry178; /* 0x178: the confirm-panel texture, also the help popup's resourceSlot */
     u8 pad184[0x1A8 - 0x184]; /* 0x184: unconfirmed */
-    void *dvdAssetEntry; /* 0x1A8: LoadCompressedAsset's own returned decompressed-asset pointer, cached for later use/teardown */
+    void *dvdAssetEntry; /* 0x1A8: LoadDvdAssetEntry's own returned decompressed-asset pointer, cached for later use/teardown */
     u8 pad1AC[0x230 - 0x1AC]; /* 0x1AC: unconfirmed */
 } PlanetSelectState;
 

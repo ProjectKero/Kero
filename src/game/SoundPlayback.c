@@ -169,7 +169,7 @@ s32 LoadAndPlayAmbientTrackFromDvd(s32 channel, s32 trackIndex) {
     StopAmbientTrack(channel);
     g_ambientSoundChannelState[channel].loadedTrackId = track->id;
 
-    handle = LoadCompressedAsset(&track->path, &loadedSize);
+    handle = LoadDvdAssetEntry(&track->path, &loadedSize);
     if (handle != NULL) {
         return PushSoundGroup(track->id, handle);
     }
@@ -794,7 +794,7 @@ void LoadSongBank(void) {
 
     InitSongBankTable(0x10);
 
-    buf = LoadCompressedAsset(&g_songsPackPath, &size);
+    buf = LoadDvdAssetEntry(&g_songsPackPath, &size);
     if (buf != NULL) {
         u32 *offsets = (u32 *) buf;
 

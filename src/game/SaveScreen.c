@@ -1007,7 +1007,7 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
     s32 i;
     s32 size;
 
-    list = LoadCompressedAsset(path, &size);
+    list = LoadDvdAssetEntry(path, &size);
     if (list != NULL) {
         s32 count = list->count;
 
@@ -1037,7 +1037,7 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
  * `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`, also seen in
  * ExitSaveScreenState), creates a typewriter message box into
  * `state->typewriter` via `CreateTypewriterText(0x100)`, then
- * synchronously streams `savetex.cat` via `LoadCompressedAsset`, binding each of the
+ * synchronously streams `savetex.cat` via `LoadDvdAssetEntry`, binding each of the
  * loaded sub-asset's own `[start,end)` byte ranges into a
  * `state->textures[i]` via `LoadTextureCacheImage` and
  * stashing the raw loaded buffer into `state->dvdAssetList`.

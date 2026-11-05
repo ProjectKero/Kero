@@ -453,7 +453,7 @@ void ExitFrontEndState(void) {
  * "entry" phase, the first phase InitFrontEndState sets.
  *
  * It loads `title%s.cat` (via the usual
- * SetDvdReadMode/LoadCompressedAsset/SetSyncDvdRead LZ-asset-load sequence)
+ * SetDvdReadMode/LoadDvdAssetEntry/SetSyncDvdRead LZ-asset-load sequence)
  * and, if the load succeeds, splits the decompressed archive into 5
  * sub-images by reading 6 consecutive u32 offsets packed at the start of
  * the buffer (buf[1..6], a small embedded directory - each image is
@@ -482,7 +482,7 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     void *buf;
 
     SetDvdReadMode(1);
-    buf = LoadCompressedAsset(&g_titleCatPath, &size);
+    buf = LoadDvdAssetEntry(&g_titleCatPath, &size);
     SetSyncDvdRead();
 
     if (buf != NULL) {
