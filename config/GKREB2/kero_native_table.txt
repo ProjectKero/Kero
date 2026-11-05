@@ -502,9 +502,9 @@
 487 OpSetAmbientSoundChannelVolume
 488 OpApplyUnlockMask
 489 SetResultToUnlockMask
-490 OpSetSelectScreenPhase1
+490 OpOpenWorldHubHintMenu
 491 OpPreloadMusicTrack
-492 OpIsSelectScreenPhase9
+492 OpIsWorldHubMoviePlaying
 493 OpSetLandingViewHeight
 494 OpSetMusicStreamVolumeRamp
 495 OpGetSelectScreenPhase

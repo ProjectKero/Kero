@@ -2953,13 +2953,16 @@ void OpSetAnimChannelNodeFlag(KeroFiber *record, s32 *stack) {
  * @note Size: 0x44
  * @note Match: 100%
  *
- * Course select: moves to phase 5 (stack[-2] nonzero) or 6 unless already
+ * World hub: tilts the camera in to pick a world (WORLD_HUB_PHASE_TILT_IN,
+ * stack[-2] nonzero) or back out (WORLD_HUB_PHASE_TILT_BACK) unless already
  * there, storing stack[-1] in skipCourseList, latching the previous phase and
  * clearing phaseStep.
  */
 void OpAdvanceCourseSelectPhase(KeroFiber *record, s32 *stack) {
     WorldHubState *state = g_selectScreenState.courseSelect;
-    s32 newPhase = (stack[-2] != 0) ? 5 : 6;
+    /* Artificial: the s32 casts keep retail's branchless select; with two
+     * bare enum constants mwcc branches instead. */
+    s32 newPhase = (stack[-2] != 0) ? (s32)WORLD_HUB_PHASE_TILT_IN : (s32)WORLD_HUB_PHASE_TILT_BACK;
 
     if (newPhase != state->phase) {
         state->skipCourseList = stack[-1];
@@ -3014,10 +3017,10 @@ void OpPlayWorldHubMovie(KeroFiber *unused, s32 *stack) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Returns whether the active select screen is in phase 9.
+ * Returns whether the world hub is playing a movie (WORLD_HUB_PHASE_MOVIE).
  */
-void OpIsSelectScreenPhase9(KeroFiber *dest, s32 *stack) {
-    dest->result = (g_selectScreenState.common->phase == 9);
+void OpIsWorldHubMoviePlaying(KeroFiber *dest, s32 *stack) {
+    dest->result = (g_selectScreenState.common->phase == WORLD_HUB_PHASE_MOVIE);
 }
 
 /**
@@ -3050,12 +3053,12 @@ void OpSetLevelTransitionOpponent(KeroFiber *record, s32 *stack) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Moves the active select screen to phase 1, latching the previous phase
- * and clearing phaseStep.
+ * Opens the world hub's hint menu (WORLD_HUB_PHASE_HINT_MENU), latching the
+ * previous phase and clearing phaseStep.
  */
-void OpSetSelectScreenPhase1(KeroFiber *record, s32 *stack) {
+void OpOpenWorldHubHintMenu(KeroFiber *record, s32 *stack) {
     g_selectScreenState.common->prevPhase = g_selectScreenState.common->phase;
-    g_selectScreenState.common->phase = 1;
+    g_selectScreenState.common->phase = WORLD_HUB_PHASE_HINT_MENU;
     g_selectScreenState.common->phaseStep = 0;
 }
 

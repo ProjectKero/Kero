@@ -474,7 +474,7 @@ L0087A:
   008A4  0x001c  OpPop
 L008A5:
   008A5  0x0019  OpPushImmediate16 0
-  008A7  0x02ec  native OpIsSelectScreenPhase9
+  008A7  0x02ec  native OpIsWorldHubMoviePlaying
   008A8  0x001c  OpPop
   008A9  0x002c  OpPushResult
   008AA  0x0019  OpPushImmediate16 1
@@ -544,7 +544,7 @@ L008E2:
   00909  0x001c  OpPop
 L0090A:
   0090A  0x0019  OpPushImmediate16 0
-  0090C  0x02ec  native OpIsSelectScreenPhase9
+  0090C  0x02ec  native OpIsWorldHubMoviePlaying
   0090D  0x001c  OpPop
   0090E  0x002c  OpPushResult
   0090F  0x0019  OpPushImmediate16 1
@@ -614,7 +614,7 @@ L00947:
   0096E  0x001c  OpPop
 L0096F:
   0096F  0x0019  OpPushImmediate16 0
-  00971  0x02ec  native OpIsSelectScreenPhase9
+  00971  0x02ec  native OpIsWorldHubMoviePlaying
   00972  0x001c  OpPop
   00973  0x002c  OpPushResult
   00974  0x0019  OpPushImmediate16 1
@@ -639,7 +639,7 @@ L00982:
   0098F  0x001c  OpPop
 L00990:
   00990  0x0019  OpPushImmediate16 0
-  00992  0x02ec  native OpIsSelectScreenPhase9
+  00992  0x02ec  native OpIsWorldHubMoviePlaying
   00993  0x001c  OpPop
   00994  0x002c  OpPushResult
   00995  0x0019  OpPushImmediate16 1
@@ -703,7 +703,7 @@ L009C3:
   009EA  0x001c  OpPop
 L009EB:
   009EB  0x0019  OpPushImmediate16 0
-  009ED  0x02ec  native OpIsSelectScreenPhase9
+  009ED  0x02ec  native OpIsWorldHubMoviePlaying
   009EE  0x001c  OpPop
   009EF  0x002c  OpPushResult
   009F0  0x0019  OpPushImmediate16 1
@@ -723,7 +723,7 @@ L009FE:
   00A04  0x001c  OpPop
 L00A05:
   00A05  0x0019  OpPushImmediate16 0
-  00A07  0x02ec  native OpIsSelectScreenPhase9
+  00A07  0x02ec  native OpIsWorldHubMoviePlaying
   00A08  0x001c  OpPop
   00A09  0x002c  OpPushResult
   00A0A  0x0019  OpPushImmediate16 1
@@ -810,7 +810,7 @@ L00A54:
   00A7E  0x001c  OpPop
 L00A7F:
   00A7F  0x0019  OpPushImmediate16 0
-  00A81  0x02ec  native OpIsSelectScreenPhase9
+  00A81  0x02ec  native OpIsWorldHubMoviePlaying
   00A82  0x001c  OpPop
   00A83  0x002c  OpPushResult
   00A84  0x0019  OpPushImmediate16 1
@@ -905,7 +905,7 @@ entry_1:
   00AFE  0x001c  OpPop
 L00AFF:
   00AFF  0x0019  OpPushImmediate16 0
-  00B01  0x02ec  native OpIsSelectScreenPhase9
+  00B01  0x02ec  native OpIsWorldHubMoviePlaying
   00B02  0x001c  OpPop
   00B03  0x002c  OpPushResult
   00B04  0x0019  OpPushImmediate16 1
@@ -990,7 +990,7 @@ entry_3:
   00B69  0x0019  OpPushImmediate16 -1
   00B6B  0x0023  OpStoreTopToIndirect
   00B6C  0x0019  OpPushImmediate16 0
-  00B6E  0x02ea  native OpSetSelectScreenPhase1
+  00B6E  0x02ea  native OpOpenWorldHubHintMenu
   00B6F  0x001c  OpPop
 L00B70:
   00B70  0x0031  OpPushGlobal 4096

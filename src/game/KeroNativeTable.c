@@ -500,9 +500,9 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetAmbientSoundChannelVolume, /* 0x2E7 */
     OpApplyUnlockMask, /* 0x2E8 */
     SetResultToUnlockMask, /* 0x2E9 */
-    OpSetSelectScreenPhase1, /* 0x2EA */
+    OpOpenWorldHubHintMenu, /* 0x2EA */
     OpPreloadMusicTrack, /* 0x2EB */
-    OpIsSelectScreenPhase9, /* 0x2EC */
+    OpIsWorldHubMoviePlaying, /* 0x2EC */
     OpSetLandingViewHeight, /* 0x2ED */
     OpSetMusicStreamVolumeRamp, /* 0x2EE */
     OpGetSelectScreenPhase, /* 0x2EF */
