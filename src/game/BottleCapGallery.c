@@ -415,8 +415,8 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
 
 /* Each on-screen cap's name and description, at its slot's slide position. */
 static inline void DrawBottleCapTexts(BottleCapGallery *ctx) {
-    s32 i;
     BottleCapSlot *slot = ctx->slots;
+    s32 i;
 
     for (i = 0; i < 0x32; i++, slot++) {
         if ((slot->y > -640.0f) && (slot->y < 640.0f)) {
@@ -431,7 +431,7 @@ static inline void DrawBottleCapTexts(BottleCapGallery *ctx) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 99.67% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The Bottle Cap gallery screen's (game state 15, see BottleCapState)
  * top-level per-frame update+draw routine - called from UpdateBottleCapState
@@ -469,12 +469,10 @@ static inline void DrawBottleCapTexts(BottleCapGallery *ctx) {
  *     (`g_screenFadeOverlay`/`g_fadeState`), then finishes the frame.
  */
 void UpdateBottleCapGallery(BottleCapGallery *ctx) {
-    ShapeRecord *shape;
     u32 flashColor;
     Actor *spotlightActor;
     s32 i;
     BottleCapSlot *slot;
-    ShapeTableEntry *shapeEntries;
 
     ResetRenderState();
     SetScreenRenderState();
@@ -565,17 +563,11 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     if (ctx->infoAlpha != 0) {
         u32 cursorColor = 0xFFFFFF00U | (u8) ctx->infoAlpha;
 
-        /* Inline copy of GetActorShape: calling it changes this function's code. */
-        shape = g_scene->shapeTable->entries[g_actorTable[9]->shapeIndex].shape;
-        EnableBlendingB();
-        BindTexture(shape->firstPrimitive.textureId);
+        BindActorPrimitive(g_actorTable[9]);
         SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoRect, 1, cursorColor, 0x1E0, 0x120);
 
-        shapeEntries = g_scene->shapeTable->entries;
-        shape = shapeEntries[g_actorTable[10]->shapeIndex].shape;
-        EnableBlendingB();
-        BindTexture(shape->firstPrimitive.textureId);
+        BindActorPrimitive(g_actorTable[10]);
         SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoCornerRects[0], 1, cursorColor, 0x20, 0x20);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoCornerRects[1], 1, cursorColor, 0x220, 0x20);
