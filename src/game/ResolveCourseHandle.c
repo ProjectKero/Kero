@@ -23,10 +23,31 @@ static inline void *BlobOffset(void *base, u32 offset) {
     return (u8 *) base + offset;
 }
 
+/* Adds the `count` draw item lists at `desc` to `cache`, rebasing their
+ * texture indices by `firstTexIndex`. */
+static inline void AppendTextureBindings(TexBindingCache *cache, DrawItemListDesc *desc, s32 count, s32 firstTexIndex) {
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        DrawItemList *list = AppendTextureCacheEntry(cache, desc);
+
+        RebaseDrawItemTextures(list, firstTexIndex);
+        desc = BlobOffset(desc, list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE);
+    }
+}
+
+/* A copy of the `size` bytes at `src` in a new zone block. */
+static inline void *CopyBlob(void *src, u32 size) {
+    void *copy = Z_Malloc(size);
+
+    memcpy(copy, src, size);
+    return copy;
+}
+
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 98.40% (fuzzy) 63 (objcmp) 63 (rawdiff) equivalent
+ * @note Match: 98.40% (fuzzy) 57 (objcmp) 57 (rawdiff) equivalent
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
@@ -49,13 +70,13 @@ static inline void *BlobOffset(void *base, u32 offset) {
  */
 s32 ResolveCourseHandle(Scene *scene, char **path) {
     s32 rawSize;
-    void *raw;
-    u32 bindingIndexBias;
-    u32 indexBias;
     ShapeRecord *shape;
+    u32 bindingIndexBias;
+    s32 i;
+    void *raw;
     ResolvedCourseHandle *ch = &g_resolvedCourseHandle;
     u32 shapeTableGeneration;
-    s32 i;
+    u32 indexBias;
 
     FREE_IF_USED(scene->shapeBlob);
     FREE_IF_USED(scene->texCacheBlob);
@@ -80,16 +101,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     }
 
     if (ch->indexFixupRecordCount != 0) {
-        s32 count = ch->indexFixupRecordCount;
-        DrawItemListDesc *desc = BlobOffset(raw, ch->indexFixupRecordOffset);
-        TexBindingCache *texBindingCache = scene->texBindingCache;
-
-        for (i = 0; i < count; i++) {
-            DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
-
-            RebaseDrawItemTextures(list, indexBias);
-            desc = BlobOffset(desc, list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE);
-        }
+        AppendTextureBindings(scene->texBindingCache, BlobOffset(raw, ch->indexFixupRecordOffset), ch->indexFixupRecordCount, indexBias);
     }
 
     if (ch->shapeRecordCount != 0) {
@@ -97,11 +109,9 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u32 size = ch->shapeRecordSize;
         u8 *shapeBlobRaw = BlobOffset(raw, ch->shapeRecordOffset);
         ShapeTable *shapeTable = scene->shapeTable;
-        u8 *shapeBlob = Z_Malloc(size);
+        u8 *shapeBlob = CopyBlob(shapeBlobRaw, size);
         s32 j;
         u32 *offsetTable = (u32 *) shapeBlob;
-
-        memcpy(shapeBlob, shapeBlobRaw, size);
 
         shape = (ShapeRecord *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF);
         for (i = 0; i < count; i++) {
@@ -128,10 +138,9 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u32 size = ch->texCacheRecordSize;
         TexObjCache *texObjCache = scene->texObjCache;
         u8 *texCacheBlobRaw = BlobOffset(raw, ch->texCacheRecordOffset);
-        u8 *texCacheBlob = Z_Malloc(size);
+        u8 *texCacheBlob = CopyBlob(texCacheBlobRaw, size);
         TexImageDesc *image;
 
-        memcpy(texCacheBlob, texCacheBlobRaw, size);
         image = (TexImageDesc *) texCacheBlob;
 
         for (i = 0; i < count; i++) {
@@ -144,9 +153,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     if (ch->eventScriptBlobSize != 0) {
         u32 size = ch->eventScriptBlobSize;
         u8 *eventBlobRaw = BlobOffset(raw, ch->eventScriptBlobOffset);
-        u32 *eventBlob = Z_Malloc(size);
-
-        memcpy(eventBlob, eventBlobRaw, size);
+        u32 *eventBlob = CopyBlob(eventBlobRaw, size);
         LoadKeroScripts(scene->vm, eventBlob);
     }
 
