@@ -6,21 +6,21 @@
 /**
  * The global "motion trail" buffer (defined in game/DolphinRuntimeState.c,
  * 0x130 bytes). Zeroed in one go by OpResetTrailBufferAndComputeScale at
- * the start of each frog-launcher sequence (TickFrogLauncher's phase 0), so
+ * the start of each frog-launcher sequence (TickFrogLauncher's AIM_CURVE_PHASE_WAIT), so
  * every counter below starts back at 0 each cycle.
  *
  * The script natives fill it with "shape index + time" records, and
- * TickFrogLauncher's phases 0 and 7 drain them into AppendAnimationFrame
+ * TickFrogLauncher's WAIT and REBUILD_TRAIL phases drain them into AppendAnimationFrame
  * calls on the launcher mark's two trail actors (trailA and trailB). Every
  * time is a frame count scaled by 1/30, and every kind is a shape index.
  *
  *  - entryTimes/entryKinds (+0x00/+0x40, 16 entries each): a parallel
  *    f32/u16 pair appended by OpAppendTrailBufferEntry (indexed by
- *    `entryCount`). Phase 0 replays each pair onto trailA. Nothing bounds
+ *    `entryCount`). The WAIT phase replays each pair onto trailA. Nothing bounds
  *    the 16 entries.
  *  - pairKindA/pairKindB/pairKindADup (+0x60/+0x62/+0x64): written once by
  *    OpSetTrailBufferPairKindsAndMode, pairKindA and pairKindADup with the
- *    same value. Phase 0 appends the three to trailB (0.5, 0.5 and 0.0
+ *    same value. The WAIT phase appends the three to trailB (0.5, 0.5 and 0.0
  *    seconds).
  *  - entryKinds2/entryTimes2 (+0x66/+0xC8, 5 entries each): a second
  *    parallel u16/f32 pair, appended by OpAppendMotionTrailHistoryEntries
@@ -30,7 +30,7 @@
  *    is known.
  *  - entryCount2 (+0x74): the count of entryKinds2/entryTimes2.
  *  - distanceScale (+0x78): 0.4575f / 57.6000061, set by
- *    OpResetTrailBufferAndComputeScale right after the clear. Phase 0
+ *    OpResetTrailBufferAndComputeScale right after the clear. The WAIT phase
  *    divides a distance by it.
  *  - ring/ringCounter (+0x7C/+0xC4, 6 entries): a color/time/prev-counter
  *    ring written by OpAppendMotionTrailHistoryEntries. The entry at
@@ -44,7 +44,7 @@
  *  - ptrCount (+0xE6): the count of actorEntries/floatEntries
  *    (AppendMotionTrailActor in game/SetFrogLauncherAimPoint.c).
  *  - actorEntries/floatEntries (+0xE8/+0x10C, 9 entries each): actors and
- *    times appended by AppendMotionTrailActor. Phase 7 appends each actor's
+ *    times appended by AppendMotionTrailActor. The REBUILD_TRAIL phase appends each actor's
  *    shape index with its time to trailA. Nothing bounds the 9 entries.
  */
 typedef struct MotionTrailBufferEntry {

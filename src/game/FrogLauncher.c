@@ -292,7 +292,7 @@ static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
 }
 
 /* trailB's animation hold: a blend value it shows instead of playing its
- * frames (0 lets it play). Phases 1-3 set it by hand to draw the landing
+ * frames (0 lets it play). The SHOW, DRAW_TRAIL and PULL_FROG phases set it by hand to draw the landing
  * trail out and pull it back in step with the frog, then reset it to 0. */
 static inline f32 *TrailHold(FrogLauncherExtraData *mark) {
     AnimationNodeState *anim = mark->trailB->extraData;
@@ -300,7 +300,7 @@ static inline f32 *TrailHold(FrogLauncherExtraData *mark) {
     return &anim->u.frames.hold;
 }
 
-/* Phase 0's grab: shows the aim curve toward the frog on the pad and
+/* The WAIT phase's grab: shows the aim curve toward the frog on the pad and
  * carries the frog along it. */
 static inline void StartAim(Actor *actor, FrogLauncherExtraData *mark, Actor *player) {
     AnimationNodeState *actorLink;
@@ -319,7 +319,7 @@ static inline void StartAim(Actor *actor, FrogLauncherExtraData *mark, Actor *pl
     PlaySfxAtPositionB(SFX_FROG_LAUNCHER_AIM_SHOWN, &actor->pos, 100.0f);
 }
 
-/* Phase 6's throw: makes the launcher passable, turns `frog` toward the aim
+/* The LAUNCH phase's throw: makes the launcher passable, turns `frog` toward the aim
  * point and throws it. `dir` and `basis` are the caller's work space for the
  * aim direction and the frog's new orientation. */
 static inline void ThrowFrog(Actor *actor, Actor *frog, FrogLauncherExtraData *mark, Vec *dir, Mtx44 basis) {
@@ -345,13 +345,13 @@ static inline void ThrowFrog(Actor *actor, Actor *frog, FrogLauncherExtraData *m
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog
  * will land): advances the phase timer and steps the `phase` machine.
- * Phase 0 waits for the level's player and, once TryLauncherGrab says the
+ * WAIT waits for the level's player and, once TryLauncherGrab says the
  * frog is on the pad, aims the curve between the landing spot and the frog
- * (toLanding, flightTime); phases 1-3 ease the curve's trail and the frog
- * along it (frames.hold of the trail carrier's motion state), phase 4
- * fires timed events, and phase 6 turns the frog toward the aim point and
- * throws it (ThrowFrog). Phases 7 and 8 rebuild the idle trail from
- * the motion trail buffer and wait for the player to leave. Phase changes
+ * (toLanding, flightTime); SHOW, DRAW_TRAIL and PULL_FROG ease the curve's
+ * trail and the frog along it (through TrailHold), HOVER fires timed events,
+ * PAUSE waits, and LAUNCH turns the frog toward the aim point and throws it
+ * (ThrowFrog). REBUILD_TRAIL and IDLE_TRAIL rebuild the idle trail from the
+ * motion trail buffer and wait for the player to leave. Phase changes
  * run the curve actor's event script, if it has one (RunCurveEvent).
  */
 void TickFrogLauncher(Scene *scene, Actor *actor) {
