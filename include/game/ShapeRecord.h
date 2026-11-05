@@ -7,7 +7,7 @@
 #include "game/SkinnedMeshEntry.h"
 
 /* ShapeRecord.flags */
-#define SHAPE_RECORD_DISABLED 0x1 /* left out of a model's bounds and vertex buffer */
+#define SHAPE_RECORD_COLLISION_MESH 0x1 /* a collision mesh: left out of a model's bounds and vertex buffer, tested by the sweeps */
 #define SHAPE_RECORD_HIDDEN 0x2   /* SetModelShapeHidden's `visible` clears it; its
                                    * callers swap a part between two models with it */
 #define SHAPE_RECORD_UNUSED_4 0x4   /* set with HIDDEN on a DISABLED shape when its model loads; never read */
@@ -81,7 +81,7 @@ typedef struct ShapePrimitive {
 } ShapePrimitive;
 
 /* The body of a collision face mesh (a shape a Actor with
- * ACTOR_FLAG_FACE tests against; its SHAPE_RECORD_DISABLED is
+ * ACTOR_FLAG_FACE tests against; its SHAPE_RECORD_COLLISION_MESH is
  * set, keeping it out of rendering): `vertexCount` vertices, then
  * `normalCount` face normals, then per face a u16 index count followed by
  * that many u16 vertex indices. */
@@ -112,7 +112,7 @@ typedef struct ShapeRecord {
     union {
         ShapePrimitive firstPrimitive; /* 0x20 */
         ShapeFaceMesh faceMesh;        /* 0x20 */
-        SkinnedMeshEntry skinnedMesh;  /* 0x20: a model's collision mesh (SHAPE_RECORD_DISABLED), skinned or not */
+        SkinnedMeshEntry skinnedMesh;  /* 0x20: a model's collision mesh (SHAPE_RECORD_COLLISION_MESH), skinned or not */
     };
 } ShapeRecord;
 

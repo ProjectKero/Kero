@@ -15,11 +15,12 @@ typedef struct ModelAsset {
     char *name;
 } ModelAsset;
 
-typedef struct ScaledModelAsset {
+/* A model file and the collision radius its actor gets (ModelExtraData.collisionRadius). */
+typedef struct ModelAssetWithRadius {
     char *msfPath;
     char *name;
-    f32 scale;
-} ScaledModelAsset;
+    f32 radius;
+} ModelAssetWithRadius;
 
 /* A sound-effect bank: its id and its "xxx.sfx" file. The v*.sfx entries
  * are per-character voice banks. */
@@ -60,7 +61,7 @@ extern char *g_courseIntroCatPaths[7];
 extern char *g_planetVariantCatalogPaths[5];
 
 /* Course select: the planet models, by course kind. */
-extern ScaledModelAsset g_courseSelectModels[6];
+extern ModelAssetWithRadius g_courseSelectModels[6];
 /* Course gimmick models ("g_<name>.msf"). */
 extern ModelAsset g_gimmickModels[23];
 /* Character models ("a_<code>.msf"), selected through g_characterModelParts. */

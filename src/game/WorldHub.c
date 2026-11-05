@@ -354,7 +354,7 @@ void InitWorldHubState(void) {
         node->flags |= ACTOR_FLAG_ROTATED;
         node->subtype = 8;
         ((ModelExtraData *) node->extraData)->scale = 2e+01f;
-        ((ModelExtraData *) node->extraData)->modelScale = g_courseSelectModels[0].scale;
+        ((ModelExtraData *) node->extraData)->collisionRadius = g_courseSelectModels[0].radius;
         ((ModelExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
 
         SnapActorToGroundHeight(node);
@@ -382,7 +382,7 @@ void InitWorldHubState(void) {
 
             ((ModelExtraData *) node->extraData)->scale = 1.0f;
             ((ModelExtraData *) node->extraData)->modelKind = tmpl->kind;
-            ((ModelExtraData *) node->extraData)->modelScale = g_courseSelectModels[tmpl->kind].scale;
+            ((ModelExtraData *) node->extraData)->collisionRadius = g_courseSelectModels[tmpl->kind].radius;
             ((ModelExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
 
             RotYToMtx44(rotMtx.m, tmpl->yRotation);

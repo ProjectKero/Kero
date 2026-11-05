@@ -338,7 +338,7 @@ Lowest to highest:
   means one call one inline pass earlier or later: write a helper's body out
   at the call site, or add a one-line wrapper (DispatchActorMovementState,
   UpdateTrajectoryGroundNormalMovementState).
-- Three rules that matched TestSphereVsOrientedBoxNode (read from the source):
+- Three rules that matched TestCapsuleNodeVsCorners (read from the source):
   IroCSE drops an available direct load of a local only on a def of it or a
   store/call/asm, while a load through a loop-hoisted pointer dies on any
   store or call (so retail reloading x but keeping z means a store sat

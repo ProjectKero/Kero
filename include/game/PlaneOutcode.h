@@ -6,7 +6,7 @@
 
 /* A single clip plane: nx*x + ny*y + nz*z + d, 0x10 bytes and kept 16-byte
  * aligned (a local Plane sits on a 16-byte boundary of the realigned frame,
- * as in TestSphereVsOrientedBoxNode). */
+ * as in TestCapsuleNodeVsCorners). */
 typedef struct Plane {
     Vec normal;
     f32 d;

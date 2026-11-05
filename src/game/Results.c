@@ -761,7 +761,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  *
  * Every spawned part gets the same field setup as
  * `InitWorldHubState`'s own sibling spawn call (flags/eventIndex
- * reset, render-slot scale/modelKind/modelScale/height init, position
+ * reset, render-slot scale/modelKind/collisionRadius/height init, position
  * zeroed, rotation basis set to a Y-axis half turn,
  * `SnapActorToGroundHeight` finalize) plus a subtype byte (1 for the first/primary
  * part, 0xf for any secondary part) and an anim-channel flag via
@@ -816,7 +816,7 @@ Actor *SpawnCharacterActor(Character character) {
 
                 ((ModelExtraData *) rec->extraData)->scale = 1.0f;
                 ((ModelExtraData *) rec->extraData)->modelKind = character;
-                ((ModelExtraData *) rec->extraData)->modelScale = 0.5f;
+                ((ModelExtraData *) rec->extraData)->collisionRadius = 0.5f;
                 ((ModelExtraData *) rec->extraData)->height = rec->extentMax.y - rec->extentMin.y;
 
                 rec->rot[0].x = -1.0f;

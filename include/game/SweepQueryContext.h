@@ -6,7 +6,7 @@
 
 /* The segment-sweep query record (0x160 bytes) shared by the collision-sweep
  * functions: TestSweepVsFaceMesh, TestSweepVsFaceWithComputedNormal,
- * TestSweepVsSkinnedMeshEntry, TestSweepVsStaticMeshEntry,
+ * PushSweepOutOfModelMeshes, TestSweepHitsModelMeshes,
  * the sweep tests in game/SweepCollision.c (TestPointVsActor builds its own local one) and
  * ResolveActorSweepCollision, whose doc comment describes every field.
  * TestLocalSweepVsFacePlaneAndPolygon, written

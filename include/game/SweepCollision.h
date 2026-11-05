@@ -17,15 +17,16 @@ struct Actor;
 
 s32 ClipSegmentAgainstAabbPlanes(struct Actor *node, Vec *start, Vec *end);
 
-/* Tests the sweep in `ctx` against the skinned mesh records of the render slot
- * `node`, whose model is `model`. */
-s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobHeader *entry);
+/* Tests the sweep in `ctx` against the collision meshes of the model `entry`
+ * of `node` (skinned to the current pose when they have blend weights); the
+ * push goes to ctx->delta. PushSweepEndOutOfNode's mesh case. */
+s32 PushSweepOutOfModelMeshes(SweepQueryContext *ctx, Actor *node, ParsedBlobHeader *entry);
 
 s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *vertices);
 
-/* Tests the sweep in `ctx` against the static mesh records of the render slot
- * `node`, whose model is `model`. */
-s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobHeader *entry);
+/* PushSweepOutOfModelMeshes with the full six-sided bounds test.
+ * FindNodeHitBySweep's mesh case. */
+s32 TestSweepHitsModelMeshes(SweepQueryContext *ctx, Actor *node, ParsedBlobHeader *entry);
 
 s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target, Vec *hitPosOut, f32 threshold);
 s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal);
@@ -48,14 +49,14 @@ s32 SegmentHitsPlane(Plane *plane, Vec *start, Vec *delta, Vec *hit);
 
 /* Whether the node's position, taken through `toLocal`, is within the node's
  * scaled shape radius of the box `box` (its minimum, then its maximum). */
-s32 TestPointWithinScaledRadiusOfAabb(Actor *actor, Vec *aabb, Mtx44 mtx);
+s32 TestSphereNodeVsBox(Actor *actor, Vec *aabb, Mtx44 mtx);
 
 /* Whether the 8 world-space `corners` of a box touch the node's sphere shape. */
-s32 TestSphereVsOrientedBoxNode(Actor *node, Vec *corners);
+s32 TestCapsuleNodeVsCorners(Actor *node, Vec *corners);
 
 /* Whether any of the 8 world-space `corners` (a BuildAabbCorners result) is
  * inside the node's own box: 0 when all of them lie outside one face of it. */
-s32 TestAabbAgainstFrustum(Actor *node, Vec *corners);
+s32 TestNodeBoxVsCorners(Actor *node, Vec *corners);
 
 /* Fills query->hits with the nodes that touch the query's oriented box; returns
  * whether there are any. */

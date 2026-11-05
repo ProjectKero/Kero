@@ -104,7 +104,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
             record = table[n];
             recFlags = record->flags;
 
-            if (!(recFlags & SHAPE_RECORD_DISABLED)) {
+            if (!(recFlags & SHAPE_RECORD_COLLISION_MESH)) {
                 Vec *min = outVecA;
                 Vec *max = outVecB;
                 Vec *recMin = &record->min;

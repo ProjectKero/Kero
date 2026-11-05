@@ -139,7 +139,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
                 u16 *faceStream;
                 ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
 
-                if (shape->flags & SHAPE_RECORD_DISABLED) {
+                if (shape->flags & SHAPE_RECORD_COLLISION_MESH) {
                     Vec *vtxTable;
                     Vec *planeTable;
 
@@ -279,7 +279,7 @@ s32 FindFirstGroundHit(GroundProbe *probe) {
             u16 *faceStream;
             ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
 
-            if (shape->flags & SHAPE_RECORD_DISABLED) {
+            if (shape->flags & SHAPE_RECORD_COLLISION_MESH) {
                 Vec *vtxTable;
                 Vec *planeTable;
 
@@ -366,7 +366,7 @@ s32 ProbeNodeGroundHeight(GroundProbe *probe) {
     }
 
     shape = GetActorShape(node);
-    if (shape->flags & SHAPE_RECORD_DISABLED) {
+    if (shape->flags & SHAPE_RECORD_COLLISION_MESH) {
         vtxTable = shape->faceMesh.vertices;
         planeTable = vtxTable + shape->faceMesh.vertexCount;
         faceStream = (u16 *) (planeTable + shape->faceMesh.normalCount);

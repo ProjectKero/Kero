@@ -220,7 +220,7 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
         best = groundY;
         hasGround = 1;
     }
-    if (FindNearestSteppableNodeY(actor, &probe.pos, &stepY, &stepNode, extra->modelScale) != 0) {
+    if (FindNearestSteppableNodeY(actor, &probe.pos, &stepY, &stepNode, extra->collisionRadius) != 0) {
         if (fabsf(posY - stepY) < 1.0f) {
             hasStep = 1;
             if (fabsf(posY - groundY) - fabsf(posY - stepY) < 0.0f) {

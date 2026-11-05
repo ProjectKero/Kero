@@ -202,7 +202,7 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
             actor->flags |= SPAWNED_MODEL_FLAGS;
             actor->subtype = MODEL_MODE_MOVER;
             ((ModelExtraData *) actor->extraData)->modelKind = preset - 1;
-            ((ModelExtraData *) actor->extraData)->modelScale = 0.1f;
+            ((ModelExtraData *) actor->extraData)->collisionRadius = 0.1f;
             g_playerKindPresets[preset - 1].energy = FROG_ENERGY_NORMAL;
         }
     }
@@ -2807,7 +2807,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor->subtype = MODEL_MODE_WALKER;
         ((ModelExtraData *) actor->extraData)->scale = 20.0f;
         ((ModelExtraData *) actor->extraData)->modelKind = entry->id;
-        ((ModelExtraData *) actor->extraData)->modelScale = 0.35f;
+        ((ModelExtraData *) actor->extraData)->collisionRadius = 0.35f;
         ((ModelExtraData *) actor->extraData)->playerIndex = playerIndex;
         SnapActorToGroundHeight(actor);
         rec->parts[2] = NULL;
@@ -2837,7 +2837,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
             ((ModelExtraData *) actor->extraData)->scale *= 0.5f;
         }
         ((ModelExtraData *) actor->extraData)->modelKind = entry->frogKind;
-        ((ModelExtraData *) actor->extraData)->modelScale = 0.1f;
+        ((ModelExtraData *) actor->extraData)->collisionRadius = 0.1f;
         SnapActorToGroundHeight(actor);
     }
 
@@ -2857,7 +2857,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor->subtype = MODEL_MODE_WALKER_POSE;
         ((ModelExtraData *) actor->extraData)->scale = 0.2f;
         ((ModelExtraData *) actor->extraData)->modelKind = entry->catapultKind;
-        ((ModelExtraData *) actor->extraData)->modelScale = 0.2f;
+        ((ModelExtraData *) actor->extraData)->collisionRadius = 0.2f;
         SnapActorToGroundHeight(actor);
     }
 
@@ -2906,7 +2906,7 @@ Actor *SpawnAttachedGimmickModels(PlayerState *player, s32 kind) {
         extra = actor->extraData;
         ((ModelExtraData *) extra)->scale = ((ModelExtraData *) player->parts[0]->extraData)->scale;
         ((ModelExtraData *) extra)->modelKind = part;
-        ((ModelExtraData *) extra)->modelScale = ((ModelExtraData *) player->parts[0]->extraData)->modelScale;
+        ((ModelExtraData *) extra)->collisionRadius = ((ModelExtraData *) player->parts[0]->extraData)->collisionRadius;
         SpawnAttachedGimmickModels(player, part);
         return actor;
     }

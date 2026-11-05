@@ -72,7 +72,7 @@ void *AllocShapeVertexBuffer(ParsedBlobHeader *model) {
     for (i = 0; i < model->recordCount; i++) {
         ShapeRecord *shape = model->recordTable[i];
 
-        if (!(shape->flags & SHAPE_RECORD_DISABLED)) {
+        if (!(shape->flags & SHAPE_RECORD_COLLISION_MESH)) {
             ShapePrimitive *prim = &shape->firstPrimitive;
             s32 j;
 

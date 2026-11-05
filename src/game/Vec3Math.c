@@ -365,7 +365,7 @@ void ComputeTriangleCross(Vec *dst, Vec *p0, Vec *p1, Vec *p2) {
  * Writes the normal of triangle p0,p1,p2 to `outNormal`: the cross product
  * of the consecutive edges p1-p0 and p2-p1, normalized as NormalizeVec3
  * does (left unnormalized when shorter than 1e-07f).
- * TestSphereVsOrientedBoxNode passes three corners of a quad face.
+ * TestCapsuleNodeVsCorners passes three corners of a quad face.
  */
 void ComputeTriangleNormal(Vec *outNormal, Vec *v0, Vec *v1, Vec *v2) {
     Vec edgeA;

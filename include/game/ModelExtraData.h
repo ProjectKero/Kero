@@ -103,7 +103,7 @@ typedef struct ModelExtraData {
                          * in; past 4 the shot is lost (LEVEL_FLAG_SHOT_LOST). Cleared at rest
                          * (pose 1) and when a spiderweb catches the frog. */
     };
-    f32 modelScale;  /* 0x80: the spawning model table row's scale */
+    f32 collisionRadius; /* 0x80: the radius every sweep, push and step test uses for the actor */
     f32 verticalOffset; /* 0x84: a scripted sway (UpdateAnimationNode kind 4) sets it */
     Vec prevRootPos; /* 0x88: rootPos when the animation last changed */
     Vec rootPos;     /* 0x94: the skeleton root's translation when last sampled */

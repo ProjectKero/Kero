@@ -49,9 +49,9 @@ static inline void WalkAlongFacing(Actor *actor, ModelExtraData *extra) {
         hub = g_selectScreenState.worldHub;
         /* FindSurfacesAboveAndBelow never reads `node`. */
         probe.node = actor;
-        ResolveCircleOverlapXZ(hub->modelCount, hub->models, extra->modelScale, extra->height, actor,
+        ResolveCircleOverlapXZ(hub->modelCount, hub->models, extra->collisionRadius, extra->height, actor,
                                &probe.pos);
-        ResolveActorSweepCollision(actor, &probe.pos, 0, extra->modelScale, extra->height);
+        ResolveActorSweepCollision(actor, &probe.pos, 0, extra->collisionRadius, extra->height);
         switch (FindSurfacesAboveAndBelow(&probe) & 3) {
         case 0:
             break;

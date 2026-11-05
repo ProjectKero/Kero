@@ -107,7 +107,7 @@ void RotatePoint(register void *dst, register void *src, register void *mtx) {
  * translation bias (`mtx+0x30`/`mtx+0x38`), writing the result to `dst`.
  * Gekko paired-single asm.
  *
- * Callers: ApplyDrawItemList, TestPointWithinScaledRadiusOfAabb,
+ * Callers: ApplyDrawItemList, TestSphereNodeVsBox,
  * TestPointInsideConvexFaceRegion, game/ActorItems.c.
  */
 void TransformPoint(register void *dst, register void *pt, register void *mtx) {
@@ -302,8 +302,8 @@ void TransformAndNormalizeVectors(register void *mtx, register void *dst, regist
  * second lane with 1.0, which is never used), and stored the same way.
  * Gekko paired-single asm.
  *
- * Callers: BuildAabbCorners, TestSweepVsSkinnedMeshEntry,
- * TestSweepVsStaticMeshEntry, TestSweepVsFaceMesh, TestAabbAgainstFrustum. A
+ * Callers: BuildAabbCorners, PushSweepOutOfModelMeshes,
+ * TestSweepHitsModelMeshes, TestSweepVsFaceMesh, TestNodeBoxVsCorners. A
  * generic "transform N points by a 4x4 matrix" utility used throughout the
  * collision, culling and rendering code.
  */

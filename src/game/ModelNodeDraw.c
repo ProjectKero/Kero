@@ -208,7 +208,7 @@ void BuildNodeMirroredLocalToWorldMtx(Mtx44 outMtx, Actor *node) {
  * BuildNodeLocalToWorldMtx, applies `scale` directly instead).
  *
  * Callers include ResolveActorSweepCollision, TestPointVsActor,
- * TestSphereVsOrientedBoxNode, TestPointInsideConvexFaceRegion,
+ * TestCapsuleNodeVsCorners, TestPointInsideConvexFaceRegion,
  * TestSegmentVsCapsuleNode and TestSegmentVsFaceNode.
  */
 void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *node) {

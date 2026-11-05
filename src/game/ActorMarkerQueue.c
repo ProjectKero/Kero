@@ -141,7 +141,7 @@ void QueueActorMarkerNode(ActorMarkerQueue *queue, Actor *node) {
  *      sphere or capsule shape's radius.
  *    - kind 3 or 12 otherwise: the largest component of the node's
  *      +0x2C minus +0x20 extent, times 0.5f.
- *    - kind 4: the node's `modelScale`.
+ *    - kind 4: the node's `collisionRadius`.
  *    - any other kind: `scale` keeps its previous value (uninitialized
  *      for a leading entry of that kind).
  *    then draws the node via DrawActorMarkerGeometry(vertexArray, node,
@@ -206,7 +206,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
                 break;
             }
             case 4:
-                scale = ((ModelExtraData *) node->extraData)->modelScale;
+                scale = ((ModelExtraData *) node->extraData)->collisionRadius;
                 break;
             }
 

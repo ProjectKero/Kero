@@ -171,7 +171,7 @@ static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, ModelExtraData *o
 
         for (node = track->touchedNodes; node != NULL; node = node->listNext) {
             if ((node->flags & ACTOR_FLAG_SOLID) &&
-                TestPointVsActor(actor, node, &probePoint, obj->modelScale) != 0) {
+                TestPointVsActor(actor, node, &probePoint, obj->collisionRadius) != 0) {
                 return node;
             }
         }
@@ -235,7 +235,7 @@ static inline Actor *SweepProbeAt(Actor *actor, ModelExtraData *obj, Vec *pos) {
     EnsureProbeOffset(actor, obj);
     AddVec(&end, &obj->probeOffset, pos);
     AddVec(&start, &obj->prevPos, &obj->probeOffset);
-    if (FindNodeHitBySweep(actor, &hit, &start, &end, obj->modelScale) != 0) {
+    if (FindNodeHitBySweep(actor, &hit, &start, &end, obj->collisionRadius) != 0) {
         switch (hit->type) {
         case 12: {
             s32 r = DispatchActorHit(hit, actor, pos);
@@ -276,7 +276,7 @@ static inline void StopAgainstWall(Actor *actor, ModelExtraData *obj, Actor *wal
     EnsureProbeOffset(actor, obj);
     AddVec(&end, &obj->probeOffset, &actor->pos);
     AddVec(&start, &obj->prevPos, &obj->probeOffset);
-    if (PushSweepEndOutOfNode(wall, actor, &start, &end, obj->modelScale) != 0) {
+    if (PushSweepEndOutOfNode(wall, actor, &start, &end, obj->collisionRadius) != 0) {
         SubVec(&actor->pos, &end, &obj->probeOffset);
     }
     SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
@@ -297,7 +297,7 @@ static inline void ProbeForWall(Actor *actor, ModelExtraData *obj) {
         EnsureProbeOffset(actor, obj);
         AddVec(&end, &obj->probeOffset, &actor->pos);
         AddVec(&start, &obj->prevPos, &obj->probeOffset);
-        if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->modelScale) != 0) {
+        if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->collisionRadius) != 0) {
             SubVec(&actor->pos, &end, &obj->probeOffset);
         }
         SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
@@ -1637,7 +1637,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
                     EnsureProbeOffset(actor, obj);
                     AddVec(&trajectoryPos, &obj->probeOffset, &actor->pos);
                     AddVec(&start, &obj->prevPos, &obj->probeOffset);
-                    if (PushSweepEndOutOfNode(hitNode, actor, &start, &trajectoryPos, obj->modelScale) != 0) {
+                    if (PushSweepEndOutOfNode(hitNode, actor, &start, &trajectoryPos, obj->collisionRadius) != 0) {
                         SubVec(&actor->pos, &trajectoryPos, &obj->probeOffset);
                     }
                     SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
@@ -2279,7 +2279,7 @@ collision_tail:
                 EnsureProbeOffset(actor, extra);
                 AddVec(&end, &extra->probeOffset, &actor->pos);
                 AddVec(&start, &extra->prevPos, &extra->probeOffset);
-                if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, extra->modelScale) != 0) {
+                if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, extra->collisionRadius) != 0) {
                     SubVec(&actor->pos, &end, &extra->probeOffset);
                 }
             }
@@ -3521,7 +3521,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                 EnsureProbeOffset(actor, obj);
                 AddVec(&end, &obj->probeOffset, &nodePos);
                 AddVec(&start, &obj->prevPos, &obj->probeOffset);
-                if (PushSweepEndOutOfNode(obj->supportNode, actor, &start, &end, obj->modelScale) != 0) {
+                if (PushSweepEndOutOfNode(obj->supportNode, actor, &start, &end, obj->collisionRadius) != 0) {
                     SubVec(&nodePos, &end, &obj->probeOffset);
                 }
                 RumbleFrogIn();
@@ -3607,7 +3607,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     EnsureProbeOffset(actor, obj);
                     AddVec(&end, &obj->probeOffset, &pos);
                     AddVec(&start, &obj->prevPos, &obj->probeOffset);
-                    if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->modelScale) != 0) {
+                    if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->collisionRadius) != 0) {
                         SubVec(&pos, &end, &obj->probeOffset);
                     }
                 }
@@ -4078,7 +4078,7 @@ void UpdateGroundSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt)
  * the current track node into `obj->0x104...` and rotates it to world
  * space. Pushes a sphere moving by `velAccum` from `posAccum =
  * obj->0x104... + self->0x38...` out of the ground octree twice
- * (PushSphereOutOfOctree, radius `obj->probeOffset.y`, then `obj->modelScale`), each
+ * (PushSphereOutOfOctree, radius `obj->probeOffset.y`, then `obj->collisionRadius`), each
  * hit adding the push to `velAccum` and subtracting the radius from its Y. Recomputes
  * `posAccum = self->0x38... + velAccum`, then integrates the walker's
  * acceleration into its velocity (`moveVelocity += moveAccel * (2.0f*dt) /
@@ -4139,9 +4139,9 @@ void UpdateGroundProbeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
             velAccum.y -= obj->probeOffset.y;
         }
 
-        if (PushSphereOutOfOctree(g_scene->octree, &posAccum, &velAccum, &push, obj->modelScale) != 0) {
+        if (PushSphereOutOfOctree(g_scene->octree, &posAccum, &velAccum, &push, obj->collisionRadius) != 0) {
             AddVec(&velAccum, &velAccum, &push);
-            velAccum.y -= obj->modelScale;
+            velAccum.y -= obj->collisionRadius;
         }
 
         AddVec(&posAccum, &actor->pos, &velAccum);
@@ -4173,7 +4173,7 @@ void UpdateGroundProbeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                 while (face != NULL) {
                     Vec hitPos;
 
-                    if (AccumulateSweepAgainstFaceRecordList(face, actor, &posAccum, &hitPos, obj->modelScale) != 0) {
+                    if (AccumulateSweepAgainstFaceRecordList(face, actor, &posAccum, &hitPos, obj->collisionRadius) != 0) {
                         SubVec(&velAccum, &hitPos, &posAccum);
                         AddVecInPlace(&push, &velAccum);
                         posAccum = hitPos;
@@ -4286,7 +4286,7 @@ static inline void PushOutOfWallAhead(Actor *actor, ModelExtraData *obj) {
         EnsureProbeOffset(actor, obj);
         AddVec(&end, &obj->probeOffset, &actor->pos);
         AddVec(&start, &obj->prevPos, &obj->probeOffset);
-        if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->modelScale) != 0) {
+        if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->collisionRadius) != 0) {
             SubVec(&actor->pos, &end, &obj->probeOffset);
         }
     }
@@ -5020,7 +5020,7 @@ sel2_unrecognized: {
  * transformed Vec3) with `*pos` into a local Vec3, then probes each
  * of the sweep's contacts' nodes at that point
  * with `ProbeNodeGroundHeight`. A floor (1) or ceiling (2) hit moves `*pos` onto the
- * hit height less `obj->modelScale` and returns a classification from the hit
+ * hit height less `obj->collisionRadius` and returns a classification from the hit
  * node's flags; anything else continues the loop; falling off the end
  * returns 0.
  */
@@ -5061,10 +5061,10 @@ s32 ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, 
                     }
 
                     pos->x = probe.pos.x;
-                    pos->y = probe.floorY - obj->modelScale;
+                    pos->y = probe.floorY - obj->collisionRadius;
                     pos->z = probe.pos.z;
 
-                    if (!(vec.y - probe.floorY <= obj->modelScale)) {
+                    if (!(vec.y - probe.floorY <= obj->collisionRadius)) {
                         continue;
                     }
 
@@ -5076,7 +5076,7 @@ s32 ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, 
                     }
 
                     pos->x = probe.pos.x;
-                    pos->y = probe.ceilY - obj->modelScale;
+                    pos->y = probe.ceilY - obj->collisionRadius;
                     pos->z = probe.pos.z;
 
                     if (probe.node->flags & ACTOR_FLAG_PLATFORM) {
@@ -5180,14 +5180,14 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
             switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
             case 0:
             case 1:
-                hit = TestAabbAgainstFrustum(node, query.frameCorners);
+                hit = TestNodeBoxVsCorners(node, query.frameCorners);
                 break;
             case 3:
-                hit = TestSphereVsOrientedBoxNode(node, query.frameCorners);
+                hit = TestCapsuleNodeVsCorners(node, query.frameCorners);
                 break;
             case 2:
                 BuildSweepQueryToLocal(&query, (f32 *) query.toLocal, 0.0f, 1.0f);
-                hit = TestPointWithinScaledRadiusOfAabb(node, &query.frameMin, query.toLocal);
+                hit = TestSphereNodeVsBox(node, &query.frameMin, query.toLocal);
                 break;
             }
             if (hit != 0 && (node->flags & ACTOR_FLAG_STEPPABLE)) {
@@ -5363,7 +5363,7 @@ s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
         }
     }
 
-    node[0] = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
+    node[0] = CollectActorsAlongSweep(actor, &probe.pos, obj->collisionRadius);
 
     for (; node[0] != NULL; node[0] = node[0]->listNext) {
         if (node[0]->flags & ACTOR_FLAG_STEPPABLE) {
@@ -5422,7 +5422,7 @@ s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
  * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
  * the starting height (or -1 when it holds nothing there), and the surface
  * face under `actor` is recorded in g_groundHitPlane when it is within
- * obj->modelScale and its normal's y is below 0.087155744f. Steppable nodes near `actor` (code 3), then the
+ * obj->collisionRadius and its normal's y is below 0.087155744f. Steppable nodes near `actor` (code 3), then the
  * ground probe's floor and ceiling (code 1) and platform (code 2) surfaces
  * replace it when higher and below the reach in obj+0xF0. Fails (-1) unless
  * the best height is at or above `actor`'s own and within 0.25f of it;
@@ -5450,7 +5450,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, ModelExtraData *obj, f32 *heightOut
     leaves = CollectLeavesInBox(root, &obj->prevPos, &probe.pos);
     if (leaves != NULL) {
         surface = FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
-        if (surface != NULL && fabsf(dist) < obj->modelScale && surface->normal.y < 0.087155744f) {
+        if (surface != NULL && fabsf(dist) < obj->collisionRadius && surface->normal.y < 0.087155744f) {
             g_groundHitPlane = surface;
             code = 5;
         }
@@ -5463,7 +5463,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, ModelExtraData *obj, f32 *heightOut
         code = -1;
         best = -FLT_MAX;
     }
-    node[0] = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
+    node[0] = CollectActorsAlongSweep(actor, &probe.pos, obj->collisionRadius);
     for (; node[0] != NULL; node[0] = node[0]->listNext) {
         if ((node[0]->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node[0], actor, &probe.pos, &out, 1.0f) != 0 &&
@@ -5525,7 +5525,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, ModelExtraData *obj, f32 *heightO
         code = -1;
         best = -FLT_MAX;
     }
-    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
+    node = CollectActorsAlongSweep(actor, &probe.pos, obj->collisionRadius);
     for (; node != NULL; node = node->listNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0 &&
@@ -5587,7 +5587,7 @@ s32 FindGroundHeightForActor(Actor *actor, ModelExtraData *obj, Vec *pos, Actor 
         code = -1;
         best = -FLT_MAX;
     }
-    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
+    node = CollectActorsAlongSweep(actor, &probe.pos, obj->collisionRadius);
     for (; node != NULL; node = node->listNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0 &&

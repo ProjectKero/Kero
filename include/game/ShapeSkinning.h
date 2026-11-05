@@ -27,8 +27,8 @@ void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust);
 
 /* outBounds = 6-float AABB (min xyz, max xyz) of the computed points.
  * positions = output array of `entry->vertexCount` skinned Vec positions
- * (g_skinnedVertices in TestSweepVsSkinnedMeshEntry and
- * TestSweepVsStaticMeshEntry). */
+ * (g_skinnedVertices in PushSweepOutOfModelMeshes and
+ * TestSweepHitsModelMeshes). */
 void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *positions);
 
 /* The posed bone matrices of the skeleton being drawn (PoseActorSkeleton). */

@@ -631,11 +631,11 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
     case 0:
     case 1:
-        return TestAabbAgainstFrustum(node, query->frameCorners);
+        return TestNodeBoxVsCorners(node, query->frameCorners);
     case 3:
-        return TestSphereVsOrientedBoxNode(node, query->frameCorners);
+        return TestCapsuleNodeVsCorners(node, query->frameCorners);
     case 2:
-        return TestPointWithinScaledRadiusOfAabb(node, box, query->toLocal);
+        return TestSphereNodeVsBox(node, box, query->toLocal);
     default:
         return 0;
     }

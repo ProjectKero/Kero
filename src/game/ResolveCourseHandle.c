@@ -60,7 +60,7 @@ static inline void RebasePrimitiveTextures(ShapeRecord *shape, u32 bias) {
 static inline void AddShapeRecord(ShapeTable *shapeTable, ShapeRecord *shape, s32 bias) {
     AppendShapeTableEntry(shapeTable, shape);
 
-    if (shape->flags & SHAPE_RECORD_DISABLED) {
+    if (shape->flags & SHAPE_RECORD_COLLISION_MESH) {
         shape->faceMesh.next = NULL;
         shape->faceMesh.unused2A = 0;
     } else if (bias > 0) {

@@ -89,7 +89,7 @@ char *g_planetVariantCatalogPaths[5] = {
     "s_cintro%s.cat",
 };
 
-ScaledModelAsset g_courseSelectModels[6] = {
+ModelAssetWithRadius g_courseSelectModels[6] = {
     {"s_puri.msf", "s_puri", 0.25f},
     {"s_bask.msf", "s_bask", 0.22f},
     {"s_nulp.msf", "s_nulp", 0.35f},

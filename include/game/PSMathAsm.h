@@ -5,7 +5,7 @@
  * Paired-single "horizontal dot-fold" used by TestSweepVsFacePlaneAndPolygonWithThreshold
  * (dotA/dotB, each preceded by its own 2 ps_sub deltas), SegmentHitsPlane
  * (dotA/dotB, direct dot of 2 already-loaded PS vectors) and
- * TestSphereVsOrientedBoxNode (direct dot):
+ * TestCapsuleNodeVsCorners (direct dot):
  *   mul_r  = mul_a * mul_b
  *   madd_r = madd_a * madd_b + mul_r
  *   sum_r  = madd_r.ps0 + mul_r.ps0     (ps_sum0: horizontal fold into ps0)
