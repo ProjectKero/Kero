@@ -1865,7 +1865,7 @@ static inline f32 SweepContactTime(f32 nX, f32 nZ, f32 refOffX, f32 refOffZ, f32
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 97.89% (fuzzy) 44 (objcmp) 44 (rawdiff) equivalent
+ * @note Match: 98.12% (fuzzy) 43 (objcmp) 43 (rawdiff) equivalent
  *
  * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
  * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
@@ -1887,7 +1887,6 @@ s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f
     s32 i;
     Vec *next;
     f32 edgeX;
-    f32 refOffZ;
     f32 radiusSq;
     f32 edgeZ;
     f32 refOffX;
@@ -1912,9 +1911,8 @@ s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f
         if (kSegmentIntersectZero == edgeX && kSegmentIntersectZero == edgeZ) {
             continue;
         }
-        refOffZ = ref->pos.z - cur->z;
         refOffX = ref->pos.x - cur->x;
-        side = edgeX * refOffZ;
+        side = edgeX * (ref->pos.z - cur->z);
         side = -edgeZ * refOffX + side;
         if (side < kSegmentIntersectZero) {
             continue;
@@ -1936,7 +1934,7 @@ s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f
                 f32 pushScale = radius * invDist - kSegmentIntersectOne;
                 f32 dist = nX * dX + nZ * dZ;
 
-                *outT = SweepContactTime(nX, nZ, refOffX, refOffZ, dist, radius);
+                *outT = SweepContactTime(nX, nZ, refOffX, ref->pos.z - cur->z, dist, radius);
                 p->x += dX * pushScale;
                 p->z += dZ * pushScale;
                 return 1;
@@ -1953,7 +1951,7 @@ s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f
             f32 dist = nX * dX + nZ * dZ;
 
             if (dist < radius) {
-                *outT = SweepContactTime(nX, nZ, refOffX, refOffZ, dist, radius);
+                *outT = SweepContactTime(nX, nZ, refOffX, ref->pos.z - cur->z, dist, radius);
                 p->x += nX * (radius - dist);
                 p->z += nZ * (radius - dist);
                 return 1;
