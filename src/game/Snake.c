@@ -296,7 +296,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
 }
 
 /* Once the snake's animation reaches tick 0x258, turns the player toward the snake and hands it
- * on to state 5. */
+ * on to SNAKE_PHASE_GRAB. */
 static inline void ReleaseSnakeCaptive(Actor **rec, SnakeState *st, Actor *player, Actor *actor) {
     (*rec) = st->target;
 
@@ -568,23 +568,23 @@ static inline void TickSnakeAmbientEmerge(Scene *scene, Actor *actor, SnakeState
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (SFX_SNAKE_BITE, then SFX_SNAKE_HOLD), holds it at its mouth while the player shakes the
- * C stick (state 6: up to 5 rounds of the input check), then lets it go with
- * a launch toward (launchAimX, launchAimZ) (state 9), counting one more
+ * C stick (SNAKE_PHASE_HOLD: up to 5 rounds of the input check), then lets it go with
+ * a launch toward (launchAimX, launchAimZ) (SNAKE_PHASE_LAUNCH), counting one more
  * escape toward Bottle Cap #21 "Snake".
  *
- * Runs the SnakeState sub-state machine (`st->state`, 0-17) unless
+ * Runs the SnakeState phase machine (`st->state`, a SnakePhase) unless
  * `st->pauseCount` is set. Most states gate on the level's player being
- * present and on `g_levelData->flags`' 0x800/0x820 bits; the idle states
- * (13-16) put the target back at `home`, hidden, as soon as a player
- * appears. States 3, 4 and 9 measure the XZ distance or direction between
+ * present and on `g_levelData->flags`' 0x800/0x820 bits; the ambient phases
+ * (AMBIENT_POP through AMBIENT_RETREAT) put the target back at `home`, hidden, as soon as a player
+ * appears. CHASE, BITE and LAUNCH measure the XZ distance or direction between
  * the player and the target (or the launch aim) with FastSqrt and
- * FastInvSqrt. State 6 records, for each round, whether the bite
+ * FastInvSqrt. HOLD records, for each round, whether the bite
  * animation's time reached 750 (SetStickWiggleStage(round * 2 + reached)).
- * States 12 and 17 are TickPieceBurstWait and SpawnPieceBurst.
+ * AMBIENT_WAIT and POP_UP are TickPieceBurstWait and SpawnPieceBurst.
  *
  * Always finishes by advancing the target's animation by the frame's
  * `frameDt` and clearing `st->playerNear`; while `st->playerHeld` is set the
- * player is held in pose 8.
+ * player is held in MOVEMENT_POSE_CARRIED.
  */
 s32 TickSnake(Scene *scene, Actor *actor) {
     SnakeExtraData *sub = actor->extraData;
@@ -752,7 +752,7 @@ static void SpawnGrassBurst(Actor *target, s32 value) {
  * @note Match: 100%
  *
  * Touch handler of the snake (DispatchActorHit, code 0xC): when the level's
- * frog is in pose 6, marks the target touched (extra data +0x1F = 1) and
+ * frog is in MOVEMENT_POSE_RESTING, marks the target touched (extra data +0x1F = 1) and
  * returns 1; otherwise returns 0. Reads only the target. The course scripts
  * also call it on other actors through OpHitSnake.
  */
