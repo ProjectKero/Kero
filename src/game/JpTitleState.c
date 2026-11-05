@@ -43,7 +43,8 @@ JpTitleState *g_jpTitleState;
 
 typedef s32 (*JpTitlePhaseFunc)(void *ctx, PadSlot *pad, f32 dt);
 
-/* The title screen's phases, by its state byte. */
+/* The title screen's phase handlers in JpTitlePhase order, indexed by
+ * JpTitleState.phase. */
 JpTitlePhaseFunc g_jpTitlePhaseHandlers[6] = {
     UpdateJpTitleMenuPhase,
     UpdateJpTitleFadeToHubPhase,
@@ -254,8 +255,9 @@ void ExitJpTitleState(void) {
  *
  * After the loop, unless frame updates are suspended
  * (g_frameUpdateSuspended): resets text windows/render state, dispatches on
- * the current phase byte (2 or 3: draw the movie, if any, with
- * DrawMovieFrame; default: DrawJpTitleState), calls
+ * the current phase (JP_TITLE_PHASE_MOVIE_NEW_GAME or
+ * JP_TITLE_PHASE_MOVIE_CONTINUE: draw the movie, if any, with
+ * DrawMovieFrame; otherwise DrawJpTitleState), calls
  * DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords, draws the
  * g_screenFadeOverlay/g_fadeState overlays, restores render state/finishes
  * the frame copy, and, if there is a movie, calls MovieDrawDone on it.
@@ -338,13 +340,15 @@ void UpdateJpTitleState(s32 elapsedFrames) {
  * @note Size: 0x274
  * @note Match: 100%
  *
- * Phase 0: the title screen's main menu, three rows (continue/new game,
- * the VS entry, options). Up/down move the highlight with wrap-around and
- * refresh the panel's text; A (0x100) picks: row 0 starts the game (phase 2
- * for a fresh slot, 3 once the final course is beaten and the slot's byte
- * at +0x42 lacks bit 0x40, otherwise phase 1), row 1 goes to phase 4, row 2
- * loads the options toggles and opens the options menu (phase 5). Phases
- * other than 1 and 4 close the panel first. Returns the chosen phase or -1.
+ * JP_TITLE_PHASE_MENU: the title screen's main menu, three rows
+ * (continue/new game, the VS entry, options). Up/down move the highlight
+ * with wrap-around and refresh the panel's text; A (0x100) picks: row 0
+ * starts the game (JP_TITLE_PHASE_MOVIE_NEW_GAME for a fresh slot,
+ * JP_TITLE_PHASE_MOVIE_CONTINUE once the final course is beaten and the
+ * slot's byte at +0x42 lacks bit 0x40, otherwise JP_TITLE_PHASE_FADE_TO_HUB),
+ * row 1 goes to JP_TITLE_PHASE_FADE_TO_VS_SETUP, row 2 loads the options
+ * toggles and opens the options menu (JP_TITLE_PHASE_OPTIONS). Every choice
+ * but the two fades closes the panel first. Returns the chosen phase or -1.
  */
 s32 UpdateJpTitleMenuPhase(void *arg, PadSlot *pad, f32 dt) {
     JpTitleState *ctx = (JpTitleState *) arg;
@@ -428,8 +432,9 @@ s32 UpdateJpTitleMenuPhase(void *arg, PadSlot *pad, f32 dt) {
  * @note Size: 0x110
  * @note Match: 100%
  *
- * Phase 1: the same fade-out as phase 4 (UpdateJpTitleFadeToVsSetupPhase), ending in the world
- * hub.
+ * JP_TITLE_PHASE_FADE_TO_HUB: the same fade-out as
+ * JP_TITLE_PHASE_FADE_TO_VS_SETUP (UpdateJpTitleFadeToVsSetupPhase), ending
+ * in the world hub.
  */
 s32 UpdateJpTitleFadeToHubPhase(void *arg, PadSlot *pad, f32 dt) {
     JpTitleState *ctx = (JpTitleState *) arg;
@@ -457,12 +462,13 @@ s32 UpdateJpTitleFadeToHubPhase(void *arg, PadSlot *pad, f32 dt) {
  * @note Size: 0x1AC
  * @note Match: 100%
  *
- * Phases 2 and 3: plays a full-screen movie. Step 0 only advances; step 1
- * creates the movie, silences the ambient channel, opens the movie for the
- * phase (phase 2 plays the first path, the other the one at index 0x12) and
- * starts it; step 2 waits for it to stop, then closes it and starts the
- * game: phase 2 begins a level through the Champion/Stroke Play preset
- * event, the other returns to the world hub with the saved hole cleared and
+ * JP_TITLE_PHASE_MOVIE_NEW_GAME and JP_TITLE_PHASE_MOVIE_CONTINUE: plays a
+ * full-screen movie. Step 0 only advances; step 1 creates the movie,
+ * silences the ambient channel, opens the movie for the phase (NEW_GAME
+ * plays the first path, CONTINUE the one at index 0x12) and starts it;
+ * step 2 waits for it to stop, then closes it and starts the game: NEW_GAME
+ * begins a level through the Champion/Stroke Play preset event, CONTINUE
+ * returns to the world hub with the saved hole cleared and
  * bit 0x40 of the slot's byte at +0x42 set. Never changes phase itself.
  */
 s32 UpdateJpTitleMoviePhase(void *arg, PadSlot *pad, f32 dt) {
@@ -515,7 +521,7 @@ s32 UpdateJpTitleMoviePhase(void *arg, PadSlot *pad, f32 dt) {
  * @note Size: 0x110
  * @note Match: 100%
  *
- * Phase 4: fades the screen out (the shared overlay used as a timer from
+ * JP_TITLE_PHASE_FADE_TO_VS_SETUP: fades the screen out (the shared overlay used as a timer from
  * clear to opaque black) and then switches to the VS setup state.
  */
 s32 UpdateJpTitleFadeToVsSetupPhase(void *arg, PadSlot *pad, f32 dt) {
@@ -544,7 +550,7 @@ s32 UpdateJpTitleFadeToVsSetupPhase(void *arg, PadSlot *pad, f32 dt) {
  * @note Size: 0x2C4
  * @note Match: 100%
  *
- * The title screen's options menu (phase 5): three on/off rows. On entry it
+ * The title screen's options menu (JP_TITLE_PHASE_OPTIONS): three on/off rows. On entry it
  * opens the text panel, seeds the three toggles from the save slot's sound
  * mode and flags, and starts on the first row. Up/down (pad bits 0x100008 /
  * 0x200004) move the highlight with wrap-around, the confirm/direction bits
@@ -642,10 +648,10 @@ static inline void BindLoadedTexture(TextureCacheEntry *entry) {
  * @note Match: 100%
  *
  * Draws the JP title screen over the gradient backdrop with the scrolling
- * tiled background. Phases other than 5 show the main menu: the title banner
+ * tiled background. Every phase but JP_TITLE_PHASE_OPTIONS shows the main menu: the title banner
  * and three rows, the highlighted row drawn pulsed (its rectangle scaled about
  * its centre by 1.2f) instead of from the plain row rectangles, then
- * the footer strip. Phase 5 shows the options menu: for each of the three
+ * the footer strip. JP_TITLE_PHASE_OPTIONS shows the options menu: for each of the three
  * options the label and the on/off pair (the lit one chosen by the toggle),
  * the cursor bar at the highlighted option, and the three toggle markers.
  */
