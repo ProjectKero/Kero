@@ -44,27 +44,14 @@ static inline void *CopyBlob(void *src, u32 size) {
     return copy;
 }
 
-/* Adds the `count` shape records from `shape` on (each `offsetTable` apart) to
- * `shapeTable`, readying each one. */
-static inline void RegisterShapeRecords(ShapeTable *shapeTable, ShapeRecord *shape, u32 *offsetTable, s32 count, u32 bias) {
-    s32 i;
+/* Adds `bias` to the texture binding index of each of `shape`'s primitives. */
+static inline void RebasePrimitiveTextures(ShapeRecord *shape, u32 bias) {
+    ShapePrimitive *prim = &shape->firstPrimitive;
     s32 j;
 
-    for (i = 0; i < count; i++) {
-        AppendShapeTableEntry(shapeTable, shape);
-
-        if (shape->flags & SHAPE_RECORD_DISABLED) {
-            shape->faceMesh.next = NULL;
-            shape->faceMesh.unused2A = 0;
-        } else if ((s32) bias > 0) {
-            ShapePrimitive *prim = &shape->firstPrimitive;
-
-            for (j = 0; j < shape->primitiveCount; j++) {
-                prim->textureId = (prim->textureId + bias);
-                prim = BlobOffset(prim, prim->size);
-            }
-        }
-        shape = BlobOffset(shape, offsetTable[i + 1] - offsetTable[i]);
+    for (j = 0; j < shape->primitiveCount; j++) {
+        prim->textureId = (prim->textureId + bias);
+        prim = BlobOffset(prim, prim->size);
     }
 }
 
@@ -73,8 +60,20 @@ static inline void RegisterShapeRecords(ShapeTable *shapeTable, ShapeRecord *sha
 static inline u8 *LoadShapeRecords(ShapeTable *shapeTable, u8 *shapeBlobRaw, s32 count, u32 size, u32 bias) {
     u8 *shapeBlob = CopyBlob(shapeBlobRaw, size);
     u32 *offsetTable = (u32 *) shapeBlob;
+    s32 i;
+    ShapeRecord *shape = (ShapeRecord *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF);
 
-    RegisterShapeRecords(shapeTable, (ShapeRecord *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF), offsetTable, count, bias);
+    for (i = 0; i < count; i++) {
+        AppendShapeTableEntry(shapeTable, shape);
+
+        if (shape->flags & SHAPE_RECORD_DISABLED) {
+            shape->faceMesh.next = NULL;
+            shape->faceMesh.unused2A = 0;
+        } else if ((s32) bias > 0) {
+            RebasePrimitiveTextures(shape, bias);
+        }
+        shape = BlobOffset(shape, offsetTable[i + 1] - offsetTable[i]);
+    }
     return shapeBlob;
 }
 
@@ -138,7 +137,7 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 98.40% (fuzzy) 46 (objcmp) 46 (rawdiff) equivalent
+ * @note Match: 98.40% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
