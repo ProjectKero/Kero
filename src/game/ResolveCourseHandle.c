@@ -44,50 +44,47 @@ static inline void *CopyBlob(void *src, u32 size) {
     return copy;
 }
 
-/**
- * @note Address: 0x800A150C
- * @note Size: 0x36C
- * @note Match: 98.40% (fuzzy) 57 (objcmp) 57 (rawdiff) equivalent
- *
- * Loads the course data at `path` into `scene` (called by LoadStateScene).
- * Frees the tables of a previously loaded course, clears
- * g_actorTable, loads the blob (LoadDvdAssetEntry) and copies
- * its header into g_resolvedCourseHandle. The header describes the blob's
- * sections, parsed in order:
- * - the pool node records, built into scene->poolNodeListHead
- *   (LoadPoolNodeTree);
- * - the texture bindings, appended to the scene's binding cache with their
- *   texture indices rebased past the textures already loaded;
- * - the shape records (with an offset table), appended to the scene's
- *   shape table; disabled shapes lose their face mesh link, and the others'
- *   primitives have their binding ids rebased; kept in scene->shapeBlob;
- * - the textures, registered in the scene's texture cache; kept in
- *   scene->texCacheBlob;
- * - the actor event scripts (LoadKeroScripts).
- * Then frees the blob, rebases the handle's slot ids, stops ambient
- * channels 7 down to 2 and starts the course's ambient tracks on channels
- * 2 and 3 (when set). Always returns 1.
- */
-s32 ResolveCourseHandle(Scene *scene, char **path) {
-    s32 rawSize;
-    ShapeRecord *shape;
-    u32 bindingIndexBias;
+/* Adds the `count` shape records from `shape` on (each `offsetTable` apart) to
+ * `shapeTable`, readying each one. */
+static inline void RegisterShapeRecords(ShapeTable *shapeTable, ShapeRecord *shape, u32 *offsetTable, s32 count, u32 bias) {
     s32 i;
-    void *raw;
-    ResolvedCourseHandle *ch = &g_resolvedCourseHandle;
-    u32 shapeTableGeneration;
-    u32 indexBias;
+    s32 j;
 
-    FREE_IF_USED(scene->shapeBlob);
-    FREE_IF_USED(scene->texCacheBlob);
+    for (i = 0; i < count; i++) {
+        AppendShapeTableEntry(shapeTable, shape);
 
-    memset(g_actorTable, 0, sizeof(g_actorTable));
+        if (shape->flags & SHAPE_RECORD_DISABLED) {
+            shape->faceMesh.next = NULL;
+            shape->faceMesh.unused2A = 0;
+        } else if ((s32) bias > 0) {
+            ShapePrimitive *prim = &shape->firstPrimitive;
 
-    raw = LoadDvdAssetEntry(path, &rawSize);
+            for (j = 0; j < shape->primitiveCount; j++) {
+                prim->textureId = (prim->textureId + bias);
+                prim = BlobOffset(prim, prim->size);
+            }
+        }
+        shape = BlobOffset(shape, offsetTable[i + 1] - offsetTable[i]);
+    }
+}
 
-    indexBias = scene->texObjCache->count;
-    bindingIndexBias = scene->texBindingCache->count;
-    shapeTableGeneration = scene->shapeTable->count;
+/* Copies the `count` shape records (`size` bytes, an offset table first) out of
+ * the loaded file and adds them to `shapeTable`; returns the copy. */
+static inline u8 *LoadShapeRecords(ShapeTable *shapeTable, u8 *shapeBlobRaw, s32 count, u32 size, u32 bias) {
+    u8 *shapeBlob = CopyBlob(shapeBlobRaw, size);
+    u32 *offsetTable = (u32 *) shapeBlob;
+
+    RegisterShapeRecords(shapeTable, (ShapeRecord *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF), offsetTable, count, bias);
+    return shapeBlob;
+}
+
+/* Parses the sections of the course blob at `raw` (header copied to `ch`)
+ * into `scene`. The biases are the counts of textures, shapes and texture
+ * bindings the scene already had; the new records' indices are rebased past
+ * them. The pragma lets it inline: it is bigger than the default limit. */
+#pragma inline_max_size(1000)
+static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, void *raw, u32 indexBias, u32 shapeTableGeneration, u32 bindingIndexBias) {
+    s32 i;
 
     memcpy(ch, raw, sizeof(ResolvedCourseHandle));
 
@@ -108,29 +105,8 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         s32 count = ch->shapeRecordCount;
         u32 size = ch->shapeRecordSize;
         u8 *shapeBlobRaw = BlobOffset(raw, ch->shapeRecordOffset);
-        ShapeTable *shapeTable = scene->shapeTable;
-        u8 *shapeBlob = CopyBlob(shapeBlobRaw, size);
-        s32 j;
-        u32 *offsetTable = (u32 *) shapeBlob;
 
-        shape = (ShapeRecord *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF);
-        for (i = 0; i < count; i++) {
-            AppendShapeTableEntry(shapeTable, shape);
-
-            if (shape->flags & SHAPE_RECORD_DISABLED) {
-                shape->faceMesh.next = NULL;
-                shape->faceMesh.unused2A = 0;
-            } else if ((s32) bindingIndexBias > 0) {
-                ShapePrimitive *prim = &shape->firstPrimitive;
-
-                for (j = 0; j < shape->primitiveCount; j++) {
-                    prim->textureId = (prim->textureId + bindingIndexBias);
-                    prim = BlobOffset(prim, prim->size);
-                }
-            }
-            shape = BlobOffset(shape, offsetTable[i + 1] - offsetTable[i]);
-        }
-        scene->shapeBlob = shapeBlob;
+        scene->shapeBlob = LoadShapeRecords(scene->shapeTable, shapeBlobRaw, count, size, bindingIndexBias);
     }
 
     if (ch->texCacheRecordCount != 0) {
@@ -156,6 +132,50 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u32 *eventBlob = CopyBlob(eventBlobRaw, size);
         LoadKeroScripts(scene->vm, eventBlob);
     }
+}
+#pragma inline_max_size reset
+
+/**
+ * @note Address: 0x800A150C
+ * @note Size: 0x36C
+ * @note Match: 98.40% (fuzzy) 46 (objcmp) 46 (rawdiff) equivalent
+ *
+ * Loads the course data at `path` into `scene` (called by LoadStateScene).
+ * Frees the tables of a previously loaded course, clears
+ * g_actorTable, loads the blob (LoadDvdAssetEntry) and copies
+ * its header into g_resolvedCourseHandle. The header describes the blob's
+ * sections, parsed in order:
+ * - the pool node records, built into scene->poolNodeListHead
+ *   (LoadPoolNodeTree);
+ * - the texture bindings, appended to the scene's binding cache with their
+ *   texture indices rebased past the textures already loaded;
+ * - the shape records (with an offset table), appended to the scene's
+ *   shape table; disabled shapes lose their face mesh link, and the others'
+ *   primitives have their binding ids rebased; kept in scene->shapeBlob;
+ * - the textures, registered in the scene's texture cache; kept in
+ *   scene->texCacheBlob;
+ * - the actor event scripts (LoadKeroScripts).
+ * Then frees the blob, rebases the handle's slot ids, stops ambient
+ * channels 7 down to 2 and starts the course's ambient tracks on channels
+ * 2 and 3 (when set). Always returns 1.
+ */
+s32 ResolveCourseHandle(Scene *scene, char **path) {
+    s32 rawSize;
+    s32 i;
+    ResolvedCourseHandle *ch = &g_resolvedCourseHandle;
+    u32 indexBias;
+    void *raw;
+
+    FREE_IF_USED(scene->shapeBlob);
+    FREE_IF_USED(scene->texCacheBlob);
+
+    memset(g_actorTable, 0, sizeof(g_actorTable));
+
+    raw = LoadDvdAssetEntry(path, &rawSize);
+
+    indexBias = scene->texObjCache->count;
+
+    LoadCourseSections(scene, ch, raw, indexBias, scene->shapeTable->count, scene->texBindingCache->count);
 
     Z_Free(raw);
 
