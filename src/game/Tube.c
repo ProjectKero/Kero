@@ -223,10 +223,10 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     }
     velocity.y = 0.0f;
     NormalizeVec3Into(&playerExtra->moveDir, &velocity);
-    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+    if (g_resolvedCourseHandle.courseEventId != 0) {
         SplitFloatToFloat(&whole, playerExtra->stateTime + scene->frameDt);
         if (whole > playerExtra->stateTime) {
-            StartKeroEvent(scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 7, 0);
+            StartKeroEvent(scene->vm, g_resolvedCourseHandle.courseEventId, 7, 0);
         }
     }
 }

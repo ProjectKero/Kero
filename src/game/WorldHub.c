@@ -100,15 +100,15 @@ Vec g_worldHubCameraRestPos = {0.0f, 1.2f, -4.5f};
 Vec g_worldHubCameraTiltPos = {1.65f, 1.69f, -0.39f};
 
 static WorldHubSubstepFn sWorldHubSubsteps[12] = {
-    UpdateCourseSelectIdle,
-    UpdateCourseSelectHintMenu,
-    UpdateCourseSelectHintSubmenu,
-    UpdateCourseSelectHintCategoryBrowser,
-    UpdateCourseSelectTransitionOut,
-    UpdateCourseSelectPlanetTilt,
-    UpdateCourseSelectPlanetTilt,
-    UpdateCourseSelectSelection,
-    HoldWorldHubPhase,
+    UpdateWorldHubIdle,
+    UpdateWorldHubMenu,
+    UpdateWorldHubQuitMenu,
+    UpdateWorldHubGoodsBrowser,
+    UpdateWorldHubTransitionOut,
+    UpdateWorldHubPlanetTilt,
+    UpdateWorldHubPlanetTilt,
+    UpdateWorldHubCourseSelect,
+    UpdateWorldHubHold,
     UpdateWorldHubMovie,
     StartChampionCourse,
     UpdateWorldHubUnlockNotices,
@@ -223,8 +223,8 @@ static inline void DrawDigitGlyphs(WorldHubState *state) {
 }
 
 /* Applies the save slot's pending unlocks (ids from 0x33, until a 0): ids
- * from 0x55 mark a hint seen and, the first time, set that key's progress;
- * the others mark their hint seen and show their FUV object. */
+ * from 0x55 unlock a frog and, the first time, start its growth at an egg;
+ * the others unlock a goods item and show its FUV object. */
 static inline void ApplyPendingUnlocks(WorldHubState *state) {
     s32 i;
 
@@ -240,15 +240,15 @@ static inline void ApplyPendingUnlocks(WorldHubState *state) {
         n = id - 0x33;
         if (n >= 0x22) {
             bit = (s64) 1 << n;
-            if ((slot->hintSeen & bit) == 0) {
-                slot->hintSeen |= bit;
+            if ((slot->unlockedItems & bit) == 0) {
+                slot->unlockedItems |= bit;
                 if (g_currentSaveSlot->frogGrowth[n - 0x17] == FROG_GROWTH_NONE) {
                     g_currentSaveSlot->frogGrowth[n - 0x17] = FROG_GROWTH_EGG;
                 }
             }
         } else {
             bit = (s64) 1 << n;
-            slot->hintSeen |= bit;
+            slot->unlockedItems |= bit;
             g_currentSaveSlot->fuvObjectsShown &= ~bit;
             ToggleFuvObject(state, n);
         }
@@ -325,8 +325,8 @@ void InitWorldHubState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    g_selectScreenState.courseSelect = Z_Malloc(sizeof(WorldHubState));
-    state = g_selectScreenState.courseSelect;
+    g_selectScreenState.worldHub = Z_Malloc(sizeof(WorldHubState));
+    state = g_selectScreenState.worldHub;
     memset(state, 0, sizeof(WorldHubState));
     state->phase = WORLD_HUB_PHASE_IDLE;
     SetDvdReadMode(1);
@@ -486,7 +486,7 @@ void InitWorldHubState(void) {
  */
 void ExitWorldHubState(void) {
     s32 i;
-    WorldHubState *state = g_selectScreenState.courseSelect;
+    WorldHubState *state = g_selectScreenState.worldHub;
 
     SetAmbientSoundChannel(0, 0);
     StopAmbientTrack(3);
@@ -507,7 +507,7 @@ void ExitWorldHubState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
-    FREE(g_selectScreenState.courseSelect);
+    FREE(g_selectScreenState.worldHub);
 }
 
 /**
@@ -525,14 +525,14 @@ void ExitWorldHubState(void) {
  * WORLD_HUB_PHASE_HOLD, WORLD_HUB_PHASE_MOVIE and
  * WORLD_HUB_PHASE_START_COURSE, the movie and its subtitles; then the
  * scrolling tile (WORLD_HUB_PHASE_TILT_IN), the course list
- * (WORLD_HUB_PHASE_SELECTION) or the digit panel (WORLD_HUB_PHASE_HOLD);
+ * (WORLD_HUB_PHASE_COURSE_SELECT) or the digit panel (WORLD_HUB_PHASE_HOLD);
  * then widgets,
  * popups, the pause boxes (box 0 for a plain pause, box 1 for the quit
  * Yes/No) and both fades.
  */
 void UpdateWorldHubState(s32 elapsedFrames) {
     s32 tick;
-    WorldHubState *state = g_selectScreenState.courseSelect;
+    WorldHubState *state = g_selectScreenState.worldHub;
     Scene *scene = g_scene;
     f32 frameDt = 1.0f / 30.0f;
 
@@ -585,7 +585,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         ResetRenderState();
 
         if (state->phase != WORLD_HUB_PHASE_MOVIE && state->phase != WORLD_HUB_PHASE_HOLD && state->phase != WORLD_HUB_PHASE_START_COURSE) {
-            if (state->phase == WORLD_HUB_PHASE_SELECTION) {
+            if (state->phase == WORLD_HUB_PHASE_COURSE_SELECT) {
                 DrawWorldHubScene(state, scene, elapsedFrames * frameDt);
             } else {
                 f32 plane[4];
@@ -617,7 +617,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
                 DrawTiledScrollBackground(&sScrollTileRect, 1, MTRandomSmall() & 0x7F, 0x80, 0x80);
             }
             break;
-        case WORLD_HUB_PHASE_SELECTION:
+        case WORLD_HUB_PHASE_COURSE_SELECT:
             if (state->skipCourseList == 0) {
                 DrawWorldHubCourseList(state);
             }
@@ -686,7 +686,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
  * is back in pose 0 playing animation 0, then re-arm a 7.5-22.5 second
  * wait and go back to WAIT.
  */
-void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *player, SceneView *view, PadSlot *pad,
+void SteerWorldHubPlayer(WorldHubState *state, WorldHubIdleTimer *player, SceneView *view, PadSlot *pad,
                                        f32 dt) {
     s32 stickX;
     s32 stickY;
@@ -810,13 +810,13 @@ static inline void StepPosedModelIdle(WorldHubState *state, f32 dt) {
  * With a Bottle Cap, unlock or clip notice pending (and no transition),
  * goes to WORLD_HUB_PHASE_UNLOCK_NOTICES to show it.
  *
- * Otherwise the player walks and idles (UpdateCourseSelectPickerHighlight)
+ * Otherwise the player walks and idles (SteerWorldHubPlayer)
  * and the posed character plays a random idle pose (6-9) every 10-20
  * seconds. A starts the event of the model the player points at, and
  * ends both characters' idle poses.
  *
  */
-s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
+s32 UpdateWorldHubIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
     SceneView *view;
 
@@ -848,7 +848,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
         return WORLD_HUB_PHASE_UNLOCK_NOTICES;
     }
 
-    UpdateCourseSelectPickerHighlight(state, &state->player, view, pad, dt);
+    SteerWorldHubPlayer(state, &state->player, view, pad, dt);
 
     StepPosedModelIdle(state, dt);
 
@@ -890,16 +890,17 @@ static inline void CloseHubPopup(WorldHubState *state) {
  * @note Size: 0x114
  * @note Match: 100%
  *
- * WORLD_HUB_PHASE_HINT_MENU: the first frame opens help popup kind 7
- * (four lines) with pad repeat. Every frame the player stands still. Once a
- * line is chosen the popup closes and the pad lock is released: line 3
- * opens WORLD_HUB_PHASE_HINT_SUBMENU, line 4
- * WORLD_HUB_PHASE_HINT_CATEGORY_BROWSER, and any other line returns to
- * WORLD_HUB_PHASE_IDLE, first starting the course's hazard sound event
- * with the chosen line. The event scripts open it with
- * OpOpenWorldHubHintMenu.
+ * WORLD_HUB_PHASE_MENU, the hub menu: the first frame opens popup kind 7
+ * ("Open Picwick's Menu", "Contact the King (Save Game)", "View Gallery",
+ * "Quit Game", and in Japanese a fifth line, "Shopping Goods") with pad
+ * repeat. Every frame the player stands still. Once a line is chosen the
+ * popup closes and the pad lock is released: line 3 (quit) opens
+ * WORLD_HUB_PHASE_QUIT_MENU, line 4 WORLD_HUB_PHASE_GOODS_BROWSER, and any
+ * other line returns to WORLD_HUB_PHASE_IDLE, first starting the course
+ * event with the chosen line so the scripts handle it. The event scripts open it with
+ * OpOpenWorldHubMenu.
  */
-s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
+s32 UpdateWorldHubMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
     SceneView *view = g_scene->activeView;
 
@@ -914,16 +915,16 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
 
         switch (result) {
         default: {
-            s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
-            if (hazardSoundSlot != 0) {
-                StartKeroEvent(g_scene->vm, hazardSoundSlot, 0, result);
+            s16 courseEventId = g_resolvedCourseHandle.courseEventId;
+            if (courseEventId != 0) {
+                StartKeroEvent(g_scene->vm, courseEventId, 0, result);
             }
             return WORLD_HUB_PHASE_IDLE;
         }
         case 3:
-            return WORLD_HUB_PHASE_HINT_SUBMENU;
+            return WORLD_HUB_PHASE_QUIT_MENU;
         case 4:
-            return WORLD_HUB_PHASE_HINT_CATEGORY_BROWSER;
+            return WORLD_HUB_PHASE_GOODS_BROWSER;
         }
     }
     return -1;
@@ -934,22 +935,23 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x124
  * @note Match: 100%
  *
- * WORLD_HUB_PHASE_HINT_SUBMENU, reached from the hint menu's
- * (WORLD_HUB_PHASE_HINT_MENU) "line 3" choice and built the same way. The
- * first frame opens a 3-line hint/message box widget via `SetupHelpPopupWidget(8, 0,
+ * WORLD_HUB_PHASE_QUIT_MENU, reached from the hub menu's
+ * (WORLD_HUB_PHASE_MENU) "line 3" choice and built the same way. The
+ * first frame opens the 3-line quit menu ("Save and Quit", "Quit without
+ * saving", "Return") via `SetupHelpPopupWidget(8, 0,
  * GetResourceSlot(9))` (kind 8: see game/SetupHelpPopupWidget.c's own
  * kind switch - box position (0xAC,0xA4), 3-line per-language `g_helpPopupTexts6`
- * hint table).
+ * table).
  *
  * On completion: line 0 -> WORLD_HUB_PHASE_IDLE, first notifying
- * `StartKeroEvent(g_scene->0x44, hazardSoundSlot, 0, 3)` IF
- * `g_resolvedCourseHandle`'s own `hazardSoundSlot` field
+ * `StartKeroEvent(g_scene->0x44, courseEventId, 0, 3)` IF
+ * `g_resolvedCourseHandle`'s own `courseEventId` field
  * (include/game/ResolvedCourseHandle.h) is nonzero; line 1 -> sets
  * `state->pendingTransitionKind = 4` (back to the front end) and goes to
  * WORLD_HUB_PHASE_TRANSITION_OUT; any other line -> back to
- * WORLD_HUB_PHASE_HINT_MENU.
+ * WORLD_HUB_PHASE_MENU.
  */
-s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
+s32 UpdateWorldHubQuitMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
     SceneView *view = g_scene->activeView;
 
@@ -964,9 +966,9 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
 
         switch (result) {
         case 0: {
-            s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
-            if (hazardSoundSlot != 0) {
-                StartKeroEvent(g_scene->vm, hazardSoundSlot, 0, 3);
+            s16 courseEventId = g_resolvedCourseHandle.courseEventId;
+            if (courseEventId != 0) {
+                StartKeroEvent(g_scene->vm, courseEventId, 0, 3);
             }
             return WORLD_HUB_PHASE_IDLE;
         }
@@ -974,7 +976,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->pendingTransitionKind = 4;
             return WORLD_HUB_PHASE_TRANSITION_OUT;
         default:
-            return WORLD_HUB_PHASE_HINT_MENU;
+            return WORLD_HUB_PHASE_MENU;
         }
     }
     return -1;
@@ -985,21 +987,23 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x170
  * @note Match: 100%
  *
- * WORLD_HUB_PHASE_HINT_CATEGORY_BROWSER, reached from the hint menu's
- * (WORLD_HUB_PHASE_HINT_MENU) "line 4" choice; the deepest tier of the hint
- * menus. Its steps (`phaseStep`):
+ * WORLD_HUB_PHASE_GOODS_BROWSER, reached from the hub menu's
+ * (WORLD_HUB_PHASE_MENU) "line 4" choice ("Shopping Goods", a line only the
+ * Japanese menu has); browses the unlocked goods and shows or hides
+ * them. Its steps (`phaseStep`):
  *
- * - 0: opens a 4-line "category" hint widget via
+ * - 0: opens the 4-line goods category menu (toys, objects, fashion,
+ *   makeover) via
  *   `SetupHelpPopupWidget(9, 0, GetResourceSlot(9))` (kind 9: see
- *   game/SetupHelpPopupWidget.c's own kind switch - box (0x9C,0x98), `g_helpPopupStyleTexts`
- *   table, plus its own per-category "already seen" bit tests) into
+ *   game/SetupHelpPopupWidget.c's own kind switch - box (0x9C,0x98), `g_goodsCategoryNames`
+ *   table, plus its own per-category "none unlocked" bit tests) into
  *   `state->activePopupWidget`; advances its own sub-state to 1.
  * - 1: polls that widget. Once a category line is chosen: if the result
  *   is negative, closes the widget and goes back up to
- *   WORLD_HUB_PHASE_HINT_MENU. Otherwise opens a SECOND, detail-list widget
+ *   WORLD_HUB_PHASE_MENU. Otherwise opens a SECOND, detail-list widget
  *   via `SetupHelpPopupWidget(10 + category, 0, GetResourceSlot(9))` - kinds 10-13 are
- *   game/SetupHelpPopupWidget.c's own per-bit-range savedata "hints
- *   seen" scan/list displays, one per category - clears bit 0x4000 of
+ *   game/SetupHelpPopupWidget.c's own per-bit-range unlocked-goods
+ *   lists, one per category - clears bit 0x4000 of
  *   that new widget's own +0x28 flags halfword (real per-bit meaning
  *   unconfirmed), and advances its own sub-state to 2.
  * - 2: polls the detail widget. Once finished: a result of exactly -1
@@ -1011,7 +1015,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * Every frame (regardless of sub-state), keeps the player standing
  * (SteerActorWithStick with a centred stick), as its two sibling phases do.
  */
-s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f32 dt) {
+s32 UpdateWorldHubGoodsBrowser(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
     SceneView *view = g_scene->activeView;
 
@@ -1028,7 +1032,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
             if (result < 0) {
                 state->activePopupWidget = NULL;
                 ClearPadSlotFlags(1);
-                return WORLD_HUB_PHASE_HINT_MENU;
+                return WORLD_HUB_PHASE_MENU;
             }
             state->activePopupWidget = SetupHelpPopupWidget(result + 0xA, 0, GetResourceSlot(9));
             state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;
@@ -1123,16 +1127,15 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
  * 2 -> GAME_STATE_SAVE_SCREEN, 4 -> GAME_STATE_FRONT_END,
  * 5 -> GAME_STATE_BOTTLE_CAP; 3 and any other value do nothing. Each sets
  * `g_nextGameStateIndex` and the GAME_STATE_FLAG_TRANSITION_PENDING bit of
- * `g_gameStateFlags` (see include/game/GameState.h). Within this hint-menu
- * family `state->pendingTransitionKind` is only set to 4 (by
- * UpdateCourseSelectHintSubmenu's "line 1" choice);
- * RequestCourseSelectTransitionOut sets the others.
+ * `g_gameStateFlags` (see include/game/GameState.h). Within the hub menus `state->pendingTransitionKind` is only set to 4 (by
+ * UpdateWorldHubQuitMenu's "line 1" choice);
+ * RequestWorldHubTransitionOut sets the others.
  *
  * It never returns a new phase (always -1): the screen change happens
  * through g_nextGameStateIndex/g_gameStateFlags, like every other game
  * state's exit.
  */
-s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) {
+s32 UpdateWorldHubTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->phaseStep == 0) {
         f32 zero = 0.0f;
         state->phaseStep = 1;
@@ -1175,7 +1178,7 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
  * @note Match: 100%
  *
  * Starts the world hub's transition out (WORLD_HUB_PHASE_TRANSITION_OUT,
- * `UpdateCourseSelectTransitionOut`), which picks the next GAME_STATE
+ * `UpdateWorldHubTransitionOut`), which picks the next GAME_STATE
  * from `pendingTransitionKind` once fading out finishes.
  * Sets `g_levelTransitionParams[1] = 0xFF` unconditionally; if `kind` is
  * 0, stores `ctxOrId + 8` into `g_pendingStageIndex` and clears
@@ -1185,12 +1188,12 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
  * latches WorldHubState's own `pendingTransitionKind` to `kind`,
  * `prevPhase` to the current `phase`, `phase` to 4, and resets `phaseStep`
  * to 0. The meaning of `g_currentSaveSlot`'s +0x41 byte and of `ctxOrId`
- * is unknown. Called from `OpRequestCourseSelectTransitionOut`
+ * is unknown. Called from `OpRequestWorldHubTransitionOut`
  * through `g_keroNatives`, with `kind`/`ctxOrId`
  * taken from the script arguments, so which `kind` values (0-5) are
  * passed in practice is unknown.
  */
-void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
+void RequestWorldHubTransitionOut(s32 kind, s32 ctxOrId) {
     g_levelTransitionParams.courseIndex = 0xFF;
     if (kind == 0) {
         g_pendingStageIndex = (ctxOrId + 8);
@@ -1199,10 +1202,10 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_SAVE_SCREEN;
     }
-    g_selectScreenState.courseSelect->pendingTransitionKind = kind;
-    g_selectScreenState.courseSelect->prevPhase = g_selectScreenState.courseSelect->phase;
-    g_selectScreenState.courseSelect->phase = WORLD_HUB_PHASE_TRANSITION_OUT;
-    g_selectScreenState.courseSelect->phaseStep = 0;
+    g_selectScreenState.worldHub->pendingTransitionKind = kind;
+    g_selectScreenState.worldHub->prevPhase = g_selectScreenState.worldHub->phase;
+    g_selectScreenState.worldHub->phase = WORLD_HUB_PHASE_TRANSITION_OUT;
+    g_selectScreenState.worldHub->phaseStep = 0;
 }
 
 /**
@@ -1221,7 +1224,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
  * hub characters. Then it raises the blend, the planet slerping along
  * with the camera and the world's highlight fading in; once done it
  * plays SFX_PLANET_TURNED_IN and waits half a second before flagging the posed character (0x40)
- * and going on to WORLD_HUB_PHASE_SELECTION (WORLD_HUB_PHASE_HOLD with
+ * and going on to WORLD_HUB_PHASE_COURSE_SELECT (WORLD_HUB_PHASE_HOLD with
  * skipCourseList set).
  *
  * WORLD_HUB_PHASE_TILT_BACK clears that flag, plays SFX_COURSE_SELECT_CLOSE,
@@ -1230,7 +1233,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
  *
  * Past half-way, the texture binding slot4TexBinding fades in.
  */
-s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
+s32 UpdateWorldHubPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     SceneView *view = &g_scene->views[0];
     s32 newPhase = -1;
     AlignedQuaternion quat;
@@ -1282,7 +1285,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         case 2:
             state->pulsePhase += dt;
             if (state->pulsePhase > 0.5f) {
-                s32 next = (state->skipCourseList != 0) + WORLD_HUB_PHASE_SELECTION; /* or WORLD_HUB_PHASE_HOLD */
+                s32 next = (state->skipCourseList != 0) + WORLD_HUB_PHASE_COURSE_SELECT; /* or WORLD_HUB_PHASE_HOLD */
 
                 state->posed.actor->flags |= ACTOR_FLAG_HIDDEN;
                 newPhase = next;
@@ -1376,7 +1379,7 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
  * @note Size: 0x6B8
  * @note Match: 100%
  *
- * WORLD_HUB_PHASE_SELECTION, picking a world and course. The first frame opens
+ * WORLD_HUB_PHASE_COURSE_SELECT, picking a world and course. The first frame opens
  * the name widget. Holding X only raises the help overlay.
  *
  * While the carousel turns (target != current world) it advances
@@ -1391,7 +1394,7 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
  * next/previous world (wrapping over five), which also refreshes the
  * widget. Moves play 0x177.
  */
-s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
+s32 UpdateWorldHubCourseSelect(WorldHubState *state, PadSlot *pad, f32 dt) {
     WorldHubWorld *world;
     s32 sound;
 
@@ -1509,7 +1512,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
  *
  * WORLD_HUB_PHASE_HOLD: always stays; the event scripts move the hub on.
  */
-s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
+s32 UpdateWorldHubHold(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
 }
 
@@ -1884,7 +1887,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
         DrawItemList *binding = GetTextureCacheSlot(
             g_renderState.texBindingCache, GetActorShape(slot)->firstPrimitive.textureId);
 
-        binding->items->texIndex = g_selectScreenState.courseSelect->overrideTextureId;
+        binding->items->texIndex = g_selectScreenState.worldHub->overrideTextureId;
     }
 
     if ((light = AddSceneLight(scene->lights)) != NULL) {
@@ -1995,7 +1998,7 @@ s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
  * OpPlayWorldHubMovie.
  */
 void PlayWorldHubMovie(s32 movieIndex) {
-    WorldHubState *state = g_selectScreenState.courseSelect;
+    WorldHubState *state = g_selectScreenState.worldHub;
     Movie *movie;
     TextWindowState *textWindow;
 
@@ -2036,8 +2039,8 @@ void PlayWorldHubMovie(s32 movieIndex) {
  * GAME_STATE_WORLD_HUB (3).
  */
 void *GetWorldHubPlayer(void) {
-    if (g_selectScreenState.courseSelect != NULL) {
-        return g_selectScreenState.courseSelect->models[0];
+    if (g_selectScreenState.worldHub != NULL) {
+        return g_selectScreenState.worldHub->models[0];
     }
     return NULL;
 }
@@ -2116,15 +2119,15 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
 
 /* The model (other than the player) the player is pointing at: within
  * 1.5 on the ground and within 30 degrees of the player's facing. Called by
- * UpdateCourseSelectIdle. */
+ * UpdateWorldHubIdle. */
 static Actor *FindPointedModel(Actor *player) {
     s32 i;
     Actor *model;
 
-    for (i = 0; i < g_selectScreenState.courseSelect->modelCount; i++) {
+    for (i = 0; i < g_selectScreenState.worldHub->modelCount; i++) {
         Vec toModel;
 
-        model = g_selectScreenState.courseSelect->models[i];
+        model = g_selectScreenState.worldHub->models[i];
 
         if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
             SubVecXZ(&toModel, &model->pos, &player->pos);

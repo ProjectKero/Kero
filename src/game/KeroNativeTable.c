@@ -342,7 +342,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpPlayStreamTrack, /* 0x249 */
     OpStopMusicStream, /* 0x24A */
     OpInitUfo, /* 0x24B */
-    OpAdvanceCourseSelectPhase, /* 0x24C */
+    OpTiltWorldHubPlanet, /* 0x24C */
     OpSetPlayerPendingItem, /* 0x24D */
     OpAddItemToInventory, /* 0x24E */
     OpInitBlackHolePair, /* 0x24F */
@@ -353,7 +353,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitMeteorCrater, /* 0x254 */
     OpAppendWaterSplashFrame, /* 0x255 */
     OpStartWaterSplash, /* 0x256 */
-    OpRequestCourseSelectTransitionOut, /* 0x257 */
+    OpRequestWorldHubTransitionOut, /* 0x257 */
     RequestScorecardTransition, /* 0x258 */
     OpRequestScorecardTransition, /* 0x259 */
     OpClearWeightedRollTables, /* 0x25A */
@@ -500,7 +500,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetAmbientSoundChannelVolume, /* 0x2E7 */
     OpApplyUnlockMask, /* 0x2E8 */
     SetResultToUnlockMask, /* 0x2E9 */
-    OpOpenWorldHubHintMenu, /* 0x2EA */
+    OpOpenWorldHubMenu, /* 0x2EA */
     OpPreloadMusicTrack, /* 0x2EB */
     OpIsWorldHubMoviePlaying, /* 0x2EC */
     OpSetLandingViewHeight, /* 0x2ED */

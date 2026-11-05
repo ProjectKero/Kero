@@ -477,10 +477,10 @@ s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
     Vec delta;
 
     ctx->time += scene->frameDt;
-    if (rider != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
+    if (rider != NULL && g_resolvedCourseHandle.courseEventId != 0) {
         ctx->eventTimer += scene->frameDt;
         if (ctx->eventTimer >= 2.0f) {
-            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 4, 0);
+            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 4, 0);
             ctx->eventTimer -= 2.0f;
         }
     }

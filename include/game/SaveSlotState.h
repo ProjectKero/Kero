@@ -201,10 +201,11 @@ typedef struct SaveSlotData {
                     * as nonzero by actor-event handlers
                     * (OpAmbientSoundChannelIfEnabled, OpCheckMusicEnabled). */
     u8 seVolume; /* +0xB7 - see include/game/GameSettings.h. */
-    s64 hintSeen; /* +0xB8 - one bit per hint/tutorial line already shown;
-                    * see game/SetupHelpPopupWidget.c. */
+    s64 unlockedItems; /* +0xB8 - one bit per unlocked item: goods 0-0x21
+                         * (toys, objects, fashion, makeover; see HelpPopup.c),
+                         * frogs from 0x22 (see WorldHub.c ApplyPendingUnlocks). */
     u64 fuvObjectsShown; /* +0xC0 - one bit per FUV object; see
-                           * UpdateCourseSelectHintCategoryBrowser's
+                           * UpdateWorldHubGoodsBrowser's
                            * ToggleFuvObject. */
     u8 controllerLayout; /* +0xC8 - see include/game/GameSettings.h. */
     u8 pendingUnlocks[0x27]; /* +0xC9 - unlock ids (0 ends the list) the world hub

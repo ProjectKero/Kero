@@ -344,7 +344,7 @@
 329 OpPlayStreamTrack
 330 OpStopMusicStream
 331 OpInitUfo
-332 OpAdvanceCourseSelectPhase
+332 OpTiltWorldHubPlanet
 333 OpSetPlayerPendingItem
 334 OpAddItemToInventory
 335 OpInitBlackHolePair
@@ -355,7 +355,7 @@
 340 OpInitMeteorCrater
 341 OpAppendWaterSplashFrame
 342 OpStartWaterSplash
-343 OpRequestCourseSelectTransitionOut
+343 OpRequestWorldHubTransitionOut
 344 RequestScorecardTransition
 345 OpRequestScorecardTransition
 346 OpClearWeightedRollTables
@@ -502,7 +502,7 @@
 487 OpSetAmbientSoundChannelVolume
 488 OpApplyUnlockMask
 489 SetResultToUnlockMask
-490 OpOpenWorldHubHintMenu
+490 OpOpenWorldHubMenu
 491 OpPreloadMusicTrack
 492 OpIsWorldHubMoviePlaying
 493 OpSetLandingViewHeight

@@ -363,8 +363,8 @@ void FinishChampionLevelLoad(LevelData *level) {
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
     level->landingViewHeight = 25.0f;
     /* Inline copy of StartCourseEvent: calling it changes this function's code. */
-    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
+    if (g_resolvedCourseHandle.courseEventId != 0) {
+        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 0, level->turnsTaken);
     }
     if (level->levelMode == LEVEL_MODE_VS_MATCH_PLAY || level->levelMode == LEVEL_MODE_VS_SUDDEN_DEATH) {
         level->playerStates[1].score = 0;
@@ -898,8 +898,8 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 slotRec->launchBoostPending = 0U;
             }
             /* Inline copy of StartCourseEvent: calling it changes this function's code. */
-            if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
+            if (g_resolvedCourseHandle.courseEventId != 0) {
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 0, level->turnsTaken);
             }
             if (((s8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
                 StartKeroFiberAt(g_scene->vm, slotRec->cpuAiScript, level->activePlayer, slotRec->character);

@@ -147,7 +147,7 @@ void InitPlanetSelectState(void) {
         slot2->rot[2].x = 0.0f;
         slot2->rot[2].y = 0.0f;
         slot2->rot[2].z = -1.0f;
-        SetupWorldHubScene(g_selectScreenState.courseSelect, scene);
+        SetupWorldHubScene(g_selectScreenState.worldHub, scene);
     }
 
     SetSyncDvdRead();

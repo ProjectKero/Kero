@@ -503,7 +503,7 @@ L008B8:
   008CE  0x0019  OpPushImmediate16 3
   008D0  0x0019  OpPushImmediate16 0
   008D2  0x0019  OpPushImmediate16 2
-  008D4  0x0257  native OpRequestCourseSelectTransitionOut
+  008D4  0x0257  native OpRequestWorldHubTransitionOut
   008D5  0x001d  OpDrop 2
   008D7  0x001c  OpPop
   008D8  0x0019  OpPushImmediate16 1
@@ -573,7 +573,7 @@ L0091D:
   00933  0x0019  OpPushImmediate16 3
   00935  0x0019  OpPushImmediate16 0
   00937  0x0019  OpPushImmediate16 2
-  00939  0x0257  native OpRequestCourseSelectTransitionOut
+  00939  0x0257  native OpRequestWorldHubTransitionOut
   0093A  0x001d  OpDrop 2
   0093C  0x001c  OpPop
   0093D  0x0019  OpPushImmediate16 1
@@ -772,7 +772,7 @@ L00A38:
   00A49  0x0019  OpPushImmediate16 3
   00A4B  0x0019  OpPushImmediate16 0
   00A4D  0x0019  OpPushImmediate16 2
-  00A4F  0x0257  native OpRequestCourseSelectTransitionOut
+  00A4F  0x0257  native OpRequestWorldHubTransitionOut
   00A50  0x001d  OpDrop 2
   00A52  0x001c  OpPop
   00A53  0x002e  OpEnd
@@ -990,7 +990,7 @@ entry_3:
   00B69  0x0019  OpPushImmediate16 -1
   00B6B  0x0023  OpStoreTopToIndirect
   00B6C  0x0019  OpPushImmediate16 0
-  00B6E  0x02ea  native OpOpenWorldHubHintMenu
+  00B6E  0x02ea  native OpOpenWorldHubMenu
   00B6F  0x001c  OpPop
 L00B70:
   00B70  0x0031  OpPushGlobal 4096
@@ -1077,7 +1077,7 @@ L00BDE:
   00BE5  0x0019  OpPushImmediate16 2
   00BE7  0x0019  OpPushImmediate16 0
   00BE9  0x0019  OpPushImmediate16 2
-  00BEB  0x0257  native OpRequestCourseSelectTransitionOut
+  00BEB  0x0257  native OpRequestWorldHubTransitionOut
   00BEC  0x001d  OpDrop 2
   00BEE  0x001c  OpPop
   00BEF  0x0013  OpJumpRelative2 -> L00C1E
@@ -1089,7 +1089,7 @@ L00BF1:
   00BF8  0x0019  OpPushImmediate16 5
   00BFA  0x0019  OpPushImmediate16 0
   00BFC  0x0019  OpPushImmediate16 2
-  00BFE  0x0257  native OpRequestCourseSelectTransitionOut
+  00BFE  0x0257  native OpRequestWorldHubTransitionOut
   00BFF  0x001d  OpDrop 2
   00C01  0x001c  OpPop
   00C02  0x0013  OpJumpRelative2 -> L00C1E
@@ -1106,7 +1106,7 @@ L00C04:
   00C12  0x0019  OpPushImmediate16 2
   00C14  0x0019  OpPushImmediate16 0
   00C16  0x0019  OpPushImmediate16 2
-  00C18  0x0257  native OpRequestCourseSelectTransitionOut
+  00C18  0x0257  native OpRequestWorldHubTransitionOut
   00C19  0x001d  OpDrop 2
   00C1B  0x001c  OpPop
   00C1C  0x0013  OpJumpRelative2 -> L00C1E
@@ -1147,7 +1147,7 @@ entry_6:
   00C44  0x0019  OpPushImmediate16 1
   00C46  0x0032  OpPushLocal 3
   00C48  0x0019  OpPushImmediate16 2
-  00C4A  0x024c  native OpAdvanceCourseSelectPhase
+  00C4A  0x024c  native OpTiltWorldHubPlanet
   00C4B  0x001d  OpDrop 2
   00C4D  0x001c  OpPop
 L00C4E:

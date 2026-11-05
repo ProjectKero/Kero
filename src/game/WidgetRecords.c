@@ -401,7 +401,7 @@ void FreeAllWidgetRecords(void) {
  * Allocates and initializes one "widget"/"record" from the shared
  * widget record manager `g_widgetRecordManager`. Callers include
  * PlanetSelectState, SaveSlotSelectState, InitSaveScreenState,
- * UpdateCourseSelectSelection, UpdateAttractModeDialogPhase,
+ * UpdateWorldHubCourseSelect, UpdateAttractModeDialogPhase,
  * CreateResultsWidget, and the 2 table-driven actor-event callers in
  * game/KeroVM.c.
  *

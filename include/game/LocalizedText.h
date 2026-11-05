@@ -100,7 +100,7 @@ extern char *g_saveSlotLabels[6][2];
 /* Per language: the "NEW" label of an empty slot */
 extern char *g_saveSlotEmptyLabels[6];
 
-/* Hint text: per-language tables of line arrays, and flat line arrays. */
+/* Popup menu text: per-language tables of line arrays, and flat line arrays. */
 extern char **g_helpPopupTexts0[6];
 
 extern char **g_helpPopupTexts1[6];
@@ -119,15 +119,15 @@ extern char *g_helpPopupLines0[6];
 
 extern char *g_helpPopupLines1[6];
 
-extern char *g_helpPopupStyleTexts[4];
+extern char *g_goodsCategoryNames[4];
 
-extern char *g_hintItems00[10];
+extern char *g_goodsToyNames[10];
 
-extern char *g_hintItems10[10];
+extern char *g_goodsObjectNames[10];
 
-extern char *g_hintItems20[6];
+extern char *g_goodsFashionNames[6];
 
-extern char *g_hintItems26[8];
+extern char *g_goodsMakeoverNames[8];
 
 /* The throw speed multiplier for each value of a player's +0x67 byte. */
 extern f32 g_launchSpeedScales[8];

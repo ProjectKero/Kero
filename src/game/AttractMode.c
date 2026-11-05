@@ -526,8 +526,8 @@ void InitLevelStateAttractMode(void) {
     level->banner = AllocTextBanner();
 
     /* Inline copy of StartCourseEvent: calling it changes this function's code. */
-    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
+    if (g_resolvedCourseHandle.courseEventId != 0) {
+        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 0, level->turnsTaken);
     }
 
     {
@@ -1039,8 +1039,8 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
             /* Inline copy of StartCourseEvent: calling it changes this function's code. */
-            if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
+            if (g_resolvedCourseHandle.courseEventId != 0) {
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 0, level->turnsTaken);
             }
         }
 

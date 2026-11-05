@@ -13,7 +13,7 @@ void SetActorPose(Actor *actor, s32 pose);
 
 void UpdateHubFollower(Actor *actor, ModelExtraData *extra, f32 dt);
 
-void FollowCourseSelectModel(Actor *actor, ModelExtraData *extra, f32 dt);
+void FollowWorldHubLeader(Actor *actor, ModelExtraData *extra, f32 dt);
 
 void UpdateHubPosedCharacter(Actor *actor, ModelExtraData *extra, f32 dt);
 

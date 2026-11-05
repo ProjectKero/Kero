@@ -46,7 +46,7 @@ static inline void WalkAlongFacing(Actor *actor, ModelExtraData *extra) {
         WorldHubState *hub;
 
         ScaleAddVec(&probe.pos, &actor->rot[2], extra->rootDelta.y, &actor->pos);
-        hub = g_selectScreenState.courseSelect;
+        hub = g_selectScreenState.worldHub;
         /* FindSurfacesAboveAndBelow never reads `node`. */
         probe.node = actor;
         ResolveCircleOverlapXZ(hub->modelCount, hub->models, extra->modelScale, extra->height, actor,
@@ -274,9 +274,9 @@ void UpdateHubPosedCharacter(Actor *actor, ModelExtraData *extra, f32 dt) {
  * SFX_FOLLOWER_STEP_2, flags 0x1000 and 0x2000 marking which step was played. The
  * character always turns to face the model.
  */
-void FollowCourseSelectModel(Actor *actor, ModelExtraData *extra, f32 dt) {
+void FollowWorldHubLeader(Actor *actor, ModelExtraData *extra, f32 dt) {
     Vec toLeader;
-    Actor *leader = g_selectScreenState.courseSelect->models[0];
+    Actor *leader = g_selectScreenState.worldHub->models[0];
     ModelExtraData *self = actor->extraData;
     s32 sfx = -1;
 
@@ -330,12 +330,12 @@ void FollowCourseSelectModel(Actor *actor, ModelExtraData *extra, f32 dt) {
  * @note Match: 100%
  *
  * Update for the hub character that follows the course select's first
- * model: in pose 0 it walks after it (FollowCourseSelectModel).
+ * model: in pose 0 it walks after it (FollowWorldHubLeader).
  */
 void UpdateHubFollower(Actor *actor, ModelExtraData *extra, f32 dt) {
     switch (extra->pose) {
     case 0:
-        FollowCourseSelectModel(actor, extra, dt);
+        FollowWorldHubLeader(actor, extra, dt);
         break;
     }
 }

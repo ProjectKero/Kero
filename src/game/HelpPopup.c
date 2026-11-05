@@ -87,32 +87,32 @@ static inline void BindLoadedTexture(TextureCacheEntry *entry) {
     }
     BindTexture(entry->boundIndex);
 }
-#define HINT_TOYS_FIRST 0
-#define HINT_TOYS_COUNT 10
-#define HINT_OBJECTS_FIRST 10
-#define HINT_OBJECTS_COUNT 10
-#define HINT_FASHION_FIRST 20
-#define HINT_FASHION_COUNT 6
-#define HINT_MAKEOVER_FIRST 26
-#define HINT_MAKEOVER_COUNT 8
-#define HINT_RANGE(first, count) ((((s64) 1 << (count)) - 1) << (first))
-#define HINT_RANGE_TOYS HINT_RANGE(HINT_TOYS_FIRST, HINT_TOYS_COUNT)
-#define HINT_RANGE_OBJECTS HINT_RANGE(HINT_OBJECTS_FIRST, HINT_OBJECTS_COUNT)
-#define HINT_RANGE_FASHION HINT_RANGE(HINT_FASHION_FIRST, HINT_FASHION_COUNT)
-#define HINT_RANGE_MAKEOVER HINT_RANGE(HINT_MAKEOVER_FIRST, HINT_MAKEOVER_COUNT)
-#define HINT_RANGE_ALL HINT_RANGE(0, HINT_MAKEOVER_FIRST + HINT_MAKEOVER_COUNT)
+#define GOODS_TOYS_FIRST 0
+#define GOODS_TOYS_COUNT 10
+#define GOODS_OBJECTS_FIRST 10
+#define GOODS_OBJECTS_COUNT 10
+#define GOODS_FASHION_FIRST 20
+#define GOODS_FASHION_COUNT 6
+#define GOODS_MAKEOVER_FIRST 26
+#define GOODS_MAKEOVER_COUNT 8
+#define GOODS_RANGE(first, count) ((((s64) 1 << (count)) - 1) << (first))
+#define GOODS_RANGE_TOYS GOODS_RANGE(GOODS_TOYS_FIRST, GOODS_TOYS_COUNT)
+#define GOODS_RANGE_OBJECTS GOODS_RANGE(GOODS_OBJECTS_FIRST, GOODS_OBJECTS_COUNT)
+#define GOODS_RANGE_FASHION GOODS_RANGE(GOODS_FASHION_FIRST, GOODS_FASHION_COUNT)
+#define GOODS_RANGE_MAKEOVER GOODS_RANGE(GOODS_MAKEOVER_FIRST, GOODS_MAKEOVER_COUNT)
+#define GOODS_RANGE_ALL GOODS_RANGE(0, GOODS_MAKEOVER_FIRST + GOODS_MAKEOVER_COUNT)
 
-/* Adds a popup item for each of the `count` hints from `first` on that the
- * current save slot has seen, texts from `table`; the first one added is
+/* Adds a popup item for each of the `count` goods from `first` on that the
+ * current save slot has unlocked, texts from `table`; the first one added is
  * the default selection (flag 8). */
-static inline void AddHintListItems(PadTriggerPopupRecord *node, char **table, s32 first, s32 count) {
+static inline void AddGoodsListItems(PadTriggerPopupRecord *node, char **table, s32 first, s32 count) {
     s32 i;
     s32 matched = 0;
 
     for (i = 0; i < count; i++) {
         s32 bit = i + first;
 
-        if (g_currentSaveSlot->hintSeen & ((s64) 1 << bit)) {
+        if (g_currentSaveSlot->unlockedItems & ((s64) 1 << bit)) {
             AddPadTriggerPopupItem(node, bit, table[i], matched == 0 ? 8 : 0);
             matched += 1;
         }
@@ -126,10 +126,10 @@ static inline void AddHintListItems(PadTriggerPopupRecord *node, char **table, s
  *
  * Allocates a help popup (AllocPadTriggerPopupRecord) and fills it for
  * `flags` (0-16): each kind picks a screen position, a style and a
- * per-language table of hint lines.
- * - Kinds 7 and 9 set `lineStateMask` bits for hint groups the save's
- *   `hintSeen` bits show nothing of yet.
- * - Kinds 10-13 list one item per seen hint in their range, marking the
+ * per-language table of lines.
+ * - Kinds 7 and 9 set `lineStateMask` bits for goods groups the save's
+ *   `unlockedItems` bits show nothing of yet.
+ * - Kinds 10-13 list one item per unlocked goods item in their range, marking the
  *   first one.
  * - The other kinds add `lineCount` lines: 8 marks `focusIndex`'s line
  *   and 1 a masked line, which also pushes the focus past it.
@@ -139,8 +139,8 @@ static inline void AddHintListItems(PadTriggerPopupRecord *node, char **table, s
  * `resourceSlot` when given. A kind above 16 skips the switch and uses
  * whatever the locals hold (there is no default case).
  *
- * Kinds 10-13 list the seen hints of one range each through
- * AddHintListItems.
+ * Kinds 10-13 list the unlocked goods of one category each through
+ * AddGoodsListItems.
  */
 PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCacheEntry *resourceSlot) {
     PadTriggerPopupRecord *node = AllocPadTriggerPopupRecord();
@@ -196,7 +196,7 @@ shared_b:
         lineCount = 4;
         node->style = 3;
         recordCursor = 0;
-        if (!(g_currentSaveSlot->hintSeen & HINT_RANGE_ALL)) {
+        if (!(g_currentSaveSlot->unlockedItems & GOODS_RANGE_ALL)) {
             lineStateMask |= 0x10;
         }
         break;
@@ -210,20 +210,20 @@ shared_b:
         break;
     case 9: {
         node->style = 5;
-        table = g_helpPopupStyleTexts;
+        table = g_goodsCategoryNames;
         boxX = 0x9C;
         boxY = 0x98;
         lineCount = 4;
-        if (!(g_currentSaveSlot->hintSeen & HINT_RANGE_TOYS)) {
+        if (!(g_currentSaveSlot->unlockedItems & GOODS_RANGE_TOYS)) {
             lineStateMask |= 1;
         }
-        if (!(g_currentSaveSlot->hintSeen & HINT_RANGE_OBJECTS)) {
+        if (!(g_currentSaveSlot->unlockedItems & GOODS_RANGE_OBJECTS)) {
             lineStateMask |= 2;
         }
-        if (!(g_currentSaveSlot->hintSeen & HINT_RANGE_FASHION)) {
+        if (!(g_currentSaveSlot->unlockedItems & GOODS_RANGE_FASHION)) {
             lineStateMask |= 4;
         }
-        if (!(g_currentSaveSlot->hintSeen & HINT_RANGE_MAKEOVER)) {
+        if (!(g_currentSaveSlot->unlockedItems & GOODS_RANGE_MAKEOVER)) {
             lineStateMask |= 8;
         }
         recordCursor = 0;
@@ -232,25 +232,25 @@ shared_b:
     case 10:
         boxX = 0x7C;
         boxY = 0x50;
-        AddHintListItems(node, g_hintItems00, HINT_TOYS_FIRST, HINT_TOYS_COUNT);
+        AddGoodsListItems(node, g_goodsToyNames, GOODS_TOYS_FIRST, GOODS_TOYS_COUNT);
         node->style = 6;
         goto tail;
     case 11:
         boxX = 0x7C;
         boxY = 0x50;
-        AddHintListItems(node, g_hintItems10, HINT_OBJECTS_FIRST, HINT_OBJECTS_COUNT);
+        AddGoodsListItems(node, g_goodsObjectNames, GOODS_OBJECTS_FIRST, GOODS_OBJECTS_COUNT);
         node->style = 7;
         goto tail;
     case 12:
         boxX = 0x7C;
         boxY = 0x80;
-        AddHintListItems(node, g_hintItems20, HINT_FASHION_FIRST, HINT_FASHION_COUNT);
+        AddGoodsListItems(node, g_goodsFashionNames, GOODS_FASHION_FIRST, GOODS_FASHION_COUNT);
         node->style = 8;
         goto tail;
     case 13:
         boxX = 0x7C;
         boxY = 0x68;
-        AddHintListItems(node, g_hintItems26, HINT_MAKEOVER_FIRST, HINT_MAKEOVER_COUNT);
+        AddGoodsListItems(node, g_goodsMakeoverNames, GOODS_MAKEOVER_FIRST, GOODS_MAKEOVER_COUNT);
         node->style = 9;
         goto tail;
     case 14:
@@ -505,7 +505,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
         DrawNineSliceTitleOrnaments(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(161.0f, 11.0f, 1.0f, 0x1E6173FF, g_helpPopupStyleTexts[record->style - 6], 0x12);
+        DrawTextGlyphs(161.0f, 11.0f, 1.0f, 0x1E6173FF, g_goodsCategoryNames[record->style - 6], 0x12);
         textX = 0x64;
         textY = 0x38;
         break;
@@ -513,7 +513,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
         DrawNineSliceTitleOrnaments(0x59, 0xB, 0x70, 4, 0x117, 0xB, 0xFA, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(152.0f, 11.0f, 1.0f, 0x1E6173FF, g_helpPopupStyleTexts[3], 0x12);
+        DrawTextGlyphs(152.0f, 11.0f, 1.0f, 0x1E6173FF, g_goodsCategoryNames[3], 0x12);
         textX = 0x64;
         textY = 0x38;
         break;
@@ -545,7 +545,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
 
     SetPosS16TexVtxFormat();
     if ((record->style >= 3U) && (record->style < 0xAU)) {
-        BindLoadedTexture(&g_selectScreenState.courseSelect->texCache[3]);
+        BindLoadedTexture(&g_selectScreenState.worldHub->texCache[3]);
         FlushChannelState();
         if (record->style == 5) {
             DrawQuadOffsetXY(&g_helpPopupRowRects[0], 1, 0x29, highlightedItem * 0x18);

@@ -334,7 +334,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  *    own init has no equivalent `playerStates[1].score` store.
  *
  * The same as Attract Mode's init: the `StartKeroEvent` call
- * (`StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0,
+ * (`StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 0,
  * level->turnsTaken)`, gated on that same u16 being non-zero), the
  * `ResetScene`/`AllocActor(ACTOR_TYPE_SHAPE,0,-1)`/
  * `RandomizeWind`/`InitLevelPicwickMenu`/`SetSceneViewFollowTarget`/`AllocTextBanner`/
@@ -475,8 +475,8 @@ void InitLevelStateStrokePlay(void) {
     level->banner = AllocTextBanner();
 
     /* Inline copy of StartCourseEvent: calling it changes this function's code. */
-    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
+    if (g_resolvedCourseHandle.courseEventId != 0) {
+        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 0, level->turnsTaken);
     }
 
     {
@@ -1017,8 +1017,8 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
             /* Inline copy of StartCourseEvent: calling it changes this function's code. */
-            if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
+            if (g_resolvedCourseHandle.courseEventId != 0) {
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 0, level->turnsTaken);
             }
         }
 

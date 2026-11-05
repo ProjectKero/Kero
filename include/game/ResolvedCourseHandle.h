@@ -51,7 +51,7 @@ typedef Vec CourseZoneRecord;
  * The resolved course handle (stored in game/DolphinRuntimeState.c, 0x3C0
  * bytes). Holds the currently selected course's resolved gameplay, scenery
  * and fog parameters - filled by GAME_STATE_WORLD_HUB's init
- * (WorldHubStateInit) and read throughout gameplay by every level-state
+ * (InitWorldHubState) and read throughout gameplay by every level-state
  * family (Champion Mode's DrawChampionSceneFrame/LoadStateScene, Attract
  * Mode, Stroke Play, the Results screen, and the aim/turn dispatch-table
  * handlers (UpdateChampionSwingPhase and 10 siblings), which forward its
@@ -67,11 +67,11 @@ typedef Vec CourseZoneRecord;
  *    dome is shown only if it's nonzero (LoadStateScene, game/Scene.c).
  *  - slotIds: the sky dome's texture ids, one per SetSkyDomeTexture slot
  *    (four quarters, then the top cap).
- *  - hazardSoundSlot: an `s16` id, gated `!= 0`, passed as StartKeroEvent's
+ *  - courseEventId: an `s16` id, gated `!= 0`, passed as StartKeroEvent's
  *    `b` argument by the aim/turn dispatch handlers, Attract Mode, Stroke
- *    Play and both course-select hint-menu substeps - the same event/
+ *    Play and the world hub menus - the same event/
  *    hit-reaction id EatFly and ObjectTriggerCheck pass.
- *    DispatchActorMovementState gates a hazard-collision accumulator on it
+ *    DispatchActorMovementState gates a timed event accumulator on it
  *    being set.
  *  - sceneRenderParam: an `s32`, copied into `scene->0x8` by LoadStateScene only -
  *    pointer/handle-shaped, meaning unknown.
@@ -155,7 +155,7 @@ typedef struct ResolvedCourseHandle {
     u8 pad64[2];                       /* +0x64 - unconfirmed */
     u16 ambientTrackSlot2;             /* +0x66 - gated `!= 0xFFFF`, also LoadAndPlayAmbientTrackFromDvd(2, .)'s own 2nd arg */
     u16 ambientTrackSlot3;             /* +0x68 - gated `!= 0xFFFF`, also LoadAndPlayAmbientTrackFromDvd(3, .)'s own 2nd arg */
-    s16 hazardSoundSlot;               /* +0x6A */
+    s16 courseEventId;               /* +0x6A */
     s32 sceneRenderParam;              /* +0x6C */
     LightDesc lights[3];               /* +0x70 */
     f32 depthNear;                     /* +0x148 */

@@ -305,7 +305,7 @@ static inline void ProbeForWall(Actor *actor, ModelExtraData *obj) {
     }
 }
 
-/* The frog-in sound and score: the course's hazard event and the player's
+/* The frog-in sound and score: the course event and the player's
  * counter 2 (unless level flags 0x820 hold them back), then the planet's
  * hole-completion marker sound at the actor. */
 static inline void AnnounceFrogIn(Actor *actor) {
@@ -4337,7 +4337,7 @@ static inline void AlignActorToMotionDirect(Actor *actor, ModelExtraData *obj) {
  * position toward a fixed target using `self->0x50/0x58`/`self->0x5C/
  * 0x64` weights, then runs the exact same collision-dispatch tail as
  * UpdateSwingRotationMovementState's own ending. After the switch, if the level has a
- * hazard sound slot (`g_resolvedCourseHandle.hazardSoundSlot`) and the state is one of
+ * course event (`g_resolvedCourseHandle.courseEventId`) and the state is one of
  * 0x11/0x13/0x18/0x1E, accumulates dt into `extra->stateTime` and fires
  * `StartKeroEvent` once it crosses a threshold; if `extra->pose>=7`, checks
  * `ComputeXZDistance` against `kFloatEpsilon` for `AddPlayerSlotFloatDelta`;
@@ -4535,7 +4535,7 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     }
     }
 
-    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+    if (g_resolvedCourseHandle.courseEventId != 0) {
         u8 state = extra->pose;
         if (state == MOVEMENT_POSE_DESCEND_BLEND || state == MOVEMENT_POSE_SWING_ROTATE || state == MOVEMENT_POSE_CONVEYOR || state == MOVEMENT_POSE_TUBE) {
             f32 accum = extra->stateTime + dt;
@@ -4552,7 +4552,7 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                         idx = 0xA;
                     }
                 }
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, idx, whole);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, idx, whole);
             }
             extra->stateTime = accum;
         }

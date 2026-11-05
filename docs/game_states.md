@@ -122,4 +122,4 @@ Notes:
 - Script transitions: RequestShop/Picwick/Gashapon/SoundTest/BottleCap/
   VsSetup/ScorecardTransition, OpRequestGameStateTransition (to NOW_LOADING
   with a stage index), OpRequestEndingTransition and
-  RequestCourseSelectTransitionOut (to SAVE_SCREEN).
+  RequestWorldHubTransitionOut (to SAVE_SCREEN).

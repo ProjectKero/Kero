@@ -48,8 +48,8 @@ typedef enum GameStateIndex {
     GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player: InitLevelState, UpdateLevelState, ExitLevelState */
     GAME_STATE_WORLD_HUB = 3,         /* The hub between courses (its planet carousel also appears in VS mode): a 12-phase
                                        * state (WorldHubPhase, include/game/WorldHubState.h) with the FUV room, hint menus
-                                       * (WORLD_HUB_PHASE_HINT_MENU and the two below it) and the 5-planet carousel
-                                       * (UpdateCourseSelectSelection, WORLD_HUB_PHASE_SELECTION). */
+                                       * (WORLD_HUB_PHASE_MENU and the two below it) and the 5-planet carousel
+                                       * (UpdateWorldHubCourseSelect, WORLD_HUB_PHASE_COURSE_SELECT). */
     GAME_STATE_PICWICK = 4,           /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion
                                        * "Basket-kun" (English: Picwick) */
     GAME_STATE_SHOP = 5,              /* item shop (loads shop%s.db). In game it is a vending machine ("Buy an item" /
@@ -93,7 +93,7 @@ typedef enum GameStateIndex {
                                        * g_saveDataBuffer and draws each one's localized "Play Time" / "Money" / "NEW"
                                        * labels (SaveSlotSelectDraw). Reached from UpdateMainMenuState's "Start a game"
                                        * (via FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD), UpdateHolePreviewLogic's B-button quit
-                                       * path, and UpdateCourseSelectTransitionOut's pendingTransitionKind == 1. See
+                                       * path, and UpdateWorldHubTransitionOut's pendingTransitionKind == 1. See
                                        * GAME_STATE_SAVE_SLOT_DELETE, which shares this implementation. */
     GAME_STATE_JP_TITLE = 12,         /* the Japanese release's title/mode-select screen. No code sets the next state to
                                        * 12. It loads "modesel.cat" (no language suffix; the US disc only has

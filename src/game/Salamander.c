@@ -502,13 +502,13 @@ void TickSalamander(Scene *scene, Actor *actor) {
                     }
                 }
             }
-            if (rider != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
+            if (rider != NULL && g_resolvedCourseHandle.courseEventId != 0) {
                 f32 clock = state->eventClock + scene->frameDt;
                 f32 whole;
 
                 SplitFloatToFloat(&whole, clock);
                 if (whole > state->eventClock) {
-                    StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 6, whole);
+                    StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 6, whole);
                 }
                 state->eventClock = clock;
             }

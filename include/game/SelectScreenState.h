@@ -12,13 +12,13 @@ typedef struct SelectScreenCommon {
     u8 phaseStep; /* the step within the phase; cleared on every phase change */
 } SelectScreenCommon;
 
-/* The active select screen's state: set by character select and by course
- * select to their own struct, NULL otherwise. Code that runs under either
+/* The active select screen's state: set by planet select and by the world
+ * hub to their own struct, NULL otherwise. Code that runs under either
  * screen goes through `common`. */
 typedef union SelectScreenState {
     SelectScreenCommon *common;
     PlanetSelectState *planetSelect;
-    WorldHubState *courseSelect;
+    WorldHubState *worldHub;
 } SelectScreenState;
 
 extern SelectScreenState g_selectScreenState;

@@ -84,7 +84,7 @@ event_0(arg0, arg1) {
         }
         SetScreenFadeOverlayColors(2, 255, 255, 0.1f);
         SetEventFlag(20);
-        RequestCourseSelectTransitionOut(3, 0);
+        RequestWorldHubTransitionOut(3, 0);
         Wait(1);
         end_event();
     } else if (local_2 & 1 << HUB_COURSE_FROSTICLE_WADDLELOT_2 && !(SetResultToUnlockMask() & UNLOCK_MASK_MOVIE_21)) {
@@ -95,7 +95,7 @@ event_0(arg0, arg1) {
         }
         SetScreenFadeOverlayColors(2, 255, 255, 0.1f);
         SetEventFlag(20);
-        RequestCourseSelectTransitionOut(3, 0);
+        RequestWorldHubTransitionOut(3, 0);
         Wait(1);
         end_event();
     } else if (local_2 & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO && !(SetResultToUnlockMask() & UNLOCK_MASK_SECRET_1)) {
@@ -129,7 +129,7 @@ event_0(arg0, arg1) {
         end_event();
     } else if (SetResultToPrevGameStateIndex() == 7) {
         SetEventFlag(20);
-        RequestCourseSelectTransitionOut(3, 0);
+        RequestWorldHubTransitionOut(3, 0);
         end_event();
     }
     if (GetSaveSlotValue(0) == 14 && !(SetResultToUnlockMask() & UNLOCK_MASK_ALL_RIVALS)) {
@@ -201,14 +201,14 @@ event_3(arg0, arg1) {
         RequestPicwickTransition();
         break;
     case 2:
-        RequestCourseSelectTransitionOut(2, 0);
+        RequestWorldHubTransitionOut(2, 0);
         break;
     case 3:
-        RequestCourseSelectTransitionOut(5, 0);
+        RequestWorldHubTransitionOut(5, 0);
         break;
     case 4:
         SetEventFlag(23);
-        RequestCourseSelectTransitionOut(2, 0);
+        RequestWorldHubTransitionOut(2, 0);
         break;
     }
     end;

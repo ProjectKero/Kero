@@ -31,8 +31,8 @@ typedef struct WorldHubWorld {
 
 /* WorldHubIdleTimer.phase: where a hub character is in its idle cycle.
  * The player uses WAIT, WALK, IDLE_POSE and END_IDLE_POSE
- * (UpdateCourseSelectPickerHighlight); the posed model uses WAIT and
- * POSE (UpdateCourseSelectIdle). */
+ * (SteerWorldHubPlayer); the posed model uses WAIT and
+ * POSE (UpdateWorldHubIdle). */
 typedef enum WorldHubIdlePhase {
     WORLD_HUB_IDLE_PHASE_WAIT = 0,          /* standing still, counting up to `threshold` */
     WORLD_HUB_IDLE_PHASE_WALK = 1,          /* the player moved; waits until back in the standing pose */
@@ -42,7 +42,7 @@ typedef enum WorldHubIdlePhase {
 } WorldHubIdlePhase;
 
 /* An idle timer for one hub character: after a random wait the character
- * plays an idle animation (UpdateCourseSelectIdle). */
+ * plays an idle animation (UpdateWorldHubIdle). */
 typedef struct WorldHubIdleTimer {
     s8 phase;        /* 0x0: WorldHubIdlePhase */
     f32 timer;       /* 0x4: counts up by dt */
@@ -52,15 +52,15 @@ typedef struct WorldHubIdleTimer {
 
 /* WorldHubState.phase: the index of the handler in the hub's phase table (sWorldHubSubsteps). */
 typedef enum WorldHubPhase {
-    WORLD_HUB_PHASE_IDLE = 0, /* UpdateCourseSelectIdle */
-    WORLD_HUB_PHASE_HINT_MENU = 1, /* UpdateCourseSelectHintMenu */
-    WORLD_HUB_PHASE_HINT_SUBMENU = 2, /* UpdateCourseSelectHintSubmenu */
-    WORLD_HUB_PHASE_HINT_CATEGORY_BROWSER = 3, /* UpdateCourseSelectHintCategoryBrowser */
-    WORLD_HUB_PHASE_TRANSITION_OUT = 4, /* UpdateCourseSelectTransitionOut */
-    WORLD_HUB_PHASE_TILT_IN = 5, /* UpdateCourseSelectPlanetTilt: the camera tilts in to pick a world */
-    WORLD_HUB_PHASE_TILT_BACK = 6, /* UpdateCourseSelectPlanetTilt: the camera tilts back out to the hub */
-    WORLD_HUB_PHASE_SELECTION = 7, /* UpdateCourseSelectSelection */
-    WORLD_HUB_PHASE_HOLD = 8, /* HoldWorldHubPhase: tilted in with skipCourseList set; stays until the event scripts move the hub on */
+    WORLD_HUB_PHASE_IDLE = 0, /* UpdateWorldHubIdle */
+    WORLD_HUB_PHASE_MENU = 1, /* UpdateWorldHubMenu */
+    WORLD_HUB_PHASE_QUIT_MENU = 2, /* UpdateWorldHubQuitMenu */
+    WORLD_HUB_PHASE_GOODS_BROWSER = 3, /* UpdateWorldHubGoodsBrowser */
+    WORLD_HUB_PHASE_TRANSITION_OUT = 4, /* UpdateWorldHubTransitionOut */
+    WORLD_HUB_PHASE_TILT_IN = 5, /* UpdateWorldHubPlanetTilt: the camera tilts in to pick a world */
+    WORLD_HUB_PHASE_TILT_BACK = 6, /* UpdateWorldHubPlanetTilt: the camera tilts back out to the hub */
+    WORLD_HUB_PHASE_COURSE_SELECT = 7, /* UpdateWorldHubCourseSelect */
+    WORLD_HUB_PHASE_HOLD = 8, /* UpdateWorldHubHold: tilted in with skipCourseList set; stays until the event scripts move the hub on */
     WORLD_HUB_PHASE_MOVIE = 9, /* UpdateWorldHubMovie */
     WORLD_HUB_PHASE_START_COURSE = 10, /* StartChampionCourse */
     WORLD_HUB_PHASE_UNLOCK_NOTICES = 11 /* UpdateWorldHubUnlockNotices */
@@ -77,9 +77,9 @@ typedef enum WorldHubPhase {
  * shares that struct's 0x14 (helpOverlayHandle) and 0x154
  * (helpOverlayWanted) fields: both "carousel" menu screens appear to be
  * built from one shared template. Only fields touched by
- * Init/Update/Exit/UpdateCourseSelectSelection are named here.
+ * Init/Update/Exit/UpdateWorldHubCourseSelect are named here.
  *
- * The 3D rotation (see InitWorldHubState and UpdateCourseSelectSelection):
+ * The 3D rotation (see InitWorldHubState and UpdateWorldHubCourseSelect):
  * unlike PlanetSelectState's highlightPulsePhase, which only feeds a 2D
  * color-tint blend, this screen rotates with an Mtx44 transform.
  * InitWorldHubState calls `RotYToMtx44` (a Y-axis rotation-matrix
@@ -87,7 +87,7 @@ typedef enum WorldHubPhase {
  * copies the resulting 3x3 rotation into that actor's render-slot
  * transform fields (+0x44..+0x64 of the shared `g_actorTable[2]` record,
  * the same range PlanetSelectState's render-slot write touches).
- * UpdateCourseSelectSelection rebuilds that 3x3 every frame during a
+ * UpdateWorldHubCourseSelect rebuilds that 3x3 every frame during a
  * world-switch transition (the same cos/0/-sin / 0/1/0 / sin/0/cos layout
  * as RotYToMtx44), blending the Y-axis angle between two entries of
  * `g_worldHubCarouselAngles` via GetHermiteWeight01. Those entries are
@@ -101,23 +101,23 @@ typedef enum WorldHubPhase {
 typedef struct WorldHubState {
     u8 phase;         /* 0x00: a WorldHubPhase; the idle handler can return UNLOCK_NOTICES */
     u8 prevPhase;     /* 0x01: previous phase, latched whenever phase changes */
-    u8 phaseStep;     /* 0x02: the step within the phase, reset to 0 on every phase change; UpdateCourseSelectSelection (WORLD_HUB_PHASE_SELECTION) checks this ==0 to run its own one-time phase-entry setup (allocate the cursor widget, look up + store this world's localized name) */
-    u8 pendingTransitionKind; /* 0x03: read by UpdateCourseSelectTransitionOut (WORLD_HUB_PHASE_TRANSITION_OUT) to pick the GAME_STATE g_nextGameStateIndex becomes once the shared fade-state struct (g_fadeState) finishes fading out: 0->GAME_STATE_NOW_LOADING, 1->GAME_STATE_SAVE_SLOT_SELECT, 2->GAME_STATE_SAVE_SCREEN, 4->GAME_STATE_FRONT_END, 5->GAME_STATE_BOTTLE_CAP; 3 and any value above 5 do nothing. The hub's own phases only ever set 4, by UpdateCourseSelectHintSubmenu's (WORLD_HUB_PHASE_HINT_SUBMENU) "line 1" choice. RequestCourseSelectTransitionOut sets it to its `kind` parameter (0-5) and forces phase to WORLD_HUB_PHASE_TRANSITION_OUT/phaseStep to 0; it is called by the script native OpRequestCourseSelectTransitionOut with a value from the script stack. */
+    u8 phaseStep;     /* 0x02: the step within the phase, reset to 0 on every phase change; UpdateWorldHubCourseSelect (WORLD_HUB_PHASE_COURSE_SELECT) checks this ==0 to run its own one-time phase-entry setup (allocate the cursor widget, look up + store this world's localized name) */
+    u8 pendingTransitionKind; /* 0x03: read by UpdateWorldHubTransitionOut (WORLD_HUB_PHASE_TRANSITION_OUT) to pick the GAME_STATE g_nextGameStateIndex becomes once the shared fade-state struct (g_fadeState) finishes fading out: 0->GAME_STATE_NOW_LOADING, 1->GAME_STATE_SAVE_SLOT_SELECT, 2->GAME_STATE_SAVE_SCREEN, 4->GAME_STATE_FRONT_END, 5->GAME_STATE_BOTTLE_CAP; 3 and any value above 5 do nothing. The hub's own phases only ever set 4, by UpdateWorldHubQuitMenu's (WORLD_HUB_PHASE_QUIT_MENU) "line 1" choice. RequestWorldHubTransitionOut sets it to its `kind` parameter (0-5) and forces phase to WORLD_HUB_PHASE_TRANSITION_OUT/phaseStep to 0; it is called by the script native OpRequestWorldHubTransitionOut with a value from the script stack. */
     u8 pad04[8 - 4];  /* 0x04: unconfirmed */
-    f32 pulsePhase;   /* 0x08: advances by elapsedFrames*kWorldHubTickSeconds each Update call and wraps at kWorldHubPulsePeriod - same accumulator shape as PlanetSelectState's highlightPulsePhase. UpdateCourseSelectPlanetTilt also uses it as a 0..0.5f flash/glow timer during WORLD_HUB_PHASE_TILT_IN. */
-    WidgetRecord *cursorWidget; /* 0x0C: an AllocWidgetRecord-allocated list/cursor widget handle, opened by UpdateCourseSelectSelection's phase-entry setup, closed via SetWidgetRecordCellSize/CloseWidgetRecord/ClearWidgetRecordText */
-    PadTriggerPopupRecord *activePopupWidget; /* 0x10: the popup the current phase is polling (GetPadTriggerPopupResult), then releases: the hint menus' SetupHelpPopupWidget boxes and the pause menu's CONTINUE/QUIT and Yes/No popups. Distinct from cursorWidget and helpOverlayHandle. */
+    f32 pulsePhase;   /* 0x08: advances by elapsedFrames*kWorldHubTickSeconds each Update call and wraps at kWorldHubPulsePeriod - same accumulator shape as PlanetSelectState's highlightPulsePhase. UpdateWorldHubPlanetTilt also uses it as a 0..0.5f flash/glow timer during WORLD_HUB_PHASE_TILT_IN. */
+    WidgetRecord *cursorWidget; /* 0x0C: an AllocWidgetRecord-allocated list/cursor widget handle, opened by UpdateWorldHubCourseSelect's phase-entry setup, closed via SetWidgetRecordCellSize/CloseWidgetRecord/ClearWidgetRecordText */
+    PadTriggerPopupRecord *activePopupWidget; /* 0x10: the popup the current phase is polling (GetPadTriggerPopupResult), then releases: the hub menus' SetupHelpPopupWidget boxes and the pause menu's CONTINUE/QUIT and Yes/No popups. Distinct from cursorWidget and helpOverlayHandle. */
     PadTriggerPopupRecord *helpOverlayHandle; /* 0x14: SAME offset/role as PlanetSelectState's own field - an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when helpOverlayWanted becomes 0 */
     s32 modelCount;          /* 0x18: models spawned so far (Init) */
     Actor *models[7]; /* 0x1C: [0] the player (g_courseSelectModels[0]), then one per
                                * g_resolvedCourseHandle template; the characters and planets
-                               * UpdateCourseSelectIdle's A button can point at */
+                               * UpdateWorldHubIdle's A button can point at */
     PadSlot *pads[4]; /* 0x38: SAME offset/shape as PlanetSelectState's own pads[4] - this frame's 4 cached PadSlot pointers, refreshed every catch-up tick */
     s32 overrideTextureId; /* 0x48: when not -1, the texture binding render slot 3's first primitive draws with (SetupWorldHubScene); starts at -1 */
-    s32 slot4TexBinding; /* 0x4C: render slot 4's first-primitive texture binding (SetupWorldHubScene); the planet tilt (UpdateCourseSelectPlanetTilt) fades it in, and a negative value skips that. */
+    s32 slot4TexBinding; /* 0x4C: render slot 4's first-primitive texture binding (SetupWorldHubScene); the planet tilt (UpdateWorldHubPlanetTilt) fades it in, and a negative value skips that. */
     Vec spinRate; /* 0x50: per-axis spin of render slot 2's model, radians per second, randomized by SetupWorldHubScene and applied by DrawWorldHubScene until the camera tilts in (phase < WORLD_HUB_PHASE_TILT_IN) */
-    f32 orientationBlend; /* 0x5C: the planet tilt's (UpdateCourseSelectPlanetTilt) 0..1.0f progress accumulator driving a Hermite-eased QuatSlerp planet-tilt animation. Distinct field from worldTransitionBlend (+0xA0) despite the similar role/shape. */
-    Quaternion cameraFrom; /* 0x60: the camera basis when the planet tilt starts (UpdateCourseSelectPlanetTilt) */
+    f32 orientationBlend; /* 0x5C: the planet tilt's (UpdateWorldHubPlanetTilt) 0..1.0f progress accumulator driving a Hermite-eased QuatSlerp planet-tilt animation. Distinct field from worldTransitionBlend (+0xA0) despite the similar role/shape. */
+    Quaternion cameraFrom; /* 0x60: the camera basis when the planet tilt starts (UpdateWorldHubPlanetTilt) */
     Quaternion cameraTo;   /* 0x70: the camera basis the tilt turns to */
     Quaternion planetFrom; /* 0x80: render slot 2's planet basis when the tilt starts */
     Quaternion planetTo;   /* 0x90: the planet basis the tilt turns to */
@@ -131,8 +131,8 @@ typedef struct WorldHubState {
     s8 chosenCourseIndex; /* 0x14E: the chosen course's WorldHubCourseSlot.courseIndex, copied on A-button confirm */
     u8 introPlayed;   /* 0x14F: cleared on A-button confirm, set once the course's rival intro
                        * movie has played (StartChampionCourse runs twice around it) */
-    s32 skipCourseList; /* 0x150: nonzero: tilting in goes to WORLD_HUB_PHASE_HOLD instead of WORLD_HUB_PHASE_SELECTION, and the course list (DrawWorldHubCourseList) is not drawn. Set by OpAdvanceCourseSelectPhase */
-    s32 helpOverlayWanted; /* 0x154: SAME offset/role as PlanetSelectState's helpRequested - nonzero while PAD_BUTTON_X is held (gates the help overlay), cleared by WORLD_HUB_PHASE_SELECTION on every frame X is not held */
+    s32 skipCourseList; /* 0x150: nonzero: tilting in goes to WORLD_HUB_PHASE_HOLD instead of WORLD_HUB_PHASE_COURSE_SELECT, and the course list (DrawWorldHubCourseList) is not drawn. Set by OpTiltWorldHubPlanet */
+    s32 helpOverlayWanted; /* 0x154: SAME offset/role as PlanetSelectState's helpRequested - nonzero while PAD_BUTTON_X is held (gates the help overlay), cleared by WORLD_HUB_PHASE_COURSE_SELECT on every frame X is not held */
     u8 pad158[0x15C - 0x158]; /* 0x158: unconfirmed */
     u32 worldMask; /* 0x15C: bit per world with a course the save slot has unlocked, OR the save slot's own world mask (SetupWorldHubScene) */
     TextureCacheEntry texCache[6]; /* 0x160: filled from the map-select asset by Init, except [1] */
@@ -143,7 +143,7 @@ typedef struct WorldHubState {
     DrawItemList *msgTexCacheSlot; /* 0x1B8: a GetTextureCacheSlot() result cached during Init */
     s32 savedMsgTexIndex;   /* 0x1BC: msgTexCacheSlot->items[0].texIndex as loaded */
     WorldHubIdleTimer player; /* 0x1C0: the stick-steered player (models[0]): walks, and idles with
-                               * a random pose after a while (UpdateCourseSelectPickerHighlight) */
+                               * a random pose after a while (SteerWorldHubPlayer) */
     WorldHubIdleTimer spare;  /* 0x1D0: models[1]; set up like the others but never read */
     WorldHubIdleTimer posed;  /* 0x1E0: models[2], varied with random idle poses
                                * (SetActorPose 6-9); the planet tilt poses it 10/11

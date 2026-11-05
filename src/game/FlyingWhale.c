@@ -375,13 +375,13 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         if (extra->index >= extra->ringValue) {
             ((ModelExtraData *) extra->owner->extraData)->pendingAnim = 3;
             extra->state = FLYING_WHALE_STATE_THROW;
-        } else if (player != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
+        } else if (player != NULL && g_resolvedCourseHandle.courseEventId != 0) {
             f32 whole;
             f32 next = extra->timer + scene->frameDt;
 
             SplitFloatToFloat(&whole, next);
             if (whole > extra->timer) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 5, whole);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 5, whole);
             }
             extra->timer = next;
         }

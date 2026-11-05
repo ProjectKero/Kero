@@ -24,50 +24,50 @@ void ExitWorldHubState(void);
 
 void UpdateWorldHubState(s32 elapsedFrames);
 
-void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *player, struct SceneView *view, PadSlot *pad,
+void SteerWorldHubPlayer(WorldHubState *state, WorldHubIdleTimer *player, struct SceneView *view, PadSlot *pad,
                                        f32 dt);
 
 /* WORLD_HUB_PHASE_IDLE: walking around the hub, the phase the hint menus
  * return to. See its definition for the "which model is the player
  * pointing at" test and the idle timers it runs. */
-s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateWorldHubIdle(WorldHubState *state, PadSlot *pad, f32 dt);
 
-/* WORLD_HUB_PHASE_HINT_MENU, WORLD_HUB_PHASE_HINT_SUBMENU and
- * WORLD_HUB_PHASE_HINT_CATEGORY_BROWSER: a 3-tier hint/tutorial menu tree
- * the event scripts open (OpOpenWorldHubHintMenu). See each function's
+/* WORLD_HUB_PHASE_MENU, WORLD_HUB_PHASE_QUIT_MENU and
+ * WORLD_HUB_PHASE_GOODS_BROWSER: a 3-tier hint/tutorial menu tree
+ * the event scripts open (OpOpenWorldHubMenu). See each function's
  * definition. None of them uses `pad`. */
-s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateWorldHubMenu(WorldHubState *state, PadSlot *pad, f32 dt);
 
-s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateWorldHubQuitMenu(WorldHubState *state, PadSlot *pad, f32 dt);
 
-s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateWorldHubGoodsBrowser(WorldHubState *state, PadSlot *pad, f32 dt);
 
 void ToggleFuvObject(WorldHubState *state, s32 id);
 
 /* WORLD_HUB_PHASE_TRANSITION_OUT: fades out through the shared
  * g_fadeState, then jumps to a GAME_STATE based on
  * state->pendingTransitionKind. */
-s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateWorldHubTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt);
 
-void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId);
+void RequestWorldHubTransitionOut(s32 kind, s32 ctxOrId);
 
 /* WORLD_HUB_PHASE_TILT_IN and WORLD_HUB_PHASE_TILT_BACK (both point here):
  * the pick-a-world / cancel planet-tilt animation, driven by
  * `orientationBlend` (+0x5C) and the quaternion scratch buffers
  * (+0x60/+0x70/+0x80/+0x90). */
-s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateWorldHubPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt);
 
 void RotateWorldCarousel(s32 from, s32 to, f32 blend);
 
-/* WORLD_HUB_PHASE_SELECTION: looks up the world's localized name and runs the
+/* WORLD_HUB_PHASE_COURSE_SELECT: looks up the world's localized name and runs the
  * pad-driven world/course cursor and the smoothed carousel rotation. See
  * WorldHubState.h for the state struct. Like every phase handler it is
  * called with state->pads[0] and one fixed 1/30 s tick (kWorldHubTickSeconds),
  * once per elapsed frame. */
-s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateWorldHubCourseSelect(WorldHubState *state, PadSlot *pad, f32 dt);
 
 /* WORLD_HUB_PHASE_HOLD: always returns -1 (stays). */
-s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateWorldHubHold(WorldHubState *state, PadSlot *pad, f32 dt);
 
 /* WORLD_HUB_PHASE_START_COURSE: starts the Champion mode course picked on the hub. */
 s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt);
@@ -92,7 +92,7 @@ extern const f32 kWorldHubTickSeconds; /* 1/30: the dt every substep is ticked w
 
 extern const f32 kWorldHubPulsePeriod; /* 12*pi: pulsePhase wraps here */
 
-/* The camera eye positions UpdateCourseSelectPlanetTilt blends between;
+/* The camera eye positions UpdateWorldHubPlanetTilt blends between;
  * the rest position is also where InitWorldHubState puts the eye. */
 extern Vec g_worldHubCameraRestPos;
 
