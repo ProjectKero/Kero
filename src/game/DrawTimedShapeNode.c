@@ -119,7 +119,7 @@ static inline void PerturbUV(register s16 *dst, register s16 *src, register PsPa
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
- * @note Match: 99.96% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws `prim` with `node`'s texture animation at `time`: the texgens in
  * the animation's texGenMask get a texture matrix whose u and v scales
@@ -136,6 +136,7 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     s32 hasColor;
     u16 *stream;
     s32 uvSetCount;
+    s32 stride;
     s32 uvCount;
     ShapeTexAnim *anim = node->extraData;
     u8 *vertices;
@@ -211,9 +212,10 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
         DCFlushRange(anim->noisyUVs, size);
         uvs = anim->noisyUVs;
     }
+    stride = uvSetCount * 4;
     for (set = 0; set < uvSetCount; set++) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + set, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-        GXSetArray(GX_VA_TEX0 + set, uvs, uvSetCount * 4);
+        GXSetArray(GX_VA_TEX0 + set, uvs, stride);
         uvs += 2;
     }
     FlushChannelState();

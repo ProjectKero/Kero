@@ -760,7 +760,7 @@ config.libs = [
             Object(Matching, "game/TimedEventLog.c"),
             Object(Matching, "game/BillboardNumberActor.c"),  # one retail TU: the billboard number draws and the bonus bubble share one .sdata2 pool (0x8029DC38-0x8029DC68)
             Object(Matching, "game/Clod.c"),
-            Object(NonMatching, "game/DrawTimedShapeNode.c"),
+            Object(Matching, "game/DrawTimedShapeNode.c"),
             Object(Matching, "game/ShapeTexAnimAlloc.c"),
             Object(Matching, "game/LayoutGlyphCells.c"),
             Object(Matching, "game/Mtx44Mtx33Convert.c"),
