@@ -19,7 +19,7 @@ typedef struct TextScrollEntry {
  * (CreateTextWindow allocates it; UpdateTextWindowScript lays out the
  * current entry; DrawTextWindow draws it). */
 typedef struct TextWindowState {
-    FontAtlasContext *atlas;       /* 0x000 - set by SetTextWindowBuffer */
+    FontAtlasContext *atlas;       /* 0x000 - set by SetTextWindowFont */
     s32 elapsedTicks;              /* 0x004 - copied from the video player's tick counter each update */
     TextScrollEntry *script;       /* 0x008 - current entry */
     s16 line1Y;                    /* 0x00C */
@@ -52,6 +52,6 @@ struct TextWindowState;
 
 void DestroyTextWindow(struct TextWindowState *ptr);
 
-void SetTextWindowBuffer(TextWindowState *window, s32 fontId);
+void SetTextWindowFont(TextWindowState *window, s32 fontId);
 
 #endif

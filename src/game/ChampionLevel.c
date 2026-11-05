@@ -710,7 +710,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         in4[1] = 1.0f;
                         in4[2] = 1.0f;
                         in4[3] = 1.0f;
-                        LerpScreenFadeOverlay(out4, in4, level->fadeColor, level->fadeTime);
+                        LerpVec4(out4, in4, level->fadeColor, level->fadeTime);
                         QuantizeColor4f(&color, out4);
                         packed = color;
                     } else {

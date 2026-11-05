@@ -37,7 +37,7 @@ void MulVec4InPlace(register f32 *dst, register const f32 *other);
 
 /* Paired-single RGBA lerp: out4 = in4 + (end4 - in4) * t. Used by
  * DrawScreenFadeOverlay and the game/LevelStateUpdate*.c updates. */
-void LerpScreenFadeOverlay(f32 *out4, f32 *in4, f32 *end4, f32 t);
+void LerpVec4(f32 *out4, f32 *in4, f32 *end4, f32 t);
 
 void AddScaledVec4(f32 *dest4, f32 *src4, f32 scale);
 

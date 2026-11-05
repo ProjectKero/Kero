@@ -346,7 +346,7 @@ typedef struct LevelData {
             f32 aimPulse;       /* 0x384: counted down by 0.02 a frame, wrapping back up by 1 */
             f32 aimCharge;      /* 0x388: ramps to 1 while aiming */
             u8 pad38C[0x440 - 0x38C];
-            f32 fadeColor[4];   /* 0x440: the level-end fade (LerpScreenFadeOverlay), over the sweep's last contacts */
+            f32 fadeColor[4];   /* 0x440: the level-end fade (LerpVec4), over the sweep's last contacts */
             f32 fadeTime;       /* 0x450 */
         };
     };

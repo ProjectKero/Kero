@@ -5,7 +5,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexBindingCache.h"
-#include "game/TextureCacheFade.h"
+#include "game/TextureCacheLoad.h"
 #include "game/DrawItemList.h"
 
 /* Sets the slot's default and colour-0C alpha to `alpha`, invalidated. */
@@ -23,14 +23,14 @@ static inline void SetSlotAlpha(DrawItemList *slot, s8 alpha) {
  * Stores `image` into `entry`'s own +0 field, then calls
  * LoadTextureCacheEntry(entry, bind, bindFlags). Looks up the
  * shared texture-cache slot for `entry->boundIndex` (same
- * g_renderState.texBindingCache as WorldHubStateInit) and, if the slot exists
+ * g_renderState.texBindingCache as InitWorldHubState) and, if the slot exists
  * and has items, stores `alpha` into its `transparency`, writes `wrapS`/`wrapT` into
  * the first item's wrapS/wrapT bytes, converts `alpha` to a byte via the same
  * `(255.0f*(1.0f-alpha))` shape as LoadTextureCacheImage, and
  * stores that byte as the alpha of defaultChanColor and color0C plus sets
  * unused04 to -1. Always returns 1. `unused` is not read.
  */
-s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused, s32 bind, s32 bindFlags, s8 wrapS, s8 wrapT, f32 alpha) {
+s32 LoadTextureCacheEntryWithAlpha(TextureCacheEntry *entry, void *image, s32 unused, s32 bind, s32 bindFlags, s8 wrapS, s8 wrapT, f32 alpha) {
     DrawItemList *slot;
 
     *(void **) entry = image;

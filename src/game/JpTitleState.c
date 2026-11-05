@@ -30,7 +30,7 @@
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include "game/LoadLevelThread.h"
-#include "game/TextureCacheFade.h"
+#include "game/TextureCacheLoad.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/TextureCacheEntry.h"
 #include "musyx/musyx.h"

@@ -255,7 +255,7 @@ static inline void FreeWidgetRecordManager(void) {
  * resource slot 0 and installs it as g_widgetRecordManager. Called with 4
  * from GameBoot and FrontEnd.
  */
-WidgetRecordManager *ResetResourceRecordManager(s32 count) {
+WidgetRecordManager *ResetWidgetRecordManager(s32 count) {
     WidgetRecordManager *result;
     s32 size;
 

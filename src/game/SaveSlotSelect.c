@@ -49,7 +49,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/FadeState.h"
 #include "game/HelpPopup.h"
-#include "game/TextureCacheFade.h"
+#include "game/TextureCacheLoad.h"
 #include "game/LoadLevelThread.h"
 #include "game/Movie.h"
 #include "game/MathConstants.h"

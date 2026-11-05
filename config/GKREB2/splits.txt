@@ -813,7 +813,7 @@ game/DrawPrimitiveStreams.c:
 	.text       start:0x800B7C90 end:0x800B98D8
 	.data       start:0x8024FED0 end:0x8024FFF0
 
-game/TextureCacheFade.c:
+game/TextureCacheLoad.c:
 	.text       start:0x800B98D8 end:0x800B9A98
 	.sdata2     start:0x8029ED90 end:0x8029EDA0
 

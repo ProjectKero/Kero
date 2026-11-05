@@ -46,7 +46,7 @@ void DrawActiveWidgetRecords(void);
 
 void UpdateActiveWidgetRecords(s32 flags, f32 dt);
 
-WidgetRecordManager *ResetResourceRecordManager(s32 count);
+WidgetRecordManager *ResetWidgetRecordManager(s32 count);
 
 extern WidgetRecordManager *g_widgetRecordManager;
 

@@ -117,7 +117,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
         break;
     }
 
-    LerpScreenFadeOverlay((f32 *) &lerpedColor, (f32 *) &overlay->colorStart, (f32 *) &overlay->colorEnd, t);
+    LerpVec4((f32 *) &lerpedColor, (f32 *) &overlay->colorStart, (f32 *) &overlay->colorEnd, t);
     GetViewportRect(&viewportRect);
 
     BindTexture(NO_TEXTURE);

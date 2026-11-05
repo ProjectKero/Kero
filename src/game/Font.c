@@ -3,7 +3,7 @@
 
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
-#include "game/TextureCacheFade.h"
+#include "game/TextureCacheLoad.h"
 #include "game/TextLayout.h"
 #include "game/ResetFontAtlas.h"
 #include "dolphin/gx/GXEnum.h"

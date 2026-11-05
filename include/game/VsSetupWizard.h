@@ -6,7 +6,7 @@
 #include "game/VsSetupWizardState.h"
 
 void DrawVsSetupWizard(struct VsSetupWizard *wizard);
-void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
+void DrawVsSetupWizardPlayerOrderPanel(struct VsSetupWizard *wizard);
 
 /**
  * @note Address: 0x8007F544

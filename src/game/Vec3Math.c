@@ -56,7 +56,7 @@ void AddScaledVec4(register f32 *dest4, register f32 *src4, register f32 scale) 
  *
  * Asm: paired-single instructions have no C form.
  */
-void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *end4, register f32 t) {
+void LerpVec4(register f32 *out4, register f32 *in4, register f32 *end4, register f32 t) {
 #ifdef __MWERKS__ // clang-format off
     register f32 ps0, ps1, ps2, ps3, ps4;
     asm {

@@ -88,7 +88,7 @@ static inline void SetWidgetTextOrigin(WidgetRecord *widget, s32 x, s32 y) {
     widget->textOffsetY = y;
 }
 
-/* The fixed pool every WidgetRecord comes from (ResetResourceRecordManager
+/* The fixed pool every WidgetRecord comes from (ResetWidgetRecordManager
  * allocates it for `count` records). */
 typedef struct WidgetRecordManager {
     u8 count;                /* 0x00 */

@@ -44,7 +44,7 @@
 #include "doom/z_zone.h"
 #include "game/AssetTables.h"
 #include "game/LoadLevelThread.h"
-#include "game/TextureCacheFade.h"
+#include "game/TextureCacheLoad.h"
 #include "game/ChampionLevel.h"
 #include "game/BindLevelTexture.h"
 #include "game/VertexFormats.h"
@@ -1191,22 +1191,22 @@ void LoadLevelTextureSets(LevelData *level) {
             size = catalog->offsets[28];
         }
         catalog = Z_Realloc(catalog, size);
-        UpdateTexBindingCacheFade(LEVEL_TEX(2), TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 1, 0x520, 0, 0, 0.0f);
+        LoadTextureCacheEntryWithAlpha(LEVEL_TEX(2), TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 1, 0x520, 0, 0, 0.0f);
         for (i = 0, cursor = &catalog->count; i < 9; i++, cursor++) {
-            UpdateTexBindingCacheFade(LEVEL_TEX(3 + i), (u8 *) catalog + cursor[2], cursor[3] - cursor[2], 1, 0x520, 0, 0, 0.0f);
+            LoadTextureCacheEntryWithAlpha(LEVEL_TEX(3 + i), (u8 *) catalog + cursor[2], cursor[3] - cursor[2], 1, 0x520, 0, 0, 0.0f);
         }
-        UpdateTexBindingCacheFade(LEVEL_TEX(12), TextureCatalogImage(catalog, 10), TextureCatalogImageSize(catalog, 10), 1, 0x530, 0, 0, 0.5f);
+        LoadTextureCacheEntryWithAlpha(LEVEL_TEX(12), TextureCatalogImage(catalog, 10), TextureCatalogImageSize(catalog, 10), 1, 0x530, 0, 0, 0.5f);
         for (i = 0, cursor = &catalog->count; i < 15; i++, cursor++) {
-            UpdateTexBindingCacheFade(LEVEL_TEX(13 + i), (u8 *) catalog + cursor[12], cursor[13] - cursor[12], 1, 0x530, 0, 0, 0.0f);
+            LoadTextureCacheEntryWithAlpha(LEVEL_TEX(13 + i), (u8 *) catalog + cursor[12], cursor[13] - cursor[12], 1, 0x530, 0, 0, 0.0f);
         }
-        UpdateTexBindingCacheFade(LEVEL_TEX(0), TextureCatalogImage(catalog, 26), TextureCatalogImageSize(catalog, 26), 1, 0x520, 0, 0, 0.0f);
-        UpdateTexBindingCacheFade(LEVEL_TEX(1), TextureCatalogImage(catalog, 27), TextureCatalogImageSize(catalog, 27), 1, 0x520, 0, 0, 0.0f);
+        LoadTextureCacheEntryWithAlpha(LEVEL_TEX(0), TextureCatalogImage(catalog, 26), TextureCatalogImageSize(catalog, 26), 1, 0x520, 0, 0, 0.0f);
+        LoadTextureCacheEntryWithAlpha(LEVEL_TEX(1), TextureCatalogImage(catalog, 27), TextureCatalogImageSize(catalog, 27), 1, 0x520, 0, 0, 0.0f);
     }
     level->textureCatalog = catalog;
     variantCatalog = LoadDvdAssetEntry(&g_planetVariantCatalogPaths[GetCoursePlanetIndex()], &size);
     if (variantCatalog != NULL) {
         TextureCatalog *variantTextures = variantCatalog;
-        UpdateTexBindingCacheFade(LEVEL_TEX(28), TextureCatalogImage(variantTextures, 0), TextureCatalogImageSize(variantTextures, 0), 1, 0x520, 0, 0, 0.0f);
+        LoadTextureCacheEntryWithAlpha(LEVEL_TEX(28), TextureCatalogImage(variantTextures, 0), TextureCatalogImageSize(variantTextures, 0), 1, 0x520, 0, 0, 0.0f);
     }
     level->variantCatalog = variantCatalog;
     level->shot.hudSlide = 0.0f;

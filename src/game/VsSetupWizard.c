@@ -1521,7 +1521,7 @@ static inline f32 VsTrackCenter(f32 offset) {
  * the two cursor arrows. The three cases (two, three, four players) differ
  * only in where the row starts.
  */
-void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
+void DrawVsSetupWizardPlayerOrderPanel(VsSetupWizard *wizard) {
     f32 progress = wizard->panelX[2].current;
     s32 i;
 
@@ -1768,7 +1768,7 @@ static inline void DrawVsSetupWizardOptionToggles(VsSetupWizard *wizard, f32 bas
  * Draws the Vs setup wizard. Each panel is drawn only while its slide-in
  * position (`panelX[]`, `playerPanelX[]`) is on screen, within
  * [-640, 640]: the scrolling 9x6 tiled background, the scoring-rule page,
- * the hole-count page, the item track page (DrawVsSetupWizardItemTrackPanel),
+ * the hole-count page, the item track page (DrawVsSetupWizardPlayerOrderPanel),
  * the player-order page, and one item-pick panel per player (written out
  * four times, not looped over). Ends with the screen fade
  * overlays.
@@ -1853,7 +1853,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
     /* Deferred entirely to the sibling draw function. */
     if (wizard->panelX[2].current < 640.0f && wizard->panelX[2].current > -640.0f) {
-        DrawVsSetupWizardItemTrackPanel(wizard);
+        DrawVsSetupWizardPlayerOrderPanel(wizard);
     }
 
     /* ASSIGN PLAYERS: 4 per-player join icons. */

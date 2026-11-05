@@ -34,7 +34,7 @@ typedef enum ScreenFadeOverlayEasing {
  * fullscreen fade-to/from-color quad, see DrawScreenFadeOverlay) and as a
  * generic non-visual elapsed/duration completion timer ("GrowState" - see
  * AdvanceGrowState) for unrelated progress gates (e.g. in GameBoot). The mechanism is SetScreenFadeOverlayThresholds ->
- * DrawScreenFadeOverlay -> LerpScreenFadeOverlay.
+ * DrawScreenFadeOverlay -> LerpVec4.
  *
  * Fields:
  *  - kind: mode/active-kind byte, real values in ScreenFadeOverlayKind above.

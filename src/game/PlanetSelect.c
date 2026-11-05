@@ -57,7 +57,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/FrontEnd.h"
 #include "game/SaveSlotState.h"
-#include "game/TextureCacheFade.h"
+#include "game/TextureCacheLoad.h"
 #include "game/SfxIds.h"
 #include "game/DolphinRuntimeState.h"
 

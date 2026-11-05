@@ -79,7 +79,7 @@
 #include "game/SetTaskManagerSlot.h"
 #include "game/LoadLevelThread.h"
 #include "game/ShapeVertexBuffers.h"
-#include "game/TextureCacheFade.h"
+#include "game/TextureCacheLoad.h"
 #include "game/MathConstants.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/ShapeRecord.h"
@@ -2013,7 +2013,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
             textWindow = CreateTextWindow(movieIndex, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
             state->textWindow = textWindow;
             if (textWindow != NULL) {
-                SetTextWindowBuffer(state->textWindow, 1);
+                SetTextWindowFont(state->textWindow, 1);
             }
             state->movieIndex = movieIndex;
             state->movie = movie;

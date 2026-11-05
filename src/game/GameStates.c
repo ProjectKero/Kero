@@ -429,7 +429,7 @@ void RunBootSequence(void) {
                 if (UpdateLanguageSelectMenu(pad, &cardState->languageMenu, elapsedSeconds) != 0) {
                     SetGameLanguage(languageCode.codes[cardState->languageMenu.cursor]);
                     InitResourceSlotTable();
-                    ResetResourceRecordManager(4);
+                    ResetWidgetRecordManager(4);
                     ResetPadTriggerRecordManager(8);
                     tableOffset++;
                 }

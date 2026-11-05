@@ -58,7 +58,7 @@ void DestroyTextWindow(TextWindowState *ptr) {
  *
  * Sets `window`'s font to font atlas `fontId`.
  */
-void SetTextWindowBuffer(TextWindowState *window, s32 fontId) {
+void SetTextWindowFont(TextWindowState *window, s32 fontId) {
     window->atlas = SetFontAtlas(fontId);
 }
 

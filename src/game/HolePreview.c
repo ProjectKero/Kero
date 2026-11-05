@@ -446,7 +446,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
             TextWindowState *textWindow = CreateTextWindow(msgSet, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
             state->textWindow = textWindow;
             if (textWindow != NULL) {
-                SetTextWindowBuffer(state->textWindow, 1);
+                SetTextWindowFont(state->textWindow, 1);
             }
         }
         state->promptPhase += 1;

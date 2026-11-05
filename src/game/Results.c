@@ -63,7 +63,7 @@
 #include "game/LoadLevelThread.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/CameraMatrices.h"
-#include "game/TextureCacheFade.h"
+#include "game/TextureCacheLoad.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
 

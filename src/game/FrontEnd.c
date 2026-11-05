@@ -39,7 +39,7 @@
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include "game/LoadLevelThread.h"
-#include "game/TextureCacheFade.h"
+#include "game/TextureCacheLoad.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/Scene.h"
@@ -1037,7 +1037,7 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
             }
             SetLanguageStringTables(g_gameSettings.language);
             InitResourceSlotTable();
-            ResetResourceRecordManager(4);
+            ResetWidgetRecordManager(4);
             ResetPadTriggerRecordManager(8);
             StartBootFinalLoadFade();
             item->initialized += 1;
