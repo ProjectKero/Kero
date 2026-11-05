@@ -75,6 +75,33 @@ static inline f32 PullBend(f32 height, f32 peak, f32 amount) {
         GXPosition3f32(x, (pos)->y, z);                                           \
     } while (0)
 
+/* Sends the corner at `entry`: its pulled position from `verts[entry[0]]`, its
+ * normal index entry[0] and its texture-coordinate index entry[1]. Uses the
+ * caller's bend, x and z like WRITE_PULLED_POSITION. */
+#define SEND_PULLED_UV_CORNER(verts, entry, peak, amount, pullX, pullZ)           \
+    do {                                                                          \
+        WRITE_PULLED_POSITION(&(verts)[(entry)[0]].pos, peak, amount, pullX, pullZ); \
+        GXNormal1x16((entry)[0]);                                                 \
+        GXTexCoord1x16((entry)[1]);                                               \
+    } while (0)
+
+/* SEND_PULLED_UV_CORNER for corners without texture coordinates. */
+#define SEND_PULLED_CORNER(verts, entry, peak, amount, pullX, pullZ)              \
+    do {                                                                          \
+        WRITE_PULLED_POSITION(&(verts)[(entry)[0]].pos, peak, amount, pullX, pullZ); \
+        GXNormal1x16((entry)[0]);                                                 \
+    } while (0)
+
+/* SEND_PULLED_UV_CORNER for vertices that carry their own texture
+ * coordinates: one index, entry[0], for position, normal and texture
+ * coordinate. */
+#define SEND_PULLED_TEX_CORNER(verts, entry, peak, amount, pullX, pullZ)          \
+    do {                                                                          \
+        WRITE_PULLED_POSITION(&(verts)[(entry)[0]].pos, peak, amount, pullX, pullZ); \
+        GXNormal1x16((entry)[0]);                                                 \
+        GXTexCoord1x16((entry)[0]);                                               \
+    } while (0)
+
 /* Writes `pos` sunk into the dent around (centerX, centerZ): `depth` at its
  * middle, shallower toward its edges, and nothing 0.69 or more away on
  * either axis. */
@@ -1227,15 +1254,9 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
                 for (i = 0; i < triangleCount; i++) {
-                    WRITE_PULLED_POSITION(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(idx[0]);
-                    GXTexCoord1x16(idx[1]);
-                    WRITE_PULLED_POSITION(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(idx[2]);
-                    GXTexCoord1x16(idx[3]);
-                    WRITE_PULLED_POSITION(&verts[idx[4]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(idx[4]);
-                    GXTexCoord1x16(idx[5]);
+                    SEND_PULLED_UV_CORNER(verts, &idx[0], peak, amount, pullX, pullZ);
+                    SEND_PULLED_UV_CORNER(verts, &idx[2], peak, amount, pullX, pullZ);
+                    SEND_PULLED_UV_CORNER(verts, &idx[4], peak, amount, pullX, pullZ);
                     idx += 6;
                 }
                 GXEnd();
@@ -1243,18 +1264,10 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 for (i = 0; i < quadCount; i++) {
-                    WRITE_PULLED_POSITION(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(idx[0]);
-                    GXTexCoord1x16(idx[1]);
-                    WRITE_PULLED_POSITION(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(idx[2]);
-                    GXTexCoord1x16(idx[3]);
-                    WRITE_PULLED_POSITION(&verts[idx[4]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(idx[4]);
-                    GXTexCoord1x16(idx[5]);
-                    WRITE_PULLED_POSITION(&verts[idx[6]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(idx[6]);
-                    GXTexCoord1x16(idx[7]);
+                    SEND_PULLED_UV_CORNER(verts, &idx[0], peak, amount, pullX, pullZ);
+                    SEND_PULLED_UV_CORNER(verts, &idx[2], peak, amount, pullX, pullZ);
+                    SEND_PULLED_UV_CORNER(verts, &idx[4], peak, amount, pullX, pullZ);
+                    SEND_PULLED_UV_CORNER(verts, &idx[6], peak, amount, pullX, pullZ);
                     idx += 8;
                 }
                 GXEnd();
@@ -1268,12 +1281,9 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
                 for (i = 0; i < triangleCount; i++) {
-                    WRITE_PULLED_POSITION(&verts[stream[0]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(stream[0]);
-                    WRITE_PULLED_POSITION(&verts[stream[1]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(stream[1]);
-                    WRITE_PULLED_POSITION(&verts[stream[2]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(stream[2]);
+                    SEND_PULLED_CORNER(verts, &stream[0], peak, amount, pullX, pullZ);
+                    SEND_PULLED_CORNER(verts, &stream[1], peak, amount, pullX, pullZ);
+                    SEND_PULLED_CORNER(verts, &stream[2], peak, amount, pullX, pullZ);
                     stream += 3;
                 }
                 GXEnd();
@@ -1281,14 +1291,10 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 for (i = 0; i < quadCount; i++) {
-                    WRITE_PULLED_POSITION(&verts[stream[0]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(stream[0]);
-                    WRITE_PULLED_POSITION(&verts[stream[1]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(stream[1]);
-                    WRITE_PULLED_POSITION(&verts[stream[2]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(stream[2]);
-                    WRITE_PULLED_POSITION(&verts[stream[3]].pos, peak, amount, pullX, pullZ);
-                    GXNormal1x16(stream[3]);
+                    SEND_PULLED_CORNER(verts, &stream[0], peak, amount, pullX, pullZ);
+                    SEND_PULLED_CORNER(verts, &stream[1], peak, amount, pullX, pullZ);
+                    SEND_PULLED_CORNER(verts, &stream[2], peak, amount, pullX, pullZ);
+                    SEND_PULLED_CORNER(verts, &stream[3], peak, amount, pullX, pullZ);
                     stream += 4;
                 }
                 GXEnd();
@@ -1313,15 +1319,9 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
         if ((s32) triangleCount > 0) {
             GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
             for (i = 0; i < triangleCount; i++) {
-                WRITE_PULLED_POSITION(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
-                GXNormal1x16(idx[0]);
-                GXTexCoord1x16(idx[0]);
-                WRITE_PULLED_POSITION(&verts[idx[1]].pos, peak, amount, pullX, pullZ);
-                GXNormal1x16(idx[1]);
-                GXTexCoord1x16(idx[1]);
-                WRITE_PULLED_POSITION(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
-                GXNormal1x16(idx[2]);
-                GXTexCoord1x16(idx[2]);
+                SEND_PULLED_TEX_CORNER(verts, &idx[0], peak, amount, pullX, pullZ);
+                SEND_PULLED_TEX_CORNER(verts, &idx[1], peak, amount, pullX, pullZ);
+                SEND_PULLED_TEX_CORNER(verts, &idx[2], peak, amount, pullX, pullZ);
                 idx += 3;
             }
             GXEnd();
@@ -1329,18 +1329,10 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
         if ((s32) quadCount > 0) {
             GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
             for (i = 0; i < quadCount; i++) {
-                WRITE_PULLED_POSITION(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
-                GXNormal1x16(idx[0]);
-                GXTexCoord1x16(idx[0]);
-                WRITE_PULLED_POSITION(&verts[idx[1]].pos, peak, amount, pullX, pullZ);
-                GXNormal1x16(idx[1]);
-                GXTexCoord1x16(idx[1]);
-                WRITE_PULLED_POSITION(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
-                GXNormal1x16(idx[2]);
-                GXTexCoord1x16(idx[2]);
-                WRITE_PULLED_POSITION(&verts[idx[3]].pos, peak, amount, pullX, pullZ);
-                GXNormal1x16(idx[3]);
-                GXTexCoord1x16(idx[3]);
+                SEND_PULLED_TEX_CORNER(verts, &idx[0], peak, amount, pullX, pullZ);
+                SEND_PULLED_TEX_CORNER(verts, &idx[1], peak, amount, pullX, pullZ);
+                SEND_PULLED_TEX_CORNER(verts, &idx[2], peak, amount, pullX, pullZ);
+                SEND_PULLED_TEX_CORNER(verts, &idx[3], peak, amount, pullX, pullZ);
                 idx += 4;
             }
             GXEnd();
