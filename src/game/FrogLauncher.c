@@ -304,13 +304,17 @@ static inline MotionSweep *FrogSweep(ModelExtraData *anim) {
     return sweep;
 }
 
-/* The trail animation TickFrogLauncher's phase 2 keeps in its `actor` parameter. */
-#define TRAIL_ANIM ((AnimationNodeState *) actor)
+/* The frame hold of the trail carrier's motion state, which phases 1-3 ease. */
+static inline f32 *TrailHold(FrogLauncherExtraData *mark) {
+    AnimationNodeState *anim = mark->trailB->extraData;
+
+    return &anim->u.frames.hold;
+}
 
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 99.95% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 99.97% (fuzzy) 3 (objcmp) 3 (rawdiff) equivalent
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog
@@ -380,9 +384,9 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         break;
     }
     case AIM_CURVE_PHASE_SHOW: {
-        AnimationNodeState *anim = mark->trailB->extraData;
+        f32 *hold = TrailHold(mark);
 
-        anim->u.frames.hold = 1e-05f;
+        *hold = 1e-05f;
         if (mark->timer > g_aimCurveTimings[1]) {
             mark->phase = AIM_CURVE_PHASE_DRAW_TRAIL;
         }
@@ -391,10 +395,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     case AIM_CURVE_PHASE_DRAW_TRAIL: {
         f32 t = mark->timer;
         f32 result;
-
-        /* Artificial: the trail's animation state is kept in `actor`, which
-         * this phase is done with; retail's registers put both in one variable. */
-        actor = mark->trailB->extraData;
+        f32 *hold = TrailHold(mark);
 
         if (t > g_aimCurveTimings[2]) {
             mark->flags = (mark->flags | FROG_LAUNCHER_FLAG_RELEASED);
@@ -402,16 +403,16 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             StartActorEvent(mark->curve, 2);
         } else {
             result = EvaluateEasingCurve(1, (t - g_aimCurveTimings[1]) / (g_aimCurveTimings[2] - g_aimCurveTimings[1]), 1.0f);
-            TRAIL_ANIM->u.frames.hold = result * mark->flightTime;
+            *hold = result * mark->flightTime;
         }
         break;
     }
     case AIM_CURVE_PHASE_PULL_FROG: {
         f32 t = mark->timer;
-        AnimationNodeState *anim = mark->trailB->extraData;
+        f32 *hold = TrailHold(mark);
 
         if (t > g_aimCurveTimings[3]) {
-            anim->u.frames.hold = 0.0f;
+            *hold = 0.0f;
             ResetAnimationPlayback(mark->trailB);
             StartActorEvent(mark->curve, 3);
             mark->phase = AIM_CURVE_PHASE_HOVER;
@@ -423,7 +424,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
 
             ease = EvaluateEasingCurve(1, ease, 1.0f);
             ScaleAddVec(&mark->target->pos, &mark->toLanding, ease, &mark->landing->pos);
-            anim->u.frames.hold = ease * mark->flightTime;
+            *hold = ease * mark->flightTime;
         }
         break;
     }
@@ -488,7 +489,6 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     }
     }
 }
-#undef TRAIL_ANIM
 
 
 /* Refills both trail carriers from the motion trail buffer for one pass:
