@@ -291,9 +291,11 @@ static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
     }
 }
 
-/* trailB's animation hold: a blend value it shows instead of playing its
- * frames (0 lets it play). The SHOW, DRAW_TRAIL and PULL_FROG phases set it by hand to draw the landing
- * trail out and pull it back in step with the frog, then reset it to 0. */
+/* trailB morphs between two shapes; this value, when not 0, pins how far
+ * along that morph it is instead of letting the animation advance it (0 lets
+ * it play). SHOW pins it at the start, DRAW_TRAIL eases it up to draw the
+ * trail out, PULL_FROG eases it back down as the frog is pulled along the
+ * curve, then sets it to 0. */
 static inline f32 *TrailHold(FrogLauncherExtraData *mark) {
     AnimationNodeState *anim = mark->trailB->extraData;
 
