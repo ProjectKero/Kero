@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <stddef.h>
-
 #include "game/AirbornePose.h"
 #include "game/ActorCode.h"
 #include "game/Actor.h"
@@ -33,6 +32,7 @@
 #include "game/MotionSweep.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "dolphin/mtx.h"
 
 /* The orbit ring's tuning: [0] the angle it turns at, per second, [1] the
  * spin angle StepBubbleTowerSpin reaches, [4] how long StepBubbleTowerTurn
@@ -42,7 +42,6 @@ f32 g_bubbleTowerParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f,
 static BOOL IsAboveRingTop(Vec *topPos, Actor *player);
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
-
 
 /**
  * @note Address: 0x80068DC0
@@ -730,4 +729,20 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
 /* Whether `player` is above the ring's top actor at `topPos` (with a little margin). */
 static BOOL IsAboveRingTop(Vec *topPos, Actor *player) {
     return 0.24f + topPos->y < player->pos.y;
+}
+
+/**
+ * @note Address: 0x8006766C
+ * @note Size: 0x3C
+ * @note Match: 100%
+ *
+ * A hit handler: if the target's height (pos.y) is below the mover's, runs
+ * HitBonusBubble with all three arguments and returns TRUE, else returns FALSE.
+ */
+s32 HitTowerBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
+    if (target->pos.y < mover->pos.y) {
+        HitBonusBubble(target, mover, moverPos);
+        return 1;
+    }
+    return 0;
 }

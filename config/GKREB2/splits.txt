@@ -373,11 +373,8 @@ game/Frozo.c:
 	.sdata      start:0x8029BD30 end:0x8029BD38
 	.sdata2     start:0x8029DDD8 end:0x8029DDF8
 
-game/HitTowerBonusBubble.c:
-	.text       start:0x8006766C end:0x800676A8
-
 game/BubbleTower.c:
-	.text       start:0x800676A8 end:0x80069084
+	.text       start:0x8006766C end:0x80069084
 	.data       start:0x8016BC20 end:0x8016BC58
 	.sdata2     start:0x8029DDF8 end:0x8029DE60
 

@@ -25,4 +25,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
                  Actor *ring4, Actor *ring5, Actor *bubble0, Actor *bubble1, Actor *bubble2, Actor *bubble3, Actor *bubble4, Actor *bubble5,
                  Actor *top);
 
+/* A hit handler (target, mover, moverPos): HitBonusBubble runs on `target` when it is lower than `mover`. */
+s32 HitTowerBonusBubble(Actor *target, Actor *mover, Vec *moverPos);
+
 #endif

@@ -41,7 +41,6 @@
 #include "game/LaunchPad.h"
 #include "game/DirtClod.h"
 #include "game/SquareTarget.h"
-#include "game/HitTowerBonusBubble.h"
 #include "musyx/musyx.h"
 
 /**
