@@ -6,18 +6,20 @@
 #include "game/AssetTables.h"
 #include "game/LoadLevelThread.h"
 
-/* Makes the requested channel the active one and takes it, phase 1. */
+/* Makes the requested channel the active one and takes it
+ * (AMBIENT_CHANNEL_PHASE_ACTIVE). */
 static inline void StartRequestedAmbientChannel(AmbientSoundChannelState *state) {
     state->activeChannelPlus1 = state->requestedChannelPlus1;
     AcquireSoundChannel(state->requestedChannelPlus1 - 1);
-    state->phase = 1;
+    state->phase = AMBIENT_CHANNEL_PHASE_ACTIVE;
 }
 
-/* Fades the active channel out over a second, phase 2. */
+/* Fades the active channel out over a second
+ * (AMBIENT_CHANNEL_PHASE_FADE_OUT). */
 static inline void FadeOutAmbientChannel(AmbientSoundChannelState *state) {
     SetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 1000);
     g_ambientSoundFadeTimer = 0x1E;
-    state->phase = 2;
+    state->phase = AMBIENT_CHANNEL_PHASE_FADE_OUT;
 }
 
 /**
@@ -35,24 +37,24 @@ void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
     AmbientSoundChannelState *state = &g_ambientSoundChannelState[0];
 
     switch (state->phase) {
-    case 0:
+    case AMBIENT_CHANNEL_PHASE_IDLE:
         if (state->requestedChannelPlus1 != 0) {
             StartRequestedAmbientChannel(state);
         }
         break;
-    case 1:
+    case AMBIENT_CHANNEL_PHASE_ACTIVE:
         if (state->activeChannelPlus1 != state->requestedChannelPlus1) {
             FadeOutAmbientChannel(state);
         }
         break;
-    case 2:
+    case AMBIENT_CHANNEL_PHASE_FADE_OUT:
         if (g_ambientSoundFadeTimer != 0) {
             g_ambientSoundFadeTimer -= 1;
             break;
         }
         ReleaseSoundChannel(state->activeChannelPlus1 - 1);
         state->activeChannelPlus1 = 0;
-        state->phase = 0;
+        state->phase = AMBIENT_CHANNEL_PHASE_IDLE;
         break;
     }
 
@@ -150,24 +152,24 @@ void UpdateAmbientSoundChannel(void) {
     AmbientSoundChannelState *state = &g_ambientSoundChannelState[0];
 
     switch (state->phase) {
-    case 0:
+    case AMBIENT_CHANNEL_PHASE_IDLE:
         if (state->requestedChannelPlus1 != 0) {
             StartRequestedAmbientChannel(state);
         }
         break;
-    case 1:
+    case AMBIENT_CHANNEL_PHASE_ACTIVE:
         if (state->activeChannelPlus1 != state->requestedChannelPlus1) {
             FadeOutAmbientChannel(state);
         }
         break;
-    case 2:
+    case AMBIENT_CHANNEL_PHASE_FADE_OUT:
         if (g_ambientSoundFadeTimer != 0) {
             g_ambientSoundFadeTimer -= 1;
             break;
         }
         ReleaseSoundChannel(state->activeChannelPlus1 - 1);
         state->activeChannelPlus1 = 0;
-        state->phase = 0;
+        state->phase = AMBIENT_CHANNEL_PHASE_IDLE;
         break;
     }
 }

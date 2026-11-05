@@ -116,8 +116,8 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Resets the music stream state and starts its state machine at phase 1
- * (open the stream file).
+ * Resets the music stream state and starts its state machine at
+ * MUSIC_STREAM_PHASE_OPEN (open the stream file).
  */
 void InitMusicStreamState(void) {
     memset(&g_musicStreamState, 0, sizeof(g_musicStreamState));
@@ -228,11 +228,11 @@ void HandleDvdCancelStreamCallback(s32 result, struct DVDCommandBlock *block) {
  * @note Match: 100%
  *
  * One frame of the DVD music stream: ramps `current` toward `target` by
- * `step`, then runs the stream's phase: 1 opens the requested file, 2
- * prepares the stream (or aborts on a cancel or new request), 3 plays,
- * setting the AI stream volume from `current` and the music volume each
- * frame, 4 fades out over `pendingRetry` frames, 5 cancels the stream and
- * 6 closes the file and returns to phase 1.
+ * `step`, then runs the stream's phase: OPEN opens the requested file,
+ * PREPARE prepares the stream (or aborts on a cancel or new request),
+ * PLAYING sets the AI stream volume from `current` and the music volume
+ * each frame, FADE_OUT fades out over `pendingRetry` frames, CANCEL
+ * cancels the stream and CLOSE closes the file and returns to OPEN.
  */
 void UpdateMusicStreamState(void) {
     MusicStreamState *state = &g_musicStreamState;

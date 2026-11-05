@@ -15,9 +15,16 @@
  *     0's `loadedTrackId`.
  *
  * Byte 3 of each slot is never read or written. */
+/* AmbientSoundChannelState.phase (slot [0] only). */
+typedef enum AmbientChannelPhase {
+    AMBIENT_CHANNEL_PHASE_IDLE = 0,     /* no channel; takes the requested one when there is one */
+    AMBIENT_CHANNEL_PHASE_ACTIVE = 1,   /* playing; fades out when a different channel is requested */
+    AMBIENT_CHANNEL_PHASE_FADE_OUT = 2  /* fading out, then releases the channel and goes back to IDLE */
+} AmbientChannelPhase;
+
 typedef struct AmbientSoundChannelState {
-    s8 phase;                 /* +0x0: 0=idle, 1=channel active, 2=fading out before release
-                                * (only ever touched on slot [0], by game/AmbientSoundChannel.c) */
+    s8 phase;                 /* +0x0: an AmbientChannelPhase (only ever touched on slot [0],
+                                * by game/AmbientSoundChannel.c) */
     s8 activeChannelPlus1;    /* +0x1: 0 = none (slot [0] only, see above) */
     s8 requestedChannelPlus1; /* +0x2: 0 = "stop", written by SetAmbientSoundChannel (slot [0] only) */
     s32 loadedTrackId;        /* +0x4: currently-loaded track ID on this hardware channel, or -1 if
