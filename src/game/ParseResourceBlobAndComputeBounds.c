@@ -31,7 +31,7 @@ static inline void AppendTextureBindings(TexBindingCache *cache, void *desc, s32
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 99.55% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
+ * @note Match: 99.76% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * Loads a model resource: allocates a ParsedBlobHeader with a copy of
  * `data` (a ResourceBlob) right after it, registers the resource's
@@ -48,8 +48,8 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
     TexObjCache *texObjCache;
     s32 count;
     s32 i;
-    ShapeRecord **table;
     s32 n;
+    ShapeRecord **table;
     ShapeRecord *record;
     ParsedBlobHeader *node;
     TexBindingCache *texBindingCache;
