@@ -28,4 +28,6 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view);
     (MODEL_PIN_ROOT_HEIGHT | MODEL_PIN_ROOT | MODEL_CANCEL_ROOT_POSE | MODEL_SKIP_CULL | \
      MODEL_MIRRORED)
 
+void SetModelPose(Actor *actor, u32 kind);
+
 #endif

@@ -24,7 +24,6 @@
 #include "game/SceneViewCameras.h"
 #include "game/SceneCamera.h"
 #include "game/Vec3Math.h"
-#include "game/SetModelPose.h"
 #include "game/UnitAxes.h"
 #include "game/TextLinePair.h"
 #include "game/WidgetRecords.h"

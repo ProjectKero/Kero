@@ -848,7 +848,6 @@ config.libs = [
             Object(Matching, "game/UnitAxes.c"),
             Object(Matching, "game/ActorWalker.c"),
             Object(Matching, "game/ActorMovement.c"),
-            Object(Matching, "game/SetModelPose.c"),
         ],
     },
     {

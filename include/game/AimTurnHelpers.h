@@ -8,7 +8,6 @@
 #include "game/ChampionLevel.h"
 #include "game/ShapeSkinning.h"
 #include "game/ActorWalker.h"
-#include "game/SetModelPose.h"
 
 /* The pieces of the aim phase that stroke play's SetupStrokePlayAimTurnState
  * and attract mode's SetupAimTurnState both repeat. */

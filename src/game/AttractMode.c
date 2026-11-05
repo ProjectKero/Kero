@@ -19,7 +19,6 @@
 #include "game/SceneViewCameras.h"
 #include "game/Vec3Math.h"
 #include "game/SceneCamera.h"
-#include "game/SetModelPose.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/UnitAxes.h"
 #include "game/TextLinePair.h"
