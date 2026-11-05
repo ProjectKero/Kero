@@ -74,8 +74,8 @@ const Color4f kSaveSlotSelectFadeInColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 const Color4f kSaveSlotSelectFadeOutColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
 const Color4f kSaveSlotSelectFadeOutColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
-/* The phase handlers, indexed by SaveSlotSelectState.phase
- * (UpdateSaveSlotSelectState). */
+/* The phase handlers in SaveSlotSelectPhase order, indexed by
+ * SaveSlotSelectState.phase (UpdateSaveSlotSelectState). */
 static SaveSlotSelectPhaseHandler g_saveSlotSelectPhaseHandlers[18] = {
     SaveSlotPhaseInit,
     ProbeSaveSlotSelectCard,
@@ -522,8 +522,8 @@ s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel) {
  * SubmitCardUnmountJob(0) if `cardMounted` is set. Afterward, if it is still set,
  * reads GetCardWorkerResult and clears `cardMounted` (result 0 or -3), waits
  * (result -1), or calls SubmitCardUnmountJob(0) again (any other result).
- * Returns -1 if `cardMounted` is set, else 1.
- * Phase 0.
+ * Stays (-1) while `cardMounted` is set, else moves to
+ * SAVE_SLOT_SELECT_PHASE_PROBE_CARD. This is SAVE_SLOT_SELECT_PHASE_INIT.
  */
 s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
@@ -562,7 +562,7 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             break;
         }
     }
-    nextPhase = 1;
+    nextPhase = SAVE_SLOT_SELECT_PHASE_PROBE_CARD;
     if (state->cardMounted != 0) {
         nextPhase = -1;
     }
@@ -574,12 +574,12 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x1D4
  * @note Match: 100%
  *
- * Phase 1 of the save slot picker (g_saveSlotSelectPhaseHandlers): moves the slot cursor
- * (wrapping over the 4 slots), leaves through phase 3 on B, and otherwise
- * probes channel 0's Memory Card. When its classification (`cardStatus`)
- * changes, a ready card goes on to
- * phase 4 (mount the card, SaveSlotPhaseMountCard) and a missing card or a wrong
- * device to phase 7 with the matching message.
+ * SAVE_SLOT_SELECT_PHASE_PROBE_CARD: moves the slot cursor (wrapping over
+ * the 4 slots), leaves through SAVE_SLOT_SELECT_PHASE_EXIT_TO_FRONT_END on
+ * B, and otherwise probes channel 0's Memory Card. When its classification
+ * (`cardStatus`) changes, a ready card goes on to
+ * SAVE_SLOT_SELECT_PHASE_MOUNT_CARD and a missing card or a wrong device to
+ * SAVE_SLOT_SELECT_PHASE_PICK_SLOT with the matching message.
  */
 s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds) {
     s32 nextPhase = -1;
@@ -621,7 +621,7 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
 
     if (pad->trg & PAD_BUTTON_B) {
         PlayUISound(SFX_MENU_CANCEL);
-        return 3;
+        return SAVE_SLOT_SELECT_PHASE_EXIT_TO_FRONT_END;
     }
 
     status = ClassifyCardProbe(state, 0);
@@ -629,15 +629,15 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
         state->cardStatus = status;
         switch (status) {
         case 1:
-            nextPhase = 4;
+            nextPhase = SAVE_SLOT_SELECT_PHASE_MOUNT_CARD;
             state->messageKind = 0;
             break;
         case 3:
-            nextPhase = 7;
+            nextPhase = SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
             state->messageKind = 1;
             break;
         case 2:
-            nextPhase = 7;
+            nextPhase = SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
             state->messageKind = 5;
             break;
         }
@@ -651,12 +651,12 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
  * @note Size: 0x188
  * @note Match: 100%
  *
- * Phases 2 and 3 of the save slot picker (g_saveSlotSelectPhaseHandlers): fades to black,
- * unmounts the Memory Card (or just stops the card worker thread if none is
- * mounted), and once the fade has finished and the worker is idle requests
- * the next game state - GAME_STATE_HOLE_PREVIEW from phase 2, back to
- * GAME_STATE_FRONT_END from phase 3 (ProbeSaveSlotSelectCard's B-button
- * exit). The save picker's counterpart of WaitAndFadeSaveScreenTransition.
+ * SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW and
+ * SAVE_SLOT_SELECT_PHASE_EXIT_TO_FRONT_END: fades to black, unmounts the
+ * Memory Card (or just stops the card worker thread if none is mounted),
+ * and once the fade has finished and the worker is idle requests the next
+ * game state - GAME_STATE_HOLE_PREVIEW or, for the B-button exit, back to
+ * GAME_STATE_FRONT_END. The save picker's counterpart of WaitAndFadeSaveScreenTransition.
  */
 s32 WaitAndFadeSaveSlotSelectTransition(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds) {
     s32 nextState;
@@ -691,7 +691,7 @@ s32 WaitAndFadeSaveSlotSelectTransition(SaveSlotSelectState *state, PadSlot *pad
 
     if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration && GetCardWorkerResult() == 0) {
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-        if (state->phase == 2) {
+        if (state->phase == SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW) {
             nextState = GAME_STATE_HOLE_PREVIEW;
         } else {
             nextState = GAME_STATE_FRONT_END;
@@ -707,8 +707,11 @@ s32 WaitAndFadeSaveSlotSelectTransition(SaveSlotSelectState *state, PadSlot *pad
  * @note Size: 0x110
  * @note Match: 100%
  *
- * Save slot select phase 4: mounts the memory card; phase 5 when mounted,
- * else a message and phase 0, 7 or 9.
+ * SAVE_SLOT_SELECT_PHASE_MOUNT_CARD: mounts the memory card and goes on to
+ * SAVE_SLOT_SELECT_PHASE_SCAN_CARD. On failure it sets a message and goes
+ * back to the start (SAVE_SLOT_SELECT_PHASE_INIT), to the slot picker
+ * without a card (SAVE_SLOT_SELECT_PHASE_PICK_SLOT), or offers to format
+ * (SAVE_SLOT_SELECT_PHASE_CONFIRM_FORMAT).
  */
 s32 SaveSlotPhaseMountCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
@@ -722,24 +725,24 @@ s32 SaveSlotPhaseMountCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     case 0:
         state->messageKind = 0;
         state->cardMounted = 1;
-        return 5;
+        return SAVE_SLOT_SELECT_PHASE_SCAN_CARD;
     case -6:
         state->messageKind = 2;
-        return 9;
+        return SAVE_SLOT_SELECT_PHASE_CONFIRM_FORMAT;
     case -13:
         state->messageKind = 2;
-        return 9;
+        return SAVE_SLOT_SELECT_PHASE_CONFIRM_FORMAT;
     case -3:
         state->messageKind = 1;
     default:
-        return 0;
+        return SAVE_SLOT_SELECT_PHASE_INIT;
     case -2:
         state->messageKind = 5;
-        return 7;
+        return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -5:
     case -128:
         state->messageKind = 4;
-        return 7;
+        return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -1:
         return -1;
     }
@@ -750,8 +753,9 @@ s32 SaveSlotPhaseMountCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0xE4
  * @note Match: 100%
  *
- * Save slot select phase 5: scans the card's files; with files goes to
- * phase 6, else to phase 7 with a message about the free space.
+ * SAVE_SLOT_SELECT_PHASE_SCAN_CARD: lists the card's files; with files goes
+ * on to SAVE_SLOT_SELECT_PHASE_READ_SAVE_FILE, else to the slot picker
+ * (SAVE_SLOT_SELECT_PHASE_PICK_SLOT) with a message about the free space.
  */
 s32 SaveSlotPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
@@ -766,23 +770,23 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     case -3:
         state->messageKind = 1;
     default:
-        return 0;
+        return SAVE_SLOT_SELECT_PHASE_INIT;
     case 0:
         recordCount = GetCardRecordCount();
         if (recordCount > 0) {
             state->recordCount = recordCount;
-            return 6;
+            return SAVE_SLOT_SELECT_PHASE_READ_SAVE_FILE;
         }
         if (GetCardFreeFileCount() >= 2) {
             if (GetCardFreeBlockCount() >= 4) {
                 state->messageKind = 0;
-                return 7;
+                return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
             }
             state->messageKind = 7;
-            return 7;
+            return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
         }
         state->messageKind = 6;
-        return 7;
+        return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -1:
         return -1;
     }
@@ -793,12 +797,15 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x388
  * @note Match: 100%
  *
- * Save slot select phase 6: reads the "RibbitKing" save file (by name if
- * the card scan didn't list it). A file of the right length whose CRC
- * checks out is copied into g_saveDataBuffer, and slots whose used bit is
- * clear lose their KD magic; then phase 7 with a message about the free
- * space. A bad file goes to phase 8 (message 3), a missing one starts a new
- * save file in phase 7, and card errors go to phases 9, 7 or 0.
+ * SAVE_SLOT_SELECT_PHASE_READ_SAVE_FILE: reads the "RibbitKing" save file
+ * (by name if the card scan didn't list it). A file of the right length
+ * whose CRC checks out is copied into g_saveDataBuffer, and slots whose used
+ * bit is clear lose their KD magic; then the slot picker
+ * (SAVE_SLOT_SELECT_PHASE_PICK_SLOT) with a message about the free space.
+ * A bad file offers to delete it (SAVE_SLOT_SELECT_PHASE_CONFIRM_DELETE_FILE,
+ * message 3), a missing one starts a new save file in the slot picker, and
+ * card errors go to SAVE_SLOT_SELECT_PHASE_CONFIRM_FORMAT, the slot picker
+ * or back to SAVE_SLOT_SELECT_PHASE_INIT.
  */
 s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 i;
@@ -841,16 +848,16 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
             if (GetCardFreeFileCount() >= 1) {
                 if (GetCardFreeBlockCount() >= 2) {
                     state->messageKind = 0;
-                    return 7;
+                    return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
                 }
                 state->messageKind = 7;
-                return 7;
+                return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
             }
             state->messageKind = 6;
-            return 7;
+            return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
         }
         state->messageKind = 3;
-        return 8;
+        return SAVE_SLOT_SELECT_PHASE_CONFIRM_DELETE_FILE;
     case -4:
     case -10:
         state->newSaveFile = 1;
@@ -863,22 +870,22 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
         } else {
             state->messageKind = 6;
         }
-        return 7;
+        return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -6:
     case -13:
         state->messageKind = 2;
-        return 9;
+        return SAVE_SLOT_SELECT_PHASE_CONFIRM_FORMAT;
     case -3:
         state->messageKind = 1;
     default:
-        return 0;
+        return SAVE_SLOT_SELECT_PHASE_INIT;
     case -2:
         state->messageKind = 5;
-        return 7;
+        return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -5:
     case -128:
         state->messageKind = 4;
-        return 7;
+        return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -1:
         return -1;
     }
@@ -889,8 +896,15 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
  * @note Size: 0x4D4
  * @note Match: 100%
  *
- * Save slot select phase 7: picks a save slot with the cursor and points
- * g_currentSaveSlot at it.
+ * SAVE_SLOT_SELECT_PHASE_PICK_SLOT: picks a save slot with the cursor and
+ * points g_currentSaveSlot at it. A changed card starts over
+ * (SAVE_SLOT_SELECT_PHASE_INIT) and B leaves
+ * (SAVE_SLOT_SELECT_PHASE_EXIT_TO_FRONT_END). On A, delete mode asks to
+ * erase a used slot (SAVE_SLOT_SELECT_PHASE_CONFIRM_ERASE); otherwise an
+ * existing file on a ready card goes straight to the game
+ * (SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW), a card with a problem
+ * warns that saving won't work (SAVE_SLOT_SELECT_PHASE_CONFIRM_CONTINUE),
+ * and a new file asks whether to save (SAVE_SLOT_SELECT_PHASE_CONFIRM_SAVE).
  */
 s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 sectorSize;
@@ -975,7 +989,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         break;
     }
     if ((cardState != 0) && (state->cardStatus != cardState)) {
-        return 0;
+        return SAVE_SLOT_SELECT_PHASE_INIT;
     }
     if (pad->held & PAD_BUTTON_X) {
         state->showHelpOverlay = 1;
@@ -984,7 +998,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     state->showHelpOverlay = 0;
     trg2 = pad->trg;
     if (trg2 & PAD_BUTTON_B) {
-        return 3;
+        return SAVE_SLOT_SELECT_PHASE_EXIT_TO_FRONT_END;
     }
     if (trg2 & PAD_BUTTON_A) {
         s32 cursor2;
@@ -997,7 +1011,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         if (state->deleteMode != 0) {
             if ((state->newSaveFile == 0) && (g_saveDataBuffer.usedSlotMask & (1 << state->cursor))) {
                 PlayUISound(SFX_MENU_DECIDE);
-                return 0xC;
+                return SAVE_SLOT_SELECT_PHASE_CONFIRM_ERASE;
             }
             PlayUISound(SFX_MENU_NOT_ALLOWED);
             return -1;
@@ -1038,13 +1052,13 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         newSaveFile2 = state->newSaveFile;
         if ((newSaveFile2 == 0) && (state->cardStatus == 1)) {
             g_saveDataBuffer.isNewFile = 0U;
-            return 2;
+            return SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW;
         }
         g_saveDataBuffer.isNewFile = newSaveFile2;
         if ((state->flags & SAVE_SELECT_FLAGS_MESSAGES_SEEN) || (state->cardStatus != 1)) {
-            return 0xF;
+            return SAVE_SLOT_SELECT_PHASE_CONFIRM_CONTINUE;
         }
-        return 0xE;
+        return SAVE_SLOT_SELECT_PHASE_CONFIRM_SAVE;
     }
     return -1;
 }
@@ -1087,10 +1101,14 @@ static inline void OpenSaveSlotConfirm(SaveSlotSelectState *state, s32 selected)
  * @note Size: 0x268
  * @note Match: 100%
  *
- * Save slot select phase 14: asks "Do you want to save your game data on the Memory Card?" (message 10) with a yes/no popup (no
- * default) while watching the card - no card sets message 1 and, like a
- * wrong device, returns phase 0. Once answered: no goes to phase 13, yes
- * to phase 15 with any of flags 0x1F0000 set, else phase 2.
+ * SAVE_SLOT_SELECT_PHASE_CONFIRM_SAVE: asks "Do you want to save your game
+ * data on the Memory Card?" (message 10) with a yes/no popup (yes
+ * highlighted) while watching the card - no card sets message 1 and, like a
+ * wrong device, starts over (SAVE_SLOT_SELECT_PHASE_INIT). Once answered:
+ * yes writes the file (SAVE_SLOT_SELECT_PHASE_WRITE_SAVE_FILE); no warns
+ * that saving won't be possible (SAVE_SLOT_SELECT_PHASE_CONFIRM_CONTINUE)
+ * if a card-problem message was shown (SAVE_SELECT_FLAGS_MESSAGES_SEEN),
+ * else goes straight to the game (SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW).
  */
 s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 answer;
@@ -1109,7 +1127,7 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         /* fallthrough */
     default:
     case 2:
-        result = 0;
+        result = SAVE_SLOT_SELECT_PHASE_INIT;
         break;
     case 0:
     case 1:
@@ -1117,11 +1135,11 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
     if (result == -1 && GetPadTriggerPopupResult(state->popup, &answer) != 0) {
         if (answer == 0) {
-            result = 0xD;
+            result = SAVE_SLOT_SELECT_PHASE_WRITE_SAVE_FILE;
         } else if (state->flags & SAVE_SELECT_FLAGS_MESSAGES_SEEN) {
-            result = 0xF;
+            result = SAVE_SLOT_SELECT_PHASE_CONFIRM_CONTINUE;
         } else {
-            result = 2;
+            result = SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW;
         }
     }
     if (result != -1) {
@@ -1137,8 +1155,10 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x240
  * @note Match: 100%
  *
- * Save slot select phase 15: asks (message 9) whether to go on; yes goes
- * to phase 2, no - or a card that changed - to phase 0.
+ * SAVE_SLOT_SELECT_PHASE_CONFIRM_CONTINUE: warns "Once you start the game,
+ * you won't be able to save." (message 9) with a yes/no popup; yes goes
+ * on to the game (SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW), no - or a
+ * card that changed - starts over (SAVE_SLOT_SELECT_PHASE_INIT).
  */
 s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
@@ -1182,13 +1202,13 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 d
         break;
     }
     if ((cardState != 0) && (state->cardStatus != cardState)) {
-        result = 0;
+        result = SAVE_SLOT_SELECT_PHASE_INIT;
     }
     if ((result == -1) && (GetPadTriggerPopupResult(state->popup, &popupAnswer) != 0)) {
         if (popupAnswer == 0) {
-            result = 2;
+            result = SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW;
         } else {
-            result = 0;
+            result = SAVE_SLOT_SELECT_PHASE_INIT;
         }
     }
     if (result != -1) {
@@ -1205,9 +1225,11 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 d
  * @note Size: 0x2E4
  * @note Match: 100%
  *
- * Save slot select phase 9: asks (message 2) whether to format the card;
- * yes formats it (message 8) and returns phase 0, or phase 10 with
- * message 14 on failure; no goes to phase 7 with flag 0x20000.
+ * SAVE_SLOT_SELECT_PHASE_CONFIRM_FORMAT: asks (message 2) whether to format
+ * the card; yes formats it (message 8) and starts over
+ * (SAVE_SLOT_SELECT_PHASE_INIT), or shows message 14 and waits
+ * (SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON) on failure; no goes to the
+ * slot picker (SAVE_SLOT_SELECT_PHASE_PICK_SLOT) with flag 0x20000.
  */
 s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
@@ -1256,13 +1278,13 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
             break;
         }
         if ((cardState >= 2) || (cardState < 0)) {
-            result = 0;
+            result = SAVE_SLOT_SELECT_PHASE_INIT;
         }
         if ((result == -1) && (GetPadTriggerPopupResult(state->popup, &popupAnswer) != 0)) {
             if (popupAnswer == 0) {
                 state->subStep += 1;
             } else {
-                result = 7;
+                result = SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
                 state->flags |= 0x20000;
             }
         }
@@ -1285,11 +1307,11 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
             break;
         case 0:
         case -3:
-            result = 0;
+            result = SAVE_SLOT_SELECT_PHASE_INIT;
             state->messageKind = 0;
             break;
         default:
-            result = 0xA;
+            result = SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON;
             state->messageKind = 0xE;
             break;
         }
@@ -1303,15 +1325,17 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * @note Size: 0x3BC
  * @note Match: 100%
  *
- * Save slot select phase 8: asks whether to delete the card's
- * "RibbitKing" save file. Step 0 finds the file (phase 0 if it's gone),
- * shows message 3 and opens the yes/no popup. Step 1 watches the card
- * (a missing or broken card returns phase 0) and, once answered, either
- * goes on to delete it (step 2) or starts a new save file in memory:
- * phase 7 with message 6 (no card space config), 7 (not enough free
- * pages for the file) or none. Step 2 submits the delete job; step 3
- * waits for it: phase 0 when done or failed, phase 10 with message 13
- * on error -5.
+ * SAVE_SLOT_SELECT_PHASE_CONFIRM_DELETE_FILE: asks whether to delete the
+ * card's broken "RibbitKing" save file. Step 0 finds the file (starting
+ * over at SAVE_SLOT_SELECT_PHASE_INIT if it's gone), shows message 3 and
+ * opens the yes/no popup. Step 1 watches the card (a missing or broken card
+ * starts over) and, once answered, either goes on to delete it (step 2) or
+ * starts a new save file in memory: the slot picker
+ * (SAVE_SLOT_SELECT_PHASE_PICK_SLOT) with message 6 (no free file entry),
+ * 7 (not enough free blocks for the file) or none. Step 2 submits the
+ * delete job; step 3 waits for it: back to SAVE_SLOT_SELECT_PHASE_INIT
+ * when done or failed, or message 13 and
+ * SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON on error -5.
  */
 s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 answer;
@@ -1328,7 +1352,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
             }
         }
         if (i >= state->recordCount) {
-            return 0;
+            return SAVE_SLOT_SELECT_PHASE_INIT;
         }
         ClearWidgetRecordText(state->widget);
         SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][2]);
@@ -1338,7 +1362,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
     case 1:
         cardStatus = ClassifyCardProbe(state, 0);
         if (cardStatus >= 2 || cardStatus < 0) {
-            result = 0;
+            result = SAVE_SLOT_SELECT_PHASE_INIT;
         }
         if (result == -1 && GetPadTriggerPopupResult(state->popup, &answer) != 0) {
             if (answer == 0) {
@@ -1348,7 +1372,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
                 u32 pages;
                 u32 pagesLeft;
 
-                result = 7;
+                result = SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
                 state->newSaveFile = 1;
                 pages = (length + 0x1FFF) >> 13;
                 pagesLeft = 4 - pages;
@@ -1377,7 +1401,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
             }
         }
         if (i >= state->recordCount) {
-            result = 0;
+            result = SAVE_SLOT_SELECT_PHASE_INIT;
         } else {
             SubmitCardDeleteJob(0, state->records[i].fileNo);
             state->subStep += 1;
@@ -1390,10 +1414,10 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
         case 0:
             state->messageKind = 0;
         default:
-            result = 0;
+            result = SAVE_SLOT_SELECT_PHASE_INIT;
             break;
         case -5:
-            result = 0xA;
+            result = SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON;
             state->messageKind = 0xD;
             break;
         }
@@ -1407,7 +1431,8 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Save slot select phase 10: waits for A or B, then returns phase 0.
+ * SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON: waits for A or B, then starts
+ * over (SAVE_SLOT_SELECT_PHASE_INIT, which is 0).
  */
 s32 SaveSlotPhaseWaitForButton(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     return -(((pad->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) == 0) & 1);
@@ -1418,9 +1443,11 @@ s32 SaveSlotPhaseWaitForButton(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * @note Size: 0x274
  * @note Match: 100%
  *
- * Save slot select phase 12: asks (message 12) whether to erase the slot
- * under the cursor; yes clears its used bit and KD magic and goes to
- * phase 13 to write the file, no (or a missing card) to phase 0.
+ * SAVE_SLOT_SELECT_PHASE_CONFIRM_ERASE (delete mode only): asks "Erase
+ * Ribbit King save data?" (message 12) about the slot under the cursor;
+ * yes clears its used bit and KD magic and writes the file
+ * (SAVE_SLOT_SELECT_PHASE_WRITE_SAVE_FILE), no (or a missing card) starts
+ * over (SAVE_SLOT_SELECT_PHASE_INIT).
  */
 s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
@@ -1471,16 +1498,16 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
         break;
     }
     if ((cardState != 1) && (cardState != 0)) {
-        result = 0;
+        result = SAVE_SLOT_SELECT_PHASE_INIT;
     }
     if ((result == -1) && (GetPadTriggerPopupResult(state->popup, &popupAnswer) != 0)) {
         if (popupAnswer == 0) {
             cursor2 = state->cursor;
-            result = 0xD;
+            result = SAVE_SLOT_SELECT_PHASE_WRITE_SAVE_FILE;
             g_saveDataBuffer.usedSlotMask &= ~(1 << cursor2);
             g_saveDataBuffer.slots[cursor2].kdMagic = 0;
         } else {
-            result = 0;
+            result = SAVE_SLOT_SELECT_PHASE_INIT;
         }
     }
     if (result != -1) {
@@ -1497,10 +1524,13 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
  * @note Size: 0x11C
  * @note Match: 100%
  *
- * Save slot select phase 13: writes the save file (PrepareSaveCardFile,
- * then a write by name) and reports the result: back to phase 0 (from
- * phase 12) or 2, phase 0 with message 1 on no card, else phase 10 with
- * message 11.
+ * SAVE_SLOT_SELECT_PHASE_WRITE_SAVE_FILE: writes the save file
+ * (PrepareSaveCardFile, then a write by name) and reports the result. On
+ * success an erase (coming from SAVE_SLOT_SELECT_PHASE_CONFIRM_ERASE)
+ * starts over at SAVE_SLOT_SELECT_PHASE_INIT and a save goes on to the game
+ * (SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW). No card shows message 1
+ * and starts over; any other error shows message 11 and waits
+ * (SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON).
  */
 s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
@@ -1525,15 +1555,18 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         state->messageKind = 0;
         g_resetHandled = FALSE;
         prevPhase2 = state->prevPhase;
-        return (prevPhase2 == 0xC) ? 0 : 2;
+        /* Artificial: the s32 casts keep retail's branchless select; with two
+         * bare enum constants mwcc branches instead. */
+        return (prevPhase2 == SAVE_SLOT_SELECT_PHASE_CONFIRM_ERASE) ? (s32)SAVE_SLOT_SELECT_PHASE_INIT
+                                                                    : (s32)SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW;
     case -3:
         g_resetHandled = FALSE;
         state->messageKind = 1;
-        return 0;
+        return SAVE_SLOT_SELECT_PHASE_INIT;
     default:
         state->messageKind = 0xB;
         g_resetHandled = FALSE;
-        return 0xA;
+        return SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON;
     case -1:
         return -1;
     }
@@ -1544,7 +1577,7 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * @note Size: 0x8
  * @note Match: 100%
  *
- * Save slot select phase 16: does nothing and stays.
+ * SAVE_SLOT_SELECT_PHASE_HOLD_16: does nothing and stays.
  */
 s32 SaveSlotPhaseHold16(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
@@ -1557,7 +1590,7 @@ s32 SaveSlotPhaseHold16(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x8
  * @note Match: 100%
  *
- * Save slot select phase 17: does nothing and stays.
+ * SAVE_SLOT_SELECT_PHASE_HOLD_17: does nothing and stays.
  */
 s32 SaveSlotPhaseHold17(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
@@ -1806,7 +1839,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
  * @note Size: 0x8
  * @note Match: 100%
  *
- * Save slot select phase 11: does nothing and stays.
+ * SAVE_SLOT_SELECT_PHASE_HOLD_11: does nothing and stays.
  */
 s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 

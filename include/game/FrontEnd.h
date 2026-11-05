@@ -65,11 +65,12 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * by the same cursor. States 11 and 21 share their init/update/exit
  * handlers (InitSaveSlotSelectState/UpdateSaveSlotSelectState/
  * ExitSaveSlotSelectState); InitSaveSlotSelectState records
- * `isState21 = (g_gameStateIndex == 0x15)` and the shared code branches on
- * it. State 21 enters the Memory Card Manager (game/SaveSlotSelect.c's
- * `MemoryCardConfigHandler` table), whose phase 12 shows "Erase Ribbit King
- * save data?" (English message 11 of a 4-language x 19-message table,
- * picked by GetLanguage).
+ * `deleteMode = (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE)` and the
+ * shared code branches on it. In delete mode the save slot picker
+ * (g_saveSlotSelectPhaseHandlers in game/SaveSlotSelect.c) goes from a
+ * used slot to SAVE_SLOT_SELECT_PHASE_CONFIRM_ERASE, which asks "Erase
+ * Ribbit King save data?" (g_saveMessageTexts entry 11, picked by
+ * GetLanguage).
  *
  * PAD_BUTTON_B (the "back" SFX, 0x17B), from any cursor position, returns
  * FRONT_END_PHASE_TITLE_SCREEN (UpdateTitleScreenState, which calls
