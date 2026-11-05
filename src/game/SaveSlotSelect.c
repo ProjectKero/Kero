@@ -530,7 +530,7 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 nextPhase;
 
     if (state->subStep == 0) {
-        state->flags &= ~(SAVE_SELECT_FLAGS_MESSAGES_4_TO_6 | SAVE_SELECT_FLAG_CRAWL_A | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_CONFIRM_A | SAVE_SELECT_FLAG_CONFIRM_B);
+        state->flags &= ~(SAVE_SELECT_FLAGS_MESSAGES_4_TO_6 | SAVE_SELECT_FLAG_YES_NO | SAVE_SELECT_FLAG_OVERLAY_QUAD_9 | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_CONFIRM_A | SAVE_SELECT_FLAG_CONFIRM_B);
         state->recordCount = 0;
         state->unused69 = 0;
         state->cardStatus = 0;
@@ -656,7 +656,7 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
  * Memory Card (or just stops the card worker thread if none is mounted),
  * and once the fade has finished and the worker is idle requests the next
  * game state - GAME_STATE_HOLE_PREVIEW or, for the B-button exit, back to
- * GAME_STATE_FRONT_END. The save picker's counterpart of WaitAndFadeSaveScreenTransition.
+ * GAME_STATE_FRONT_END. The save picker's counterpart of SaveScreenPhaseExit.
  */
 s32 WaitAndFadeSaveSlotSelectTransition(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds) {
     s32 nextState;
@@ -943,7 +943,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             state->cardStatus = 1U;
             break;
         }
-        state->flags |= SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_CRAWL_A;
+        state->flags |= SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_OVERLAY_QUAD_9 | SAVE_SELECT_FLAG_YES_NO;
         if ((state->newSaveFile == 0) && (state->savedSlotCount != 0)) {
             state->flags |= SAVE_SELECT_FLAG_SAVED_SLOTS;
         }
@@ -1070,7 +1070,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *
  * Shows save-screen message `code` (1-based) in the state's widget right
  * away. Called by several `g_saveScreenStateHandlers` entries
- * (RunSaveConfirmPopup, SaveScreenPhaseConfirmSave, SaveScreenPhaseConfirmOverwrite,
+ * (SaveScreenPhaseConfirmFormat, SaveScreenPhaseConfirmSave, SaveScreenPhaseConfirmOverwrite,
  * SaveScreenPhaseConfirmDeleteFile) with codes 2/0x11/0xF/3. It is the same lookup
  * UpdateSaveScreenState makes when `messageKind` changes, done directly:
  * it clears `messageKind`/`prevMessageKind` so nothing stays pending.
@@ -1091,7 +1091,7 @@ void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
 static inline void OpenSaveSlotConfirm(SaveSlotSelectState *state, s32 selected) {
     state->prevMessageKind = 0;
     state->messageKind = 0;
-    state->flags &= ~(SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_CRAWL_A);
+    state->flags &= ~(SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_OVERLAY_QUAD_9 | SAVE_SELECT_FLAG_YES_NO);
     state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, selected);
     state->subStep = 1;
 }
@@ -1469,7 +1469,7 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
         widget->flags = widgetFlags;
         state->prevMessageKind = 0;
         state->messageKind = 0;
-        state->flags &= ~(SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_CRAWL_B);
+        state->flags &= ~(SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_OVERLAY_QUAD_9);
         state->flags |= SAVE_SELECT_FLAG_CONFIRM_B | SAVE_SELECT_FLAG_CONFIRM_A;
         state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
         state->unused6F = 1;
@@ -1537,7 +1537,7 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
     u8 prevPhase2;
 
     if (state->subStep == 0) {
-        state->flags &= ~(SAVE_SELECT_FLAG_CONFIRM_B | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_CRAWL_B);
+        state->flags &= ~(SAVE_SELECT_FLAG_CONFIRM_B | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_OVERLAY_QUAD_9);
         state->prevMessageKind = 0;
         if (state->deleteMode != 0) {
             state->messageKind = 0x13;

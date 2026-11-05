@@ -1075,7 +1075,7 @@ TextLinePair g_confirmPrompts[6] = {
     {"             S\354 ", "            No"},
 };
 
-TextLinePair g_saveCrawlLines[6] = {
+TextLinePair g_saveYesNoLabels[6] = {
     {"\x82\xCD\x82\xA2" /* はい */, "\x82\xA2\x82\xA2\x82\xA6" /* いいえ */},
     {"Yes", "No"},
     {" S\355 ", "No"},

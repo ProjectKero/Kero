@@ -24,8 +24,8 @@ typedef struct SaveCardFile {
 } SaveCardFile;
 
 /* SaveSlotSelectState.flags */
-#define SAVE_SELECT_FLAG_CRAWL_A 1                    /* DrawSaveScreenTextCrawl draws two more quads */
-#define SAVE_SELECT_FLAG_CRAWL_B 2                    /* DrawSaveScreenTextCrawl draws one more quad */
+#define SAVE_SELECT_FLAG_YES_NO 1                    /* DrawSaveScreenOverlay draws the Yes/No choice */
+#define SAVE_SELECT_FLAG_OVERLAY_QUAD_9 2                    /* DrawSaveScreenOverlay draws one more quad */
 #define SAVE_SELECT_FLAG_SAVED_SLOTS 4                   /* set with the message phase when saved slots exist; cleared when the confirm popup opens */
 #define SAVE_SELECT_FLAG_MESSAGE_PHASE 8                   /* set when a message phase begins; cleared when the confirm popup opens */
 #define SAVE_SELECT_FLAG_CONFIRM_A 0x10               /* set when the memory-card confirm popup opens */
@@ -55,7 +55,7 @@ typedef struct SaveSlotSelectState {
     u8 cursor;              /* +0x03 - the slot picker's slot cursor (0-3), or the
                              * save screen's yes/no cursor */
     s32 flags;              /* +0x04 - bit flags; 1 and 2 select what
-                             * DrawSaveScreenTextCrawl draws */
+                             * DrawSaveScreenOverlay draws */
     f32 pulsePhase;         /* +0x08 - advanced by elapsed time, wraps at 12*pi */
     u32 bgScrollPhase;      /* +0x0C - background scroll counter, wraps at 0x780 */
     WidgetRecord *widget;   /* +0x10 - the shared hint/message box */

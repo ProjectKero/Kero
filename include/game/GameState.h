@@ -83,7 +83,7 @@ typedef enum GameStateIndex {
                                        * (DrawMultilineText(0x56, ...)). */
     GAME_STATE_SAVE_SCREEN = 10,      /* the "save your progress?" screen: a looping background movie with a Yes/No
                                        * prompt, then a second Yes/No "quit to title?" prompt.
-                                       * UpdateSaveScreenActorState (dispatch slot 0) increments a u16 save counter at
+                                       * SaveScreenPhaseDialogue (dispatch slot 0) increments a u16 save counter at
                                        * g_currentSaveSlot+0x84, capped at 50, and fires UnlockBottleCap when it hits the
                                        * cap (the unlock of the secret character after 50 saves).
                                        * InitSaveScreenState passes the "save.db" asset slot to LoadStateScene, which

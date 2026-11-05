@@ -51,7 +51,7 @@
 
 
 /* One save screen phase handler (g_saveScreenStateHandlers; SAVE_SCREEN_PHASE_EXIT
- * and SAVE_SCREEN_PHASE_EXIT_ALT share WaitAndFadeSaveScreenTransition).
+ * and SAVE_SCREEN_PHASE_EXIT_ALT share SaveScreenPhaseExit).
  * Returns the SaveScreenPhase to run next, or a negative value to stay. */
 typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 
@@ -967,24 +967,24 @@ u8 g_saveBannerIcons[0x3800] = {
 /* The save screen's phase handlers in SaveScreenPhase order, indexed by
  * SaveSlotSelectState.phase. */
 SaveScreenStateHandler g_saveScreenStateHandlers[15] = {
-    UpdateSaveScreenActorState,
-    InitConfigDependentState,
-    PollCardStatusOrCancel,
-    WaitAndFadeSaveScreenTransition,
-    WaitAndFadeSaveScreenTransition,
-    UpdateSaveCardMountPhase,
-    UpdateSaveCardScanPhase,
-    ValidateSaveRecordMagicChecksum,
+    SaveScreenPhaseDialogue,
+    SaveScreenPhaseResetCard,
+    SaveScreenPhaseProbeCard,
+    SaveScreenPhaseExit,
+    SaveScreenPhaseExit,
+    SaveScreenPhaseMountCard,
+    SaveScreenPhaseScanCard,
+    SaveScreenPhaseReadSaveFile,
     SaveScreenPhaseConfirmSave,
     SaveScreenPhaseConfirmDeleteFile,
-    RunSaveConfirmPopup,
-    BuildOrRepairSaveRecord,
-    PollCardStatusChange,
-    ReprobeCardAfterUnmount,
+    SaveScreenPhaseConfirmFormat,
+    SaveScreenPhaseWriteSaveFile,
+    SaveScreenPhaseShowCardError,
+    SaveScreenPhaseReprobeCard,
     SaveScreenPhaseConfirmOverwrite,
 };
 
-TexturedRect g_saveCrawlRects[13] = {
+TexturedRect g_saveScreenOverlayRects[13] = {
     { 0, 0, 512, 480, 0, 0, 16384, 10240 },
     { 512, 0, 640, 240, 0, 10240, 4096, 15360 },
     { 512, 240, 640, 480, 4608, 10581, 8704, 15701 },
@@ -1031,8 +1031,8 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
  * game/GameStates.c's own dispatch table. Allocates the state's own
  * 0x2E39E0-byte blob via `Z_Malloc`, zeroes its first 0x2DF9E0
  * bytes via `memset` (leaving the trailing ~0x4A00 bytes, including the
- * save-record scratch area used by `BuildOrRepairSaveRecord`/
- * `ValidateSaveRecordMagicChecksum`, uninitialized on purpose), and stores
+ * save-record scratch area used by `SaveScreenPhaseWriteSaveFile`/
+ * `SaveScreenPhaseReadSaveFile`, uninitialized on purpose), and stores
  * it into the shared `g_saveSlotSelectState` pointer. Runs the cluster's
  * shared per-screen setup (`ResetScene`/`ResetFontAtlases`/
  * `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`, also seen in
@@ -1056,9 +1056,9 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
  * succeeds, sizes it full screen, then opens movie 22 from g_moviePaths
  * (from memory, looping) and plays it. Finally clears the VM's SCRIPT_GLOBAL_DIALOG_STEP (the
  * actor's own internal 21-way sub-phase index, see
- * `UpdateSaveScreenActorState`) back to 0.
+ * `SaveScreenPhaseDialogue`) back to 0.
  *
- * Starts the fade-IN (opposite direction of `WaitAndFadeSaveScreenTransition`'s own
+ * Starts the fade-IN (opposite direction of `SaveScreenPhaseExit`'s own
  * fade-OUT): `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1,
  * {0,0,0,1.0f}, {0,0,0,0}, ...)`, sets `g_screenFadeOverlay.flags |= 1`, flushes it via
  * `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1)`, clears `g_fadeState[0]`,
@@ -1190,7 +1190,7 @@ void ExitSaveScreenState(void) {
  * and applies any non-negative result other than the current phase as a
  * phase transition
  * (saving the old index to `state->prevPhase`, resetting `state->subStep`'s
- * own first-tick flag - see WaitAndFadeSaveScreenTransition/UpdateSaveScreenActorState.c's own use of
+ * own first-tick flag - see SaveScreenPhaseExit/SaveScreenPhaseDialogue.c's own use of
  * both), updates the shared hint/message widget at `state->widget`
  * whenever `state->messageKind` (current message kind) differs from
  * `state->prevMessageKind` (the last-applied one) via ClearWidgetRecordText +
@@ -1208,7 +1208,7 @@ void ExitSaveScreenState(void) {
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
  * text-window/render-state reset (ResetRenderState/
  * SetScreenRenderState), draws the movie's current frame via
- * DrawMovieFrame(state->movie) if set, calls DrawSaveScreenTextCrawl(state), conditionally
+ * DrawMovieFrame(state->movie) if set, calls DrawSaveScreenOverlay(state), conditionally
  * ticks `DrawTypewriterText(state->typewriter)` during SAVE_SCREEN_PHASE_DIALOGUE, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
  * shares: DrawActiveWidgetRecords(); DrawActivePadTriggerPopupRecords(); draw g_screenFadeOverlay/
@@ -1285,7 +1285,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
             DrawMovieFrame(state->movie);
         }
 
-        DrawSaveScreenTextCrawl(state);
+        DrawSaveScreenOverlay(state);
 
         if (state->phase == SAVE_SCREEN_PHASE_DIALOGUE) {
             DrawTypewriterText(state->typewriter);
@@ -1326,7 +1326,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
  * UnlockBottleCap 0x29) and goes on to SAVE_SCREEN_PHASE_RESET_CARD to start
  * saving.
  */
-s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseDialogue(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     KeroVM *events = g_scene->vm;
     u32 bits;
 
@@ -1373,7 +1373,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 
     case 1:
     case 3:
-        state->flags |= SAVE_SELECT_FLAG_CRAWL_A;
+        state->flags |= SAVE_SELECT_FLAG_YES_NO;
 
         if ((pad->trg & (PAD_BUTTON_DOWN | PAD_BUTTON_UP | PAD_SYNTH_SUBSTICK_UP |
                 PAD_SYNTH_SUBSTICK_DOWN | PAD_SYNTH_STICK_UP | PAD_SYNTH_STICK_DOWN)) != 0) {
@@ -1391,7 +1391,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
                 PlayUISound(SFX_MENU_SELECT);
             }
             events->globals[SCRIPT_GLOBAL_DIALOG_STEP] += 1;
-            state->flags &= ~SAVE_SELECT_FLAG_CRAWL_A;
+            state->flags &= ~SAVE_SELECT_FLAG_YES_NO;
         }
         break;
 
@@ -1435,7 +1435,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * dialogue's answer was yes, else back to the previous game state. `pad` and
  * `dt` are unused.
  */
-s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseExit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     KeroVM *events = g_scene->vm;
 
     if (state->subStep == 0) {
@@ -1488,7 +1488,7 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
  * cursor, message) and unmounts the card if it is mounted. Stays (-1) until
  * the unmount finishes, then goes on to SAVE_SCREEN_PHASE_PROBE_CARD.
  */
-s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseResetCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 workerResult;
     s32 nextState;
 
@@ -1539,7 +1539,7 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * SAVE_SCREEN_PHASE_MOUNT_CARD; no card shows message 1 and a wrong device
  * message 5, and both keep waiting.
  */
-s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseProbeCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result = -1;
     s32 newState;
 
@@ -1585,7 +1585,7 @@ s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * SAVE_SCREEN_PHASE_SHOW_CARD_ERROR. Anything else keeps waiting. `pad` and
  * `dt` are unused.
  */
-s32 UpdateSaveCardMountPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseMountCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
 
     if (state->subStep == 0) {
@@ -1633,7 +1633,7 @@ s32 UpdateSaveCardMountPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * room shows message 6 or 7 in SAVE_SCREEN_PHASE_SHOW_CARD_ERROR. Errors start
  * over at SAVE_SCREEN_PHASE_RESET_CARD. `pad` and `dt` are unused.
  */
-s32 UpdateSaveCardScanPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 cfg64;
 
@@ -1689,7 +1689,7 @@ s32 UpdateSaveCardScanPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *
  * The buffer's +8..+0xF header is one u64, compared whole.
  */
-s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 index;
 
@@ -1842,7 +1842,7 @@ s32 SaveScreenPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * and a fresh CRC-32 into g_saveDataBuffer, then assembles the file image
  * in `state->cardFile`: this language's comment, the banner/icon images, and
  * the save data. Called by SaveSlotPhaseWriteSaveFile, and inlined into
- * BuildOrRepairSaveRecord, before each writes the file.
+ * SaveScreenPhaseWriteSaveFile, before each writes the file.
  */
 void PrepareSaveCardFile(SaveSlotSelectState *state) {
     memset(&state->cardStat, 0, sizeof(CARDStat));
@@ -1883,7 +1883,7 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
  * message 0xB with `saveResult` 2 (failed); both go to
  * SAVE_SCREEN_PHASE_SHOW_CARD_ERROR. `pad` and `dt` are unused.
  */
-s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
 
     if (state->subStep == 0) {
@@ -1937,7 +1937,7 @@ s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *    SAVE_SCREEN_PHASE_RESET_CARD; failure shows message 0xE in
  *    SAVE_SCREEN_PHASE_SHOW_CARD_ERROR.
  */
-s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 configResult;
 
@@ -2111,7 +2111,7 @@ s32 SaveScreenPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f
  * starts over at SAVE_SCREEN_PHASE_RESET_CARD; `cardStatus` is not updated
  * here.
  */
-s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseShowCardError(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 newState;
 
     if (pad->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) {
@@ -2141,7 +2141,7 @@ s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * it is mounted, then probes slot A and records a changed `cardStatus`. A
  * ready card or a wrong device starts over at SAVE_SCREEN_PHASE_RESET_CARD.
  */
-s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveScreenPhaseReprobeCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 newState;
 
     if (state->subStep == 0) {
@@ -2228,31 +2228,24 @@ s32 SaveScreenPhaseConfirmOverwrite(SaveSlotSelectState *state, PadSlot *pad, f3
  * @note Size: 0x2C4
  * @note Match: 100%
  *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own per-frame UI/text-crawl draw helper -
- * called directly (NOT through the `g_saveScreenStateHandlers` dispatch table)
- * from UpdateSaveScreenState once per elapsed tick.
+ * Draws the save screen's overlay quads and the dialogue's Yes/No choice.
+ * Called directly (not through the `g_saveScreenStateHandlers` table) from
+ * UpdateSaveScreenState each frame.
  *
  * Sets up the text render state (SetFontAtlas/BindTexture/
  * SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0,1)/vertex format/
  * FlushChannelState - like BindTextRenderState, with different Tev
- * values), then draws a fixed sequence of quads from
- * the `g_saveCrawlRects` rect table. `BindTexture` here is bound from
- * `g_saveSlotSelectState->textures[0].boundIndex` (read from the global,
- * not through `state`).
+ * values), then draws quads from `g_saveScreenOverlayRects`. `BindTexture`
+ * here is bound from `g_saveSlotSelectState->textures[0].boundIndex` (read
+ * from the global, not through `state`).
  *
- * SAVE_SCREEN_PHASE_DIALOGUE gates 6 extra quads, 2 of which are built from a local
- * copy of a `g_saveCrawlRects` record with its own `x1` field shifted by
- * +0x1D0/+0x1E0 respectively (a horizontal-offset second copy of the same
- * template quad).
- * `state->flags` bit 1 (0x2) gates 1 more quad; bit 0 (0x1) gates 2 more
- * quads, and (bit 0 again) gates the whole trailing text block: calls
- * `BindTextRenderState()` (0-arg), then draws 2 lines of
- * text from `g_saveCrawlLines[g_gameSettings.language]`'s own 2-pointer record,
- * with the draw scale (1.0f vs 1.5f) for each line SWAPPED depending on
- * `state->cursor` - a "the currently-selected line draws larger" effect
- * for what is very likely a 2-option confirm/cancel prompt.
+ * SAVE_SCREEN_PHASE_DIALOGUE adds 6 quads, 2 of them copies of a rect with
+ * `x1` shifted by +0x1D0/+0x1E0. SAVE_SELECT_FLAG_OVERLAY_QUAD_9 adds quad 9.
+ * SAVE_SELECT_FLAG_YES_NO (set while SaveScreenPhaseDialogue waits for a
+ * yes/no answer) adds quads 10 and 11 and draws the two choices from
+ * `g_saveYesNoLabels`, the one under `state->cursor` at 1.5x scale.
  */
-void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
+void DrawSaveScreenOverlay(SaveSlotSelectState *state) {
     TexturedRect rect;
 
     SetFontAtlas(0);
@@ -2261,47 +2254,47 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
     SetPosS16TexVtxFormat();
     FlushChannelState();
 
-    DrawQuad(&g_saveCrawlRects[0], 1);
-    DrawQuad(&g_saveCrawlRects[1], 1);
-    DrawQuad(&g_saveCrawlRects[2], 1);
+    DrawQuad(&g_saveScreenOverlayRects[0], 1);
+    DrawQuad(&g_saveScreenOverlayRects[1], 1);
+    DrawQuad(&g_saveScreenOverlayRects[2], 1);
 
     if (state->phase == SAVE_SCREEN_PHASE_DIALOGUE) {
-        DrawQuad(&g_saveCrawlRects[6], 1);
+        DrawQuad(&g_saveScreenOverlayRects[6], 1);
 
-        rect = g_saveCrawlRects[7];
+        rect = g_saveScreenOverlayRects[7];
         rect.x1 += 0x1D0;
         DrawQuad(&rect, 1);
 
-        DrawQuad(&g_saveCrawlRects[8], 1);
-        DrawQuad(&g_saveCrawlRects[3], 1);
+        DrawQuad(&g_saveScreenOverlayRects[8], 1);
+        DrawQuad(&g_saveScreenOverlayRects[3], 1);
 
-        rect = g_saveCrawlRects[4];
+        rect = g_saveScreenOverlayRects[4];
         rect.x1 += 0x1E0;
         DrawQuad(&rect, 1);
 
-        DrawQuad(&g_saveCrawlRects[5], 1);
+        DrawQuad(&g_saveScreenOverlayRects[5], 1);
     }
 
-    if (state->flags & SAVE_SELECT_FLAG_CRAWL_B) {
-        DrawQuad(&g_saveCrawlRects[9], 1);
+    if (state->flags & SAVE_SELECT_FLAG_OVERLAY_QUAD_9) {
+        DrawQuad(&g_saveScreenOverlayRects[9], 1);
     }
 
-    if (state->flags & SAVE_SELECT_FLAG_CRAWL_A) {
-        DrawQuad(&g_saveCrawlRects[11], 1);
-        DrawQuad(&g_saveCrawlRects[10], 1);
+    if (state->flags & SAVE_SELECT_FLAG_YES_NO) {
+        DrawQuad(&g_saveScreenOverlayRects[11], 1);
+        DrawQuad(&g_saveScreenOverlayRects[10], 1);
     }
 
-    if (state->flags & SAVE_SELECT_FLAG_CRAWL_A) {
+    if (state->flags & SAVE_SELECT_FLAG_YES_NO) {
         s32 language = g_gameSettings.language;
 
         BindTextRenderState();
 
         if (state->cursor != 0) {
-            DrawText(1.0f, 564.0f, 349.0f, g_saveCrawlLines[language].line0, 0xFFFF);
-            DrawText(1.5f, 564.0f, 384.0f, g_saveCrawlLines[language].line1, 0xFFFF);
+            DrawText(1.0f, 564.0f, 349.0f, g_saveYesNoLabels[language].line0, 0xFFFF);
+            DrawText(1.5f, 564.0f, 384.0f, g_saveYesNoLabels[language].line1, 0xFFFF);
         } else {
-            DrawText(1.5f, 564.0f, 349.0f, g_saveCrawlLines[language].line0, 0xFFFF);
-            DrawText(1.0f, 564.0f, 384.0f, g_saveCrawlLines[language].line1, 0xFFFF);
+            DrawText(1.5f, 564.0f, 349.0f, g_saveYesNoLabels[language].line0, 0xFFFF);
+            DrawText(1.0f, 564.0f, 384.0f, g_saveYesNoLabels[language].line1, 0xFFFF);
         }
     }
 }

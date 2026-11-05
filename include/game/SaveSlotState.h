@@ -183,7 +183,7 @@ typedef struct SaveSlotData {
     u16 prizeCount; /* +0x80 - Gashapon prizes won, counted up to 50; the 50th unlocks UnlockBottleCap(0x30) */
     u8 pad82[0x84 - 0x82];
     u16 saveCount; /* +0x84 - saves made, counted up to 50; the 50th unlocks King
-                    * Hippity-Hop (UpdateSaveScreenActorState) */
+                    * Hippity-Hop (SaveScreenPhaseDialogue) */
     u16 championLosses; /* +0x86 - Champion holes not won, up to 10; the 10th unlocks Bottle Cap 0x2A */
     u16 championWins;   /* +0x88 - Champion holes won, up to 40; 20 and 40 unlock Bottle Caps 0x2C and 0x2B */
     u16 purchaseCount;  /* +0x8A - shop purchases, up to 50; the 50th unlocks Bottle Cap 0x2F */

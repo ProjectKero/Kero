@@ -14,7 +14,7 @@ extern TextLinePair g_pauseMenuPrompts[6];
 /* Attract mode dialog prompt (UpdateAttractModeDialogPhase and the
  * 0x8009B638-0x8009C1A4 state handlers). */
 extern TextLinePair g_confirmPrompts[6];
-/* Save screen text crawl (DrawSaveScreenTextCrawl). */
-extern TextLinePair g_saveCrawlLines[6];
+/* Save screen Yes/No choice labels (DrawSaveScreenOverlay). */
+extern TextLinePair g_saveYesNoLabels[6];
 
 #endif
