@@ -1399,10 +1399,40 @@ static inline void ShowLevelTextBanner(LevelData *level, s32 anim, s32 texture, 
     DrawLevelTextBanner(level, texture, lists);
 }
 
+/* The course-number banner: `number` gets the course's number within its
+ * planet (0 for the tutorial), and the banner's last rect shows the hole. */
+static inline void DrawCourseNumberBanner(LevelData *level, s32 *number) {
+    s32 lang = GetLanguage();
+    s32 texture = level->textures[28].boundIndex;
+
+    if (level->courseIndex == COURSE_TUTORIAL) {
+        *number = 0;
+    } else {
+        *number = (level->courseIndex - COURSE_FIRST) / COURSES_PER_PLANET;
+    }
+    if (*number + TEXT_BANNER_COURSE_NUMBER != GetTextBannerAnim(level->banner)) {
+        UvRectList *list;
+
+        SetTextBannerAnim(level->banner, *number + TEXT_BANNER_COURSE_NUMBER, level->levelMode == LEVEL_MODE_CHAMPION);
+        if (level->levelMode == LEVEL_MODE_CHAMPION) {
+            list = &g_courseNumberBannerRects[GetLanguage()];
+        } else {
+            list = &g_courseNumberBannerRectsVs[GetLanguage()];
+        }
+        list->rects[list->count - 1].u0 = ATLAS_U(g_currentSaveSlot->courseHole * 48);
+        list->rects[list->count - 1].u1 = ATLAS_U(g_currentSaveSlot->courseHole * 48 + 48);
+    }
+    DrawTextBannerQuadRuns(level, texture,
+                            level->levelMode == LEVEL_MODE_CHAMPION ? g_courseNumberBannerRects[lang].rects : g_courseNumberBannerRectsVs[lang].rects,
+                            level->levelMode == LEVEL_MODE_CHAMPION ? g_courseNumberBannerRects[lang].count : g_courseNumberBannerRectsVs[lang].count,
+                            g_courseNumberDigitRects[lang][*number].rects, g_courseNumberDigitRects[lang][*number].count, 1.0f);
+}
+
+
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 99.64% (fuzzy) 92 (objcmp) 92 (rawdiff) equivalent
+ * @note Match: 99.65% (fuzzy) 90 (objcmp) 90 (rawdiff) equivalent
  *
  * The Champion HUD, drawn every frame by the level states. Outside
  * LEVEL_PHASE_COURSE_INTRO and LEVEL_PHASE_FLYOVER it draws:
@@ -1638,33 +1668,9 @@ void DrawChampionOverlay(LevelData *level) {
     case 4:
         DrawLevelTextBanner(level, 7, g_textBanner4Rects);
         break;
-    case 10: {
-        s32 lang = GetLanguage();
-        s32 texture = level->textures[28].boundIndex;
-
-        if (level->courseIndex == COURSE_TUTORIAL) {
-            number = 0;
-        } else {
-            number = (level->courseIndex - COURSE_FIRST) / COURSES_PER_PLANET;
-        }
-        if (number + TEXT_BANNER_COURSE_NUMBER != GetTextBannerAnim(level->banner)) {
-            UvRectList *list;
-
-            SetTextBannerAnim(level->banner, number + TEXT_BANNER_COURSE_NUMBER, level->levelMode == LEVEL_MODE_CHAMPION);
-            if (level->levelMode == LEVEL_MODE_CHAMPION) {
-                list = &g_courseNumberBannerRects[GetLanguage()];
-            } else {
-                list = &g_courseNumberBannerRectsVs[GetLanguage()];
-            }
-            list->rects[list->count - 1].u0 = ATLAS_U(g_currentSaveSlot->courseHole * 48);
-            list->rects[list->count - 1].u1 = ATLAS_U(g_currentSaveSlot->courseHole * 48 + 48);
-        }
-        DrawTextBannerQuadRuns(level, texture,
-                                level->levelMode == LEVEL_MODE_CHAMPION ? g_courseNumberBannerRects[lang].rects : g_courseNumberBannerRectsVs[lang].rects,
-                                level->levelMode == LEVEL_MODE_CHAMPION ? g_courseNumberBannerRects[lang].count : g_courseNumberBannerRectsVs[lang].count,
-                                g_courseNumberDigitRects[lang][number].rects, g_courseNumberDigitRects[lang][number].count, 1.0f);
+    case 10:
+        DrawCourseNumberBanner(level, &number);
         break;
-    }
     }
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
 }
