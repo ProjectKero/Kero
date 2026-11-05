@@ -105,7 +105,7 @@ void BuildShapePathExtraData(Actor *actor) {
  * @note Match: 100%
  *
  * Stores the path's radius, speed and pull (PathExtraData, built just before
- * by BuildShapePathExtraData). Called from OpConfigureActorFromCtx
+ * by BuildShapePathExtraData). Called from OpInitTubePath
  * (ConfigureModelFromCtx) with three script floats.
  */
 void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {

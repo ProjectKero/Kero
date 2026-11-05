@@ -48,7 +48,7 @@ The output is for reading only; it is not meant to be compiled back.
   only lines up when the human's slot equals their character:
   - Champion courses: the human is slot 0 and always Scooter (character 0),
     so it reads the right score (CompareLevelTransitionParamRecords).
-  - The scripted preset matches (OpStartChampionOrStrokePlayPreset):
+  - The scripted preset matches (OpStartTutorialPreset):
     presets 0-7 put the human Scooter in slot 1 and the CPU (character 1)
     in slot 0, so the CPU reads its own score as the human's.
   - Vs mode: any human whose character differs from their slot gets

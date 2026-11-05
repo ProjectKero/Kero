@@ -15,7 +15,7 @@ Actor **g_actorPool;
  * `base` is a ShapeTable: appends shape `idx2` (entries[idx2].shape) to
  * the end of shape `idx1`'s face mesh chain (entries[idx1].faceMeshes,
  * linked through faceMesh.next), or makes it the chain if that is empty.
- * Returns the appended shape either way. The sole caller, OpFlagsToChain,
+ * Returns the appended shape either way. The sole caller, OpLinkChildShapesToChain,
  * reads the returned shape's +0xC byte.
  */
 ShapeRecord *LinkPoolNodeToChain(ShapeTable *base, s32 idx1, s32 idx2) {

@@ -77,7 +77,7 @@ L02815:
   02822  0x001a  OpPushImmediateWord 0 16772
   02825  0x0009  OpSetSignBit
   02826  0x0019  OpPushImmediate16 3
-  02828  0x01b3  native OpSetVecXYZ
+  02828  0x01b3  native OpSetCameraEye
   02829  0x001d  OpDrop 3
   0282B  0x001c  OpPop
   0282C  0x001b  OpPushLocalRef 4
@@ -202,7 +202,7 @@ L028BE:
   028E5  0x001c  OpPop
 L028E6:
   028E6  0x0019  OpPushImmediate16 0
-  028E8  0x01d6  native OpGetGrowStateProgressComplete
+  028E8  0x01d6  native OpIsFadeDone
   028E9  0x001c  OpPop
   028EA  0x002c  OpPushResult
   028EB  0x0008  OpLogicalNot
@@ -340,7 +340,7 @@ L0295A:
   029BE  0x001c  OpPop
 L029BF:
   029BF  0x0019  OpPushImmediate16 0
-  029C1  0x01d6  native OpGetGrowStateProgressComplete
+  029C1  0x01d6  native OpIsFadeDone
   029C2  0x001c  OpPop
   029C3  0x002c  OpPushResult
   029C4  0x0008  OpLogicalNot

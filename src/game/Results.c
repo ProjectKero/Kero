@@ -467,7 +467,7 @@ void InitResultsState(void) {
  *    A reason-1 loss instead bumps championLosses (up to 10; the 10th
  *    unlocks Bottle Cap 0x2A) and resets winStreak.
  *  - 7 also sets championFlags bit 0x80. Reason 7 is the tutorial exit
- *    (OpStartChampionOrStrokePlayPreset plays course 29, "tutorial%s.db"),
+ *    (OpStartTutorialPreset plays course 29, "tutorial%s.db"),
  *    so this bit records the tutorial as completed; nothing reads it back.
  *
  * Then stops ambient tracks 7..4, frees the 4 banners, the message box and

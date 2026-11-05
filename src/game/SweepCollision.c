@@ -2019,7 +2019,7 @@ static inline f32 HalfChordSq(f32 radiusSq, f32 dist) {
  *    returns 0 (a "step up instead of colliding" escape).
  * 4. Otherwise, takes the Y-flattened direction `delta0`, normalizes it
  *    (NormalizeVec3 doubles as the pre-normalize magnitude, see
- *    OpSpawnActorFromDirectionVector), rejects the offset from
+ *    OpStartScriptCameraBeside), rejects the offset from
  *    `ctx`'s previous position to `node` against it to get the
  *    perpendicular distance, and solves the swept-circle half-chord against
  *    `shape->radius + threshold`. The along-track coordinate for the chord

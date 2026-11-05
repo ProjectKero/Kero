@@ -1189,7 +1189,7 @@ L02185:
   021B5  0x001a  OpPushImmediateWord 0 16256
   021B8  0x0019  OpPushImmediate16 0
   021BA  0x0019  OpPushImmediate16 4
-  021BC  0x0153  native OpAddStatePositionOffsetToTarget
+  021BC  0x0153  native OpPlaceActorAtAimTarget
   021BD  0x001d  OpDrop 4
   021BF  0x001c  OpPop
   021C0  0x001b  OpPushLocalRef 5
@@ -1310,7 +1310,7 @@ L02244:
   02280  0x0009  OpSetSignBit
   02281  0x0019  OpPushImmediate16 0
   02283  0x0019  OpPushImmediate16 4
-  02285  0x0153  native OpAddStatePositionOffsetToTarget
+  02285  0x0153  native OpPlaceActorAtAimTarget
   02286  0x001d  OpDrop 4
   02288  0x001c  OpPop
   02289  0x0032  OpPushLocal 4
@@ -1355,7 +1355,7 @@ L02244:
   022CC  0x0009  OpSetSignBit
   022CD  0x0019  OpPushImmediate16 0
   022CF  0x0019  OpPushImmediate16 4
-  022D1  0x0153  native OpAddStatePositionOffsetToTarget
+  022D1  0x0153  native OpPlaceActorAtAimTarget
   022D2  0x001d  OpDrop 4
   022D4  0x001c  OpPop
   022D5  0x0032  OpPushLocal 4
@@ -2535,14 +2535,14 @@ L055DC:
   05601  0x0009  OpSetSignBit
   05602  0x001a  OpPushImmediateWord 12059 16029
   05605  0x0019  OpPushImmediate16 4
-  05607  0x01b2  native OpAxisAngleToSceneRotation
+  05607  0x01b2  native OpSetCameraAxisAngle
   05608  0x001d  OpDrop 4
   0560A  0x001c  OpPop
   0560B  0x001a  OpPushImmediateWord 0 16943
   0560E  0x001a  OpPushImmediateWord 26214 16230
   05611  0x001a  OpPushImmediateWord 15729 16266
   05614  0x0019  OpPushImmediate16 3
-  05616  0x01b3  native OpSetVecXYZ
+  05616  0x01b3  native OpSetCameraEye
   05617  0x001d  OpDrop 3
   05619  0x001c  OpPop
   0561A  0x0032  OpPushLocal 7
@@ -2588,7 +2588,7 @@ L05657:
   05666  0x001a  OpPushImmediateWord 11534 15794
   05669  0x001a  OpPushImmediateWord 23593 16303
   0566C  0x0019  OpPushImmediate16 4
-  0566E  0x01b2  native OpAxisAngleToSceneRotation
+  0566E  0x01b2  native OpSetCameraAxisAngle
   0566F  0x001d  OpDrop 4
   05671  0x001c  OpPop
   05672  0x001a  OpPushImmediateWord 28836 16445
@@ -2597,7 +2597,7 @@ L05657:
   05679  0x0009  OpSetSignBit
   0567A  0x001a  OpPushImmediateWord -20972 16873
   0567D  0x0019  OpPushImmediate16 3
-  0567F  0x01b3  native OpSetVecXYZ
+  0567F  0x01b3  native OpSetCameraEye
   05680  0x001d  OpDrop 3
   05682  0x001c  OpPop
   05683  0x0032  OpPushLocal 7
@@ -2649,14 +2649,14 @@ L056C6:
   056D7  0x0009  OpSetSignBit
   056D8  0x001a  OpPushImmediateWord -25690 16444
   056DB  0x0019  OpPushImmediate16 4
-  056DD  0x01b2  native OpAxisAngleToSceneRotation
+  056DD  0x01b2  native OpSetCameraAxisAngle
   056DE  0x001d  OpDrop 4
   056E0  0x001c  OpPop
   056E1  0x001a  OpPushImmediateWord -7864 16949
   056E4  0x001a  OpPushImmediateWord 23593 16631
   056E7  0x001a  OpPushImmediateWord -17039 17039
   056EA  0x0019  OpPushImmediate16 3
-  056EC  0x01b3  native OpSetVecXYZ
+  056EC  0x01b3  native OpSetCameraEye
   056ED  0x001d  OpDrop 3
   056EF  0x001c  OpPop
   056F0  0x0032  OpPushLocal 7
@@ -4284,14 +4284,14 @@ entry_2:
   06122  0x0019  OpPushImmediate16 0
   06124  0x001a  OpPushImmediateWord -23593 16464
   06127  0x0019  OpPushImmediate16 4
-  06129  0x01b2  native OpAxisAngleToSceneRotation
+  06129  0x01b2  native OpSetCameraAxisAngle
   0612A  0x001d  OpDrop 4
   0612C  0x001c  OpPop
   0612D  0x001a  OpPushImmediateWord 2621 16926
   06130  0x001a  OpPushImmediateWord -18350 16222
   06133  0x001a  OpPushImmediateWord -20972 16946
   06136  0x0019  OpPushImmediate16 3
-  06138  0x01b3  native OpSetVecXYZ
+  06138  0x01b3  native OpSetCameraEye
   06139  0x001d  OpDrop 3
   0613B  0x001c  OpPop
   0613C  0x0019  OpPushImmediate16 100
@@ -4353,14 +4353,14 @@ L0617E:
   0619F  0x0009  OpSetSignBit
   061A0  0x001a  OpPushImmediateWord 26214 16486
   061A3  0x0019  OpPushImmediate16 4
-  061A5  0x01b2  native OpAxisAngleToSceneRotation
+  061A5  0x01b2  native OpSetCameraAxisAngle
   061A6  0x001d  OpDrop 4
   061A8  0x001c  OpPop
   061A9  0x001a  OpPushImmediateWord 0 16914
   061AC  0x001a  OpPushImmediateWord -28836 16702
   061AF  0x001a  OpPushImmediateWord 5243 16953
   061B2  0x0019  OpPushImmediate16 3
-  061B4  0x01b3  native OpSetVecXYZ
+  061B4  0x01b3  native OpSetCameraEye
   061B5  0x001d  OpDrop 3
   061B7  0x001c  OpPop
   061B8  0x0019  OpPushImmediate16 100
@@ -4437,14 +4437,14 @@ L06205:
   06229  0x0019  OpPushImmediate16 0
   0622B  0x001a  OpPushImmediateWord -5662 16497
   0622E  0x0019  OpPushImmediate16 4
-  06230  0x01b2  native OpAxisAngleToSceneRotation
+  06230  0x01b2  native OpSetCameraAxisAngle
   06231  0x001d  OpDrop 4
   06233  0x001c  OpPop
   06234  0x001a  OpPushImmediateWord 5243 16820
   06237  0x001a  OpPushImmediateWord 23593 16697
   0623A  0x001a  OpPushImmediateWord 12242 17031
   0623D  0x0019  OpPushImmediate16 3
-  0623F  0x01b3  native OpSetVecXYZ
+  0623F  0x01b3  native OpSetCameraEye
   06240  0x001d  OpDrop 3
   06242  0x001c  OpPop
   06243  0x0019  OpPushImmediate16 0
@@ -4604,14 +4604,14 @@ entry_4:
   06359  0x001a  OpPushImmediateWord 20971 15800
   0635C  0x001a  OpPushImmediateWord 2621 16215
   0635F  0x0019  OpPushImmediate16 4
-  06361  0x01b2  native OpAxisAngleToSceneRotation
+  06361  0x01b2  native OpSetCameraAxisAngle
   06362  0x001d  OpDrop 4
   06364  0x001c  OpPop
   06365  0x001a  OpPushImmediateWord -26214 16982
   06368  0x001a  OpPushImmediateWord 26214 16646
   0636B  0x001a  OpPushImmediateWord 0 16900
   0636E  0x0019  OpPushImmediate16 3
-  06370  0x01b3  native OpSetVecXYZ
+  06370  0x01b3  native OpSetCameraEye
   06371  0x001d  OpDrop 3
   06373  0x001c  OpPop
   06374  0x0032  OpPushLocal -3
@@ -4679,14 +4679,14 @@ L063B6:
   063DD  0x001a  OpPushImmediateWord 20971 15800
   063E0  0x001a  OpPushImmediateWord 2621 16215
   063E3  0x0019  OpPushImmediate16 4
-  063E5  0x01b2  native OpAxisAngleToSceneRotation
+  063E5  0x01b2  native OpSetCameraAxisAngle
   063E6  0x001d  OpDrop 4
   063E8  0x001c  OpPop
   063E9  0x001a  OpPushImmediateWord -26214 16982
   063EC  0x001a  OpPushImmediateWord 26214 16646
   063EF  0x001a  OpPushImmediateWord 0 16900
   063F2  0x0019  OpPushImmediate16 3
-  063F4  0x01b3  native OpSetVecXYZ
+  063F4  0x01b3  native OpSetCameraEye
   063F5  0x001d  OpDrop 3
   063F7  0x001c  OpPop
   063F8  0x0032  OpPushLocal -3
@@ -4790,7 +4790,7 @@ entry_5:
   06492  0x001a  OpPushImmediateWord -13107 15820
   06495  0x001a  OpPushImmediateWord -10486 16163
   06498  0x0019  OpPushImmediate16 4
-  0649A  0x01b2  native OpAxisAngleToSceneRotation
+  0649A  0x01b2  native OpSetCameraAxisAngle
   0649B  0x001d  OpDrop 4
   0649D  0x001c  OpPop
   0649E  0x001a  OpPushImmediateWord -20762 16141
@@ -4800,14 +4800,14 @@ entry_5:
   064A8  0x0009  OpSetSignBit
   064A9  0x001a  OpPushImmediateWord -25103 16224
   064AC  0x0019  OpPushImmediate16 4
-  064AE  0x01b2  native OpAxisAngleToSceneRotation
+  064AE  0x01b2  native OpSetCameraAxisAngle
   064AF  0x001d  OpDrop 4
   064B1  0x001c  OpPop
   064B2  0x001a  OpPushImmediateWord -13107 16716
   064B5  0x001a  OpPushImmediateWord 26214 16766
   064B8  0x001a  OpPushImmediateWord -5243 16932
   064BB  0x0019  OpPushImmediate16 3
-  064BD  0x01b3  native OpSetVecXYZ
+  064BD  0x01b3  native OpSetCameraEye
   064BE  0x001d  OpDrop 3
   064C0  0x001c  OpPop
   064C1  0x0019  OpPushImmediate16 0
@@ -4890,14 +4890,14 @@ L0651C:
   06545  0x0009  OpSetSignBit
   06546  0x001a  OpPushImmediateWord -25103 16224
   06549  0x0019  OpPushImmediate16 4
-  0654B  0x01b2  native OpAxisAngleToSceneRotation
+  0654B  0x01b2  native OpSetCameraAxisAngle
   0654C  0x001d  OpDrop 4
   0654E  0x001c  OpPop
   0654F  0x001a  OpPushImmediateWord -13107 16716
   06552  0x001a  OpPushImmediateWord 26214 16766
   06555  0x001a  OpPushImmediateWord -5243 16932
   06558  0x0019  OpPushImmediate16 3
-  0655A  0x01b3  native OpSetVecXYZ
+  0655A  0x01b3  native OpSetCameraEye
   0655B  0x001d  OpDrop 3
   0655D  0x001c  OpPop
   0655E  0x0032  OpPushLocal -3
@@ -5542,7 +5542,7 @@ entry_15:
   06F5F  0x001a  OpPushImmediateWord 0 16544
   06F62  0x001a  OpPushImmediateWord 0 16888
   06F65  0x0019  OpPushImmediate16 3
-  06F67  0x01b3  native OpSetVecXYZ
+  06F67  0x01b3  native OpSetCameraEye
   06F68  0x001d  OpDrop 3
   06F6A  0x001c  OpPop
   06F6B  0x0016  OpJumpRelative -> L06FA1
@@ -5560,7 +5560,7 @@ L06F6D:
   06F7E  0x001a  OpPushImmediateWord 0 16576
   06F81  0x001a  OpPushImmediateWord 0 16950
   06F84  0x0019  OpPushImmediate16 3
-  06F86  0x01b3  native OpSetVecXYZ
+  06F86  0x01b3  native OpSetCameraEye
   06F87  0x001d  OpDrop 3
   06F89  0x001c  OpPop
   06F8A  0x0016  OpJumpRelative -> L06FA1
@@ -8136,7 +8136,7 @@ L07F9F:
   07FAA  0x001a  OpPushImmediateWord 0 16544
   07FAD  0x001a  OpPushImmediateWord 0 16000
   07FB0  0x0019  OpPushImmediate16 4
-  07FB2  0x0285  native OpConfigureActorFromCtx
+  07FB2  0x0285  native OpInitTubePath
   07FB3  0x001d  OpDrop 4
   07FB5  0x001c  OpPop
   07FB6  0x0019  OpPushImmediate16 69
@@ -8149,7 +8149,7 @@ L07F9F:
   07FC1  0x001a  OpPushImmediateWord 0 16544
   07FC4  0x001a  OpPushImmediateWord 0 16000
   07FC7  0x0019  OpPushImmediate16 4
-  07FC9  0x0285  native OpConfigureActorFromCtx
+  07FC9  0x0285  native OpInitTubePath
   07FCA  0x001d  OpDrop 4
   07FCC  0x001c  OpPop
   07FCD  0x0019  OpPushImmediate16 137

@@ -56,7 +56,7 @@ sub_0071C() {
 
 event_0(arg0, arg1) {
     var local_2;
-    if (SetResultToGameStateIndex() != 3) {
+    if (OpGetGameStateIndex() != 3) {
         end_event();
     }
     sub_0071C();
@@ -64,7 +64,7 @@ event_0(arg0, arg1) {
     local_2 = GetSaveSlotValue(1);
     SetAnimChannelNodeFlag(1, 0, 0);
     SetAnimChannelNodeFlag(2, 6, 0);
-    if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(SetResultToUnlockMask() & UNLOCK_MASK_MOVIE_20)) {
+    if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(OpGetUnlockMask() & UNLOCK_MASK_MOVIE_20)) {
         SetActorFlags(GetActor(502), ACTOR_FLAG_DISABLED);
     }
     if (local_2 & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO) {
@@ -76,7 +76,7 @@ event_0(arg0, arg1) {
         g[36] = GetActor(500);
         sub_005DD();
     }
-    if (GetSaveSlotValue(0) == 0 && !(SetResultToUnlockMask() & UNLOCK_MASK_INTRO_MOVIE)) {
+    if (GetSaveSlotValue(0) == 0 && !(OpGetUnlockMask() & UNLOCK_MASK_INTRO_MOVIE)) {
         ApplyUnlockMask(UNLOCK_MASK_INTRO_MOVIE);
         PlayWorldHubMovie(2);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -87,7 +87,7 @@ event_0(arg0, arg1) {
         RequestWorldHubTransitionOut(3, 0);
         Wait(1);
         end_event();
-    } else if (local_2 & 1 << HUB_COURSE_FROSTICLE_WADDLELOT_2 && !(SetResultToUnlockMask() & UNLOCK_MASK_MOVIE_21)) {
+    } else if (local_2 & 1 << HUB_COURSE_FROSTICLE_WADDLELOT_2 && !(OpGetUnlockMask() & UNLOCK_MASK_MOVIE_21)) {
         ApplyUnlockMask(UNLOCK_MASK_MOVIE_21);
         PlayWorldHubMovie(21);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -98,7 +98,7 @@ event_0(arg0, arg1) {
         RequestWorldHubTransitionOut(3, 0);
         Wait(1);
         end_event();
-    } else if (local_2 & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO && !(SetResultToUnlockMask() & UNLOCK_MASK_SECRET_1)) {
+    } else if (local_2 & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO && !(OpGetUnlockMask() & UNLOCK_MASK_SECRET_1)) {
         ApplyUnlockMask(UNLOCK_MASK_SECRET_1);
         PlayWorldHubMovie(1);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -113,7 +113,7 @@ event_0(arg0, arg1) {
         SetEventFlag(21);
         RequestGameStateTransition(7);
         end_event();
-    } else if (local_2 & 1 << HUB_COURSE_RIBBETOPIA_SPARKY_WHOOSH_2 && !(SetResultToUnlockMask() & UNLOCK_MASK_KING)) {
+    } else if (local_2 & 1 << HUB_COURSE_RIBBETOPIA_SPARKY_WHOOSH_2 && !(OpGetUnlockMask() & UNLOCK_MASK_KING)) {
         ApplyUnlockMask(UNLOCK_MASK_KING);
         PlayWorldHubMovie(19);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -127,12 +127,12 @@ event_0(arg0, arg1) {
         SetEventFlag(22);
         RequestGameStateTransition(7);
         end_event();
-    } else if (SetResultToPrevGameStateIndex() == 7) {
+    } else if (OpGetPrevGameStateIndex() == 7) {
         SetEventFlag(20);
         RequestWorldHubTransitionOut(3, 0);
         end_event();
     }
-    if (GetSaveSlotValue(0) == 14 && !(SetResultToUnlockMask() & UNLOCK_MASK_ALL_RIVALS)) {
+    if (GetSaveSlotValue(0) == 14 && !(OpGetUnlockMask() & UNLOCK_MASK_ALL_RIVALS)) {
         ApplyUnlockMask(UNLOCK_MASK_ALL_RIVALS);
         PlayWorldHubMovie(17);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -153,7 +153,7 @@ event_0(arg0, arg1) {
 event_1(arg0, arg1) {
     var local_2;
     local_2 = GetSaveSlotValue(1);
-    if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(SetResultToUnlockMask() & UNLOCK_MASK_MOVIE_20)) {
+    if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(OpGetUnlockMask() & UNLOCK_MASK_MOVIE_20)) {
         ApplyUnlockMask(UNLOCK_MASK_MOVIE_20);
         PlayWorldHubMovie(20);
         while (IsWorldHubMoviePlaying() == 1) {

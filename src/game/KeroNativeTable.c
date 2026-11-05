@@ -32,9 +32,9 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetActorFlags, /* 0x113 */
     OpClearActorFlags, /* 0x114 */
     OpSetActorPos, /* 0x115 */
-    SetActorPosX, /* 0x116 */
-    SetActorPosY, /* 0x117 */
-    SetActorPosZ, /* 0x118 */
+    OpSetActorPosX, /* 0x116 */
+    OpSetActorPosY, /* 0x117 */
+    OpSetActorPosZ, /* 0x118 */
     OpAllocActor, /* 0x119 */
     OpReleaseActor, /* 0x11A */
     OpSetActorSlot, /* 0x11B */
@@ -65,10 +65,10 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpLoadCurveChannel, /* 0x134 */
     OpSetSceneLightEnabled, /* 0x135 */
     OpAddSceneLight, /* 0x136 */
-    OpStoreQuantizedColorByFlag, /* 0x137 */
+    OpSetLightDescColors, /* 0x137 */
     OpSetSceneLightAttenuation, /* 0x138 */
-    SetSceneLightRange, /* 0x139 */
-    SetSceneLightBrightness, /* 0x13A */
+    OpSetSceneLightRange, /* 0x139 */
+    OpSetSceneLightBrightness, /* 0x13A */
     OpSetSceneLightPosition, /* 0x13B */
     OpSetSceneLightDirection, /* 0x13C */
     OpGetSceneLight, /* 0x13D */
@@ -93,7 +93,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetTrailBufferPairKindsAndMode, /* 0x150 */
     OpAppendMotionTrailHistoryEntries, /* 0x151 */
     OpResetTrailBufferAndComputeScale, /* 0x152 */
-    OpAddStatePositionOffsetToTarget, /* 0x153 */
+    OpPlaceActorAtAimTarget, /* 0x153 */
     OpGetLevelDataValue, /* 0x154 */
     OpGetRivalWins, /* 0x155 */
     OpStepTrailPool, /* 0x156 */
@@ -108,7 +108,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetTaskSpeedSpread, /* 0x15F */
     OpSetTaskLifeSpread, /* 0x160 */
     OpRefitParentBounds, /* 0x161 */
-    OpAllocChildActorWithShapeRecordBuffer, /* 0x162 */
+    OpAllocShapeFramesAnimation, /* 0x162 */
     OpReleaseActorPoolNode, /* 0x163 */
     OpAppendAnimationFrame, /* 0x164 */
     OpSetAnimationFramesRepeats, /* 0x165 */
@@ -121,7 +121,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitCloud, /* 0x16C */
     OpAnimateSlimyToFirstPose, /* 0x16D */
     OpAnimateSlimyToSecondPose, /* 0x16E */
-    OpSpawnActorCopy, /* 0x16F */
+    OpSpawnMammothEvent, /* 0x16F */
     OpEmpty368, /* 0x170 */
     OpInitSnake, /* 0x171 */
     OpSpawnShapeEffect, /* 0x172 */
@@ -140,18 +140,18 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpResumeSnake, /* 0x17F */
     OpShowFormattedEventMessage, /* 0x180 */
     OpConfigurePadRepeatOrClear, /* 0x181 */
-    OpBuildCenteredResolvedArrayDisplayObject, /* 0x182 */
+    OpOpenChoicePopup, /* 0x182 */
     OpPauseTinyTee, /* 0x183 */
     OpResumeTinyTee, /* 0x184 */
     OpGetActorChild, /* 0x185 */
     OpGetExtraDataSecondWord, /* 0x186 */
-    OpSetAnimChannelNodeFlag, /* 0x187 */
-    OpRequestGameStateTransition, /* 0x188 */
+    OpSetWorldHubModelNodeFlag, /* 0x187 */
+    OpLoadStage, /* 0x188 */
     OpPauseCloud, /* 0x189 */
     OpResumeCloud, /* 0x18A */
     OpRecordPlayerTurn, /* 0x18B */
     OpAllocTaskAndApplySpawnTemplate, /* 0x18C */
-    OpGetResolvedOffsetArrayElementPlusOne, /* 0x18D */
+    OpGetScriptResourceEntry, /* 0x18D */
     OpReleaseActorTree, /* 0x18E */
     OpInitFrogTeleporter, /* 0x18F */
     OpPauseFrogTeleporter, /* 0x190 */
@@ -171,7 +171,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpPlayUISound, /* 0x19E */
     OpStartSfx, /* 0x19F */
     OpPlaySfxPanned, /* 0x1A0 */
-    OpSwappedToInvokeSoundFnWithCriticalSection, /* 0x1A1 */
+    OpStartSfxPanVolume, /* 0x1A1 */
     OpSetSfxVolume, /* 0x1A2 */
     OpSetSfxPanning, /* 0x1A3 */
     OpSetSfxSurroundPanning, /* 0x1A4 */
@@ -188,12 +188,12 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetTaskCone, /* 0x1AF */
     OpSetUfoFrontEffect, /* 0x1B0 */
     OpSetCameraMode, /* 0x1B1 */
-    OpAxisAngleToSceneRotation, /* 0x1B2 */
-    OpSetVecXYZ, /* 0x1B3 */
+    OpSetCameraAxisAngle, /* 0x1B2 */
+    OpSetCameraEye, /* 0x1B3 */
     OpSetSceneCameraLookAt, /* 0x1B4 */
     OpRefreshCameraLookAt, /* 0x1B5 */
     OpSetCameraFollowTarget, /* 0x1B6 */
-    OpAspectRatio, /* 0x1B7 */
+    OpGetCameraFov, /* 0x1B7 */
     OpSetCameraFov, /* 0x1B8 */
     OpActivateView, /* 0x1B9 */
     OpCopySceneSlotView, /* 0x1BA */
@@ -224,7 +224,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpProjectActorDecal, /* 0x1D3 */
     OpGetMeteorCraterMeteor, /* 0x1D4 */
     OpSetPhaseStep, /* 0x1D5 */
-    OpGetGrowStateProgressComplete, /* 0x1D6 */
+    OpIsFadeDone, /* 0x1D6 */
     OpEmpty471, /* 0x1D7 */
     OpPlaySfxAtActorB, /* 0x1D8 */
     OpPlaySfxAtActorA, /* 0x1D9 */
@@ -261,7 +261,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpAppendTimedEventPhase0, /* 0x1F8 */
     OpInitChomp, /* 0x1F9 */
     OpSetChompLaunch, /* 0x1FA */
-    OpSetScenePositionFromRotatedOffset, /* 0x1FB */
+    OpSetViewEyeAroundActor, /* 0x1FB */
     OpInitClod, /* 0x1FC */
     OpSetClodLinkedActor, /* 0x1FD */
     RequestPicwickTransition, /* 0x1FE */
@@ -324,11 +324,11 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpPlaySfxAtActorOffsetA, /* 0x237 */
     OpSpawnPositionedSfxEmitterActor, /* 0x238 */
     OpSpawnPositionedSfxActor, /* 0x239 */
-    OpSoundParams3, /* 0x23A */
-    OpSpawnActorWithColor1, /* 0x23B */
-    OpSoundParams4, /* 0x23C */
-    OpSpawnActorExtended1, /* 0x23D */
-    RotateAndNormalizeBaseVectorsAndSetFlag1, /* 0x23E */
+    OpSpawnSfxEmitterActorEx, /* 0x23A */
+    OpSpawnSfxActorEx, /* 0x23B */
+    OpSpawnPositionedSfxEmitterActorEx, /* 0x23C */
+    OpSpawnPositionedSfxActorEx, /* 0x23D */
+    OpRotateActorBasis, /* 0x23E */
     OpNop, /* 0x23F */
     OpSetFlyingWhaleRing, /* 0x240 */
     RequestGashaponTransition, /* 0x241 */
@@ -399,7 +399,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpGetLastUsedItem, /* 0x282 */
     OpSetMysterySpaceBobMode, /* 0x283 */
     OpInitBubblePost, /* 0x284 */
-    OpConfigureActorFromCtx, /* 0x285 */
+    OpInitTubePath, /* 0x285 */
     OpSetSlimyBounceSpeed, /* 0x286 */
     OpSpawnPositionedEmitter, /* 0x287 */
     OpSetFollowAnimationWaiting, /* 0x288 */
@@ -450,8 +450,8 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpCreateResultsWidget, /* 0x2B5 */
     OpFreeResultsWidget, /* 0x2B6 */
     OpSetResultsWidgetText, /* 0x2B7 */
-    OpInitSecondGrowState, /* 0x2B8 */
-    OpSetSceneRotationFromEulerAngles, /* 0x2B9 */
+    OpStartWipeFade, /* 0x2B8 */
+    OpSetCameraEulerAngles, /* 0x2B9 */
     OpOrActorExtraDataFlagBits, /* 0x2BA */
     OpAndcActorExtraDataFlagBits, /* 0x2BB */
     OpSetResultsPhaseStep, /* 0x2BC */
@@ -461,7 +461,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     RequestBottleCapTransition, /* 0x2C0 */
     OpSetShapePrimitiveFlags, /* 0x2C1 */
     OpSetModelPrimitiveFlags, /* 0x2C2 */
-    OpFlagsToChain, /* 0x2C3 */
+    OpLinkChildShapesToChain, /* 0x2C3 */
     OpPlaceActorAtOffset, /* 0x2C4 */
     OpCheckMusicEnabled, /* 0x2C5 */
     OpInitDirtClod, /* 0x2C6 */
@@ -469,7 +469,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpGiveGrownFrog, /* 0x2C8 */
     OpGrowFrogs, /* 0x2C9 */
     OpStartAttractMode, /* 0x2CA */
-    OpStartChampionOrStrokePlayPreset, /* 0x2CB */
+    OpStartTutorialPreset, /* 0x2CB */
     OpAdvanceAttractModeCourse, /* 0x2CC */
     OpGetStrokePlaySelected, /* 0x2CD */
     OpSetStrokePlayThrowKind, /* 0x2CE */
@@ -499,7 +499,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetBlizzardMonsterLaunchSpread, /* 0x2E6 */
     OpSetAmbientSoundChannelVolume, /* 0x2E7 */
     OpApplyUnlockMask, /* 0x2E8 */
-    SetResultToUnlockMask, /* 0x2E9 */
+    OpGetUnlockMask, /* 0x2E9 */
     OpOpenWorldHubMenu, /* 0x2EA */
     OpPreloadMusicTrack, /* 0x2EB */
     OpIsWorldHubMoviePlaying, /* 0x2EC */
@@ -507,15 +507,15 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetMusicStreamVolumeRamp, /* 0x2EE */
     OpGetSelectScreenPhase, /* 0x2EF */
     OpRequestEndingTransition, /* 0x2F0 */
-    SetResultToGameStateIndex, /* 0x2F1 */
+    OpGetGameStateIndex, /* 0x2F1 */
     OpIsEndingFinished, /* 0x2F2 */
-    SetResultToPrevGameStateIndex, /* 0x2F3 */
+    OpGetPrevGameStateIndex, /* 0x2F3 */
     OpSetActorAnimChannelNodeFlag, /* 0x2F4 */
-    OpSpawnActorFromDirectionVector, /* 0x2F5 */
+    OpStartScriptCameraBeside, /* 0x2F5 */
     OpFireActorMovementEvent, /* 0x2F6 */
     OpGetActorPose, /* 0x2F7 */
     OpTryPickUpItem, /* 0x2F8 */
     OpPlayStreamTrackAndShowLocalizedMessage, /* 0x2F9 */
     OpPlayUISoundAndShowLocalizedMessage, /* 0x2FA */
-    SetResultToCurrentLanguage, /* 0x2FB */
+    OpGetLanguage, /* 0x2FB */
 };

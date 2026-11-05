@@ -820,7 +820,7 @@ event_0(arg0, arg1) {
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
         SwitchAnimAndLoop(local_4, 6);
         SetModelPendingAnim(local_4, 7);
-        SetResultsWidgetText(1, 0, GetResolvedOffsetArrayElementPlusOne(1, local_3 + SetResultToCurrentLanguage() * 5));
+        SetResultsWidgetText(1, 0, GetResolvedOffsetArrayElementPlusOne(1, local_3 + OpGetLanguage() * 5));
         Wait(60);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         sub_027BC(local_4, 8);
@@ -830,7 +830,7 @@ event_0(arg0, arg1) {
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         SwitchAnimAndLoop(local_4, 9);
         SetModelPendingAnim(local_4, 10);
-        local_15 = SetResultToCurrentLanguage();
+        local_15 = OpGetLanguage();
         switch (local_15) {
         case 1:
             SetResultsWidgetText(3, 1, GetResolvedOffsetArrayElementPlusOne(31, local_3));
@@ -1273,7 +1273,7 @@ sub_03FA7() {
     Wait(60);
     PlayStreamTrackAndShowLocalizedMessage(62, 137, 138, 139, 140, 141);
     Wait(90);
-    if (SetResultToCurrentLanguage() != 1) {
+    if (OpGetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 142, 143, 144, 145, 146);
     }
     Wait(60);
@@ -1495,11 +1495,11 @@ sub_0479A() {
     Wait(10);
     PlayStreamTrackAndShowLocalizedMessage(63, 235, 236, 237, 238, 239);
     Wait(90);
-    if (SetResultToCurrentLanguage() != 1) {
+    if (OpGetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 240, 241, 242, 243, 244);
     }
     Wait(120);
-    if (SetResultToCurrentLanguage() != 1) {
+    if (OpGetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 245, 246, 247, 248, 249);
     }
     Wait(80);

@@ -24,7 +24,7 @@ L00015:
   0001B  0x001c  OpPop
   0001C  0x0019  OpPushImmediate16 7
   0001E  0x0019  OpPushImmediate16 1
-  00020  0x0188  native OpRequestGameStateTransition
+  00020  0x0188  native OpLoadStage
   00021  0x001c  OpPop
   00022  0x001c  OpPop
   00023  0x002e  OpEnd

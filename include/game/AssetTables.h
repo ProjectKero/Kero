@@ -37,7 +37,7 @@ typedef struct MusicTrackEntry {
 
 /* DVD asset path (format string) per game state or course; NULL where a
  * slot is unused. States pass &g_stateAssetTable[i] to LoadStateScene, and
- * OpRequestGameStateTransition only allows a slot that is non-NULL. */
+ * OpLoadStage only allows a slot that is non-NULL. */
 extern char *g_stateAssetTable[52];
 
 /* DVD asset path slots. Loaders take the slot's address; a %s is replaced

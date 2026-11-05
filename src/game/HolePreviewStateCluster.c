@@ -408,7 +408,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  *     tracking fields, clears g_currentSaveSlot's own +0x41 byte, and
  *     dispatches the followup per state->pendingAction -
  *     pendingAction==1 auto-starts a default Stroke Play preset via
- *     OpStartChampionOrStrokePlayPreset (nothing else world-mapped to
+ *     OpStartTutorialPreset (nothing else world-mapped to
  *     try yet); any other value (==2, "tutorial not yet done") instead
  *     sets the save slot's tutorial-completed bit (g_currentSaveSlot's
  *     own +0x42 & 0x40 - see include/game/SaveSlotState.h/
@@ -473,7 +473,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
                 memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
                 argList[1] = 1;
                 argList[2] = 1;
-                OpStartChampionOrStrokePlayPreset(NULL, &argList[2]);
+                OpStartTutorialPreset(NULL, &argList[2]);
             } else {
                 memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
                 g_currentSaveSlot->championFlags |= CHAMPION_FLAG_ENDING_SEEN;

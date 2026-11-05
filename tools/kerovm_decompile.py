@@ -677,7 +677,7 @@ class Decompiler:
                             if l.s.startswith(getter + '('):
                                 r = flags_expr(r, names)
                     if o == '&' and r.kind == 'bit':
-                        if l.s.startswith('SetResultToUnlockMask(') and r.val in UNLOCK_BITS:
+                        if l.s.startswith('OpGetUnlockMask(') and r.val in UNLOCK_BITS:
                             r = E(UNLOCK_BITS[r.val], 100)
                         elif l.s == CLEARED_COURSES and r.val in COURSE_BITS:
                             r = E('1 << ' + COURSE_BITS[r.val], 8)

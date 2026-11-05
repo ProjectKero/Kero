@@ -19,7 +19,7 @@ typedef enum LevelMode {
 /**
  * One per-player "candidate/result" record (0x24 bytes) in
  * LevelTransitionParams.players. Filled as candidates by
- * OpSelectLevelTransitionCandidates and OpStartChampionOrStrokePlayPreset
+ * OpSelectLevelTransitionCandidates and OpStartTutorialPreset
  * before a level starts, overwritten with each player's results by
  * ExitLevelState (and its Attract Mode/Stroke Play variants) and
  * ExitVsArenaState when the level ends, then read by the scorecard and
@@ -33,13 +33,13 @@ typedef struct {
                */
     u8 unused1; /* +0x1 - zeroed alongside `id`/`frogKind` by every per-player
                  * reset (PlanetSelectState, NewGameSetup,
-                 * OpStartChampionOrStrokePlayPreset) and randomized (0-3) by
+                 * OpStartTutorialPreset) and randomized (0-3) by
                  * SeedPreviewTransitionParams; never read. */
     u8 frogKind; /* +0x2 - a looked-up byte, not just a boolean flag:
                 * NewGameSetup writes `g_attractRivalByHole[startHole]` here;
                 * ExitVsSetupState and ExitVsArenaState both read
                 * it (+1) into g_currentSaveSlot's "recently used key
-                * cache" (+6). OpStartChampionOrStrokePlayPreset also writes
+                * cache" (+6). OpStartTutorialPreset also writes
                 * a plain 0/1 "active slot" marker here. Beyond "a small
                 * per-player lookup/state byte" its meaning is unknown. */
     u8 stockedItems[5]; /* +0x3..+0x7 - the items the player carries into the level,
@@ -132,7 +132,7 @@ typedef struct {
  *  - players: the 4-entry per-player candidate/result record array - see
  *    LevelTransitionPlayerRecord above.
  *  - mode0/mode1: a small {icon?,name?} or similar pair, written directly
- *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c/
+ *    by OpStartTutorialPreset/NewGameSetup.c/
  *    ForwardLevelTransitionFields0x94.c (from an actor-event `list[-1]`/
  *    `list[-2]` pair) and by game/SortLevelTransitionPlayers.c (from a `g_holeModePairs`
  *    lookup table indexed by a save-slot-derived value); reset to -1/-1
@@ -144,7 +144,7 @@ typedef struct {
  *    handling; bit 0x4 is OR'd in by
  *    OpSetLevelTransitionOpponent; ForwardLevelTransitionFlagBits ORs an
  *    arbitrary actor-event-supplied mask in. Set to a plain `1` (not OR'd)
- *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c; cleared by
+ *    by OpStartTutorialPreset/NewGameSetup.c; cleared by
  *    WorldHubStateInit.
  *  - time: per-player s32 time/score copy-out array, written by
  *    ExitLevelState/ExitLevelStateAttractMode (both branches) and

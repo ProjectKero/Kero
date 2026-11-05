@@ -253,8 +253,8 @@ static inline void ClearRanks(void) {
  * are done. Step 0 sets up g_levelTransitionParams for a one-player game
  * on the first shuffled course, with a random character (the "starting
  * hole" byte, g_attractStartHoles[MTRandomSmall() % 27]), and requests the
- * loading screen (GAME_STATE_NOW_LOADING). Steps 1-3 move the frog to the next course's
- * target and snap its height to the ground.
+ * loading screen (GAME_STATE_NOW_LOADING). Steps 1-3 move the frog to the
+ * course's tee and snap its height to the ground.
  */
 s32 AdvanceAttractModeCourse(void) {
     s8 step;

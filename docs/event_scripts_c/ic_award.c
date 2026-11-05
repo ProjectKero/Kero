@@ -820,7 +820,7 @@ event_0(arg0, arg1) {
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
         SwitchAnimAndLoop(local_4, 6);
         SetModelPendingAnim(local_4, 7);
-        SetResultsWidgetText(1, 0, GetResolvedOffsetArrayElementPlusOne(1, local_3 + SetResultToCurrentLanguage() * 5));
+        SetResultsWidgetText(1, 0, GetResolvedOffsetArrayElementPlusOne(1, local_3 + OpGetLanguage() * 5));
         Wait(60);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         sub_027BC(local_4, 8);
@@ -830,7 +830,7 @@ event_0(arg0, arg1) {
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         SwitchAnimAndLoop(local_4, 9);
         SetModelPendingAnim(local_4, 10);
-        local_16 = SetResultToCurrentLanguage();
+        local_16 = OpGetLanguage();
         switch (local_16) {
         case 1:
             SetResultsWidgetText(3, 1, GetResolvedOffsetArrayElementPlusOne(31, local_3));
@@ -1211,18 +1211,18 @@ event_0(arg0, arg1) {
                     break;
                 case 13:
                     UnlockBottleCap(10);
-                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_SHAKEY)) {
+                    if (!(OpGetUnlockMask() & UNLOCK_MASK_EGG_SHAKEY)) {
                         sub_0429E();
                     }
                     break;
                 case 12:
                     UnlockBottleCap(9);
-                    if (SetResultToUnlockMask() & UNLOCK_MASK_MOVIE_21) {
+                    if (OpGetUnlockMask() & UNLOCK_MASK_MOVIE_21) {
                         sub_04522();
                     }
                     break;
                 case 10:
-                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_BINKY)) {
+                    if (!(OpGetUnlockMask() & UNLOCK_MASK_EGG_BINKY)) {
                         sub_047A3();
                     }
                     break;
@@ -1278,11 +1278,11 @@ sub_03FCF() {
     Wait(10);
     PlayStreamTrackAndShowLocalizedMessage(63, 137, 138, 139, 140, 141);
     Wait(90);
-    if (SetResultToCurrentLanguage() != 1) {
+    if (OpGetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 142, 143, 144, 145, 146);
     }
     Wait(120);
-    if (SetResultToCurrentLanguage() != 1) {
+    if (OpGetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 147, 148, 149, 150, 151);
     }
     Wait(80);

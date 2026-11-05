@@ -126,7 +126,7 @@ void ResetSceneViewCameraAxes(SceneView *view) {
  * @note Match: 100%
  *
  * Stores 3 floats into `out[0]`/`out[1]`/`out[2]` - a plain Vec3
- * write. Called by the script native OpSetVecXYZ, which passes a vector
+ * write. Called by the script native OpSetCameraEye, which passes a vector
  * in g_scene as the destination.
  */
 void SetVecXYZ(f32 *out, f32 x, f32 y, f32 z) {

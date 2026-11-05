@@ -23,7 +23,7 @@ spills the rest into the high bits of index 0, 1 or 2.
 | 4 | 511 | #23 Frog Launcher (0x16) | code 0x05 FROG_LAUNCHER: city3, its 9 nodes are inited as code 5 |
 | 5 | 7 | #25 Blizzard Monster (0x18) | code 0x1C BLIZZARD_MONSTER: ice2 passes its routine to OpInitBlizzardMonster |
 | 6 | 255 | #27 Chomp (0x1A) | code 0x1E CHOMP: fire1 entries 22-29 |
-| 7 | 15 | #29 Woolly (0x1C) | green1/green2 pass its routine to OpSpawnActorCopy (code 0x0A, a generic copy); its 1-2-3 press-A game is the shared timing countdown (StartTimingCountdown/GetTimingPressError), run once in each of those courses |
+| 7 | 15 | #29 Woolly (0x1C) | green1/green2 pass its routine to OpSpawnMammothEvent (code 0x0A, a generic copy); its 1-2-3 press-A game is the shared timing countdown (StartTimingCountdown/GetTimingPressError), run once in each of those courses |
 | 8 | 3 | #37 Frozo (0x24) | code 0x26 FROZO: 2 in ice4, each with a timing countdown (cap via camera event entries) |
 | 9 + 0 bits 10-15 | 21 instances | #39 Bomb (0x26) | code 0x1D BOMB: its city1 (16) and city4 (5) nodes are inited as code 0x1D |
 | 10 | 3 | #22 Dino-Bird (0x15) | code 0x0D DINO_BIRD: 2 in green4 (cap via its camera event entries) |

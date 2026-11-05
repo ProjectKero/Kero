@@ -328,7 +328,7 @@ entry_0:
   007CB  0x002a  OpNop
   007CC  0x001f  OpEnterFrame 2
   007CE  0x0019  OpPushImmediate16 0
-  007D0  0x02f1  native SetResultToGameStateIndex
+  007D0  0x02f1  native OpGetGameStateIndex
   007D1  0x001c  OpPop
   007D2  0x002c  OpPushResult
   007D3  0x0019  OpPushImmediate16 3
@@ -350,14 +350,14 @@ L007D9:
   007EC  0x0019  OpPushImmediate16 0
   007EE  0x0019  OpPushImmediate16 0
   007F0  0x0019  OpPushImmediate16 3
-  007F2  0x0187  native OpSetAnimChannelNodeFlag
+  007F2  0x0187  native OpSetWorldHubModelNodeFlag
   007F3  0x001d  OpDrop 3
   007F5  0x001c  OpPop
   007F6  0x0019  OpPushImmediate16 2
   007F8  0x0019  OpPushImmediate16 6
   007FA  0x0019  OpPushImmediate16 0
   007FC  0x0019  OpPushImmediate16 3
-  007FE  0x0187  native OpSetAnimChannelNodeFlag
+  007FE  0x0187  native OpSetWorldHubModelNodeFlag
   007FF  0x001d  OpDrop 3
   00801  0x001c  OpPop
   00802  0x0032  OpPushLocal 2
@@ -366,7 +366,7 @@ L007D9:
   00808  0x0035  OpShiftLeft
   00809  0x0007  OpBitwiseAnd
   0080A  0x0019  OpPushImmediate16 0
-  0080C  0x02e9  native SetResultToUnlockMask
+  0080C  0x02e9  native OpGetUnlockMask
   0080D  0x001c  OpPop
   0080E  0x002c  OpPushResult
   0080F  0x0019  OpPushImmediate16 1
@@ -450,7 +450,7 @@ L0087A:
   00882  0x0019  OpPushImmediate16 0
   00884  0x0011  OpEqual
   00885  0x0019  OpPushImmediate16 0
-  00887  0x02e9  native SetResultToUnlockMask
+  00887  0x02e9  native OpGetUnlockMask
   00888  0x001c  OpPop
   00889  0x002c  OpPushResult
   0088A  0x0019  OpPushImmediate16 1
@@ -520,7 +520,7 @@ L008E2:
   008E8  0x0035  OpShiftLeft
   008E9  0x0007  OpBitwiseAnd
   008EA  0x0019  OpPushImmediate16 0
-  008EC  0x02e9  native SetResultToUnlockMask
+  008EC  0x02e9  native OpGetUnlockMask
   008ED  0x001c  OpPop
   008EE  0x002c  OpPushResult
   008EF  0x0019  OpPushImmediate16 1
@@ -590,7 +590,7 @@ L00947:
   0094D  0x0035  OpShiftLeft
   0094E  0x0007  OpBitwiseAnd
   0094F  0x0019  OpPushImmediate16 0
-  00951  0x02e9  native SetResultToUnlockMask
+  00951  0x02e9  native OpGetUnlockMask
   00952  0x001c  OpPop
   00953  0x002c  OpPushResult
   00954  0x0019  OpPushImmediate16 1
@@ -667,7 +667,7 @@ L009A3:
   009B8  0x001c  OpPop
   009B9  0x0019  OpPushImmediate16 7
   009BB  0x0019  OpPushImmediate16 1
-  009BD  0x0188  native OpRequestGameStateTransition
+  009BD  0x0188  native OpLoadStage
   009BE  0x001c  OpPop
   009BF  0x001c  OpPop
   009C0  0x002e  OpEnd
@@ -679,7 +679,7 @@ L009C3:
   009C9  0x0035  OpShiftLeft
   009CA  0x0007  OpBitwiseAnd
   009CB  0x0019  OpPushImmediate16 0
-  009CD  0x02e9  native SetResultToUnlockMask
+  009CD  0x02e9  native OpGetUnlockMask
   009CE  0x001c  OpPop
   009CF  0x002c  OpPushResult
   009D0  0x0019  OpPushImmediate16 1
@@ -751,14 +751,14 @@ L00A18:
   00A2D  0x001c  OpPop
   00A2E  0x0019  OpPushImmediate16 7
   00A30  0x0019  OpPushImmediate16 1
-  00A32  0x0188  native OpRequestGameStateTransition
+  00A32  0x0188  native OpLoadStage
   00A33  0x001c  OpPop
   00A34  0x001c  OpPop
   00A35  0x002e  OpEnd
   00A36  0x0016  OpJumpRelative -> L00A54
 L00A38:
   00A38  0x0019  OpPushImmediate16 0
-  00A3A  0x02f3  native SetResultToPrevGameStateIndex
+  00A3A  0x02f3  native OpGetPrevGameStateIndex
   00A3B  0x001c  OpPop
   00A3C  0x002c  OpPushResult
   00A3D  0x0019  OpPushImmediate16 7
@@ -786,7 +786,7 @@ L00A54:
   00A5C  0x0019  OpPushImmediate16 14
   00A5E  0x0011  OpEqual
   00A5F  0x0019  OpPushImmediate16 0
-  00A61  0x02e9  native SetResultToUnlockMask
+  00A61  0x02e9  native OpGetUnlockMask
   00A62  0x001c  OpPop
   00A63  0x002c  OpPushResult
   00A64  0x0019  OpPushImmediate16 1
@@ -833,12 +833,12 @@ L00A92:
   00AA0  0x001c  OpPop
   00AA1  0x0019  OpPushImmediate16 1
   00AA3  0x0019  OpPushImmediate16 1
-  00AA5  0x02b8  native OpInitSecondGrowState
+  00AA5  0x02b8  native OpStartWipeFade
   00AA6  0x001c  OpPop
   00AA7  0x001c  OpPop
 L00AA8:
   00AA8  0x0019  OpPushImmediate16 0
-  00AAA  0x01d6  native OpGetGrowStateProgressComplete
+  00AAA  0x01d6  native OpIsFadeDone
   00AAB  0x001c  OpPop
   00AAC  0x002c  OpPushResult
   00AAD  0x0008  OpLogicalNot
@@ -881,7 +881,7 @@ entry_1:
   00ADD  0x0035  OpShiftLeft
   00ADE  0x0007  OpBitwiseAnd
   00ADF  0x0019  OpPushImmediate16 0
-  00AE1  0x02e9  native SetResultToUnlockMask
+  00AE1  0x02e9  native OpGetUnlockMask
   00AE2  0x001c  OpPop
   00AE3  0x002c  OpPushResult
   00AE4  0x0019  OpPushImmediate16 1
@@ -931,12 +931,12 @@ L00B12:
   00B22  0x001c  OpPop
   00B23  0x0019  OpPushImmediate16 1
   00B25  0x0019  OpPushImmediate16 1
-  00B27  0x02b8  native OpInitSecondGrowState
+  00B27  0x02b8  native OpStartWipeFade
   00B28  0x001c  OpPop
   00B29  0x001c  OpPop
 L00B2A:
   00B2A  0x0019  OpPushImmediate16 0
-  00B2C  0x01d6  native OpGetGrowStateProgressComplete
+  00B2C  0x01d6  native OpIsFadeDone
   00B2D  0x001c  OpPop
   00B2E  0x002c  OpPushResult
   00B2F  0x0008  OpLogicalNot
@@ -1048,12 +1048,12 @@ L00BAA:
 L00BC0:
   00BC0  0x0019  OpPushImmediate16 2
   00BC2  0x0019  OpPushImmediate16 1
-  00BC4  0x02b8  native OpInitSecondGrowState
+  00BC4  0x02b8  native OpStartWipeFade
   00BC5  0x001c  OpPop
   00BC6  0x001c  OpPop
 L00BC7:
   00BC7  0x0019  OpPushImmediate16 0
-  00BC9  0x01d6  native OpGetGrowStateProgressComplete
+  00BC9  0x01d6  native OpIsFadeDone
   00BCA  0x001c  OpPop
   00BCB  0x002c  OpPushResult
   00BCC  0x0008  OpLogicalNot

@@ -502,7 +502,7 @@ s32 UpdateJpTitleMoviePhase(void *arg, PadSlot *pad, f32 dt) {
                 g_currentSaveSlot->courseHole = 0;
                 argList[1] = 1;
                 argList[2] = 1;
-                OpStartChampionOrStrokePlayPreset(NULL, &argList[2]);
+                OpStartTutorialPreset(NULL, &argList[2]);
             } else {
                 memset(&g_levelTransitionParams, 0, sizeof(LevelTransitionParams));
                 g_currentSaveSlot->courseHole = 0;

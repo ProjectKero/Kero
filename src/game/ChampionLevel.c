@@ -226,7 +226,7 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
  * and falls back to case 9 if that load fails; case 9 loads n_intro.cat
  * (`g_courseIntroCatPaths[6]`). Course
  * 0x1D is the tutorial ("tutorial%s.db", only entered via
- * OpStartChampionOrStrokePlayPreset); 0x1C's `g_stateAssetTable` slot is
+ * OpStartTutorialPreset); 0x1C's `g_stateAssetTable` slot is
  * NULL. Finishes by starting the worker thread and a fade-in from opaque
  * black on g_screenFadeOverlay.
  */

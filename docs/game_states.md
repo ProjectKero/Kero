@@ -120,6 +120,6 @@ Notes:
 - The ENDING's exit is not a store in C: the credits only mark themselves
   finished, so the next state comes from its scene script.
 - Script transitions: RequestShop/Picwick/Gashapon/SoundTest/BottleCap/
-  VsSetup/ScorecardTransition, OpRequestGameStateTransition (to NOW_LOADING
+  VsSetup/ScorecardTransition, OpLoadStage (to NOW_LOADING
   with a stage index), OpRequestEndingTransition and
   RequestWorldHubTransitionOut (to SAVE_SCREEN).

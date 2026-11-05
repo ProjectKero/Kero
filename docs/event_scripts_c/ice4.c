@@ -2493,12 +2493,12 @@ event_25(arg0, arg1) {
     SetActorFlags(GetActor(258), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     local_7 = StartZone();
     if (local_7 == 2) {
-        RotateAndNormalizeBaseVectorsAndSetFlag1(GetActor(101), 1, 90.0f);
+        OpRotateActorBasis(GetActor(101), 1, 90.0f);
         ClearActorFlags(GetActor(258), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     } else if (local_7 == 3) {
-        RotateAndNormalizeBaseVectorsAndSetFlag1(GetActor(101), 1, -90.0f);
+        OpRotateActorBasis(GetActor(101), 1, -90.0f);
     } else {
-        RotateAndNormalizeBaseVectorsAndSetFlag1(GetActor(101), 1, 180.0f);
+        OpRotateActorBasis(GetActor(101), 1, 180.0f);
     }
     local_4 = InitFlyingWhale(102, 103);
     ProjectActorDecal(GetActor(103), 1.5f);

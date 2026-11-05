@@ -820,7 +820,7 @@ event_0(arg0, arg1) {
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
         SwitchAnimAndLoop(local_4, 6);
         SetModelPendingAnim(local_4, 7);
-        SetResultsWidgetText(1, 0, GetResolvedOffsetArrayElementPlusOne(1, local_3 + SetResultToCurrentLanguage() * 5));
+        SetResultsWidgetText(1, 0, GetResolvedOffsetArrayElementPlusOne(1, local_3 + OpGetLanguage() * 5));
         Wait(60);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         sub_027BC(local_4, 8);
@@ -830,7 +830,7 @@ event_0(arg0, arg1) {
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         SwitchAnimAndLoop(local_4, 9);
         SetModelPendingAnim(local_4, 10);
-        local_15 = SetResultToCurrentLanguage();
+        local_15 = OpGetLanguage();
         switch (local_15) {
         case 1:
             SetResultsWidgetText(3, 1, GetResolvedOffsetArrayElementPlusOne(31, local_3));
@@ -1207,26 +1207,26 @@ event_0(arg0, arg1) {
                     break;
                 case 7:
                     UnlockBottleCap(12);
-                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_LIL_LUNK)) {
+                    if (!(OpGetUnlockMask() & UNLOCK_MASK_EGG_LIL_LUNK)) {
                         sub_03FEF();
                     }
                     break;
                 case 10:
                     UnlockBottleCap(15);
-                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_OFFER_LAVATRON_PEPE_PAPPY_PAPOO)) {
+                    if (!(OpGetUnlockMask() & UNLOCK_MASK_OFFER_LAVATRON_PEPE_PAPPY_PAPOO)) {
                         ApplyUnlockMask(UNLOCK_MASK_OFFER_LAVATRON_PEPE_PAPPY_PAPOO);
                         sub_04281();
                     }
                     break;
                 case 14:
                     UnlockBottleCap(11);
-                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_OFFER_HINTS_AND_CLUES)) {
+                    if (!(OpGetUnlockMask() & UNLOCK_MASK_OFFER_HINTS_AND_CLUES)) {
                         ApplyUnlockMask(UNLOCK_MASK_OFFER_HINTS_AND_CLUES);
                         sub_04567();
                     }
                     break;
                 case 4:
-                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_POUNCER)) {
+                    if (!(OpGetUnlockMask() & UNLOCK_MASK_EGG_POUNCER)) {
                         sub_0481B();
                     }
                     break;
@@ -1435,11 +1435,11 @@ sub_04567() {
     Wait(80);
     PlayStreamTrackAndShowLocalizedMessage(45, 212, 213, 214, 215, 216);
     Wait(70);
-    if (SetResultToCurrentLanguage() != 1) {
+    if (OpGetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 217, 218, 219, 220, 221);
     }
     Wait(90);
-    if (SetResultToCurrentLanguage() != 1) {
+    if (OpGetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 222, 223, 224, 225, 226);
     }
     Wait(120);
@@ -1511,7 +1511,7 @@ sub_0481B() {
     Wait(60);
     PlayStreamTrackAndShowLocalizedMessage(62, 248, 249, 250, 251, 252);
     Wait(90);
-    if (SetResultToCurrentLanguage() != 1) {
+    if (OpGetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 253, 254, 255, 256, 257);
     }
     Wait(60);

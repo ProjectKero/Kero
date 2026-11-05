@@ -2603,7 +2603,7 @@ void OpSettleYOnGround(KeroFiber *dest, s32 *stack) {
  *
  * Returns the current language (GetLanguage).
  */
-void SetResultToCurrentLanguage(KeroFiber *dest, s32 *stack) {
+void OpGetLanguage(KeroFiber *dest, s32 *stack) {
     dest->result = GetLanguage();
 }
 
@@ -2614,7 +2614,7 @@ void SetResultToCurrentLanguage(KeroFiber *dest, s32 *stack) {
  *
  * Returns AllocShapeFramesAnimation for the stack[-1] parent.
  */
-void OpAllocChildActorWithShapeRecordBuffer(KeroFiber *dest, s32 *stack) {
+void OpAllocShapeFramesAnimation(KeroFiber *dest, s32 *stack) {
     dest->result = (s32) AllocShapeFramesAnimation((Actor *) stack[-1]);
 }
 
@@ -3121,7 +3121,7 @@ void OpSpawnCloudLightning(KeroFiber *dest, s32 *stack) {
  * Spawns a copy of actor stack[-3] that remembers stack[-2] and stack[-1]
  * (SpawnMammothEvent); the result is the copy.
  */
-void OpSpawnActorCopy(KeroFiber *dest, s32 *stack) {
+void OpSpawnMammothEvent(KeroFiber *dest, s32 *stack) {
     dest->result = (s32) SpawnMammothEvent((Actor *) stack[-3], stack[-2], stack[-1]);
 }
 
@@ -3457,7 +3457,7 @@ void OpPlaySfxPanned(KeroFiber *dest, s32 *stack) {
  * Starts sound effect stack[-3] at volume stack[-1] and pan stack[-2]
  * (StartSfxVoice with the last two swapped).
  */
-void OpSwappedToInvokeSoundFnWithCriticalSection(KeroFiber *dest, s32 *stack) {
+void OpStartSfxPanVolume(KeroFiber *dest, s32 *stack) {
     PlaySfxPannedAtVolume(stack[-3], stack[-2], stack[-1]);
 }
 
@@ -3696,7 +3696,7 @@ void OpSpawnPositionedSfxActor(KeroFiber *record, s32 *stack) {
  * stack[-1] to the empty ConfigureSpawnedSfxActor; the result is the
  * actor.
  */
-void OpSoundParams3(KeroFiber *dest, s32 *stack) {
+void OpSpawnSfxEmitterActorEx(KeroFiber *dest, s32 *stack) {
 
     s32 result = (s32) SpawnSfxEmitterActor(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
     ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
@@ -3713,7 +3713,7 @@ void OpSoundParams3(KeroFiber *dest, s32 *stack) {
  * then passes it and stack[-1] to the empty ConfigureSpawnedSfxActor; the
  * result is the actor.
  */
-void OpSpawnActorWithColor1(KeroFiber *dest, s32 *stack) {
+void OpSpawnSfxActorEx(KeroFiber *dest, s32 *stack) {
 
     s32 result = (s32) SpawnSfxActor(stack[-6], (Actor *) stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
 
@@ -3731,7 +3731,7 @@ void OpSpawnActorWithColor1(KeroFiber *dest, s32 *stack) {
  * (SpawnPositionedSfxEmitterActor), then passes it and stack[-1] to the
  * empty ConfigureSpawnedSfxActor; the result is the actor.
  */
-void OpSoundParams4(KeroFiber *dest, s32 *stack) {
+void OpSpawnPositionedSfxEmitterActorEx(KeroFiber *dest, s32 *stack) {
 
     s32 result = (s32) SpawnPositionedSfxEmitterActor(stack[-7], (Actor *) stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
     ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
@@ -3749,7 +3749,7 @@ void OpSoundParams4(KeroFiber *dest, s32 *stack) {
  * stack[-1] to the empty ConfigureSpawnedSfxActor; the result is the
  * actor.
  */
-void OpSpawnActorExtended1(KeroFiber *record, s32 *stack) {
+void OpSpawnPositionedSfxActorEx(KeroFiber *record, s32 *stack) {
     Actor *obj = SpawnPositionedSfxActor(stack[-9], (Actor *) stack[-8], *(f32 *) &stack[-7], *(f32 *) &stack[-6], *(f32 *) &stack[-5],
                              *(f32 *) &stack[-4], stack[-3], stack[-2]);
 
@@ -3766,7 +3766,7 @@ void OpSpawnActorExtended1(KeroFiber *record, s32 *stack) {
  * horizontal vector (rot[2].z, rot[2].x) rotated by stack[-3] degrees and
  * scaled by stack[-2], raised by stack[-1].
  */
-void OpSetScenePositionFromRotatedOffset(KeroFiber *record, s32 *stack) {
+void OpSetViewEyeAroundActor(KeroFiber *record, s32 *stack) {
     f32 *dest = (f32 *) g_scene->activeView;
     Actor *base = (Actor *) stack[-4];
     f32 angle = DEG_TO_RAD(1.0f) * *(f32 *) &stack[-3];
@@ -4384,7 +4384,7 @@ void OpAdvanceAttractModeCourse(KeroFiber *dest, s32 *stack) {
  *
  * For a preset above 10 `flag` is left uninitialized.
  */
-void OpStartChampionOrStrokePlayPreset(KeroFiber *record, s32 *stack) {
+void OpStartTutorialPreset(KeroFiber *record, s32 *stack) {
     extern u8 g_strokePlaySelected;
     s32 flag;
     u8 controllerLayout;
@@ -4495,7 +4495,7 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, s32 *stack) {
  * @note Match: 100%
  *
  * Returns g_strokePlaySelected, the preset
- * OpStartChampionOrStrokePlayPreset last started.
+ * OpStartTutorialPreset last started.
  */
 void OpGetStrokePlaySelected(KeroFiber *dest, s32 *stack) {
     extern u8 g_strokePlaySelected;

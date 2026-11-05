@@ -57,7 +57,7 @@ void Mtx44Identity(register Mtx44 dst) {
  * packed vec3 direction vector (`src`) by the 3x3 part of `mtx`, with no
  * translation added, writing the result to `dst`. Gekko paired-single asm.
  *
- * Called by OpSpawnActorFromDirectionVector. Part of the same small
+ * Called by OpStartScriptCameraBeside. Part of the same small
  * matrix-transform group (0x8014038C-0x80140570) as TransformPoints,
  * TransformAndNormalizeVectors, RotateVectors and TransformPoint.
  */
