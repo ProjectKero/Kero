@@ -139,7 +139,7 @@ void SetSnakeLaunch(Actor *actor, f32 launchSpeed, f32 launchLift) {
  * @note Size: 0x398
  * @note Match: 100%
  *
- * The Snake (sub-state 17) pops up out of the terrain, throwing up a grass
+ * The Snake (SNAKE_PHASE_POP_UP) pops up out of the terrain, throwing up a grass
  * burst (ACTOR_CODE_GRASS_BURST):
  * the target actor starts its second animation (held at its end) and loses
  * its 0x40 flag, a sound plays, and a burst actor is made on the target's
@@ -215,13 +215,15 @@ static inline void FaceAwayFromCamera(Scene *scene, Actor *turned) {
  * @note Size: 0x64C
  * @note Match: 100%
  *
- * Sub-state 12 of ACTOR_CODE_SNAKE, waiting for the level to be clear of its
- * player (otherwise back to sub-state 0): counts the state's timer down by
+ * SNAKE_PHASE_AMBIENT_WAIT of ACTOR_CODE_SNAKE, waiting for the level to be
+ * clear of its player (otherwise back to SNAKE_PHASE_DORMANT): counts the state's timer down by
  * the frame time and, once it is out, makes the target burst into pieces.
  * Most of the time (a draw under 0.7f) the target is set on the
- * ground, turned to face away from the camera and goes to sub-state 13;
+ * ground, turned to face away from the camera and goes to
+ * SNAKE_PHASE_AMBIENT_POP;
  * otherwise it is turned a random way about the spawner's position (a
- * direction drawn until it is long enough) and goes to sub-state 14 with a
+ * direction drawn until it is long enough) and goes to
+ * SNAKE_PHASE_AMBIENT_EMERGE with a
  * sound. Either way the target starts its animation and a burst of pieces
  * (SpawnGrassBurst) is made over it.
  */
@@ -283,7 +285,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
 }
 
 /* Puts the snake's target back on the ground at its home, hidden, and
- * returns the snake to sub-state 0. */
+ * returns the snake to SNAKE_PHASE_DORMANT. */
 static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
     rec->pos.x = st->home.x;
     rec->pos.y = st->home.y;

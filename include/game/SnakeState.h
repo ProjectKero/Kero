@@ -33,7 +33,7 @@ typedef enum SnakePhase {
 typedef struct SnakeState {
     u8 state;         /* 0x00: a SnakePhase */
     u8 pauseCount;    /* 0x01: TickSnake does nothing while it is nonzero */
-    u8 escaped;       /* 0x02: the player wiggled free (sub-state 5 waits on it) */
+    u8 escaped;       /* 0x02: the player wiggled free (SNAKE_PHASE_GRAB waits on it) */
     u8 playerNear;    /* 0x03: set by the player's approach, cleared every tick */
     u8 counter;       /* 0x04 */
     u8 playerHeld;    /* 0x05: the player is held, to be launched */
@@ -46,7 +46,7 @@ typedef struct SnakeState {
     f32 launchSpeed;  /* 0x20: ResetWalkerForLaunch's arguments for the release */
     f32 launchLift;   /* 0x24 */
     Vec home;         /* 0x28: where the target is put back */
-    f32 timer;        /* 0x34: seconds left in sub-state 12 */
+    f32 timer;        /* 0x34: seconds left in SNAKE_PHASE_AMBIENT_WAIT */
 } SnakeState;
 
 typedef struct SnakeExtraData {
