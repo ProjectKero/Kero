@@ -508,10 +508,16 @@ static inline void AddScaledVec(Vec *acc, Vec *v, f32 k) {
     ScaleAddVec(acc, v, k, acc);
 }
 
+/* uOut = uTan * w and vOut = vTan * w. */
+static inline void ScaleTangentPair(Vec *uOut, Vec *vOut, Vec *uTan, Vec *vTan, f32 w) {
+    ScaleVec(uOut, uTan, w);
+    ScaleVec(vOut, vTan, w);
+}
+
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 99.33% (fuzzy) 80 (objcmp) 80 (rawdiff) equivalent
+ * @note Match: 99.47% (fuzzy) 60 (objcmp) 60 (rawdiff) equivalent
  *
  * How fast a conveyor belt carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -647,8 +653,7 @@ firstTriangle:
             CornerTangents(&uTan2, &vTan2, &tmp, p3, uv3, p0, uv0, p2, uv2);
 
 combine:
-            ScaleVec(out, &uTan0, w0);
-            ScaleVec(&tmp, &vTan0, w0);
+            ScaleTangentPair(out, &tmp, &uTan0, &vTan0, w0);
             AddScaledVec(&tmp, &vTan1, w1);
             ScaleAddVec(out, &uTan1, w1, out);
             AddScaledVec(out, &uTan2, w2);
