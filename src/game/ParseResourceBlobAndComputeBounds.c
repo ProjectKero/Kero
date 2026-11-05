@@ -31,7 +31,7 @@ static inline void AppendTextureBindings(TexBindingCache *cache, void *desc, s32
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 99.34% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
+ * @note Match: 99.55% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
  *
  * Loads a model resource: allocates a ParsedBlobHeader with a copy of
  * `data` (a ResourceBlob) right after it, registers the resource's
@@ -49,8 +49,8 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
     s32 count;
     s32 i;
     ShapeRecord **table;
-    ShapeRecord *record;
     s32 n;
+    ShapeRecord *record;
     ParsedBlobHeader *node;
     TexBindingCache *texBindingCache;
 
@@ -103,10 +103,10 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
             if (!(recFlags & SHAPE_RECORD_DISABLED)) {
                 Vec *min = outVecA;
                 Vec *max = outVecB;
-                Vec *recMin = &table[n]->min;
-                Vec *recMax = &table[n]->max;
+                Vec *recMin = &record->min;
+                Vec *recMax = &record->max;
 
-                RebaseShapeTextureIds(table[n], node->firstTexBindingIndex);
+                RebaseShapeTextureIds(record, node->firstTexBindingIndex);
 
                 if (min->x > recMin->x) min->x = recMin->x;
                 if (min->y > recMin->y) min->y = recMin->y;
