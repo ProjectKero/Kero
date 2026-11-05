@@ -2961,8 +2961,6 @@ void OpSetAnimChannelNodeFlag(KeroFiber *record, s32 *stack) {
  */
 void OpAdvanceCourseSelectPhase(KeroFiber *record, s32 *stack) {
     WorldHubState *state = g_selectScreenState.courseSelect;
-    /* Artificial: the s32 casts keep retail's branchless select; with two
-     * bare enum constants mwcc branches instead. */
     s32 newPhase = (stack[-2] != 0) ? (s32)WORLD_HUB_PHASE_TILT_IN : (s32)WORLD_HUB_PHASE_TILT_BACK;
 
     if (newPhase != state->phase) {

@@ -1555,8 +1555,6 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         state->messageKind = 0;
         g_resetHandled = FALSE;
         prevPhase2 = state->prevPhase;
-        /* Artificial: the s32 casts keep retail's branchless select; with two
-         * bare enum constants mwcc branches instead. */
         return (prevPhase2 == SAVE_SLOT_SELECT_PHASE_CONFIRM_ERASE) ? (s32)SAVE_SLOT_SELECT_PHASE_INIT
                                                                     : (s32)SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW;
     case -3:

@@ -1734,8 +1734,6 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
             state->messageKind = 3;
             return SAVE_SCREEN_PHASE_CONFIRM_DELETE_FILE;
         }
-        /* Artificial: the s32 casts keep retail's branchless select; with two
-         * bare enum constants mwcc branches instead. */
         return g_saveDataBuffer.isNewFile != 0 ? (s32)SAVE_SCREEN_PHASE_CONFIRM_SAVE
                                                : (s32)SAVE_SCREEN_PHASE_CONFIRM_DELETE_FILE;
 
