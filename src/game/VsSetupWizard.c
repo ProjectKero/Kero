@@ -29,7 +29,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
-#include "game/ReleaseObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/SaveSlotState.h"

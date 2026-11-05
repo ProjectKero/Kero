@@ -40,7 +40,7 @@
 #include "game/VsArenaIcon.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
-#include "game/ReleaseObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "game/ShopState.h"
 #include "game/TexCacheEntries.h"
 #include "game/SceneCamera.h"

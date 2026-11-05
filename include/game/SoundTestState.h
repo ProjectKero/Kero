@@ -6,7 +6,7 @@
 
 /* Sound-test debug menu (game state 6) context: allocated by
  * InitSoundTestState, freed by ExitSoundTestState
- * (game/SoundTestStateCluster.c). */
+ * (game/SoundTest.c). */
 typedef struct SoundTestState {
     PadSlot *pads[4];  /* 0x00: per-slot GetPadState cache; slot 0 re-read from g_padStatus on frame 0 only */
     s32 horizAccel;    /* 0x10: stick-X accelerating scroll counter (+-0x1F4 threshold) */

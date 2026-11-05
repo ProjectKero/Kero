@@ -8,7 +8,7 @@
 #include "game/Actor.h"
 #include "game/BombExtraData.h"
 #include "game/CarryExtraData.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/PsVec.h"

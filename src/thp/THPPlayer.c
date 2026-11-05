@@ -139,7 +139,7 @@ BOOL THPPlayerOpen(THPPlayer *player, char **path, BOOL onMemory) {
     }
     memset(&player->videoInfo, 0, sizeof(THPVideoInfo));
     memset(&player->audioInfo, 0, sizeof(THPAudioInfo));
-    player->stream = OpenDvdAudioStream(path, "rb");
+    player->stream = OpenStreamFile(path, "rb");
     if (player->stream == NULL) {
         return FALSE;
     }

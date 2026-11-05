@@ -11,7 +11,7 @@
 #include "game/Scene.h"
 #include "game/ActorPool.h"
 #include "game/FlyExtraData.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/GameState.h"
 #include "game/PsVec.h"
 #include "game/ModelExtraData.h"

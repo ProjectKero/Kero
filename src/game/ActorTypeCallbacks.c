@@ -1,4 +1,4 @@
-#include "game/ActorTrails.h"
+#include "game/ActorTypeCallbacks.h"
 #include "game/ModelActorMode.h"
 #include "game/ActorCode.h"
 

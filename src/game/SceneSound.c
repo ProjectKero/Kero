@@ -1,5 +1,5 @@
 #include "game/SoundSystem.h"
-#include "game/ActorInitValueSecondHopTargets.h"
+#include "game/SceneSound.h"
 #include "game/Actor.h"
 #include "game/SfxEmitterExtraData.h"
 #include "game/Scene.h"

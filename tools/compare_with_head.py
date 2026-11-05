@@ -1,7 +1,7 @@
 """Usage: python tools/compare_with_head.py UNIT [UNIT ...]
 
 Per-function mismatch counts against retail for each unit (a path under
-src/ without the .c, e.g. game/HolePreviewStateCluster), for HEAD's source
+src/ without the .c, e.g. game/HolePreview), for HEAD's source
 and for the working tree side by side. HEAD's source is compiled against
 HEAD's versions of any headers changed since, so a header retype can be
 checked for regressions in every unit it touches, including ones that no

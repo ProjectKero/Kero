@@ -19,7 +19,7 @@
 #include "game/UnitAxes.h"
 #include "game/AlignedMtx44.h"
 #include "game/CameraMatrices.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/Mtx44.h"
 #include "game/MathConstants.h"
 #include "game/BubbleTower.h"

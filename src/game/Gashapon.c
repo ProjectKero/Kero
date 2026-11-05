@@ -32,7 +32,7 @@
 #include "game/KeroNatives.h"
 #include "game/GetOwnedItemCount.h"
 #include "game/ActorPool.h"
-#include "game/ReleaseObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"

@@ -58,7 +58,7 @@ game/ActorMovement.c:
 	.sbss       start:0x8029C088 end:0x8029C090
 	.sdata2     start:0x8029CAC8 end:0x8029CBC0
 
-game/ActorTrails.c:
+game/ActorTypeCallbacks.c:
 	.text       start:0x80022718 end:0x80022CBC
 	.data       start:0x801665A8 end:0x80166658
 	.sdata2     start:0x8029CBC0 end:0x8029CBC8
@@ -160,7 +160,7 @@ game/Smushy.c:
 	.data       start:0x801684D8 end:0x80168500
 	.sdata2     start:0x8029D2C8 end:0x8029D320
 
-game/ResetLevelExitGlobals.c:
+game/EasingAndBasis.c:
 	.text       start:0x80042700 end:0x80042A88
 	.sdata2     start:0x8029D320 end:0x8029D338
 
@@ -578,7 +578,7 @@ game/FollowAnimation.c:
 	.text       start:0x800876C4 end:0x8008787C
 	.sdata2     start:0x8029E608 end:0x8029E610
 
-game/SpawnPositionedEmitter.c:
+game/SpawnFollowAnimation.c:
 	.text       start:0x8008787C end:0x80087910
 
 game/Switch.c:
@@ -719,7 +719,7 @@ zlib/crc32.c:
 	.text       start:0x800A1200 end:0x800A145C
 	.rodata     start:0x8014C990 end:0x8014C9A0
 
-game/ReleaseObjectPoolNodes.c:
+game/CatalogDisplay.c:
 	.text       start:0x800A145C end:0x800A150C
 
 game/ResolveCourseHandle.c:
@@ -866,14 +866,14 @@ game/OverlayFade.c:
 	.text       start:0x800C5A2C end:0x800C5ABC
 	.sdata2     start:0x8029EF60 end:0x8029EF70
 
-game/HolePreviewStateCluster.c:
+game/HolePreview.c:
 	.text       start:0x800C5ABC end:0x800C6888
 	.rodata     start:0x8014CA20 end:0x8014CA40
 	.data       start:0x80250DA8 end:0x80250F88
 	.sbss       start:0x8029C1A0 end:0x8029C1A8
 	.sdata2     start:0x8029EF70 end:0x8029EFA0
 
-game/SoundTestStateCluster.c:
+game/SoundTest.c:
 	.text       start:0x800C6888 end:0x800C6F68
 	.rodata     start:0x8014CA40 end:0x8014CC08
 	.data       start:0x80250F88 end:0x802510C0
@@ -899,7 +899,7 @@ game/AmbientSoundChannel.c:
 	.bss        start:0x80269950 end:0x80269990
 	.sbss       start:0x8029C1B0 end:0x8029C1B8
 
-game/ActorInitValueSecondHopTargets.c:
+game/SceneSound.c:
 	.text       start:0x800CBD38 end:0x800CBDD4
 
 game/SoundPlayback.c:

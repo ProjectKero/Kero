@@ -40,9 +40,9 @@ void CloseStreamBufferSlot(StreamBuffer *slot);
 
 u32 GetStreamBufferLimit(StreamBuffer *slot);
 
-u8 *OpenAndReadDvdAudioStream(char **path, s32 *out);
+u8 *LoadStreamFile(char **path, s32 *out);
 
-StreamBuffer *OpenDvdAudioStream(char **path, char *mode);
+StreamBuffer *OpenStreamFile(char **path, char *mode);
 
 s32 SeekStreamBufferSlot(StreamBuffer *slot, s32 offset, s32 whence);
 

@@ -21,7 +21,7 @@
 #include "game/UnitAxes.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Vec3Math.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"

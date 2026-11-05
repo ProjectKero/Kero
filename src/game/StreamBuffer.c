@@ -53,9 +53,9 @@ static inline StreamBuffer *OpenStreamBufferSlot(char *filename) {
  * Opens the file `*path` (with the language suffix filled in) on the first
  * free stream buffer and resets its read state, for reading as it plays
  * (THP movies). Returns the buffer, or NULL if none is free or the open
- * fails. OpenAndReadDvdAudioStream is the read-it-all counterpart.
+ * fails. LoadStreamFile is the read-it-all counterpart.
  */
-StreamBuffer *OpenDvdAudioStream(char **path, char *mode) {
+StreamBuffer *OpenStreamFile(char **path, char *mode) {
 
     char filename[0x110];
     StreamBuffer *slot;
@@ -135,7 +135,7 @@ s32 SeekStreamBufferSlot(StreamBuffer *slot, s32 offset, s32 whence) {
  * @note Size: 0x64
  * @note Match: 100%
  *
- * Closes a DVD audio stream slot: calls the real SDK
+ * Closes a stream buffer slot: calls the real SDK
  * `DVDClose((DVDFileInfo *)slot)`, then clears the slot's own busy bit
  * in `g_streamBufferMask` - the slot index is recovered from the pointer
  * difference against `g_streamBuffers`.
@@ -298,7 +298,7 @@ s32 ServiceLargeStreamBuffer(void *dst, u32 elemSize, u32 count, StreamBuffer *s
  * the buffer, or NULL if no slot was free, the file wouldn't open, or the
  * allocation failed.
  */
-u8 *OpenAndReadDvdAudioStream(char **path, s32 *out) {
+u8 *LoadStreamFile(char **path, s32 *out) {
 
     char filename[0x100];
     StreamBuffer *slot;

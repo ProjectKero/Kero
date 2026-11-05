@@ -11,7 +11,7 @@
 #include <stddef.h>
 #include "game/ModelExtraData.h"
 #include "game/BonusBubbleExtraData.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"

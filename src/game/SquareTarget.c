@@ -7,7 +7,7 @@
 #include "game/BonusBubbleExtraData.h"
 #include "game/PlainMtx44.h"
 #include "game/ModelNodeDraw.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/GameState.h"
 #include "game/ModelExtraData.h"
 #include "game/BillboardNumberActor.h"

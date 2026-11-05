@@ -42,4 +42,9 @@ typedef struct CatalogDisplay {
     CatalogEntry items[20];  /* 0x342C */
 } CatalogDisplay; /* 0x748C */
 
+void ReleaseCatalogDisplay(struct Scene *scene, CatalogDisplay *catalog);
+
+/* `scene` is never read. */
+s32 InitCatalogDisplay(struct Scene *scene, CatalogDisplay *catalog, s32 mode);
+
 #endif

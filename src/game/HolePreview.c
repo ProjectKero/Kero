@@ -7,7 +7,7 @@
 #include "game/GameState.h"
 #include "game/DvdReadMode.h"
 #include "game/HolePreviewState.h"
-#include "game/HolePreviewStateCluster.h"
+#include "game/HolePreview.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/Quads.h"

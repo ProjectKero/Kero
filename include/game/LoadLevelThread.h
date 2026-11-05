@@ -31,8 +31,8 @@ void DestroyWorkerThread(struct LevelData *level);
  * returns the decompressed buffer. See game/LoadDvdAssetEntry.c.
  * `path` is the ADDRESS of a `char*` format-string slot inside one
  * of the game's DVD asset-descriptor tables (e.g. g_stateAssetTable /
- * g_titleCatPath) - forwarded verbatim to OpenAndReadDvdAudioStream, never dereferenced
- * by this function itself. `sizeOut` is both an input (OpenAndReadDvdAudioStream writes
+ * g_titleCatPath) - forwarded verbatim to LoadStreamFile, never dereferenced
+ * by this function itself. `sizeOut` is both an input (LoadStreamFile writes
  * the raw loaded byte count there before this function reads it back to
  * compute the compressed payload length) and an output (the final
  * decompressed size, written back on success). Returns NULL if the DVD

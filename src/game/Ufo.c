@@ -21,7 +21,7 @@
 #include "game/SoundPlayback.h"
 #include "game/ActorPool.h"
 #include "game/ActorMovement.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/GameState.h"
 #include "game/JitteredWaves.h"
 #include "game/RandomAndFloatSplitUtils.h"

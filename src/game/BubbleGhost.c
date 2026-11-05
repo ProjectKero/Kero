@@ -18,7 +18,7 @@
 #include "game/ActorExtraDataGroup.h"
 #include "game/ActorAlloc.h"
 #include "game/AnimationNodeOps.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/ActorMovement.h"
 #include "game/GadgetPlayerRange.h"
 #include "game/GameState.h"

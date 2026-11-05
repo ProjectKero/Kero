@@ -5,7 +5,7 @@
 #include <string.h>
 
 #include "game/Actor.h"
-#include "game/ActorInitValueSecondHopTargets.h"
+#include "game/SceneSound.h"
 #include "game/Vec3Math.h"
 #include "game/CatmullRomSpline.h"
 #include "game/ActorMovement.h"

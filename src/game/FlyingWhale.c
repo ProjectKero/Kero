@@ -8,7 +8,7 @@
 #include "game/FlyingWhale.h"
 #include <stddef.h>
 #include "game/KeroVM.h"
-#include "game/ActorInitValueSecondHopTargets.h"
+#include "game/SceneSound.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"
 #include "game/ActorMovement.h"
@@ -25,7 +25,7 @@
 #include "game/Mtx44.h"
 #include "game/AlignedMtx44.h"
 #include "game/fabsf.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/DinoBird.h"
 #include "game/UnitAxes.h"
 #include "musyx/musyx.h"

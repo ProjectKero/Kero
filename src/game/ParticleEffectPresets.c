@@ -14,7 +14,7 @@
 #include "game/Scene.h"
 #include "game/ActorPool.h"
 #include "game/DepthSortedDrawList.h"
-#include "game/ActorTrails.h"
+#include "game/ActorTypeCallbacks.h"
 
 /* The tick every preset emitter shares: it steps the live particles, works
  * out how many start this frame from emitRate and the unspent fraction in

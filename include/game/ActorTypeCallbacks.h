@@ -1,5 +1,5 @@
-#ifndef GAME_ACTORTRAILS_H
-#define GAME_ACTORTRAILS_H
+#ifndef GAME_ACTORTYPECALLBACKS_H
+#define GAME_ACTORTYPECALLBACKS_H
 
 #include <dolphin/types.h>
 #include "game/Scene.h"

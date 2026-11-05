@@ -21,7 +21,7 @@
 #include "game/CarryExtraData.h"
 #include "game/RenderPipeline.h"
 #include "game/CameraMatrices.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/Mtx44.h"
 #include "game/Vec3Math.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"

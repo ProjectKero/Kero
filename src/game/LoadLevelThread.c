@@ -12,7 +12,7 @@
 #include "game/CameraMatrices.h"
 #include "game/ChampionLevel.h"
 #include "game/DvdReadMode.h"
-#include "game/ReleaseObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "game/LevelTransitionParams.h"
 #include "game/SoundPlayback.h"
 #include "game/ChampionDraw.h"
@@ -67,7 +67,7 @@ void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
  * FrontEndEntry, AllocActorFromKey.
  *
  * Reads the whole file at `path` into a fresh heap buffer
- * (OpenAndReadDvdAudioStream, which reads through one of 4 fixed DVD
+ * (LoadStreamFile, which reads through one of 4 fixed DVD
  * stream slots), then inflates it with DecompressLzBuffer: the file is an
  * "LZ" tag, a little-endian u32 decompressed size (unlike nearly
  * everything else, which is big-endian) and a raw zlib 1.1.3 stream (see
@@ -78,7 +78,7 @@ void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
  * even if the inflate then failed.
  */
 void *LoadDvdAssetEntry(char **path, s32 *sizeOut) {
-    u8 *raw = OpenAndReadDvdAudioStream(path, sizeOut);
+    u8 *raw = LoadStreamFile(path, sizeOut);
 
     if (raw != NULL) {
         void *decompressed = DecompressLzBuffer(raw, *sizeOut, sizeOut);

@@ -401,7 +401,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitBubblePost, /* 0x284 */
     OpInitTubePath, /* 0x285 */
     OpSetSlimyBounceSpeed, /* 0x286 */
-    OpSpawnPositionedEmitter, /* 0x287 */
+    OpSpawnFollowAnimation, /* 0x287 */
     OpSetFollowAnimationWaiting, /* 0x288 */
     OpApplyActorInitValue35, /* 0x289 */
     OpStartFollowLimitTimer, /* 0x28A */

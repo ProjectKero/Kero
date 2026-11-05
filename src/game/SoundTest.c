@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "game/main.h"
-#include "game/SoundTestStateCluster.h"
+#include "game/SoundTest.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"

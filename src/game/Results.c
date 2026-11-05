@@ -1896,7 +1896,7 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
  * link's skeletons[1].
  */
 s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
-    StreamBuffer *slot = OpenDvdAudioStream(&g_demoCatPaths[ctx->demoIndex], "rb");
+    StreamBuffer *slot = OpenStreamFile(&g_demoCatPaths[ctx->demoIndex], "rb");
 
     if (slot != NULL) {
         s32 size = GetStreamBufferLimit(slot);

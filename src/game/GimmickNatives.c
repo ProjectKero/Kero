@@ -79,7 +79,7 @@
 #include "game/SceneCamera.h"
 #include "game/SoundPlayback.h"
 #include "game/SfxVoiceControls.h"
-#include "game/ActorInitValueSecondHopTargets.h"
+#include "game/SceneSound.h"
 #include "game/Snake.h"
 #include "game/FrogTeleporter.h"
 #include "game/ReleasePoolNodeTree.h"
@@ -96,7 +96,7 @@
 #include "game/Character.h"
 #include "game/SeedPreviewTransitionParams.h"
 #include "game/FollowAnimation.h"
-#include "game/SpawnPositionedEmitter.h"
+#include "game/SpawnFollowAnimation.h"
 #include "game/AttractMode.h"
 #include "game/StrokePlay.h"
 #include "game/DirtClod.h"
@@ -4262,12 +4262,12 @@ void RequestVsSetupTransition(KeroFiber *record, s32 *stack) {
  * @note Match: 100%
  *
  * Spawns an animation node kind-0x1D actor under stack[-4] at (stack[-3],
- * stack[-2], stack[-1]) (SpawnPositionedEmitter); the result is the new
+ * stack[-2], stack[-1]) (SpawnFollowAnimation); the result is the new
  * actor.
  */
-void OpSpawnPositionedEmitter(KeroFiber *dest, s32 *stack) {
+void OpSpawnFollowAnimation(KeroFiber *dest, s32 *stack) {
 
-    dest->result = (s32) SpawnPositionedEmitter((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnFollowAnimation((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

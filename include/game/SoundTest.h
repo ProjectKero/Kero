@@ -1,5 +1,5 @@
-#ifndef GAME_SOUNDTESTSTATECLUSTER_H
-#define GAME_SOUNDTESTSTATECLUSTER_H
+#ifndef GAME_SOUNDTEST_H
+#define GAME_SOUNDTEST_H
 
 #include <dolphin/types.h>
 #include "game/SoundTestState.h"

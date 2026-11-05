@@ -4,7 +4,7 @@
 #include "game/MathConstants.h"
 #include "game/Trampoline.h"
 #include "game/Fly.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"

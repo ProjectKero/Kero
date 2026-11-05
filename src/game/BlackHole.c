@@ -23,7 +23,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/PlainMtx44.h"
 #include "game/CameraMatrices.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorPool.h"
 #include "game/Mtx44.h"

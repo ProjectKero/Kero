@@ -1,5 +1,5 @@
-#ifndef GAME_RESETLEVELEXITGLOBALS_H
-#define GAME_RESETLEVELEXITGLOBALS_H
+#ifndef GAME_EASINGANDBASIS_H
+#define GAME_EASINGANDBASIS_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

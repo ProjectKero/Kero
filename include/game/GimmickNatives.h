@@ -23,7 +23,7 @@ void RequestBottleCapTransition(KeroFiber *record, s32 *stack);
 void OpStartFollowLimitTimer(KeroFiber *dest, s32 *stack);
 void OpApplyActorInitValue35(KeroFiber *unused, s32 *stack);
 void OpSetFollowAnimationWaiting(KeroFiber *unused, s32 *stack);
-void OpSpawnPositionedEmitter(KeroFiber *dest, s32 *stack);
+void OpSpawnFollowAnimation(KeroFiber *dest, s32 *stack);
 
 void RequestVsSetupTransition(KeroFiber *record, s32 *stack);
 

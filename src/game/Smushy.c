@@ -6,7 +6,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/FollowAnimation.h"
 #include "game/Smushy.h"
-#include "game/SpawnPositionedEmitter.h"
+#include "game/SpawnFollowAnimation.h"
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/SmushyExtraData.h"
 #include "game/FastSqrt.h"
@@ -374,7 +374,7 @@ s32 AreEmitterTasksIdle(void *owner) {
  * @note Size: 0x120
  * @note Match: 100%
  *
- * Creates the actor SpawnPositionedEmitter makes from `a` at (0, 1, 0), clears its
+ * Creates the actor SpawnFollowAnimation makes from `a` at (0, 1, 0), clears its
  * 0x20000040 flags and sets 0x100000, gives it a particle actor whose two
  * scale words (+0x68, +0x6C) are the tasks AllocParticleTaskFromPreset makes for kinds 0
  * (size 0x20) and 1 (size 0x40) from the actor's position, marks that
@@ -383,7 +383,7 @@ s32 AreEmitterTasksIdle(void *owner) {
  */
 Actor *SpawnSmushyEmitter(Actor *owner, f32 value) {
     f32 zero = 0.0f;
-    Actor *actor = SpawnPositionedEmitter(owner, zero, 1.0f, 0.0f);
+    Actor *actor = SpawnFollowAnimation(owner, zero, 1.0f, 0.0f);
     Actor *shadow;
 
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);

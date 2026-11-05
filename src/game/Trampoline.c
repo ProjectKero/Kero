@@ -156,7 +156,7 @@ s32 ResetSpidersSettled(void) {
  *
  * Resets 6 s32 globals: g_ringShapeIndex/g_ringTargetShapeIndex to -1,
  * g_spidersSettled/g_currentSpiderweb/g_spiderCount/g_spiderLoadCount to 0. Called
- * by ResetLevelExitState (game/ResetLevelExitGlobals.c), called
+ * by ResetLevelExitState (game/EasingAndBasis.c), called
  * unconditionally as the first step of ExitLevelState
  * (LevelStateExit).
  */

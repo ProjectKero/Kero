@@ -27,7 +27,7 @@
 #include "game/MotionSweep.h"
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/ActorMovement.h"

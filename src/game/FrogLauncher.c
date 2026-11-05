@@ -13,7 +13,7 @@
 #include "game/Vec3Math.h"
 #include "game/AnimationNodeOps.h"
 #include "game/AllocAnimationNode.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/Scene.h"
 #include "game/ActorAlloc.h"
 #include "game/MotionTrailBuffer.h"

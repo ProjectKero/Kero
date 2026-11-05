@@ -403,7 +403,7 @@
 388 OpInitBubblePost
 389 OpInitTubePath
 390 OpSetSlimyBounceSpeed
-391 OpSpawnPositionedEmitter
+391 OpSpawnFollowAnimation
 392 OpSetFollowAnimationWaiting
 393 OpApplyActorInitValue35
 394 OpStartFollowLimitTimer

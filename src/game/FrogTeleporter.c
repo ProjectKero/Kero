@@ -29,7 +29,7 @@
 #include "game/SoundPlayback.h"
 #include "game/ShapeSkinning.h"
 #include "game/ActorMovement.h"
-#include "game/SpawnPositionedEmitter.h"
+#include "game/SpawnFollowAnimation.h"
 #include "game/KeroVM.h"
 #include "game/LevelTransitionParams.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
@@ -327,7 +327,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && state->armed != 0) {
                 playerExtra = player->extraData;
                 if (playerExtra->pose == MOVEMENT_POSE_GRABBED) {
-                    marker = SpawnPositionedEmitter(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
+                    marker = SpawnFollowAnimation(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
                     marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     marker->flags |= ACTOR_FLAG_DYNAMIC;
                     carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
@@ -355,7 +355,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
             if (player->pos.y >= actor->pos.y - 0.05f) {
                 player->pos.y = actor->pos.y;
                 state->startY = player->pos.y;
-                marker = SpawnPositionedEmitter(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
+                marker = SpawnFollowAnimation(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
                 marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 marker->flags |= ACTOR_FLAG_DYNAMIC;
                 carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
@@ -474,7 +474,7 @@ void SetFrogTeleporterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawD
  * `actor`, with a particle actor carrying task `kind`. Used by
  * LaunchFromFrogTeleporter. */
 static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind) {
-    Actor *marker = SpawnPositionedEmitter(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
+    Actor *marker = SpawnFollowAnimation(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
     Actor *carrier;
 
     marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);

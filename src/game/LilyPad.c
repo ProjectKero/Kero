@@ -20,7 +20,7 @@
 #include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/CameraMatrices.h"
-#include "game/ResetLevelExitGlobals.h"
+#include "game/EasingAndBasis.h"
 #include "game/Mtx44.h"
 #include "game/TrigPoly.h"
 #include "game/AlignedMtx44.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_ACTORINITVALUESECONDHOPTARGETS_H
-#define GAME_ACTORINITVALUESECONDHOPTARGETS_H
+#ifndef GAME_SCENESOUND_H
+#define GAME_SCENESOUND_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

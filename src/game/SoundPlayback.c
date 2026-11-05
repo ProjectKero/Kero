@@ -207,7 +207,7 @@ s32 PlayAmbientTrack(s32 channel, s32 trackIndex) {
 
     /* Holds 4MB of heap free for the duration of the read. */
     scratch = Z_Malloc(0x400000);
-    data = OpenAndReadDvdAudioStream(&track->path, &loadedSize);
+    data = LoadStreamFile(&track->path, &loadedSize);
     Z_Free(scratch);
 
     if (data != NULL) {
@@ -266,7 +266,7 @@ void SetSeVolume(s32 level) {
  *
  * Applies sound mode `mode` (ApplySoundMode). Callers: OptionsMenu's
  * Stereo/Mono options row, PicwickMenuGrid, SaveSlotSelectState and
- * game/HolePreviewStateCluster.c.
+ * game/HolePreview.c.
  */
 void SetSoundMode(s32 mode) {
     ApplySoundMode(mode);

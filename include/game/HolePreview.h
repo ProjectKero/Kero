@@ -1,5 +1,5 @@
-#ifndef GAME_HOLEPREVIEWSTATECLUSTER_H
-#define GAME_HOLEPREVIEWSTATECLUSTER_H
+#ifndef GAME_HOLEPREVIEW_H
+#define GAME_HOLEPREVIEW_H
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
