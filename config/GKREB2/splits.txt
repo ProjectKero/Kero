@@ -1861,11 +1861,8 @@ game/LookupGlyphCell.c:
 game/ResetFontAtlas.c:
 	.text       start:0x80137C70 end:0x80137E2C
 
-game/GetVecTrackLastFrame.c:
-	.text       start:0x80137E2C end:0x80138024
-
 game/CurveTracks.c:
-	.text       start:0x80138024 end:0x801396C0
+	.text       start:0x80137E2C end:0x801396C0
 	.sdata2     start:0x8029FE60 end:0x8029FE88
 
 game/CurveChannel.c:

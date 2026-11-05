@@ -59,7 +59,7 @@
 #include "game/ShapeTexAnimAlloc.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
-#include "game/GetVecTrackLastFrame.h"
+#include "game/CurveTracks.h"
 #include "game/ActorSlots.h"
 #include "game/HsvConversion.h"
 #include "game/Actor.h"

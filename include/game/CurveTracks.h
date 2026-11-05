@@ -14,4 +14,9 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, const Qu
 void EvaluateQuatTrack(Quaternion *out, AnimationTracks *tracks, s32 frame);
 Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame);
 
+u32 GetVecTrackLastFrame(VecTrack *track);
+u32 GetQuatTrackLastFrame(AnimationTracks *tracks);
+void SetAnimationPosTrack(AnimationTracks *tracks, TrackFile *src);
+void SetAnimationRotTrack(AnimationTracks *tracks, TrackFile *src);
+
 #endif

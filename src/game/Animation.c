@@ -8,7 +8,6 @@
 #include "game/TrigPoly.h"
 #include "game/CurveChannel.h"
 #include "game/CurveTracks.h"
-#include "game/GetVecTrackLastFrame.h"
 #include "game/MathConstants.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/AnimationNodeState.h"

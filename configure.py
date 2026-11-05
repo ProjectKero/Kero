@@ -1013,7 +1013,6 @@ config.libs = [
             Object(Matching, "game/TextLayout.c"),
             Object(Matching, "game/LookupGlyphCell.c"),
             Object(Matching, "game/ResetFontAtlas.c"),
-            Object(Matching, "game/GetVecTrackLastFrame.c"),
             Object(Matching, "game/CurveTracks.c"),
             Object(Matching, "game/CurveChannel.c"),
             Object(Matching, "game/JitteredWaves.c"),
