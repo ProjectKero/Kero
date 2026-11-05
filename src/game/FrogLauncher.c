@@ -291,7 +291,9 @@ static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
     }
 }
 
-/* The frame hold of the trail carrier's motion state, which phases 1-3 ease. */
+/* trailB's animation hold: a blend value it shows instead of playing its
+ * frames (0 lets it play). Phases 1-3 set it by hand to draw the landing
+ * trail out and pull it back in step with the frog, then reset it to 0. */
 static inline f32 *TrailHold(FrogLauncherExtraData *mark) {
     AnimationNodeState *anim = mark->trailB->extraData;
 
