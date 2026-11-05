@@ -2012,6 +2012,13 @@ def main():
             ranked = equiv_filter(ranked)
         best = ranked[0][0] if ranked else None
         print(f'round {rnd}: {len(cands)} variants, best {best} ({time.time() - t0:.0f}s)', flush=True)
+        # Save the round's best unit source now, so a gain survives a run that
+        # is stopped before the report is written.
+        if ranked and ranked[0][0] < base:
+            best_path = os.path.splitext(out)[0] + f'.round{rnd}.best.c'
+            with open(best_path, 'w', encoding='utf-8', newline='') as fh:
+                fh.write(assemble(ranked[0][2]))
+            print(f'  saved {best_path} ({" + ".join(ranked[0][1][1:])})', flush=True)
         # Every gain the bots' sweeps found was one lever; later rounds only paid
         # off after a first-round gain, so they run only then (unless --always).
         if rnd == 0 and not args.always and (best is None or best >= base):
