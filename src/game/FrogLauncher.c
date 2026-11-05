@@ -291,19 +291,6 @@ static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
     }
 }
 
-/* The frog's render slot state and its motion sweep. */
-static inline ModelExtraData *FrogState(Actor *frog) {
-    ModelExtraData *anim = frog->extraData;
-
-    return anim;
-}
-
-static inline MotionSweep *FrogSweep(ModelExtraData *anim) {
-    MotionSweep *sweep = anim->sweep;
-
-    return sweep;
-}
-
 /* The frame hold of the trail carrier's motion state, which phases 1-3 ease. */
 static inline f32 *TrailHold(FrogLauncherExtraData *mark) {
     AnimationNodeState *anim = mark->trailB->extraData;
@@ -311,10 +298,47 @@ static inline f32 *TrailHold(FrogLauncherExtraData *mark) {
     return &anim->u.frames.hold;
 }
 
+/* Phase 0's grab: shows the aim curve toward the frog on the pad and
+ * carries the frog along it. */
+static inline void StartAim(Actor *actor, FrogLauncherExtraData *mark, Actor *player) {
+    AnimationNodeState *actorLink;
+    AnimationNodeState *actorLink2;
+
+    mark->phase = AIM_CURVE_PHASE_SHOW;
+    BuildAimTrails(mark);
+
+    AimLandingAtFrog(mark, player);
+    SetMovementPose(player, MOVEMENT_POSE_CARRIED);
+    actorLink = mark->rainbow->extraData;
+    actorLink->u.colorKeys.flags &= ~1;
+    actorLink2 = mark->targetDecal->extraData;
+    actorLink2->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
+    StartActorEvent(mark->curve, 1);
+    PlaySfxAtPositionB(SFX_FROG_LAUNCHER_AIM_SHOWN, &actor->pos, 100.0f);
+}
+
+/* Phase 6's throw: makes the launcher passable, turns `frog` toward the aim
+ * point and throws it. `dir` and `basis` are the caller's work space for the
+ * aim direction and the frog's new orientation. */
+static inline void ThrowFrog(Actor *actor, Actor *frog, FrogLauncherExtraData *mark, Vec *dir, Mtx44 basis) {
+    ModelExtraData *anim = frog->extraData;
+    MotionSweep *sweep = anim->sweep;
+
+    actor->flags &= ~ACTOR_FLAG_SOLID;
+    SubVec(dir, &mark->aimPoint, &mark->landing->pos);
+    NormalizeVec3(dir);
+    sweep->anchor.x = dir->x;
+    sweep->anchor.y = 0.0f;
+    sweep->anchor.z = dir->z;
+    BuildBasisFromDirection(&sweep->anchor, basis);
+    CopyMtx34ToVecRows(frog->rot, basis);
+    LaunchFrogAtAim(frog, anim, mark);
+}
+
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 99.97% (fuzzy) 3 (objcmp) 3 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog
@@ -324,7 +348,7 @@ static inline f32 *TrailHold(FrogLauncherExtraData *mark) {
  * (toLanding, flightTime); phases 1-3 ease the curve's trail and the frog
  * along it (frames.hold of the trail carrier's motion state), phase 4
  * fires timed events, and phase 6 turns the frog toward the aim point and
- * throws it (LaunchFrogAtAim). Phases 7 and 8 rebuild the idle trail from
+ * throws it (ThrowFrog). Phases 7 and 8 rebuild the idle trail from
  * the motion trail buffer and wait for the player to leave. Phase changes
  * run the curve actor's event script, if it has one (RunCurveEvent).
  */
@@ -366,20 +390,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         }
 
         if (TryLauncherGrab(actor, player)) {
-            AnimationNodeState *actorLink;
-            AnimationNodeState *actorLink2;
-
-            mark->phase = AIM_CURVE_PHASE_SHOW;
-            BuildAimTrails(mark);
-
-            AimLandingAtFrog(mark, player);
-            SetMovementPose(player, MOVEMENT_POSE_CARRIED);
-            actorLink = mark->rainbow->extraData;
-            actorLink->u.colorKeys.flags &= ~1;
-            actorLink2 = mark->targetDecal->extraData;
-            actorLink2->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
-            StartActorEvent(mark->curve, 1);
-            PlaySfxAtPositionB(SFX_FROG_LAUNCHER_AIM_SHOWN, &actor->pos, 100.0f);
+            StartAim(actor, mark, player);
         }
         break;
     }
@@ -460,20 +471,10 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     case AIM_CURVE_PHASE_LAUNCH: {
         if ((mark->flags & FROG_LAUNCHER_FLAG_RELEASED) && (mark->timer > 4.4f)) {
             Actor *frog = mark->target;
-            ModelExtraData *anim = FrogState(frog);
-            MotionSweep *sweep = FrogSweep(anim);
             Vec dir;
             Mtx44 basis;
 
-            actor->flags &= ~ACTOR_FLAG_SOLID;
-            SubVec(&dir, &mark->aimPoint, &mark->landing->pos);
-            NormalizeVec3(&dir);
-            sweep->anchor.x = dir.x;
-            sweep->anchor.y = 0.0f;
-            sweep->anchor.z = dir.z;
-            BuildBasisFromDirection(&sweep->anchor, basis);
-            CopyMtx34ToVecRows(frog->rot, basis);
-            LaunchFrogAtAim(frog, anim, mark);
+            ThrowFrog(actor, frog, mark, &dir, basis);
             mark->target = NULL;
             StartActorEvent(mark->curve, 4);
             mark->flags = (mark->flags & ~FROG_LAUNCHER_FLAG_RELEASED);
