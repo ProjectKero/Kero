@@ -6,7 +6,6 @@
 #include "game/ActorTreeOps.h"
 #include "game/FollowAnimation.h"
 #include "game/Smushy.h"
-#include "game/SpawnFollowAnimation.h"
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/SmushyExtraData.h"
 #include "game/FastSqrt.h"

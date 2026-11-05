@@ -933,7 +933,6 @@ config.libs = [
             Object(Matching, "game/LevelTransition.c"),
             Object(Matching, "game/Tube.c"),
             Object(Matching, "game/FollowAnimation.c"),
-            Object(Matching, "game/SpawnFollowAnimation.c"),
             Object(Matching, "game/Switch.c"),
             Object(Matching, "game/DrawPlayerMarkerBillboard.c"),
             Object(Matching, "game/IsInLocal.c"),

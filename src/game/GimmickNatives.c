@@ -95,7 +95,6 @@
 #include "game/Character.h"
 #include "game/SeedPreviewTransitionParams.h"
 #include "game/FollowAnimation.h"
-#include "game/SpawnFollowAnimation.h"
 #include "game/AttractMode.h"
 #include "game/StrokePlay.h"
 #include "game/DirtClod.h"

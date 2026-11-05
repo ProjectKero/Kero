@@ -29,7 +29,6 @@
 #include "game/SoundPlayback.h"
 #include "game/ShapeSkinning.h"
 #include "game/ActorMovement.h"
-#include "game/SpawnFollowAnimation.h"
 #include "game/KeroVM.h"
 #include "game/LevelTransitionParams.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"

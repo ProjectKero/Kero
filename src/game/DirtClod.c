@@ -21,7 +21,6 @@
 #include "game/GameState.h"
 #include "game/FollowAnimation.h"
 #include "game/SoundPlayback.h"
-#include "game/SpawnFollowAnimation.h"
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"

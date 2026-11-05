@@ -566,11 +566,8 @@ game/Tube.c:
 	.sdata2     start:0x8029E5E8 end:0x8029E608
 
 game/FollowAnimation.c:
-	.text       start:0x800876C4 end:0x8008787C
+	.text       start:0x800876C4 end:0x80087910
 	.sdata2     start:0x8029E608 end:0x8029E610
-
-game/SpawnFollowAnimation.c:
-	.text       start:0x8008787C end:0x80087910
 
 game/Switch.c:
 	.text       start:0x80087910 end:0x80088198
