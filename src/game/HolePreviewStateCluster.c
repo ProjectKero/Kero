@@ -390,18 +390,18 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  * state machine UpdateHolePreviewState runs once per catch-up tick while state->pendingAction is nonzero,
  * instead of the normal per-frame draw path.
  *
- * A 4-phase sub-state machine keyed on state->promptPhase:
- *   phase 0: arms itself (promptPhase = 1) and returns - a one-tick delay
+ * Four steps, counted by state->promptPhase:
+ *   step 0: arms itself (promptPhase = 1) and returns - a one-tick delay
  *     before doing any real work.
- *   phase 1: creates the prompt movie (state->movie) and, if that
+ *   step 1: creates the prompt movie (state->movie) and, if that
  *     succeeds, mutes the ambient sound, sizes it full screen and opens
  *     movie 0 (pendingAction==1, "no course cleared yet") or movie 0x12
  *     (pendingAction==2, "tutorial not yet done") from g_moviePaths,
  *     playing it once it opens; then creates the matching subtitle text
  *     window (CreateTextWindow) into state->textWindow, wiring its
- *     scroll buffer if created. Advances to phase 2 regardless of
+ *     scroll buffer if created. Advances to step 2 regardless of
  *     whether create/open succeeded (no retry on failure).
- *   phase 2: ticks UpdateMovieState/UpdateTextWindowScript on the movie
+ *   step 2: ticks UpdateMovieState/UpdateTextWindowScript on the movie
  *     and its subtitles, then waits for the movie to stop reporting
  *     MOVIE_PLAYING before tearing everything down: closes and
  *     destroys the movie, frees the text window if one was created, clears both
@@ -413,10 +413,10 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  *     sets the save slot's tutorial-completed bit (g_currentSaveSlot's
  *     own +0x42 & 0x40 - see include/game/SaveSlotState.h/
  *     UpdateHolePreviewLogic's own comment) and requests
- *     GAME_STATE_WORLD_HUB (3). Advances to phase 3 (done) only once
- *     this teardown actually runs (stays at phase 2 while the movie
+ *     GAME_STATE_WORLD_HUB (3). Advances to step 3 (done) only once
+ *     this teardown actually runs (stays at step 2 while the movie
  *     plays).
- *   phase 3+: no-op (falls through as an empty switch case - the state
+ *   step 3 and up: no-op (falls through as an empty switch case - the state
  *     machine has finished and UpdateHolePreviewLogic is expected
  *     to clear pendingAction once it detects this).
  *
