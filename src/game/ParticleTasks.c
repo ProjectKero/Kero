@@ -178,7 +178,7 @@ done:
  * Writes the texture-cache handle of the task manager's texture slot
  * `slot` into `ctx`+4, loading the texture (unbound) first if needed; -1
  * if the manager isn't allocated or the slot is empty. Called by
- * SetActorTexturedBlendState and SetParticleQuadBlendState before binding.
+ * BeginAdditiveParticleDraw and SetParticleQuadBlendState before binding.
  */
 void ResolveParticleTaskManagerTexture(void *ctx, s32 slot) {
     ParticleTaskManager *manager = g_particleTaskManager;

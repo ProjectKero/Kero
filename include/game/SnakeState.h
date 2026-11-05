@@ -25,11 +25,11 @@ typedef enum SnakePhase {
     SNAKE_PHASE_AMBIENT_EMERGE = 14, /* pops up facing a random way */
     SNAKE_PHASE_AMBIENT_WALK = 15,   /* walks for three animation cycles */
     SNAKE_PHASE_AMBIENT_RETREAT = 16,/* goes back down */
-    SNAKE_PHASE_POP_UP = 17          /* throws up the grass burst (SpawnPieceBurst) */
+    SNAKE_PHASE_POP_UP = 17          /* throws up the grass burst (StartSnakePopUp) */
 } SnakePhase;
 
 /* The state block at Actor.extraData+0x1C of ACTOR_CODE_SNAKE. Only the fields
- * SpawnPieceBurst and TickPieceBurstWait touch are named. */
+ * StartSnakePopUp and TickSnakeAmbientWait touch are named. */
 typedef struct SnakeState {
     u8 state;         /* 0x00: a SnakePhase */
     u8 pauseCount;    /* 0x01: TickSnake does nothing while it is nonzero */

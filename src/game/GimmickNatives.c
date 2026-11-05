@@ -1606,11 +1606,11 @@ void OpSetMysterySpaceBobMode(KeroFiber *dest, s32 *stack) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Calls SetActorPosFromExtraData with source stack[-3], dest stack[-2] and
+ * Calls PlaceActorOnMysterySpace with source stack[-3], dest stack[-2] and
  * lift stack[-1].
  */
 void OpSetActorPosFromExtraData(KeroFiber *dest, s32 *stack) {
-    SetActorPosFromExtraData((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
+    PlaceActorOnMysterySpace((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3030,11 +3030,11 @@ void OpSpawnSmushyEmitter(KeroFiber *dest, s32 *stack) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Sets actor stack[-3]'s launch speed: horizontal stack[-2], vertical
- * (degrees) stack[-1] (SetProjectileVelocity).
+ * Sets Smushy stack[-3]'s throw: speed stack[-2], angle (degrees)
+ * stack[-1] (SetSmushyLaunch).
  */
-void OpSetProjectileVelocity(KeroFiber *dest, s32 *stack) {
-    SetProjectileVelocity((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+void OpSetSmushyLaunch(KeroFiber *dest, s32 *stack) {
+    SetSmushyLaunch((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

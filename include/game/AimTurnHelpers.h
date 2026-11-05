@@ -8,7 +8,7 @@
 #include "game/ChampionLevel.h"
 #include "game/ShapeSkinning.h"
 #include "game/ActorWalker.h"
-#include "game/SetActorReactionKindAndSwitchAnim.h"
+#include "game/SetModelPose.h"
 
 /* The pieces of the aim phase that stroke play's SetupStrokePlayAimTurnState
  * and attract mode's SetupAimTurnState both repeat. */
@@ -72,12 +72,12 @@ static inline void SettleAimParts(PlayerState *rec) {
 
 /* Sets how the player's character model and its gimmick models react. */
 static inline void SetCharacterReaction(PlayerState *rec, u32 kind) {
-    SetActorReactionKindAndSwitchAnim(rec->parts[0], kind);
+    SetModelPose(rec->parts[0], kind);
     if (rec->parts[1] != NULL) {
-        SetActorReactionKindAndSwitchAnim(rec->parts[1], kind);
+        SetModelPose(rec->parts[1], kind);
     }
     if (rec->parts[2] != NULL) {
-        SetActorReactionKindAndSwitchAnim(rec->parts[2], kind);
+        SetModelPose(rec->parts[2], kind);
     }
 }
 

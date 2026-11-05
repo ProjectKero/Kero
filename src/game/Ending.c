@@ -330,7 +330,7 @@ void AdvanceEnding(EndingState *state, s32 frames) {
                 state->finished = 1;
             }
         }
-        TickChampionSceneFrame(g_scene, frameTime);
+        TickSceneFrame(g_scene, frameTime);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, frameTime);
     }
 }

@@ -53,7 +53,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
  * period feeding the SAME AdvanceScreenFadeOverlay "grow state" ticker
  * Champion-mode gameplay uses on `g_screenFadeOverlay`, i.e. this screen keeps
  * background ambient animation running while the player decides), and
- * ticks the scene via TickChampionSceneFrame. */
+ * ticks the scene via TickSceneFrame. */
 void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames);
 
 /* GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw, called every

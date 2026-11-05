@@ -2936,16 +2936,16 @@ void OpSetIntroCurveTable(KeroFiber *dest, s32 *stack) {
  * @note Size: 0x48
  * @note Match: 100%
  *
- * As OpSetActorAnimChannelNodeFlag, for the course select's actor stack[-3]
+ * As OpSetActorShapeHidden, for the world hub's actor stack[-3]
  * (the pointer at word stack[-3] + 7 of its state); does nothing for a NULL
  * entry.
  */
-void OpSetWorldHubModelNodeFlag(KeroFiber *record, s32 *stack) {
+void OpSetWorldHubShapeHidden(KeroFiber *record, s32 *stack) {
     void **arr = (void **) g_selectScreenState.worldHub;
     Actor *a = arr[stack[-3] + 7];
 
     if (a != NULL) {
-        SetAnimChannelNodeFlag(a, stack[-2], stack[-1]);
+        SetModelShapeHidden(a, stack[-2], stack[-1]);
     }
 }
 
@@ -4186,13 +4186,13 @@ void OpGetPrevGameStateIndex(KeroFiber *dest, s32 *stack) {
  * @note Match: 100%
  *
  * Shows or hides node stack[-2] of actor stack[-3]'s model (stack[-1] the
- * visibility, SetAnimChannelNodeFlag); does nothing for a NULL actor.
+ * visibility, SetModelShapeHidden); does nothing for a NULL actor.
  */
-void OpSetActorAnimChannelNodeFlag(KeroFiber *record, s32 *stack) {
+void OpSetActorShapeHidden(KeroFiber *record, s32 *stack) {
     Actor *a = (Actor *) stack[-3];
 
     if (a != NULL) {
-        SetAnimChannelNodeFlag(a, stack[-2], stack[-1]);
+        SetModelShapeHidden(a, stack[-2], stack[-1]);
     }
 }
 

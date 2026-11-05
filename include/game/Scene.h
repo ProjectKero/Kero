@@ -212,8 +212,8 @@ typedef struct ShapeTable {
  * share a compatible node shape.
  */
 typedef struct Scene {
-    f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickChampionSceneFrame */
-    f32 frameDt;      /* +0x04: this frame's delta, set by TickChampionSceneFrame */
+    f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickSceneFrame */
+    f32 frameDt;      /* +0x04: this frame's delta, set by TickSceneFrame */
     /* +0x08: LoadStateScene sets it from g_resolvedCourseHandle's
      * sceneRenderParam; the scene draws pass it to
      * SetRenderOption(RENDER_OPTION_UNUSED_8B, ...), which stores it where
@@ -256,7 +256,7 @@ typedef struct Scene {
      * Released (FreeShapeTexAnimNoisyUVs) and zeroed by ResetScene. */
     void *spawnQueueAHead;
     /* +0x28: the current player's actor while the player-state update runs
-     * (LevelStateUpdate and siblings set and clear it). DrawChampionSceneFrame
+     * (LevelStateUpdate and siblings set and clear it). DrawSceneFrame
      * aims the active view's focus data at its bounds. */
     Actor *focusNode;
     /* +0x2C: an inline pointer array stored in the struct itself, not a
@@ -327,8 +327,8 @@ void DrawDeferredNodes(Scene *mgr, Actor *node);
 void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx);
 void DrawRenderTree(Scene *mgr, Actor *node);
 void DrawReflectedSceneFrame(Scene *scene, f32 *plane);
-void DrawChampionSceneFrame(Scene *scene);
-void TickChampionSceneFrame(Scene *scene, f32 dt);
+void DrawSceneFrame(Scene *scene);
+void TickSceneFrame(Scene *scene, f32 dt);
 void DetachFlaggedSceneNodes(Scene *scene, Actor *node);
 void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void));
 

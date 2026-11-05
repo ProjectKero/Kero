@@ -52,7 +52,7 @@ typedef Vec CourseZoneRecord;
  * bytes). Holds the currently selected course's resolved gameplay, scenery
  * and fog parameters - filled by GAME_STATE_WORLD_HUB's init
  * (InitWorldHubState) and read throughout gameplay by every level-state
- * family (Champion Mode's DrawChampionSceneFrame/LoadStateScene, Attract
+ * family (Champion Mode's DrawSceneFrame/LoadStateScene, Attract
  * Mode, Stroke Play, the Results screen, and the aim/turn dispatch-table
  * handlers (UpdateChampionSwingPhase and 10 siblings), which forward its
  * `courseEventId` field), not just the course-select carousel.
@@ -81,7 +81,7 @@ typedef Vec CourseZoneRecord;
  *    the `SetSceneViewDepthRange` (game/SceneCamera.c) by
  *    LoadStateScene only - meaning unknown.
  *  - fogStartZ/fogEndZ/fogColor: a global fog-zone descriptor applied once
- *    per Champion-mode draw frame (DrawChampionSceneFrame) via
+ *    per Champion-mode draw frame (DrawSceneFrame) via
  *    SetRenderOption(RENDER_OPTION_FOG_START_Z/FOG_END_Z/FOG_COLOR) -
  *    fogEndZ doubles as the enable gate (fog is only turned on when
  *    `fogEndZ > 0.0f`).

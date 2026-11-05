@@ -8,8 +8,8 @@
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Does nothing. ForwardSoundParams3, ForwardSoundParams4 and
- * SpawnActorWithColor call it as their tail.
+ * Does nothing. The *Ex sound-actor natives (OpSpawnSfxActorEx and
+ * its siblings) call it as their tail.
  */
 void ConfigureSpawnedSfxActor(Actor *unused1, f32 unused2) {
 }

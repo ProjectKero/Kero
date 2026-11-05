@@ -145,7 +145,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpResumeTinyTee, /* 0x184 */
     OpGetActorChild, /* 0x185 */
     OpGetExtraDataSecondWord, /* 0x186 */
-    OpSetWorldHubModelNodeFlag, /* 0x187 */
+    OpSetWorldHubShapeHidden, /* 0x187 */
     OpLoadStage, /* 0x188 */
     OpPauseCloud, /* 0x189 */
     OpResumeCloud, /* 0x18A */
@@ -443,7 +443,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetGimmickSeenBits, /* 0x2AE */
     OpGetGimmickSeenBits, /* 0x2AF */
     OpSetShapePrimitiveTexture, /* 0x2B0 */
-    OpSetProjectileVelocity, /* 0x2B1 */
+    OpSetSmushyLaunch, /* 0x2B1 */
     OpSetSmushySpread, /* 0x2B2 */
     OpNop, /* 0x2B3 */
     OpGetLevelEffectActor, /* 0x2B4 */
@@ -510,7 +510,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpGetGameStateIndex, /* 0x2F1 */
     OpIsEndingFinished, /* 0x2F2 */
     OpGetPrevGameStateIndex, /* 0x2F3 */
-    OpSetActorAnimChannelNodeFlag, /* 0x2F4 */
+    OpSetActorShapeHidden, /* 0x2F4 */
     OpStartScriptCameraBeside, /* 0x2F5 */
     OpFireActorMovementEvent, /* 0x2F6 */
     OpGetActorPose, /* 0x2F7 */

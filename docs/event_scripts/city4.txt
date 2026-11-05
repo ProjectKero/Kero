@@ -2612,7 +2612,7 @@ L057F9:
   05802  0x0019  OpPushImmediate16 5
   05804  0x0019  OpPushImmediate16 0
   05806  0x0019  OpPushImmediate16 3
-  05808  0x02f4  native OpSetActorAnimChannelNodeFlag
+  05808  0x02f4  native OpSetActorShapeHidden
   05809  0x001d  OpDrop 3
   0580B  0x001c  OpPop
   0580C  0x0016  OpJumpRelative -> L05821
@@ -2625,7 +2625,7 @@ L0580E:
   05817  0x0019  OpPushImmediate16 6
   05819  0x0019  OpPushImmediate16 0
   0581B  0x0019  OpPushImmediate16 3
-  0581D  0x02f4  native OpSetActorAnimChannelNodeFlag
+  0581D  0x02f4  native OpSetActorShapeHidden
   0581E  0x001d  OpDrop 3
   05820  0x001c  OpPop
 L05821:

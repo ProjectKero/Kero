@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* The Options settings (g_gameSettings), copied into the active save slot
- * by InitSoundEngineState and back by the save code.
+ * by ResetSaveData and back by the save code.
  *  - optionFlags: OPTION_FLAG_MONO (the Sound row) and OPTION_FLAG_RUMBLE
  *    (the Vibration row). MainLoop seeds it as `(OSGetSoundMode() != 0) + 4`:
  *    rumble on, mono when the console is set to mono. The save slot's

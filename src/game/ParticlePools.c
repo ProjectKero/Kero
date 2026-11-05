@@ -472,7 +472,7 @@ static inline void RestoreAfterPoolDraw(s32 fogWasOn) {
  * a quarter of that, the far corners in the head color and the near ones in
  * the tail color. The camera matrix is moved to each particle's origin, in
  * the node's space when `flags` has bit 0x20. Fog is put back afterwards if
- * SetActorTexturedBlendState had switched it off.
+ * BeginAdditiveParticleDraw had switched it off.
  */
 void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -490,7 +490,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
         cameraMtx.m[3][0] = 0.0f;
         cameraMtx.m[3][1] = 0.0f;
         cameraMtx.m[3][2] = 0.0f;
-        fogWasOn = SetActorTexturedBlendState(item);
+        fogWasOn = BeginAdditiveParticleDraw(item);
         if (((RibbonPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
@@ -780,7 +780,7 @@ s32 UpdateTrailPoolEmitter(TrailPool *pool, f32 dt) {
  * own color, with four of the texture-coordinate cells the pool's
  * `vertexArray` row picks. The camera matrix is moved to each particle, in
  * the node's space when `flags` has bit 0x20. Fog is put back afterwards if
- * SetActorTexturedBlendState had switched it off.
+ * BeginAdditiveParticleDraw had switched it off.
  */
 void DrawTrailPool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -793,7 +793,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
 
     if (((TrailPool *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
-        fogWasOn = SetActorTexturedBlendState(item);
+        fogWasOn = BeginAdditiveParticleDraw(item);
         if (((TrailPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }

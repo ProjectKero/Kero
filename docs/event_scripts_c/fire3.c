@@ -71,7 +71,7 @@ sub_007C5(arg0, arg1, arg2) {
         local_2 = AllocActor(5, arg0, -1);
         if (local_2) {
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorPosFromExtraData(arg0, local_2, 0);
+            PlaceActorOnMysterySpace(arg0, local_2, 0);
             if (arg1 == 1) {
                 StepTrailPool(local_2, 0, 4, 21);
             } else {

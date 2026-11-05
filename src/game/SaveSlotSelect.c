@@ -68,7 +68,7 @@ SaveDataBuffer g_saveDataBuffer;
 SaveSlotSelectState *g_saveSlotSelectState;
 
 /* The save picker's fades: in from black (InitSaveSlotSelectState) and out
- * to black (WaitAndFadeSaveSlotSelectTransition). */
+ * to black (SaveSlotPhaseExit). */
 const Color4f kSaveSlotSelectFadeInColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
 const Color4f kSaveSlotSelectFadeInColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 const Color4f kSaveSlotSelectFadeOutColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -78,9 +78,9 @@ const Color4f kSaveSlotSelectFadeOutColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
  * SaveSlotSelectState.phase (UpdateSaveSlotSelectState). */
 static SaveSlotSelectPhaseHandler g_saveSlotSelectPhaseHandlers[18] = {
     SaveSlotPhaseInit,
-    ProbeSaveSlotSelectCard,
-    WaitAndFadeSaveSlotSelectTransition,
-    WaitAndFadeSaveSlotSelectTransition,
+    SaveSlotPhaseProbeCard,
+    SaveSlotPhaseExit,
+    SaveSlotPhaseExit,
     SaveSlotPhaseMountCard,
     SaveSlotPhaseScanCard,
     SaveSlotPhaseReadSaveFile,
@@ -581,7 +581,7 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * SAVE_SLOT_SELECT_PHASE_MOUNT_CARD and a missing card or a wrong device to
  * SAVE_SLOT_SELECT_PHASE_PICK_SLOT with the matching message.
  */
-s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds) {
+s32 SaveSlotPhaseProbeCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds) {
     s32 nextPhase = -1;
     s32 step;
     s32 status;
@@ -658,7 +658,7 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
  * game state - GAME_STATE_HOLE_PREVIEW or, for the B-button exit, back to
  * GAME_STATE_FRONT_END. The save picker's counterpart of SaveScreenPhaseExit.
  */
-s32 WaitAndFadeSaveSlotSelectTransition(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds) {
+s32 SaveSlotPhaseExit(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds) {
     s32 nextState;
 
     if (state->subStep == 0) {
@@ -1850,13 +1850,13 @@ s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x94
  * @note Match: 100%
  *
- * Boot-time save-slot init: clears g_saveDataBuffer, points
+ * Run by InitFrontEndState: clears g_saveDataBuffer, points
  * g_currentSaveSlot at the slot 0x18 bytes into it, and seeds its flags
  * from g_gameSettings.optionFlags (bit 0 set when OSGetSoundMode()
  * returns nonzero), then copies the BGM/SE volumes and controller layout
  * from g_gameSettings.
  */
-void InitSoundEngineState(void) {
+void ResetSaveData(void) {
     memset(&g_saveDataBuffer, 0, sizeof(SaveDataBuffer));
     g_playTimeSaveSlot = 0;
     g_currentSaveSlot = &g_saveDataBuffer.slots[0];

@@ -147,7 +147,7 @@
 132 OpResumeTinyTee
 133 OpGetActorChild
 134 OpGetExtraDataSecondWord
-135 OpSetWorldHubModelNodeFlag
+135 OpSetWorldHubShapeHidden
 136 OpLoadStage
 137 OpPauseCloud
 138 OpResumeCloud
@@ -445,7 +445,7 @@
 430 OpSetGimmickSeenBits
 431 OpGetGimmickSeenBits
 432 OpSetShapePrimitiveTexture
-433 OpSetProjectileVelocity
+433 OpSetSmushyLaunch
 434 OpSetSmushySpread
 435 OpNop
 436 OpGetLevelEffectActor
@@ -512,7 +512,7 @@
 497 OpGetGameStateIndex
 498 OpIsEndingFinished
 499 OpGetPrevGameStateIndex
-500 OpSetActorAnimChannelNodeFlag
+500 OpSetActorShapeHidden
 501 OpStartScriptCameraBeside
 502 OpFireActorMovementEvent
 503 OpGetActorPose

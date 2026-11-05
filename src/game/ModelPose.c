@@ -267,7 +267,7 @@ void UpdateHubPosedCharacter(Actor *actor, ModelExtraData *extra, f32 dt) {
  * @note Size: 0x378
  * @note Match: 100%
  *
- * Walks after the course select's first model (WorldHubState.models[0]):
+ * Walks after the world hub's first model (WorldHubState.models[0]):
  * idle (animation 0) until it is 1.5 away, then starts walking
  * (animation 1, then the walk loop 2 at speed 1.25), and ends the walk
  * (animation 3) once within 1.0. The walk plays footstep sounds SFX_FOLLOWER_STEP_1 and
@@ -329,7 +329,7 @@ void FollowWorldHubLeader(Actor *actor, ModelExtraData *extra, f32 dt) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Update for the hub character that follows the course select's first
+ * Update for the hub character that follows the world hub's first
  * model: in pose 0 it walks after it (FollowWorldHubLeader).
  */
 void UpdateHubFollower(Actor *actor, ModelExtraData *extra, f32 dt) {

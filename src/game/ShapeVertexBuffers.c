@@ -110,7 +110,7 @@ void FreeActorVertexBuffer(Actor *actor) {
  * (shape 5) from one to the other, which is what `visible` is read as;
  * the flag's effect on drawing is not yet traced.
  */
-ShapeRecord *SetAnimChannelNodeFlag(Actor *actor, s32 index, BOOL visible) {
+ShapeRecord *SetModelShapeHidden(Actor *actor, s32 index, BOOL visible) {
     ModelExtraData *extraData = actor->extraData;
     ParsedBlobHeader *model = extraData->link;
     ShapeRecord *shape;

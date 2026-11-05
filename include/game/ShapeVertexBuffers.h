@@ -16,6 +16,6 @@ void RebaseShapeTextureIds(ShapeRecord *shape, u16 firstTexBindingIndex);
 
 void SetActorPoolShapeTable(ActorPool *pool, struct ShapeTable *shapeTable);
 
-ShapeRecord *SetAnimChannelNodeFlag(Actor *actor, s32 index, BOOL visible);
+ShapeRecord *SetModelShapeHidden(Actor *actor, s32 index, BOOL visible);
 
 #endif

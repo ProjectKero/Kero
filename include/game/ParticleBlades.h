@@ -12,7 +12,7 @@ void DrawParticleBlades(struct SceneView *view, Actor *node, void *item);
 
 void DrawParticleChannelQuads(struct SceneView *view, Actor *node, void *item);
 
-s32 SetActorTexturedBlendState(void *ctx);
+s32 BeginAdditiveParticleDraw(void *ctx);
 
 void GetInverseViewRotation(void *item, void *node, Mtx44 mtx);
 

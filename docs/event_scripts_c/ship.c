@@ -62,8 +62,8 @@ event_0(arg0, arg1) {
     sub_0071C();
     sub_006DF();
     local_2 = GetSaveSlotValue(1);
-    SetAnimChannelNodeFlag(1, 0, 0);
-    SetAnimChannelNodeFlag(2, 6, 0);
+    SetModelShapeHidden(1, 0, 0);
+    SetModelShapeHidden(2, 6, 0);
     if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(OpGetUnlockMask() & UNLOCK_MASK_MOVIE_20)) {
         SetActorFlags(GetActor(502), ACTOR_FLAG_DISABLED);
     }

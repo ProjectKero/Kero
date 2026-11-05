@@ -6,7 +6,7 @@
 #include "game/Scene.h"
 
 void SetSmushySpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
-void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed);
+void SetSmushyLaunch(Actor *actor, f32 launchSpeed, f32 angleDeg);
 Actor *SpawnSmushyEmitter(Actor *owner, f32 value);
 
 /* The two sub-state callbacks SpawnSmushyEmitter installs. */

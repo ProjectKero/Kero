@@ -211,7 +211,7 @@ void GetInverseViewRotation(void *item, void *node, Mtx44 mtx) {
  * looks like a "read the current value of RenderOptionCode 0x1C" query
  * (conditionally resets it to 0 if nonzero).
  */
-s32 SetActorTexturedBlendState(void *ctx) {
+s32 BeginAdditiveParticleDraw(void *ctx) {
     s32 tmp;
 
     GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &tmp);

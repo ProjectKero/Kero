@@ -19,7 +19,7 @@ typedef enum SalamanderState {
     SALAMANDER_STATE_CARRY = 3,    /* the carry animation (StepSalamanderCarry) */
     SALAMANDER_STATE_WALK = 4,     /* walks the carried player to `target` */
     SALAMANDER_STATE_UNUSED_5 = 5, /* never entered; HoldRider holds the player higher in it */
-    SALAMANDER_STATE_PUT_DOWN = 6, /* puts the player down (StepSalamanderThrow) */
+    SALAMANDER_STATE_PUT_DOWN = 6, /* puts the player down (StepSalamanderPutDown) */
     SALAMANDER_STATE_UNUSED_7 = 7, /* never entered; as UNUSED_5 */
     SALAMANDER_STATE_FINISH = 8,   /* the animation ended: runs event 10 */
     SALAMANDER_STATE_RESET = 9     /* back at `home`, starts again (also the state after Init) */

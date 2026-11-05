@@ -166,8 +166,8 @@ s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
  * @note Size: 0x20C
  * @note Match: 100%
  *
- * This function shares SetActorTexturedBlendState's
- * (SetActorTexturedBlendState) exact opening
+ * This function shares BeginAdditiveParticleDraw's
+ * (BeginAdditiveParticleDraw) exact opening
  * (GetRenderOption/SetRenderOption(0x89,0)) and closing (SetRenderOption
  * 0x1B/0x13/0x14/0xE/0xF/0x19/0x18) shape - using the same real
  * SetChannelParams/SetSlotOption/SetRenderOption signatures - but

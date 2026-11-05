@@ -33,7 +33,7 @@ extern Vec kGimmickModelOffsets[18];
 s32 GetMysterySpaceKind(Actor *actor);
 
 f32 GetMysterySpaceRadius(Actor *actor);
-void SetActorPosFromExtraData(Actor *source, Actor *dest, f32 lift);
+void PlaceActorOnMysterySpace(Actor *source, Actor *dest, f32 lift);
 
 void SetMysterySpaceBobMode(void *actor, s32 value);
 

@@ -359,7 +359,7 @@ void InitWorldHubState(void) {
         ((ModelExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
 
         SnapActorToGroundHeight(node);
-        SetAnimChannelNodeFlag(node, 0, FALSE);
+        SetModelShapeHidden(node, 0, FALSE);
         state->modelCount = 1;
     }
 
@@ -564,7 +564,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
                     state->helpOverlayHandle = NULL;
                 }
 
-                TickChampionSceneFrame(scene, frameDt);
+                TickSceneFrame(scene, frameDt);
                 UpdateActiveWidgetRecords(state->pads[0]->trg, frameDt);
             }
         } else {
@@ -596,7 +596,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
                 plane[2] = 0.0f;
                 plane[3] = 0.0f;
                 DrawReflectedSceneFrame(scene, plane);
-                DrawChampionSceneFrame(scene);
+                DrawSceneFrame(scene);
             }
             SetScreenRenderState();
         } else {

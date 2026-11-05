@@ -756,7 +756,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             state->scroll -= one;
         }
         AdvanceAnimTimerAndEvaluate(state->machine, 0.033333335f);
-        TickChampionSceneFrame(g_scene, 0.033333335f);
+        TickSceneFrame(g_scene, 0.033333335f);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
     }
 }
@@ -843,7 +843,7 @@ void UpdateGashaponState(s32 elapsedFrames) {
         }
 
         RestoreRenderState();
-        DrawChampionSceneFrame(g_scene);
+        DrawSceneFrame(g_scene);
         SetScreenRenderState();
 
         resultCode = state->phase;

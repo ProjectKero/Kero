@@ -40,7 +40,7 @@ u16 kRiderAttachPoints[2] = {0, 1};
 f32 kSteerRate = 5.0f;
 
 static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading);
-static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state);
+static s32 StepSalamanderPutDown(Scene *scene, Actor *actor, SalamanderExtraData *state);
 static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state);
 
 /**
@@ -221,7 +221,7 @@ inline struct Actor *LevelItemIcon(LevelData *level)
  * level's two actors their flag (0x40 cleared), lets go of it, runs the
  * creature's event 9 and plays another sound. Returns 0.
  */
-static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state)
+static s32 StepSalamanderPutDown(Scene *scene, Actor *actor, SalamanderExtraData *state)
 {
   Actor *child = state->rider;
   ModelExtraData *ownerExtra = state->owner->extraData;
@@ -393,7 +393,7 @@ static inline BOOL CanSalamanderGrab(SalamanderExtraData *state, Actor *player) 
  * to CARRY (StepSalamanderCarry). TURN turns to the player for 0.4 seconds,
  * then CARRY. WALK walks the carried player to `target` and, when it is
  * there, lets the sound of its steps go and goes to PUT_DOWN
- * (StepSalamanderThrow); FINISH and RESET end the cycle: the creature is put
+ * (StepSalamanderPutDown); FINISH and RESET end the cycle: the creature is put
  * back at `home` and starts again. In the states that move it (all but
  * WAITING and CARRY) the root motion of its animation walks it forward, and
  * any actor in `holders` the player is near gets HitBonusBubble. The
@@ -462,7 +462,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         break;
     }
     case SALAMANDER_STATE_PUT_DOWN:
-        StepSalamanderThrow(scene, actor, state);
+        StepSalamanderPutDown(scene, actor, state);
         break;
     case SALAMANDER_STATE_FINISH:
         StartSalamanderStep(state, 10, SALAMANDER_STATE_RESET);

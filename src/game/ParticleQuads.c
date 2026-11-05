@@ -93,7 +93,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
         if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
-        fogWasOn = SetActorTexturedBlendState(item);
+        fogWasOn = BeginAdditiveParticleDraw(item);
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
@@ -268,7 +268,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
         if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
-        fogWasOn = SetActorTexturedBlendState(item);
+        fogWasOn = BeginAdditiveParticleDraw(item);
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
@@ -368,7 +368,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
         if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
-        fogWasOn = SetActorTexturedBlendState(item);
+        fogWasOn = BeginAdditiveParticleDraw(item);
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);

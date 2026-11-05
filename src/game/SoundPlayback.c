@@ -328,7 +328,7 @@ void PlaySfxPanned(s32 sfxId, s32 pan) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Forwards to StartSfxVoice (LevelExitSoundCategoryThunks) with its last
+ * Forwards to StartSfxVoice with its last
  * two arguments swapped.
  */
 s32 PlaySfxPannedAtVolume(s32 sfxId, s32 pan, s32 volume) {

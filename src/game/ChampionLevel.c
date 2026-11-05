@@ -611,7 +611,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         }
                     }
 
-                    TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
+                    TickSceneFrame(g_scene, (1.0f / 30.0f));
                     TickLevelPicwickMenuApproachValues(&level->picwickMenu, (1.0f / 30.0f));
                     TickLevelEffectActorTrails(level, g_scene);
 
@@ -660,7 +660,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             SetScreenRenderState();
             DrawChampionLoadingScreen(level);
         } else {
-            DrawChampionSceneFrame(g_scene);
+            DrawSceneFrame(g_scene);
             DrawLevelEffectActors(level, g_scene);
 
             DrawPlayerMarkers(level);
@@ -777,8 +777,8 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
         HoldModelPose(catapult, 0);
         SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_READY);
         if (rec->character == CHARACTER_PEPE_PAPPY_PAPOO) {
-            SetAnimChannelNodeFlag(rec->parts[0], 5, TRUE);
-            SetAnimChannelNodeFlag(rec->parts[1], 5, FALSE);
+            SetModelShapeHidden(rec->parts[0], 5, TRUE);
+            SetModelShapeHidden(rec->parts[1], 5, FALSE);
         }
     } else {
         PlaceAimTurnChildActors(rec, frog, NULL);
@@ -786,8 +786,8 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
         SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_READY);
         SwitchAnimChannel(frog, 0);
         if (rec->character == CHARACTER_PEPE_PAPPY_PAPOO) {
-            SetAnimChannelNodeFlag(rec->parts[0], 5, FALSE);
-            SetAnimChannelNodeFlag(rec->parts[1], 5, TRUE);
+            SetModelShapeHidden(rec->parts[0], 5, FALSE);
+            SetModelShapeHidden(rec->parts[1], 5, TRUE);
         }
     }
 }
@@ -992,8 +992,8 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     HoldModelPose(childB, 0);
                     SetMovementPose(childA, MOVEMENT_POSE_CATAPULT_READY);
                     if (rec2->character == CHARACTER_PEPE_PAPPY_PAPOO) {
-                        SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
-                        SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
+                        SetModelShapeHidden(rec2->parts[0], 5, TRUE);
+                        SetModelShapeHidden(rec2->parts[1], 5, FALSE);
                     }
                 } else {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
@@ -1001,8 +1001,8 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     SetMovementPose(childA, MOVEMENT_POSE_CATAPULT_READY);
                     SwitchAnimChannel(childA, 0);
                     if (rec2->character == CHARACTER_PEPE_PAPPY_PAPOO) {
-                        SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
-                        SetAnimChannelNodeFlag(rec2->parts[1], 5, TRUE);
+                        SetModelShapeHidden(rec2->parts[0], 5, FALSE);
+                        SetModelShapeHidden(rec2->parts[1], 5, TRUE);
                     }
                 }
 
@@ -2817,14 +2817,14 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         SpawnAttachedGimmickModels(rec, entry->id);
         switch (entry->id) {
         case 9:
-            SetAnimChannelNodeFlag(rec->parts[0], 6, FALSE);
+            SetModelShapeHidden(rec->parts[0], 6, FALSE);
             break;
         case 10:
-            SetAnimChannelNodeFlag(rec->parts[0], 6, FALSE);
-            SetAnimChannelNodeFlag(rec->parts[1], 6, FALSE);
-            SetAnimChannelNodeFlag(rec->parts[2], 6, FALSE);
-            SetAnimChannelNodeFlag(rec->parts[1], 5, FALSE);
-            SetAnimChannelNodeFlag(rec->parts[2], 5, FALSE);
+            SetModelShapeHidden(rec->parts[0], 6, FALSE);
+            SetModelShapeHidden(rec->parts[1], 6, FALSE);
+            SetModelShapeHidden(rec->parts[2], 6, FALSE);
+            SetModelShapeHidden(rec->parts[1], 5, FALSE);
+            SetModelShapeHidden(rec->parts[2], 5, FALSE);
             break;
         }
     }

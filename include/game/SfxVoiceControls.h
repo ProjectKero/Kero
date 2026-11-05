@@ -7,7 +7,7 @@
 struct Actor;
 
 /* Each sets one control of a playing sound-effect voice, forwarding both
- * arguments to its LevelExitSoundCategoryThunks.h target. The script
+ * arguments to its SetSfxVoice* counterpart (SoundSystem.h). The script
  * natives call them with stack[-2]/stack[-1]. */
 void SetSfxChorus(SND_VOICEID vid, s32 value);
 void SetSfxReverb(SND_VOICEID vid, s32 value);

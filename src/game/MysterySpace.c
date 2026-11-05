@@ -202,7 +202,7 @@ f32 GetMysterySpaceRadius(Actor *actor) {
  * data: x and z from its home, y from groundY plus `lift`. Nothing happens if either actor is
  * NULL.
  */
-void SetActorPosFromExtraData(Actor *source, Actor *dest, f32 lift) {
+void PlaceActorOnMysterySpace(Actor *source, Actor *dest, f32 lift) {
     if (source != NULL && dest != NULL) {
         MysterySpaceExtraData *extraData = source->extraData;
         Vec pos;

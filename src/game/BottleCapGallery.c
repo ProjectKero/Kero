@@ -484,7 +484,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     }
 
     RestoreRenderState();
-    DrawChampionSceneFrame(g_scene);
+    DrawSceneFrame(g_scene);
     SetRenderOption(RENDER_OPTION_UNUSED_8B, g_scene->unusedOption8B);
 
     if (ctx->titleX > -5.0f) {
@@ -940,7 +940,7 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
             }
         }
 
-        TickChampionSceneFrame(g_scene, 0.016666668f);
+        TickSceneFrame(g_scene, 0.016666668f);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.016666668f);
         if (g_fadeState.phase != 0) {
             UpdateFadeState(&g_fadeState, 0.016666668f);

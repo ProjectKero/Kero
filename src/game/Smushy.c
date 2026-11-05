@@ -402,15 +402,15 @@ Actor *SpawnSmushyEmitter(Actor *owner, f32 value) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Sets actor's extra-data buffer's own +0x3C field to `horizontalSpeed`
- * and +0x40 to `-verticalSpeed * 0.017453292f`.
+ * Sets the Smushy's throw: its launch speed, and its launch angle from
+ * `angleDeg` (degrees, negated and stored in radians).
  */
-void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed) {
-    f32 scaledVerticalSpeed = 0.017453292f * -verticalSpeed;
+void SetSmushyLaunch(Actor *actor, f32 launchSpeed, f32 angleDeg) {
+    f32 launchAngle = 0.017453292f * -angleDeg;
     SmushyExtraData *extraData = actor->extraData;
 
-    extraData->state.launchSpeed = horizontalSpeed;
-    extraData->state.launchAngle = scaledVerticalSpeed;
+    extraData->state.launchSpeed = launchSpeed;
+    extraData->state.launchAngle = launchAngle;
 }
 
 /**

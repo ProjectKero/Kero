@@ -11,7 +11,7 @@ void OpGetActorPose(KeroFiber *dest, s32 *stack);
 void OpFireActorMovementEvent(KeroFiber *dest, s32 *stack);
 
 void OpStartScriptCameraBeside(KeroFiber *record, s32 *stack);
-void OpSetActorAnimChannelNodeFlag(KeroFiber *record, s32 *stack);
+void OpSetActorShapeHidden(KeroFiber *record, s32 *stack);
 void OpGetPrevGameStateIndex(KeroFiber *dest, s32 *stack);
 void OpGetGameStateIndex(KeroFiber *dest, s32 *stack);
 void OpSetLandingViewHeight(KeroFiber *unused, s32 *stack);
@@ -63,7 +63,7 @@ void OpPlayWorldHubMovie(KeroFiber *unused, s32 *stack);
 void OpLoadStage(KeroFiber *record, s32 *stack);
 void OpRequestWorldHubTransitionOut(KeroFiber *dest, s32 *stack);
 void OpTiltWorldHubPlanet(KeroFiber *record, s32 *stack);
-void OpSetWorldHubModelNodeFlag(KeroFiber *record, s32 *stack);
+void OpSetWorldHubShapeHidden(KeroFiber *record, s32 *stack);
 void OpSetIntroCurveTable(KeroFiber *dest, s32 *stack);
 void OpScoreComboEvent(KeroFiber *record, s32 *stack);
 void OpSetFrogEnergy(KeroFiber *dest, s32 *stack);

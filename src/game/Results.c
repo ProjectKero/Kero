@@ -680,7 +680,7 @@ void UpdateResultsState(s32 elapsedFrames) {
                 AdvanceTextBanner(ctx->banners[j], (1.0f / 30.0f));
             }
         }
-        TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
+        TickSceneFrame(g_scene, (1.0f / 30.0f));
 
         trg = ctx->pads[0]->trg;
         UpdateActiveWidgetRecords(trg, (1.0f / 30.0f));
@@ -696,7 +696,7 @@ void UpdateResultsState(s32 elapsedFrames) {
     }
 
     ResetRenderState();
-    DrawChampionSceneFrame(g_scene);
+    DrawSceneFrame(g_scene);
     SetScreenRenderState();
     DrawResultsScreen(ctx);
     DrawTypewriterText(ctx->messageText);
@@ -766,7 +766,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * zeroed, rotation basis set to a Y-axis half turn,
  * `SnapActorToGroundHeight` finalize) plus a subtype byte (1 for the first/primary
  * part, 0xf for any secondary part) and an anim-channel flag via
- * `SetAnimChannelNodeFlag` (looked up per part id through
+ * `SetModelShapeHidden` (looked up per part id through
  * `g_characterPartAnims`, skipped when that byte is 0xFF; Pappy and Pepe, Pappy and
  * Papoo additionally always flag channel 6). Secondary parts (`j` > 0) are unlinked from the
  * global pool-node list and re-linked as children of the group's own
@@ -803,11 +803,11 @@ Actor *SpawnCharacterActor(Character character) {
 
                 animByte = g_characterPartAnims[partId];
                 if (animByte != 0xff) {
-                    SetAnimChannelNodeFlag(rec, animByte, FALSE);
+                    SetModelShapeHidden(rec, animByte, FALSE);
                 }
 
                 if (character == CHARACTER_PAPPY || character == CHARACTER_PEPE_PAPPY_PAPOO) {
-                    SetAnimChannelNodeFlag(rec, 6, FALSE);
+                    SetModelShapeHidden(rec, 6, FALSE);
                 }
 
                 rec->subtype = ((j == 0) ? MODEL_MODE_WALKER : MODEL_MODE_FOLLOWER_15);
@@ -1635,7 +1635,7 @@ s32 AwardRandomBonus(void) {
  *
  * Whether the results screen's typewriter message (`messageText`) has
  * finished. Called by OpIsScreenMessageFinished
- * (SetActorResultFromGameStateThunk) for GAME_STATE_RESULTS.
+ * for GAME_STATE_RESULTS.
  */
 s32 IsResultsMessageFinished(void) {
     return IsTypewriterTextFinished(g_resultsScreenContext->messageText);

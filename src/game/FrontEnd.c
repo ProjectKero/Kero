@@ -390,7 +390,7 @@ static inline void DrawLanguageSelectBackground(FrontEndState *item) {
  * exit handlers - see ExitVsArenaState/ExitVsSetupState), resets the scene,
  * calls FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords
  * (the same pair ExitSaveScreenState and ExitJpTitleState call), then
- * InitSoundEngineState/ResetFontAtlases - the same per-level-entry cleanup
+ * ResetSaveData/ResetFontAtlases - the same per-level-entry cleanup
  * sequence as InitGashaponState/InitVsArenaState.
  *
  * Allocates the 0x500-byte FrontEndState (Z_Malloc, zeroed), sets its
@@ -408,7 +408,7 @@ void InitFrontEndState(void) {
     ResetScene(g_scene);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    InitSoundEngineState();
+    ResetSaveData();
     ResetFontAtlases();
 
     state = Z_Malloc(0x500);

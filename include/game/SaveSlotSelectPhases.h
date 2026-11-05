@@ -13,9 +13,9 @@
  * (SaveScreen.c) uses the same state struct with its own phase table. */
 typedef enum SaveSlotSelectPhase {
     SAVE_SLOT_SELECT_PHASE_INIT = 0,                /* SaveSlotPhaseInit: resets the picker and unmounts the card */
-    SAVE_SLOT_SELECT_PHASE_PROBE_CARD = 1,          /* ProbeSaveSlotSelectCard: waits for a card to show up in slot A */
-    SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW = 2, /* WaitAndFadeSaveSlotSelectTransition: fade out, then GAME_STATE_HOLE_PREVIEW */
-    SAVE_SLOT_SELECT_PHASE_EXIT_TO_FRONT_END = 3,   /* WaitAndFadeSaveSlotSelectTransition: fade out, then back to GAME_STATE_FRONT_END */
+    SAVE_SLOT_SELECT_PHASE_PROBE_CARD = 1,          /* SaveSlotPhaseProbeCard: waits for a card to show up in slot A */
+    SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW = 2, /* SaveSlotPhaseExit: fade out, then GAME_STATE_HOLE_PREVIEW */
+    SAVE_SLOT_SELECT_PHASE_EXIT_TO_FRONT_END = 3,   /* SaveSlotPhaseExit: fade out, then back to GAME_STATE_FRONT_END */
     SAVE_SLOT_SELECT_PHASE_MOUNT_CARD = 4,          /* SaveSlotPhaseMountCard */
     SAVE_SLOT_SELECT_PHASE_SCAN_CARD = 5,           /* SaveSlotPhaseScanCard: lists the card's files */
     SAVE_SLOT_SELECT_PHASE_READ_SAVE_FILE = 6,      /* SaveSlotPhaseReadSaveFile: loads "RibbitKing" into g_saveDataBuffer */

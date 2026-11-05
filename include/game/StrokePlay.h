@@ -48,7 +48,7 @@ void SetStrokePlayThrowKind(s32 kind);
 void SetStrokePlayRampGate(s32 rampUp);
 
 /* Set by OpSetUseEventTick: while nonzero, stroke play ticks its scene
- * through the shared per-actor-event tick instead of TickChampionSceneFrame. */
+ * through the shared per-actor-event tick instead of TickSceneFrame. */
 extern u8 g_useEventTick;
 
 extern u8 g_strokePlayThrowKind;

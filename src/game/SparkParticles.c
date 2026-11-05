@@ -478,7 +478,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
         mtx.m[3][1] = itemBytes->pos.y;
         mtx.m[3][2] = itemBytes->pos.z;
         SetChannelMtx(RS_MTX_MODEL, mtx.m);
-        blend = SetActorTexturedBlendState(item);
+        blend = BeginAdditiveParticleDraw(item);
         drawn = 1;
         sizeB = EvaluatePackedCurve(g_fadingRing0Height, 3, fade);
         DrawRingStrip(0x21, -0x100, 0.25f, 0.25f, 0.5f * sizeB,

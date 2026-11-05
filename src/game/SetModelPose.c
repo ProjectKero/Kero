@@ -2,7 +2,7 @@
 #include "game/Actor.h"
 #include "game/ShapeSkinning.h"
 #include "game/ModelExtraData.h"
-#include "game/SetActorReactionKindAndSwitchAnim.h"
+#include "game/SetModelPose.h"
 
 /**
  * @note Address: 0x800111F4
@@ -16,7 +16,7 @@
  * SetModelMarker) and use channels 3-6. Pose 6 and any other value
  * switch no channel.
  */
-void SetActorReactionKindAndSwitchAnim(Actor *actor, u32 kind) {
+void SetModelPose(Actor *actor, u32 kind) {
     s32 channelIndex = -1;
     ModelExtraData *extraData = actor->extraData;
 

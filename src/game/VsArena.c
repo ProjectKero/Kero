@@ -2043,7 +2043,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             FadeDownOverlay(&state->tabGlow[7], (1.0f / 15.0f));
         }
         state->bgScrollCounter += 1;
-        TickChampionSceneFrame(g_scene, (1.0f / 60.0f));
+        TickSceneFrame(g_scene, (1.0f / 60.0f));
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 60.0f));
     }
 }

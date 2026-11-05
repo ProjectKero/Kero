@@ -1067,7 +1067,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
             state->scroll -= 1.0f;
         }
 
-        TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
+        TickSceneFrame(g_scene, (1.0f / 30.0f));
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
     }
 }
@@ -1114,7 +1114,7 @@ void UpdateShopState(s32 elapsedFrames) {
                                   g_activeStockedItemTable[itemTabByte].desc,
                                   0x5757FF);
         RestoreRenderState();
-        DrawChampionSceneFrame(g_scene);
+        DrawSceneFrame(g_scene);
         SetScreenRenderState();
 
         BindActorShape(g_actorTable[4]);

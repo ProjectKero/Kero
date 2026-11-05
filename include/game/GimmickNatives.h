@@ -129,7 +129,7 @@ void OpResumeCloud(KeroFiber *unused, s32 *stack);
 void OpPauseCloud(KeroFiber *unused, s32 *stack);
 void OpInitCloud(KeroFiber *dest, s32 *stack);
 void OpSetSmushySpread(KeroFiber *dest, s32 *stack);
-void OpSetProjectileVelocity(KeroFiber *dest, s32 *stack);
+void OpSetSmushyLaunch(KeroFiber *dest, s32 *stack);
 void OpSpawnSmushyEmitter(KeroFiber *dest, s32 *stack);
 void OpResumeSmushy(KeroFiber *unused, s32 *stack);
 void OpPauseSmushy(KeroFiber *unused, s32 *stack);

@@ -240,7 +240,7 @@ typedef struct SaveDataBuffer {
 
 /* The active save slot: `&g_saveDataBuffer.slots[N]` for the selected
  * Memory Card slot N (0-3; slot 0 at boot until one is picked).
- * InitSoundEngineState points it at slot 0; game/SaveSlotSelect.c's
+ * ResetSaveData points it at slot 0; game/SaveSlotSelect.c's
  * SaveSlotPhasePickSlot repoints it at the slot the player selects,
  * creating a fresh record or reusing an existing one. g_saveDataBuffer is
  * copied to and from the memory card file's CRC32-checked save block

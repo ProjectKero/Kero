@@ -14,7 +14,7 @@ s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 ar
 void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg);
 void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *text, s32 colorArg);
 void BindTextRenderState(void);
-void InitSoundEngineState(void);
+void ResetSaveData(void);
 s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 void DrawSaveSlotSelectScreen(SaveSlotSelectState *state);
 s32 SaveSlotPhaseHold17(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
@@ -31,8 +31,8 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseMountCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 WaitAndFadeSaveSlotSelectTransition(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds);
-s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds);
+s32 SaveSlotPhaseExit(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds);
+s32 SaveSlotPhaseProbeCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds);
 s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel);
 

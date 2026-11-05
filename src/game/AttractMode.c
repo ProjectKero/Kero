@@ -19,7 +19,7 @@
 #include "game/SceneViewCameras.h"
 #include "game/Vec3Math.h"
 #include "game/SceneCamera.h"
-#include "game/SetActorReactionKindAndSwitchAnim.h"
+#include "game/SetModelPose.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/UnitAxes.h"
 #include "game/TextLinePair.h"
@@ -758,7 +758,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             }
         }
 
-        TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
+        TickSceneFrame(g_scene, (1.0f / 30.0f));
         TickLevelPicwickMenuApproachValues(&level->picwickMenu, (1.0f / 30.0f));
 
         {
@@ -829,7 +829,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
     UpdateRotatingTexMatrix();
     ResetRenderState();
-    DrawChampionSceneFrame(g_scene);
+    DrawSceneFrame(g_scene);
     DrawLevelEffectActors(ctx, g_scene);
     DrawLevelSlotHighlights(ctx, g_scene);
 

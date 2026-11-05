@@ -409,7 +409,7 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
  * Advances the scene by one frame of `dt`: event records, the sound
  * listener, the node tree's tick handlers, the views and the spawn records.
  */
-void TickChampionSceneFrame(Scene *scene, f32 dt) {
+void TickSceneFrame(Scene *scene, f32 dt) {
     scene->frameDt = dt;
     scene->elapsedTime += dt;
     scene->focusNode = NULL;
@@ -435,7 +435,7 @@ void TickChampionSceneFrame(Scene *scene, f32 dt) {
  * reverse direction, and the offset of a plane facing the eye just past the
  * centre.
  */
-void DrawChampionSceneFrame(Scene *scene) {
+void DrawSceneFrame(Scene *scene) {
     SceneView *view = scene->activeView;
     Actor *node;
 

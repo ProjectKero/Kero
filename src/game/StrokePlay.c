@@ -24,7 +24,7 @@
 #include "game/SceneViewCameras.h"
 #include "game/SceneCamera.h"
 #include "game/Vec3Math.h"
-#include "game/SetActorReactionKindAndSwitchAnim.h"
+#include "game/SetModelPose.h"
 #include "game/UnitAxes.h"
 #include "game/TextLinePair.h"
 #include "game/WidgetRecords.h"
@@ -627,7 +627,7 @@ static inline void SetLevelFadeColor(LevelData *level, f32 r, f32 g) {
  * 4) `g_useEventTick`/`g_strokePlayRampUp`/`g_strokePlayRamp` are 3 more of this
  *    state's own byte/float globals (parallel to Attract Mode's own
  *    `g_attractModeTime` accumulator): when `g_useEventTick` is clear,
- *    `TickChampionSceneFrame` ticks the scene normally; when set, the SAME
+ *    `TickSceneFrame` ticks the scene normally; when set, the SAME
  *    per-frame tick instead runs through
  *    `RunKeroVM(g_scene->vm)` (gated on
  *    `g_scene->vm != NULL`, the SAME per-scene
@@ -645,7 +645,7 @@ static inline void SetLevelFadeColor(LevelData *level, f32 r, f32 g) {
  * structurally identical to Champion's/Attract Mode's own equivalent block.
  *
  * The draw path is Champion's OWN full draw path, not Attract Mode's
- * reduced one: `DrawChampionSceneFrame`/`DrawLevelEffectActors`/`DrawLevelSlotHighlights`, the same trail-
+ * reduced one: `DrawSceneFrame`/`DrawLevelEffectActors`/`DrawLevelSlotHighlights`, the same trail-
  * quantization block, `SetRenderOption`
  * (`Z_COMPARE_ENABLE`/`Z_UPDATE_ENABLE` toggled off then back on around the
  * draw, exactly bracketing `DrawActiveWidgetRecords`/the `g_strokePlayRamp`-gated
@@ -736,7 +736,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             OnLevelPadTick(level->pads[3]);
 
             if (g_useEventTick == 0) {
-                TickChampionSceneFrame(g_scene, 0.033333335f);
+                TickSceneFrame(g_scene, 0.033333335f);
             } else if (g_scene->vm != NULL) {
                 RunKeroVM(g_scene->vm);
             }
@@ -790,7 +790,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     UpdateRotatingTexMatrix();
     ResetRenderState();
-    DrawChampionSceneFrame(g_scene);
+    DrawSceneFrame(g_scene);
     DrawLevelEffectActors(ctx, g_scene);
     DrawLevelSlotHighlights(ctx, g_scene);
 
@@ -2392,7 +2392,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * `g_strokePlayPhaseHandlers[6]`, a stroke play phase that frames the active player with
  * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase. State 0
  * claims scene view 1, takes the active player's actors off their parents
- * (SetActorReactionKindAndSwitchAnim on each non-NULL one), points the view
+ * (SetModelPose on each non-NULL one), points the view
  * at the player from the side of `g_actorTable[6]` and moves on to state 2,
  * picking the phase code at `ctx+0x778` by whether round data byte 0xF has
  * reached byte 0xC. State 1 waits for the player's actor to reach its state

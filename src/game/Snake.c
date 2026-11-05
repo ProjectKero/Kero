@@ -122,11 +122,8 @@ void ResumeSnake(Actor *actor) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Stores two raw floats into the actor's own extra-data buffer at
- * +0x3C/+0x40. Reached only through g_keroNatives via
- * ForwardScaledAngleParams1, which forwards a raw stack value
- * and a degrees-to-radians-converted stack float as the 2nd/3rd
- * args.
+ * Sets the Snake's launch speed and lift. Called by OpSetSnakeLaunch,
+ * which converts the lift from degrees to radians.
  */
 void SetSnakeLaunch(Actor *actor, f32 launchSpeed, f32 launchLift) {
     SnakeExtraData *extraData = actor->extraData;
@@ -149,7 +146,7 @@ void SetSnakeLaunch(Actor *actor, f32 launchSpeed, f32 launchLift) {
  * second timer. Then the target is moved two units to the player's side of
  * it, turned to face the player (flat), and the pad's event is started.
  */
-void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
+void StartSnakePopUp(Scene *scene, Actor *actor, SnakeState *state) {
     Actor *player;
     ModelExtraData *targetExtra;
     Actor *target;
@@ -227,7 +224,7 @@ static inline void FaceAwayFromCamera(Scene *scene, Actor *turned) {
  * sound. Either way the target starts its animation and a burst of pieces
  * (SpawnGrassBurst) is made over it.
  */
-void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
+void TickSnakeAmbientWait(Scene *scene, Actor *actor, SnakeState *state) {
     f32 targetX;
     Actor *target = state->target;
     ModelExtraData *targetExtra = target->extraData;
@@ -580,7 +577,7 @@ static inline void TickSnakeAmbientEmerge(Scene *scene, Actor *actor, SnakeState
  * the player and the target (or the launch aim) with FastSqrt and
  * FastInvSqrt. HOLD records, for each round, whether the bite
  * animation's time reached 750 (SetStickWiggleStage(round * 2 + reached)).
- * AMBIENT_WAIT and POP_UP are TickPieceBurstWait and SpawnPieceBurst.
+ * AMBIENT_WAIT and POP_UP are TickSnakeAmbientWait and StartSnakePopUp.
  *
  * Always finishes by advancing the target's animation by the frame's
  * `frameDt` and clearing `st->playerNear`; while `st->playerHeld` is set the
@@ -600,7 +597,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             TickSnakeAmbushWait(scene, actor, st);
             break;
         case SNAKE_PHASE_POP_UP:
-            SpawnPieceBurst(scene, actor, st);
+            StartSnakePopUp(scene, actor, st);
             break;
         case SNAKE_PHASE_EMERGE_ANIM:
             TickSnakeEmergeAnim(scene, actor, st);
@@ -685,7 +682,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             TickSnakeRetreatWait(scene, actor, st);
             break;
         case SNAKE_PHASE_AMBIENT_WAIT:
-            TickPieceBurstWait(scene, actor, st);
+            TickSnakeAmbientWait(scene, actor, st);
             break;
         case SNAKE_PHASE_AMBIENT_POP:
             TickSnakeSinkWhenDone(scene, actor, st);
@@ -712,7 +709,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
 
 /* Makes a grass burst (ACTOR_CODE_GRASS_BURST) on the Snake `target`'s
  * extents, position and scale, carrying `value`, its 64 blades started in
- * random directions. Used by both branches of TickPieceBurstWait. */
+ * random directions. Used by both branches of TickSnakeAmbientWait. */
 static void SpawnGrassBurst(Actor *target, s32 value) {
     Actor *burst = AllocActor(ACTOR_TYPE_SHAPE, target, -1);
     GrassBurst *grass;

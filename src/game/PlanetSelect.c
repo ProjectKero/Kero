@@ -253,7 +253,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
             state->helpOverlayHandle = NULL;
         }
 
-        TickChampionSceneFrame(scene, dt);
+        TickSceneFrame(scene, dt);
         UpdateActiveWidgetRecords(input, dt);
         UpdateActivePadTriggerPopupRecords(dt, input);
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

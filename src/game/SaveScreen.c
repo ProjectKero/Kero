@@ -1199,7 +1199,7 @@ void ExitSaveScreenState(void) {
  * when messageKind is 0 - runs the message box per-frame tick
  * (UpdateTypewriterText(state->typewriter, dt)) and, if the movie
  * (`state->movie`) is set, UpdateMovieState(state->movie); ticks
- * `TickChampionSceneFrame(scene, dt)`/UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords(dt, g_padStatus->
+ * `TickSceneFrame(scene, dt)`/UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords(dt, g_padStatus->
  * trg) (generic per-tick actor/pad housekeeping, same calls
  * SaveSlotSelectState/PlanetSelectState/WorldHubState's own
  * update loops make) and advances g_screenFadeOverlay/g_fadeState
@@ -1259,7 +1259,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
             state->prevMessageKind = state->messageKind;
         }
 
-        TickChampionSceneFrame(scene, dt);
+        TickSceneFrame(scene, dt);
         UpdateActiveWidgetRecords(g_padStatus->trg, dt);
         UpdateActivePadTriggerPopupRecords(dt, g_padStatus->trg);
 
