@@ -183,7 +183,7 @@ void *LoadLevelThread(void *arg) {
  * @note Size: 0x144
  * @note Match: 100%
  *
- * Allocates a single WorkerThreadBlock (see game/WorkerThread.h) used as both
+ * Allocates a single WorkerThreadBlock (see game/LoadLevelThread.h) used as both
  * the new OSThread's 0x4000-byte stack (growing down from &block->thread) and
  * the OSThread struct itself; zeroes the whole block, then creates a thread
  * running LoadLevelThread(level) at priority 0x11, suspended. Frees it and

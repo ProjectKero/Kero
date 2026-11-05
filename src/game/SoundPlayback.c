@@ -177,8 +177,8 @@ s32 LoadAndPlayAmbientTrackFromDvd(s32 channel, s32 trackIndex) {
 }
 
 /* g_ambientSoundChannelState is an 8-entry array (see
- * include/game/AmbientSoundChannelState.h): game/AmbientSoundChannel.c's
- * functions only touch slot [0]'s bytes 0-2, while this file uses each
+ * include/game/AmbientSoundChannelState.h): the ambient bus functions above
+ * only touch slot [0]'s bytes 0-2, while the track functions below use each
  * channel's `loadedTrackId`. */
 
 /**
@@ -765,11 +765,12 @@ void FadeMusicStreamVolume(s32 targetVolume, s32 durationMs) {
     SetMusicStreamVolumeRamp(targetVolume, durationMs);
 }
 
-/* An 8-entry array (see include/game/AmbientSoundChannelState.h). This
- * file only uses slot [0]'s `phase`/`activeChannelPlus1`/
- * `requestedChannelPlus1`: which physical channel the ambient bus is
- * driving. Slot [0]'s `loadedTrackId` belongs to the array-indexed
- * functions in game/AmbientSoundChannel_2.c. */
+/* An 8-entry array (see include/game/AmbientSoundChannelState.h). The
+ * ambient bus functions (SetAmbientSoundChannel and the fades) only use
+ * slot [0]'s `phase`/`activeChannelPlus1`/`requestedChannelPlus1`: which
+ * physical channel the ambient bus is driving. Every channel's
+ * `loadedTrackId` belongs to the track functions (FindAmbientTrackChannel,
+ * PlayAmbientTrack, ...). */
 AmbientSoundChannelState g_ambientSoundChannelState[8];
 
 void *g_songBankBuffer;

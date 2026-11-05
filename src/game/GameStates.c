@@ -313,7 +313,7 @@ void MainLoop(void) {
  *   +0x0C      LanguageMenuState languageMenu (0x1C bytes, see
  *              game/LanguageMenu.h)
  *   +0xC0      `records`: CardFileRecord[127] - the scanned card directory
- *              (game/CardFileRecordScan.c)
+ *              (ScanCardFileRecords, game/CardWorker.c)
  *   +0x2D4580  `workArea`: the CARD work area (CARD_WORKAREA_SIZE = 0xA000)
  *   +0x2DF580  `worker.stack`: the card worker thread's stack (u8[0x1000])
  *   +0x2DF9A0  `save.data`: where a found RibbitKing save file is read; it

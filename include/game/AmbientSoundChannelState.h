@@ -24,7 +24,7 @@ typedef enum AmbientChannelPhase {
 
 typedef struct AmbientSoundChannelState {
     s8 phase;                 /* +0x0: an AmbientChannelPhase (only ever touched on slot [0],
-                                * by game/AmbientSoundChannel.c) */
+                                * by the ambient channel functions in game/SoundPlayback.c) */
     s8 activeChannelPlus1;    /* +0x1: 0 = none (slot [0] only, see above) */
     s8 requestedChannelPlus1; /* +0x2: 0 = "stop", written by SetAmbientSoundChannel (slot [0] only) */
     s32 loadedTrackId;        /* +0x4: currently-loaded track ID on this hardware channel, or -1 if

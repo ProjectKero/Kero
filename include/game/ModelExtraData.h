@@ -10,7 +10,7 @@
 
 /* Actor.extraData for Actor.type == ACTOR_TYPE_MODEL, allocated via
  * AllocExtraBuffer(actor, 0x180, 0) in AllocActorFromKey and
- * InitActorFromTemplate (a separate init path from ActorTree.c's own
+ * InitActorFromTemplate (a separate init path from ActorTreeOps.c's own
  * per-type dispatch). The pad ranges are bytes whose use is unknown. */
 struct Actor;
 struct MotionSweep;

@@ -102,8 +102,8 @@ TexturedRect g_holePreviewMapRects[18] = {
  * SoundTestState's own InitSoundTestState), then re-syncs
  * live audio to the current save slot's own saved settings
  * (SetSoundMode/SetBgmVolume/SetSeVolume from
- * g_currentSaveSlot's real SaveSlotData fields, matching game/
- * OptionsMenu.c's own "back button" resync) and resets the ambient
+ * g_currentSaveSlot's real SaveSlotData fields, matching the options
+ * menu's own "back button" resync in game/FrontEnd.c) and resets the ambient
  * sound channel.
  */
 void InitHolePreviewState(void) {

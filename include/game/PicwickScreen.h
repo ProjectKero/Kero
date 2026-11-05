@@ -19,7 +19,7 @@ void UpdatePicwickScreenFrame(struct PicwickScreen *state, s32 frames);
  * UpdatePicwickScreenFrame, the outer pad-polling loop (PicwickState_2's
  * UpdatePicwickState forwards to that) as
  * `UpdatePicwickMenuGrid(state, state->pad0)`, the state's own cached
- * PadSlot. See src/game/PicwickMenuGrid.c for the full writeup. */
+ * PadSlot. See game/PicwickScreen.c for the full writeup. */
 void UpdatePicwickMenuGrid(struct PicwickScreen *state, PadSlot *pad);
 
 /* Picwick's own (game state 4) real top-level per-frame draw dispatcher -

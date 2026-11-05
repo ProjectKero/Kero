@@ -30,7 +30,7 @@
  *
  * `cardState` is a BootCardState (game/GameBoot.h): `records`
  * (CardFileRecord[CARD_MAX_FILE] at +0xC0) is the scanned directory
- * (game/CardFileRecordScan.c), and `workArea` (u8[CARD_WORKAREA_SIZE]) the
+ * (ScanCardFileRecords, game/CardWorker.c), and `workArea` (u8[CARD_WORKAREA_SIZE]) the
  * CARD work area SubmitCardMountJob hands to CARDMount. After it, an
  * anonymous union holds two uses of the same bytes: `worker.stack` is
  * StartCardWorkerThread's stack early on, and `save.data` the found

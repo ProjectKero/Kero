@@ -191,14 +191,14 @@ config.wibo_tag = "1.0.3"
 
 # This project never writes literal multibyte source characters - the
 # handful of retail strings that decode to Shift-JIS text (see
-# game/BannerLocalizedText.c and game/LocalizedText.c) are written as
+# game/LocalizedText.c) are written as
 # plain \xNN hex escapes, which are ordinary ASCII in the source file
 # regardless of what they decode to once compiled; separate Unicode
 # comments carry a human-readable transliteration. There is no actual
 # multibyte content anywhere in the source for sjiswrap's UTF-8->Shift-JIS
 # transcoding to do, and its encoding scanner can spuriously flag a real
 # Unicode comment (raw UTF-8 Japanese bytes look like malformed Shift-JIS
-# to a naive scanner) - see BannerLocalizedText.c's own history. Disabled
+# to a naive scanner). Disabled
 # project-wide rather than per-file.
 config.shift_jis = False
 
@@ -798,7 +798,7 @@ config.libs = [
             Object(Matching, "zlib/crc32.c"),
             Object(Matching, "game/CatalogDisplay.c"),
             Object(Matching, "game/LayoutCatalogDisplay.c"),
-            Object(NonMatching, "game/ResolveCourseHandle.c"),  # fn_800A150C (0x800A150C, size 0x36C): first-time decompile of a previously fully-unclaimed gap - the real per-course/state "resolve the raw DVD blob into g_resolvedCourseHandle, then build every actorManager-side table derived from it" step, sole caller game/fn_800AD458.c. Real 2-arg signature (actorManager, tableEntry), NOT the previous 0-arg placeholder - both a real dropped-argument-forwarding bug in fn_800AD458.c's own call site (arg1 was wrongly documented as dead) and a genuine dead-arg-forwarding read (actorManager arrives "for free" in r3). Also newly named 15 ResolvedCourseHandle fields (see that header's own top comment) previously all unconfirmed `pad0`/`pad64`. See file's own top comment for the full breakdown.
+            Object(NonMatching, "game/ResolveCourseHandle.c"),  # loads a course blob into g_resolvedCourseHandle and builds the scene tables from it
             Object(Matching, "game/LoadPoolNodeTree.c"),
             Object(Matching, "game/Quads.c"),
             Object(Matching, "game/GetActorWorldBounds.c"),
@@ -810,7 +810,7 @@ config.libs = [
             Object(Matching, "game/DrawNineSliceFrame.c"),
             Object(Matching, "game/VsArena.c"),
             Object(Matching, "game/SoundTest.c"),
-            Object(Matching, "game/ProjectActorDecal.c"),  # fn_800C6F68 (0x800C6F68, size 0x1B4): landed from the previously-unclaimed gap before game/OctreeCollision.c - but, unlike that unit (the mesh octree's clip and ray queries), this one is its own thing: appends a new marker-decal slot to a fixed 0x40-capacity array, lazily allocating a vertex-record list via fn_8012F588 (real 3-arg signature, already confirmed via game/FlushActorMarkerQueue.c's identical call), computing 5 corner-delta values via a real paired-single dot-product asm island (hand-transcribed, not hand-derived as scalar C, to avoid silently miscomputing), then handing them to fn_800C98C0 (real 4-arg signature already confirmed via game/fn_8004E574.c/game/DrawActorMarkerGeometry.c's own landed calls - m2c guessed a bogus 14-argument call here from live-but-unused registers, a real instance of the over-guessing bug class this project's playbook warns about). Only commits the new slot if fn_800C98C0 produced any vertex-record words. NonMatching - control flow/fields/callees confirmed correct via disasm.
+            Object(Matching, "game/ProjectActorDecal.c"),  # projects a marker decal onto the octree
             Object(Matching, "game/OctreeCollision.c"),
             Object(Matching, "game/SoundPlayback.c"),
             Object(Matching, "game/SoundSystem.c"),
@@ -889,7 +889,7 @@ config.libs = [
             Object(Matching, "game/Snake.c"),
             Object(Matching, "game/TargetWeb.c"),
             Object(Matching, "game/DrawShapePrimitiveListed.c"),
-            Object(Matching, "game/UpdateCallbackAnimation.c"),  # fn_8005A32C: kind 26 of UpdateMotionNode, calls the motion's optional callback.
+            Object(Matching, "game/UpdateCallbackAnimation.c"),  # kind 26 of UpdateAnimationNode: calls the node's optional callback
             Object(Matching, "game/CopyTexBindingCacheEntry.c"),
             Object(Matching, "game/GetSceneTextureId.c"),
             Object(Matching, "game/Chomp.c"),
@@ -949,7 +949,7 @@ config.libs = [
             Object(Matching, "game/Scene.c"),
             Object(Matching, "game/ActorMarkerQueue.c"),
             Object(Matching, "game/ModelKeyLookup.c"),
-            Object(NonMatching, "game/ParseResourceBlobAndComputeBounds.c"),  # fn_8013B5C4: first-time decompile (new split - previously unclaimed retail-passthrough range with no source file at all). Sibling of fn_8013B860.c/fn_8013B968.c but a different shape: parses a whole raw resource blob into ONE combined Z_Malloc'd allocation (own 0x60-byte header + copied data, not a separate bump-pool node) and computes an elementwise min/max bounding box over a table of flagged records inside it. See file's own comment for the full disasm-verified 3-pass breakdown. VERIFIED via elfutil.py diff --full on a freshly rebuilt object: byte-length-EXACT (0x29C/668 bytes) but 87/170 raw instruction mismatches (raw_bytes_match confirms 86 real differences) - every mismatch is a pure register-number/addressing-mode substitution, zero control-flow/call-argument/offset differences. Permuter tried (~14000 iterations, 1600->1185 best score) and plateaued short of 0 - not chased further.
+            Object(NonMatching, "game/ParseResourceBlobAndComputeBounds.c"),  # register-only mismatches; see the file's comment
             Object(Matching, "game/ModelKeyTable.c"),
             Object(NonMatching, "game/SweepCollision.c"),
             Object(Matching, "game/TextureCacheLoad.c"),

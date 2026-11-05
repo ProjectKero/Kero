@@ -88,7 +88,7 @@ typedef struct LightDesc {
 } LightDesc;
 
 /* Per-channel GXSetChanCtrl/AmbColor/MatColor parameters
- * (g_renderState.channelCtrl[4], 0xD bytes, see MessageChannelParams.c). */
+ * (g_renderState.channelCtrl[4], 0xD bytes, set by SetChannelParams in game/RenderPipeline.c). */
 typedef struct ChannelCtrlRecord {
     u8 enable;        /* GXSetChanCtrl enable; also the light mask */
     u8 ambSrc;        /* GXColorSrc */

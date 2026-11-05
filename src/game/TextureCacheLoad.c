@@ -58,8 +58,8 @@ s32 LoadTextureCacheEntryWithAlpha(TextureCacheEntry *entry, void *image, s32 un
  * `entry` is a TextureCacheEntry: `image` gets `srcPtr`, and `boundIndex`
  * is the texture-cache index passed to GetTextureCacheSlot
  * (the same RenderState.texBindingCache, +0x1168 - include/game/
- * RenderPipelineState.h - texture-array lookup used by game/
- * MessageTextureCache.c). Calls LoadTextureCacheEntry(entry, 1, flags|0x100)
+ * RenderPipelineState.h - texture-array lookup used by GetTextureCacheSlot in
+ * game/TexCacheEntries.c). Calls LoadTextureCacheEntry(entry, 1, flags|0x100)
  * up front (a mode/state setter of some
  * kind). If the slot (a DrawItemList) exists
  * and has items: resets `transparency` to 0.0f, clears the first item's

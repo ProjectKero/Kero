@@ -33,7 +33,7 @@ typedef struct CardFileRecord {
  * StopCardWorkerThread.
  *
  * `result`, `jobSize`, `freeBytes`, `freeFileCount` and `sectorSize` each
- * have a getter (GetCardWorkerResult, GetCardJobSize, CardWorkerStateGetters.c).
+ * have a getter (GetCardWorkerResult, GetCardJobSize, game/CardWorker.c).
  *
  * `records`/`recordCount` are the directory cache: rebuilt by job 4
  * (ScanCardFileRecords), updated by job 8 (WriteCardFileByName), compacted

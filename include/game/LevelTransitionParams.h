@@ -133,8 +133,8 @@ typedef struct {
  *    LevelTransitionPlayerRecord above.
  *  - mode0/mode1: a small {icon?,name?} or similar pair, written directly
  *    by OpStartTutorialPreset/AdvanceAttractModeCourse (game/AttractMode.c)/
- *    ForwardLevelTransitionFields0x94.c (from an actor-event `list[-1]`/
- *    `list[-2]` pair) and by SortLevelTransitionPlayers (game/LevelTransition.c) (from a `g_holeModePairs`
+ *    OpSetLevelTransitionModes (from the script's stack[-1]/
+ *    stack[-2] pair) and by SortLevelTransitionPlayers (game/LevelTransition.c) (from a `g_holeModePairs`
  *    lookup table indexed by a save-slot-derived value); reset to -1/-1
  *    (none) by InitWorldHubState and PlanetSelectState.
  *    Read by PickAttractModeKinds (game/AttractMode.c), which treats a

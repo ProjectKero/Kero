@@ -239,7 +239,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * `ResetFontAtlases`, `SetDvdReadMode(1)` - see InitVsArenaState/
  * InitVsSetupState), then `LoadStateScene(g_scene, &g_stateAssetTable[3],
  * 0, 0)` - the same "populate scene from template list" helper
- * game/PicwickState.c and ShopState call with their own index.
+ * InitPicwickState and InitShopState call with their own index.
  *
  * `state->0x14` ("child", see ExitGashaponState) is set from
  * `SpawnSceneModel(g_scene, &g_gashpongMsfPath, &kGashaponStateRodata[0x2C])`;

@@ -104,7 +104,7 @@ void AddTargetBox(s32 table, s32 index, f32 halfX, f32 halfZ) {
  * @note Match: 100%
  *
  * Empties the target zone sets: the ring sets (g_targetRings) and the box
- * sets (g_targetBoxes) of game/TargetZoneSets.c.
+ * sets (g_targetBoxes) defined in game/Target.c.
  */
 void ResetTargetZoneSets(void) {
     memset(g_targetRings.sets, 0, sizeof(g_targetRings.sets));

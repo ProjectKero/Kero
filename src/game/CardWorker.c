@@ -614,7 +614,7 @@ s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *buffe
  *
  * Submits opcode 8 to the card worker thread (game/CardWorker.c) -
  * delegates entirely to WriteCardFileByName(channel,
- * fileStat, data) (game/CardFileRecordScan.c). Real callers (SaveScreenPhaseWriteSaveFile,
+ * fileStat, data) (ScanCardFileRecords, game/CardWorker.c). Real callers (SaveScreenPhaseWriteSaveFile,
  * game/SaveSlotSelect.c) always pass the SAME per-entry filename
  * buffer offset (`state+0x4A0`) that SubmitCardReadByNameJob is
  * called with elsewhere for the matching table entry - the

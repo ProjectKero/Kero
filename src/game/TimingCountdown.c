@@ -106,7 +106,7 @@ void StopTimingCountdown(s32 value) {
  * g_timingCountdown's own +0x2 byte is 0, else the clamped (to +/-0x7fff) absolute
  * difference between g_timingCountdown's own +0xc and +0x8 s32 fields. Same
  * g_timingCountdown global as StopTimingCountdown below. The signature has an
- * s32 argument (see game/GetTimingPressError.h) even though this body never reads it.
+ * s32 argument (see game/TimingCountdown.h) even though this body never reads it.
  */
 s32 GetTimingPressError(s32 unused) {
     TimingCountdown *ptr = &g_timingCountdown;

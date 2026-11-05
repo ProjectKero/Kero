@@ -1082,7 +1082,7 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
  * NULL, PADStatus.err != PAD_ERR_NO_CONTROLLER) - NULL otherwise. Used
  * both to fetch a connected pad's input and, via its NULL/non-NULL
  * result alone, as a plain "is this index a connected controller"
- * predicate (VsArenaStateCluster.c's own ENTRY/ASSIGN-PLAYERS join
+ * predicate (the ENTRY/ASSIGN-PLAYERS join
  * scans).
  */
 PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex) {

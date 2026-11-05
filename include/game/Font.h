@@ -113,7 +113,7 @@ extern TexturePair *g_bootImages;
  * no line at that slot. msgType has a 5th slot (a generic fatal-error
  * message) that PollForResetOrDiscError's switch never reaches. Languages
  * are Japanese, English, Spanish, French, German, Italian (see
- * MessageStrings.c). The table is 0x25C bytes: the [6][5][5] pointer array
+ * game/LocalizedText.c). The table is 0x25C bytes: the [6][5][5] pointer array
  * plus a trailing pad word. */
 typedef struct MessageStringTable {
     char* rows[6][5][5];

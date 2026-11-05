@@ -48,7 +48,7 @@ ActorPool *AllocActorPool(s32 count) {
  * array's fixed CAPACITY (0x400 here), while +8 is a separate live-count
  * that starts at 0 and only grows as actors are allocated - different
  * fields of the same 0x10-byte header. The header's +0 field is set by
- * SetActorPoolShapeTable (game/ShapeVertexBuffers.c) right after
+ * SetActorPoolShapeTable (game/ShapeSkinning.c) right after
  * allocation to point at a companion 0x200-entry word array
  * (AllocShapeTable's g_scene+0x4C).
  */

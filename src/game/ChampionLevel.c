@@ -3099,8 +3099,8 @@ void DrawDebugHighlightRect(ViewportRect *rect, SceneView *actorObj, f32 x0, f32
     SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, COLOR_ALPHA_UPDATE_ALL);
 }
 
-/* shared message/UI GX-render-state-cache blob - see MessageChannelParams.c
- * (SetChannelParams). */
+/* shared message/UI GX-render-state-cache blob - see SetChannelParams
+ * (game/RenderPipeline.c). */
 
 /**
  * @note Address: 0x80007700

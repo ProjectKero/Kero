@@ -365,9 +365,7 @@ void TransformPoints(register void *mtx, register void *dst, register void *src,
  * row-vector*matrix multiply-accumulate idiom (ps_muls0/ps_madds0/ps_madds1),
  * writing 4 output rows to `dst`. Not the SDK's PSMTXConcat, which works on
  * 3x4 Mtx (0x30 bytes); this one works on 4x4 (0x40-byte) matrices, e.g.
- * Mtx44. Called from game/DrawEngineFlush.c and ApplyDrawItemList as
- * `ConcatMtx44(dst, rowSrc, heldMtx)` (their `base`/`src` parameters are
- * rowSrc/heldMtx). Gekko paired-single asm.
+ * Mtx44. Called as `ConcatMtx44(dst, rowSrc, heldMtx)`. Gekko paired-single asm.
  */
 void ConcatMtx44(register void *dst, register void *rowSrc, register void *heldMtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
