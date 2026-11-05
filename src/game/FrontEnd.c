@@ -772,8 +772,8 @@ s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSecond
  * @note Size: 0x8
  * @note Match: 100%
  *
- * FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN of g_frontEndPhaseHandlers (see
- * g_frontEndPhaseHandlers): always forwards straight to FRONT_END_PHASE_TITLE_SCREEN
+ * FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN of g_frontEndPhaseHandlers:
+ * always forwards straight to FRONT_END_PHASE_TITLE_SCREEN
  * (UpdateTitleScreenState's post-confirm delay). No phase is known to
  * enter it.
  */
