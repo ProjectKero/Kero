@@ -145,7 +145,8 @@ u8 g_resultsCostumes[CHARACTER_COUNT] = {
     0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F, 0x0F, 0x12, 0x16, 0x17,
 };
 
-/* The results screen's phases, indexed by ResultsScreenContext.phase
+/* The results screen's phase handlers in ResultsPhase order, indexed by
+ * ResultsScreenContext.phase
  * (UpdateResultsState). */
 ResultsPhaseHandler g_resultsPhaseHandlers[8] = {
     UpdateResultsLeavePhase,
@@ -718,7 +719,7 @@ void UpdateResultsState(s32 elapsedFrames) {
  * @note Size: 0x84
  * @note Match: 100%
  *
- * g_resultsPhaseHandlers[0]: waits for A, then leaves the results screen
+ * RESULTS_PHASE_LEAVE: waits for A, then leaves the results screen
  * for the front end (exitReason 2) or the world hub. While an actor event
  * is running (the event records' +0x4D4 word), or when flags bit 0x10 is
  * set (which it clears), the press is ignored for this frame.
@@ -857,7 +858,7 @@ Actor *SpawnCharacterActor(Character character) {
  * @note Address: 0x80070E3C
  * @note Match: 100%
  *
- * g_resultsPhaseHandlers[1]: stays put.
+ * RESULTS_PHASE_IDLE: stays put.
  */
 s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 
@@ -870,7 +871,7 @@ s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * @note Size: 0xD4
  * @note Match: 100%
  *
- * Results phase 2: fades the screen out and leaves the results state: back to
+ * RESULTS_PHASE_FADE_OUT: fades the screen out and leaves the results state: back to
  * the front end after exit reasons 2, 4 and 5, to the world hub otherwise.
  */
 s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
@@ -902,7 +903,7 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * @note Size: 0x3F0
  * @note Match: 100%
  *
- * Results phase 3: reveals each player's time one digit column at a time,
+ * RESULTS_PHASE_DIGIT_REVEAL: reveals each player's time one digit column at a time,
  * every half second (0.5f), each column rolling up from blank to its
  * digit. Step 0 clears the digit state, writes every player's time as digits,
  * starts the tally sound and leaves the screen flagged as busy (flags bit 2,
@@ -996,7 +997,7 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
  * @note Size: 0x238
  * @note Match: 100%
  *
- * Results phase 4: rolls each player's score-bonus digits from their old to
+ * RESULTS_PHASE_DIGIT_ROLL: rolls each player's score-bonus digits from their old to
  * their new values (the same roll as the tally, with a plain 0-9 wrap), over
  * 1.5f seconds. Step 0 loads the targets and starts the tally sound;
  * the sound stops when the roll finishes.
@@ -1069,7 +1070,7 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt)
  * @note Size: 0x400
  * @note Match: 100%
  *
- * Results phase 5: the score tally. Step 0 hands every other player's time to
+ * RESULTS_PHASE_TALLY: the score tally. Step 0 hands every other player's time to
  * the winner (capped at 999999), turns each player's time into the digits to
  * roll to (keeping the old ones to roll from), credits the winner's score
  * record and the money counter, starts the tally sound and moves on. Every
@@ -1187,7 +1188,7 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * @note Size: 0x2D8
  * @note Match: 100%
  *
- * Results phase 6: the screen's prompt. Step 0 resets the characters'
+ * RESULTS_PHASE_POPUP: the screen's prompt. Step 0 resets the characters'
  * extras (character 0 gets the draw-flag bits, characters 1, 2 and 5 a reset
  * basis) and moves on; steps 2 and 3 open a two-item popup (one text pair per step
  * parity, in the current language) and clear the winner; steps 4 and 5 time
@@ -1279,7 +1280,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * @note Size: 0xB4
  * @note Match: 100%
  *
- * g_resultsPhaseHandlers[7]: counts moneyCounter up from moneyStart to
+ * RESULTS_PHASE_MONEY_COUNT: counts moneyCounter up from moneyStart to
  * moneyClamped over two seconds, then holds it there.
  */
 s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
@@ -1415,7 +1416,8 @@ void AssignResultsPlaceBanners(s32 show) {
  *
  * Query the results screen's event scripts use: `kind` picks a value out of
  * the results context or the level transition parameters. 0 is the
- * character count minus one; 1 is bit 0 of the flags while in phase 3; 2 and
+ * character count minus one; 1 is bit 0 of the flags while in
+ * RESULTS_PHASE_DIGIT_REVEAL; 2 and
  * 3 are AwardRandomBonus and FindBestTimePlayer; 4 maps the exit reason (1 -> 1,
  * 7 -> 2, 0 -> 3, else 0); 5 is the winner; 6 is the exit reason itself.
  * Anything else gives 0.
@@ -1742,14 +1744,15 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
  * and 2: the score tally):
  *  - the banner rectangle;
- *  - the money counter, in phases 2, 6 (from its third frame, once there is a
- *    winner) and 7: the save slot's money plus the tally's, at most 999999,
+ *  - the money counter, in RESULTS_PHASE_FADE_OUT, RESULTS_PHASE_POPUP (from
+ *    its third frame, once there is a winner) and RESULTS_PHASE_MONEY_COUNT: the save slot's money plus the tally's, at most 999999,
  *    as up to six digits drawn right to left from x 60 in steps of 12;
  *  - in the other phases the score tally, one row per player (the rectangle
  *    row picked by the player count), six digit columns each. A settled digit
  *    is drawn whole; a rolling one is two quads, the digit going out and the
  *    next one coming in, each cut by the roll and slid vertically;
- *  - the award icons of the players' scale records, then (phase 6, flag 8)
+ *  - the award icons of the players' scale records, then
+ *    (RESULTS_PHASE_POPUP, flag 8)
  *    the award picture from the second texture.
  */
 void DrawResultsScreen(ResultsScreenContext *ctx) {
