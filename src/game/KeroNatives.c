@@ -28,7 +28,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/Vec3Math.h"
 #include "game/UnitAxes.h"
-#include "game/ShapeVertexBuffers.h"
 #include "game/SceneLightResource.h"
 #include "game/SaveSlotState.h"
 #include "game/SetUnlockFlag.h"

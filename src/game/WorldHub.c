@@ -78,7 +78,7 @@
 #include "game/DvdReadMode.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/LoadLevelThread.h"
-#include "game/ShapeVertexBuffers.h"
+#include "game/ShapeSkinning.h"
 #include "game/TextureCacheLoad.h"
 #include "game/MathConstants.h"
 #include "dolphin/gx/GXEnum.h"

@@ -41,7 +41,6 @@
 #include "game/ShapeTable.h"
 #include "game/ParticleTasks.h"
 #include "game/ModelKeyTable.h"
-#include "game/ShapeVertexBuffers.h"
 #include "game/ActorMarkerQueue.h"
 #include "game/TexBindingCache.h"
 #include "game/MathConstants.h"

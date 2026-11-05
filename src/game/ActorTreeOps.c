@@ -21,7 +21,6 @@
 #include "game/Octree.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/SceneSound.h"
-#include "game/ShapeVertexBuffers.h"
 #include "game/AnimSkeleton.h"
 #include "game/ModelExtraData.h"
 #include "game/ShapeSkinning.h"

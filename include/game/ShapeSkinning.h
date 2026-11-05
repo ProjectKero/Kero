@@ -8,6 +8,8 @@
 #include "game/ModelExtraData.h"
 #include "game/ShapeRecord.h"
 #include "game/SkinnedMeshEntry.h"
+#include "game/ActorPool.h"
+#include "game/PoolNodeList.h"
 
 /* Writes the world position of attach point `indices[i]` of the render slot
  * `actor` to `out[i]` for each of `count` indices (a point past the model's
@@ -31,5 +33,15 @@ void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *po
 
 /* The posed bone matrices of the skeleton being drawn (PoseActorSkeleton). */
 extern Mtx44 g_boneMatrices[64];
+
+void *AllocShapeVertexBuffer(ParsedBlobHeader *model);
+
+void FreeActorVertexBuffer(Actor *actor);
+
+void RebaseShapeTextureIds(ShapeRecord *shape, u16 firstTexBindingIndex);
+
+void SetActorPoolShapeTable(ActorPool *pool, struct ShapeTable *shapeTable);
+
+ShapeRecord *SetModelShapeHidden(Actor *actor, s32 index, BOOL visible);
 
 #endif

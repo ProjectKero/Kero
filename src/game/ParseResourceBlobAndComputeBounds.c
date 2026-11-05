@@ -6,7 +6,7 @@
 #include "game/RebaseDrawItemTextures.h"
 #include "doom/z_zone.h"
 #include "game/RenderPipelineState.h"
-#include "game/ShapeVertexBuffers.h"
+#include "game/ShapeSkinning.h"
 #include "game/DrawItemList.h"
 #include "game/TexCacheEntries.h"
 #include "game/TexBindingCache.h"

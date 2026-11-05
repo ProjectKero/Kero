@@ -47,7 +47,7 @@
 #include "game/TextLinePair.h"
 #include "game/FrontEnd.h"
 #include "game/PoolNodeList.h"
-#include "game/ShapeVertexBuffers.h"
+#include "game/ShapeSkinning.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DvdReadMode.h"
 #include "game/GameSystem.h"
