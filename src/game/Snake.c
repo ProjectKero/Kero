@@ -367,10 +367,203 @@ static inline void LaunchSnakeCaptive(Actor **rec, SnakeState *st, u16 *idx, Vec
     }
 }
 
+/* SNAKE_PHASE_DORMANT: hidden; ambient wandering starts when there is no player, an ambush when one is near. */
+static inline void TickSnakeDormant(Scene *scene, Actor *actor, SnakeState *st) {
+    Actor *rec;
+
+    rec = st->target;
+    if (GetLevelPlayer() == NULL) {
+        rec->pos = actor->pos;
+        {
+            f32 adjusted;
+            if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
+                rec->pos.y = adjusted;
+            }
+        }
+        st->state = SNAKE_PHASE_AMBIENT_WAIT;
+    } else if (!(g_levelData->flags & (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_FORCE_ADVANCE)) && (st->playerNear != 0)) {
+        st->state = SNAKE_PHASE_AMBUSH_WAIT;
+    }
+}
+
+/* SNAKE_PHASE_EMERGE_ANIM: the pop-up animation plays; at its end event 2. */
+static inline void TickSnakeEmergeAnim(Scene *scene, Actor *actor, SnakeState *st) {
+    Actor *rec;
+    ModelExtraData *obj;
+
+    rec = st->target;
+    obj = rec->extraData;
+
+    if (obj->flags & MODEL_ANIM_DONE) {
+        SwitchAnimChannel(rec, 0);
+        obj->flags &= ~MODEL_ANIM_HOLD;
+        st->state = SNAKE_PHASE_CHASE;
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 2);
+    }
+}
+
+/* SNAKE_PHASE_RETREAT_ANIM: the retreat animation plays. */
+static inline void TickSnakeRetreatAnim(Scene *scene, Actor *actor, SnakeState *st) {
+    Actor *rec;
+    Actor *player = g_levelData->player;
+    u16 idx;
+    Vec pos;
+
+    rec = st->target;
+    idx = 0;
+
+    GetAttachPointPositions(rec, 1, &idx, &pos, 0);
+    player->pos = pos;
+    if (((ModelExtraData *) rec->extraData)->flags & MODEL_ANIM_DONE) {
+        SwitchAnimChannel(rec, 6);
+        st->state = SNAKE_PHASE_RETREAT_WAIT;
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 9);
+    }
+}
+
+/* SNAKE_PHASE_AMBIENT_POP and SNAKE_PHASE_AMBIENT_RETREAT: once the animation ends, hides the
+ * target and waits 15 to 35 seconds (AMBIENT_WAIT); a player appearing sends it home at once. */
+static inline void TickSnakeSinkWhenDone(Scene *scene, Actor *actor, SnakeState *st) {
+    Actor *rec;
+    ModelExtraData *obj;
+
+    rec = st->target;
+    obj = rec->extraData;
+
+    if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
+        HideTargetAtHome(rec, st);
+    } else if (obj->flags & MODEL_ANIM_DONE) {
+        rec->flags = (rec->flags | ACTOR_FLAG_HIDDEN);
+        st->timer = ((20.0f * MTRandomFloat()) + 15.0f);
+        st->state = SNAKE_PHASE_AMBIENT_WAIT;
+    }
+}
+
+/* SNAKE_PHASE_AMBIENT_WALK: walks for three animation cycles. */
+static inline void TickSnakeAmbientWalk(Scene *scene, Actor *actor, SnakeState *st) {
+    Actor *rec;
+    s32 *flags;
+    f32 dt;
+
+    rec = st->target;
+    flags = rec->extraData;
+    dt = scene->frameDt;
+
+    if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
+        HideTargetAtHome(rec, st);
+    } else {
+        rec->pos.x = 0.5f * rec->rot[2].x * dt + rec->pos.x;
+        rec->pos.z = 0.5f * rec->rot[2].z * dt + rec->pos.z;
+        FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
+        if (*flags & MODEL_ANIM_DONE) {
+            u8 count;
+            *flags &= ~MODEL_ANIM_DONE;
+            count = (st->counter = st->counter + 1);
+            if (count < 3U) {
+                SwitchAnimChannel(rec, 0);
+            } else {
+                SwitchAnimChannel(rec, 6);
+                st->state = SNAKE_PHASE_AMBIENT_RETREAT;
+            }
+        }
+    }
+}
+
+/* SNAKE_PHASE_AMBUSH_WAIT: waits for the player to rest, then holds it. */
+static inline void TickSnakeAmbushWait(Scene *scene, Actor *actor, SnakeState *st) {
+    Actor *rec;
+    Actor *player = g_levelData->player;
+
+    rec = st->target;
+
+    if ((player == NULL) || (g_levelData->flags & (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_FORCE_ADVANCE))) {
+        st->state = SNAKE_PHASE_DORMANT;
+    } else {
+        ModelExtraData *anim = player->extraData;
+        if (anim->pose == MOVEMENT_POSE_RESTING) {
+            anim->pose = MOVEMENT_POSE_CARRIED;
+            st->state = SNAKE_PHASE_POP_UP;
+            st->playerHeld = 1U;
+            rec->pos.x = st->home.x;
+            rec->pos.y = st->home.y;
+            rec->pos.z = st->home.z;
+            FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
+            StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 1);
+        }
+    }
+}
+
+/* SNAKE_PHASE_CHASE: moves toward the player until within one unit. */
+static inline void TickSnakeChase(Scene *scene, Actor *actor, SnakeState *st) {
+    Actor *rec;
+    f32 dt = scene->frameDt;
+    Actor *player = GetLevelPlayer();
+    f32 dx;
+    f32 dz;
+    f32 dist;
+
+    rec = st->target;
+
+    rec->pos.x = ((rec->rot[2].x * dt) + rec->pos.x);
+    {
+        f32 vz = rec->rot[2].z;
+        rec->pos.z = ((vz * dt) + rec->pos.z);
+        {
+            f32 adjusted;
+            if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
+                rec->pos.y = adjusted;
+            }
+        }
+    }
+
+    dx = player->pos.x - rec->pos.x;
+    dz = player->pos.z - rec->pos.z;
+    dist = FastSqrt(dx * dx + dz * dz);
+
+    if (dist <= 1.0f) {
+        s32 *flags;
+        SwitchAnimChannel(rec, 3);
+        flags = rec->extraData;
+        *flags |= MODEL_ANIM_HOLD;
+        st->state = SNAKE_PHASE_BITE;
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 3);
+    }
+}
+
+/* SNAKE_PHASE_RETREAT_WAIT: hides once the player is gone and the animation ends. */
+static inline void TickSnakeRetreatWait(Scene *scene, Actor *actor, SnakeState *st) {
+    Actor *rec;
+    ModelExtraData *obj;
+
+    rec = st->target;
+    obj = rec->extraData;
+
+    if ((GetLevelPlayer() == NULL) && (obj->flags & MODEL_ANIM_DONE)) {
+        HideTargetAtHome(rec, st);
+    }
+}
+
+/* SNAKE_PHASE_AMBIENT_EMERGE: pops up facing a random way. */
+static inline void TickSnakeAmbientEmerge(Scene *scene, Actor *actor, SnakeState *st) {
+    Actor *rec;
+    ModelExtraData *obj;
+
+    rec = st->target;
+    obj = rec->extraData;
+
+    if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
+        HideTargetAtHome(rec, st);
+    } else if (obj->flags & MODEL_ANIM_DONE) {
+        SwitchAnimChannel(rec, 0);
+        st->counter = 0U;
+        st->state = SNAKE_PHASE_AMBIENT_WALK;
+    }
+}
+
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 99.49% (fuzzy) 69 (objcmp) 69 (rawdiff) equivalent
+ * @note Match: 99.49% (fuzzy) 11 (objcmp) 11 (rawdiff) equivalent
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (SFX_SNAKE_BITE, then SFX_SNAKE_HOLD), holds it at its mouth while the player shakes the
@@ -399,96 +592,21 @@ s32 TickSnake(Scene *scene, Actor *actor) {
 
     if (st->pauseCount == 0) {
         switch (st->state) {
-        case SNAKE_PHASE_DORMANT: {
-            rec = st->target;
-            if (GetLevelPlayer() == NULL) {
-                rec->pos = actor->pos;
-                {
-                    f32 adjusted;
-                    if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
-                        rec->pos.y = adjusted;
-                    }
-                }
-                st->state = SNAKE_PHASE_AMBIENT_WAIT;
-            } else if (!(g_levelData->flags & (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_FORCE_ADVANCE)) && (st->playerNear != 0)) {
-                st->state = SNAKE_PHASE_AMBUSH_WAIT;
-            }
+        case SNAKE_PHASE_DORMANT:
+            TickSnakeDormant(scene, actor, st);
             break;
-        }
-        case SNAKE_PHASE_AMBUSH_WAIT: {
-            Actor *player = g_levelData->player;
-
-            rec = st->target;
-
-            if ((player == NULL) || (g_levelData->flags & (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_FORCE_ADVANCE))) {
-                st->state = SNAKE_PHASE_DORMANT;
-            } else {
-                ModelExtraData *anim = player->extraData;
-                if (anim->pose == MOVEMENT_POSE_RESTING) {
-                    anim->pose = MOVEMENT_POSE_CARRIED;
-                    st->state = SNAKE_PHASE_POP_UP;
-                    st->playerHeld = 1U;
-                    rec->pos.x = st->home.x;
-                    rec->pos.y = st->home.y;
-                    rec->pos.z = st->home.z;
-                    FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                    StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 1);
-                }
-            }
+        case SNAKE_PHASE_AMBUSH_WAIT:
+            TickSnakeAmbushWait(scene, actor, st);
             break;
-        }
         case SNAKE_PHASE_POP_UP:
             SpawnPieceBurst(scene, actor, st);
             break;
-        case SNAKE_PHASE_EMERGE_ANIM: {
-            ModelExtraData *obj;
-
-            rec = st->target;
-            obj = rec->extraData;
-
-            if (obj->flags & MODEL_ANIM_DONE) {
-                SwitchAnimChannel(rec, 0);
-                obj->flags &= ~MODEL_ANIM_HOLD;
-                st->state = SNAKE_PHASE_CHASE;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 2);
-            }
+        case SNAKE_PHASE_EMERGE_ANIM:
+            TickSnakeEmergeAnim(scene, actor, st);
             break;
-        }
-        case SNAKE_PHASE_CHASE: {
-            f32 dt = scene->frameDt;
-            Actor *player = GetLevelPlayer();
-            f32 dx;
-            f32 dz;
-            f32 dist;
-
-            rec = st->target;
-
-            rec->pos.x = ((rec->rot[2].x * dt) + rec->pos.x);
-            {
-                f32 vz = rec->rot[2].z;
-                rec->pos.z = ((vz * dt) + rec->pos.z);
-                {
-                    f32 adjusted;
-                    if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
-                        rec->pos.y = adjusted;
-                    }
-                }
-            }
-
-            dx = player->pos.x - rec->pos.x;
-            dz = player->pos.z - rec->pos.z;
-            dist = FastSqrt(dx * dx + dz * dz);
-
-            if (dist <= 1.0f) {
-                s32 *flags;
-                SwitchAnimChannel(rec, 3);
-                flags = rec->extraData;
-                *flags |= MODEL_ANIM_HOLD;
-                st->state = SNAKE_PHASE_BITE;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 3);
-            }
+        case SNAKE_PHASE_CHASE:
+            TickSnakeChase(scene, actor, st);
             break;
-        }
         case SNAKE_PHASE_BITE: {
             Actor *player = GetLevelPlayer();
 
@@ -559,110 +677,27 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             LaunchSnakeCaptive(&rec, st, &idx, &pos, player);
             break;
         }
-        case SNAKE_PHASE_RETREAT_ANIM: {
-            Actor *player = g_levelData->player;
-            u16 idx;
-            Vec pos;
-
-            rec = st->target;
-            idx = 0;
-
-            GetAttachPointPositions(rec, 1, &idx, &pos, 0);
-            player->pos = pos;
-            if (((ModelExtraData *) rec->extraData)->flags & MODEL_ANIM_DONE) {
-                SwitchAnimChannel(rec, 6);
-                st->state = SNAKE_PHASE_RETREAT_WAIT;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 9);
-            }
+        case SNAKE_PHASE_RETREAT_ANIM:
+            TickSnakeRetreatAnim(scene, actor, st);
             break;
-        }
-        case SNAKE_PHASE_RETREAT_WAIT: {
-            ModelExtraData *obj;
-
-            rec = st->target;
-            obj = rec->extraData;
-
-            if ((GetLevelPlayer() == NULL) && (obj->flags & MODEL_ANIM_DONE)) {
-                HideTargetAtHome(rec, st);
-            }
+        case SNAKE_PHASE_RETREAT_WAIT:
+            TickSnakeRetreatWait(scene, actor, st);
             break;
-        }
         case SNAKE_PHASE_AMBIENT_WAIT:
             TickPieceBurstWait(scene, actor, st);
             break;
-        case SNAKE_PHASE_AMBIENT_POP: {
-            ModelExtraData *obj;
-
-            rec = st->target;
-            obj = rec->extraData;
-
-            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
-                HideTargetAtHome(rec, st);
-            } else if (obj->flags & MODEL_ANIM_DONE) {
-                rec->flags = (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->timer = ((20.0f * MTRandomFloat()) + 15.0f);
-                st->state = SNAKE_PHASE_AMBIENT_WAIT;
-            }
+        case SNAKE_PHASE_AMBIENT_POP:
+            TickSnakeSinkWhenDone(scene, actor, st);
             break;
-        }
-        case SNAKE_PHASE_AMBIENT_EMERGE: {
-            ModelExtraData *obj;
-
-            rec = st->target;
-            obj = rec->extraData;
-
-            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
-                HideTargetAtHome(rec, st);
-            } else if (obj->flags & MODEL_ANIM_DONE) {
-                SwitchAnimChannel(rec, 0);
-                st->counter = 0U;
-                st->state = SNAKE_PHASE_AMBIENT_WALK;
-            }
+        case SNAKE_PHASE_AMBIENT_EMERGE:
+            TickSnakeAmbientEmerge(scene, actor, st);
             break;
-        }
-        case SNAKE_PHASE_AMBIENT_WALK: {
-            s32 *flags;
-            f32 dt;
-
-            rec = st->target;
-            flags = rec->extraData;
-            dt = scene->frameDt;
-
-            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
-                HideTargetAtHome(rec, st);
-            } else {
-                rec->pos.x = 0.5f * rec->rot[2].x * dt + rec->pos.x;
-                rec->pos.z = 0.5f * rec->rot[2].z * dt + rec->pos.z;
-                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                if (*flags & MODEL_ANIM_DONE) {
-                    u8 count;
-                    *flags &= ~MODEL_ANIM_DONE;
-                    count = (st->counter = st->counter + 1);
-                    if (count < 3U) {
-                        SwitchAnimChannel(rec, 0);
-                    } else {
-                        SwitchAnimChannel(rec, 6);
-                        st->state = SNAKE_PHASE_AMBIENT_RETREAT;
-                    }
-                }
-            }
+        case SNAKE_PHASE_AMBIENT_WALK:
+            TickSnakeAmbientWalk(scene, actor, st);
             break;
-        }
-        case 16: {
-            ModelExtraData *obj;
-
-            rec = st->target;
-            obj = rec->extraData;
-
-            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
-                HideTargetAtHome(rec, st);
-            } else if (obj->flags & MODEL_ANIM_DONE) {
-                rec->flags = (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->timer = ((20.0f * MTRandomFloat()) + 15.0f);
-                st->state = SNAKE_PHASE_AMBIENT_WAIT;
-            }
+        case SNAKE_PHASE_AMBIENT_RETREAT:
+            TickSnakeSinkWhenDone(scene, actor, st);
             break;
-        }
         }
     }
 
