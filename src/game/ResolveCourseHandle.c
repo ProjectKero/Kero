@@ -70,14 +70,14 @@ static inline void AddShapeRecord(ShapeTable *shapeTable, ShapeRecord *shape, s3
 
 /* Copies the `count` texture images (`size` bytes at `src`, each a header
  * followed by its data) and adds them to `cache`; returns the copy. */
-static inline u8 *LoadTexImages(TexObjCache *cache, u8 *src, u32 size, s32 count) {
+static inline TexImageDesc *LoadTexImages(TexObjCache *cache, u8 *src, u32 size, s32 count) {
     s32 i;
-    u8 *blob;
+    TexImageDesc *blob;
     TexImageDesc *image;
 
     blob = Z_Malloc(size);
     memcpy(blob, src, size);
-    image = (TexImageDesc *) blob;
+    image = blob;
 
     for (i = 0; i < count; i++) {
         AddTexObjCacheEntry(cache, image + 1, image);
