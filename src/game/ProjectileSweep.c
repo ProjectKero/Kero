@@ -938,6 +938,7 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 coun
     AlignedMtx44 mtx;
     AlignedMtx44 nodeToWorld;
     Vec hit;
+    s32 hits;
     ShapeRecord *shape;
     struct {
         f32 low;
@@ -987,11 +988,10 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 coun
     if (first < apexStep && apexStep > last) {
         ShapeFaceMesh *mesh;
 
-        /* the corner loop's counter counts the hits here */
-        i = 0;
+        hits = 0;
         if (LegHitsFaceMesh(&path[first], &path[apexStep], mtx.m, &shape->faceMesh, &hit)) {
             TransformPoint(&out->position, &hit, nodeToWorld.m);
-            i = 1;
+            hits = 1;
             out->key = first;
             out->node = node;
             out++;
@@ -999,11 +999,11 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 coun
         mesh = &shape->faceMesh;
         if (LegHitsFaceMesh(&path[apexStep], &path[last], mtx.m, mesh, &hit)) {
             TransformPoint(&out->position, &hit, nodeToWorld.m);
-            i++;
+            hits++;
             out->key = first;
             out->node = node;
         }
-        return i;
+        return hits;
     }
     if (LegHitsFaceMesh(&path[first], &path[last], mtx.m, &shape->faceMesh, &hit)) {
         TransformPoint(&out->position, &hit, nodeToWorld.m);
