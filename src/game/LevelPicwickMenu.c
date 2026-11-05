@@ -426,8 +426,8 @@ void CopyPlayerCustomization(LevelPicwickMenuState *screen) {
  * @note Size: 0x340
  * @note Match: 100%
  *
- * Opens the in-level Picwick menu's stocked item list (phase 1, layout kind
- * 1): slides the board widgets to their item-list positions, lays the
+ * Opens the in-level Picwick menu's stocked item list
+ * (LEVEL_PICWICK_PHASE_ITEM_LIST, layout kind 1): slides the board widgets to their item-list positions, lays the
  * five item slots out 0x43 apart from x = 0xB4 with randomly jittered
  * ease rates, moves the cursor to the selected item, and shows the "no
  * item" and used-item markers as they apply.
@@ -437,7 +437,7 @@ void OpenLevelPicwickItemList(LevelPicwickMenuState *screen) {
     ApproachValue *entry;
     s32 i;
 
-    screen->phase = 1;
+    screen->phase = LEVEL_PICWICK_PHASE_ITEM_LIST;
     screen->layoutKind = 1;
     screen->pairs[0][0].target = 126.0f;
     screen->pairs[0][1].target = 106.0f;
@@ -512,14 +512,15 @@ void OpenLevelPicwickItemList(LevelPicwickMenuState *screen) {
  * @note Size: 0x328
  * @note Match: 100%
  *
- * Opens the in-level Picwick menu's frog list (phase 2, layout kind 2):
+ * Opens the in-level Picwick menu's frog list (LEVEL_PICWICK_PHASE_FROG_LIST,
+ * layout kind 2):
  * slides the board widgets to their frog-list positions, lays the three
  * frog slots out with randomly jittered ease rates, moves the cursor to
  * the selected frog, and marks the frog in play.
  */
 void OpenLevelPicwickFrogList(LevelPicwickMenuState *screen) {
 
-    screen->phase = 2;
+    screen->phase = LEVEL_PICWICK_PHASE_FROG_LIST;
     screen->layoutKind = 2;
     screen->pairs[0][0].target = 126.0f;
     screen->pairs[0][1].target = 106.0f;
@@ -620,7 +621,7 @@ static inline void LayOutLevelPicwickPairs(LevelPicwickMenuState *screen) {
  *
  * Starts the in-level Picwick menu on the record `screen` (ctx+0x808 of the
  * attract/level state): clears its +0xB..+0xD bytes, has ResetLevelPicwickMenuLayout set up
- * its later phase, then either resets the layout through
+ * its tweens, then either resets the layout through
  * OpenLevelPicwickItemList (when the active player's record has byte
  * +0x14 set, or the level was left for reason 2, 4 or 5) or lays out the
  * caption board at its resting positions. Finally sets up the pad's repeat
@@ -636,7 +637,7 @@ void StartLevelPicwickMenu(LevelPicwickMenuState *screen) {
         (u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_MATCH_PLAY) <= 1 || g_levelTransitionParams.exitReason == LEVEL_MODE_VS_STROKE_PLAY) {
         OpenLevelPicwickItemList(screen);
     } else {
-        screen->phase = 0;
+        screen->phase = LEVEL_PICWICK_PHASE_TOP_MENU;
         LayOutLevelPicwickPairs(screen);
         screen->slots[8][1].target = 271.0f + screen->confirmChoice * 0x35;
         screen->slots[8][4].target = 255.0f;
@@ -1330,18 +1331,18 @@ static inline void LayOutLevelPicwickMenuPairs(LevelPicwickMenuState *board, s32
  * Input handler of the in-level Picwick menu (`ctx->picwickMenu`) while it is
  * on screen; returns 0 once the board has faded out after being dismissed
  * and -1 otherwise. The stick acts as a d-pad (the same tilt accumulator
- * as the menus). By board phase:
- *  - 0: the top menu. B dismisses the board (phase 3), A opens the item
- *    list (phase 1) or the frog list (phase 2), up/down move the cursor.
- *  - 1: the stocked item list. A uses the selected item (UseStockedItem),
+ * as the menus). By board phase (LevelPicwickMenuPhase):
+ *  - TOP_MENU: B dismisses the board (CLOSING), A opens the item list
+ *    (ITEM_LIST) or the frog list (FROG_LIST), up/down move the cursor.
+ *  - ITEM_LIST: the stocked items. A uses the selected item (UseStockedItem),
  *    shifting the later items up and playing the sound of the item's
  *    group; left/right move the cursor. B dismisses the board when the
  *    player has already thrown or the level was left for reason 2, 4 or
  *    5, and returns to the top menu otherwise.
- *  - 2: the frog list. A swaps in the selected frog (SwapActivePlayerActor),
+ *  - FROG_LIST: A swaps in the selected frog (SwapActivePlayerActor),
  *    left/right move the cursor; B returns to the top menu.
- *  - 3: waits for the fade-out.
- * Phase 1 repeats phase 0's whole dismiss handler, its own test included.
+ *  - CLOSING: waits for the fade-out, then returns LEVEL_PHASE_TURN_SETUP.
+ * ITEM_LIST repeats TOP_MENU's whole dismiss handler, its own test included.
  */
 s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
     LevelPicwickMenuState *board = &ctx->picwickMenu;
@@ -1396,13 +1397,13 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
     }
 
     switch (board->phase) {
-    case 3:
+    case LEVEL_PICWICK_PHASE_CLOSING:
         if (board->fadeAlpha[0] == 0) {
             return LEVEL_PHASE_TURN_SETUP;
         }
         break;
 
-    case 0:
+    case LEVEL_PICWICK_PHASE_TOP_MENU:
         if (mask & PAD_BUTTON_B) {
             ApproachValue *e;
             s32 i;
@@ -1453,7 +1454,7 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
                 board->slots[8][2].rate = 0.3f;
                 board->slots[8][4].target = 0.0f;
             }
-            board->phase = 3;
+            board->phase = LEVEL_PICWICK_PHASE_CLOSING;
             ClearPadSlotFlags(1);
             board->started = 0;
             board->fades[0].target = 0.0f;
@@ -1488,7 +1489,7 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
         }
         break;
 
-    case 1:
+    case LEVEL_PICWICK_PHASE_ITEM_LIST:
         if (mask & PAD_BUTTON_B) {
             if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_MATCH_PLAY) <= 1U) || (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_STROKE_PLAY)) {
                 s32 i;
@@ -1540,7 +1541,7 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
                     board->slots[8][2].rate = 0.3f;
                     board->slots[8][4].target = 0.0f;
                 }
-                board->phase = 3;
+                board->phase = LEVEL_PICWICK_PHASE_CLOSING;
                 ClearPadSlotFlags(1);
                 board->started = 0;
                 board->fades[0].target = 0.0f;
@@ -1551,7 +1552,7 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
                 s32 i;
 
                 PlayUISound(SFX_MENU_CANCEL);
-                board->phase = i = 0;
+                board->phase = i = LEVEL_PICWICK_PHASE_TOP_MENU;
                 e = board->slots[0];
                 LayOutLevelPicwickMenuPairs(board, 3, 400.0f);
                 for (; i < 5; i++) {
@@ -1709,10 +1710,10 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
         }
         break;
 
-    case 2:
+    case LEVEL_PICWICK_PHASE_FROG_LIST:
         if (mask & PAD_BUTTON_B) {
             PlayUISound(SFX_MENU_CANCEL);
-            board->phase = 0;
+            board->phase = LEVEL_PICWICK_PHASE_TOP_MENU;
             LayOutLevelPicwickMenuPairs(board, 4, 300.0f);
             board->slots[5][1].target = 400.0f;
             board->slots[5][2].target = 0.0f;
