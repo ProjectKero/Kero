@@ -75,7 +75,7 @@
 #include "game/GameHeap.h"
 #include "game/AssetTables.h"
 #include "game/StreamBuffer.h"
-#include "game/SetTaskManagerSlot.h"
+#include "game/ParticleTasks.h"
 #include "game/LoadLevelThread.h"
 #include "game/ShapeSkinning.h"
 #include "game/TextureCacheLoad.h"

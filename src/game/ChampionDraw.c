@@ -8,7 +8,7 @@
 #include "game/ChampionDraw.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/RenderPipelineState.h"
-#include "game/SetTaskManagerSlot.h"
+#include "game/ParticleTasks.h"
 #include "game/ParticleBlades.h"
 #include "game/FrontEnd.h"
 #include "game/SaveSlotSelect.h"

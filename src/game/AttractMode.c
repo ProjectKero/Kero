@@ -75,7 +75,7 @@
 #include "game/AssetTables.h"
 #include "game/StreamBuffer.h"
 #include "game/ActorTreeOps.h"
-#include "game/SetTaskManagerSlot.h"
+#include "game/ParticleTasks.h"
 #include "game/ResourceSlotTable.h"
 #include "game/GlowRings.h"
 #include "game/Color4f.h"

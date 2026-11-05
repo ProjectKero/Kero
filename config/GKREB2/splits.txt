@@ -1821,11 +1821,8 @@ game/KeroVM.c:
 	.text       start:0x80134AC8 end:0x80136160
 	.data       start:0x8025EDD8 end:0x8025EEB8
 
-game/SetTaskManagerSlot.c:
-	.text       start:0x80136160 end:0x80136270
-
 game/ParticleTasks.c:
-	.text       start:0x80136270 end:0x801370B8
+	.text       start:0x80136160 end:0x801370B8
 	.data       start:0x8025EEB8 end:0x8025EED0
 	.sbss       start:0x8029C888 end:0x8029C890
 	.sdata2     start:0x8029FDF8 end:0x8029FE40

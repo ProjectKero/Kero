@@ -6,6 +6,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ParticleTask.h"
+#include "game/TextureCacheEntry.h"
 
 /* A task's per-frame callback. Each one takes its own task type, so it is
  * cast to this type where the task is allocated. */
@@ -33,5 +34,11 @@ s32 UpdateParticleEmitter(struct ParticleTask *task, f32 dt);
 
 /* Gravity for TaskParticle.gravityScale; [1] is zero and unread. */
 extern Vec g_particleGravity[2];
+
+struct ParticleTask;
+
+void SetParticleTaskManagerSlot(s32 slot, TextureCacheEntry *texture);
+s32 GetParticleTaskManagerSlotId(s32 slot);
+BOOL FreeTaskFromPool(struct ParticleTask *task);
 
 #endif

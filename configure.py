@@ -1003,7 +1003,6 @@ config.libs = [
             Object(Matching, "game/TexCacheEntries.c"),
             Object(Matching, "game/TexBindingCache.c"),
             Object(Matching, "game/DepthSortedDrawList.c"),
-            Object(Matching, "game/SetTaskManagerSlot.c"),
             Object(Matching, "game/ParticleTasks.c"),
             Object(Matching, "game/TextLayout.c"),
             Object(Matching, "game/FontAtlas.c"),

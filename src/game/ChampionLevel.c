@@ -100,7 +100,7 @@
 #include "game/GlowRings.h"
 #include "game/StreamBuffer.h"
 #include "game/LoadLevelThread.h"
-#include "game/SetTaskManagerSlot.h"
+#include "game/ParticleTasks.h"
 #include "game/ActorEvent.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
