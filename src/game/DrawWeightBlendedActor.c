@@ -16,8 +16,8 @@
 /* Registers interleaved array 0xD + i for each of `weightCount` coordinates,
  * each `i * 4` into the 0x14-byte header of a `stride`-byte record. */
 static inline void SetInterleavedWeightArrays(u8 *arrays, s32 stride, s32 weightCount) {
-    s32 off;
     s32 i;
+    s32 off;
 
     for (i = 0, off = 0; i < weightCount; i++, off += 4) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
@@ -25,10 +25,16 @@ static inline void SetInterleavedWeightArrays(u8 *arrays, s32 stride, s32 weight
     }
 }
 
+/* The separate texture coordinate rows that follow `prim`'s `vertexCount`
+ * 0x14-byte position/normal records at `records`. */
+static inline u8 *SeparateUvRows(u8 *records, ShapePrimitive *prim) {
+    return records + prim->vertexCount * 0x14;
+}
+
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 98.77% (fuzzy) 191 (objcmp) 191 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * `slot` is the node's WeightBlendedDrawData and `w` the ShapePrimitive
  * `item`. Binds a texture: `slot->textureOverride` when `slot->texMode` is
@@ -60,7 +66,15 @@ static inline void SetInterleavedWeightArrays(u8 *arrays, s32 stride, s32 weight
 void DrawWeightBlendedActor(Actor *node, void *item) {
     WeightBlendedDrawData *slot = node->extraData;
     ShapePrimitive *w = item;
+    s32 i;
+    u8 *texCoords;
+    u8 *arrays;
+    u16 triCount;
+    u16 quadCount;
+    s32 k;
+    u16 *vtx;
     s32 weightCount;
+    s32 stride;
 
     switch (slot->texMode) {
     case 1:
@@ -90,47 +104,43 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
 
         weightCount = w->uvSetCount;
         if (weightCount > 0 && (w->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
-            u8 *arrays = (u8 *) w->vertices;
-            u8 *texCoords = arrays + w->vertexCount * 0x14;
-            s32 i;
-            u16 quadCount;
-            u16 *vtx;
-            u16 triCount;
-            s32 k;
+            u16 *indices;
+            u16 triangleCount;
 
+            arrays = (u8 *) w->vertices;
+            texCoords = SeparateUvRows(arrays, w);
             GXSetArray(9, arrays, 0x14);
             GXSetArray(0xA, arrays + 0xC, 0x14);
-            vtx = (u16 *) (texCoords + (w->uvCount * weightCount << 2));
+            indices = (u16 *) (texCoords + (w->uvCount * weightCount << 2));
             for (i = 0; i < weightCount; i++) {
                 SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                GXSetArray(GX_VA_TEX0 + i, texCoords, weightCount * 4);
-                texCoords += 4;
+                GXSetArray(GX_VA_TEX0 + i, texCoords + i * 4, weightCount * 4);
             }
 
             FlushChannelState();
-            triCount = vtx[0];
-            quadCount = vtx[1];
-            vtx += 2;
+            triangleCount = indices[0];
+            quadCount = indices[1];
+            indices += 2;
 
-            if ((s32) triCount > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
-                for (i = 0; i < triCount; i++) {
-                    GXPosition1x16(vtx[0]);
-                    GXNormal1x16(vtx[0]);
+            if ((s32) triangleCount > 0) {
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+                for (i = 0; i < triangleCount; i++) {
+                    GXPosition1x16(indices[0]);
+                    GXNormal1x16(indices[0]);
                     for (k = 0; k < weightCount; k++) {
-                        GXTexCoord1x16(vtx[1]);
+                        GXTexCoord1x16(indices[1]);
                     }
-                    GXPosition1x16(vtx[2]);
-                    GXNormal1x16(vtx[2]);
+                    GXPosition1x16(indices[2]);
+                    GXNormal1x16(indices[2]);
                     for (k = 0; k < weightCount; k++) {
-                        GXTexCoord1x16(vtx[3]);
+                        GXTexCoord1x16(indices[3]);
                     }
-                    GXPosition1x16(vtx[4]);
-                    GXNormal1x16(vtx[4]);
+                    GXPosition1x16(indices[4]);
+                    GXNormal1x16(indices[4]);
                     for (k = 0; k < weightCount; k++) {
-                        GXTexCoord1x16(vtx[5]);
+                        GXTexCoord1x16(indices[5]);
                     }
-                    vtx += 6;
+                    indices += 6;
                 }
                 GXEnd();
             }
@@ -138,38 +148,33 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 for (i = 0; i < quadCount; i++) {
-                    GXPosition1x16(vtx[0]);
-                    GXNormal1x16(vtx[0]);
+                    GXPosition1x16(indices[0]);
+                    GXNormal1x16(indices[0]);
                     for (k = 0; k < weightCount; k++) {
-                        GXTexCoord1x16(vtx[1]);
+                        GXTexCoord1x16(indices[1]);
                     }
-                    GXPosition1x16(vtx[2]);
-                    GXNormal1x16(vtx[2]);
+                    GXPosition1x16(indices[2]);
+                    GXNormal1x16(indices[2]);
                     for (k = 0; k < weightCount; k++) {
-                        GXTexCoord1x16(vtx[3]);
+                        GXTexCoord1x16(indices[3]);
                     }
-                    GXPosition1x16(vtx[4]);
-                    GXNormal1x16(vtx[4]);
+                    GXPosition1x16(indices[4]);
+                    GXNormal1x16(indices[4]);
                     for (k = 0; k < weightCount; k++) {
-                        GXTexCoord1x16(vtx[5]);
+                        GXTexCoord1x16(indices[5]);
                     }
-                    GXPosition1x16(vtx[6]);
-                    GXNormal1x16(vtx[6]);
+                    GXPosition1x16(indices[6]);
+                    GXNormal1x16(indices[6]);
                     for (k = 0; k < weightCount; k++) {
-                        GXTexCoord1x16(vtx[7]);
+                        GXTexCoord1x16(indices[7]);
                     }
-                    vtx += 8;
+                    indices += 8;
                 }
                 GXEnd();
             }
         } else {
-            u8 *arrays = (u8 *) w->vertices;
-            s32 stride = weightCount * 4 + 0x14;
-            u16 *vtx;
-            u16 quadCount, triCount;
-            s32 i;
-            s32 k;
-
+            arrays = (u8 *) w->vertices;
+            stride = weightCount * 4 + 0x14;
             GXSetArray(9, arrays, stride);
             GXSetArray(0xA, arrays + 0xC, stride);
             SetInterleavedWeightArrays(arrays, stride, weightCount);
