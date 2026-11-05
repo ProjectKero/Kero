@@ -103,8 +103,8 @@ void ResumeSmushy(Actor *actor) {
  * @note Size: 0x2C8
  * @note Match: 100%
  *
- * Phase 5 of a Smushy: the throw. The phase becomes 6 with 0.46666667f
- * seconds on the clock, the sequence is logged on the `log` actor and a sound
+ * SMUSHY_PHASE_THROW: throws the player. The phase becomes
+ * SMUSHY_PHASE_RECOVER with 0.46666667f seconds on the clock, the sequence is logged on the `log` actor and a sound
  * plays. The player is pushed away from the gadget: the direction from the
  * gadget to it on the ground (straight along z when they coincide), turned by
  * a random fraction of `spreadDir`, becomes the drop point of the player
@@ -176,7 +176,7 @@ static inline s32 IsPlayerFlatNear(Actor *player, Actor *actor, f32 reach) {
     }
 }
 
-/* Phase 0: grabs a standing level player that comes close. */
+/* SMUSHY_PHASE_WAITING: grabs a standing level player that comes close. */
 static inline void GrabNearbyPlayer(SmushyState *sub, Actor *actor) {
     Actor *player = g_levelData->player;
 
@@ -194,7 +194,8 @@ static inline void GrabNearbyPlayer(SmushyState *sub, Actor *actor) {
     }
 }
 
-/* Phase 7: lets go once the level player is gone or has moved away. */
+/* SMUSHY_PHASE_RELEASE_WAIT: lets go once the level player is gone or has
+ * moved away. */
 static inline void ReleaseLeavingPlayer(SmushyState *sub, Actor *actor) {
     Actor *player = g_levelData->player;
 
@@ -214,15 +215,17 @@ static inline void ReleaseLeavingPlayer(SmushyState *sub, Actor *actor) {
  *
  * Tick callback of a Smushy (actor code 8, Bottle Cap #33), which grabs the level player, plays
  * a scripted sequence and throws it. While `busy` is set nothing runs.
- * Phase 0 waits for a standing (pose 6) player within 3.0f of the
- * gadget on the ground and takes it (pose 8, `grabbed`, script event 1). Phase 1
- * logs the first part of the sequence on the `log` actor and plays a sound
- * (event 2, phase 2); 2, 3 and 4 count 2.0f, 1.0f and
- * 0.0f seconds, each ending with the next script event; 5 throws the
- * player (ThrowFrogFromSmushy, which goes to phase 6); 6 counts out
- * 0.0f and logs the end of the sequence (phase 7); 7 and 8 and 9 wait
- * for the player to be gone or away again (phases 9 and 0), 7 with event 7. Whenever
- * `grabbed` is set the player is kept in pose 8. Returns 0.
+ * By SmushyPhase: WAITING waits for a standing (pose 6) player within 3.0f
+ * of the gadget on the ground and takes it (pose 8, `grabbed`, script event
+ * 1, GRAB). GRAB logs the squish sequence on the `log` actor and plays a
+ * sound (event 2, SQUISH_1); SQUISH_1, SQUISH_2 and SQUISH_3 count the
+ * timer down to 2.0f, 1.0f and 0.0f seconds, each ending with the next
+ * script event; THROW throws the player (ThrowFrogFromSmushy, which goes
+ * to RECOVER); RECOVER counts out its timer and logs the idle loop
+ * (RELEASE_WAIT). RELEASE_WAIT waits for the player to be gone or away
+ * (event 7, GONE_WAIT); AWAY and GONE_WAIT go back to WAITING once the
+ * player is away or gone. Whenever `grabbed` is set the player is kept in
+ * pose 8. Returns 0.
  */
 s32 TickSmushy(Scene *scene, Actor *actor) {
     SmushyExtraData *extra = actor->extraData;
