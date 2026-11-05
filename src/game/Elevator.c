@@ -42,7 +42,7 @@
  * at `launchSpeed`, turned by `launchAngle` degrees (a random 0-359 when
  * negative). Its own position is its first waypoint (the script appends the
  * second), its two face textures are those of its shape's first two
- * primitives, and BindElevatorFace draws the face. It starts in state 7, so
+ * primitives, and BindElevatorFace draws the face. It starts in ELEVATOR_STATE_NEXT_WAYPOINT, so
  * its first tick puts it at its first waypoint. Returns `actor`.
  */
 Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
@@ -102,19 +102,20 @@ static inline void StartElevatorStep(Actor *actor, s32 event, ElevatorExtraData 
  *
  * Tick of an Elevator, which carries the frog HitElevator took hold of
  * between its waypoints. Once
- * `age` passes 3.0f seconds it raises flag 0x100 on itself. State 1
- * waits 3.0f seconds, starts its motor sound (SFX_ELEVATOR_RUN) and goes to 2.
- * State 2 carries: the elevator moves from waypoint `cur` to `next` over
+ * `age` passes 3.0f seconds it raises flag 0x100 on itself. BOARDED
+ * waits 3.0f seconds, starts its motor sound (SFX_ELEVATOR_RUN) and goes to CARRYING.
+ * CARRYING: the elevator moves from waypoint `cur` to `next` over
  * `segmentTime` seconds while it turns about the up axis by 0.5235988f (30 degrees) per
  * second and the held actor keeps its offset, turned the same way; at the end
- * state 3 runs event 1, keys the voice off and plays a sound (state 4). State
- * 4 waits 1.0f seconds and then lets go of the held actor with a
+ * ARRIVED runs event 1, keys the voice off and plays a sound (UNLOAD_WAIT).
+ * UNLOAD_WAIT waits 1.0f seconds and then lets go of the held actor with a
  * launch whose direction is turned by `launchAngle` degrees about the up axis
- * (ResetWalkerForLaunch at `launchSpeed`), runs event 2 and goes to 5; 5 runs
- * event 3 (state 6); 6 waits for the level player to be gone, then sets the
- * waypoint back before the first (state 7); 7 steps `cur` and `next` along
+ * (ResetWalkerForLaunch at `launchSpeed`), runs event 2 and goes to UNLOADED;
+ * UNLOADED runs event 3 (WAIT_PLAYER_GONE); WAIT_PLAYER_GONE waits for the level
+ * player to be gone, then sets the waypoint back before the first
+ * (NEXT_WAYPOINT); NEXT_WAYPOINT steps `cur` and `next` along
  * the waypoints (wrapping), works out the carry time from the distance, moves
- * the elevator to the waypoint and goes back to state 0.
+ * the elevator to the waypoint and goes back to WAITING.
  */
 void TickElevator(Scene *scene, Actor *actor) {
     PlainMtx44 turn;
@@ -224,8 +225,9 @@ void TickElevator(Scene *scene, Actor *actor) {
  * ending (level flags 0x820) or the elevator is busy. A mover
  * that is below the elevator's height (0.8f under it) or farther than
  * 2.54648f away makes the elevator forget its timer and drop flag 0x100.
- * Otherwise a mover in pose 0xE, 0xF or 6, or in an airborne pose (9 to
- * 0x15), is taken: the elevator's basis and the mover's offset are noted, the
+ * Otherwise a mover that has landed or come to rest (MOVEMENT_POSE_LAND_PROBED,
+ * LAND_PATH_END or RESTING), or is airborne (LAUNCH_LOCKED through
+ * SWING_HOP_RISE), is taken: the elevator's basis and the mover's offset are noted, the
  * mover is held by GrabFrog, put level with the elevator and
  * turned to face along the ground, its new basis is noted too and event 0
  * runs. Returns 1 when it took the mover.

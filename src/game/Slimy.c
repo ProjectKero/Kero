@@ -398,9 +398,9 @@ void LiftFrogOntoSlimy(AnimationFrames *seq, void *arg) {
  * @note Size: 0x274
  * @note Match: 100%
  *
- * State handler of TickSlimy for its state 0: the same reach test as
- * TickSlimyTryGrabInPose6, but a player in reach is grabbed at once (state 4 when the
- * byte at +0x44 of its extra data is clear, else state 1).
+ * State handler of TickSlimy for SLIMY_STATE_WAIT_ON_TOP: the same reach test as
+ * TickSlimyTryGrabResting, but a player in reach is grabbed at once (PRESSED when the
+ * byte at +0x44 of its extra data is clear, else SINKING).
  */
 void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
     Actor *player = g_levelData->player;
@@ -464,12 +464,12 @@ static inline void EnterSlimyState(SlimyBody *body, s32 next, Actor *actor, s32 
  * @note Size: 0x270
  * @note Match: 100%
  *
- * State handler of TickSlimy for its state 3: with no player the actor
- * goes back to state 0 and the callbacks of its child are dropped; otherwise
+ * State handler of TickSlimy for SLIMY_STATE_WAIT_ON_TOP_RESTING: with no player the actor
+ * goes back to WAIT_ON_TOP and the callbacks of its child are dropped; otherwise
  * it tests whether the player is within reach (a flat radius of 2.3 and a
  * height of at most 0.2 above it) and starts the grab.
  */
-void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
+void TickSlimyTryGrabResting(Scene *scene, Actor *actor, SlimyBody *body) {
     Actor *player = g_levelData->player;
     s32 near;
 
@@ -521,8 +521,8 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
  *
  * State handler of TickSlimy: while the level has a player and no
  * input lock, tests whether the player is within a flat radius that depends
- * on how far above `actor` it is, first for the grab (state 8) and then
- * for the second test that turns `actor` towards the player (state 12).
+ * on how far above `actor` it is, first for the grab (PULLING_IN) and then
+ * for the second test that turns `actor` towards the player (SWALLOW).
  */
 void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
     ModelExtraData *heldExtra;
@@ -606,7 +606,7 @@ static inline void LaunchPlayerFromSlimy(Actor **player, SlimyBody *body, Actor 
     ResetWalkerForLaunch(*player, 0, savedSpeed, savedAngle);
 }
 
-/* State 2: holds the player while it stays on the Slimy; lets go (state 3)
+/* SLIMY_STATE_HELD: holds the player while it stays on the Slimy; lets go (WAIT_ON_TOP_RESTING)
  * when it leaves, or resets when there is no player. */
 static inline void TickSlimyHeld(Scene *scene, Actor *actor, SlimyBody *body) {
     f32 dt = scene->frameDt;
@@ -632,8 +632,8 @@ static inline void TickSlimyHeld(Scene *scene, Actor *actor, SlimyBody *body) {
     }
 }
 
-/* State 9: waits while the player stays within pull reach; moves on to
- * state 10 when it leaves, or to state 7 when there is no player. */
+/* SLIMY_STATE_PULLED: waits while the player stays within pull reach; moves on to
+ * WAIT_REACH_AGAIN when it leaves, or to WAIT_REACH when there is no player. */
 static inline void TickSlimyPulled(Actor *actor, SlimyBody *body) {
     Actor *player;
     s32 inRange;
@@ -657,13 +657,13 @@ static inline void TickSlimyPulled(Actor *actor, SlimyBody *body) {
  * @note Match: 100%
  *
  * Per-frame update of a Slimy (code 6) actor while its pause byte
- * (body.pauseCount) is clear: a switch on its state (0-21). Most states count
+ * (body.pauseCount) is clear: a switch on its state (a SlimyState). Most states count
  * a timer (body.stateTimer) down by the frame time, move to the next state once
  * it runs out or the player leaves the reach tests (IsPlayerOnSlimy,
  * IsPlayerInPullReach, IsPlayerInHoldReach), and start the matching script
- * entry with StartKeroFiberAt. States 0, 3 and 14 run TickSlimyTryGrab,
- * TickSlimyTryGrabInPose6 and TickSlimyTryPull. States 11, 15 and 21 have
- * no body of their own.
+ * entry with StartKeroFiberAt. WAIT_ON_TOP, WAIT_ON_TOP_RESTING and WAIT_REACH_BOUNCED
+ * run TickSlimyTryGrab, TickSlimyTryGrabResting and TickSlimyTryPull. UNUSED_11,
+ * SWALLOW_ANIM and UNUSED_21 have no body of their own.
  */
 s32 TickSlimy(Scene *scene, Actor *actor) {
     Actor *player;
@@ -728,7 +728,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             TickSlimyHeld(scene, actor, body);
             break;
         case SLIMY_STATE_WAIT_ON_TOP_RESTING:
-            TickSlimyTryGrabInPose6(scene, actor, body);
+            TickSlimyTryGrabResting(scene, actor, body);
             break;
         case SLIMY_STATE_PRESSED:
             pullAmount = scene->frameDt * body->pullLimit;

@@ -31,7 +31,7 @@ u8 g_frozoIdlePicks[8] = {1, 2, 3};
  * @note Size: 0xA0
  * @note Match: 100%
  *
- * Allocates a coded actor whose extra data (subtype 0x26, state 1) points
+ * Allocates a coded actor whose extra data (subtype 0x26, FROZO_STATE_RESET) points
  * back at its owner `model`, and records the owner's position plus twice its
  * +0x5C vector at +0x54. Then snaps the owner to the ground and returns the
  * new actor.
@@ -43,7 +43,7 @@ Actor *SpawnFrozo(Actor *model) {
 
     InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_FROZO);
     extra = newActor->extraData;
-    extra->state = 1;
+    extra->state = FROZO_STATE_RESET;
     extra->model = model;
 
     owner = extra->model;
@@ -84,11 +84,11 @@ void AddFrozoBonusBubble(Actor *actor, Actor *bubble) {
  * @note Size: 0x23C
  * @note Match: 100%
  *
- * Only caller is this file's own `TickFrozo`'s state-3 case (tail
+ * Only caller is this file's own `TickFrozo`'s FROZO_STATE_SWING case (tail
  * call, `TickFrozoSwing(a, self, extra)`); `scene`/`actor` (the first 2 params)
  * are both genuinely dead here (never read - same class of gap as this
  * project's other documented dead-argument cases), only `extra` is
- * used. `target` is `extra->0x1c` (cached by state 0/2's own handlers).
+ * used. `target` is `extra->0x1c` (cached by the IDLE and GRAB_ANIM handlers).
  *
  * `owner` is `extra->0x50` (same field as `TickFrozo`'s own); reads
  * `ownerExtra = owner->extraData` and sets bit `0x4000` on its own
@@ -100,7 +100,7 @@ void AddFrozoBonusBubble(Actor *actor, Actor *bubble) {
  * scale (`CalcProjectileSpeed(15.0f, -0.96f, sweep->0x10)`), fires
  * `ResetWalkerForLaunch(target, 0, speed, -0.96f)`, clears `extra->0x1c`,
  * forwards event 7 to the owner (flags bit `0x800000` gate), clears owner
- * flags bit `0x4`, advances to state 4, clears 2 bits
+ * flags bit `0x4`, advances to FROZO_STATE_WAIT_PLAYER_GONE, clears 2 bits
  * (`0x8`/`0x4`) of `g_levelData->0x4`, and returns.
  *
  * Otherwise (MSB clear): runs 3 independent, order-dependent cooldown
@@ -199,44 +199,43 @@ static inline void SetFrozoAnim(ModelExtraData *ownerExtra, s32 anim, FrozoExtra
  * (same `scene` idiom as game/TickMammothEvent.c's own doc comment); `actor` is
  * only used to fetch `extra` at the very top, never read again directly.
  *
- * State 0 (idle/wait): accumulates `extra->0x20` by delta time; once it
+ * FROZO_STATE_IDLE: accumulates `extra->0x20` by delta time; once it
  * passes `1.0f`, sets bit `0x4` on the owner's (`extra->0x50`) own
  * flags if not already set, then - if a global "current target"
- * (`g_levelData->0x294`) exists and is in state 6 (`extraData->0x7a`) and its
+ * (`g_levelData->0x294`) exists and is in MOVEMENT_POSE_RESTING (`extraData->0x7a`) and its
  * own `extraData->0x0` bit `0x80000000` is clear and `g_levelData->0x4`
  * doesn't have bits `0x820` set and the squared XZ distance between the
  * target and `extra->0x54/0x5c` (a cached position) is at most `56.25f`
  * (56.25, i.e. within 7.5 units) - plays SFX `0xea`, switches the owner's
  * anim channel to 4, caches the target into `extra->0x1c`, and advances to
- * state 2. ONLY on that successful-hit path: forwards event 1 to the owner
+ * FROZO_STATE_GRAB_ANIM. ONLY on that successful-hit path: forwards event 1 to the owner
  * (if its own flags bit `0x800000` is set), calls `GrabFrog(target, -1, 1)`,
  * and resets `extra->0x20` to 0.
  *
- * State 1 (windup): zeroes `extra->0x1c`'s own target extraData `+0xc0`
+ * FROZO_STATE_RESET: zeroes `extra->0x1c`'s own target extraData `+0xc0`
  * field and clears its own `+0x0` word's low 2 bits, sets bit `0x4`
  * on the owner's flags, resets `extra->0x26` (a small flags byte) and
- * `extra->0x20` to 0, and advances to state 0 - an idle reset.
+ * `extra->0x20` to 0, and advances to FROZO_STATE_IDLE.
  *
- * State 2 (aim-hold): reads `extra->0x1c`'s own target-extraData `+0xbc`
+ * FROZO_STATE_GRAB_ANIM: reads `extra->0x1c`'s own target-extraData `+0xbc`
  * field; if it equals 4, sets bit `0x40000000` unconditionally
  * on the target's own `+0x0` word, then - if that word's own MSB (bit
  * `0x80000000`) is clear - forwards event 2 to the owner (same flags-bit
  * `0x100` gate) and clears the target's own low 2-bit sub-field, sets
- * `extra->0xc0` to `0x5`, and advances to state 3 (releases into
- * TickFrozoSwing's own launch logic on the next frame's state-3
- * dispatch).
+ * `extra->0xc0` to `0x5`, and advances to FROZO_STATE_SWING (TickFrozoSwing's
+ * launch logic runs from the next frame on).
  *
- * State 3: tail-calls `TickFrozoSwing(a, self, extra)` (this file's own
+ * FROZO_STATE_SWING: tail-calls `TickFrozoSwing(a, self, extra)` (this file's own
  * sibling) directly, returning through its own real launch/cooldown
  * logic.
  *
- * State 4: if the global target is still absent, sets `extra->0x1c`'s
+ * FROZO_STATE_WAIT_PLAYER_GONE: if the global target is still absent, sets `extra->0x1c`'s
  * own target-extraData `+0xc0` to 1, clears its own low 2-bit
- * sub-field, and advances to state 1 (re-arm).
+ * sub-field, and advances to FROZO_STATE_RESET.
  *
- * State 5: clears `extra->0x1c`'s own target-extraData `+0x0` low 2-bit
+ * FROZO_STATE_IDLE_ANIM: clears `extra->0x1c`'s own target-extraData `+0x0` low 2-bit
  * sub-field; if that succeeds (word was already all-zero in that
- * sub-field), resets `extra->0x20`/`+0xc0`/state to 0/0/0 directly. If
+ * sub-field), resets `extra->0x20`/`+0xc0` to 0 and the state to IDLE directly. If
  * the global target STILL doesn't exist, sets `extra->0xc0` to 0
  * unconditionally; otherwise switches the OWNER's anim channel to 0,
  * resets `extra->0x20`/state, and finally sets `0x40000000`

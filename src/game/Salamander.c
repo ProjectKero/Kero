@@ -54,7 +54,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
  * and records parent as its owner, parent's position as its home and
  * parent's rotation 3rd row as its home facing. Makes the child parent's
  * support node, ORs 0x04000000 into parent's extra-data flags, clears
- * ACTOR_FLAG_SOLID from parent, and starts the child in state 9 with its
+ * ACTOR_FLAG_SOLID from parent, and starts the child in SALAMANDER_STATE_RESET with its
  * timer at 0.0f. Called from a g_keroNatives entry as a 1-arg getter
  * whose return value becomes dest->result.
  */
@@ -162,12 +162,12 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
  * @note Size: 0x48C
  * @note Match: 100%
  *
- * State 3 of ACTOR_CODE_SALAMANDER, the carry: the creature faces the rider until
+ * SALAMANDER_STATE_CARRY of ACTOR_CODE_SALAMANDER: the creature faces the rider until
  * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
  * players are frozen with flag 0x40, the rider's animation reset, events 3 and
  * 0xB run and a sound plays). Once carrying it turns toward `target`, before
  * that toward the rider. Walks on by its root motion and, when its animation
- * has come to 2, ends the carry: state 4 and the sound of its steps. Returns 1
+ * has come to 2, ends the carry: SALAMANDER_STATE_WALK and the sound of its steps. Returns 1
  * when it ended.
  */
 static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state) {
@@ -212,9 +212,9 @@ inline struct Actor *LevelItemIcon(LevelData *level)
  * @note Size: 0x218
  * @note Match: 100%
  *
- * State 6 of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
+ * SALAMANDER_STATE_PUT_DOWN of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
  * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
- * ends the state (state 8, cleared value at +0x4C). At tick 0x1D7 of the
+ * ends the state (SALAMANDER_STATE_FINISH, cleared value at +0x4C). At tick 0x1D7 of the
  * creature's timer it runs the creature's event 0xB and plays a sound
  * (once). At tick 0x2FC, if it is carrying an actor (flag 2), it gives that
  * actor the creature's basis, keeps the creature's drop point, hands the
@@ -282,7 +282,7 @@ static inline Actor *GetSalamanderBody(SalamanderExtraData *state) {
     return state->owner;
 }
 
-/* Whether `player` is rolling (pose 0x11 or 0x13) within reach of the point
+/* Whether `player` is rolling (MOVEMENT_POSE_DESCEND_BLEND or SWING_ROTATE) within reach of the point
  * just ahead of the creature's mouth. */
 static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
     Vec ahead;
@@ -312,7 +312,7 @@ static inline f32 GroundHitHeight(GroundProbe *probe) {
     return 0.0f;
 }
 
-/* Starts the carry (state 3), the body on its animation channel 3. */
+/* Starts the carry (SALAMANDER_STATE_CARRY), the body on its animation channel 3. */
 static inline void StartSalamanderCarry(SalamanderExtraData *state) {
     SwitchAnimChannel(GetSalamanderBody(state), 3);
     state->timer = 0.0f;
@@ -326,7 +326,7 @@ static inline void StartSalamanderStep(SalamanderExtraData *state, s32 event, s3
     state->state = next;
 }
 
-/* State 1: turns the creature toward the rider for 0.4 seconds, then starts
+/* SALAMANDER_STATE_TURN: turns the creature toward the rider for 0.4 seconds, then starts
  * the carry; `dir` and `heading` are the caller's scratch Vecs. */
 static inline void TurnToRider(Scene *scene, SalamanderExtraData *state, Vec *dir, Vec *heading) {
     Actor *body = state->owner;
@@ -345,7 +345,7 @@ static inline void TurnToRider(Scene *scene, SalamanderExtraData *state, Vec *di
     }
 }
 
-/* State 4: walks the carried player to `target`; `dir` and `heading` are the
+/* SALAMANDER_STATE_WALK: walks the carried player to `target`; `dir` and `heading` are the
  * caller's scratch Vecs. */
 static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *dir, Vec *heading) {
     Actor *body = state->owner;
@@ -387,18 +387,18 @@ static inline BOOL CanSalamanderGrab(SalamanderExtraData *state, Actor *player) 
  * @note Match: 100%
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
- * player up. State 0 waits for the player to come within 1.2 units in front
- * of it in the pose of a fall (0x11 or 0x13) and takes it: the creature goes
- * to state 1 (turning to it) when the player is facing the way it faces, and
- * otherwise straight to 3, its carry (StepSalamanderCarry). State 1 turns to
- * the player for 0.4 seconds, then 3. State 4 walks the carried player to
- * `target` and, when it is there, lets the sound of its steps go and goes to
- * 6, putting it down (StepSalamanderThrow); 8 and 9 end the cycle: the
- * creature is put back at `home` and starts again. In the states that move
- * it (all but 0 and 3) the root motion of its animation walks it forward, and
+ * player up. WAITING waits for the player to come within 1.2 units in front
+ * of it in the pose of a fall (MOVEMENT_POSE_DESCEND_BLEND or SWING_ROTATE) and takes it: the creature goes
+ * to TURN when the player is facing the way it faces, and otherwise straight
+ * to CARRY (StepSalamanderCarry). TURN turns to the player for 0.4 seconds,
+ * then CARRY. WALK walks the carried player to `target` and, when it is
+ * there, lets the sound of its steps go and goes to PUT_DOWN
+ * (StepSalamanderThrow); FINISH and RESET end the cycle: the creature is put
+ * back at `home` and starts again. In the states that move it (all but
+ * WAITING and CARRY) the root motion of its animation walks it forward, and
  * any actor in `holders` the player is near gets HitBonusBubble. The
- * player is held at the creature's attach point 0 (states 3, 4 and 6) or 1
- * (5 and 7, with the player turning to face where the creature faces).
+ * player is held at the creature's attach point 0 (CARRY, WALK and PUT_DOWN) or 1
+ * (the never-entered UNUSED_5 and UNUSED_7, with the player turning to face where the creature faces).
  */
 void TickSalamander(Scene *scene, Actor *actor) {
     SalamanderExtraData *state = actor->extraData;
@@ -525,7 +525,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
 }
 
 /* Holds the carried player at the creature's attach point: point 0 in
- * states 3, 4 and 6; point 1, a little higher, in 5 and 7, turning the
+ * CARRY, WALK and PUT_DOWN; point 1, a little higher, in UNUSED_5 and UNUSED_7, turning the
  * player toward where the creature faces. `attach` and `heading` are the
  * caller's scratch Vecs. */
 static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading) {
@@ -533,14 +533,14 @@ static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *r
         return;
     }
     switch (state->state) {
-    case 3:
-    case 4:
-    case 6:
+    case SALAMANDER_STATE_CARRY:
+    case SALAMANDER_STATE_WALK:
+    case SALAMANDER_STATE_PUT_DOWN:
         GetAttachPointPositions(GetSalamanderBody(state), 1, &kRiderAttachPoints[0], attach, FALSE);
         rider->pos = *attach;
         break;
-    case 5:
-    case 7:
+    case SALAMANDER_STATE_UNUSED_5:
+    case SALAMANDER_STATE_UNUSED_7:
         GetAttachPointPositions(((SalamanderExtraData *) actor->extraData)->owner, 1,
                                 &kRiderAttachPoints[1], attach, FALSE);
         attach->y += 0.1f;

@@ -71,7 +71,7 @@ void InitLilyPad(Actor *actor, f32 launchSpeed, f32 swingAngle, f32 duration, f3
  * timer reaches the duration it runs the actor's event 2, turns the
  * actor's saved basis and axis a final time by the whole Y turn, copies
  * the rider's basis and moves the rider's offset about the actor by the same
- * turn, and sets state 4. Always returns 1.
+ * turn, and sets LILY_PAD_STATE_WOBBLE. Always returns 1.
  */
 s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
     Actor *rider = extra->rider;
@@ -133,9 +133,9 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * @note Size: 0x268
  * @note Match: 100%
  *
- * State 4 of TickLilyPad: the wobble after the swing. Returns 1 once
+ * LILY_PAD_STATE_WOBBLE of TickLilyPad: the wobble after the swing. Returns 1 once
  * `timer` exceeds seven settle durations, after resetting it and moving to
- * state 5; otherwise returns 0.
+ * LILY_PAD_STATE_SETTLE; otherwise returns 0.
  *
  * Once the wave's angle passes pi while the rider is still held (`flags`
  * bit 0), fires event 3, sets the rider's sweep anchor to its facing on the
@@ -230,13 +230,13 @@ inline f32 LilyPadRemainingTime(LilyPadExtraData *extra) {
  * @note Match: 100%
  *
  * Per-frame update of a Lily Pad (code 0x04): it dips and swings under the
- * frog and flings it, by the state in its extra data. State 1 is TickLilyPadSwingOut (the swing out) and
- * state 4 TickLilyPadWobble; the others are done here. State 2 swings the rider back
+ * frog and flings it, by the state in its extra data. SWING_OUT is TickLilyPadSwingOut and
+ * WOBBLE TickLilyPadWobble; the others are done here. SWING_BACK swings the rider back
  * the other way until the settle time is up, then fires event 2 and goes to
- * state 3. State 3 lets the rider go (event 3, ResetWalkerForLaunch), then rocks the
- * actor with a fading oscillation until its time is up and goes to state 5.
- * State 5 turns the actor back to the basis it started with, fires event 4
- * and goes to state 0.
+ * RELEASE. RELEASE lets the rider go (event 3, ResetWalkerForLaunch), then rocks the
+ * actor with a fading oscillation until its time is up and goes to SETTLE.
+ * SETTLE turns the actor back to the basis it started with, fires event 4
+ * and goes to IDLE.
  */
 void TickLilyPad(Scene *scene, Actor *actor) {
     LilyPadExtraData *extra = actor->extraData;

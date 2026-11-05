@@ -27,7 +27,7 @@ void AnimateSlimyToFirstPose(Actor *actor);
 void AnimateSlimyToSecondPose(Actor *actor);
 s32 TickSlimy(Scene *scene, Actor *actor);
 void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body);
-void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body);
+void TickSlimyTryGrabResting(Scene *scene, Actor *actor, SlimyBody *body);
 void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body);
 void LiftFrogOntoSlimy(AnimationFrames *seq, void *arg);
 void OnSlimyFirstPoseReached(struct AnimationFrames *seq, void *data);

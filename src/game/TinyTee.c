@@ -218,12 +218,12 @@ static inline void PullPlayerOntoTee(Actor *player, f32 dt, Actor *target, Actor
  * @note Size: 0x38C
  * @note Match: 100%
  *
- * State 1 of a code 7 actor: the player is held (its state 7) and eased
- * towards the actor (or, while the actor's child is in its state 3, towards
- * the next actor of the list). When it gets near the next actor the actor
- * hands it on (state 4, the next actor goes to its state 1). With no next
- * actor the player is eased in until it is within a tenth of a unit and the
- * actor goes to state 2.
+ * TINY_TEE_STATE_HOLDING of a code 7 actor: the player is held (in
+ * MOVEMENT_POSE_GRABBED) and eased towards the actor (or, while the actor's
+ * child is in REST, towards the next actor of the list). When it gets near the
+ * next actor the actor hands it on (WAIT_LEAVE, the next actor goes to
+ * HOLDING). With no next actor the player is eased in until it is within a
+ * tenth of a unit and the actor goes to THROW.
  */
 void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
     Actor *player = g_levelData->player;
@@ -262,7 +262,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
     }
 }
 
-/* State 2: throws the held player along the tee's direction, turned by a
+/* TINY_TEE_STATE_THROW: throws the held player along the tee's direction, turned by a
  * random spread, and rests the tee. */
 static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *body) {
     f32 cosV;
@@ -309,14 +309,14 @@ static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *b
  * @note Match: 100%
  *
  * Per-frame update of a Tiny Tee (actor code 7, Bottle Cap #26), one of a list of them that hand the
- * player on. `state` runs 0 waiting (the actor swells while the player is
- * near and takes it, once armed, into state 1), 1 holding it
- * (TickTinyTeeHolding), 2 throwing it (a walker launch along the actor's
- * direction turned by a random spread), 3 a one second rest, 4 waiting for
- * the player to leave before it can take it again. While it is the
+ * player on. `state` runs WAITING (the actor swells while the player is
+ * near and takes it, once armed, into HOLDING), HOLDING
+ * (TickTinyTeeHolding), THROW (a walker launch along the actor's
+ * direction turned by a random spread), REST (a one second rest) and
+ * WAIT_LEAVE (waits for the player to leave before it can take it again). While it is the
  * current one of the list its own clock starts the next event every second.
  *
- * The throw (state 2) is ThrowTinyTeePlayer.
+ * The throw (THROW) is ThrowTinyTeePlayer.
  */
 s32 TickTinyTee(Scene *scene, Actor *actor) {
     TinyTeeBody *body = &((TinyTeeExtraData *) actor->extraData)->body;
@@ -391,7 +391,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
  *
  * If the target's extra data byte +0x33 is already set, returns 0 (no-op
  * guard). Otherwise sets it to 1, clears the byte at +0x34, puts the mover
- * in pose 7, and returns the (now 1) +0x33 byte fresh-read.
+ * in MOVEMENT_POSE_GRABBED, and returns the (now 1) +0x33 byte fresh-read.
  */
 s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *sub1 = target->extraData;
