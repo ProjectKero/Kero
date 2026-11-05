@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/ActorShape.h"
 #include "game/Quads.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
@@ -25,11 +26,7 @@ static inline void DrawBackdropTiles(TexturedRect *rect, u8 *scroll) {
 /* The scrolling tile backdrop of the menu screens: binds the icon of the
  * render slot's actor, then draws the tiles. */
 static inline void DrawScrollingBackdrop(TexturedRect *rect, u8 *scroll, Actor *iconSlot) {
-    ShapeRecord *shape;
-
-    shape = g_scene->shapeTable->entries[iconSlot->shapeIndex].shape;
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindActorPrimitive(iconSlot);
     SetTexturedQuadState(1);
     DrawBackdropTiles(rect, scroll);
 }

@@ -86,6 +86,7 @@
 #include "game/SfxIds.h"
 #include "game/GameSettings.h"
 #include "game/ItemId.h"
+#include "game/ActorShape.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -926,13 +927,9 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         Actor *slotRec = g_actorTable[0x958 / 4];
 
         if (slotRec != NULL) {
-            /* Inline copy of GetActorShape: calling it changes this function's code. */
-            ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) slotRec)->shapeIndex].shape;
-            ShapePrimitive *prim = &shape->firstPrimitive;
             f32 dx, dy;
 
-            EnableBlendingB();
-            BindTexture(prim->textureId);
+            BindActorPrimitive(slotRec);
             SetTexturedQuadState(1);
 
             dx = 32.0f * g_attractShakeX;

@@ -515,7 +515,6 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
  * teardown tail - presumably a one-shot "not ready yet" bounce/fade
  * before falling back to Course Select. */
 void UpdateHolePreviewState(s32 elapsedFrames) {
-    ShapeRecord *shape;
     HolePreviewState *state = g_holePreviewState;
     s32 tick;
 
@@ -534,10 +533,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
                  * LevelStateUpdateAttractMode also use. */
                 Actor *slot = g_actorTable[7];
 
-                shape = GetActorShape(slot);
-
-                EnableBlendingB();
-                BindTexture(shape->firstPrimitive.textureId);
+                BindActorShape(slot);
                 SetTexturedQuadState(1);
 
                 DrawQuadOffsetXY(&g_holePreviewMapRects[0], 1, 0xC8, 0x96);

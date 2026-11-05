@@ -459,7 +459,7 @@ void DrawPicwickSelectionWindow(PicwickScreen *state) {
 }
 
 static inline void BindColoredIconSheet(s32 slot) {
-    BindActorIcon(g_actorTable[slot]);
+    BindActorShape(g_actorTable[slot]);
     SetColoredTexturedQuadState(1);
 }
 
@@ -710,20 +710,20 @@ void DrawPicwickItemsTab(PicwickScreen *screen) {
 void DrawPicwickScreenBackdrop(PicwickScreen *state) {
     s32 i;
 
-    BindActorIcon(g_actorTable[4]);
+    BindActorShape(g_actorTable[4]);
     SetTexturedQuadState(1);
     for (i = 0; i < 2; i++) {
         DrawQuad(&g_picwickFrameRects[i], 1);
     }
     DrawQuadAtCorners(&g_picwickFrameRects[2], 1, 0x64, 0xA7, 0x21C, 0x1B7);
 
-    BindActorIcon(g_actorTable[5]);
+    BindActorShape(g_actorTable[5]);
     SetTexturedQuadState(1);
     for (i = 0; i < 4; i++) {
         DrawQuad(&g_picwickTabRects[i], 1);
     }
 
-    BindActorIcon(g_actorTable[6]);
+    BindActorShape(g_actorTable[6]);
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_picwickBadgeRects[17], 1, 0x10E, 0x1AA);
 }

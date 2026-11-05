@@ -335,12 +335,6 @@ void AdvanceEnding(EndingState *state, s32 frames) {
     }
 }
 
-/* Enables blending B and binds `shape`'s first texture. */
-static inline void BindBlendedTexture(ShapeRecord *shape) {
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
-}
-
 /* Draws the `count` name banners, centred at X 320 at their `itemY`. */
 static inline void DrawEndingBanners(EndingState *blob, TexturedRect *rect, u16 (*size)[2], s32 count) {
     s32 i;
@@ -380,8 +374,7 @@ void UpdateEndingState(s32 elapsedFrames) {
             u16 (*size)[2];
             s32 count;
 
-            /* Inline copy of GetActorShape: calling it changes this function's code. */
-            BindBlendedTexture(g_scene->shapeTable->entries[entry->shapeIndex].shape);
+            BindActorPrimitive(entry);
             SetTexturedQuadState(1);
 
             rect = (blob->variant != 0) ? g_endingRects1 : g_endingRects0;

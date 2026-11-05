@@ -356,17 +356,17 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     easedAngle = 0.35f * SinPoly(ctx->spin) + 0.65f;
 
     iconActor = g_actorTable[4];
-    BindActorIcon(iconActor);
+    BindActorShape(iconActor);
     SetTexturedQuadState(1);
     DrawQuad(&g_bottleCapGalleryBackdropRects[0], 1);
 
     iconActor = g_actorTable[5];
-    BindActorIcon(iconActor);
+    BindActorShape(iconActor);
     SetTexturedQuadState(1);
     DrawQuad(&g_bottleCapGalleryShelfRects[0], 1);
 
     iconActor = g_actorTable[7];
-    BindActorIcon(iconActor);
+    BindActorShape(iconActor);
     SetColoredTexturedQuadState(1);
 
     highlightByte = (u8) (s32) (255.0f * easedAngle);

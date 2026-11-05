@@ -405,10 +405,9 @@ void ExitGashaponState(void) {
     FREE(g_gashaponState);
 }
 
-/* Binds `shape`'s texture for blended textured quads. */
-static inline void BindBlendedShapeQuads(ShapeRecord *shape) {
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+/* Binds `actor`'s shape texture for blended textured quads. */
+static inline void BindBlendedShapeQuads(Actor *actor) {
+    BindActorShape(actor);
     SetTexturedQuadState(1);
 }
 
@@ -425,15 +424,13 @@ static inline void BindBlendedShapeQuads(ShapeRecord *shape) {
  */
 void DrawGashaponPrizePopup(GashaponState *state) {
     AlignedMtx44 mtx;
-    ShapeRecord *shape;
     f32 scale;
     f32 posY;
     f32 posX;
     Actor *slotActor;
 
     slotActor = g_actorTable[5];
-    shape = GetActorShape(slotActor);
-    BindBlendedShapeQuads(shape);
+    BindBlendedShapeQuads(slotActor);
     scale = state->popupScale;
     posY = state->popupY;
     posX = state->popupX;
@@ -441,8 +438,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
                       (128.0f * scale + posX), (124.0f * scale + posY));
 
     slotActor = g_actorTable[4];
-    shape = GetActorShape(slotActor);
-    BindBlendedShapeQuads(shape);
+    BindBlendedShapeQuads(slotActor);
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
@@ -450,8 +446,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
                       (124.0f * scale + posX), (120.0f * scale + posY));
 
     slotActor = g_actorTable[7];
-    shape = GetActorShape(slotActor);
-    BindBlendedShapeQuads(shape);
+    BindBlendedShapeQuads(slotActor);
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
@@ -486,14 +481,12 @@ void DrawGashaponPrizePopup(GashaponState *state) {
  * digit at a time from the right.
  */
 void DrawGashaponPanelAndCoins(GashaponState *state) {
-    ShapeRecord *shape;
     s32 i;
     s32 coins;
     s32 x;
     s32 digits;
 
-    shape = GetActorShape(g_actorTable[5]);
-    BindBlendedShapeQuads(shape);
+    BindBlendedShapeQuads(g_actorTable[5]);
     DrawQuadOffsetXY(&g_gashaponPanelRects[0], 1, 0x176, 0x1F);
     if (state->phase != GASHAPON_PHASE_NO_MONEY) {
         DrawQuadOffsetXY(&g_gashaponPanelRects[1], 1, 0x1B7, 0xEA);
@@ -502,8 +495,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     DrawQuadOffsetXY(&g_gashaponPanelRects[3], 1, 0x1B7, 0x13A);
     DrawQuadOffsetXY(&g_gashaponPanelRects[4], 1, 0x198, 0x16E);
 
-    shape = GetActorShape(g_actorTable[4]);
-    BindBlendedShapeQuads(shape);
+    BindBlendedShapeQuads(g_actorTable[4]);
     DrawQuadOffsetXY(&g_gashaponRects[0], 1, 0x176, 0x1F);
     if (state->phase != GASHAPON_PHASE_NO_MONEY) {
         DrawQuadOffsetXY(&g_gashaponRects[1], 1, 0x1B9, 0xEC);
@@ -808,7 +800,6 @@ void UpdateGashaponState(s32 elapsedFrames) {
     RunGashaponFrames(state, elapsedFrames);
 
     if (g_frameUpdateSuspended == 0) {
-        ShapeRecord *shape;
         f32 pitchX, pitchY;
         f32 rowStart, colOffset;
         s32 row, col;
@@ -819,13 +810,7 @@ void UpdateGashaponState(s32 elapsedFrames) {
         DrawFullscreenGradientQuad(0x95EA33FF, 0x6BE927FF);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
 
-        {
-            Actor *slot = g_actorTable[4];
-
-            shape = GetActorShape(slot);
-        }
-
-        BindBlendedShapeQuads(shape);
+        BindBlendedShapeQuads(g_actorTable[4]);
 
         {
             TexturedRect *rect = &g_gashaponRects[0x12];
