@@ -949,7 +949,7 @@ config.libs = [
             Object(Matching, "game/Scene.c"),
             Object(Matching, "game/ActorMarkerQueue.c"),
             Object(Matching, "game/ModelKeyLookup.c"),
-            Object(NonMatching, "game/ParseResourceBlobAndComputeBounds.c"),  # register-only mismatches; see the file's comment
+            Object(Matching, "game/ParseResourceBlobAndComputeBounds.c"),
             Object(Matching, "game/ModelKeyTable.c"),
             Object(NonMatching, "game/SweepCollision.c"),
             Object(Matching, "game/TextureCacheLoad.c"),

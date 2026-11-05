@@ -15,23 +15,29 @@
 #include "game/ShapeRecord.h"
 
 
-/* Appends `count` draw-item lists starting at `desc` to `cache`, rebasing
- * each list's texture indexes onto `firstTexIndex`. */
-static inline void AppendTextureBindings(TexBindingCache *cache, void *desc, s32 count, u16 firstTexIndex) {
+/* The texObjCache index of the blob's first texture. */
+static inline u16 FirstTexIndex(ParsedBlobHeader *node) {
+    return node->firstTexIndex;
+}
+
+/* Appends the blob's `count` draw-item lists to `cache`, rebasing each
+ * list's texture indexes onto `firstTexIndex`. */
+static inline void AppendTextureBindings(TexBindingCache *cache, ResourceBlob *blob, s32 count, s32 firstTexIndex) {
     s32 j;
+    DrawItemListDesc *desc = (DrawItemListDesc *) ((u8 *) blob + blob->bindingOffset);
 
     for (j = 0; j < count; j++) {
         DrawItemList *list = AppendTextureCacheEntry(cache, desc);
 
         RebaseDrawItemTextures(list, firstTexIndex);
-        desc = (u8 *) desc + (list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE);
+        desc = (DrawItemListDesc *) ((u8 *) desc + (list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE));
     }
 }
 
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 99.76% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Loads a model resource: allocates a ParsedBlobHeader with a copy of
  * `data` (a ResourceBlob) right after it, registers the resource's
@@ -45,13 +51,13 @@ static inline void AppendTextureBindings(TexBindingCache *cache, void *desc, s32
  */
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Vec *outVecA, Vec *outVecB) {
     ResourceBlob *blob;
+    ParsedBlobHeader *node;
+    s32 n;
     TexObjCache *texObjCache;
     s32 count;
-    s32 i;
-    s32 n;
     ShapeRecord **table;
+    s32 i;
     ShapeRecord *record;
-    ParsedBlobHeader *node;
     TexBindingCache *texBindingCache;
 
     node = Z_Malloc((dataSize + 0x6F) & ~0xF);
@@ -77,9 +83,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
 
         count = blob->bindingCount;
         if (blob->bindingCount != 0) {
-            dataSize = node->firstTexIndex;
-
-            AppendTextureBindings(texBindingCache, (u8 *) blob + blob->bindingOffset, count, dataSize);
+            AppendTextureBindings(texBindingCache, blob, count, FirstTexIndex(node));
         }
 
         {
