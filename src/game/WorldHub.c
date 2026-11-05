@@ -52,7 +52,6 @@
 #include "game/GameState.h"
 #include "game/Movie.h"
 #include "thp/THPPlayer.h"
-#include "game/AmbientSoundChannel.h"
 #include "game/ModelPose.h"
 #include "game/GameSystem.h"
 #include "game/PollPads.h"

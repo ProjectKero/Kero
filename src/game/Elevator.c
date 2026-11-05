@@ -14,7 +14,6 @@
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
 #include "game/UnitAxes.h"
-#include "game/SceneSound.h"
 #include "game/CameraMatrices.h"
 #include "game/SoundPlayback.h"
 #include "game/NormalizeVec2InPlace.h"

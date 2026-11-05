@@ -18,7 +18,6 @@
 #include "game/Scene.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
-#include "game/AmbientSoundChannel.h"
 #include "game/SceneViewCameras.h"
 #include "game/Color4f.h"
 #include "musyx/musyx.h"

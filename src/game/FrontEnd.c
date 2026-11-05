@@ -28,7 +28,6 @@
 #include "game/FrontEndState.h"
 #include "game/ResourceSlotTable.h"
 #include "game/WidgetRecords.h"
-#include "game/AmbientSoundChannel.h"
 #include "game/AttractMode.h"
 #include "game/FadeState.h"
 #include "game/Color4f.h"

@@ -15,7 +15,7 @@
 #include "game/AssetTables.h"
 #include "game/StreamBuffer.h"
 #include "doom/z_zone.h"
-#include "game/AmbientSoundChannel.h"
+#include "game/SoundPlayback.h"
 #include "game/SceneViewCameras.h"
 #include "game/SceneCamera.h"
 #include "game/Color4f.h"

@@ -8,7 +8,6 @@
 #include "game/FlyingWhale.h"
 #include <stddef.h>
 #include "game/KeroVM.h"
-#include "game/SceneSound.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"
 #include "game/ActorMovement.h"

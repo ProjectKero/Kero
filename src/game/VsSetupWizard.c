@@ -33,7 +33,6 @@
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/SaveSlotState.h"
-#include "game/AmbientSoundChannel.h"
 #include "game/CameraMatrices.h"
 #include "game/TexCacheEntries.h"
 #include "game/SceneViewCameras.h"

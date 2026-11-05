@@ -8,7 +8,6 @@
 #include "game/Font.h"
 #include "game/GameStates.h"
 #include "game/WidgetRecords.h"
-#include "game/AmbientSoundChannel.h"
 #include "game/Color4f.h"
 #include "game/GameSystem.h"
 #include "game/SoundPlayback.h"

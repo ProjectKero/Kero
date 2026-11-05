@@ -873,20 +873,11 @@ game/OctreeCollision.c:
 	.sdata      start:0x8029BDE0 end:0x8029BDE8
 	.sdata2     start:0x8029F120 end:0x8029F140
 
-game/SfxVoiceControls.c:
-	.text       start:0x800CB970 end:0x800CBA54
-
-game/AmbientSoundChannel.c:
-	.text       start:0x800CBA54 end:0x800CBD38
-	.bss        start:0x80269950 end:0x80269990
-	.sbss       start:0x8029C1B0 end:0x8029C1B8
-
-game/SceneSound.c:
-	.text       start:0x800CBD38 end:0x800CBDD4
-
 game/SoundPlayback.c:
-	.text       start:0x800CBDD4 end:0x800CD028
+	.text       start:0x800CB970 end:0x800CD028
+	.bss        start:0x80269950 end:0x80269990
 	.sdata      start:0x8029BDE8 end:0x8029BDEC
+	.sbss       start:0x8029C1B0 end:0x8029C1B8
 	.sdata2     start:0x8029F140 end:0x8029F150
 
 game/SoundSystem.c:

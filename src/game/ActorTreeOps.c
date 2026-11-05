@@ -20,7 +20,6 @@
 #include "doom/z_zone.h"
 #include "game/Octree.h"
 #include "game/SetTaskManagerSlot.h"
-#include "game/SceneSound.h"
 #include "game/AnimSkeleton.h"
 #include "game/ModelExtraData.h"
 #include "game/ShapeSkinning.h"

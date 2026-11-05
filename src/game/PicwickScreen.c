@@ -28,7 +28,6 @@
 #include "game/PadRumble.h"
 #include "game/StreamBuffer.h"
 #include "doom/z_zone.h"
-#include "game/AmbientSoundChannel.h"
 #include "game/main.h"
 #include "game/SceneCamera.h"
 #include "game/SceneViewCameras.h"

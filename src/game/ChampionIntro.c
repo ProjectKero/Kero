@@ -18,7 +18,7 @@
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/LoadLevelThread.h"
-#include "game/AmbientSoundChannel.h"
+#include "game/SoundPlayback.h"
 #include "game/Ending.h"
 #include "game/TextureCacheLoad.h"
 #include "dolphin/gx/GXEnum.h"

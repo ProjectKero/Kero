@@ -23,7 +23,6 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
-#include "game/AmbientSoundChannel.h"
 #include "game/GetOwnedItemCount.h"
 #include "game/ShapeSkinning.h"
 #include "game/Mtx44Mtx33Convert.h"

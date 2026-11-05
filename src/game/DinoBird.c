@@ -12,7 +12,6 @@
 #include "game/Vec3Math.h"
 #include "game/ShapeSkinning.h"
 #include "game/BillboardNumberActor.h"
-#include "game/SceneSound.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/RandomAndFloatSplitUtils.h"

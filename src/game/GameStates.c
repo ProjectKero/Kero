@@ -82,7 +82,6 @@ GameStateEntry g_gameStates[23] = {
 #include "game/CardWorker.h"
 #include "game/WidgetRecords.h"
 #include "game/PadTriggerPopup.h"
-#include "game/AmbientSoundChannel.h"
 #include "game/PadRumble.h"
 #include "game/TextureCacheEntry.h"
 #include "game/GameSettings.h"

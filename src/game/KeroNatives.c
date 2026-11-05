@@ -70,7 +70,6 @@
 #include "game/WidgetRecords.h"
 #include "game/PadTriggerPopup.h"
 #include "game/WidgetRecord.h"
-#include "game/AmbientSoundChannel.h"
 #include "game/ResourceSlotTable.h"
 #include "game/FadeState.h"
 #include "game/ScreenFadeOverlay.h"

@@ -7,7 +7,7 @@
 #include "game/ModelActorMode.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
-#include "game/SceneSound.h"
+#include "game/SoundPlayback.h"
 #include "game/ActorTreeOps.h"
 #include "game/ShapeSkinning.h"
 #include "game/BuildAndFlushActorChildren.h"
