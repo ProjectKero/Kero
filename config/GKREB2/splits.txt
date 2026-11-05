@@ -401,12 +401,9 @@ game/LevelPicwickMenu.c:
 	.data       start:0x8016BE78 end:0x8016C348
 	.sdata2     start:0x8029DE88 end:0x8029DF88
 
-game/ActorExtraDataGroup.c:
-	.text       start:0x8006DC00 end:0x8006DE64
+game/StepTracker.c:
+	.text       start:0x8006DC00 end:0x8006DEA4
 	.sdata2     start:0x8029DF88 end:0x8029DF90
-
-game/ClearStepTracker.c:
-	.text       start:0x8006DE64 end:0x8006DEA4
 
 game/TimingCountdown.c:
 	.text       start:0x8006DEA4 end:0x8006E3DC

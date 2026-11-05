@@ -15,7 +15,6 @@
 #include "game/BonusBubbleExtraData.h"
 #include "game/AnimationNodeState.h"
 #include "game/KeroVM.h"
-#include "game/ActorExtraDataGroup.h"
 #include "game/ActorAlloc.h"
 #include "game/AnimationNodeOps.h"
 #include "game/EasingAndBasis.h"

@@ -7,7 +7,6 @@
 #include "game/Actor.h"
 #include "game/ChompExtraData.h"
 #include "game/KeroVM.h"
-#include "game/ActorExtraDataGroup.h"
 #include "game/PlainMtx44.h"
 #include "game/ActorAlloc.h"
 #include "game/CameraMatrices.h"

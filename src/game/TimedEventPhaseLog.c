@@ -2,10 +2,8 @@
 #include <string.h>
 
 #include "game/TimedEventPhaseLog.h"
-#include "game/ActorExtraDataGroup.h"
 #include "game/StepTracker.h"
 #include "game/TimedEventPhaseLogs.h"
-#include "game/ClearStepTracker.h"
 #include "game/Actor.h"
 
 TimedEventPhaseLogs g_timedEventPhaseLogs;

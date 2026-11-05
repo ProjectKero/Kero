@@ -5,8 +5,6 @@
 #include "game/TimedEventLog.h"
 #include "game/StepTracker.h"
 #include "game/TimedEventLogSet.h"
-#include "game/ClearStepTracker.h"
-#include "game/ActorExtraDataGroup.h"
 #include "game/Actor.h"
 
 TimedEventLogSet g_timedEventLogSet;

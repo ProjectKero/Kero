@@ -1,8 +1,0 @@
-#ifndef _GAME_CLEARSTEPTRACKER
-#define _GAME_CLEARSTEPTRACKER
-
-#include "game/StepTracker.h"
-
-void ClearStepTracker(StepTracker *tracker);
-
-#endif
