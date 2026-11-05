@@ -561,9 +561,10 @@ void ExitVsSetupState(void) {
  * @note Match: 100%
  *
  * Retargets the GET READY screen's cursor icon at the highlighted entry.
- * Only sub-states 1 and 2 (the two GET READY layouts) move it: sub-state 1
- * targets `listCursor`'s column of a single row, sub-state 2 the column and
- * row of `gridCursor` in a 5-wide grid. Any other sub-state does nothing.
+ * Only the two GET READY layouts move it: VS_WIZARD_SUB_PICK_LIST targets
+ * `listCursor`'s column of a single row, VS_WIZARD_SUB_ITEM_GRID the column
+ * and row of `gridCursor` in a 5-wide grid. Any other sub-state does
+ * nothing.
  */
 void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
     s32 state = wizard->subState;

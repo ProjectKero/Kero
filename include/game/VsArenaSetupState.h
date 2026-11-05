@@ -56,12 +56,13 @@ typedef struct VsArenaSetupState {
     u8 cancelled;         /* 0x42: set when B backs out to the hole preview; ExitVsArenaState then leaves g_levelTransitionParams alone */
     u8 stockedItemCounts[0x11]; /* 0x43: current player's remaining pickable count per STOCKED item
                                   * type during GET READY - memcpy'd fresh FROM g_vsStockedItemCounts at
-                                  * the start of every player's turn (state 5->6, and again each time
-                                  * states 6-9 advance to the next player), so this is a per-player-
-                                  * turn allotment reset every turn, NOT a pool that depletes across
-                                  * players (it is not shared across players).
-                                  * Decremented as the current player picks an item (state 6-9, sub-
-                                  * state 0), incremented back if they un-pick it (sub-state 1). */
+                                  * the start of every player's turn (TRANSITION -> GET_READY_1, and again
+                                  * each time a GET_READY screen advances to the next player), so this
+                                  * is a per-player-turn allotment reset every turn, NOT a pool that
+                                  * depletes across players.
+                                  * Decremented as the current player picks an item (a GET_READY screen,
+                                  * readySubState 0), incremented back if they un-pick it
+                                  * (readySubState 1). */
     u8 bgScrollCounter;   /* 0x54: incremented once per catch-up-frame iteration; drives the
                             * scrolling-tile background offset in UpdateVsArenaState's
                             * own draw pass */

@@ -1012,10 +1012,10 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * uses (see LanguageSelectMenu). On confirm, maps the widget's 0/1 cursor
  * through the local {1, 2} codes array into `g_gameSettings.language` -
  * falling back to 1 if the mapped value isn't 1 or 2 - applies it via
- * SetLanguageStringTables, starts a brief "applying" screen-fade overlay
- * (sub-state 2), then waits for it to finish before returning to FRONT_END_PHASE_ENTRY
- * (the entry phase). `initialized` is the phase's sub-state (0=first entry,
- * 1=selecting, 2=applying).
+ * SetLanguageStringTables, starts a brief "applying" screen-fade overlay,
+ * then waits for it to finish before returning to FRONT_END_PHASE_ENTRY
+ * (the entry phase). `initialized` is the phase's step (0 = first entry,
+ * 1 = selecting, 2 = applying).
  */
 s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     u8 codes[2] = {1, 2};
