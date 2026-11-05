@@ -119,7 +119,7 @@ static inline void PerturbUV(register s16 *dst, register s16 *src, register PsPa
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
- * @note Match: 99.70% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
+ * @note Match: 99.89% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * Draws `prim` with `node`'s texture animation at `time`: the texgens in
  * the animation's texGenMask get a texture matrix whose u and v scales
@@ -131,7 +131,6 @@ static inline void PerturbUV(register s16 *dst, register s16 *src, register PsPa
 void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     s16 *uvs;
     s32 triangleCount;
-    s32 k;
     AlignedMtx44 texMtx;
     s32 i;
     s32 hasColor;
@@ -143,8 +142,9 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     f32 value;
     f32 noise[2];
     s16 *dst;
+    u16 *uvData;
     s32 set;
-    s32 texGenMask;
+    s32 k;
     s32 quadCount;
     u32 size;
 
@@ -166,7 +166,7 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     if (value) {
         texMtx.m[2][1] = SplitFloatToInt(&i, time * value);
     }
-    for (i = 0, texGenMask = anim->texGenMask; texGenMask != 0; texGenMask >>= 1, i++) {
+    for (i = 0, k = anim->texGenMask; k != 0; k >>= 1, i++) {
         SetChannelMtx(i + RS_MTX_TEX_FIRST, texMtx.m);
         SetTexCoordGenMtx(i, i + 0x1E);
     }
@@ -178,19 +178,19 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     if (hasColor) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_INDEX16, GX_CLR_RGBA, GX_RGBA8, 0);
         vertices = (u8 *) prim->vertices;
-        stream = (u16 *) (vertices + prim->vertexCount * 0x18);
+        uvData = (u16 *) (vertices + prim->vertexCount * 0x18);
         GXSetArray(GX_VA_POS, vertices, 0x18);
         GXSetArray(GX_VA_NRM, vertices + 0xC, 0x18);
         GXSetArray(GX_VA_CLR0, vertices + 0x14, 0x18);
     } else {
         vertices = (u8 *) prim->vertices;
-        stream = (u16 *) (vertices + prim->vertexCount * 0x14);
+        uvData = (u16 *) (vertices + prim->vertexCount * 0x14);
         GXSetArray(GX_VA_POS, vertices, 0x14);
         GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
     }
-    uvs = (s16 *) stream;
+    uvs = (s16 *) uvData;
     uvCount = prim->uvCount * uvSetCount;
-    stream += uvCount * 2;
+    stream = uvData + uvCount * 2;
     if (anim->noiseAmp[0] || anim->noiseAmp[1]) {
         PsPair freq;
         PsPair amp;
