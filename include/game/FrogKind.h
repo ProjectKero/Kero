@@ -2,7 +2,7 @@
 #define GAME_FROGKIND_H
 
 /* A frog's kind, ModelExtraData.modelKind of the player's frog: its index in g_playerModelPresets and in the
- * frog roster (g_frogRosterTable*, whose English names these are), with its model file ("f_<code>.msf") and
+ * frog roster (g_activeFrogRosterTable, whose English names these are), with its model file ("f_<code>.msf") and
  * what the roster says of it. */
 typedef enum FrogKind {
     FROG_KIND_SKITTER = 0,      /* "puri": Scooter's default frog */

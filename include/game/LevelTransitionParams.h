@@ -142,7 +142,7 @@ typedef struct {
  *  - flags: a big-endian u16 flags field; bit 0 is a "started"/cursor-state
  *    flag toggled by PlanetSelectState's D-pad up/down
  *    handling; bit 0x4 is OR'd in by
- *    OpSetLevelTransitionOpponent; ForwardLevelTransitionFlagBits ORs an
+ *    OpSetLevelTransitionOpponent; OpOrLevelTransitionFlags ORs an
  *    arbitrary actor-event-supplied mask in. Set to a plain `1` (not OR'd)
  *    by OpStartTutorialPreset/AdvanceAttractModeCourse (game/AttractMode.c); cleared by
  *    InitWorldHubState.

@@ -92,7 +92,7 @@ typedef struct ShapeFaceMesh {
     u16 pad26;
     u16 pad28;
     u16 unused2A;     /* 0x2A: zeroed on load, never read */
-    struct ShapeRecord *next; /* 0x2C: NULL on load; TestNodeCollisionCluster
+    struct ShapeRecord *next; /* 0x2C: NULL on load; the sweep tests (game/SweepCollision.c)
                                * walks a chain of face meshes through it */
     Vec vertices[1];  /* 0x30: really `vertexCount`, followed by the normals */
 } ShapeFaceMesh;

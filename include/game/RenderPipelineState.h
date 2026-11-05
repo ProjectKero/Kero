@@ -397,7 +397,7 @@ typedef struct RenderState {
     IndTexMtxRecord indMtx[9];           /* +0x1044 */
     IndTexOrderRecord indTexOrder[4];    /* +0x1140 */
     TevSwapModeRecord tevSwapTables[4];  /* +0x1150 */
-    f32 orthoNear; /* copy of g_orthoNear, refreshed by ResetRenderState */
+    f32 orthoNear; /* set to 0.0f by ResetRenderState */
     /* Cull winding-flip flag: when set, RenderOptionCode 0x16 swaps
      * GX_CULL_FRONT/BACK before storing cullModeValue. */
     u8 windingFlipped;

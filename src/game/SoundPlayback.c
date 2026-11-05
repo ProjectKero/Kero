@@ -264,9 +264,9 @@ void SetSeVolume(s32 level) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Applies sound mode `mode` (ApplySoundMode). Callers: OptionsMenu's
- * Stereo/Mono options row, PicwickMenuGrid, SaveSlotSelectState and
- * game/HolePreview.c.
+ * Applies sound mode `mode` (ApplySoundMode). Callers: UpdateSoundOptionsMenu
+ * (the Stereo/Mono row), ExitSaveSlotSelectState and
+ * InitHolePreviewState.
  */
 void SetSoundMode(s32 mode) {
     ApplySoundMode(mode);
@@ -278,8 +278,8 @@ void SetSoundMode(s32 mode) {
  * @note Match: 100%
  *
  * Plays menu/UI sound `soundId` at full volume, centered - the same call
- * as PlaySfx, without returning the voice. Used by the menus (MainMenuState,
- * OptionsMenu, TitleScreenState) and the scripts (OpPlayUISound).
+ * as PlaySfx, without returning the voice. Used by the menus, the aim input and the
+ * scripts (OpPlayUISound).
  */
 void PlayUISound(s32 soundId) {
     StartSfxVoice(soundId, 0x7f, 0x40);

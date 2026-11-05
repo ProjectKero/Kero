@@ -296,7 +296,7 @@ the "Needs investigation" section.
   it: rename it in the same task with
   `python tools/rename_symbols.py lbl_X=g_realName` (globals `g_`, read-only
   tables `k`), then `rm build/GKREB2/config.json` before rebuilding. For
-  example, a pointer allocated by MaybeInitBottleCapState and freed by
+  example, a pointer allocated by InitBottleCapState and freed by
   ExitBottleCapState is `g_bottleCapState`. Keep `lbl_` only when you
   genuinely cannot say what it is.
 - **No partial structs.** Only give a global a struct type when every

@@ -40,7 +40,7 @@ typedef struct CardFileRecord {
  * by job 5 (delete) and cleared by jobs 1-3. */
 typedef struct CardWorkerState {
     OSMutex mutex;      /* +0x00: guards every field below except recordMutex's own group */
-    OSCond cond;         /* +0x18: signaled by every SubmitCardJob call, waited on by the worker thread */
+    OSCond cond;         /* +0x18: signaled by every SubmitCard*Job call, waited on by the worker thread */
     s32 channel;          /* +0x20: pending job's CARD channel, or -1 when no job is outstanding */
     s32 opcode;            /* +0x24: pending job's opcode (0-9, see CardWorkerThreadMain's jumptable) */
     s32 arg1;               /* +0x28: opcode-specific (a fileNo, or a CARDOpen-style fileName pointer, or 0) */

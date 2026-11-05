@@ -94,7 +94,7 @@ L0032C:
   0032C  0x0032  OpPushLocal 3
   0032E  0x001b  OpPushLocalRef 2
   00330  0x0021  OpStoreBelowToIndirect
-  00331  0x0013  OpJumpRelative2 -> L00333
+  00331  0x0013  OpJumpRelativeFromOpcode -> L00333
 L00333:
   00333  0x0032  OpPushLocal 2
   00335  0x002b  OpSetResult
@@ -106,7 +106,7 @@ L007C5:
   007C7  0x0032  OpPushLocal -4
   007C9  0x0008  OpLogicalNot
   007CA  0x0014  OpJumpRelativeIfZero -> L007CE
-  007CC  0x0013  OpJumpRelative2 -> L00846
+  007CC  0x0013  OpJumpRelativeFromOpcode -> L00846
 L007CE:
   007CE  0x001b  OpPushLocalRef 2
   007D0  0x0019  OpPushImmediate16 5
@@ -363,7 +363,7 @@ L00A78:
   00A78  0x0032  OpPushLocal 3
   00A7A  0x001b  OpPushLocalRef 2
   00A7C  0x0021  OpStoreBelowToIndirect
-  00A7D  0x0013  OpJumpRelative2 -> L00A7F
+  00A7D  0x0013  OpJumpRelativeFromOpcode -> L00A7F
 L00A7F:
   00A7F  0x0032  OpPushLocal 2
   00A81  0x002b  OpSetResult
@@ -467,7 +467,7 @@ L00B1C:
   00B1C  0x0032  OpPushLocal 3
   00B1E  0x001b  OpPushLocalRef 2
   00B20  0x0021  OpStoreBelowToIndirect
-  00B21  0x0013  OpJumpRelative2 -> L00B23
+  00B21  0x0013  OpJumpRelativeFromOpcode -> L00B23
 L00B23:
   00B23  0x0032  OpPushLocal 2
   00B25  0x002b  OpSetResult
@@ -1691,7 +1691,7 @@ L02D89:
   02ECE  0x001b  OpPushLocalRef 2
   02ED0  0x0019  OpPushImmediate16 0
   02ED2  0x0023  OpStoreTopToIndirect
-  02ED3  0x0013  OpJumpRelative2 -> L02F04
+  02ED3  0x0013  OpJumpRelativeFromOpcode -> L02F04
 L02ED5:
   02ED5  0x0019  OpPushImmediate16 3
   02ED7  0x0032  OpPushLocal 14
@@ -1705,7 +1705,7 @@ L02ED5:
   02EE5  0x01d5  native OpSetPhaseStep
   02EE6  0x001c  OpPop
   02EE7  0x001c  OpPop
-  02EE8  0x0013  OpJumpRelative2 -> L02F04
+  02EE8  0x0013  OpJumpRelativeFromOpcode -> L02F04
 L02EEA:
   02EEA  0x0019  OpPushImmediate16 4
   02EEC  0x0032  OpPushLocal 14
@@ -1721,7 +1721,7 @@ L02EEA:
   02EFE  0x0019  OpPushImmediate16 0
   02F00  0x01d2  native OpEnterLevelNextTurnPhase
   02F01  0x001c  OpPop
-  02F02  0x0013  OpJumpRelative2 -> L02F04
+  02F02  0x0013  OpJumpRelativeFromOpcode -> L02F04
 L02F04:
   02F04  0x0016  OpJumpRelative -> L02BEA
 L02F06:
@@ -1991,7 +1991,7 @@ L0316F:
   03178  0x002c  OpPushResult
   03179  0x001b  OpPushLocalRef 2
   0317B  0x0021  OpStoreBelowToIndirect
-  0317C  0x0013  OpJumpRelative2 -> L0317E
+  0317C  0x0013  OpJumpRelativeFromOpcode -> L0317E
 L0317E:
   0317E  0x0032  OpPushLocal 2
   03180  0x002b  OpSetResult
@@ -2094,7 +2094,7 @@ L05385:
   0538E  0x001c  OpPop
   0538F  0x001c  OpPop
 L05390:
-  05390  0x0013  OpJumpRelative2 -> L05454
+  05390  0x0013  OpJumpRelativeFromOpcode -> L05454
 L05392:
   05392  0x0019  OpPushImmediate16 2
   05394  0x0032  OpPushLocal 6
@@ -2151,7 +2151,7 @@ L053E6:
   053EF  0x001c  OpPop
   053F0  0x001c  OpPop
 L053F1:
-  053F1  0x0013  OpJumpRelative2 -> L05454
+  053F1  0x0013  OpJumpRelativeFromOpcode -> L05454
 L053F3:
   053F3  0x0019  OpPushImmediate16 3
   053F5  0x0032  OpPushLocal 6
@@ -2208,9 +2208,9 @@ L05447:
   05450  0x001c  OpPop
   05451  0x001c  OpPop
 L05452:
-  05452  0x0013  OpJumpRelative2 -> L05454
+  05452  0x0013  OpJumpRelativeFromOpcode -> L05454
 L05454:
-  05454  0x0013  OpJumpRelative2 -> L05456
+  05454  0x0013  OpJumpRelativeFromOpcode -> L05456
 L05456:
   05456  0x0020  OpRestoreFrame
   05457  0x0018  OpReturn
@@ -2520,7 +2520,7 @@ L05631:
   05643  0x001d  OpDrop 4
   05645  0x001c  OpPop
 L05646:
-  05646  0x0013  OpJumpRelative2 -> L05717
+  05646  0x0013  OpJumpRelativeFromOpcode -> L05717
 L05648:
   05648  0x0019  OpPushImmediate16 2
   0564A  0x0032  OpPushLocal 17
@@ -2573,7 +2573,7 @@ L05698:
   056AA  0x001d  OpDrop 4
   056AC  0x001c  OpPop
 L056AD:
-  056AD  0x0013  OpJumpRelative2 -> L05717
+  056AD  0x0013  OpJumpRelativeFromOpcode -> L05717
 L056AF:
   056AF  0x0019  OpPushImmediate16 3
   056B1  0x0032  OpPushLocal 17
@@ -2627,7 +2627,7 @@ L05700:
   05712  0x001d  OpDrop 4
   05714  0x001c  OpPop
 L05715:
-  05715  0x0013  OpJumpRelative2 -> L05717
+  05715  0x0013  OpJumpRelativeFromOpcode -> L05717
 L05717:
   05717  0x0032  OpPushLocal 7
   05719  0x0019  OpPushImmediate16 7
@@ -2717,7 +2717,7 @@ L05783:
   057A4  0x010f  native OpStartScript
   057A5  0x001d  OpDrop 3
   057A7  0x001c  OpPop
-  057A8  0x0013  OpJumpRelative2 -> L05962
+  057A8  0x0013  OpJumpRelativeFromOpcode -> L05962
 L057AA:
   057AA  0x0019  OpPushImmediate16 1
   057AC  0x0032  OpPushLocal 18
@@ -2730,7 +2730,7 @@ L057AA:
   057BA  0x010f  native OpStartScript
   057BB  0x001d  OpDrop 3
   057BD  0x001c  OpPop
-  057BE  0x0013  OpJumpRelative2 -> L05962
+  057BE  0x0013  OpJumpRelativeFromOpcode -> L05962
 L057C0:
   057C0  0x0019  OpPushImmediate16 2
   057C2  0x0032  OpPushLocal 18
@@ -2743,7 +2743,7 @@ L057C0:
   057D0  0x010f  native OpStartScript
   057D1  0x001d  OpDrop 3
   057D3  0x001c  OpPop
-  057D4  0x0013  OpJumpRelative2 -> L05962
+  057D4  0x0013  OpJumpRelativeFromOpcode -> L05962
 L057D6:
   057D6  0x0019  OpPushImmediate16 3
   057D8  0x0032  OpPushLocal 18
@@ -2756,7 +2756,7 @@ L057D6:
   057E6  0x010f  native OpStartScript
   057E7  0x001d  OpDrop 3
   057E9  0x001c  OpPop
-  057EA  0x0013  OpJumpRelative2 -> L05962
+  057EA  0x0013  OpJumpRelativeFromOpcode -> L05962
 L057EC:
   057EC  0x0019  OpPushImmediate16 4
   057EE  0x0032  OpPushLocal 18
@@ -2769,7 +2769,7 @@ L057EC:
   057FC  0x010f  native OpStartScript
   057FD  0x001d  OpDrop 3
   057FF  0x001c  OpPop
-  05800  0x0013  OpJumpRelative2 -> L05962
+  05800  0x0013  OpJumpRelativeFromOpcode -> L05962
 L05802:
   05802  0x0019  OpPushImmediate16 7
   05804  0x0032  OpPushLocal 18
@@ -2782,7 +2782,7 @@ L05802:
   05812  0x010f  native OpStartScript
   05813  0x001d  OpDrop 3
   05815  0x001c  OpPop
-  05816  0x0013  OpJumpRelative2 -> L05962
+  05816  0x0013  OpJumpRelativeFromOpcode -> L05962
 L05818:
   05818  0x0019  OpPushImmediate16 8
   0581A  0x0032  OpPushLocal 18
@@ -2795,7 +2795,7 @@ L05818:
   05828  0x010f  native OpStartScript
   05829  0x001d  OpDrop 3
   0582B  0x001c  OpPop
-  0582C  0x0013  OpJumpRelative2 -> L05962
+  0582C  0x0013  OpJumpRelativeFromOpcode -> L05962
 L0582E:
   0582E  0x0019  OpPushImmediate16 5
   05830  0x0032  OpPushLocal 18
@@ -2808,7 +2808,7 @@ L0582E:
   0583E  0x010f  native OpStartScript
   0583F  0x001d  OpDrop 3
   05841  0x001c  OpPop
-  05842  0x0013  OpJumpRelative2 -> L05962
+  05842  0x0013  OpJumpRelativeFromOpcode -> L05962
 L05844:
   05844  0x0019  OpPushImmediate16 6
   05846  0x0032  OpPushLocal 18
@@ -2821,7 +2821,7 @@ L05844:
   05854  0x010f  native OpStartScript
   05855  0x001d  OpDrop 3
   05857  0x001c  OpPop
-  05858  0x0013  OpJumpRelative2 -> L05962
+  05858  0x0013  OpJumpRelativeFromOpcode -> L05962
 L0585A:
   0585A  0x0019  OpPushImmediate16 9
   0585C  0x0032  OpPushLocal 18
@@ -2834,7 +2834,7 @@ L0585A:
   0586A  0x010f  native OpStartScript
   0586B  0x001d  OpDrop 3
   0586D  0x001c  OpPop
-  0586E  0x0013  OpJumpRelative2 -> L05962
+  0586E  0x0013  OpJumpRelativeFromOpcode -> L05962
 L05870:
   05870  0x0019  OpPushImmediate16 10
   05872  0x0032  OpPushLocal 18
@@ -2867,7 +2867,7 @@ L05895:
   058A3  0x001d  OpDrop 3
   058A5  0x001c  OpPop
 L058A6:
-  058A6  0x0013  OpJumpRelative2 -> L05962
+  058A6  0x0013  OpJumpRelativeFromOpcode -> L05962
 L058A8:
   058A8  0x0019  OpPushImmediate16 15
   058AA  0x0032  OpPushLocal 18
@@ -2881,7 +2881,7 @@ L058A8:
   058B8  0x019f  native OpStartSfx
   058B9  0x001d  OpDrop 2
   058BB  0x001c  OpPop
-  058BC  0x0013  OpJumpRelative2 -> L05962
+  058BC  0x0013  OpJumpRelativeFromOpcode -> L05962
 L058BE:
   058BE  0x0019  OpPushImmediate16 16
   058C0  0x0032  OpPushLocal 18
@@ -2895,7 +2895,7 @@ L058BE:
   058CE  0x019f  native OpStartSfx
   058CF  0x001d  OpDrop 2
   058D1  0x001c  OpPop
-  058D2  0x0013  OpJumpRelative2 -> L05962
+  058D2  0x0013  OpJumpRelativeFromOpcode -> L05962
 L058D4:
   058D4  0x0019  OpPushImmediate16 11
   058D6  0x0032  OpPushLocal 18
@@ -2908,7 +2908,7 @@ L058D4:
   058E2  0x019e  native OpPlayUISound
   058E3  0x001c  OpPop
   058E4  0x001c  OpPop
-  058E5  0x0013  OpJumpRelative2 -> L05962
+  058E5  0x0013  OpJumpRelativeFromOpcode -> L05962
 L058E7:
   058E7  0x0019  OpPushImmediate16 12
   058E9  0x0032  OpPushLocal 18
@@ -2921,7 +2921,7 @@ L058E7:
   058F5  0x019e  native OpPlayUISound
   058F6  0x001c  OpPop
   058F7  0x001c  OpPop
-  058F8  0x0013  OpJumpRelative2 -> L05962
+  058F8  0x0013  OpJumpRelativeFromOpcode -> L05962
 L058FA:
   058FA  0x0019  OpPushImmediate16 13
   058FC  0x0032  OpPushLocal 18
@@ -2934,7 +2934,7 @@ L058FA:
   05908  0x019e  native OpPlayUISound
   05909  0x001c  OpPop
   0590A  0x001c  OpPop
-  0590B  0x0013  OpJumpRelative2 -> L05962
+  0590B  0x0013  OpJumpRelativeFromOpcode -> L05962
 L0590D:
   0590D  0x0019  OpPushImmediate16 14
   0590F  0x0032  OpPushLocal 18
@@ -2947,7 +2947,7 @@ L0590D:
   0591B  0x019e  native OpPlayUISound
   0591C  0x001c  OpPop
   0591D  0x001c  OpPop
-  0591E  0x0013  OpJumpRelative2 -> L05962
+  0591E  0x0013  OpJumpRelativeFromOpcode -> L05962
 L05920:
   05920  0x0019  OpPushImmediate16 17
   05922  0x0032  OpPushLocal 18
@@ -2960,7 +2960,7 @@ L05920:
   05930  0x010f  native OpStartScript
   05931  0x001d  OpDrop 3
   05933  0x001c  OpPop
-  05934  0x0013  OpJumpRelative2 -> L05962
+  05934  0x0013  OpJumpRelativeFromOpcode -> L05962
 L05936:
   05936  0x0019  OpPushImmediate16 18
   05938  0x0032  OpPushLocal 18
@@ -2973,7 +2973,7 @@ L05936:
   05946  0x010f  native OpStartScript
   05947  0x001d  OpDrop 3
   05949  0x001c  OpPop
-  0594A  0x0013  OpJumpRelative2 -> L05962
+  0594A  0x0013  OpJumpRelativeFromOpcode -> L05962
 L0594C:
   0594C  0x0019  OpPushImmediate16 19
   0594E  0x0032  OpPushLocal 18
@@ -2986,7 +2986,7 @@ L0594C:
   0595C  0x010f  native OpStartScript
   0595D  0x001d  OpDrop 3
   0595F  0x001c  OpPop
-  05960  0x0013  OpJumpRelative2 -> L05962
+  05960  0x0013  OpJumpRelativeFromOpcode -> L05962
 L05962:
   05962  0x0016  OpJumpRelative -> L05F39
 L05964:
@@ -3008,7 +3008,7 @@ L05964:
   05980  0x010f  native OpStartScript
   05981  0x001d  OpDrop 3
   05983  0x001c  OpPop
-  05984  0x0013  OpJumpRelative2 -> L05B3E
+  05984  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05986:
   05986  0x0019  OpPushImmediate16 1
   05988  0x0032  OpPushLocal 19
@@ -3021,7 +3021,7 @@ L05986:
   05996  0x010f  native OpStartScript
   05997  0x001d  OpDrop 3
   05999  0x001c  OpPop
-  0599A  0x0013  OpJumpRelative2 -> L05B3E
+  0599A  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L0599C:
   0599C  0x0019  OpPushImmediate16 2
   0599E  0x0032  OpPushLocal 19
@@ -3034,7 +3034,7 @@ L0599C:
   059AC  0x010f  native OpStartScript
   059AD  0x001d  OpDrop 3
   059AF  0x001c  OpPop
-  059B0  0x0013  OpJumpRelative2 -> L05B3E
+  059B0  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L059B2:
   059B2  0x0019  OpPushImmediate16 3
   059B4  0x0032  OpPushLocal 19
@@ -3047,7 +3047,7 @@ L059B2:
   059C2  0x010f  native OpStartScript
   059C3  0x001d  OpDrop 3
   059C5  0x001c  OpPop
-  059C6  0x0013  OpJumpRelative2 -> L05B3E
+  059C6  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L059C8:
   059C8  0x0019  OpPushImmediate16 4
   059CA  0x0032  OpPushLocal 19
@@ -3060,7 +3060,7 @@ L059C8:
   059D8  0x010f  native OpStartScript
   059D9  0x001d  OpDrop 3
   059DB  0x001c  OpPop
-  059DC  0x0013  OpJumpRelative2 -> L05B3E
+  059DC  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L059DE:
   059DE  0x0019  OpPushImmediate16 7
   059E0  0x0032  OpPushLocal 19
@@ -3073,7 +3073,7 @@ L059DE:
   059EE  0x010f  native OpStartScript
   059EF  0x001d  OpDrop 3
   059F1  0x001c  OpPop
-  059F2  0x0013  OpJumpRelative2 -> L05B3E
+  059F2  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L059F4:
   059F4  0x0019  OpPushImmediate16 8
   059F6  0x0032  OpPushLocal 19
@@ -3086,7 +3086,7 @@ L059F4:
   05A04  0x010f  native OpStartScript
   05A05  0x001d  OpDrop 3
   05A07  0x001c  OpPop
-  05A08  0x0013  OpJumpRelative2 -> L05B3E
+  05A08  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05A0A:
   05A0A  0x0019  OpPushImmediate16 5
   05A0C  0x0032  OpPushLocal 19
@@ -3099,7 +3099,7 @@ L05A0A:
   05A1A  0x010f  native OpStartScript
   05A1B  0x001d  OpDrop 3
   05A1D  0x001c  OpPop
-  05A1E  0x0013  OpJumpRelative2 -> L05B3E
+  05A1E  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05A20:
   05A20  0x0019  OpPushImmediate16 6
   05A22  0x0032  OpPushLocal 19
@@ -3112,7 +3112,7 @@ L05A20:
   05A30  0x010f  native OpStartScript
   05A31  0x001d  OpDrop 3
   05A33  0x001c  OpPop
-  05A34  0x0013  OpJumpRelative2 -> L05B3E
+  05A34  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05A36:
   05A36  0x0019  OpPushImmediate16 9
   05A38  0x0032  OpPushLocal 19
@@ -3125,7 +3125,7 @@ L05A36:
   05A46  0x010f  native OpStartScript
   05A47  0x001d  OpDrop 3
   05A49  0x001c  OpPop
-  05A4A  0x0013  OpJumpRelative2 -> L05B3E
+  05A4A  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05A4C:
   05A4C  0x0019  OpPushImmediate16 10
   05A4E  0x0032  OpPushLocal 19
@@ -3158,7 +3158,7 @@ L05A71:
   05A7F  0x001d  OpDrop 3
   05A81  0x001c  OpPop
 L05A82:
-  05A82  0x0013  OpJumpRelative2 -> L05B3E
+  05A82  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05A84:
   05A84  0x0019  OpPushImmediate16 15
   05A86  0x0032  OpPushLocal 19
@@ -3172,7 +3172,7 @@ L05A84:
   05A94  0x019f  native OpStartSfx
   05A95  0x001d  OpDrop 2
   05A97  0x001c  OpPop
-  05A98  0x0013  OpJumpRelative2 -> L05B3E
+  05A98  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05A9A:
   05A9A  0x0019  OpPushImmediate16 16
   05A9C  0x0032  OpPushLocal 19
@@ -3186,7 +3186,7 @@ L05A9A:
   05AAA  0x019f  native OpStartSfx
   05AAB  0x001d  OpDrop 2
   05AAD  0x001c  OpPop
-  05AAE  0x0013  OpJumpRelative2 -> L05B3E
+  05AAE  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05AB0:
   05AB0  0x0019  OpPushImmediate16 11
   05AB2  0x0032  OpPushLocal 19
@@ -3199,7 +3199,7 @@ L05AB0:
   05ABE  0x019e  native OpPlayUISound
   05ABF  0x001c  OpPop
   05AC0  0x001c  OpPop
-  05AC1  0x0013  OpJumpRelative2 -> L05B3E
+  05AC1  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05AC3:
   05AC3  0x0019  OpPushImmediate16 12
   05AC5  0x0032  OpPushLocal 19
@@ -3212,7 +3212,7 @@ L05AC3:
   05AD1  0x019e  native OpPlayUISound
   05AD2  0x001c  OpPop
   05AD3  0x001c  OpPop
-  05AD4  0x0013  OpJumpRelative2 -> L05B3E
+  05AD4  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05AD6:
   05AD6  0x0019  OpPushImmediate16 13
   05AD8  0x0032  OpPushLocal 19
@@ -3225,7 +3225,7 @@ L05AD6:
   05AE4  0x019e  native OpPlayUISound
   05AE5  0x001c  OpPop
   05AE6  0x001c  OpPop
-  05AE7  0x0013  OpJumpRelative2 -> L05B3E
+  05AE7  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05AE9:
   05AE9  0x0019  OpPushImmediate16 14
   05AEB  0x0032  OpPushLocal 19
@@ -3238,7 +3238,7 @@ L05AE9:
   05AF7  0x019e  native OpPlayUISound
   05AF8  0x001c  OpPop
   05AF9  0x001c  OpPop
-  05AFA  0x0013  OpJumpRelative2 -> L05B3E
+  05AFA  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05AFC:
   05AFC  0x0019  OpPushImmediate16 17
   05AFE  0x0032  OpPushLocal 19
@@ -3251,7 +3251,7 @@ L05AFC:
   05B0C  0x010f  native OpStartScript
   05B0D  0x001d  OpDrop 3
   05B0F  0x001c  OpPop
-  05B10  0x0013  OpJumpRelative2 -> L05B3E
+  05B10  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05B12:
   05B12  0x0019  OpPushImmediate16 18
   05B14  0x0032  OpPushLocal 19
@@ -3264,7 +3264,7 @@ L05B12:
   05B22  0x010f  native OpStartScript
   05B23  0x001d  OpDrop 3
   05B25  0x001c  OpPop
-  05B26  0x0013  OpJumpRelative2 -> L05B3E
+  05B26  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05B28:
   05B28  0x0019  OpPushImmediate16 19
   05B2A  0x0032  OpPushLocal 19
@@ -3277,7 +3277,7 @@ L05B28:
   05B38  0x010f  native OpStartScript
   05B39  0x001d  OpDrop 3
   05B3B  0x001c  OpPop
-  05B3C  0x0013  OpJumpRelative2 -> L05B3E
+  05B3C  0x0013  OpJumpRelativeFromOpcode -> L05B3E
 L05B3E:
   05B3E  0x0016  OpJumpRelative -> L05F39
 L05B40:
@@ -3299,7 +3299,7 @@ L05B40:
   05B5C  0x010f  native OpStartScript
   05B5D  0x001d  OpDrop 3
   05B5F  0x001c  OpPop
-  05B60  0x0013  OpJumpRelative2 -> L05D1A
+  05B60  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05B62:
   05B62  0x0019  OpPushImmediate16 1
   05B64  0x0032  OpPushLocal 20
@@ -3312,7 +3312,7 @@ L05B62:
   05B72  0x010f  native OpStartScript
   05B73  0x001d  OpDrop 3
   05B75  0x001c  OpPop
-  05B76  0x0013  OpJumpRelative2 -> L05D1A
+  05B76  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05B78:
   05B78  0x0019  OpPushImmediate16 2
   05B7A  0x0032  OpPushLocal 20
@@ -3325,7 +3325,7 @@ L05B78:
   05B88  0x010f  native OpStartScript
   05B89  0x001d  OpDrop 3
   05B8B  0x001c  OpPop
-  05B8C  0x0013  OpJumpRelative2 -> L05D1A
+  05B8C  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05B8E:
   05B8E  0x0019  OpPushImmediate16 3
   05B90  0x0032  OpPushLocal 20
@@ -3338,7 +3338,7 @@ L05B8E:
   05B9E  0x010f  native OpStartScript
   05B9F  0x001d  OpDrop 3
   05BA1  0x001c  OpPop
-  05BA2  0x0013  OpJumpRelative2 -> L05D1A
+  05BA2  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05BA4:
   05BA4  0x0019  OpPushImmediate16 4
   05BA6  0x0032  OpPushLocal 20
@@ -3351,7 +3351,7 @@ L05BA4:
   05BB4  0x010f  native OpStartScript
   05BB5  0x001d  OpDrop 3
   05BB7  0x001c  OpPop
-  05BB8  0x0013  OpJumpRelative2 -> L05D1A
+  05BB8  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05BBA:
   05BBA  0x0019  OpPushImmediate16 7
   05BBC  0x0032  OpPushLocal 20
@@ -3364,7 +3364,7 @@ L05BBA:
   05BCA  0x010f  native OpStartScript
   05BCB  0x001d  OpDrop 3
   05BCD  0x001c  OpPop
-  05BCE  0x0013  OpJumpRelative2 -> L05D1A
+  05BCE  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05BD0:
   05BD0  0x0019  OpPushImmediate16 8
   05BD2  0x0032  OpPushLocal 20
@@ -3377,7 +3377,7 @@ L05BD0:
   05BE0  0x010f  native OpStartScript
   05BE1  0x001d  OpDrop 3
   05BE3  0x001c  OpPop
-  05BE4  0x0013  OpJumpRelative2 -> L05D1A
+  05BE4  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05BE6:
   05BE6  0x0019  OpPushImmediate16 5
   05BE8  0x0032  OpPushLocal 20
@@ -3390,7 +3390,7 @@ L05BE6:
   05BF6  0x010f  native OpStartScript
   05BF7  0x001d  OpDrop 3
   05BF9  0x001c  OpPop
-  05BFA  0x0013  OpJumpRelative2 -> L05D1A
+  05BFA  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05BFC:
   05BFC  0x0019  OpPushImmediate16 6
   05BFE  0x0032  OpPushLocal 20
@@ -3403,7 +3403,7 @@ L05BFC:
   05C0C  0x010f  native OpStartScript
   05C0D  0x001d  OpDrop 3
   05C0F  0x001c  OpPop
-  05C10  0x0013  OpJumpRelative2 -> L05D1A
+  05C10  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05C12:
   05C12  0x0019  OpPushImmediate16 9
   05C14  0x0032  OpPushLocal 20
@@ -3416,7 +3416,7 @@ L05C12:
   05C22  0x010f  native OpStartScript
   05C23  0x001d  OpDrop 3
   05C25  0x001c  OpPop
-  05C26  0x0013  OpJumpRelative2 -> L05D1A
+  05C26  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05C28:
   05C28  0x0019  OpPushImmediate16 10
   05C2A  0x0032  OpPushLocal 20
@@ -3449,7 +3449,7 @@ L05C4D:
   05C5B  0x001d  OpDrop 3
   05C5D  0x001c  OpPop
 L05C5E:
-  05C5E  0x0013  OpJumpRelative2 -> L05D1A
+  05C5E  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05C60:
   05C60  0x0019  OpPushImmediate16 15
   05C62  0x0032  OpPushLocal 20
@@ -3463,7 +3463,7 @@ L05C60:
   05C70  0x019f  native OpStartSfx
   05C71  0x001d  OpDrop 2
   05C73  0x001c  OpPop
-  05C74  0x0013  OpJumpRelative2 -> L05D1A
+  05C74  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05C76:
   05C76  0x0019  OpPushImmediate16 16
   05C78  0x0032  OpPushLocal 20
@@ -3477,7 +3477,7 @@ L05C76:
   05C86  0x019f  native OpStartSfx
   05C87  0x001d  OpDrop 2
   05C89  0x001c  OpPop
-  05C8A  0x0013  OpJumpRelative2 -> L05D1A
+  05C8A  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05C8C:
   05C8C  0x0019  OpPushImmediate16 11
   05C8E  0x0032  OpPushLocal 20
@@ -3490,7 +3490,7 @@ L05C8C:
   05C9A  0x019e  native OpPlayUISound
   05C9B  0x001c  OpPop
   05C9C  0x001c  OpPop
-  05C9D  0x0013  OpJumpRelative2 -> L05D1A
+  05C9D  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05C9F:
   05C9F  0x0019  OpPushImmediate16 12
   05CA1  0x0032  OpPushLocal 20
@@ -3503,7 +3503,7 @@ L05C9F:
   05CAD  0x019e  native OpPlayUISound
   05CAE  0x001c  OpPop
   05CAF  0x001c  OpPop
-  05CB0  0x0013  OpJumpRelative2 -> L05D1A
+  05CB0  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05CB2:
   05CB2  0x0019  OpPushImmediate16 13
   05CB4  0x0032  OpPushLocal 20
@@ -3516,7 +3516,7 @@ L05CB2:
   05CC0  0x019e  native OpPlayUISound
   05CC1  0x001c  OpPop
   05CC2  0x001c  OpPop
-  05CC3  0x0013  OpJumpRelative2 -> L05D1A
+  05CC3  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05CC5:
   05CC5  0x0019  OpPushImmediate16 14
   05CC7  0x0032  OpPushLocal 20
@@ -3529,7 +3529,7 @@ L05CC5:
   05CD3  0x019e  native OpPlayUISound
   05CD4  0x001c  OpPop
   05CD5  0x001c  OpPop
-  05CD6  0x0013  OpJumpRelative2 -> L05D1A
+  05CD6  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05CD8:
   05CD8  0x0019  OpPushImmediate16 17
   05CDA  0x0032  OpPushLocal 20
@@ -3542,7 +3542,7 @@ L05CD8:
   05CE8  0x010f  native OpStartScript
   05CE9  0x001d  OpDrop 3
   05CEB  0x001c  OpPop
-  05CEC  0x0013  OpJumpRelative2 -> L05D1A
+  05CEC  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05CEE:
   05CEE  0x0019  OpPushImmediate16 18
   05CF0  0x0032  OpPushLocal 20
@@ -3555,7 +3555,7 @@ L05CEE:
   05CFE  0x010f  native OpStartScript
   05CFF  0x001d  OpDrop 3
   05D01  0x001c  OpPop
-  05D02  0x0013  OpJumpRelative2 -> L05D1A
+  05D02  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05D04:
   05D04  0x0019  OpPushImmediate16 19
   05D06  0x0032  OpPushLocal 20
@@ -3568,7 +3568,7 @@ L05D04:
   05D14  0x010f  native OpStartScript
   05D15  0x001d  OpDrop 3
   05D17  0x001c  OpPop
-  05D18  0x0013  OpJumpRelative2 -> L05D1A
+  05D18  0x0013  OpJumpRelativeFromOpcode -> L05D1A
 L05D1A:
   05D1A  0x0016  OpJumpRelative -> L05F39
 L05D1C:
@@ -3590,7 +3590,7 @@ L05D1C:
   05D38  0x010f  native OpStartScript
   05D39  0x001d  OpDrop 3
   05D3B  0x001c  OpPop
-  05D3C  0x0013  OpJumpRelative2 -> L05EF6
+  05D3C  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05D3E:
   05D3E  0x0019  OpPushImmediate16 1
   05D40  0x0032  OpPushLocal 21
@@ -3603,7 +3603,7 @@ L05D3E:
   05D4E  0x010f  native OpStartScript
   05D4F  0x001d  OpDrop 3
   05D51  0x001c  OpPop
-  05D52  0x0013  OpJumpRelative2 -> L05EF6
+  05D52  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05D54:
   05D54  0x0019  OpPushImmediate16 2
   05D56  0x0032  OpPushLocal 21
@@ -3616,7 +3616,7 @@ L05D54:
   05D64  0x010f  native OpStartScript
   05D65  0x001d  OpDrop 3
   05D67  0x001c  OpPop
-  05D68  0x0013  OpJumpRelative2 -> L05EF6
+  05D68  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05D6A:
   05D6A  0x0019  OpPushImmediate16 3
   05D6C  0x0032  OpPushLocal 21
@@ -3629,7 +3629,7 @@ L05D6A:
   05D7A  0x010f  native OpStartScript
   05D7B  0x001d  OpDrop 3
   05D7D  0x001c  OpPop
-  05D7E  0x0013  OpJumpRelative2 -> L05EF6
+  05D7E  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05D80:
   05D80  0x0019  OpPushImmediate16 4
   05D82  0x0032  OpPushLocal 21
@@ -3642,7 +3642,7 @@ L05D80:
   05D90  0x010f  native OpStartScript
   05D91  0x001d  OpDrop 3
   05D93  0x001c  OpPop
-  05D94  0x0013  OpJumpRelative2 -> L05EF6
+  05D94  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05D96:
   05D96  0x0019  OpPushImmediate16 7
   05D98  0x0032  OpPushLocal 21
@@ -3655,7 +3655,7 @@ L05D96:
   05DA6  0x010f  native OpStartScript
   05DA7  0x001d  OpDrop 3
   05DA9  0x001c  OpPop
-  05DAA  0x0013  OpJumpRelative2 -> L05EF6
+  05DAA  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05DAC:
   05DAC  0x0019  OpPushImmediate16 8
   05DAE  0x0032  OpPushLocal 21
@@ -3668,7 +3668,7 @@ L05DAC:
   05DBC  0x010f  native OpStartScript
   05DBD  0x001d  OpDrop 3
   05DBF  0x001c  OpPop
-  05DC0  0x0013  OpJumpRelative2 -> L05EF6
+  05DC0  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05DC2:
   05DC2  0x0019  OpPushImmediate16 5
   05DC4  0x0032  OpPushLocal 21
@@ -3681,7 +3681,7 @@ L05DC2:
   05DD2  0x010f  native OpStartScript
   05DD3  0x001d  OpDrop 3
   05DD5  0x001c  OpPop
-  05DD6  0x0013  OpJumpRelative2 -> L05EF6
+  05DD6  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05DD8:
   05DD8  0x0019  OpPushImmediate16 6
   05DDA  0x0032  OpPushLocal 21
@@ -3694,7 +3694,7 @@ L05DD8:
   05DE8  0x010f  native OpStartScript
   05DE9  0x001d  OpDrop 3
   05DEB  0x001c  OpPop
-  05DEC  0x0013  OpJumpRelative2 -> L05EF6
+  05DEC  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05DEE:
   05DEE  0x0019  OpPushImmediate16 9
   05DF0  0x0032  OpPushLocal 21
@@ -3707,7 +3707,7 @@ L05DEE:
   05DFE  0x010f  native OpStartScript
   05DFF  0x001d  OpDrop 3
   05E01  0x001c  OpPop
-  05E02  0x0013  OpJumpRelative2 -> L05EF6
+  05E02  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05E04:
   05E04  0x0019  OpPushImmediate16 10
   05E06  0x0032  OpPushLocal 21
@@ -3740,7 +3740,7 @@ L05E29:
   05E37  0x001d  OpDrop 3
   05E39  0x001c  OpPop
 L05E3A:
-  05E3A  0x0013  OpJumpRelative2 -> L05EF6
+  05E3A  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05E3C:
   05E3C  0x0019  OpPushImmediate16 15
   05E3E  0x0032  OpPushLocal 21
@@ -3754,7 +3754,7 @@ L05E3C:
   05E4C  0x019f  native OpStartSfx
   05E4D  0x001d  OpDrop 2
   05E4F  0x001c  OpPop
-  05E50  0x0013  OpJumpRelative2 -> L05EF6
+  05E50  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05E52:
   05E52  0x0019  OpPushImmediate16 16
   05E54  0x0032  OpPushLocal 21
@@ -3768,7 +3768,7 @@ L05E52:
   05E62  0x019f  native OpStartSfx
   05E63  0x001d  OpDrop 2
   05E65  0x001c  OpPop
-  05E66  0x0013  OpJumpRelative2 -> L05EF6
+  05E66  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05E68:
   05E68  0x0019  OpPushImmediate16 11
   05E6A  0x0032  OpPushLocal 21
@@ -3781,7 +3781,7 @@ L05E68:
   05E76  0x019e  native OpPlayUISound
   05E77  0x001c  OpPop
   05E78  0x001c  OpPop
-  05E79  0x0013  OpJumpRelative2 -> L05EF6
+  05E79  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05E7B:
   05E7B  0x0019  OpPushImmediate16 12
   05E7D  0x0032  OpPushLocal 21
@@ -3794,7 +3794,7 @@ L05E7B:
   05E89  0x019e  native OpPlayUISound
   05E8A  0x001c  OpPop
   05E8B  0x001c  OpPop
-  05E8C  0x0013  OpJumpRelative2 -> L05EF6
+  05E8C  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05E8E:
   05E8E  0x0019  OpPushImmediate16 13
   05E90  0x0032  OpPushLocal 21
@@ -3807,7 +3807,7 @@ L05E8E:
   05E9C  0x019e  native OpPlayUISound
   05E9D  0x001c  OpPop
   05E9E  0x001c  OpPop
-  05E9F  0x0013  OpJumpRelative2 -> L05EF6
+  05E9F  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05EA1:
   05EA1  0x0019  OpPushImmediate16 14
   05EA3  0x0032  OpPushLocal 21
@@ -3820,7 +3820,7 @@ L05EA1:
   05EAF  0x019e  native OpPlayUISound
   05EB0  0x001c  OpPop
   05EB1  0x001c  OpPop
-  05EB2  0x0013  OpJumpRelative2 -> L05EF6
+  05EB2  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05EB4:
   05EB4  0x0019  OpPushImmediate16 17
   05EB6  0x0032  OpPushLocal 21
@@ -3833,7 +3833,7 @@ L05EB4:
   05EC4  0x010f  native OpStartScript
   05EC5  0x001d  OpDrop 3
   05EC7  0x001c  OpPop
-  05EC8  0x0013  OpJumpRelative2 -> L05EF6
+  05EC8  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05ECA:
   05ECA  0x0019  OpPushImmediate16 18
   05ECC  0x0032  OpPushLocal 21
@@ -3846,7 +3846,7 @@ L05ECA:
   05EDA  0x010f  native OpStartScript
   05EDB  0x001d  OpDrop 3
   05EDD  0x001c  OpPop
-  05EDE  0x0013  OpJumpRelative2 -> L05EF6
+  05EDE  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05EE0:
   05EE0  0x0019  OpPushImmediate16 19
   05EE2  0x0032  OpPushLocal 21
@@ -3859,7 +3859,7 @@ L05EE0:
   05EF0  0x010f  native OpStartScript
   05EF1  0x001d  OpDrop 3
   05EF3  0x001c  OpPop
-  05EF4  0x0013  OpJumpRelative2 -> L05EF6
+  05EF4  0x0013  OpJumpRelativeFromOpcode -> L05EF6
 L05EF6:
   05EF6  0x0016  OpJumpRelative -> L05F39
 L05EF8:
@@ -3877,7 +3877,7 @@ L05EF8:
   05F0D  0x010f  native OpStartScript
   05F0E  0x001d  OpDrop 3
   05F10  0x001c  OpPop
-  05F11  0x0013  OpJumpRelative2 -> L05F39
+  05F11  0x0013  OpJumpRelativeFromOpcode -> L05F39
 L05F13:
   05F13  0x0019  OpPushImmediate16 13
   05F15  0x0032  OpPushLocal 22
@@ -3890,7 +3890,7 @@ L05F13:
   05F21  0x019e  native OpPlayUISound
   05F22  0x001c  OpPop
   05F23  0x001c  OpPop
-  05F24  0x0013  OpJumpRelative2 -> L05F39
+  05F24  0x0013  OpJumpRelativeFromOpcode -> L05F39
 L05F26:
   05F26  0x0019  OpPushImmediate16 14
   05F28  0x0032  OpPushLocal 22
@@ -3903,7 +3903,7 @@ L05F26:
   05F34  0x019e  native OpPlayUISound
   05F35  0x001c  OpPop
   05F36  0x001c  OpPop
-  05F37  0x0013  OpJumpRelative2 -> L05F39
+  05F37  0x0013  OpJumpRelativeFromOpcode -> L05F39
 L05F39:
   05F39  0x0032  OpPushLocal 7
   05F3B  0x0019  OpPushImmediate16 1
@@ -4023,7 +4023,7 @@ entry_1:
   05FDD  0x0032  OpPushLocal 4
   05FDF  0x0011  OpEqual
   05FE0  0x0014  OpJumpRelativeIfZero -> L05FE4
-  05FE2  0x0013  OpJumpRelative2 -> L060AF
+  05FE2  0x0013  OpJumpRelativeFromOpcode -> L060AF
 L05FE4:
   05FE4  0x0019  OpPushImmediate16 1
   05FE6  0x0032  OpPushLocal 4
@@ -4101,7 +4101,7 @@ L06050:
   06055  0x001c  OpPop
   06056  0x001c  OpPop
 L06057:
-  06057  0x0013  OpJumpRelative2 -> L060AF
+  06057  0x0013  OpJumpRelativeFromOpcode -> L060AF
 L06059:
   06059  0x0019  OpPushImmediate16 2
   0605B  0x0032  OpPushLocal 4
@@ -4134,7 +4134,7 @@ L06059:
   06087  0x001c  OpPop
   06088  0x001c  OpPop
 L06089:
-  06089  0x0013  OpJumpRelative2 -> L060AF
+  06089  0x0013  OpJumpRelativeFromOpcode -> L060AF
 L0608B:
   0608B  0x0019  OpPushImmediate16 9
   0608D  0x0032  OpPushLocal 4
@@ -4144,7 +4144,7 @@ L0608B:
   06094  0x0019  OpPushImmediate16 0
   06096  0x0017  OpCall -> L02A13
   06099  0x001d  OpDrop 2
-  0609B  0x0013  OpJumpRelative2 -> L060AF
+  0609B  0x0013  OpJumpRelativeFromOpcode -> L060AF
 L0609D:
   0609D  0x0019  OpPushImmediate16 6
   0609F  0x0032  OpPushLocal 4
@@ -4154,7 +4154,7 @@ L0609D:
   060A6  0x0019  OpPushImmediate16 0
   060A8  0x0017  OpCall -> L024D4
   060AB  0x001d  OpDrop 2
-  060AD  0x0013  OpJumpRelative2 -> L060AF
+  060AD  0x0013  OpJumpRelativeFromOpcode -> L060AF
 L060AF:
   060AF  0x0020  OpRestoreFrame
   060B0  0x0018  OpReturn
@@ -4169,19 +4169,19 @@ entry_2:
   060BB  0x0032  OpPushLocal 3
   060BD  0x0011  OpEqual
   060BE  0x0014  OpJumpRelativeIfZero -> L060C2
-  060C0  0x0013  OpJumpRelative2 -> L06113
+  060C0  0x0013  OpJumpRelativeFromOpcode -> L06113
 L060C2:
   060C2  0x0019  OpPushImmediate16 1
   060C4  0x0032  OpPushLocal 3
   060C6  0x0011  OpEqual
   060C7  0x0014  OpJumpRelativeIfZero -> L060CB
-  060C9  0x0013  OpJumpRelative2 -> L06113
+  060C9  0x0013  OpJumpRelativeFromOpcode -> L06113
 L060CB:
   060CB  0x0019  OpPushImmediate16 2
   060CD  0x0032  OpPushLocal 3
   060CF  0x0011  OpEqual
   060D0  0x0014  OpJumpRelativeIfZero -> L060D4
-  060D2  0x0013  OpJumpRelative2 -> L06113
+  060D2  0x0013  OpJumpRelativeFromOpcode -> L06113
 L060D4:
   060D4  0x0019  OpPushImmediate16 3
   060D6  0x0032  OpPushLocal 3
@@ -4213,13 +4213,13 @@ L060F8:
   06101  0x0019  OpPushImmediate16 1
   06103  0x0017  OpCall -> L01E0A
 L06108:
-  06108  0x0013  OpJumpRelative2 -> L06113
+  06108  0x0013  OpJumpRelativeFromOpcode -> L06113
 L0610A:
   0610A  0x0019  OpPushImmediate16 4
   0610C  0x0032  OpPushLocal 3
   0610E  0x0011  OpEqual
   0610F  0x0014  OpJumpRelativeIfZero -> L06113
-  06111  0x0013  OpJumpRelative2 -> L06113
+  06111  0x0013  OpJumpRelativeFromOpcode -> L06113
 L06113:
   06113  0x0020  OpRestoreFrame
   06114  0x0018  OpReturn
@@ -4443,19 +4443,19 @@ entry_13:
   06388  0x0019  OpPushImmediate16 0
   0638A  0x01b5  native OpRefreshCameraLookAt
   0638B  0x001c  OpPop
-  0638C  0x0013  OpJumpRelative2 -> L064BF
+  0638C  0x0013  OpJumpRelativeFromOpcode -> L064BF
 L0638E:
   0638E  0x0019  OpPushImmediate16 2
   06390  0x0032  OpPushLocal 4
   06392  0x0011  OpEqual
   06393  0x0014  OpJumpRelativeIfZero -> L06397
-  06395  0x0013  OpJumpRelative2 -> L064BF
+  06395  0x0013  OpJumpRelativeFromOpcode -> L064BF
 L06397:
   06397  0x0019  OpPushImmediate16 3
   06399  0x0032  OpPushLocal 4
   0639B  0x0011  OpEqual
   0639C  0x0014  OpJumpRelativeIfZero -> L063A0
-  0639E  0x0013  OpJumpRelative2 -> L064BF
+  0639E  0x0013  OpJumpRelativeFromOpcode -> L064BF
 L063A0:
   063A0  0x0019  OpPushImmediate16 4
   063A2  0x0032  OpPushLocal 4
@@ -4482,25 +4482,25 @@ L063A0:
   063C3  0x001c  OpPop
   063C4  0x001c  OpPop
 L063C5:
-  063C5  0x0013  OpJumpRelative2 -> L064BF
+  063C5  0x0013  OpJumpRelativeFromOpcode -> L064BF
 L063C7:
   063C7  0x0019  OpPushImmediate16 5
   063C9  0x0032  OpPushLocal 4
   063CB  0x0011  OpEqual
   063CC  0x0014  OpJumpRelativeIfZero -> L063D0
-  063CE  0x0013  OpJumpRelative2 -> L064BF
+  063CE  0x0013  OpJumpRelativeFromOpcode -> L064BF
 L063D0:
   063D0  0x0019  OpPushImmediate16 6
   063D2  0x0032  OpPushLocal 4
   063D4  0x0011  OpEqual
   063D5  0x0014  OpJumpRelativeIfZero -> L063D9
-  063D7  0x0013  OpJumpRelative2 -> L064BF
+  063D7  0x0013  OpJumpRelativeFromOpcode -> L064BF
 L063D9:
   063D9  0x0019  OpPushImmediate16 7
   063DB  0x0032  OpPushLocal 4
   063DD  0x0011  OpEqual
   063DE  0x0014  OpJumpRelativeIfZero -> L063E2
-  063E0  0x0013  OpJumpRelative2 -> L064BF
+  063E0  0x0013  OpJumpRelativeFromOpcode -> L064BF
 L063E2:
   063E2  0x0019  OpPushImmediate16 8
   063E4  0x0032  OpPushLocal 4
@@ -4540,7 +4540,7 @@ L063E2:
   0641C  0x0019  OpPushImmediate16 0
   0641E  0x01b5  native OpRefreshCameraLookAt
   0641F  0x001c  OpPop
-  06420  0x0013  OpJumpRelative2 -> L064BF
+  06420  0x0013  OpJumpRelativeFromOpcode -> L064BF
 L06422:
   06422  0x0019  OpPushImmediate16 9
   06424  0x0032  OpPushLocal 4
@@ -4574,7 +4574,7 @@ L06422:
   06450  0x01b6  native OpSetCameraFollowTarget
   06451  0x001d  OpDrop 2
   06453  0x001c  OpPop
-  06454  0x0013  OpJumpRelative2 -> L064BF
+  06454  0x0013  OpJumpRelativeFromOpcode -> L064BF
 L06456:
   06456  0x0019  OpPushImmediate16 10
   06458  0x0032  OpPushLocal 4
@@ -4611,7 +4611,7 @@ L06456:
   06488  0x0019  OpPushImmediate16 0
   0648A  0x0017  OpCall -> L018A5
   0648D  0x001c  OpPop
-  0648E  0x0013  OpJumpRelative2 -> L064BF
+  0648E  0x0013  OpJumpRelativeFromOpcode -> L064BF
 L06490:
   06490  0x0019  OpPushImmediate16 11
   06492  0x0032  OpPushLocal 4
@@ -4640,7 +4640,7 @@ L06490:
   064B6  0x0019  OpPushImmediate16 1
   064B8  0x0017  OpCall -> L01009
   064BB  0x001d  OpDrop 2
-  064BD  0x0013  OpJumpRelative2 -> L064BF
+  064BD  0x0013  OpJumpRelativeFromOpcode -> L064BF
 L064BF:
   064BF  0x0020  OpRestoreFrame
   064C0  0x0018  OpReturn
@@ -4704,19 +4704,19 @@ entry_14:
   06519  0x0019  OpPushImmediate16 0
   0651B  0x01b5  native OpRefreshCameraLookAt
   0651C  0x001c  OpPop
-  0651D  0x0013  OpJumpRelative2 -> L06650
+  0651D  0x0013  OpJumpRelativeFromOpcode -> L06650
 L0651F:
   0651F  0x0019  OpPushImmediate16 2
   06521  0x0032  OpPushLocal 4
   06523  0x0011  OpEqual
   06524  0x0014  OpJumpRelativeIfZero -> L06528
-  06526  0x0013  OpJumpRelative2 -> L06650
+  06526  0x0013  OpJumpRelativeFromOpcode -> L06650
 L06528:
   06528  0x0019  OpPushImmediate16 3
   0652A  0x0032  OpPushLocal 4
   0652C  0x0011  OpEqual
   0652D  0x0014  OpJumpRelativeIfZero -> L06531
-  0652F  0x0013  OpJumpRelative2 -> L06650
+  0652F  0x0013  OpJumpRelativeFromOpcode -> L06650
 L06531:
   06531  0x0019  OpPushImmediate16 4
   06533  0x0032  OpPushLocal 4
@@ -4743,25 +4743,25 @@ L06531:
   06554  0x001c  OpPop
   06555  0x001c  OpPop
 L06556:
-  06556  0x0013  OpJumpRelative2 -> L06650
+  06556  0x0013  OpJumpRelativeFromOpcode -> L06650
 L06558:
   06558  0x0019  OpPushImmediate16 5
   0655A  0x0032  OpPushLocal 4
   0655C  0x0011  OpEqual
   0655D  0x0014  OpJumpRelativeIfZero -> L06561
-  0655F  0x0013  OpJumpRelative2 -> L06650
+  0655F  0x0013  OpJumpRelativeFromOpcode -> L06650
 L06561:
   06561  0x0019  OpPushImmediate16 6
   06563  0x0032  OpPushLocal 4
   06565  0x0011  OpEqual
   06566  0x0014  OpJumpRelativeIfZero -> L0656A
-  06568  0x0013  OpJumpRelative2 -> L06650
+  06568  0x0013  OpJumpRelativeFromOpcode -> L06650
 L0656A:
   0656A  0x0019  OpPushImmediate16 7
   0656C  0x0032  OpPushLocal 4
   0656E  0x0011  OpEqual
   0656F  0x0014  OpJumpRelativeIfZero -> L06573
-  06571  0x0013  OpJumpRelative2 -> L06650
+  06571  0x0013  OpJumpRelativeFromOpcode -> L06650
 L06573:
   06573  0x0019  OpPushImmediate16 8
   06575  0x0032  OpPushLocal 4
@@ -4801,7 +4801,7 @@ L06573:
   065AD  0x0019  OpPushImmediate16 0
   065AF  0x01b5  native OpRefreshCameraLookAt
   065B0  0x001c  OpPop
-  065B1  0x0013  OpJumpRelative2 -> L06650
+  065B1  0x0013  OpJumpRelativeFromOpcode -> L06650
 L065B3:
   065B3  0x0019  OpPushImmediate16 9
   065B5  0x0032  OpPushLocal 4
@@ -4835,7 +4835,7 @@ L065B3:
   065E1  0x01b6  native OpSetCameraFollowTarget
   065E2  0x001d  OpDrop 2
   065E4  0x001c  OpPop
-  065E5  0x0013  OpJumpRelative2 -> L06650
+  065E5  0x0013  OpJumpRelativeFromOpcode -> L06650
 L065E7:
   065E7  0x0019  OpPushImmediate16 10
   065E9  0x0032  OpPushLocal 4
@@ -4872,7 +4872,7 @@ L065E7:
   06619  0x0019  OpPushImmediate16 1
   0661B  0x0017  OpCall -> L018A5
   0661E  0x001c  OpPop
-  0661F  0x0013  OpJumpRelative2 -> L06650
+  0661F  0x0013  OpJumpRelativeFromOpcode -> L06650
 L06621:
   06621  0x0019  OpPushImmediate16 11
   06623  0x0032  OpPushLocal 4
@@ -4901,7 +4901,7 @@ L06621:
   06647  0x0019  OpPushImmediate16 1
   06649  0x0017  OpCall -> L01009
   0664C  0x001d  OpDrop 2
-  0664E  0x0013  OpJumpRelative2 -> L06650
+  0664E  0x0013  OpJumpRelativeFromOpcode -> L06650
 L06650:
   06650  0x0020  OpRestoreFrame
   06651  0x0018  OpReturn
@@ -4961,7 +4961,7 @@ entry_15:
   066AB  0x01b1  native OpSetCameraMode
   066AC  0x001c  OpPop
   066AD  0x001c  OpPop
-  066AE  0x0013  OpJumpRelative2 -> L06725
+  066AE  0x0013  OpJumpRelativeFromOpcode -> L06725
 L066B0:
   066B0  0x0019  OpPushImmediate16 2
   066B2  0x0032  OpPushLocal 4
@@ -5026,7 +5026,7 @@ L0670C:
   0671F  0x0019  OpPushImmediate16 0
   06721  0x01b5  native OpRefreshCameraLookAt
   06722  0x001c  OpPop
-  06723  0x0013  OpJumpRelative2 -> L06725
+  06723  0x0013  OpJumpRelativeFromOpcode -> L06725
 L06725:
   06725  0x0020  OpRestoreFrame
   06726  0x0018  OpReturn
@@ -5294,7 +5294,7 @@ entry_23:
   075E4  0x0019  OpPushImmediate16 0
   075E6  0x01b5  native OpRefreshCameraLookAt
   075E7  0x001c  OpPop
-  075E8  0x0013  OpJumpRelative2 -> L07793
+  075E8  0x0013  OpJumpRelativeFromOpcode -> L07793
 L075EA:
   075EA  0x0019  OpPushImmediate16 1
   075EC  0x0032  OpPushLocal 8
@@ -5451,7 +5451,7 @@ L076FE:
   07704  0x0262  native OpSetMysterySpacePrize
   07705  0x001d  OpDrop 2
   07707  0x001c  OpPop
-  07708  0x0013  OpJumpRelative2 -> L07793
+  07708  0x0013  OpJumpRelativeFromOpcode -> L07793
 L0770A:
   0770A  0x0019  OpPushImmediate16 2
   0770C  0x0032  OpPushLocal 8
@@ -5507,7 +5507,7 @@ L07758:
   0775A  0x0032  OpPushLocal 5
   0775C  0x0017  OpCall -> L029B8
   0775F  0x001d  OpDrop 2
-  07761  0x0013  OpJumpRelative2 -> L07793
+  07761  0x0013  OpJumpRelativeFromOpcode -> L07793
 L07763:
   07763  0x0019  OpPushImmediate16 3
   07765  0x0032  OpPushLocal 8
@@ -5535,13 +5535,13 @@ L07763:
   07784  0x0019  OpPushImmediate16 0
   07786  0x01b5  native OpRefreshCameraLookAt
   07787  0x001c  OpPop
-  07788  0x0013  OpJumpRelative2 -> L07793
+  07788  0x0013  OpJumpRelativeFromOpcode -> L07793
 L0778A:
   0778A  0x0019  OpPushImmediate16 4
   0778C  0x0032  OpPushLocal 8
   0778E  0x0011  OpEqual
   0778F  0x0014  OpJumpRelativeIfZero -> L07793
-  07791  0x0013  OpJumpRelative2 -> L07793
+  07791  0x0013  OpJumpRelativeFromOpcode -> L07793
 L07793:
   07793  0x0020  OpRestoreFrame
   07794  0x0018  OpReturn
@@ -7949,7 +7949,7 @@ L08B40:
   08B6B  0x0019  OpPushImmediate16 0
   08B6D  0x001b  OpPushLocalRef 2
   08B6F  0x0021  OpStoreBelowToIndirect
-  08B70  0x0013  OpJumpRelative2 -> L08B8D
+  08B70  0x0013  OpJumpRelativeFromOpcode -> L08B8D
 L08B72:
   08B72  0x0032  OpPushLocal 3
   08B74  0x0019  OpPushImmediate16 1
@@ -7963,12 +7963,12 @@ L08B72:
   08B7F  0x0019  OpPushImmediate16 0
   08B81  0x001b  OpPushLocalRef 2
   08B83  0x0021  OpStoreBelowToIndirect
-  08B84  0x0013  OpJumpRelative2 -> L08B8D
+  08B84  0x0013  OpJumpRelativeFromOpcode -> L08B8D
 L08B86:
   08B86  0x0019  OpPushImmediate16 1
   08B88  0x001b  OpPushLocalRef 2
   08B8A  0x0021  OpStoreBelowToIndirect
-  08B8B  0x0013  OpJumpRelative2 -> L08B8D
+  08B8B  0x0013  OpJumpRelativeFromOpcode -> L08B8D
 L08B8D:
   08B8D  0x0032  OpPushLocal 2
   08B8F  0x002b  OpSetResult
@@ -7987,7 +7987,7 @@ L08B93:
   08BA1  0x0019  OpPushImmediate16 0
   08BA3  0x001b  OpPushLocalRef 2
   08BA5  0x0021  OpStoreBelowToIndirect
-  08BA6  0x0013  OpJumpRelative2 -> L08C57
+  08BA6  0x0013  OpJumpRelativeFromOpcode -> L08C57
 L08BA8:
   08BA8  0x0032  OpPushLocal -2
   08BAA  0x0019  OpPushImmediate16 1000
@@ -8015,7 +8015,7 @@ L08BA8:
   08BCB  0x0019  OpPushImmediate16 0
   08BCD  0x001b  OpPushLocalRef 2
   08BCF  0x0021  OpStoreBelowToIndirect
-  08BD0  0x0013  OpJumpRelative2 -> L08C57
+  08BD0  0x0013  OpJumpRelativeFromOpcode -> L08C57
 L08BD2:
   08BD2  0x0032  OpPushLocal 3
   08BD4  0x0019  OpPushImmediate16 1
@@ -8029,7 +8029,7 @@ L08BD2:
   08BDF  0x0019  OpPushImmediate16 0
   08BE1  0x001b  OpPushLocalRef 2
   08BE3  0x0021  OpStoreBelowToIndirect
-  08BE4  0x0013  OpJumpRelative2 -> L08C57
+  08BE4  0x0013  OpJumpRelativeFromOpcode -> L08C57
 L08BE6:
   08BE6  0x001b  OpPushLocalRef -2
   08BE8  0x0032  OpPushLocal 3
@@ -8050,7 +8050,7 @@ L08BF1:
   08BFD  0x0019  OpPushImmediate16 80
   08BFF  0x001b  OpPushLocalRef 2
   08C01  0x0021  OpStoreBelowToIndirect
-  08C02  0x0013  OpJumpRelative2 -> L08C57
+  08C02  0x0013  OpJumpRelativeFromOpcode -> L08C57
 L08C04:
   08C04  0x0032  OpPushLocal -2
   08C06  0x0031  OpPushGlobal 4103
@@ -8059,7 +8059,7 @@ L08C04:
   08C0B  0x0019  OpPushImmediate16 60
   08C0D  0x001b  OpPushLocalRef 2
   08C0F  0x0021  OpStoreBelowToIndirect
-  08C10  0x0013  OpJumpRelative2 -> L08C57
+  08C10  0x0013  OpJumpRelativeFromOpcode -> L08C57
 L08C12:
   08C12  0x0032  OpPushLocal -2
   08C14  0x0031  OpPushGlobal 4104
@@ -8068,7 +8068,7 @@ L08C12:
   08C19  0x0019  OpPushImmediate16 40
   08C1B  0x001b  OpPushLocalRef 2
   08C1D  0x0021  OpStoreBelowToIndirect
-  08C1E  0x0013  OpJumpRelative2 -> L08C57
+  08C1E  0x0013  OpJumpRelativeFromOpcode -> L08C57
 L08C20:
   08C20  0x0032  OpPushLocal -2
   08C22  0x0031  OpPushGlobal 4105
@@ -8077,7 +8077,7 @@ L08C20:
   08C27  0x0019  OpPushImmediate16 20
   08C29  0x001b  OpPushLocalRef 2
   08C2B  0x0021  OpStoreBelowToIndirect
-  08C2C  0x0013  OpJumpRelative2 -> L08C57
+  08C2C  0x0013  OpJumpRelativeFromOpcode -> L08C57
 L08C2E:
   08C2E  0x0032  OpPushLocal -2
   08C30  0x0031  OpPushGlobal 4106
@@ -8088,7 +8088,7 @@ L08C2E:
   08C39  0x0003  OpSubtract
   08C3A  0x001b  OpPushLocalRef 2
   08C3C  0x0021  OpStoreBelowToIndirect
-  08C3D  0x0013  OpJumpRelative2 -> L08C57
+  08C3D  0x0013  OpJumpRelativeFromOpcode -> L08C57
 L08C3F:
   08C3F  0x0032  OpPushLocal -2
   08C41  0x0031  OpPushGlobal 4107
@@ -8099,12 +8099,12 @@ L08C3F:
   08C4A  0x0003  OpSubtract
   08C4B  0x001b  OpPushLocalRef 2
   08C4D  0x0021  OpStoreBelowToIndirect
-  08C4E  0x0013  OpJumpRelative2 -> L08C57
+  08C4E  0x0013  OpJumpRelativeFromOpcode -> L08C57
 L08C50:
   08C50  0x0019  OpPushImmediate16 10
   08C52  0x001b  OpPushLocalRef 2
   08C54  0x0021  OpStoreBelowToIndirect
-  08C55  0x0013  OpJumpRelative2 -> L08C57
+  08C55  0x0013  OpJumpRelativeFromOpcode -> L08C57
 L08C57:
   08C57  0x0032  OpPushLocal 2
   08C59  0x002b  OpSetResult
@@ -8120,7 +8120,7 @@ L08C5D:
   08C66  0x0019  OpPushImmediate16 0
   08C68  0x001b  OpPushLocalRef 2
   08C6A  0x0021  OpStoreBelowToIndirect
-  08C6B  0x0013  OpJumpRelative2 -> L08CA1
+  08C6B  0x0013  OpJumpRelativeFromOpcode -> L08CA1
 L08C6D:
   08C6D  0x001b  OpPushLocalRef 3
   08C6F  0x0031  OpPushGlobal 4108
@@ -8140,7 +8140,7 @@ L08C6D:
   08C87  0x0019  OpPushImmediate16 0
   08C89  0x001b  OpPushLocalRef 2
   08C8B  0x0021  OpStoreBelowToIndirect
-  08C8C  0x0013  OpJumpRelative2 -> L08CA1
+  08C8C  0x0013  OpJumpRelativeFromOpcode -> L08CA1
 L08C8E:
   08C8E  0x0019  OpPushImmediate16 40
   08C90  0x0032  OpPushLocal 3
@@ -8154,7 +8154,7 @@ L08C8E:
   08C9B  0x0003  OpSubtract
   08C9C  0x001b  OpPushLocalRef 2
   08C9E  0x0021  OpStoreBelowToIndirect
-  08C9F  0x0013  OpJumpRelative2 -> L08CA1
+  08C9F  0x0013  OpJumpRelativeFromOpcode -> L08CA1
 L08CA1:
   08CA1  0x0032  OpPushLocal 2
   08CA3  0x002b  OpSetResult
@@ -8206,7 +8206,7 @@ L08CD8:
   08CE9  0x002c  OpPushResult
   08CEA  0x0011  OpEqual
   08CEB  0x0014  OpJumpRelativeIfZero -> L08CEF
-  08CED  0x0013  OpJumpRelative2 -> L08D81
+  08CED  0x0013  OpJumpRelativeFromOpcode -> L08D81
 L08CEF:
   08CEF  0x001b  OpPushLocalRef 8
   08CF1  0x0032  OpPushLocal 3
@@ -8257,7 +8257,7 @@ L08CEF:
   08D39  0x002c  OpPushResult
   08D3A  0x0008  OpLogicalNot
   08D3B  0x0014  OpJumpRelativeIfZero -> L08D3F
-  08D3D  0x0013  OpJumpRelative2 -> L08D81
+  08D3D  0x0013  OpJumpRelativeFromOpcode -> L08D81
 L08D3F:
   08D3F  0x001b  OpPushLocalRef 6
   08D41  0x0019  OpPushImmediate16 9
@@ -8315,7 +8315,7 @@ L08D8D:
   08D92  0x0032  OpPushLocal 4
   08D94  0x001b  OpPushLocalRef 2
   08D96  0x0021  OpStoreBelowToIndirect
-  08D97  0x0013  OpJumpRelative2 -> L08D99
+  08D97  0x0013  OpJumpRelativeFromOpcode -> L08D99
 L08D99:
   08D99  0x0032  OpPushLocal 2
   08D9B  0x002b  OpSetResult
@@ -8367,7 +8367,7 @@ L08DD0:
   08DE1  0x002c  OpPushResult
   08DE2  0x0011  OpEqual
   08DE3  0x0014  OpJumpRelativeIfZero -> L08DE7
-  08DE5  0x0013  OpJumpRelative2 -> L08E48
+  08DE5  0x0013  OpJumpRelativeFromOpcode -> L08E48
 L08DE7:
   08DE7  0x001b  OpPushLocalRef 8
   08DE9  0x0032  OpPushLocal 3
@@ -8442,7 +8442,7 @@ L08E54:
   08E54  0x0032  OpPushLocal 4
   08E56  0x001b  OpPushLocalRef 2
   08E58  0x0021  OpStoreBelowToIndirect
-  08E59  0x0013  OpJumpRelative2 -> L08E5B
+  08E59  0x0013  OpJumpRelativeFromOpcode -> L08E5B
 L08E5B:
   08E5B  0x0032  OpPushLocal 2
   08E5D  0x002b  OpSetResult
@@ -8494,7 +8494,7 @@ L08F50:
   08F61  0x002c  OpPushResult
   08F62  0x0011  OpEqual
   08F63  0x0014  OpJumpRelativeIfZero -> L08F67
-  08F65  0x0013  OpJumpRelative2 -> L08FD1
+  08F65  0x0013  OpJumpRelativeFromOpcode -> L08FD1
 L08F67:
   08F67  0x001b  OpPushLocalRef 8
   08F69  0x0032  OpPushLocal 3
@@ -8575,7 +8575,7 @@ L08FDD:
   08FDD  0x0032  OpPushLocal 4
   08FDF  0x001b  OpPushLocalRef 2
   08FE1  0x0021  OpStoreBelowToIndirect
-  08FE2  0x0013  OpJumpRelative2 -> L08FE4
+  08FE2  0x0013  OpJumpRelativeFromOpcode -> L08FE4
 L08FE4:
   08FE4  0x0032  OpPushLocal 2
   08FE6  0x002b  OpSetResult
@@ -8650,12 +8650,12 @@ L0905A:
   0905D  0x002c  OpPushResult
   0905E  0x001b  OpPushLocalRef 2
   09060  0x0021  OpStoreBelowToIndirect
-  09061  0x0013  OpJumpRelative2 -> L0906A
+  09061  0x0013  OpJumpRelativeFromOpcode -> L0906A
 L09063:
   09063  0x0019  OpPushImmediate16 0
   09065  0x001b  OpPushLocalRef 2
   09067  0x0021  OpStoreBelowToIndirect
-  09068  0x0013  OpJumpRelative2 -> L0906A
+  09068  0x0013  OpJumpRelativeFromOpcode -> L0906A
 L0906A:
   0906A  0x0032  OpPushLocal 2
   0906C  0x002b  OpSetResult
@@ -8783,7 +8783,7 @@ L0911F:
   09133  0x0032  OpPushLocal 3
   09135  0x001b  OpPushLocalRef 2
   09137  0x0021  OpStoreBelowToIndirect
-  09138  0x0013  OpJumpRelative2 -> L0913A
+  09138  0x0013  OpJumpRelativeFromOpcode -> L0913A
 L0913A:
   0913A  0x0032  OpPushLocal 2
   0913C  0x002b  OpSetResult
@@ -8967,7 +8967,7 @@ L0921B:
   09257  0x0019  OpPushImmediate16 0
   09259  0x001b  OpPushLocalRef 2
   0925B  0x0021  OpStoreBelowToIndirect
-  0925C  0x0013  OpJumpRelative2 -> L09356
+  0925C  0x0013  OpJumpRelativeFromOpcode -> L09356
 L0925E:
   0925E  0x0016  OpJumpRelative -> L09265
 L09260:
@@ -9024,7 +9024,7 @@ L09277:
   092AF  0x0019  OpPushImmediate16 1
   092B1  0x001b  OpPushLocalRef 2
   092B3  0x0021  OpStoreBelowToIndirect
-  092B4  0x0013  OpJumpRelative2 -> L09356
+  092B4  0x0013  OpJumpRelativeFromOpcode -> L09356
 L092B6:
   092B6  0x0032  OpPushLocal 5
   092B8  0x0031  OpPushGlobal 4100
@@ -9045,7 +9045,7 @@ L092B6:
   092D2  0x0019  OpPushImmediate16 1
   092D4  0x001b  OpPushLocalRef 2
   092D6  0x0021  OpStoreBelowToIndirect
-  092D7  0x0013  OpJumpRelative2 -> L09356
+  092D7  0x0013  OpJumpRelativeFromOpcode -> L09356
 L092D9:
   092D9  0x0019  OpPushImmediate16 5
   092DB  0x0032  OpPushLocal 4
@@ -9059,7 +9059,7 @@ L092D9:
   092E8  0x0019  OpPushImmediate16 0
   092EA  0x001b  OpPushLocalRef 2
   092EC  0x0021  OpStoreBelowToIndirect
-  092ED  0x0013  OpJumpRelative2 -> L09356
+  092ED  0x0013  OpJumpRelativeFromOpcode -> L09356
 L092EF:
   092EF  0x001b  OpPushLocalRef 5
   092F1  0x0031  OpPushGlobal 4100
@@ -9124,7 +9124,7 @@ L0934F:
   0934F  0x0019  OpPushImmediate16 0
   09351  0x001b  OpPushLocalRef 2
   09353  0x0021  OpStoreBelowToIndirect
-  09354  0x0013  OpJumpRelative2 -> L09356
+  09354  0x0013  OpJumpRelativeFromOpcode -> L09356
 L09356:
   09356  0x0032  OpPushLocal 2
   09358  0x002b  OpSetResult
@@ -9424,13 +9424,13 @@ L0961C:
   0964B  0x0031  OpPushGlobal 4101
   0964D  0x000e  OpGreaterOrEqual
   0964E  0x0014  OpJumpRelativeIfZero -> L09652
-  09650  0x0013  OpJumpRelative2 -> L0966C
+  09650  0x0013  OpJumpRelativeFromOpcode -> L0966C
 L09652:
   09652  0x0032  OpPushLocal 2
   09654  0x0031  OpPushGlobal 4097
   09656  0x000f  OpLessThan
   09657  0x0014  OpJumpRelativeIfZero -> L0965B
-  09659  0x0013  OpJumpRelative2 -> L0966C
+  09659  0x0013  OpJumpRelativeFromOpcode -> L0966C
 L0965B:
   0965B  0x001b  OpPushLocalRef 3
   0965D  0x0019  OpPushImmediate16 1
@@ -9625,7 +9625,7 @@ entry_25:
   09789  0x002c  OpPushResult
   0978A  0x0023  OpStoreTopToIndirect
 L0978B:
-  0978B  0x0013  OpJumpRelative2 -> L0984A
+  0978B  0x0013  OpJumpRelativeFromOpcode -> L0984A
 L0978D:
   0978D  0x0019  OpPushImmediate16 1
   0978F  0x0032  OpPushLocal 4
@@ -9763,7 +9763,7 @@ entry_26:
   098E2  0x002c  OpPushResult
   098E3  0x0023  OpStoreTopToIndirect
 L098E4:
-  098E4  0x0013  OpJumpRelative2 -> L099A3
+  098E4  0x0013  OpJumpRelativeFromOpcode -> L099A3
 L098E6:
   098E6  0x0019  OpPushImmediate16 1
   098E8  0x0032  OpPushLocal 4
@@ -9958,7 +9958,7 @@ L09A8D:
   09AA2  0x001c  OpPop
   09AA3  0x002c  OpPushResult
   09AA4  0x0023  OpStoreTopToIndirect
-  09AA5  0x0013  OpJumpRelative2 -> L09B47
+  09AA5  0x0013  OpJumpRelativeFromOpcode -> L09B47
 L09AA7:
   09AA7  0x0019  OpPushImmediate16 2
   09AA9  0x0032  OpPushLocal 4
@@ -9994,7 +9994,7 @@ L09ADB:
   09AEB  0x001a  OpPushImmediateWord 0 16752
   09AEE  0x0017  OpCall -> L08CA7
 L09AF4:
-  09AF4  0x0013  OpJumpRelative2 -> L09B47
+  09AF4  0x0013  OpJumpRelativeFromOpcode -> L09B47
 L09AF6:
   09AF6  0x0019  OpPushImmediate16 5
   09AF8  0x0032  OpPushLocal 4
@@ -10145,7 +10145,7 @@ L09C0A:
   09C19  0x001c  OpPop
   09C1A  0x002c  OpPushResult
   09C1B  0x0023  OpStoreTopToIndirect
-  09C1C  0x0013  OpJumpRelative2 -> L09CB9
+  09C1C  0x0013  OpJumpRelativeFromOpcode -> L09CB9
 L09C1E:
   09C1E  0x0019  OpPushImmediate16 2
   09C20  0x0032  OpPushLocal 4
@@ -10167,7 +10167,7 @@ L09C32:
   09C42  0x001a  OpPushImmediateWord 0 16928
   09C45  0x0017  OpCall -> L08CA7
 L09C4B:
-  09C4B  0x0013  OpJumpRelative2 -> L09CB9
+  09C4B  0x0013  OpJumpRelativeFromOpcode -> L09CB9
 L09C4D:
   09C4D  0x0019  OpPushImmediate16 4
   09C4F  0x0032  OpPushLocal 4
@@ -10290,7 +10290,7 @@ entry_29:
   09D52  0x001c  OpPop
   09D53  0x002c  OpPushResult
   09D54  0x0023  OpStoreTopToIndirect
-  09D55  0x0013  OpJumpRelative2 -> L09E0B
+  09D55  0x0013  OpJumpRelativeFromOpcode -> L09E0B
 L09D57:
   09D57  0x0019  OpPushImmediate16 1
   09D59  0x0032  OpPushLocal 4
@@ -10326,7 +10326,7 @@ L09D84:
   09D9B  0x002c  OpPushResult
   09D9C  0x0023  OpStoreTopToIndirect
 L09D9D:
-  09D9D  0x0013  OpJumpRelative2 -> L09E0B
+  09D9D  0x0013  OpJumpRelativeFromOpcode -> L09E0B
 L09D9F:
   09D9F  0x0019  OpPushImmediate16 4
   09DA1  0x0032  OpPushLocal 4
@@ -10464,7 +10464,7 @@ entry_30:
   09EB8  0x001c  OpPop
   09EB9  0x002c  OpPushResult
   09EBA  0x0023  OpStoreTopToIndirect
-  09EBB  0x0013  OpJumpRelative2 -> L09F7A
+  09EBB  0x0013  OpJumpRelativeFromOpcode -> L09F7A
 L09EBD:
   09EBD  0x0019  OpPushImmediate16 1
   09EBF  0x0032  OpPushLocal 4
@@ -10481,7 +10481,7 @@ L09EBD:
   09ED4  0x002c  OpPushResult
   09ED5  0x0023  OpStoreTopToIndirect
 L09ED6:
-  09ED6  0x0013  OpJumpRelative2 -> L09F7A
+  09ED6  0x0013  OpJumpRelativeFromOpcode -> L09F7A
 L09ED8:
   09ED8  0x0019  OpPushImmediate16 2
   09EDA  0x0032  OpPushLocal 4
@@ -10657,7 +10657,7 @@ L0A054:
   0A063  0x001c  OpPop
   0A064  0x002c  OpPushResult
   0A065  0x0023  OpStoreTopToIndirect
-  0A066  0x0013  OpJumpRelative2 -> L0A0FC
+  0A066  0x0013  OpJumpRelativeFromOpcode -> L0A0FC
 L0A068:
   0A068  0x0019  OpPushImmediate16 2
   0A06A  0x0032  OpPushLocal 4
@@ -10690,7 +10690,7 @@ L0A090:
   0A0A7  0x002c  OpPushResult
   0A0A8  0x0023  OpStoreTopToIndirect
 L0A0A9:
-  0A0A9  0x0013  OpJumpRelative2 -> L0A0FC
+  0A0A9  0x0013  OpJumpRelativeFromOpcode -> L0A0FC
 L0A0AB:
   0A0AB  0x0019  OpPushImmediate16 5
   0A0AD  0x0032  OpPushLocal 4
@@ -10852,7 +10852,7 @@ L0A1B2:
   0A1E1  0x001c  OpPop
   0A1E2  0x002c  OpPushResult
   0A1E3  0x0023  OpStoreTopToIndirect
-  0A1E4  0x0013  OpJumpRelative2 -> L0A2A3
+  0A1E4  0x0013  OpJumpRelativeFromOpcode -> L0A2A3
 L0A1E6:
   0A1E6  0x0019  OpPushImmediate16 1
   0A1E8  0x0032  OpPushLocal 4
@@ -10866,7 +10866,7 @@ L0A1E6:
   0A1F6  0x001a  OpPushImmediateWord 0 16672
   0A1F9  0x0017  OpCall -> L08CA7
 L0A1FF:
-  0A1FF  0x0013  OpJumpRelative2 -> L0A2A3
+  0A1FF  0x0013  OpJumpRelativeFromOpcode -> L0A2A3
 L0A201:
   0A201  0x0019  OpPushImmediate16 2
   0A203  0x0032  OpPushLocal 4
@@ -11009,7 +11009,7 @@ entry_33:
   0A34D  0x001c  OpPop
   0A34E  0x002c  OpPushResult
   0A34F  0x0023  OpStoreTopToIndirect
-  0A350  0x0013  OpJumpRelative2 -> L0A401
+  0A350  0x0013  OpJumpRelativeFromOpcode -> L0A401
 L0A352:
   0A352  0x0019  OpPushImmediate16 1
   0A354  0x0032  OpPushLocal 4
@@ -11042,7 +11042,7 @@ L0A37A:
   0A391  0x002c  OpPushResult
   0A392  0x0023  OpStoreTopToIndirect
 L0A393:
-  0A393  0x0013  OpJumpRelative2 -> L0A401
+  0A393  0x0013  OpJumpRelativeFromOpcode -> L0A401
 L0A395:
   0A395  0x0019  OpPushImmediate16 4
   0A397  0x0032  OpPushLocal 4
@@ -11172,7 +11172,7 @@ entry_34:
   0A4A7  0x001c  OpPop
   0A4A8  0x002c  OpPushResult
   0A4A9  0x0023  OpStoreTopToIndirect
-  0A4AA  0x0013  OpJumpRelative2 -> L0A563
+  0A4AA  0x0013  OpJumpRelativeFromOpcode -> L0A563
 L0A4AC:
   0A4AC  0x0019  OpPushImmediate16 1
   0A4AE  0x0032  OpPushLocal 4
@@ -11219,7 +11219,7 @@ L0A4F7:
   0A507  0x001a  OpPushImmediateWord 0 16880
   0A50A  0x0017  OpCall -> L08CA7
 L0A510:
-  0A510  0x0013  OpJumpRelative2 -> L0A563
+  0A510  0x0013  OpJumpRelativeFromOpcode -> L0A563
 L0A512:
   0A512  0x0019  OpPushImmediate16 5
   0A514  0x0032  OpPushLocal 4
@@ -11347,7 +11347,7 @@ entry_35:
   0A60E  0x001c  OpPop
   0A60F  0x002c  OpPushResult
   0A610  0x0023  OpStoreTopToIndirect
-  0A611  0x0013  OpJumpRelative2 -> L0A6C2
+  0A611  0x0013  OpJumpRelativeFromOpcode -> L0A6C2
 L0A613:
   0A613  0x0019  OpPushImmediate16 1
   0A615  0x0032  OpPushLocal 4
@@ -11380,7 +11380,7 @@ L0A63B:
   0A652  0x002c  OpPushResult
   0A653  0x0023  OpStoreTopToIndirect
 L0A654:
-  0A654  0x0013  OpJumpRelative2 -> L0A6C2
+  0A654  0x0013  OpJumpRelativeFromOpcode -> L0A6C2
 L0A656:
   0A656  0x0019  OpPushImmediate16 4
   0A658  0x0032  OpPushLocal 4
@@ -11559,7 +11559,7 @@ L0A7AB:
   0A7C0  0x001c  OpPop
   0A7C1  0x002c  OpPushResult
   0A7C2  0x0023  OpStoreTopToIndirect
-  0A7C3  0x0013  OpJumpRelative2 -> L0A865
+  0A7C3  0x0013  OpJumpRelativeFromOpcode -> L0A865
 L0A7C5:
   0A7C5  0x0019  OpPushImmediate16 2
   0A7C7  0x0032  OpPushLocal 4
@@ -11595,7 +11595,7 @@ L0A7F9:
   0A809  0x001a  OpPushImmediateWord 0 16752
   0A80C  0x0017  OpCall -> L08CA7
 L0A812:
-  0A812  0x0013  OpJumpRelative2 -> L0A865
+  0A812  0x0013  OpJumpRelativeFromOpcode -> L0A865
 L0A814:
   0A814  0x0019  OpPushImmediate16 5
   0A816  0x0032  OpPushLocal 4
@@ -11723,7 +11723,7 @@ entry_37:
   0A910  0x001c  OpPop
   0A911  0x002c  OpPushResult
   0A912  0x0023  OpStoreTopToIndirect
-  0A913  0x0013  OpJumpRelative2 -> L0A9C4
+  0A913  0x0013  OpJumpRelativeFromOpcode -> L0A9C4
 L0A915:
   0A915  0x0019  OpPushImmediate16 1
   0A917  0x0032  OpPushLocal 4
@@ -11756,7 +11756,7 @@ L0A93D:
   0A954  0x002c  OpPushResult
   0A955  0x0023  OpStoreTopToIndirect
 L0A956:
-  0A956  0x0013  OpJumpRelative2 -> L0A9C4
+  0A956  0x0013  OpJumpRelativeFromOpcode -> L0A9C4
 L0A958:
   0A958  0x0019  OpPushImmediate16 4
   0A95A  0x0032  OpPushLocal 4
@@ -11879,7 +11879,7 @@ entry_38:
   0AA5C  0x001c  OpPop
   0AA5D  0x002c  OpPushResult
   0AA5E  0x0023  OpStoreTopToIndirect
-  0AA5F  0x0013  OpJumpRelative2 -> L0AB1E
+  0AA5F  0x0013  OpJumpRelativeFromOpcode -> L0AB1E
 L0AA61:
   0AA61  0x0019  OpPushImmediate16 1
   0AA63  0x0032  OpPushLocal 4
@@ -11893,7 +11893,7 @@ L0AA61:
   0AA71  0x001a  OpPushImmediateWord 0 16800
   0AA74  0x0017  OpCall -> L08CA7
 L0AA7A:
-  0AA7A  0x0013  OpJumpRelative2 -> L0AB1E
+  0AA7A  0x0013  OpJumpRelativeFromOpcode -> L0AB1E
 L0AA7C:
   0AA7C  0x0019  OpPushImmediate16 2
   0AA7E  0x0032  OpPushLocal 4
@@ -12032,7 +12032,7 @@ entry_39:
   0ABC2  0x001c  OpPop
   0ABC3  0x002c  OpPushResult
   0ABC4  0x0023  OpStoreTopToIndirect
-  0ABC5  0x0013  OpJumpRelative2 -> L0AC84
+  0ABC5  0x0013  OpJumpRelativeFromOpcode -> L0AC84
 L0ABC7:
   0ABC7  0x0019  OpPushImmediate16 1
   0ABC9  0x0032  OpPushLocal 4
@@ -12046,7 +12046,7 @@ L0ABC7:
   0ABD7  0x001a  OpPushImmediateWord 0 16752
   0ABDA  0x0017  OpCall -> L08CA7
 L0ABE0:
-  0ABE0  0x0013  OpJumpRelative2 -> L0AC84
+  0ABE0  0x0013  OpJumpRelativeFromOpcode -> L0AC84
 L0ABE2:
   0ABE2  0x0019  OpPushImmediate16 2
   0ABE4  0x0032  OpPushLocal 4
@@ -12189,7 +12189,7 @@ entry_40:
   0AD2E  0x001c  OpPop
   0AD2F  0x002c  OpPushResult
   0AD30  0x0023  OpStoreTopToIndirect
-  0AD31  0x0013  OpJumpRelative2 -> L0ADE2
+  0AD31  0x0013  OpJumpRelativeFromOpcode -> L0ADE2
 L0AD33:
   0AD33  0x0019  OpPushImmediate16 1
   0AD35  0x0032  OpPushLocal 4
@@ -12219,7 +12219,7 @@ L0AD5B:
   0AD6B  0x001a  OpPushImmediateWord 0 16800
   0AD6E  0x0017  OpCall -> L08CA7
 L0AD74:
-  0AD74  0x0013  OpJumpRelative2 -> L0ADE2
+  0AD74  0x0013  OpJumpRelativeFromOpcode -> L0ADE2
 L0AD76:
   0AD76  0x0019  OpPushImmediate16 4
   0AD78  0x0032  OpPushLocal 4
@@ -12398,7 +12398,7 @@ L0AECB:
   0AEE0  0x001c  OpPop
   0AEE1  0x002c  OpPushResult
   0AEE2  0x0023  OpStoreTopToIndirect
-  0AEE3  0x0013  OpJumpRelative2 -> L0AF85
+  0AEE3  0x0013  OpJumpRelativeFromOpcode -> L0AF85
 L0AEE5:
   0AEE5  0x0019  OpPushImmediate16 2
   0AEE7  0x0032  OpPushLocal 4
@@ -12434,7 +12434,7 @@ L0AF19:
   0AF29  0x001a  OpPushImmediateWord 0 16752
   0AF2C  0x0017  OpCall -> L08CA7
 L0AF32:
-  0AF32  0x0013  OpJumpRelative2 -> L0AF85
+  0AF32  0x0013  OpJumpRelativeFromOpcode -> L0AF85
 L0AF34:
   0AF34  0x0019  OpPushImmediate16 5
   0AF36  0x0032  OpPushLocal 4
@@ -12562,7 +12562,7 @@ entry_42:
   0B02F  0x001c  OpPop
   0B030  0x002c  OpPushResult
   0B031  0x0023  OpStoreTopToIndirect
-  0B032  0x0013  OpJumpRelative2 -> L0B0E3
+  0B032  0x0013  OpJumpRelativeFromOpcode -> L0B0E3
 L0B034:
   0B034  0x0019  OpPushImmediate16 1
   0B036  0x0032  OpPushLocal 4
@@ -12595,7 +12595,7 @@ L0B05C:
   0B073  0x002c  OpPushResult
   0B074  0x0023  OpStoreTopToIndirect
 L0B075:
-  0B075  0x0013  OpJumpRelative2 -> L0B0E3
+  0B075  0x0013  OpJumpRelativeFromOpcode -> L0B0E3
 L0B077:
   0B077  0x0019  OpPushImmediate16 4
   0B079  0x0032  OpPushLocal 4
@@ -12701,7 +12701,7 @@ L0B12E:
   0B15C  0x001b  OpPushLocalRef 5
   0B15E  0x0030  OpPushImmediate32 -25759 0
   0B161  0x0023  OpStoreTopToIndirect
-  0B162  0x0013  OpJumpRelative2 -> L0B281
+  0B162  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B164:
   0B164  0x0019  OpPushImmediate16 1
   0B166  0x0032  OpPushLocal 8
@@ -12710,7 +12710,7 @@ L0B164:
   0B16B  0x001b  OpPushLocalRef 5
   0B16D  0x0030  OpPushImmediate32 -25407 0
   0B170  0x0023  OpStoreTopToIndirect
-  0B171  0x0013  OpJumpRelative2 -> L0B281
+  0B171  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B173:
   0B173  0x0019  OpPushImmediate16 2
   0B175  0x0032  OpPushLocal 8
@@ -12719,7 +12719,7 @@ L0B173:
   0B17A  0x001b  OpPushLocalRef 5
   0B17C  0x0030  OpPushImmediate32 -25069 0
   0B17F  0x0023  OpStoreTopToIndirect
-  0B180  0x0013  OpJumpRelative2 -> L0B281
+  0B180  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B182:
   0B182  0x0019  OpPushImmediate16 3
   0B184  0x0032  OpPushLocal 8
@@ -12728,7 +12728,7 @@ L0B182:
   0B189  0x001b  OpPushLocalRef 5
   0B18B  0x0030  OpPushImmediate32 -25759 0
   0B18E  0x0023  OpStoreTopToIndirect
-  0B18F  0x0013  OpJumpRelative2 -> L0B281
+  0B18F  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B191:
   0B191  0x0019  OpPushImmediate16 4
   0B193  0x0032  OpPushLocal 8
@@ -12737,7 +12737,7 @@ L0B191:
   0B198  0x001b  OpPushLocalRef 5
   0B19A  0x0030  OpPushImmediate32 -25069 0
   0B19D  0x0023  OpStoreTopToIndirect
-  0B19E  0x0013  OpJumpRelative2 -> L0B281
+  0B19E  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B1A0:
   0B1A0  0x0019  OpPushImmediate16 5
   0B1A2  0x0032  OpPushLocal 8
@@ -12746,7 +12746,7 @@ L0B1A0:
   0B1A7  0x001b  OpPushLocalRef 5
   0B1A9  0x0030  OpPushImmediate32 -25759 0
   0B1AC  0x0023  OpStoreTopToIndirect
-  0B1AD  0x0013  OpJumpRelative2 -> L0B281
+  0B1AD  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B1AF:
   0B1AF  0x0019  OpPushImmediate16 6
   0B1B1  0x0032  OpPushLocal 8
@@ -12755,7 +12755,7 @@ L0B1AF:
   0B1B6  0x001b  OpPushLocalRef 5
   0B1B8  0x0030  OpPushImmediate32 -25407 0
   0B1BB  0x0023  OpStoreTopToIndirect
-  0B1BC  0x0013  OpJumpRelative2 -> L0B281
+  0B1BC  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B1BE:
   0B1BE  0x0019  OpPushImmediate16 7
   0B1C0  0x0032  OpPushLocal 8
@@ -12764,7 +12764,7 @@ L0B1BE:
   0B1C5  0x001b  OpPushLocalRef 5
   0B1C7  0x0030  OpPushImmediate32 -25069 0
   0B1CA  0x0023  OpStoreTopToIndirect
-  0B1CB  0x0013  OpJumpRelative2 -> L0B281
+  0B1CB  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B1CD:
   0B1CD  0x0019  OpPushImmediate16 8
   0B1CF  0x0032  OpPushLocal 8
@@ -12773,7 +12773,7 @@ L0B1CD:
   0B1D4  0x001b  OpPushLocalRef 5
   0B1D6  0x0030  OpPushImmediate32 -25759 0
   0B1D9  0x0023  OpStoreTopToIndirect
-  0B1DA  0x0013  OpJumpRelative2 -> L0B281
+  0B1DA  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B1DC:
   0B1DC  0x0019  OpPushImmediate16 9
   0B1DE  0x0032  OpPushLocal 8
@@ -12782,7 +12782,7 @@ L0B1DC:
   0B1E3  0x001b  OpPushLocalRef 5
   0B1E5  0x0030  OpPushImmediate32 -25759 0
   0B1E8  0x0023  OpStoreTopToIndirect
-  0B1E9  0x0013  OpJumpRelative2 -> L0B281
+  0B1E9  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B1EB:
   0B1EB  0x0019  OpPushImmediate16 10
   0B1ED  0x0032  OpPushLocal 8
@@ -12791,7 +12791,7 @@ L0B1EB:
   0B1F2  0x001b  OpPushLocalRef 5
   0B1F4  0x0030  OpPushImmediate32 -25069 0
   0B1F7  0x0023  OpStoreTopToIndirect
-  0B1F8  0x0013  OpJumpRelative2 -> L0B281
+  0B1F8  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B1FA:
   0B1FA  0x0019  OpPushImmediate16 11
   0B1FC  0x0032  OpPushLocal 8
@@ -12800,7 +12800,7 @@ L0B1FA:
   0B201  0x001b  OpPushLocalRef 5
   0B203  0x0030  OpPushImmediate32 -25069 0
   0B206  0x0023  OpStoreTopToIndirect
-  0B207  0x0013  OpJumpRelative2 -> L0B281
+  0B207  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B209:
   0B209  0x0019  OpPushImmediate16 12
   0B20B  0x0032  OpPushLocal 8
@@ -12809,7 +12809,7 @@ L0B209:
   0B210  0x001b  OpPushLocalRef 5
   0B212  0x0030  OpPushImmediate32 -25407 0
   0B215  0x0023  OpStoreTopToIndirect
-  0B216  0x0013  OpJumpRelative2 -> L0B281
+  0B216  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B218:
   0B218  0x0019  OpPushImmediate16 13
   0B21A  0x0032  OpPushLocal 8
@@ -12818,7 +12818,7 @@ L0B218:
   0B21F  0x001b  OpPushLocalRef 5
   0B221  0x0030  OpPushImmediate32 -25069 0
   0B224  0x0023  OpStoreTopToIndirect
-  0B225  0x0013  OpJumpRelative2 -> L0B281
+  0B225  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B227:
   0B227  0x0019  OpPushImmediate16 14
   0B229  0x0032  OpPushLocal 8
@@ -12827,7 +12827,7 @@ L0B227:
   0B22E  0x001b  OpPushLocalRef 5
   0B230  0x0030  OpPushImmediate32 -25407 0
   0B233  0x0023  OpStoreTopToIndirect
-  0B234  0x0013  OpJumpRelative2 -> L0B281
+  0B234  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B236:
   0B236  0x0019  OpPushImmediate16 15
   0B238  0x0032  OpPushLocal 8
@@ -12836,7 +12836,7 @@ L0B236:
   0B23D  0x001b  OpPushLocalRef 5
   0B23F  0x0030  OpPushImmediate32 -25069 0
   0B242  0x0023  OpStoreTopToIndirect
-  0B243  0x0013  OpJumpRelative2 -> L0B281
+  0B243  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B245:
   0B245  0x0019  OpPushImmediate16 16
   0B247  0x0032  OpPushLocal 8
@@ -12845,7 +12845,7 @@ L0B245:
   0B24C  0x001b  OpPushLocalRef 5
   0B24E  0x0030  OpPushImmediate32 -25759 0
   0B251  0x0023  OpStoreTopToIndirect
-  0B252  0x0013  OpJumpRelative2 -> L0B281
+  0B252  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B254:
   0B254  0x0019  OpPushImmediate16 17
   0B256  0x0032  OpPushLocal 8
@@ -12854,7 +12854,7 @@ L0B254:
   0B25B  0x001b  OpPushLocalRef 5
   0B25D  0x0030  OpPushImmediate32 -25069 0
   0B260  0x0023  OpStoreTopToIndirect
-  0B261  0x0013  OpJumpRelative2 -> L0B281
+  0B261  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B263:
   0B263  0x0019  OpPushImmediate16 18
   0B265  0x0032  OpPushLocal 8
@@ -12863,7 +12863,7 @@ L0B263:
   0B26A  0x001b  OpPushLocalRef 5
   0B26C  0x0030  OpPushImmediate32 -25759 0
   0B26F  0x0023  OpStoreTopToIndirect
-  0B270  0x0013  OpJumpRelative2 -> L0B281
+  0B270  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B272:
   0B272  0x0019  OpPushImmediate16 19
   0B274  0x0032  OpPushLocal 8
@@ -12872,7 +12872,7 @@ L0B272:
   0B279  0x001b  OpPushLocalRef 5
   0B27B  0x0030  OpPushImmediate32 -25407 0
   0B27E  0x0023  OpStoreTopToIndirect
-  0B27F  0x0013  OpJumpRelative2 -> L0B281
+  0B27F  0x0013  OpJumpRelativeFromOpcode -> L0B281
 L0B281:
   0B281  0x0032  OpPushLocal 2
   0B283  0x0032  OpPushLocal 5
@@ -12934,7 +12934,7 @@ L0B2AB:
   0B2D9  0x001b  OpPushLocalRef 5
   0B2DB  0x0030  OpPushImmediate32 -25759 0
   0B2DE  0x0023  OpStoreTopToIndirect
-  0B2DF  0x0013  OpJumpRelative2 -> L0B3FE
+  0B2DF  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B2E1:
   0B2E1  0x0019  OpPushImmediate16 1
   0B2E3  0x0032  OpPushLocal 9
@@ -12943,7 +12943,7 @@ L0B2E1:
   0B2E8  0x001b  OpPushLocalRef 5
   0B2EA  0x0030  OpPushImmediate32 -25759 0
   0B2ED  0x0023  OpStoreTopToIndirect
-  0B2EE  0x0013  OpJumpRelative2 -> L0B3FE
+  0B2EE  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B2F0:
   0B2F0  0x0019  OpPushImmediate16 2
   0B2F2  0x0032  OpPushLocal 9
@@ -12952,7 +12952,7 @@ L0B2F0:
   0B2F7  0x001b  OpPushLocalRef 5
   0B2F9  0x0030  OpPushImmediate32 -25069 0
   0B2FC  0x0023  OpStoreTopToIndirect
-  0B2FD  0x0013  OpJumpRelative2 -> L0B3FE
+  0B2FD  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B2FF:
   0B2FF  0x0019  OpPushImmediate16 3
   0B301  0x0032  OpPushLocal 9
@@ -12961,7 +12961,7 @@ L0B2FF:
   0B306  0x001b  OpPushLocalRef 5
   0B308  0x0030  OpPushImmediate32 -24316 0
   0B30B  0x0023  OpStoreTopToIndirect
-  0B30C  0x0013  OpJumpRelative2 -> L0B3FE
+  0B30C  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B30E:
   0B30E  0x0019  OpPushImmediate16 4
   0B310  0x0032  OpPushLocal 9
@@ -12970,7 +12970,7 @@ L0B30E:
   0B315  0x001b  OpPushLocalRef 5
   0B317  0x0030  OpPushImmediate32 -25759 0
   0B31A  0x0023  OpStoreTopToIndirect
-  0B31B  0x0013  OpJumpRelative2 -> L0B3FE
+  0B31B  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B31D:
   0B31D  0x0019  OpPushImmediate16 5
   0B31F  0x0032  OpPushLocal 9
@@ -12979,7 +12979,7 @@ L0B31D:
   0B324  0x001b  OpPushLocalRef 5
   0B326  0x0030  OpPushImmediate32 -24316 0
   0B329  0x0023  OpStoreTopToIndirect
-  0B32A  0x0013  OpJumpRelative2 -> L0B3FE
+  0B32A  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B32C:
   0B32C  0x0019  OpPushImmediate16 6
   0B32E  0x0032  OpPushLocal 9
@@ -12988,7 +12988,7 @@ L0B32C:
   0B333  0x001b  OpPushLocalRef 5
   0B335  0x0030  OpPushImmediate32 -25069 0
   0B338  0x0023  OpStoreTopToIndirect
-  0B339  0x0013  OpJumpRelative2 -> L0B3FE
+  0B339  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B33B:
   0B33B  0x0019  OpPushImmediate16 7
   0B33D  0x0032  OpPushLocal 9
@@ -12997,7 +12997,7 @@ L0B33B:
   0B342  0x001b  OpPushLocalRef 5
   0B344  0x0030  OpPushImmediate32 -25069 0
   0B347  0x0023  OpStoreTopToIndirect
-  0B348  0x0013  OpJumpRelative2 -> L0B3FE
+  0B348  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B34A:
   0B34A  0x0019  OpPushImmediate16 8
   0B34C  0x0032  OpPushLocal 9
@@ -13006,7 +13006,7 @@ L0B34A:
   0B351  0x001b  OpPushLocalRef 5
   0B353  0x0030  OpPushImmediate32 -24316 0
   0B356  0x0023  OpStoreTopToIndirect
-  0B357  0x0013  OpJumpRelative2 -> L0B3FE
+  0B357  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B359:
   0B359  0x0019  OpPushImmediate16 9
   0B35B  0x0032  OpPushLocal 9
@@ -13015,7 +13015,7 @@ L0B359:
   0B360  0x001b  OpPushLocalRef 5
   0B362  0x0030  OpPushImmediate32 -25069 0
   0B365  0x0023  OpStoreTopToIndirect
-  0B366  0x0013  OpJumpRelative2 -> L0B3FE
+  0B366  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B368:
   0B368  0x0019  OpPushImmediate16 10
   0B36A  0x0032  OpPushLocal 9
@@ -13024,7 +13024,7 @@ L0B368:
   0B36F  0x001b  OpPushLocalRef 5
   0B371  0x0030  OpPushImmediate32 -25759 0
   0B374  0x0023  OpStoreTopToIndirect
-  0B375  0x0013  OpJumpRelative2 -> L0B3FE
+  0B375  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B377:
   0B377  0x0019  OpPushImmediate16 11
   0B379  0x0032  OpPushLocal 9
@@ -13033,7 +13033,7 @@ L0B377:
   0B37E  0x001b  OpPushLocalRef 5
   0B380  0x0030  OpPushImmediate32 -25069 0
   0B383  0x0023  OpStoreTopToIndirect
-  0B384  0x0013  OpJumpRelative2 -> L0B3FE
+  0B384  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B386:
   0B386  0x0019  OpPushImmediate16 12
   0B388  0x0032  OpPushLocal 9
@@ -13042,7 +13042,7 @@ L0B386:
   0B38D  0x001b  OpPushLocalRef 5
   0B38F  0x0030  OpPushImmediate32 -25759 0
   0B392  0x0023  OpStoreTopToIndirect
-  0B393  0x0013  OpJumpRelative2 -> L0B3FE
+  0B393  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B395:
   0B395  0x0019  OpPushImmediate16 13
   0B397  0x0032  OpPushLocal 9
@@ -13051,7 +13051,7 @@ L0B395:
   0B39C  0x001b  OpPushLocalRef 5
   0B39E  0x0030  OpPushImmediate32 -25759 0
   0B3A1  0x0023  OpStoreTopToIndirect
-  0B3A2  0x0013  OpJumpRelative2 -> L0B3FE
+  0B3A2  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B3A4:
   0B3A4  0x0019  OpPushImmediate16 14
   0B3A6  0x0032  OpPushLocal 9
@@ -13060,7 +13060,7 @@ L0B3A4:
   0B3AB  0x001b  OpPushLocalRef 5
   0B3AD  0x0030  OpPushImmediate32 -24316 0
   0B3B0  0x0023  OpStoreTopToIndirect
-  0B3B1  0x0013  OpJumpRelative2 -> L0B3FE
+  0B3B1  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B3B3:
   0B3B3  0x0019  OpPushImmediate16 15
   0B3B5  0x0032  OpPushLocal 9
@@ -13069,7 +13069,7 @@ L0B3B3:
   0B3BA  0x001b  OpPushLocalRef 5
   0B3BC  0x0030  OpPushImmediate32 -25069 0
   0B3BF  0x0023  OpStoreTopToIndirect
-  0B3C0  0x0013  OpJumpRelative2 -> L0B3FE
+  0B3C0  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B3C2:
   0B3C2  0x0019  OpPushImmediate16 16
   0B3C4  0x0032  OpPushLocal 9
@@ -13078,7 +13078,7 @@ L0B3C2:
   0B3C9  0x001b  OpPushLocalRef 5
   0B3CB  0x0030  OpPushImmediate32 -25759 0
   0B3CE  0x0023  OpStoreTopToIndirect
-  0B3CF  0x0013  OpJumpRelative2 -> L0B3FE
+  0B3CF  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B3D1:
   0B3D1  0x0019  OpPushImmediate16 17
   0B3D3  0x0032  OpPushLocal 9
@@ -13087,7 +13087,7 @@ L0B3D1:
   0B3D8  0x001b  OpPushLocalRef 5
   0B3DA  0x0030  OpPushImmediate32 -24316 0
   0B3DD  0x0023  OpStoreTopToIndirect
-  0B3DE  0x0013  OpJumpRelative2 -> L0B3FE
+  0B3DE  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B3E0:
   0B3E0  0x0019  OpPushImmediate16 18
   0B3E2  0x0032  OpPushLocal 9
@@ -13096,7 +13096,7 @@ L0B3E0:
   0B3E7  0x001b  OpPushLocalRef 5
   0B3E9  0x0030  OpPushImmediate32 -25759 0
   0B3EC  0x0023  OpStoreTopToIndirect
-  0B3ED  0x0013  OpJumpRelative2 -> L0B3FE
+  0B3ED  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B3EF:
   0B3EF  0x0019  OpPushImmediate16 19
   0B3F1  0x0032  OpPushLocal 9
@@ -13105,7 +13105,7 @@ L0B3EF:
   0B3F6  0x001b  OpPushLocalRef 5
   0B3F8  0x0030  OpPushImmediate32 -24316 0
   0B3FB  0x0023  OpStoreTopToIndirect
-  0B3FC  0x0013  OpJumpRelative2 -> L0B3FE
+  0B3FC  0x0013  OpJumpRelativeFromOpcode -> L0B3FE
 L0B3FE:
   0B3FE  0x0032  OpPushLocal 2
   0B400  0x0032  OpPushLocal 5
@@ -13167,7 +13167,7 @@ L0B428:
   0B456  0x001b  OpPushLocalRef 5
   0B458  0x0030  OpPushImmediate32 -25759 0
   0B45B  0x0023  OpStoreTopToIndirect
-  0B45C  0x0013  OpJumpRelative2 -> L0B57B
+  0B45C  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B45E:
   0B45E  0x0019  OpPushImmediate16 1
   0B460  0x0032  OpPushLocal 10
@@ -13176,7 +13176,7 @@ L0B45E:
   0B465  0x001b  OpPushLocalRef 5
   0B467  0x0030  OpPushImmediate32 -25759 0
   0B46A  0x0023  OpStoreTopToIndirect
-  0B46B  0x0013  OpJumpRelative2 -> L0B57B
+  0B46B  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B46D:
   0B46D  0x0019  OpPushImmediate16 2
   0B46F  0x0032  OpPushLocal 10
@@ -13185,7 +13185,7 @@ L0B46D:
   0B474  0x001b  OpPushLocalRef 5
   0B476  0x0030  OpPushImmediate32 -25069 0
   0B479  0x0023  OpStoreTopToIndirect
-  0B47A  0x0013  OpJumpRelative2 -> L0B57B
+  0B47A  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B47C:
   0B47C  0x0019  OpPushImmediate16 3
   0B47E  0x0032  OpPushLocal 10
@@ -13194,7 +13194,7 @@ L0B47C:
   0B483  0x001b  OpPushLocalRef 5
   0B485  0x0030  OpPushImmediate32 -23543 0
   0B488  0x0023  OpStoreTopToIndirect
-  0B489  0x0013  OpJumpRelative2 -> L0B57B
+  0B489  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B48B:
   0B48B  0x0019  OpPushImmediate16 4
   0B48D  0x0032  OpPushLocal 10
@@ -13203,7 +13203,7 @@ L0B48B:
   0B492  0x001b  OpPushLocalRef 5
   0B494  0x0030  OpPushImmediate32 -25759 0
   0B497  0x0023  OpStoreTopToIndirect
-  0B498  0x0013  OpJumpRelative2 -> L0B57B
+  0B498  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B49A:
   0B49A  0x0019  OpPushImmediate16 5
   0B49C  0x0032  OpPushLocal 10
@@ -13212,7 +13212,7 @@ L0B49A:
   0B4A1  0x001b  OpPushLocalRef 5
   0B4A3  0x0030  OpPushImmediate32 -25759 0
   0B4A6  0x0023  OpStoreTopToIndirect
-  0B4A7  0x0013  OpJumpRelative2 -> L0B57B
+  0B4A7  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B4A9:
   0B4A9  0x0019  OpPushImmediate16 6
   0B4AB  0x0032  OpPushLocal 10
@@ -13221,7 +13221,7 @@ L0B4A9:
   0B4B0  0x001b  OpPushLocalRef 5
   0B4B2  0x0030  OpPushImmediate32 -23543 0
   0B4B5  0x0023  OpStoreTopToIndirect
-  0B4B6  0x0013  OpJumpRelative2 -> L0B57B
+  0B4B6  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B4B8:
   0B4B8  0x0019  OpPushImmediate16 7
   0B4BA  0x0032  OpPushLocal 10
@@ -13230,7 +13230,7 @@ L0B4B8:
   0B4BF  0x001b  OpPushLocalRef 5
   0B4C1  0x0030  OpPushImmediate32 -25069 0
   0B4C4  0x0023  OpStoreTopToIndirect
-  0B4C5  0x0013  OpJumpRelative2 -> L0B57B
+  0B4C5  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B4C7:
   0B4C7  0x0019  OpPushImmediate16 8
   0B4C9  0x0032  OpPushLocal 10
@@ -13239,7 +13239,7 @@ L0B4C7:
   0B4CE  0x001b  OpPushLocalRef 5
   0B4D0  0x0030  OpPushImmediate32 -25069 0
   0B4D3  0x0023  OpStoreTopToIndirect
-  0B4D4  0x0013  OpJumpRelative2 -> L0B57B
+  0B4D4  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B4D6:
   0B4D6  0x0019  OpPushImmediate16 9
   0B4D8  0x0032  OpPushLocal 10
@@ -13248,7 +13248,7 @@ L0B4D6:
   0B4DD  0x001b  OpPushLocalRef 5
   0B4DF  0x0030  OpPushImmediate32 -23543 0
   0B4E2  0x0023  OpStoreTopToIndirect
-  0B4E3  0x0013  OpJumpRelative2 -> L0B57B
+  0B4E3  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B4E5:
   0B4E5  0x0019  OpPushImmediate16 10
   0B4E7  0x0032  OpPushLocal 10
@@ -13257,7 +13257,7 @@ L0B4E5:
   0B4EC  0x001b  OpPushLocalRef 5
   0B4EE  0x0030  OpPushImmediate32 -25759 0
   0B4F1  0x0023  OpStoreTopToIndirect
-  0B4F2  0x0013  OpJumpRelative2 -> L0B57B
+  0B4F2  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B4F4:
   0B4F4  0x0019  OpPushImmediate16 11
   0B4F6  0x0032  OpPushLocal 10
@@ -13266,7 +13266,7 @@ L0B4F4:
   0B4FB  0x001b  OpPushLocalRef 5
   0B4FD  0x0030  OpPushImmediate32 -25069 0
   0B500  0x0023  OpStoreTopToIndirect
-  0B501  0x0013  OpJumpRelative2 -> L0B57B
+  0B501  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B503:
   0B503  0x0019  OpPushImmediate16 12
   0B505  0x0032  OpPushLocal 10
@@ -13275,7 +13275,7 @@ L0B503:
   0B50A  0x001b  OpPushLocalRef 5
   0B50C  0x0030  OpPushImmediate32 -25069 0
   0B50F  0x0023  OpStoreTopToIndirect
-  0B510  0x0013  OpJumpRelative2 -> L0B57B
+  0B510  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B512:
   0B512  0x0019  OpPushImmediate16 13
   0B514  0x0032  OpPushLocal 10
@@ -13284,7 +13284,7 @@ L0B512:
   0B519  0x001b  OpPushLocalRef 5
   0B51B  0x0030  OpPushImmediate32 -25069 0
   0B51E  0x0023  OpStoreTopToIndirect
-  0B51F  0x0013  OpJumpRelative2 -> L0B57B
+  0B51F  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B521:
   0B521  0x0019  OpPushImmediate16 14
   0B523  0x0032  OpPushLocal 10
@@ -13293,7 +13293,7 @@ L0B521:
   0B528  0x001b  OpPushLocalRef 5
   0B52A  0x0030  OpPushImmediate32 -25759 0
   0B52D  0x0023  OpStoreTopToIndirect
-  0B52E  0x0013  OpJumpRelative2 -> L0B57B
+  0B52E  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B530:
   0B530  0x0019  OpPushImmediate16 15
   0B532  0x0032  OpPushLocal 10
@@ -13302,7 +13302,7 @@ L0B530:
   0B537  0x001b  OpPushLocalRef 5
   0B539  0x0030  OpPushImmediate32 -25759 0
   0B53C  0x0023  OpStoreTopToIndirect
-  0B53D  0x0013  OpJumpRelative2 -> L0B57B
+  0B53D  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B53F:
   0B53F  0x0019  OpPushImmediate16 16
   0B541  0x0032  OpPushLocal 10
@@ -13311,7 +13311,7 @@ L0B53F:
   0B546  0x001b  OpPushLocalRef 5
   0B548  0x0030  OpPushImmediate32 -23543 0
   0B54B  0x0023  OpStoreTopToIndirect
-  0B54C  0x0013  OpJumpRelative2 -> L0B57B
+  0B54C  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B54E:
   0B54E  0x0019  OpPushImmediate16 17
   0B550  0x0032  OpPushLocal 10
@@ -13320,7 +13320,7 @@ L0B54E:
   0B555  0x001b  OpPushLocalRef 5
   0B557  0x0030  OpPushImmediate32 -25069 0
   0B55A  0x0023  OpStoreTopToIndirect
-  0B55B  0x0013  OpJumpRelative2 -> L0B57B
+  0B55B  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B55D:
   0B55D  0x0019  OpPushImmediate16 18
   0B55F  0x0032  OpPushLocal 10
@@ -13329,7 +13329,7 @@ L0B55D:
   0B564  0x001b  OpPushLocalRef 5
   0B566  0x0030  OpPushImmediate32 -25759 0
   0B569  0x0023  OpStoreTopToIndirect
-  0B56A  0x0013  OpJumpRelative2 -> L0B57B
+  0B56A  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B56C:
   0B56C  0x0019  OpPushImmediate16 19
   0B56E  0x0032  OpPushLocal 10
@@ -13338,7 +13338,7 @@ L0B56C:
   0B573  0x001b  OpPushLocalRef 5
   0B575  0x0030  OpPushImmediate32 -23543 0
   0B578  0x0023  OpStoreTopToIndirect
-  0B579  0x0013  OpJumpRelative2 -> L0B57B
+  0B579  0x0013  OpJumpRelativeFromOpcode -> L0B57B
 L0B57B:
   0B57B  0x0032  OpPushLocal 2
   0B57D  0x0032  OpPushLocal 5
@@ -13400,7 +13400,7 @@ L0B5A5:
   0B5D3  0x001b  OpPushLocalRef 5
   0B5D5  0x0030  OpPushImmediate32 -25759 0
   0B5D8  0x0023  OpStoreTopToIndirect
-  0B5D9  0x0013  OpJumpRelative2 -> L0B6F8
+  0B5D9  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B5DB:
   0B5DB  0x0019  OpPushImmediate16 1
   0B5DD  0x0032  OpPushLocal 11
@@ -13409,7 +13409,7 @@ L0B5DB:
   0B5E2  0x001b  OpPushLocalRef 5
   0B5E4  0x0030  OpPushImmediate32 -25759 0
   0B5E7  0x0023  OpStoreTopToIndirect
-  0B5E8  0x0013  OpJumpRelative2 -> L0B6F8
+  0B5E8  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B5EA:
   0B5EA  0x0019  OpPushImmediate16 2
   0B5EC  0x0032  OpPushLocal 11
@@ -13418,7 +13418,7 @@ L0B5EA:
   0B5F1  0x001b  OpPushLocalRef 5
   0B5F3  0x0030  OpPushImmediate32 -25069 0
   0B5F6  0x0023  OpStoreTopToIndirect
-  0B5F7  0x0013  OpJumpRelative2 -> L0B6F8
+  0B5F7  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B5F9:
   0B5F9  0x0019  OpPushImmediate16 3
   0B5FB  0x0032  OpPushLocal 11
@@ -13427,7 +13427,7 @@ L0B5F9:
   0B600  0x001b  OpPushLocalRef 5
   0B602  0x0030  OpPushImmediate32 -22838 0
   0B605  0x0023  OpStoreTopToIndirect
-  0B606  0x0013  OpJumpRelative2 -> L0B6F8
+  0B606  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B608:
   0B608  0x0019  OpPushImmediate16 4
   0B60A  0x0032  OpPushLocal 11
@@ -13436,7 +13436,7 @@ L0B608:
   0B60F  0x001b  OpPushLocalRef 5
   0B611  0x0030  OpPushImmediate32 -25759 0
   0B614  0x0023  OpStoreTopToIndirect
-  0B615  0x0013  OpJumpRelative2 -> L0B6F8
+  0B615  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B617:
   0B617  0x0019  OpPushImmediate16 5
   0B619  0x0032  OpPushLocal 11
@@ -13445,7 +13445,7 @@ L0B617:
   0B61E  0x001b  OpPushLocalRef 5
   0B620  0x0030  OpPushImmediate32 -25069 0
   0B623  0x0023  OpStoreTopToIndirect
-  0B624  0x0013  OpJumpRelative2 -> L0B6F8
+  0B624  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B626:
   0B626  0x0019  OpPushImmediate16 6
   0B628  0x0032  OpPushLocal 11
@@ -13454,7 +13454,7 @@ L0B626:
   0B62D  0x001b  OpPushLocalRef 5
   0B62F  0x0030  OpPushImmediate32 -22068 0
   0B632  0x0023  OpStoreTopToIndirect
-  0B633  0x0013  OpJumpRelative2 -> L0B6F8
+  0B633  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B635:
   0B635  0x0019  OpPushImmediate16 7
   0B637  0x0032  OpPushLocal 11
@@ -13463,7 +13463,7 @@ L0B635:
   0B63C  0x001b  OpPushLocalRef 5
   0B63E  0x0030  OpPushImmediate32 -25069 0
   0B641  0x0023  OpStoreTopToIndirect
-  0B642  0x0013  OpJumpRelative2 -> L0B6F8
+  0B642  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B644:
   0B644  0x0019  OpPushImmediate16 8
   0B646  0x0032  OpPushLocal 11
@@ -13472,7 +13472,7 @@ L0B644:
   0B64B  0x001b  OpPushLocalRef 5
   0B64D  0x0030  OpPushImmediate32 -25759 0
   0B650  0x0023  OpStoreTopToIndirect
-  0B651  0x0013  OpJumpRelative2 -> L0B6F8
+  0B651  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B653:
   0B653  0x0019  OpPushImmediate16 9
   0B655  0x0032  OpPushLocal 11
@@ -13481,7 +13481,7 @@ L0B653:
   0B65A  0x001b  OpPushLocalRef 5
   0B65C  0x0030  OpPushImmediate32 -22068 0
   0B65F  0x0023  OpStoreTopToIndirect
-  0B660  0x0013  OpJumpRelative2 -> L0B6F8
+  0B660  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B662:
   0B662  0x0019  OpPushImmediate16 10
   0B664  0x0032  OpPushLocal 11
@@ -13490,7 +13490,7 @@ L0B662:
   0B669  0x001b  OpPushLocalRef 5
   0B66B  0x0030  OpPushImmediate32 -25759 0
   0B66E  0x0023  OpStoreTopToIndirect
-  0B66F  0x0013  OpJumpRelative2 -> L0B6F8
+  0B66F  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B671:
   0B671  0x0019  OpPushImmediate16 11
   0B673  0x0032  OpPushLocal 11
@@ -13499,7 +13499,7 @@ L0B671:
   0B678  0x001b  OpPushLocalRef 5
   0B67A  0x0030  OpPushImmediate32 -25069 0
   0B67D  0x0023  OpStoreTopToIndirect
-  0B67E  0x0013  OpJumpRelative2 -> L0B6F8
+  0B67E  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B680:
   0B680  0x0019  OpPushImmediate16 12
   0B682  0x0032  OpPushLocal 11
@@ -13508,7 +13508,7 @@ L0B680:
   0B687  0x001b  OpPushLocalRef 5
   0B689  0x0030  OpPushImmediate32 -22401 0
   0B68C  0x0023  OpStoreTopToIndirect
-  0B68D  0x0013  OpJumpRelative2 -> L0B6F8
+  0B68D  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B68F:
   0B68F  0x0019  OpPushImmediate16 13
   0B691  0x0032  OpPushLocal 11
@@ -13517,7 +13517,7 @@ L0B68F:
   0B696  0x001b  OpPushLocalRef 5
   0B698  0x0030  OpPushImmediate32 -22401 0
   0B69B  0x0023  OpStoreTopToIndirect
-  0B69C  0x0013  OpJumpRelative2 -> L0B6F8
+  0B69C  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B69E:
   0B69E  0x0019  OpPushImmediate16 14
   0B6A0  0x0032  OpPushLocal 11
@@ -13526,7 +13526,7 @@ L0B69E:
   0B6A5  0x001b  OpPushLocalRef 5
   0B6A7  0x0030  OpPushImmediate32 -25069 0
   0B6AA  0x0023  OpStoreTopToIndirect
-  0B6AB  0x0013  OpJumpRelative2 -> L0B6F8
+  0B6AB  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B6AD:
   0B6AD  0x0019  OpPushImmediate16 15
   0B6AF  0x0032  OpPushLocal 11
@@ -13535,7 +13535,7 @@ L0B6AD:
   0B6B4  0x001b  OpPushLocalRef 5
   0B6B6  0x0030  OpPushImmediate32 -22838 0
   0B6B9  0x0023  OpStoreTopToIndirect
-  0B6BA  0x0013  OpJumpRelative2 -> L0B6F8
+  0B6BA  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B6BC:
   0B6BC  0x0019  OpPushImmediate16 16
   0B6BE  0x0032  OpPushLocal 11
@@ -13544,7 +13544,7 @@ L0B6BC:
   0B6C3  0x001b  OpPushLocalRef 5
   0B6C5  0x0030  OpPushImmediate32 -25759 0
   0B6C8  0x0023  OpStoreTopToIndirect
-  0B6C9  0x0013  OpJumpRelative2 -> L0B6F8
+  0B6C9  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B6CB:
   0B6CB  0x0019  OpPushImmediate16 17
   0B6CD  0x0032  OpPushLocal 11
@@ -13553,7 +13553,7 @@ L0B6CB:
   0B6D2  0x001b  OpPushLocalRef 5
   0B6D4  0x0030  OpPushImmediate32 -22401 0
   0B6D7  0x0023  OpStoreTopToIndirect
-  0B6D8  0x0013  OpJumpRelative2 -> L0B6F8
+  0B6D8  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B6DA:
   0B6DA  0x0019  OpPushImmediate16 18
   0B6DC  0x0032  OpPushLocal 11
@@ -13562,7 +13562,7 @@ L0B6DA:
   0B6E1  0x001b  OpPushLocalRef 5
   0B6E3  0x0030  OpPushImmediate32 -25759 0
   0B6E6  0x0023  OpStoreTopToIndirect
-  0B6E7  0x0013  OpJumpRelative2 -> L0B6F8
+  0B6E7  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B6E9:
   0B6E9  0x0019  OpPushImmediate16 19
   0B6EB  0x0032  OpPushLocal 11
@@ -13571,7 +13571,7 @@ L0B6E9:
   0B6F0  0x001b  OpPushLocalRef 5
   0B6F2  0x0030  OpPushImmediate32 -22401 0
   0B6F5  0x0023  OpStoreTopToIndirect
-  0B6F6  0x0013  OpJumpRelative2 -> L0B6F8
+  0B6F6  0x0013  OpJumpRelativeFromOpcode -> L0B6F8
 L0B6F8:
   0B6F8  0x0032  OpPushLocal 2
   0B6FA  0x0032  OpPushLocal 5
@@ -13633,7 +13633,7 @@ L0B722:
   0B750  0x001b  OpPushLocalRef 5
   0B752  0x0030  OpPushImmediate32 -25759 0
   0B755  0x0023  OpStoreTopToIndirect
-  0B756  0x0013  OpJumpRelative2 -> L0B875
+  0B756  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B758:
   0B758  0x0019  OpPushImmediate16 1
   0B75A  0x0032  OpPushLocal 12
@@ -13642,7 +13642,7 @@ L0B758:
   0B75F  0x001b  OpPushLocalRef 5
   0B761  0x0030  OpPushImmediate32 -25759 0
   0B764  0x0023  OpStoreTopToIndirect
-  0B765  0x0013  OpJumpRelative2 -> L0B875
+  0B765  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B767:
   0B767  0x0019  OpPushImmediate16 2
   0B769  0x0032  OpPushLocal 12
@@ -13651,7 +13651,7 @@ L0B767:
   0B76E  0x001b  OpPushLocalRef 5
   0B770  0x0030  OpPushImmediate32 -25069 0
   0B773  0x0023  OpStoreTopToIndirect
-  0B774  0x0013  OpJumpRelative2 -> L0B875
+  0B774  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B776:
   0B776  0x0019  OpPushImmediate16 3
   0B778  0x0032  OpPushLocal 12
@@ -13660,7 +13660,7 @@ L0B776:
   0B77D  0x001b  OpPushLocalRef 5
   0B77F  0x0030  OpPushImmediate32 -21346 0
   0B782  0x0023  OpStoreTopToIndirect
-  0B783  0x0013  OpJumpRelative2 -> L0B875
+  0B783  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B785:
   0B785  0x0019  OpPushImmediate16 4
   0B787  0x0032  OpPushLocal 12
@@ -13669,7 +13669,7 @@ L0B785:
   0B78C  0x001b  OpPushLocalRef 5
   0B78E  0x0030  OpPushImmediate32 -25069 0
   0B791  0x0023  OpStoreTopToIndirect
-  0B792  0x0013  OpJumpRelative2 -> L0B875
+  0B792  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B794:
   0B794  0x0019  OpPushImmediate16 5
   0B796  0x0032  OpPushLocal 12
@@ -13678,7 +13678,7 @@ L0B794:
   0B79B  0x001b  OpPushLocalRef 5
   0B79D  0x0030  OpPushImmediate32 -25759 0
   0B7A0  0x0023  OpStoreTopToIndirect
-  0B7A1  0x0013  OpJumpRelative2 -> L0B875
+  0B7A1  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B7A3:
   0B7A3  0x0019  OpPushImmediate16 6
   0B7A5  0x0032  OpPushLocal 12
@@ -13687,7 +13687,7 @@ L0B7A3:
   0B7AA  0x001b  OpPushLocalRef 5
   0B7AC  0x0030  OpPushImmediate32 -25069 0
   0B7AF  0x0023  OpStoreTopToIndirect
-  0B7B0  0x0013  OpJumpRelative2 -> L0B875
+  0B7B0  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B7B2:
   0B7B2  0x0019  OpPushImmediate16 7
   0B7B4  0x0032  OpPushLocal 12
@@ -13696,7 +13696,7 @@ L0B7B2:
   0B7B9  0x001b  OpPushLocalRef 5
   0B7BB  0x0030  OpPushImmediate32 -21722 0
   0B7BE  0x0023  OpStoreTopToIndirect
-  0B7BF  0x0013  OpJumpRelative2 -> L0B875
+  0B7BF  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B7C1:
   0B7C1  0x0019  OpPushImmediate16 8
   0B7C3  0x0032  OpPushLocal 12
@@ -13705,7 +13705,7 @@ L0B7C1:
   0B7C8  0x001b  OpPushLocalRef 5
   0B7CA  0x0030  OpPushImmediate32 -25069 0
   0B7CD  0x0023  OpStoreTopToIndirect
-  0B7CE  0x0013  OpJumpRelative2 -> L0B875
+  0B7CE  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B7D0:
   0B7D0  0x0019  OpPushImmediate16 9
   0B7D2  0x0032  OpPushLocal 12
@@ -13714,7 +13714,7 @@ L0B7D0:
   0B7D7  0x001b  OpPushLocalRef 5
   0B7D9  0x0030  OpPushImmediate32 -21722 0
   0B7DC  0x0023  OpStoreTopToIndirect
-  0B7DD  0x0013  OpJumpRelative2 -> L0B875
+  0B7DD  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B7DF:
   0B7DF  0x0019  OpPushImmediate16 10
   0B7E1  0x0032  OpPushLocal 12
@@ -13723,7 +13723,7 @@ L0B7DF:
   0B7E6  0x001b  OpPushLocalRef 5
   0B7E8  0x0030  OpPushImmediate32 -25759 0
   0B7EB  0x0023  OpStoreTopToIndirect
-  0B7EC  0x0013  OpJumpRelative2 -> L0B875
+  0B7EC  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B7EE:
   0B7EE  0x0019  OpPushImmediate16 11
   0B7F0  0x0032  OpPushLocal 12
@@ -13732,7 +13732,7 @@ L0B7EE:
   0B7F5  0x001b  OpPushLocalRef 5
   0B7F7  0x0030  OpPushImmediate32 -25069 0
   0B7FA  0x0023  OpStoreTopToIndirect
-  0B7FB  0x0013  OpJumpRelative2 -> L0B875
+  0B7FB  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B7FD:
   0B7FD  0x0019  OpPushImmediate16 12
   0B7FF  0x0032  OpPushLocal 12
@@ -13741,7 +13741,7 @@ L0B7FD:
   0B804  0x001b  OpPushLocalRef 5
   0B806  0x0030  OpPushImmediate32 -25759 0
   0B809  0x0023  OpStoreTopToIndirect
-  0B80A  0x0013  OpJumpRelative2 -> L0B875
+  0B80A  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B80C:
   0B80C  0x0019  OpPushImmediate16 13
   0B80E  0x0032  OpPushLocal 12
@@ -13750,7 +13750,7 @@ L0B80C:
   0B813  0x001b  OpPushLocalRef 5
   0B815  0x0030  OpPushImmediate32 -21722 0
   0B818  0x0023  OpStoreTopToIndirect
-  0B819  0x0013  OpJumpRelative2 -> L0B875
+  0B819  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B81B:
   0B81B  0x0019  OpPushImmediate16 14
   0B81D  0x0032  OpPushLocal 12
@@ -13759,7 +13759,7 @@ L0B81B:
   0B822  0x001b  OpPushLocalRef 5
   0B824  0x0030  OpPushImmediate32 -25759 0
   0B827  0x0023  OpStoreTopToIndirect
-  0B828  0x0013  OpJumpRelative2 -> L0B875
+  0B828  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B82A:
   0B82A  0x0019  OpPushImmediate16 15
   0B82C  0x0032  OpPushLocal 12
@@ -13768,7 +13768,7 @@ L0B82A:
   0B831  0x001b  OpPushLocalRef 5
   0B833  0x0030  OpPushImmediate32 -21346 0
   0B836  0x0023  OpStoreTopToIndirect
-  0B837  0x0013  OpJumpRelative2 -> L0B875
+  0B837  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B839:
   0B839  0x0019  OpPushImmediate16 16
   0B83B  0x0032  OpPushLocal 12
@@ -13777,7 +13777,7 @@ L0B839:
   0B840  0x001b  OpPushLocalRef 5
   0B842  0x0030  OpPushImmediate32 -25069 0
   0B845  0x0023  OpStoreTopToIndirect
-  0B846  0x0013  OpJumpRelative2 -> L0B875
+  0B846  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B848:
   0B848  0x0019  OpPushImmediate16 17
   0B84A  0x0032  OpPushLocal 12
@@ -13786,7 +13786,7 @@ L0B848:
   0B84F  0x001b  OpPushLocalRef 5
   0B851  0x0030  OpPushImmediate32 -21722 0
   0B854  0x0023  OpStoreTopToIndirect
-  0B855  0x0013  OpJumpRelative2 -> L0B875
+  0B855  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B857:
   0B857  0x0019  OpPushImmediate16 18
   0B859  0x0032  OpPushLocal 12
@@ -13795,7 +13795,7 @@ L0B857:
   0B85E  0x001b  OpPushLocalRef 5
   0B860  0x0030  OpPushImmediate32 -25759 0
   0B863  0x0023  OpStoreTopToIndirect
-  0B864  0x0013  OpJumpRelative2 -> L0B875
+  0B864  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B866:
   0B866  0x0019  OpPushImmediate16 19
   0B868  0x0032  OpPushLocal 12
@@ -13804,7 +13804,7 @@ L0B866:
   0B86D  0x001b  OpPushLocalRef 5
   0B86F  0x0030  OpPushImmediate32 -21346 0
   0B872  0x0023  OpStoreTopToIndirect
-  0B873  0x0013  OpJumpRelative2 -> L0B875
+  0B873  0x0013  OpJumpRelativeFromOpcode -> L0B875
 L0B875:
   0B875  0x0032  OpPushLocal 2
   0B877  0x0032  OpPushLocal 5
@@ -13858,7 +13858,7 @@ L0B892:
   0B8C0  0x001b  OpPushLocalRef 5
   0B8C2  0x0030  OpPushImmediate32 -25759 0
   0B8C5  0x0023  OpStoreTopToIndirect
-  0B8C6  0x0013  OpJumpRelative2 -> L0B9E5
+  0B8C6  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B8C8:
   0B8C8  0x0019  OpPushImmediate16 1
   0B8CA  0x0032  OpPushLocal 13
@@ -13867,7 +13867,7 @@ L0B8C8:
   0B8CF  0x001b  OpPushLocalRef 5
   0B8D1  0x0030  OpPushImmediate32 -25759 0
   0B8D4  0x0023  OpStoreTopToIndirect
-  0B8D5  0x0013  OpJumpRelative2 -> L0B9E5
+  0B8D5  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B8D7:
   0B8D7  0x0019  OpPushImmediate16 2
   0B8D9  0x0032  OpPushLocal 13
@@ -13876,7 +13876,7 @@ L0B8D7:
   0B8DE  0x001b  OpPushLocalRef 5
   0B8E0  0x0030  OpPushImmediate32 -25069 0
   0B8E3  0x0023  OpStoreTopToIndirect
-  0B8E4  0x0013  OpJumpRelative2 -> L0B9E5
+  0B8E4  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B8E6:
   0B8E6  0x0019  OpPushImmediate16 3
   0B8E8  0x0032  OpPushLocal 13
@@ -13885,7 +13885,7 @@ L0B8E6:
   0B8ED  0x001b  OpPushLocalRef 5
   0B8EF  0x0030  OpPushImmediate32 -21014 0
   0B8F2  0x0023  OpStoreTopToIndirect
-  0B8F3  0x0013  OpJumpRelative2 -> L0B9E5
+  0B8F3  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B8F5:
   0B8F5  0x0019  OpPushImmediate16 4
   0B8F7  0x0032  OpPushLocal 13
@@ -13894,7 +13894,7 @@ L0B8F5:
   0B8FC  0x001b  OpPushLocalRef 5
   0B8FE  0x0030  OpPushImmediate32 -25069 0
   0B901  0x0023  OpStoreTopToIndirect
-  0B902  0x0013  OpJumpRelative2 -> L0B9E5
+  0B902  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B904:
   0B904  0x0019  OpPushImmediate16 5
   0B906  0x0032  OpPushLocal 13
@@ -13903,7 +13903,7 @@ L0B904:
   0B90B  0x001b  OpPushLocalRef 5
   0B90D  0x0030  OpPushImmediate32 -25069 0
   0B910  0x0023  OpStoreTopToIndirect
-  0B911  0x0013  OpJumpRelative2 -> L0B9E5
+  0B911  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B913:
   0B913  0x0019  OpPushImmediate16 6
   0B915  0x0032  OpPushLocal 13
@@ -13912,7 +13912,7 @@ L0B913:
   0B91A  0x001b  OpPushLocalRef 5
   0B91C  0x0030  OpPushImmediate32 -21014 0
   0B91F  0x0023  OpStoreTopToIndirect
-  0B920  0x0013  OpJumpRelative2 -> L0B9E5
+  0B920  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B922:
   0B922  0x0019  OpPushImmediate16 7
   0B924  0x0032  OpPushLocal 13
@@ -13921,7 +13921,7 @@ L0B922:
   0B929  0x001b  OpPushLocalRef 5
   0B92B  0x0030  OpPushImmediate32 -25069 0
   0B92E  0x0023  OpStoreTopToIndirect
-  0B92F  0x0013  OpJumpRelative2 -> L0B9E5
+  0B92F  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B931:
   0B931  0x0019  OpPushImmediate16 8
   0B933  0x0032  OpPushLocal 13
@@ -13930,7 +13930,7 @@ L0B931:
   0B938  0x001b  OpPushLocalRef 5
   0B93A  0x0030  OpPushImmediate32 -25759 0
   0B93D  0x0023  OpStoreTopToIndirect
-  0B93E  0x0013  OpJumpRelative2 -> L0B9E5
+  0B93E  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B940:
   0B940  0x0019  OpPushImmediate16 9
   0B942  0x0032  OpPushLocal 13
@@ -13939,7 +13939,7 @@ L0B940:
   0B947  0x001b  OpPushLocalRef 5
   0B949  0x0030  OpPushImmediate32 -25759 0
   0B94C  0x0023  OpStoreTopToIndirect
-  0B94D  0x0013  OpJumpRelative2 -> L0B9E5
+  0B94D  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B94F:
   0B94F  0x0019  OpPushImmediate16 10
   0B951  0x0032  OpPushLocal 13
@@ -13948,7 +13948,7 @@ L0B94F:
   0B956  0x001b  OpPushLocalRef 5
   0B958  0x0030  OpPushImmediate32 -20577 0
   0B95B  0x0023  OpStoreTopToIndirect
-  0B95C  0x0013  OpJumpRelative2 -> L0B9E5
+  0B95C  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B95E:
   0B95E  0x0019  OpPushImmediate16 11
   0B960  0x0032  OpPushLocal 13
@@ -13957,7 +13957,7 @@ L0B95E:
   0B965  0x001b  OpPushLocalRef 5
   0B967  0x0030  OpPushImmediate32 -25069 0
   0B96A  0x0023  OpStoreTopToIndirect
-  0B96B  0x0013  OpJumpRelative2 -> L0B9E5
+  0B96B  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B96D:
   0B96D  0x0019  OpPushImmediate16 12
   0B96F  0x0032  OpPushLocal 13
@@ -13966,7 +13966,7 @@ L0B96D:
   0B974  0x001b  OpPushLocalRef 5
   0B976  0x0030  OpPushImmediate32 -25759 0
   0B979  0x0023  OpStoreTopToIndirect
-  0B97A  0x0013  OpJumpRelative2 -> L0B9E5
+  0B97A  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B97C:
   0B97C  0x0019  OpPushImmediate16 13
   0B97E  0x0032  OpPushLocal 13
@@ -13975,7 +13975,7 @@ L0B97C:
   0B983  0x001b  OpPushLocalRef 5
   0B985  0x0030  OpPushImmediate32 -20577 0
   0B988  0x0023  OpStoreTopToIndirect
-  0B989  0x0013  OpJumpRelative2 -> L0B9E5
+  0B989  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B98B:
   0B98B  0x0019  OpPushImmediate16 14
   0B98D  0x0032  OpPushLocal 13
@@ -13984,7 +13984,7 @@ L0B98B:
   0B992  0x001b  OpPushLocalRef 5
   0B994  0x0030  OpPushImmediate32 -20577 0
   0B997  0x0023  OpStoreTopToIndirect
-  0B998  0x0013  OpJumpRelative2 -> L0B9E5
+  0B998  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B99A:
   0B99A  0x0019  OpPushImmediate16 15
   0B99C  0x0032  OpPushLocal 13
@@ -13993,7 +13993,7 @@ L0B99A:
   0B9A1  0x001b  OpPushLocalRef 5
   0B9A3  0x0030  OpPushImmediate32 -25759 0
   0B9A6  0x0023  OpStoreTopToIndirect
-  0B9A7  0x0013  OpJumpRelative2 -> L0B9E5
+  0B9A7  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B9A9:
   0B9A9  0x0019  OpPushImmediate16 16
   0B9AB  0x0032  OpPushLocal 13
@@ -14002,7 +14002,7 @@ L0B9A9:
   0B9B0  0x001b  OpPushLocalRef 5
   0B9B2  0x0030  OpPushImmediate32 -21014 0
   0B9B5  0x0023  OpStoreTopToIndirect
-  0B9B6  0x0013  OpJumpRelative2 -> L0B9E5
+  0B9B6  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B9B8:
   0B9B8  0x0019  OpPushImmediate16 17
   0B9BA  0x0032  OpPushLocal 13
@@ -14011,7 +14011,7 @@ L0B9B8:
   0B9BF  0x001b  OpPushLocalRef 5
   0B9C1  0x0030  OpPushImmediate32 -20577 0
   0B9C4  0x0023  OpStoreTopToIndirect
-  0B9C5  0x0013  OpJumpRelative2 -> L0B9E5
+  0B9C5  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B9C7:
   0B9C7  0x0019  OpPushImmediate16 18
   0B9C9  0x0032  OpPushLocal 13
@@ -14020,7 +14020,7 @@ L0B9C7:
   0B9CE  0x001b  OpPushLocalRef 5
   0B9D0  0x0030  OpPushImmediate32 -25759 0
   0B9D3  0x0023  OpStoreTopToIndirect
-  0B9D4  0x0013  OpJumpRelative2 -> L0B9E5
+  0B9D4  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B9D6:
   0B9D6  0x0019  OpPushImmediate16 19
   0B9D8  0x0032  OpPushLocal 13
@@ -14029,7 +14029,7 @@ L0B9D6:
   0B9DD  0x001b  OpPushLocalRef 5
   0B9DF  0x0030  OpPushImmediate32 -21014 0
   0B9E2  0x0023  OpStoreTopToIndirect
-  0B9E3  0x0013  OpJumpRelative2 -> L0B9E5
+  0B9E3  0x0013  OpJumpRelativeFromOpcode -> L0B9E5
 L0B9E5:
   0B9E5  0x0032  OpPushLocal 2
   0B9E7  0x0032  OpPushLocal 5

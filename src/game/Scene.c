@@ -108,7 +108,7 @@ static void InitSceneView(SceneView *view);
  * a plain counted array. The `+8 == -1` field matches
  * ResetActorMarkerQueue's own ResetActorMarkerQueue, which
  * resets that same object's +8 back to -1 and +0x50 to 0, and frees an
- * IndexedElementArray (GetIndexedElementPtr's struct family) held
+ * IndexedElementArray (GetIndexedElement's struct family) held
  * at its own +0x4C if present - that array isn't allocated here (still
  * NULL from the initial memset until first use), matching
  * ResetActorMarkerQueue's job of being able to reset an

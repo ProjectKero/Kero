@@ -23,8 +23,7 @@ typedef enum BubbleTowerState {
     BUBBLE_TOWER_STATE_SETTLE = 8            /* turns up once more, carrying the held actor, then event 5 */
 } BubbleTowerState;
 
-/* Actor.extraData of code 0x22: a ring of six actors orbiting a centre actor
- * (see OrbitRing in this header). */
+/* Actor.extraData of code 0x22: a ring of six actors orbiting a centre actor. */
 typedef struct BubbleTowerExtraData {
     AnimBlendState anim;
     Actor *held;        /* 0x1C: the actor the ring is carrying, or NULL */

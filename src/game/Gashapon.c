@@ -273,8 +273,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * to identity.
  *
  * Finishes with `SetSyncDvdRead()`, a fade from opaque to transparent
- * black on g_screenFadeOverlay (colors from `kGashaponStateRodata`, see
- * GashaponStateRodata), clears `g_fadeState[0]`, and finally
+ * black on g_screenFadeOverlay (colors from `kGashaponStateRodata`), clears `g_fadeState[0]`, and finally
  * `SetAmbientSoundChannel(0, 5)`.
  */
 void InitGashaponState(void) {

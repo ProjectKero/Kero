@@ -44,7 +44,7 @@ s32 UpdateSoundOptionsMenu(struct FrontEndState *menuState, PadSlot *pad, f32 el
 
 s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 
-/* The interactive 2-way language-toggle widget (LanguageSelectMenu), used
+/* The interactive 2-way language-toggle widget (UpdateLanguageSelectMenu), used
  * by both the one-time boot prompt (GameBoot) and a second screen
  * (UpdateLanguageSettingScreen) that may not be reachable.
  * Returns 0 while running, 1 once confirmed. */

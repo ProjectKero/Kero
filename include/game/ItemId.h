@@ -1,7 +1,7 @@
 #ifndef GAME_ITEMID_H
 #define GAME_ITEMID_H
 
-/* A stocked item: its 1-based place in g_stockedItemTable* (a PlayerState.stockedItems entry holds the id
+/* A stocked item: its 1-based place in g_activeStockedItemTable (a PlayerState.stockedItems entry holds the id
  * itself, 0 for none) and what LevelData.activeItem and UseStockedItem's `kind` take. Entries 19 and 20 of the
  * table are frogs (Sebastian, Slugger), not items. */
 typedef enum ItemId {

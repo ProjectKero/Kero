@@ -227,7 +227,7 @@ typedef struct SaveSlotData {
 /* The whole save file (0x418 bytes, copied to and from the memory card):
  * a header, then the four save slots. */
 typedef struct SaveDataBuffer {
-    u32 crc;          /* +0x00 - Crc32 of everything after it */
+    u32 crc;          /* +0x00 - crc32_with_table of everything after it */
     u32 saveId;       /* +0x04 - MTRandom() when the file was created */
     u64 createdTime;  /* +0x08 - OSGetTime() / timer clock at creation */
     u8 language;      /* +0x10 */
@@ -253,7 +253,7 @@ typedef struct SaveDataBuffer {
  * itemCounts: each count is capped at 99. The Shop screen (game state 5)
  * shows the first 3 as animated count-ups beside the money total
  * (DrawShopGlowPanelsAndReadouts), badges their tabs when nonzero
- * (ShopGridBadgeDraw), and marks an item maxed when its count is 99.
+ * (DrawShopGridBadges), and marks an item maxed when its count is 99.
  *
  * bottleCaps: bit `id & 7` of byte `id >> 3`, one bit per Bottle Cap
  * (ids 0-49 = in-game "#1".."#50"). Tested by OpTestBottleCapUnlocked and

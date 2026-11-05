@@ -13,7 +13,7 @@ they come from menu/world-hub scripts not traced here.
 ```mermaid
 flowchart TD
     FRONT_END["FRONT_END<br/>title / main menu"]
-    NOW_LOADING["NOW_LOADING<br/>routes by g_pendingStageIndex / g_pendingPlayMode"]
+    NOW_LOADING["NOW_LOADING<br/>routes by g_pendingStageIndex / g_pendingLevelKind"]
     WORLD_HUB["WORLD_HUB"]
     CHAMPION["CHAMPION<br/>course, Champion mode"]
     STROKE_PLAY["STROKE_PLAY<br/>course, Stroke Play"]
@@ -111,7 +111,7 @@ Notes:
 
 - NOW_LOADING (was "LOGO") reads no input; it sends play on by
   `g_pendingStageIndex`: 0 the world hub, 7 the save screen, 0x20-0x24 the
-  results, 8 and up a course in the mode `g_pendingPlayMode` picks.
+  results, 8 and up a course in the mode `g_pendingLevelKind` picks.
 - Nothing stores 12 (JP_TITLE) into `g_nextGameStateIndex`, in the C or the
   retail code: the Japanese title screen is unreachable in this build. Its
   own exits are drawn dashed.

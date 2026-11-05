@@ -126,7 +126,7 @@ typedef enum GameStateIndex {
                                        * Entry: g_pendingLevelKind (which NowLoadingState switches on to choose this
                                        * state, GAME_STATE_CHAMPION or GAME_STATE_STROKE_PLAY) is set to 1 only by
                                        * AdvanceAttractModeCourse, which UpdateTitleScreenState calls after
-                                       * g_titlePromptTimeoutSeconds (30.0f) pass with no START press, and which
+                                       * 30 seconds (promptScale > 30.0f) pass with no START press, and which
                                        * UpdateMainMenuState's B-button quick start also reaches. Starting a real game
                                        * never lands here.
                                        *

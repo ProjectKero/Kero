@@ -1661,7 +1661,7 @@ void SetTevAlphaIn(s32 stage, s32 inA, s32 inB, s32 inC, s32 inD) {
  * (mirrors GXSetTevOrder(stage, texCoord, texMap, channel); `0xFF` for
  * texMap is GX_TEXMAP_NULL), dirtying tevStageDirtyMask bit
  * `1<<stage` plus the record's own `dirty` bit 0x10 only when a field
- * actually changes. Called from DrawGradientQuad,
+ * actually changes. Called from DrawFullscreenGradientQuad,
  * thp/THPDraw.c (4x), and SetTexturedBlendState.
  */
 void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
@@ -1769,7 +1769,7 @@ void SetTexCoordGenMtx(s32 slot, s32 mtx) {
  *
  * Sets the active TexCoordGen count (numTexGens, fed to GXSetNumTexGens by
  * FlushChannelState), dirtying RENDER_DIRTY_TEX_COORD_GEN only when the
- * value actually changes. Called from DrawGradientQuad,
+ * value actually changes. Called from DrawFullscreenGradientQuad,
  * thp/THPDraw.c, and SetTexturedBlendState.
  */
 void SetTexCoordGenCount(s32 count) {

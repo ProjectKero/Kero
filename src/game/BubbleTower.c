@@ -463,13 +463,14 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
  * @note Size: 0x524
  * @note Match: 100%
  *
- * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing in BubbleTowerExtraData.h). First
+ * Tick callback of a code 0x22 actor, the orbit ring (see BubbleTowerExtraData). First
  * it hits the six bubbles against the level player when the player is above
  * the hub and not in the state flagged 0x80: a bubble within its own radius of
  * the player runs HitBonusBubble. Then it runs the ring's `state`:
  * 0 idles, turning the ring and, after 3.0f seconds, letting the top
- * actor be touched; 2, 3 and 5 are the StepOrbitRing states for turning up,
- * spinning and slowing; 4 waits; 6 ends the catch and puts the actor away;
+ * actor be touched; 2, 3 and 5 are the turn-up, spin and slow-down steps
+ * (StepBubbleTowerTurn, StepBubbleTowerSpin, StepBubbleTowerSpinDown),
+ * 4 waits; 6 ends the catch and puts the actor away;
  * 7 turns the ring while the level player is there; 8 turns it up while
  * carrying the held actor and runs events 5 at the end; 1 resets the ring.
  *

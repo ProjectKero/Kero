@@ -7,7 +7,7 @@
 /* The segment-sweep query record (0x160 bytes) shared by the collision-sweep
  * functions: TestSweepVsFaceMesh, TestSweepVsFaceWithComputedNormal,
  * TestSweepVsSkinnedMeshEntry, TestSweepVsStaticMeshEntry,
- * TestNodeCollisionCluster (TestPointVsActor builds its own local one) and
+ * the sweep tests in game/SweepCollision.c (TestPointVsActor builds its own local one) and
  * ResolveActorSweepCollision, whose doc comment describes every field.
  * TestLocalSweepVsFacePlaneAndPolygon, written
  * in asm, reads the same fields (+0x4/+0xB8/+0xC0/+0xA0) by offset. */

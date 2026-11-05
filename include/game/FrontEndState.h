@@ -41,8 +41,8 @@ typedef struct FrontEndState {
                             * a 0/1/2 sub-step counter, same "own byte 2"
                             * convention every phase reuses. */
     u8 cursor;            /* 0x03 */
-    f32 promptScale;      /* 0x04 - ALSO written
-                            * (to g_menuCursorScaleMin, never read back) by
+    f32 promptScale;      /* 0x04 - ALSO zeroed
+                            * (and never read back) by
                             * FRONT_END_PHASE_LANGUAGE_SETTING (UpdateLanguageSettingScreen) on
                             * entry - i.e. this is really a generic
                             * "whichever phase is active gets a scratch

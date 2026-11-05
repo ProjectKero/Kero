@@ -189,7 +189,7 @@ extern SceneViewUpdateFn g_sceneViewUpdaters[19];
 typedef struct ShapeTableEntry {
     ShapeRecord *shape;
     ShapeRecord *faceMeshes; /* a chain of collision face meshes linked by
-                              * faceMesh.next (TestNodeCollisionCluster) */
+                              * faceMesh.next (the sweep tests in game/SweepCollision.c) */
 } ShapeTableEntry;
 
 typedef struct ShapeTable {

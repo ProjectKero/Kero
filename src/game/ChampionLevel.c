@@ -3441,7 +3441,7 @@ s32 GetStickWorldDirection(Vec *out) {
  * @note Size: 0x498
  * @note Match: 100%
  *
- * Uses stocked item `kind` (1-18, the g_stockedItemTable* order: 1 Frog-Fuel
+ * Uses stocked item `kind` (1-18, the g_activeStockedItemTable order: 1 Frog-Fuel
  * ... 6 FlyDar, 11 Fly-Bye ...) on the active player's frog; returns 1 when it
  * takes effect. Called from the in-level Picwick item menu (LevelPicwickMenu.c) with
  * PlayerState.stockedItems[slot], which already holds item + 1.
@@ -3890,7 +3890,7 @@ s32 GetCoursePlanetIndex(void) {
  * @note Match: 100%
  *
  * Fades `g_screenFadeOverlay` from `g_messageDimColor` to `g_messageDimClearColor`
- * (Champion mode's fade colors, same pair StrokePlayLevelState's
+ * (Champion mode's fade colors, same pair stroke play's
  * own DismissLevelMessageOnStart uses), kind 2, over 0.2/0.1, then sets
  * its easing type to 2. No caller is known.
  */

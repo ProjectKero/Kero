@@ -17,7 +17,7 @@ typedef enum ShopMenuGridMode {
     SHOP_GRID_MODE_PLACE_ITEM = 3, /* continues easing the camera-target anchor; plays SFX_SHOP_ITEM_PLACED on arrival, advances to SPIN */
     SHOP_GRID_MODE_SPIN = 4, /* eases ctx->0xA8 (wraps mod a cap)/ctx->0xAC toward a 2nd cap, advances to SETTLE */
     SHOP_GRID_MODE_SETTLE = 5, /* eases ctx->0xB0/0xB4/0xAC/0xA8 toward a resting state, advances to CAMERA_PAN */
-    SHOP_GRID_MODE_CAMERA_PAN = 6, /* builds/applies a rotation matrix (Mtx33ToMtx44Alt/BuildRotationMatrices/Mtx44ToMtx33) - a camera-pan animation; resets to identity and advances to RESTOCK on completion */
+    SHOP_GRID_MODE_CAMERA_PAN = 6, /* builds/applies a rotation matrix (Mtx33ToMtx44/Mtx44ToMtx33) - a camera-pan animation; resets to identity and advances to RESTOCK on completion */
     SHOP_GRID_MODE_RESTOCK = 7, /* updates per-tab purchase/badge counters (ctx->0x8/0xB/0x10/... from g_currentSaveSlot) and a 3-category completion check (GetOwnedItemCount(slot,i)>=0x63 for i=0..2), advances to POPUP_SETTLE */
     SHOP_GRID_MODE_POPUP_SETTLE = 8  /* blends final display-position fields (0x2F0-0x2FC) via factor ctx->0x310, then on completion seeds the next item-info record's own threshold fields and returns to COUNT_MONEY */
 } ShopMenuGridMode;

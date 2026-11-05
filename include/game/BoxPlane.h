@@ -21,7 +21,7 @@ extern BoxPlane g_nodeInsidePlanes[6];
 
 /* The six faces in the order -X, +Z, +X, -Z, +Y, -Y with outward normals: the
  * distance of a point is positive outside the box. Shared scratch like
- * g_nodeInsidePlanes (ClipSegmentAgainstAabbPlanes, TestSweepVsNode). */
+ * g_nodeInsidePlanes (ClipSegmentAgainstAabbPlanes). */
 extern BoxPlane g_nodeOutsidePlanes[6];
 
 #endif

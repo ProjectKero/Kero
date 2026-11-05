@@ -47,7 +47,7 @@ from collections import deque
 #  - 'lin', extra: linear, consumes `extra` inline words, falls through to pc+1+extra
 #  - 'jmp_rel': unconditional relative jump. target = pc + offset (offset = codes[pc+1]),
 #         after accounting for the dispatcher's own +1.
-#  - 'jmp_rel2': same as OpJumpRelative2 (pc + offset, via a -1 internal trick, net = pc+offset)
+#  - 'jmp_rel2': same as OpJumpRelativeFromOpcode (pc + offset, via a -1 internal trick, net = pc+offset)
 #  - 'jmp_cond': conditional; explore both fallthrough (pc+2) and taken (pc+offset)
 #  - 'call': unconditional; push return addr pc+3 onto call-stack, jump to absolute target (2 words)
 #  - 'ret': pop call-stack if non-empty and continue there; else dead-end (waitFlags|=0x80, stream ends)
@@ -75,7 +75,7 @@ LOW_OPS = {
     16: ('lin', 0, 'OpLessOrEqual'),
     17: ('lin', 0, 'OpEqual'),
     18: ('lin', 0, 'OpNotEqual'),
-    19: ('jmp_rel2', 1, 'OpJumpRelative2'),
+    19: ('jmp_rel2', 1, 'OpJumpRelativeFromOpcode'),
     20: ('jmp_cond', 1, 'OpJumpRelativeIfZero'),
     21: ('jmp_cond', 1, 'OpJumpRelativeIfNonZero'),
     22: ('jmp_rel', 1, 'OpJumpRelative'),

@@ -282,7 +282,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * course/mode byte pair out of `g_levelTransitionParams` (`+0x85F0`=course
  * index, `+0x85F1`=mode byte), streams the course's asset table
  * synchronously via `LoadStateScene` (no DVD-streaming state machine, exactly
- * like Attract Mode's own init - no `LoadDvdAssetEntry`/`SetAsyncDvdRead`/
+ * like Attract Mode's own init - no `LoadDvdAssetEntry`/`SetDvdReadMode(1)`/
  * worker-thread creation anywhere in this function either), and performs the
  * same per-player registration / zone-descriptor copy / entity-template
  * spawn / per-player costume-claim sequence.

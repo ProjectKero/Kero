@@ -70,7 +70,7 @@ void CopyPlayerCustomization(struct LevelPicwickMenuState *screen);
 void InitLevelPicwickMenu(struct LevelPicwickMenuState *screen);
 
 /* The in-level Picwick menu's layout reset for its later phase; `sub` is the
- * record at ctx+0x808 that StartLevelPicwickMenu and the ResetLevelPicwickMenuLayoutPhase
+ * record at ctx+0x808 that StartLevelPicwickMenu and the ResetLevelPicwickMenuLayout
  * functions set up. */
 void ResetLevelPicwickMenuLayout(struct LevelPicwickMenuState *screen);
 

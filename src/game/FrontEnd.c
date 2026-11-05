@@ -242,7 +242,7 @@ static inline void DrawFrontEndBackground(FrontEndState *item) {
 }
 
 /* One of the interactive main menu's 3 items (0/1/2) - the icon graphic
- * itself (DrawQuadOffsetY, see DrawOffsetQuad) picked from a
+ * itself (DrawQuadOffsetY) picked from a
  * dim/highlighted row pair (g_frontEndMenuRects[2]/[3]) based on whether
  * `item->cursor==index`,
  * then shifted down by `index*0x20` to reach that item's own row. */
@@ -298,7 +298,7 @@ static inline void DrawLoadingScreenBackground(FrontEndState *item) {
     }
 }
 
-/* FRONT_END_PHASE_TITLE_SCREEN (UpdateTitleScreenState, TitleScreenState) draw case - the
+/* FRONT_END_PHASE_TITLE_SCREEN (UpdateTitleScreenState) draw case - the
  * "PRESS START" title screen: the shared background pair plus the
  * sinusoidally pulsing box, every frame (unlike FRONT_END_PHASE_MAIN_MENU's one-frame copy
  * of the same box below). */
@@ -312,7 +312,7 @@ static inline void DrawTitleScreenBackground(FrontEndState *item) {
  * (`initialized==0`, reset by the outer dispatcher on every phase change),
  * draws ONE final pose of the SAME pulsing box using whatever `promptScale`
  * was left over from FRONT_END_PHASE_TITLE_SCREEN (frozen, not reset across the transition -
- * see TitleScreenState's own comment) instead of the cursor list;
+ * see UpdateTitleScreenState's comment) instead of the cursor list;
  * every frame after that draws the interactive list. So the title screen
  * and main menu look the same on that first frame: the same background and
  * the same mid-pulse box, frozen. */
@@ -1008,7 +1008,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  *
  * FRONT_END_PHASE_LANGUAGE_SETTING: the Options-menu-reachable "change language" screen, another
  * instance of the UpdateLanguageSelectMenu widget the one-time boot prompt
- * uses (see LanguageSelectMenu). On confirm, maps the widget's 0/1 cursor
+ * uses (see UpdateLanguageSelectMenu). On confirm, maps the widget's 0/1 cursor
  * through the local {1, 2} codes array into `g_gameSettings.language` -
  * falling back to 1 if the mapped value isn't 1 or 2 - applies it via
  * SetLanguageStringTables, starts a brief "applying" screen-fade overlay,

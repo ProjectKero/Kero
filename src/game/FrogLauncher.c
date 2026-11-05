@@ -388,7 +388,7 @@ static inline void ThrowFrog(Actor *actor, Actor *frog, FrogLauncherExtraData *m
  * PAUSE waits, and LAUNCH turns the frog toward the aim point and throws it
  * (ThrowFrog). REBUILD_TRAIL and IDLE_TRAIL rebuild the idle trail from the
  * aim arc buffer and wait for the player to leave. Phase changes
- * run the curve actor's event script, if it has one (RunCurveEvent).
+ * start one of the curve actor's events (StartActorEvent).
  */
 void TickFrogLauncher(Scene *scene, Actor *actor) {
     Actor *player;
