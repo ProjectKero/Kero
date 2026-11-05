@@ -798,7 +798,7 @@ config.libs = [
             Object(Matching, "zlib/crc32.c"),
             Object(Matching, "game/CatalogDisplay.c"),
             Object(Matching, "game/LayoutCatalogDisplay.c"),
-            Object(NonMatching, "game/ResolveCourseHandle.c"),  # loads a course blob into g_resolvedCourseHandle and builds the scene tables from it
+            Object(Matching, "game/ResolveCourseHandle.c"),  # loads a course blob into g_resolvedCourseHandle and builds the scene tables from it
             Object(Matching, "game/LoadPoolNodeTree.c"),
             Object(Matching, "game/Quads.c"),
             Object(Matching, "game/GetActorWorldBounds.c"),
