@@ -112,7 +112,7 @@ void InitPlanetSelectState(void) {
 
     g_selectScreenState.planetSelect = Z_Malloc(sizeof(PlanetSelectState));
     memset(g_selectScreenState.planetSelect, 0, sizeof(PlanetSelectState));
-    g_selectScreenState.planetSelect->phase = 0;
+    g_selectScreenState.planetSelect->phase = PLANET_SELECT_PHASE_PICK;
 
     ResetScene(scene);
     ResetFontAtlases();
@@ -449,7 +449,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
             }
 
             PlayUISound(SFX_MENU_DECIDE);
-            return 1;
+            return PLANET_SELECT_PHASE_CONFIRM;
         }
 
         if (heldOr & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)) {

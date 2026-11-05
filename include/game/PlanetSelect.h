@@ -8,8 +8,8 @@
 void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt);
 s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
-/* Entry 0 of g_planetSelectPhaseHandlers; PlanetSelectConfirmPhase above is
- * entry 1. Both have the PlanetSelectPhaseFn signature (state, trg-OR,
+/* PLANET_SELECT_PHASE_PICK; PlanetSelectConfirmPhase above is
+ * PLANET_SELECT_PHASE_CONFIRM. Both have the PlanetSelectPhaseFn signature (state, trg-OR,
  * held-OR, dt) - see PlanetSelectState.h. */
 s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 

@@ -20,6 +20,12 @@ typedef struct PlanetSelectSlot {
     u8 pad0C[0x20 - 0xC]; /* 0x0C: unconfirmed */
 } PlanetSelectSlot;
 
+/* PlanetSelectState.phase: an index into g_planetSelectPhaseHandlers. */
+typedef enum PlanetSelectPhase {
+    PLANET_SELECT_PHASE_PICK = 0,   /* PlanetSelectPickPhase: the planet carousel */
+    PLANET_SELECT_PHASE_CONFIRM = 1 /* PlanetSelectConfirmPhase: waits out the fade, then GAME_STATE_NOW_LOADING */
+} PlanetSelectPhase;
+
 /* Per-frame state for GAME_STATE_PLANET_SELECT (14) - see the
  * GameStateIndex enum in include/game/GameState.h for the 13->14->19->20
  * VS-mode chain. Allocated (Z_Malloc(0x230), zeroed) by
@@ -28,12 +34,12 @@ typedef struct PlanetSelectSlot {
  * Only fields touched by Init/Update/Exit are named here; the rest of the
  * 0x230 bytes are unknown. */
 typedef struct PlanetSelectState {
-    u8 phase;      /* 0x00: dispatch index into the 2-entry phase-handler table g_planetSelectPhaseHandlers (PlanetSelectPickPhase = phase 0, the main selection screen; PlanetSelectConfirmPhase = phase 1, the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_NOW_LOADING" completion gate - see their own comments) */
+    u8 phase;      /* 0x00: a PlanetSelectPhase */
     u8 prevPhase;  /* 0x01: previous phase, latched whenever phase changes */
     u8 phaseStarted; /* 0x02: "first tick since a phase change" flag, cleared alongside phase/prevPhase on a phase change - each phase handler uses it to gate its own once-per-phase-entry setup (PlanetSelectPickPhase: allocate+configure the name/portrait widget; PlanetSelectConfirmPhase: kick off the shared ScreenFadeOverlay non-visual completion timer) */
     u8 pad3[8 - 3]; /* 0x03: unconfirmed */
     f32 highlightPulsePhase; /* 0x08: advances by elapsedFrames/30 each Update call (real elapsed seconds, NOT a per-catch-up-tick value), wraps at 12*pi (~37.699, 37.69911f), and feeds a periodic blend (via SinPoly) into a pulsing red-tinted TEV color applied to a single BindTexture'd 2D quad - a highlight-glow pulse on the 2D tab quads. The planet carousel itself is turned by RotateWorldCarousel, not by this field. */
-    WidgetRecord *widget; /* 0x0C: an AllocWidgetRecord-allocated UI widget/panel, used by PlanetSelectPickPhase to show the selected planet's name and description (via SetWidgetRecordText). Allocated on phase 0's own first tick (state->phaseStarted==0), freed (CloseWidgetRecord) and NULLed the moment a pick is confirmed. */
+    WidgetRecord *widget; /* 0x0C: an AllocWidgetRecord-allocated UI widget/panel, used by PlanetSelectPickPhase to show the selected planet's name and description (via SetWidgetRecordText). Allocated on PLANET_SELECT_PHASE_PICK's first tick (state->phaseStarted==0), freed (CloseWidgetRecord) and NULLed the moment a pick is confirmed. */
     u8 pad10[0x14 - 0x10]; /* 0x10: unconfirmed */
     PadTriggerPopupRecord *helpOverlayHandle; /* 0x14: an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when state->helpRequested becomes 0 */
     u8 pad18[0x38 - 0x18]; /* 0x18: unconfirmed */
