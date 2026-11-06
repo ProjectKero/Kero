@@ -31,6 +31,14 @@ BOOL IsInLocalRadius(Actor *node, Vec *center, f32 radius, Actor *target) {
     return DotVec(&local, &local) < radius * radius;
 }
 
+/* Whether (x, z) lies in minX <= x < maxX, minZ <= z < maxZ. */
+static inline BOOL IsInRect(f32 x, f32 z, f32 minX, f32 maxX, f32 minZ, f32 maxZ) {
+    if (minX <= x && x < maxX && minZ <= z && z < maxZ) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
 /**
  * @note Address: 0x80099744
  * @note Size: 0x134
@@ -44,10 +52,6 @@ BOOL IsInLocalRadius(Actor *node, Vec *center, f32 radius, Actor *target) {
 BOOL IsInLocalBox(Actor *node, Vec *center, f32 minX, f32 maxX, f32 minZ, f32 maxZ, Actor *target) {
     AlignedMtx44 toLocal;
     Vec local;
-    BOOL inside;
-    f32 x;
-    f32 z;
-    f32 localXCopy;
 
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return FALSE;
@@ -55,14 +59,7 @@ BOOL IsInLocalBox(Actor *node, Vec *center, f32 minX, f32 maxX, f32 minZ, f32 ma
     BuildNodeWorldToLocalMtx(toLocal.m, node);
     TransformPoint(&local, &target->pos, toLocal.m);
     SubVec(&local, &local, center);
-    x = (localXCopy = local.x); /* Artificial: dead copy, kept for register allocation. */
-    z = local.z;
-    if (minX <= x && x < maxX && minZ <= z && local.z < maxZ) {
-        inside = TRUE;
-    } else {
-        inside = FALSE;
-    }
-    if (inside) {
+    if (IsInRect(local.x, local.z, minX, maxX, minZ, maxZ)) {
         return TRUE;
     }
     return FALSE;
