@@ -237,7 +237,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
         case CLOUD_PHASE_GRAB_EVENTS:
             extra->phase = CLOUD_PHASE_RELEASE;
             StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, CLOUD_EVENT_RELEASE);
-            StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, CLOUD_EVENT_RELEASE_2);
+            StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, CLOUD_EVENT_RELEASE_UNUSED);
             break;
         case CLOUD_PHASE_RELEASE:
             ((ModelExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_RESTING;

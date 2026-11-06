@@ -12,17 +12,17 @@ typedef enum CloudPhase {
     CLOUD_PHASE_WAITING = 0,          /* waits for a player to rest near it or touch it */
     CLOUD_PHASE_LAUNCH = 1,           /* a touched player is launched along its track segment */
     CLOUD_PHASE_LAUNCHED = 2,         /* back to WAITING once the player is gone, or grabs it again */
-    CLOUD_PHASE_GRAB_EVENTS = 3,      /* a near grab: runs CLOUD_EVENT_RELEASE and _RELEASE_2 */
+    CLOUD_PHASE_GRAB_EVENTS = 3,      /* a near grab: runs CLOUD_EVENT_RELEASE and _RELEASE_UNUSED */
     CLOUD_PHASE_RELEASE = 4,          /* puts the player back to rest and lets go */
     CLOUD_PHASE_WAIT_PLAYER_GONE = 5  /* waits for the player to be gone */
 } CloudPhase;
 
 /* The message a cloud passes its event script (StartKeroFiberAt's last argument). */
 typedef enum CloudEvent {
-    CLOUD_EVENT_GRAB = 1,      /* it grabs a resting player within three units */
-    CLOUD_EVENT_RELEASE = 2,   /* the grab is over (sent with RELEASE_2) */
-    CLOUD_EVENT_TOUCH = 3,     /* a player touches it and is launched (with the catch sound) */
-    CLOUD_EVENT_RELEASE_2 = 4  /* sent right after RELEASE */
+    CLOUD_EVENT_GRAB = 1,           /* it grabs a resting player within three units (the scripts turn the camera on it) */
+    CLOUD_EVENT_RELEASE = 2,        /* the grab is over (the scripts score it and hand the camera back) */
+    CLOUD_EVENT_TOUCH = 3,          /* a player touches it and is launched (with the catch sound; the scripts pop up points) */
+    CLOUD_EVENT_RELEASE_UNUSED = 4  /* sent right after RELEASE; no stage's cloud script handles it */
 } CloudEvent;
 
 /* Actor.extraData of a Cloud (code 0x09, InitCloud). Only the fields that
