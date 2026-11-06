@@ -114,6 +114,80 @@ Actor *InitSwitch(Actor *owner, Actor *partner) {
     return owner;
 }
 
+/* TickSwitch, SWITCH_STATE_LOWERING. */
+static inline void TickSwitchLowering(Scene *scene, Actor *actor, SwitchExtraData *extra) {
+    s32 course;
+
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 0.15f) {
+        g_switchList.mode += 1;
+        g_switchList.mode &= 1;
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+            if (g_switchList.mode != 0) {
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 5);
+            } else {
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
+            }
+        }
+        course = g_levelData->courseIndex;
+        if (course == COURSE_HYPNOTRON_1 || (u32) (course - COURSE_HYPNOTRON_2) <= 1 || course == COURSE_HYPNOTRON_4) {
+            PlaySfxAtPositionB(SFX_HYPNOTRON_SWITCH_FLIP, &actor->pos, 30.0f);
+        } else {
+            PlaySfxAtPositionB(SFX_TECHTRON_SWITCH_FLIP, &actor->pos, 30.0f);
+        }
+        extra->timer = 0.0f;
+        extra->state = SWITCH_STATE_RAISING;
+        return;
+    }
+    extra->platform->pos.y = extra->baseY - 0.15f * (extra->timer / 0.15f);
+    extra->rod->pos.y = extra->platform->pos.y;
+}
+
+/* TickSwitch, SWITCH_STATE_RAISING. */
+static inline void TickSwitchRaising(Scene *scene, Actor *actor, SwitchExtraData *extra) {
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 0.15f) {
+        extra->platform->pos.y = extra->baseY;
+        extra->rod->pos.y = 0.02f + extra->baseY;
+        extra->state = SWITCH_STATE_WAIT_EVENT;
+        StartActorEventFiber(actor, 7, &extra->event);
+        return;
+    }
+    extra->platform->pos.y = 0.15f * (extra->timer / 0.15f) + (extra->baseY - 0.15f);
+    extra->rod->pos.y = extra->platform->pos.y;
+}
+
+/* TickSwitch, SWITCH_STATE_WAIT_EVENT. */
+static inline void TickSwitchWaitEvent(Scene *scene, Actor *actor, SwitchExtraData *extra) {
+    if (extra->event != NULL) {
+        if (extra->event->waitFlags & KERO_WAIT_ENDED) {
+            extra->event = NULL;
+        }
+    } else {
+        Actor *rod;
+
+        StartActorEvent(actor, 2);
+        rod = extra->rod;
+        ((ModelExtraData *) rod->extraData)->contact = extra->lift;
+        rod->rot[1] = g_unitAxes[1];
+        rod->rot[2].y = 0.0f;
+        NormalizeVec3(&rod->rot[2]);
+        CrossVec(&rod->rot[1], &rod->rot[2], &rod->rot[0]);
+        NormalizeVec3(&rod->rot[0]);
+        AbandonGroundMovement(extra->rod, extra->rod->extraData);
+        extra->rod = NULL;
+        extra->state = SWITCH_STATE_WAIT_PLAYER_GONE;
+    }
+}
+
+/* TickSwitch, SWITCH_STATE_WAIT_PLAYER_GONE. */
+static inline void TickSwitchWaitPlayerGone(Scene *scene, Actor *actor, SwitchExtraData *extra) {
+    if (g_levelData->player == NULL) {
+        extra->timer = 0.0f;
+        extra->state = SWITCH_STATE_IDLE;
+    }
+}
+
 /**
  * @note Address: 0x80087C80
  * @note Size: 0x340
@@ -131,74 +205,21 @@ Actor *InitSwitch(Actor *owner, Actor *partner) {
  */
 void TickSwitch(Scene *scene, Actor *actor) {
     SwitchExtraData *extra = actor->extraData;
-    s32 course;
 
     switch (extra->state) {
     case SWITCH_STATE_IDLE:
         break;
     case SWITCH_STATE_LOWERING:
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 0.15f) {
-            g_switchList.mode += 1;
-            g_switchList.mode &= 1;
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                if (g_switchList.mode != 0) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 5);
-                } else {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
-                }
-            }
-            course = g_levelData->courseIndex;
-            if (course == COURSE_HYPNOTRON_1 || (u32) (course - COURSE_HYPNOTRON_2) <= 1 || course == COURSE_HYPNOTRON_4) {
-                PlaySfxAtPositionB(SFX_HYPNOTRON_SWITCH_FLIP, &actor->pos, 30.0f);
-            } else {
-                PlaySfxAtPositionB(SFX_TECHTRON_SWITCH_FLIP, &actor->pos, 30.0f);
-            }
-            extra->timer = 0.0f;
-            extra->state = SWITCH_STATE_RAISING;
-            break;
-        }
-        extra->platform->pos.y = extra->baseY - 0.15f * (extra->timer / 0.15f);
-        extra->rod->pos.y = extra->platform->pos.y;
+        TickSwitchLowering(scene, actor, extra);
         break;
     case SWITCH_STATE_RAISING:
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 0.15f) {
-            extra->platform->pos.y = extra->baseY;
-            extra->rod->pos.y = 0.02f + extra->baseY;
-            extra->state = SWITCH_STATE_WAIT_EVENT;
-            StartActorEventFiber(actor, 7, &extra->event);
-            break;
-        }
-        extra->platform->pos.y = 0.15f * (extra->timer / 0.15f) + (extra->baseY - 0.15f);
-        extra->rod->pos.y = extra->platform->pos.y;
+        TickSwitchRaising(scene, actor, extra);
         break;
     case SWITCH_STATE_WAIT_EVENT:
-        if (extra->event != NULL) {
-            if (extra->event->waitFlags & KERO_WAIT_ENDED) {
-                extra->event = NULL;
-            }
-        } else {
-            Actor *rod;
-
-            StartActorEvent(actor, 2);
-            rod = extra->rod;
-            ((ModelExtraData *) rod->extraData)->contact = extra->lift;
-            rod->rot[1] = g_unitAxes[1];
-            rod->rot[2].y = 0.0f;
-            NormalizeVec3(&rod->rot[2]);
-            CrossVec(&rod->rot[1], &rod->rot[2], &rod->rot[0]);
-            NormalizeVec3(&rod->rot[0]);
-            AbandonGroundMovement(extra->rod, extra->rod->extraData);
-            extra->rod = NULL;
-            extra->state = SWITCH_STATE_WAIT_PLAYER_GONE;
-        }
+        TickSwitchWaitEvent(scene, actor, extra);
         break;
     case SWITCH_STATE_WAIT_PLAYER_GONE:
-        if (g_levelData->player == NULL) {
-            extra->timer = 0.0f;
-            extra->state = SWITCH_STATE_IDLE;
-        }
+        TickSwitchWaitPlayerGone(scene, actor, extra);
         break;
     }
 }

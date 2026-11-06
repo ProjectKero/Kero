@@ -119,6 +119,99 @@ static inline void GrabBombTarget(Actor *actor, BombExtraData *extra, Actor *pla
     extra->flags |= GRABBER_FLAG_HOLDING;
 }
 
+/* TickBomb, BOMB_STATE_IDLE. */
+static inline void TickBombIdle(Scene *scene, Actor *actor, BombExtraData *extra) {
+    Actor *player;
+
+    player = g_levelData->player;
+    if (player != NULL) {
+        if (IsPlayerReadyToBeHeld(player, actor, extra)) {
+            GrabBombTarget(actor, extra, player);
+            if (extra->linked != NULL) {
+                extra->linked->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+            }
+            extra->timer = 0.0f;
+            extra->state = BOMB_STATE_GRABBED;
+        }
+    }
+}
+
+/* TickBomb, BOMB_STATE_GRABBED. */
+static inline void TickBombGrabbed(Scene *scene, Actor *actor, BombExtraData *extra) {
+    if (extra->event != NULL) {
+        if (extra->event->waitFlags & KERO_WAIT_ENDED) {
+            extra->event = NULL;
+        }
+    } else {
+        extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_HELD);
+        extra->flags &= ~BOMB_FLAG_UNUSED_4;
+        extra->state = BOMB_STATE_SWELL;
+        extra->timer = 0.0f;
+    }
+}
+
+/* TickBomb, BOMB_STATE_SWELL. */
+static inline void TickBombSwell(Scene *scene, Actor *actor, BombExtraData *extra) {
+    if (extra->event != NULL) {
+        if (extra->event->waitFlags & KERO_WAIT_ENDED) {
+            extra->event = NULL;
+        }
+    } else {
+        extra->timer += scene->frameDt;
+        if (extra->timer >= 3.0f) {
+            extra->state = BOMB_STATE_WAIT_HOLD;
+            extra->timer = 0.0f;
+            StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_DONE);
+            PlaySfxAtPositionB(SFX_HIT_BOMB_LAUNCH_PAD_UFO, &actor->pos, 50.0f);
+        } else {
+            f32 swell = EvaluateEasingCurve(0, extra->timer, 4.0f);
+            f32 grow;
+
+            extra->tevColor = (255.0f * swell);
+            grow = 1.8f * swell;
+            actor->scale.x = extra->baseScale.x + grow;
+            actor->scale.y = 1.5f * swell + extra->baseScale.y;
+            actor->scale.z = extra->baseScale.z + grow;
+            actor->flags |= ACTOR_FLAG_SCALED;
+            if (!(extra->flags & BOMB_FLAG_SWELL_BEGUN)) {
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_BEGIN);
+                extra->flags |= BOMB_FLAG_SWELL_BEGUN;
+            }
+            if (extra->timer >= 1.0f && !(extra->flags & BOMB_FLAG_SWELL_MID)) {
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_MID);
+                extra->flags |= BOMB_FLAG_SWELL_MID;
+            }
+            if (extra->timer >= 2.0f && !(extra->flags & BOMB_FLAG_SWELL_END)) {
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_END);
+                extra->flags |= BOMB_FLAG_SWELL_END;
+            }
+        }
+    }
+}
+
+/* TickBomb, BOMB_STATE_WAIT_HOLD. */
+static inline void TickBombWaitHold(Scene *scene, Actor *actor, BombExtraData *extra) {
+    if (extra->flags & GRABBER_FLAG_HOLDING) {
+        StartActorEvent(actor, BOMB_EVENT_LAUNCH);
+        actor->flags |= ACTOR_FLAG_HIDDEN;
+        extra->state = BOMB_STATE_LAUNCH;
+        extra->timer = 0.0f;
+    }
+}
+
+/* TickBomb, BOMB_STATE_LAUNCH. */
+static inline void TickBombLaunch(Scene *scene, Actor *actor, BombExtraData *extra) {
+    MotionSweep *part = ((ModelExtraData *) extra->target->extraData)->sweep;
+
+    SubVecXZ(&part->anchor, &extra->target->pos, &actor->pos);
+    NormalizeVec3(&part->anchor);
+    ResetWalkerForLaunch(extra->target, 0, extra->launchSpeed, -0.7853982f);
+    extra->target = NULL;
+    actor->flags |= ACTOR_FLAG_DISABLED;
+    extra->flags &= ~GRABBER_FLAG_HOLDING;
+    extra->state = BOMB_STATE_SPENT;
+}
+
 /**
  * @note Address: 0x8005AEE8
  * @note Size: 0x458
@@ -136,91 +229,23 @@ static inline void GrabBombTarget(Actor *actor, BombExtraData *extra, Actor *pla
  */
 void TickBomb(Scene *scene, Actor *actor) {
     BombExtraData *extra = actor->extraData;
-    Actor *player;
 
     switch (extra->state) {
     case BOMB_STATE_IDLE:
-        player = g_levelData->player;
-        if (player != NULL) {
-            if (IsPlayerReadyToBeHeld(player, actor, extra)) {
-                GrabBombTarget(actor, extra, player);
-                if (extra->linked != NULL) {
-                    extra->linked->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                }
-                extra->timer = 0.0f;
-                extra->state = BOMB_STATE_GRABBED;
-            }
-        }
+        TickBombIdle(scene, actor, extra);
         break;
     case BOMB_STATE_GRABBED:
-        if (extra->event != NULL) {
-            if (extra->event->waitFlags & KERO_WAIT_ENDED) {
-                extra->event = NULL;
-            }
-        } else {
-            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_HELD);
-            extra->flags &= ~BOMB_FLAG_UNUSED_4;
-            extra->state = BOMB_STATE_SWELL;
-            extra->timer = 0.0f;
-        }
+        TickBombGrabbed(scene, actor, extra);
         break;
     case BOMB_STATE_SWELL:
-        if (extra->event != NULL) {
-            if (extra->event->waitFlags & KERO_WAIT_ENDED) {
-                extra->event = NULL;
-            }
-        } else {
-            extra->timer += scene->frameDt;
-            if (extra->timer >= 3.0f) {
-                extra->state = BOMB_STATE_WAIT_HOLD;
-                extra->timer = 0.0f;
-                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_DONE);
-                PlaySfxAtPositionB(SFX_HIT_BOMB_LAUNCH_PAD_UFO, &actor->pos, 50.0f);
-            } else {
-                f32 swell = EvaluateEasingCurve(0, extra->timer, 4.0f);
-                f32 grow;
-
-                extra->tevColor = (255.0f * swell);
-                grow = 1.8f * swell;
-                actor->scale.x = extra->baseScale.x + grow;
-                actor->scale.y = 1.5f * swell + extra->baseScale.y;
-                actor->scale.z = extra->baseScale.z + grow;
-                actor->flags |= ACTOR_FLAG_SCALED;
-                if (!(extra->flags & BOMB_FLAG_SWELL_BEGUN)) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_BEGIN);
-                    extra->flags |= BOMB_FLAG_SWELL_BEGUN;
-                }
-                if (extra->timer >= 1.0f && !(extra->flags & BOMB_FLAG_SWELL_MID)) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_MID);
-                    extra->flags |= BOMB_FLAG_SWELL_MID;
-                }
-                if (extra->timer >= 2.0f && !(extra->flags & BOMB_FLAG_SWELL_END)) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_END);
-                    extra->flags |= BOMB_FLAG_SWELL_END;
-                }
-            }
-        }
+        TickBombSwell(scene, actor, extra);
         break;
     case BOMB_STATE_WAIT_HOLD:
-        if (extra->flags & GRABBER_FLAG_HOLDING) {
-            StartActorEvent(actor, BOMB_EVENT_LAUNCH);
-            actor->flags |= ACTOR_FLAG_HIDDEN;
-            extra->state = BOMB_STATE_LAUNCH;
-            extra->timer = 0.0f;
-        }
+        TickBombWaitHold(scene, actor, extra);
         break;
-    case BOMB_STATE_LAUNCH: {
-        MotionSweep *part = ((ModelExtraData *) extra->target->extraData)->sweep;
-
-        SubVecXZ(&part->anchor, &extra->target->pos, &actor->pos);
-        NormalizeVec3(&part->anchor);
-        ResetWalkerForLaunch(extra->target, 0, extra->launchSpeed, -0.7853982f);
-        extra->target = NULL;
-        actor->flags |= ACTOR_FLAG_DISABLED;
-        extra->flags &= ~GRABBER_FLAG_HOLDING;
-        extra->state = BOMB_STATE_SPENT;
+    case BOMB_STATE_LAUNCH:
+        TickBombLaunch(scene, actor, extra);
         break;
-    }
     case BOMB_STATE_SPENT:
         return;
     }
