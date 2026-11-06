@@ -8,7 +8,7 @@ struct ParticleEmitter;
 struct TaskParticle;
 
 /* What every particle task starts with (ParticleEmitter, QuadParticleTask,
- * SparkPool): the words AllocParticleTask fills, the task manager steps, and the
+ * RipplePool): the words AllocParticleTask fills, the task manager steps, and the
  * particle-item draw table dispatches on (`kind`). */
 typedef struct ParticleTask {
     Actor *bounds;          /* 0x00: its extents grow to hold every live particle; its position is the emitter's */

@@ -37,7 +37,7 @@
 #include "game/ParticleQuads.h"
 #include "game/QuadParticleEmitters.h"
 #include "game/Slimy.h"
-#include "game/SparkParticles.h"
+#include "game/FrogEffects.h"
 #include "game/Ufo.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
@@ -114,7 +114,7 @@ ParticleItemDrawFn g_particleItemDrawFns[20] = {
     DrawNoisePool,
     DrawRibbonPool,
     DrawTrailPool,
-    DrawParticleGlintQuads,
+    DrawRippleQuads,
     DrawEmptyParticleItem,
     DrawParticleFlipbookQuads,
     DrawParticleFacingQuads,

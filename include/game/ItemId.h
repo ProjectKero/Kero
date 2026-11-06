@@ -21,7 +21,7 @@ typedef enum ItemId {
     ITEM_SCUBA_FROG = 13,   /* dives in rivers and lakes */
     ITEM_DE_BOUNCER = 14,   /* hops less after landing */
     ITEM_POWER_STAR = 15,   /* invincible: while it is active, OpSetFrogEnergy ignores any change that would leave the frog more tired */
-    ITEM_ROCK = 16,         /* too heavy to be pushed by the wind */
+    ITEM_ROCK = 16,         /* too heavy to be pushed by the wind, and does not slip on slippery ground */
     ITEM_LUCKY_PLAQUE = 17,
     ITEM_BIG_10_BANG = 18
 } ItemId;

@@ -44,10 +44,10 @@ typedef enum MovementPose {
     MOVEMENT_POSE_WALL_SPLAT = 23,       /* splats against a wall or steep face and drops; against the hole's own edge it counts as success (frog in) */
     MOVEMENT_POSE_CONVEYOR = 24,        /* carried along by a conveyor belt */
     MOVEMENT_POSE_SKID = 25,            /* skids to a stop after losing its ground contact */
-    MOVEMENT_POSE_SLIDE_GROUND_300 = 26, /* slides on ground kind 0x300 */
+    MOVEMENT_POSE_SLIP_300 = 26,        /* slips along SURFACE_SLIPPERY_300 ground */
     MOVEMENT_POSE_SLIDE_SLOPE = 27,     /* slides down a slope (ground kind 0x500) */
     MOVEMENT_POSE_SLIDE_GROUND_400 = 28, /* slides on ground kind 0x400 */
-    MOVEMENT_POSE_SLIDE_GROUND_700 = 29, /* slides on ground kind 0x700 */
+    MOVEMENT_POSE_SLIP_700 = 29,        /* slips along SURFACE_SLIPPERY_700 ground */
     MOVEMENT_POSE_TUBE = 30,            /* travelling through a tube */
     MOVEMENT_POSE_JUMP_TO_FLY = 31,     /* crouches, then jumps to the fly holding it */
     MOVEMENT_POSE_LAVA_SINK = 32,       /* sinking into lava after too many lava bounces */
@@ -83,7 +83,7 @@ typedef struct ModelExtraData {
     };
     u8 bounceLimit;  /* 0x45: landing bounces the shot gets (the preset's bounces plus a random bit) */
     u8 swimStage;    /* 0x46: the swim and hop-out poses' sub-stage, advanced at fixed animation times */
-    u8 sparkFrames;  /* 0x47: frames left of sparks under the actor (SparkUnderShapeMidpoint) */
+    u8 rippleFrames;  /* 0x47: frames left of sparks under the actor (SpawnRippleAhead) */
     u8 pad48[0x60 - 0x48];
     Vec wallNormal;  /* 0x60: the normal of the steep face that stopped the actor (pose 0x17) */
     union {

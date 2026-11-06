@@ -46,7 +46,7 @@
 #include "game/ActorWalker.h"
 #include "game/TextBanner.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/SparkParticles.h"
+#include "game/FrogEffects.h"
 #include "game/IndexedElementArray.h"
 #include "game/LevelPicwickMenu.h"
 #include "game/AimTurnHelpers.h"
@@ -457,7 +457,7 @@ void InitLevelStateStrokePlay(void) {
         }
     }
 
-    level->sparkNode = SpawnSparkleNode();
+    level->effectsNode = SpawnFrogEffectsNode();
     level->glowRingNode = SpawnGlowRingNode();
 
     level->itemIcon = AllocActor(ACTOR_TYPE_SHAPE, 0, -1);

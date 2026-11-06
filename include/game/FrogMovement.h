@@ -36,19 +36,19 @@ s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos,
 
 /* The upper byte of `surface`, by what the code does with each kind. What the ground is in the
  * game is not known; the names say how it behaves.
- *  - the SLIDE_* kinds put a landed frog into the slide pose of the same number (SLIDE_SLOPE: the
- *    slope pose); none of them bounces, except that SLIDE_300 and SLIDE_700 bounce while the Rock
- *    item is active;
+ *  - SLIPPERY_300/700 and the SLIDE_* kinds put a landed frog into the slip or slide pose of the
+ *    same number (SLIDE_SLOPE: the slope pose), and none of them bounces. The Rock item ("makes
+ *    frogs so heavy they don't slip") makes the SLIPPERY kinds bounce like ordinary ground;
  *  - the ROUGH_* kinds play the rough-ground landing sound, damp the frog's slide more and raise
  *    dust; ROUGH_800 and ROUGH_A00 bounce once, ROUGH_200 not at all;
  *  - BOUNCE_COUNTS_TWICE uses up two bounces of the allowance and has its own landing sound on
  *    Ribbetopia; NO_BOUNCE_900 never bounces and lands silently. */
 #define SURFACE_BOUNCE_COUNTS_TWICE 0x100
 #define SURFACE_ROUGH_200 0x200
-#define SURFACE_SLIDE_300 0x300
+#define SURFACE_SLIPPERY_300 0x300
 #define SURFACE_SLIDE_400 0x400
 #define SURFACE_SLIDE_SLOPE 0x500
-#define SURFACE_SLIDE_700 0x700
+#define SURFACE_SLIPPERY_700 0x700
 #define SURFACE_ROUGH_800 0x800
 #define SURFACE_NO_BOUNCE_900 0x900
 #define SURFACE_ROUGH_A00 0xA00
@@ -133,7 +133,7 @@ void UpdateSlide400MovementState(struct Actor *actor, struct ModelExtraData *obj
 
 void UpdateSlopeSlideMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
-void UpdateSurfaceSlideMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
+void UpdateSlipMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
 void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt);
 

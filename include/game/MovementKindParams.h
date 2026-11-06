@@ -11,9 +11,9 @@ typedef struct MovementKindParams {
     f32 swimReach;        /* 0x04: the same while swimming; 1.5 times it is the hop-out launch radius */
     f32 minBounceDist;    /* 0x08: a landing bounce is rejected unless it carries further than this in XZ;
                            * also the margin FindGroundReachFraction probes past the reach */
-    u16 swimSparkFrame;   /* 0x0C: the swim stroke's first spark burst starts at this frame */
-    u16 swimSparkFrame2;  /* 0x0E: and its second at this one */
-    u16 hopOutSparkFrame; /* 0x10: the hop out (anim 15) starts its spark burst at this frame */
+    u16 swimRippleFrame;   /* 0x0C: the swim stroke's first spark burst starts at this frame */
+    u16 swimRippleFrame2;  /* 0x0E: and its second at this one */
+    u16 hopOutRippleFrame; /* 0x10: the hop out (anim 15) starts its spark burst at this frame */
     u16 hopOutLaunchFrame; /* 0x12: and launches the hop onto the ground at this one */
 } MovementKindParams;
 

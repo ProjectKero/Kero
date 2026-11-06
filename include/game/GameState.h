@@ -320,7 +320,7 @@ typedef struct LevelData {
     struct Actor *itemIcon;     /* 0x298: the active item's icon, attached to the frog (UseStockedItem) */
     s32 activeItem;             /* 0x29C: the stocked item in effect (1-based, as UseStockedItem's kind;
                                  * 6 FlyDar, 11 Fly-Bye ...), -1 for none */
-    struct Actor *sparkNode;    /* 0x2A0: SpawnSparkleNode's particle node; its first item is the SparkPool */
+    struct Actor *effectsNode;    /* 0x2A0: SpawnFrogEffectsNode's particle node; its first item is the RipplePool */
     struct Actor *glowRingNode; /* 0x2A4: SpawnGlowRingNode's particle node (DrawGlowRings) */
     struct Actor *effectActors[4]; /* 0x2A8: GetLevelEffectActor's lazily allocated actors */
     struct WorkerThreadBlock *workerThread; /* 0x2B8: the loader thread (CreateWorkerThread) */

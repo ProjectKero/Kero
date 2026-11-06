@@ -31,7 +31,7 @@
 #include "game/SweepQuery.h"
 #include "game/Mtx44.h"
 #include "game/SoundPlayback.h"
-#include "game/SparkParticles.h"
+#include "game/FrogEffects.h"
 #include "game/UnitAxes.h"
 #include "game/AdvanceTrackCursor.h"
 #include "game/LocalizedText.h"
@@ -504,10 +504,10 @@ void SetMovementPose(Actor *actor, s32 pose) {
     case MOVEMENT_POSE_SKID:
         sub->stateTime = 0.0f;
         /* fallthrough */
-    case MOVEMENT_POSE_SLIDE_GROUND_300:
+    case MOVEMENT_POSE_SLIP_300:
     case MOVEMENT_POSE_SLIDE_SLOPE:
     case MOVEMENT_POSE_SLIDE_GROUND_400:
-    case MOVEMENT_POSE_SLIDE_GROUND_700:
+    case MOVEMENT_POSE_SLIP_700:
         newPhase = 0xC;
         break;
     case MOVEMENT_POSE_DESCEND_PROBING:
@@ -850,7 +850,7 @@ static inline s32 GetActiveItem(u32 levelFlags) {
  * the texture swapped as in ApplyEnergyTexture). No bounce under
  * LEVEL_FLAG_FORCE_ADVANCE, with De-Bouncer active, or once bounceCount
  * reaches bounceLimit. SURFACE_ROUGH_200, the slide and slope surfaces and
- * SURFACE_NO_BOUNCE_900 never bounce (SURFACE_SLIDE_300/700 do with Rock);
+ * SURFACE_NO_BOUNCE_900 never bounce (SURFACE_SLIPPERY_300/700 do with Rock);
  * SURFACE_ROUGH_800/A00 bounce only the first time; SURFACE_NO_GROUND loses
  * the shot (LEVEL_FLAG_SHOT_LOST); SURFACE_BOUNCE_COUNTS_TWICE counts two.
  *
@@ -918,8 +918,8 @@ s32 TryLandingBounce(Actor *actor, ModelExtraData *obj, u16 surface) {
             /* fallthrough */
         case SURFACE_ROUGH_200:
             return 0;
-        case SURFACE_SLIDE_700:
-        case SURFACE_SLIDE_300:
+        case SURFACE_SLIPPERY_700:
+        case SURFACE_SLIPPERY_300:
             if (GetActiveItem(g_levelData->flags) == ITEM_ROCK) {
                 break;
             }
@@ -1761,9 +1761,9 @@ static inline void PlayLandingSfx(Actor *actor, u16 surface) {
     case SURFACE_ROUGH_200:
         PlaySfxAtPositionB(SFX_LAND_ROUGH_GROUND, &actor->pos, 100.0f);
         /* fallthrough */
-    case SURFACE_SLIDE_700:
+    case SURFACE_SLIPPERY_700:
     case SURFACE_NO_BOUNCE_900:
-    case SURFACE_SLIDE_300:
+    case SURFACE_SLIPPERY_300:
     case SURFACE_SLIDE_SLOPE:
     case SURFACE_SLIDE_400:
         code = -1;
@@ -1867,10 +1867,10 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
 
             extra->surface = g_scene->octree->cachedKind;
             sel = extra->surface & SURFACE_TYPE_MASK;
-            if (sel == SURFACE_SLIDE_300 || sel == SURFACE_SLIDE_700 || sel == SURFACE_SLIDE_400) {
+            if (sel == SURFACE_SLIPPERY_300 || sel == SURFACE_SLIPPERY_700 || sel == SURFACE_SLIDE_400) {
                 /* keep half the stored velocity's component along the facing (the s32 casts keep the ?: an int: enum operands compile differently) */
                 MoveAlongFacingInPose(actor, extra, DotVec(&actor->rot[2], &extra->velocity) / 2.0f,
-                                      (sel == SURFACE_SLIDE_300) ? (s32) MOVEMENT_POSE_SLIDE_GROUND_300 : ((sel == SURFACE_SLIDE_700) ? (s32) MOVEMENT_POSE_SLIDE_GROUND_700 : (s32) MOVEMENT_POSE_SLIDE_GROUND_400));
+                                      (sel == SURFACE_SLIPPERY_300) ? (s32) MOVEMENT_POSE_SLIP_300 : ((sel == SURFACE_SLIPPERY_700) ? (s32) MOVEMENT_POSE_SLIP_700 : (s32) MOVEMENT_POSE_SLIDE_GROUND_400));
             }
 
             {
@@ -1909,9 +1909,9 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                     ProjectToPlaneVec(&extra->moveVelocity, &extra->velocity, &g_scene->octree->cachedPlane.normal);
                     ClearMoveInput(extra);
                     SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
-                } else if (surface == SURFACE_SLIDE_300 || surface == SURFACE_SLIDE_700 || surface == SURFACE_SLIDE_400 || SURFACE_GRIP(surfaceState) < 0) {
+                } else if (surface == SURFACE_SLIPPERY_300 || surface == SURFACE_SLIPPERY_700 || surface == SURFACE_SLIDE_400 || SURFACE_GRIP(surfaceState) < 0) {
 
-                    MoveAlongHalfFacingVelocity(actor, extra, surface == SURFACE_SLIDE_300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : surface == SURFACE_SLIDE_700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : surface == SURFACE_SLIDE_400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
+                    MoveAlongHalfFacingVelocity(actor, extra, surface == SURFACE_SLIPPERY_300 ? MOVEMENT_POSE_SLIP_300 : surface == SURFACE_SLIPPERY_700 ? MOVEMENT_POSE_SLIP_700 : surface == SURFACE_SLIDE_400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
                 } else {
                     ChooseGroundPose(actor, extra);
                 }
@@ -2112,11 +2112,11 @@ ledge_search:
         case SURFACE_SLIDE_400:
             SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_400);
             break;
-        case SURFACE_SLIDE_300:
-            SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_300);
+        case SURFACE_SLIPPERY_300:
+            SetMovementPose(actor, MOVEMENT_POSE_SLIP_300);
             break;
-        case SURFACE_SLIDE_700:
-            SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_700);
+        case SURFACE_SLIPPERY_700:
+            SetMovementPose(actor, MOVEMENT_POSE_SLIP_700);
             break;
         default: {
             f32 dirSq = DotVec(&extra->moveVelocity, &extra->moveVelocity);
@@ -2262,7 +2262,7 @@ s32 StepRootMotionOnGround(Actor *actor, ModelExtraData *obj, f32 dt) {
 }
 
 /* LiquidSurfaceAt with its own scratch probe. */
-static inline f32 FloorBoundUnder(Vec *pos) {
+static inline f32 LiquidSurfaceUnder(Vec *pos) {
     GroundProbe probe;
 
     return LiquidSurfaceAt(&probe, pos);
@@ -2270,7 +2270,7 @@ static inline f32 FloorBoundUnder(Vec *pos) {
 
 /* Spawns a spark on the floor under the middle of the actor's first shape
  * record, pushed halfway to its far end. */
-static inline void SparkUnderShapeMidpoint(Actor *actor, ModelExtraData *obj) {
+static inline void SpawnRippleAhead(Actor *actor, ModelExtraData *obj) {
     ShapeRecord *p2;
     Vec mid;
 
@@ -2284,8 +2284,8 @@ static inline void SparkUnderShapeMidpoint(Actor *actor, ModelExtraData *obj) {
         TransformPoint(&mid, &mid, mtx);
     }
 
-    mid.y = FloorBoundUnder(&mid);
-    SpawnSpark(&mid.x);
+    mid.y = LiquidSurfaceUnder(&mid);
+    SpawnRipple(&mid.x);
 }
 
 /**
@@ -2295,7 +2295,7 @@ static inline void SparkUnderShapeMidpoint(Actor *actor, ModelExtraData *obj) {
  *
  * The frog has splashed into a liquid (MOVEMENT_POSE_SPLASH_DOWN). On entry
  * it faces its motion, looks for ground within splashDownReach to hop out
- * onto (MODEL_GROUND_AHEAD), and the first time sprays (StartSparkleFlash)
+ * onto (MODEL_GROUND_AHEAD), and the first time sprays (StartSplash)
  * and plays the splash sound. Each frame its root motion moves it; moving
  * past the liquid's surface (LiquidSurfaceAt) when the liquid is lava and the
  * frog is not lava-proof and Insta-Ice is not active is a lava bounce: the
@@ -2337,11 +2337,11 @@ void UpdateSplashDownMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
             extra->flags |= MODEL_GROUND_AHEAD;
         }
 
-        extra->sparkFrames = ((MTRandomSmall() & 3) + 3);
+        extra->rippleFrames = ((MTRandomSmall() & 3) + 3);
         if (!(extra->flags & MODEL_GROUND_TOUCHED)) {
             extra->flags |= MODEL_GROUND_TOUCHED;
-            StartSparkleFlash(actor);
-            PlaySfxAtPositionB(SFX_SPARKLE_FLASH, &actor->pos, 100.0f);
+            StartSplash(actor);
+            PlaySfxAtPositionB(SFX_SPLASH, &actor->pos, 100.0f);
         }
     }
 
@@ -2491,9 +2491,9 @@ steered:
                     }
                 }
 
-                if (extra->sparkFrames != 0) {
-                    extra->sparkFrames -= 1;
-                    SparkUnderShapeMidpoint(actor, extra);
+                if (extra->rippleFrames != 0) {
+                    extra->rippleFrames -= 1;
+                    SpawnRippleAhead(actor, extra);
                 }
 
                 if (stepped == 0) {
@@ -2617,8 +2617,8 @@ steered:
  * pose it looks for ground within swimReach (hopping out at once when that
  * ground is under half the reach away) and sets the stroke speed (0.8 on
  * Techtron 4, else 1.5). Its root motion carries it through the liquid, and
- * at swimSparkFrame and swimSparkFrame2 the stroke throws up spray
- * (SparkUnderShapeMidpoint) for a few frames.
+ * at swimRippleFrame and swimRippleFrame2 the stroke throws up spray
+ * (SpawnRippleAhead) for a few frames.
  */
 void UpdateSwimMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 stepped;
@@ -2682,23 +2682,23 @@ void UpdateSwimMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
         switch (stage) {
         case 0:
-            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].swimSparkFrame) {
+            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].swimRippleFrame) {
                 obj->swimStage = stage + 1;
-                obj->sparkFrames = ((MTRandomSmall() & 7) + 4);
+                obj->rippleFrames = ((MTRandomSmall() & 7) + 4);
             }
             break;
         case 1:
-            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].swimSparkFrame2) {
+            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].swimRippleFrame2) {
                 obj->swimStage = stage + 1;
-                obj->sparkFrames += (MTRandomSmall() & 7) + 4;
+                obj->rippleFrames += (MTRandomSmall() & 7) + 4;
             }
             break;
         }
     }
 
-    if (obj->sparkFrames != 0) {
-        obj->sparkFrames -= 1;
-        SparkUnderShapeMidpoint(actor, obj);
+    if (obj->rippleFrames != 0) {
+        obj->rippleFrames -= 1;
+        SpawnRippleAhead(actor, obj);
     }
 
     if (stepped == 0) {
@@ -2715,7 +2715,7 @@ void UpdateSwimMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
  * @note Match: 100%
  *
  * The frog hops out of a liquid onto the ground ahead (HOP_OUT,
- * HOP_OUT_RISE). Anim 15 is the climb: spray from hopOutSparkFrame, and at
+ * HOP_OUT_RISE). Anim 15 is the climb: spray from hopOutRippleFrame, and at
  * hopOutLaunchFrame the hop is launched 1.5 times swimReach away (at -60
  * degrees on IsSteepHopOutCourse courses, -45 elsewhere) and anim 5 follows
  * its track; when the hop finds no landing it switches to anim 4 instead.
@@ -2744,16 +2744,16 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
             u8 stage = obj->swimStage;
 
             if (stage == 0) {
-                if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].hopOutSparkFrame) {
+                if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].hopOutRippleFrame) {
                     obj->swimStage = stage + 1;
-                    obj->sparkFrames = 3;
+                    obj->rippleFrames = 3;
                 }
             }
         }
 
-        if (obj->sparkFrames != 0) {
-            obj->sparkFrames -= 1;
-            SparkUnderShapeMidpoint(actor, obj);
+        if (obj->rippleFrames != 0) {
+            obj->rippleFrames -= 1;
+            SpawnRippleAhead(actor, obj);
         }
 
         if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].hopOutLaunchFrame) {
@@ -2842,10 +2842,10 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     ClearMoveInput(obj);
                     SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
                     return;
-                } else if (hi == SURFACE_SLIDE_300 || hi == SURFACE_SLIDE_700 || hi == SURFACE_SLIDE_400 || SURFACE_GRIP(obj->surface) < 0) {
+                } else if (hi == SURFACE_SLIPPERY_300 || hi == SURFACE_SLIPPERY_700 || hi == SURFACE_SLIDE_400 || SURFACE_GRIP(obj->surface) < 0) {
                     /* keep half the stored velocity's component along the facing */
                     along = DotVec(&actor->rot[2], &obj->velocity) / 2.0f;
-                    MoveAlongFacingInPose(actor, obj, along, hi == SURFACE_SLIDE_300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : hi == SURFACE_SLIDE_700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : hi == SURFACE_SLIDE_400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
+                    MoveAlongFacingInPose(actor, obj, along, hi == SURFACE_SLIPPERY_300 ? MOVEMENT_POSE_SLIP_300 : hi == SURFACE_SLIPPERY_700 ? MOVEMENT_POSE_SLIP_700 : hi == SURFACE_SLIDE_400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
                     return;
                 } else {
                     ChooseGroundPose(actor, obj);
@@ -3620,8 +3620,8 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
  * @note Size: 0xA88
  * @note Match: 100%
  *
- * The frog slides on SURFACE_SLIDE_300 or SURFACE_SLIDE_700
- * (SLIDE_GROUND_300, SLIDE_GROUND_700), the same ground follow as
+ * The frog slips along SURFACE_SLIPPERY_300 or SURFACE_SLIPPERY_700
+ * (SLIP_300, SLIP_700), the same ground follow as
  * UpdateSlopeSlideMovementState: the velocity advances and is damped by the
  * surface's grip, the octree face under the next position sets its height,
  * and the frog leans onto it and is pulled downhill on slopes past about 26.6
@@ -3633,7 +3633,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
  * on full-grip ground. Walls are probed last, except on Techtron 4 right after
  * a WALL_SPLAT.
  */
-void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+void UpdateSlipMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     s32 surface;
     Vec proj;
     void *found;
@@ -3711,12 +3711,12 @@ void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt
 
     kind = extra->pose;
     surface = extra->surface & SURFACE_TYPE_MASK;
-    if (kind == MOVEMENT_POSE_SLIDE_GROUND_300 && surface != SURFACE_SLIDE_300) {
+    if (kind == MOVEMENT_POSE_SLIP_300 && surface != SURFACE_SLIPPERY_300) {
         JitterHeading(extra, 0.0f);
         if (!LaunchRandomHop(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
             ChooseGroundPose(actor, extra);
         }
-    } else if (kind == MOVEMENT_POSE_SLIDE_GROUND_700 && surface != SURFACE_SLIDE_700) {
+    } else if (kind == MOVEMENT_POSE_SLIP_700 && surface != SURFACE_SLIPPERY_700) {
         if (surface == SURFACE_SLIDE_400) {
             SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_400);
         } else {
@@ -4298,9 +4298,9 @@ void DispatchFrogMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     case MOVEMENT_POSE_CONVEYOR:
         UpdateConveyorBeltMovementState(actor, extra, dt);
         break;
-    case MOVEMENT_POSE_SLIDE_GROUND_300:
-    case MOVEMENT_POSE_SLIDE_GROUND_700:
-        UpdateSurfaceSlideMovementState(actor, extra, dt);
+    case MOVEMENT_POSE_SLIP_300:
+    case MOVEMENT_POSE_SLIP_700:
+        UpdateSlipMovementState(actor, extra, dt);
         break;
     case MOVEMENT_POSE_GRABBED:
         AdvanceAnimTimerAndEvaluate(actor, dt);
@@ -4688,11 +4688,11 @@ void ChooseGroundPose(Actor *actor, ModelExtraData *obj) {
             case SURFACE_SLIDE_400:
                 idx = MOVEMENT_POSE_SLIDE_GROUND_400;
                 break;
-            case SURFACE_SLIDE_700:
-                idx = MOVEMENT_POSE_SLIDE_GROUND_700;
+            case SURFACE_SLIPPERY_700:
+                idx = MOVEMENT_POSE_SLIP_700;
                 break;
-            case SURFACE_SLIDE_300:
-                idx = MOVEMENT_POSE_SLIDE_GROUND_300;
+            case SURFACE_SLIPPERY_300:
+                idx = MOVEMENT_POSE_SLIP_300;
                 break;
             case SURFACE_NO_GROUND:
                 goto sel2_no_ground;

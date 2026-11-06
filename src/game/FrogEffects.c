@@ -5,7 +5,7 @@
 #include "game/ParticleEmitter.h"
 #include "game/ParticleTasks.h"
 #include "game/GameState.h"
-#include "game/SparkParticles.h"
+#include "game/FrogEffects.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/PsVec.h"
 #include "game/NormalizeVec2InPlace.h"
@@ -19,7 +19,7 @@
 #include "game/Scene.h"
 #include "game/ParticleBlades.h"
 #include "game/TrigPoly.h"
-#include "game/SparkPool.h"
+#include "game/RipplePool.h"
 #include "game/Vec3Math.h"
 #include "game/ActorTreeOps.h"
 #include "dolphin/gx/GXEnum.h"
@@ -35,8 +35,8 @@ PackedCurveKey g_fadingRing1Height[2] = { { 0.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 1.
 PackedCurveKey g_fadingRing1Swell[4] = { { 0.0f, 0, 3, 0.0f, 0.0f, 0.0f }, { 0.0f, 15, 0, 1.0f, 0.0f, 0.0f }, { 0.94f, 40, 0, 0.39f, 0.0f, 0.0f }, { 1.0f, 60, 0, 0.0f, 0.0f, 0.0f } };
 PackedCurveKey g_fadingRing1Fade[2] = { { 0.0f, 50, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 60, 0, 0.0f, 0.0f, 0.0f } };
 
-static void InitSparkleLightPool(SparkPool *light, Actor *node);
-static void InitSparkleFlashPool(ParticleEmitter *task, Actor *node);
+static void InitRipplePool(RipplePool *light, Actor *node);
+static void InitSplashPool(ParticleEmitter *task, Actor *node);
 static void InitDustCloudPool(ParticleEmitter *task, Actor *node);
 static void InitSmokePuffPool(ParticleEmitter *task, Actor *node);
 
@@ -45,30 +45,31 @@ static void InitSmokePuffPool(ParticleEmitter *task, Actor *node);
  * @note Size: 0x378
  * @note Match: 100%
  *
- * Builds the sparkle node: a particle actor whose four particle items (its
- * `particleTasks`) are pools allocated as tasks. The first is a light pool
- * of 0x20 particles (kind 7) ticked by StepSparkPoolParticles, each particle starting
- * out unused (its age set to -1.0f). The other three are a spark flash,
+ * Builds the level's effects node for the frog: a particle actor whose four
+ * particle items (its `particleTasks`) are pools allocated as tasks. The
+ * first is the ripple pool (the rings a swimming frog leaves)
+ * of 0x20 particles (kind 7) ticked by StepRipplePool, each particle starting
+ * out unused (its age set to -1.0f). The other three are a splash,
  * a dust cloud and a smoke puff pool with 0x80, 0x80 and 0x40 slots (the first is kind 0xC; the last two are
- * drawn by PullDustCloudParticles and FadeSmokePuffTail), ticked by TickSparkleFlash, TickDustCloud
+ * drawn by PullDustCloudParticles and FadeSmokePuffTail), ticked by TickSplash, TickDustCloud
  * and TickSmokePuffs; each gets its own set of start values. The node is
  * flagged (bit 0x40000 set, bits 0x20000040 cleared) and returned.
  */
-Actor *SpawnSparkleNode(void) {
+Actor *SpawnFrogEffectsNode(void) {
     Actor *node = AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
-    SparkPool *light;
+    RipplePool *light;
     ParticleEmitter *task;
 
     if (node != NULL) {
-        light = AllocParticleTask(0x20, NULL, (ParticleTaskTickFn) StepSparkPoolParticles, 0, 0x50);
+        light = AllocParticleTask(0x20, NULL, (ParticleTaskTickFn) StepRipplePool, 0, 0x50);
         if (light != NULL) {
-            InitSparkleLightPool(light, node);
+            InitRipplePool(light, node);
         }
         node->particleTasks[0] = (ParticleEmitter *) light;
 
-        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickSparkleFlash, 0, 0x70);
+        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickSplash, 0, 0x70);
         if (task != NULL) {
-            InitSparkleFlashPool(task, node);
+            InitSplashPool(task, node);
         }
         node->particleTasks[1] = task;
 
@@ -101,9 +102,9 @@ Actor *SpawnSparkleNode(void) {
  * pool's bounds to hold the particle's box (x and z by the size, y by the
  * point alone). `liveCount` becomes how many were stepped. Returns 0.
  */
-s32 StepSparkPoolParticles(SparkPool *pool, f32 dt) {
+s32 StepRipplePool(RipplePool *pool, f32 dt) {
     f32 zero;
-    SparkParticle *p;
+    RippleParticle *p;
     s32 i;
     Actor *bounds = pool->header.bounds;
 
@@ -149,9 +150,9 @@ s32 StepSparkPoolParticles(SparkPool *pool, f32 dt) {
     return 0;
 }
 
-/* Sets up the sparkle node's light pool: its start values and every particle unused. */
-static void InitSparkleLightPool(SparkPool *light, Actor *node) {
-    SparkParticle *p;
+/* Sets up the effects node's ripple pool: its start values and every particle unused. */
+static void InitRipplePool(RipplePool *light, Actor *node) {
+    RippleParticle *p;
     s32 i;
 
     light->header.bounds = node;
@@ -183,22 +184,23 @@ static void InitSparkleLightPool(SparkPool *light, Actor *node) {
  * @note Size: 0x184
  * @note Match: 100%
  *
- * Spawns a spark at the position `v` points to: finds the first free slot of
+ * Spawns a water ripple at the position `v` points to (a point on the
+ * liquid surface): finds the first free slot of
  * the level's particle pool (age below the starting age), starts it there,
  * gives it a random value, two values integrated from the pool's ranges and
  * a color step that carries its color to the pool's end color, and two
  * random texture rows (`rowA` 13 or 14, `rowB` 1 or 5). Returns whether a
  * slot was free.
  */
-BOOL SpawnSpark(f32 *v) {
-    Actor *node = g_levelData->sparkNode;
-    SparkPool *pool;
-    SparkParticle *p;
+BOOL SpawnRipple(f32 *v) {
+    Actor *node = g_levelData->effectsNode;
+    RipplePool *pool;
+    RippleParticle *p;
     f32 rate;
     s32 i;
 
     if (node != NULL) {
-        pool = (SparkPool *) node->particleTasks[0];
+        pool = (RipplePool *) node->particleTasks[0];
         p = pool->particles;
         for (i = pool->header.count; i > 0; i--, p++) {
             if (p->age >= 0.0f) {
@@ -226,14 +228,14 @@ BOOL SpawnSpark(f32 *v) {
  * @note Size: 0x5B8
  * @note Match: 100%
  *
- * Draw callback of a SparkPool: each live particle is a quad in its own color,
+ * Draw callback of a RipplePool: each live ripple is a quad in its own color,
  * `size` either side of its position, lying flat in the world (turned by
  * `angle` about the vertical), drawn with two textures at once (rows `rowA` and
  * `rowB` of the texture-coordinate table) and the task's texture, found first
  * if it has not been. Fog and lighting are off, Z is not written and the blend
  * adds to what is there while it draws.
  */
-void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
+void DrawRippleQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 channelMtx;
     s32 fogWasOn;
     GXColor packed;
@@ -241,9 +243,9 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
     f32 cosA;
     GXColor *c;
     s32 i;
-    SparkParticle *p;
+    RippleParticle *p;
 
-    if (((SparkPool *) item)->liveCount > 0) {
+    if (((RipplePool *) item)->liveCount > 0) {
         Mtx44Identity(channelMtx.m);
         SetChannelMtx(RS_MTX_MODEL, channelMtx.m);
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
@@ -252,8 +254,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         }
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
         BindTexture(NO_TEXTURE);
-        if (((SparkPool *) item)->header.texture == -1U) {
-            ResolveParticleTaskManagerTexture(item, ((SparkPool *) item)->header.textureName);
+        if (((RipplePool *) item)->header.texture == -1U) {
+            ResolveParticleTaskManagerTexture(item, ((RipplePool *) item)->header.textureName);
         }
         SetSlotOption(0, 1, 2);
         SetSlotOption(0, 2, 2);
@@ -273,8 +275,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         SetSlotOption(2, 6, 0);
         SetSlotOption(3, 1, 1);
         SetSlotOption(3, 4, 1);
-        SetTexObjByIndex(0, ((SparkPool *) item)->header.texture);
-        SetTexObjByIndex(1, ((SparkPool *) item)->header.texture);
+        SetTexObjByIndex(0, ((RipplePool *) item)->header.texture);
+        SetTexObjByIndex(1, ((RipplePool *) item)->header.texture);
         SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -296,8 +298,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX1, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        p = ((SparkPool *) item)->particles;
-        for (i = 0; i < ((SparkPool *) item)->header.count; i++, p++) {
+        p = ((RipplePool *) item)->particles;
+        for (i = 0; i < ((RipplePool *) item)->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 f32 b;
                 f32 a;
@@ -338,8 +340,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
     }
 }
 
-/* Sets up the sparkle node's flash pool (TickSparkleFlash). */
-static void InitSparkleFlashPool(ParticleEmitter *task, Actor *node) {
+/* Sets up the effects node's splash pool (TickSplash). */
+static void InitSplashPool(ParticleEmitter *task, Actor *node) {
     task->header.bounds = node;
     task->emitRate = 0x20;
     task->life = 0.25f;
@@ -371,11 +373,11 @@ static void InitSparkleFlashPool(ParticleEmitter *task, Actor *node) {
  * @note Size: 0x40
  * @note Match: 100%
  *
- * Tick of the sparkle node's flash task: while its `timer` is positive,
+ * Tick of the effects node's splash task: while its `timer` is positive,
  * counts it down by `dt`; once it runs out, flags the task (bit 0x4) and
  * clamps the timer at 0. Always returns 1.
  */
-s32 TickSparkleFlash(ParticleEmitter *task, f32 dt) {
+s32 TickSplash(ParticleEmitter *task, f32 dt) {
     f32 current = task->timer;
     f32 threshold = 0.0f;
 
@@ -513,13 +515,13 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
  * @note Size: 0x58
  * @note Match: 100%
  *
- * If the level's sparkNode exists, starts its flash task (particleTasks[1])
+ * If the level's effectsNode exists, starts its splash task (particleTasks[1])
  * at `actor`'s position: timer 0.75f, emitAccum 0, bit 0x4 of its flags
  * cleared; returns 1. Otherwise returns 0. Called by
  * UpdateSplashDownMovementState.
  */
-s32 StartSparkleFlash(Actor *actor) {
-    Actor *outer = g_levelData->sparkNode;
+s32 StartSplash(Actor *actor) {
+    Actor *outer = g_levelData->effectsNode;
 
     if (outer != NULL) {
         ParticleEmitter *inner = outer->particleTasks[1];
@@ -534,7 +536,7 @@ s32 StartSparkleFlash(Actor *actor) {
     return 0;
 }
 
-/* Sets up the sparkle node's dust cloud pool (TickDustCloud). */
+/* Sets up the effects node's dust cloud pool (TickDustCloud). */
 static void InitDustCloudPool(ParticleEmitter *task, Actor *node) {
     task->header.bounds = node;
     task->emitRate = 0x20;
@@ -566,7 +568,7 @@ static void InitDustCloudPool(ParticleEmitter *task, Actor *node) {
  * @note Size: 0x6C
  * @note Match: 100%
  *
- * Tick of the sparkle node's dust cloud task (`task`, `dt` the frame time).
+ * Tick of the effects node's dust cloud task (`task`, `dt` the frame time).
  * While its countdown at +0x44 runs (an effect start such as
  * StartDustCloud/StartDustCloudAt set it): counts it down, flags the task (0x4 at
  * +0x18) once it runs out, keeps the emitter on the followed actor at +0xA0
@@ -622,14 +624,14 @@ s32 PullDustCloudParticles(void *unused, void *particle, f32 t) {
  * @note Match: 100%
  *
  * Like StartDustCloud, but at `pos` with an optional `actor`: if the
- * level's sparkNode exists, starts its dust cloud task (particleTasks[2]) at
+ * level's effectsNode exists, starts its dust cloud task (particleTasks[2]) at
  * `pos` for `duration` seconds (emitAccum 0, radius and size 0.5f, sizeEnd
  * 2.0f, bit 0x4 of its flags cleared). With an `actor` the cone is 180 and
  * the cloud follows it; without one the cone is 90, nothing is followed and
- * the cloud starts 0.25f lower. Returns 1, or 0 with no sparkNode.
+ * the cloud starts 0.25f lower. Returns 1, or 0 with no effectsNode.
  */
 s32 StartDustCloudAt(void *pos, void *actor, f32 duration) {
-    Actor *outer = g_levelData->sparkNode;
+    Actor *outer = g_levelData->effectsNode;
     ParticleEmitter *inner;
     u16 flags;
     f32 c, b, a;
@@ -674,13 +676,13 @@ s32 StartDustCloudAt(void *pos, void *actor, f32 duration) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Whether the level spark node's dust cloud (its third particle item) is still
+ * Whether the level effects node's dust cloud (its third particle item) is still
  * running.
  */
 s32 IsDustCloudActive(void) {
     Actor *node;
 
-    node = g_levelData->sparkNode;
+    node = g_levelData->effectsNode;
     if ((node != NULL) && !(node->particleTasks[2]->header.flags & PARTICLE_TASK_PAUSED)) {
         return 1;
     }
@@ -692,11 +694,11 @@ s32 IsDustCloudActive(void) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Stops the level spark node's dust cloud (its third particle item), unless it is
+ * Stops the level effects node's dust cloud (its third particle item), unless it is
  * already stopped.
  */
 void StopDustCloud(void) {
-    Actor *temp = g_levelData->sparkNode;
+    Actor *temp = g_levelData->effectsNode;
 
     if (temp != NULL) {
         ParticleEmitter *task = temp->particleTasks[2];
@@ -713,13 +715,13 @@ void StopDustCloud(void) {
  * @note Size: 0x74
  * @note Match: 100%
  *
- * If the level's sparkNode exists, starts its dust cloud task (particleTasks[2])
+ * If the level's effectsNode exists, starts its dust cloud task (particleTasks[2])
  * at `actor`'s position for `duration` seconds, following `actor`:
  * emitAccum and radius 0, size 0.25f, sizeEnd 1.0f, cone 180, bit 0x4 of
  * its flags cleared; returns 1. Otherwise returns 0.
  */
 s32 StartDustCloud(Actor *actor, f32 duration) {
-    Actor *outer = g_levelData->sparkNode;
+    Actor *outer = g_levelData->effectsNode;
     ParticleEmitter *inner;
     u16 flags;
     f32 d, c, b, a;
@@ -755,7 +757,7 @@ s32 StartDustCloud(Actor *actor, f32 duration) {
  * @note Size: 0xA8
  * @note Match: 100%
  *
- * Tick of the sparkle node's smoke puff task: like TickDustCloud, and while
+ * Tick of the effects node's smoke puff task: like TickDustCloud, and while
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
  */
 s32 TickSmokePuffs(ParticleEmitter *task, f32 dt) {
@@ -798,7 +800,7 @@ s32 FadeSmokePuffTail(void *self, TaskParticle *f) {
     return 1;
 }
 
-/* Sets up the sparkle node's burst pool (TickSmokePuffs). */
+/* Sets up the effects node's burst pool (TickSmokePuffs). */
 static void InitSmokePuffPool(ParticleEmitter *task, Actor *node) {
     task->header.bounds = node;
     task->emitRate = 8;
@@ -831,7 +833,7 @@ static void InitSmokePuffPool(ParticleEmitter *task, Actor *node) {
  * @note Size: 0x60
  * @note Match: 100%
  *
- * If the level's sparkNode exists, starts its burst task (particleTasks[3])
+ * If the level's effectsNode exists, starts its burst task (particleTasks[3])
  * at `pos` for `duration` seconds: emitAccum 0, cone 180, bit 0x4 of its
  * flags cleared, following `follow`; returns 1. Otherwise returns 0.
  */
@@ -842,7 +844,7 @@ s32 StartSmokePuffs(void *pos, s32 follow, f32 duration) {
     f32 b;
     f32 a;
 
-    outer = g_levelData->sparkNode;
+    outer = g_levelData->effectsNode;
     if (outer != NULL) {
         inner = outer->particleTasks[3];
         inner->pos = *(Vec *) pos;
@@ -867,11 +869,11 @@ s32 StartSmokePuffs(void *pos, s32 follow, f32 duration) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * If the level's sparkNode exists, stops its burst task (particleTasks[3])
+ * If the level's effectsNode exists, stops its burst task (particleTasks[3])
  * by setting PARTICLE_TASK_PAUSED, unless it is already set.
  */
 void StopSmokePuffs(void) {
-    Actor *temp = g_levelData->sparkNode;
+    Actor *temp = g_levelData->effectsNode;
 
     if (temp != NULL) {
         ParticleEmitter *inner = temp->particleTasks[3];

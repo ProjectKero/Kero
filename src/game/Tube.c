@@ -34,7 +34,7 @@ static inline BOOL IsPlayerInGrabPose(Actor *player) {
     if (player != NULL) {
         pose = ((ModelExtraData *) player->extraData)->pose;
         grabbable = FALSE;
-        if (pose >= MOVEMENT_POSE_LAUNCH_LOCKED && pose <= MOVEMENT_POSE_SLIDE_GROUND_700) {
+        if (pose >= MOVEMENT_POSE_LAUNCH_LOCKED && pose <= MOVEMENT_POSE_SLIP_700) {
             grabbable = TRUE;
         }
     } else {

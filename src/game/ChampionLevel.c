@@ -78,7 +78,7 @@
 #include "doom/z_zone.h"
 #include "game/ActorWalker.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/SparkParticles.h"
+#include "game/FrogEffects.h"
 #include "game/TrigPoly.h"
 #include "game/PadRumble.h"
 #include "game/IndexedElementArray.h"
@@ -319,7 +319,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     Mtx44 rotation;
     Actor *slot;
 
-    level->sparkNode = SpawnSparkleNode();
+    level->effectsNode = SpawnFrogEffectsNode();
     level->glowRingNode = SpawnGlowRingNode();
     level->itemIcon = AllocActor(ACTOR_TYPE_SHAPE, 0, -1);
     (level->itemIcon)->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN | ACTOR_FLAG_NO_FADE;
