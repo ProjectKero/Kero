@@ -151,8 +151,8 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
         if (level->activeItem != -1) {
             partner->flags |= ACTOR_FLAG_HIDDEN;
         }
-        StartActorEvent(state->owner, 3);
-        StartActorEvent(state->owner, 0xB);
+        StartActorEvent(state->owner, SALAMANDER_EVENT_PICK_UP);
+        StartActorEvent(state->owner, SALAMANDER_EVENT_GRIP);
         PlaySfxAtPositionB(SFX_SALAMANDER_PICK_UP, &state->owner->pos, 40.0f);
     }
 }
@@ -192,7 +192,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
         ScaleAddVec(&owner->pos, &owner->rot[2], ownerExtra->rootDelta.y * state->stride, &owner->pos);
     }
     if (ownerExtra->animIndex == 2) {
-        StartActorEvent(state->owner, 4);
+        StartActorEvent(state->owner, SALAMANDER_EVENT_WALK);
         ownerExtra->flags &= ~MODEL_ANIM_HOLD;
         state->timer = 0.0f;
         state->state = SALAMANDER_STATE_WALK;
@@ -242,7 +242,7 @@ static s32 StepSalamanderPutDown(Scene *scene, Actor *actor, SalamanderExtraData
   if ((ownerExtra->animTime >= 0x1D7) && (!(state->flags & SALAMANDER_FLAG_THROW_SOUND_PLAYED)))
   {
     owner = state->owner;
-    StartActorEvent(owner, 0xB);
+    StartActorEvent(owner, SALAMANDER_EVENT_GRIP);
     state->flags |= SALAMANDER_FLAG_THROW_SOUND_PLAYED;
     PlaySfxAtPositionB(SFX_SALAMANDER_RELEASE, &state->owner->pos, 40.0f);
   }
@@ -271,7 +271,7 @@ static s32 StepSalamanderPutDown(Scene *scene, Actor *actor, SalamanderExtraData
     state->flags &= ~SALAMANDER_FLAG_CARRYING;
     ownerExtra->flags |= MODEL_ANIM_HOLD;
     owner = state->owner;
-    StartActorEvent(owner, 9);
+    StartActorEvent(owner, SALAMANDER_EVENT_THROW);
     PlaySfxAtPositionB(SFX_SALAMANDER_THROW, &state->owner->pos, 30.0f);
   }
   return 0;
@@ -362,7 +362,7 @@ static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *d
             ReleaseActor(g_scene->actorPool, state->sfxEmitter);
             state->sfxEmitter = NULL;
         }
-        StartSalamanderStep(state, 8, SALAMANDER_STATE_PUT_DOWN);
+        StartSalamanderStep(state, SALAMANDER_EVENT_PUT_DOWN, SALAMANDER_STATE_PUT_DOWN);
     }
 }
 
@@ -438,7 +438,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                 } else {
                     StartSalamanderCarry(state);
                 }
-                StartActorEvent(GetSalamanderBody(state), 1);
+                StartActorEvent(GetSalamanderBody(state), SALAMANDER_EVENT_CATCH);
                 PlaySfxAtPositionB(SFX_SALAMANDER_RELEASE, &GetSalamanderBody(state)->pos, 40.0f);
             }
         }
@@ -465,7 +465,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         StepSalamanderPutDown(scene, actor, state);
         break;
     case SALAMANDER_STATE_FINISH:
-        StartSalamanderStep(state, 10, SALAMANDER_STATE_RESET);
+        StartSalamanderStep(state, SALAMANDER_EVENT_FINISH, SALAMANDER_STATE_RESET);
         break;
     case SALAMANDER_STATE_RESET: {
         ModelExtraData *bodyExtra = GetSalamanderBody(state)->extraData;

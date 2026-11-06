@@ -334,7 +334,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
         RotatePoint(&ctx->splineA.points[1], &dir, ctx->pointMtx);
         AddVec(&ctx->splineA.points[1], &ctx->splineA.points[1], &ctx->home);
         carrier = ctx->carrier;
-        StartActorEvent(carrier, 1);
+        StartActorEvent(carrier, DINO_BIRD_EVENT_CATCH);
         PlaySfxAtPositionB(SFX_DINO_BIRD_CATCH, &ctx->carrier->pos, 50.0f);
         pick = MTRandomSmall() % 5;
         pick = ABS(pick);
@@ -402,7 +402,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
         SwitchAnimChannel(ctx->rider, 0x10);
         ctx->voice = PlaySfx(SFX_DINO_BIRD_TAKE_OFF);
         carrier = ctx->carrier;
-        StartActorEvent(carrier, 2);
+        StartActorEvent(carrier, DINO_BIRD_EVENT_TAKE_OFF);
     }
     if (owner->flags & MODEL_ANIM_DONE) {
         owner->flags &= ~MODEL_ANIM_HOLD;
@@ -416,7 +416,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
         ctx->time = ctx->splineA.knots[1];
         ctx->segment = 0;
         carrier = ctx->carrier;
-        StartActorEvent(carrier, 0xB);
+        StartActorEvent(carrier, DINO_BIRD_EVENT_RIDE);
         owner->animSpeed = 1.1f;
         ctx->state = DINO_BIRD_STATE_RIDE;
         return 1;
@@ -566,7 +566,7 @@ s32 UpdateDinoBirdState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, Mod
             KeyOffSfxVoice(ctx->voice);
         }
         PlaySfxAtPositionB(SFX_FROG_LET_GO_BIRD_WHALE, &ctx->rider->pos, 50.0f);
-        StartActorEvent(ctx->carrier, 9);
+        StartActorEvent(ctx->carrier, DINO_BIRD_EVENT_LET_GO);
     }
     if (ctx->flags & DINO_BIRD_FLAG_LIFTED) {
         Actor *rider = ctx->rider;
@@ -620,7 +620,7 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
         ctx->segment = 0;
         SwitchAnimChannel(ctx->carrier, 0);
         ctx->state = DINO_BIRD_STATE_CATCH;
-        StartActorEvent(ctx->carrier, 0xA);
+        StartActorEvent(ctx->carrier, DINO_BIRD_EVENT_RESET);
         ctx->eventTimer = 0.0f;
     } else {
         EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, spline, t);

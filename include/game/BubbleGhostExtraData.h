@@ -22,6 +22,13 @@ typedef enum BubbleGhostState {
     BUBBLE_GHOST_STATE_DONE = 9                 /* all four point tiers used up */
 } BubbleGhostState;
 
+/* The message a bubble ghost passes its event script (StartKeroEvent's last argument). */
+typedef enum BubbleGhostEvent {
+    BUBBLE_GHOST_EVENT_CATCH = 1,    /* it catches the player and starts the lift */
+    BUBBLE_GHOST_EVENT_LAUNCH = 2,   /* just before it sends the player out */
+    BUBBLE_GHOST_EVENT_LAUNCHED = 3  /* the player has been sent out */
+} BubbleGhostEvent;
+
 /* Actor.extraData of a code 0x20 gadget (InitBubbleGhost): a ghost and its
  * bonus bubble, `bubble`, which takes its place every few seconds. The player
  * that steps into range is carried round the gadget (`spin` about `spinAxis`)

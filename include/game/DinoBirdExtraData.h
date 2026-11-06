@@ -30,6 +30,15 @@ typedef enum DinoBirdState {
     DINO_BIRD_STATE_RETURN = 6       /* moves back along the spline, then lets go of the rider */
 } DinoBirdState;
 
+/* The message a dino bird passes its carrier's event script (StartKeroEvent's last argument). */
+typedef enum DinoBirdEvent {
+    DINO_BIRD_EVENT_CATCH = 1,    /* it catches the player */
+    DINO_BIRD_EVENT_TAKE_OFF = 2, /* it lifts off with the player (with the take-off sound) */
+    DINO_BIRD_EVENT_LET_GO = 9,   /* it lets go of the rider */
+    DINO_BIRD_EVENT_RESET = 10,   /* back on its spline, waiting to catch again */
+    DINO_BIRD_EVENT_RIDE = 11     /* it starts carrying the rider along the spline */
+} DinoBirdEvent;
+
 /* The state block of a gadget that carries an actor along a looping spline
  * (UpdateDinoBirdState and its siblings). Only the fields those handlers touch
  * are named. */

@@ -24,6 +24,15 @@ typedef enum MysterySpaceState {
     MYSTERY_SPACE_STATE_RESET = 10            /* puts it back to its start once the level has no player */
 } MysterySpaceState;
 
+/* The message a mystery space passes its event script (StartKeroEvent's last argument). */
+typedef enum MysterySpaceEvent {
+    MYSTERY_SPACE_EVENT_GRAB = 0,       /* it takes hold of the frog */
+    MYSTERY_SPACE_EVENT_GRABBED = 1,    /* the grab event has ended */
+    MYSTERY_SPACE_EVENT_POP = 2,        /* it pops and hides itself */
+    MYSTERY_SPACE_EVENT_HIDE_MODEL = 3, /* the spin is done; its model hides */
+    MYSTERY_SPACE_EVENT_RELEASE = 4     /* it lets the frog go */
+} MysterySpaceEvent;
+
 /* Actor.extraData of a Mystery Space (actor code 0x31), the red ? balloon
  * hovering over a spot the player can land on: it bobs about `home` until the
  * level's player lands inside its radius, then pops and shows one of the

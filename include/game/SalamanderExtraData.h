@@ -21,9 +21,20 @@ typedef enum SalamanderState {
     SALAMANDER_STATE_UNUSED_5 = 5, /* never entered; HoldRider holds the player higher in it */
     SALAMANDER_STATE_PUT_DOWN = 6, /* puts the player down (StepSalamanderPutDown) */
     SALAMANDER_STATE_UNUSED_7 = 7, /* never entered; as UNUSED_5 */
-    SALAMANDER_STATE_FINISH = 8,   /* the animation ended: runs event 10 */
+    SALAMANDER_STATE_FINISH = 8,   /* the animation ended: runs SALAMANDER_EVENT_FINISH */
     SALAMANDER_STATE_RESET = 9     /* back at `home`, starts again (also the state after Init) */
 } SalamanderState;
+
+/* The message a salamander passes its body's event script (StartKeroEvent's last argument). */
+typedef enum SalamanderEvent {
+    SALAMANDER_EVENT_CATCH = 1,    /* it catches a falling player in front of it */
+    SALAMANDER_EVENT_PICK_UP = 3,  /* it picks the player up */
+    SALAMANDER_EVENT_WALK = 4,     /* the carry animation reaches the walk */
+    SALAMANDER_EVENT_PUT_DOWN = 8, /* it reaches `target` and puts the player down */
+    SALAMANDER_EVENT_THROW = 9,    /* it throws the player */
+    SALAMANDER_EVENT_FINISH = 10,  /* the put-down animation is over */
+    SALAMANDER_EVENT_GRIP = 11     /* it grabs or lets go of the player (with the pick-up or release sound) */
+} SalamanderEvent;
 
 /* The extra data of ACTOR_CODE_SALAMANDER (0x90 bytes), the controller of a creature
  * that takes the player in its arms and carries it off: `owner` is the

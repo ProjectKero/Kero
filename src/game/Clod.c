@@ -133,11 +133,11 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
         if (((ModelExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING && !(((ModelExtraData *) player->extraData)->flags & MODEL_REWOUND)) {
             if (IsFrogAtEnd(player, &extra->endB)) {
                 taken = 1;
-                StartActorEvent(extra->trigger, 2);
+                StartActorEvent(extra->trigger, CLOD_EVENT_TAKEN_AT_END_B);
             } else if (IsFrogAtEnd(player, &extra->endA)) {
                 taken = 1;
                 extra->flags |= CLOD_FLAG_SECOND_END;
-                StartActorEvent(extra->trigger, 1);
+                StartActorEvent(extra->trigger, CLOD_EVENT_TAKEN_AT_END_A);
             }
             if (taken != 0) {
                 AlignedMtx44 basis;
@@ -202,7 +202,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
     if (extra->flags & CLOD_FLAG_EXITING) {
         if (anim->animTime >= 0x421 && !(extra->flags & CLOD_FLAG_EVENT_6_RAN)) {
             extra->flags |= CLOD_FLAG_EVENT_6_RAN;
-            StartActorEvent(extra->trigger, 6);
+            StartActorEvent(extra->trigger, CLOD_EVENT_EXIT_RELEASE);
             PlaySfxAtPositionB(SFX_HOLD_RELEASE, &extra->trigger->pos, 60.0f);
             SetMovementPose(carried, MOVEMENT_POSE_CARRIED);
             SwitchAnimChannel(carried, 0x15);
@@ -212,17 +212,17 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
             if (!(extra->flags & CLOD_FLAG_EVENT_7_8_RAN)) {
                 switch (extra->flags & CLOD_FLAG_SECOND_END) {
                 case 1:
-                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, (s32) extra->trigger, 7);
+                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, (s32) extra->trigger, CLOD_EVENT_EXIT_AT_END_A);
                     break;
                 case 0:
-                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, (s32) extra->trigger, 8);
+                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, (s32) extra->trigger, CLOD_EVENT_EXIT_AT_END_B);
                     break;
                 }
                 extra->flags |= CLOD_FLAG_EVENT_7_8_RAN;
             }
         }
         if (anim->animTime >= 0x514 && !(extra->flags & CLOD_FLAG_EVENT_9_RAN)) {
-            StartActorEvent(extra->trigger, 9);
+            StartActorEvent(extra->trigger, CLOD_EVENT_EXIT_LAUNCH);
             extra->flags |= CLOD_FLAG_EVENT_9_RAN;
             PlaySfxAtPositionB(SFX_LAVATRON_TELEPORTER_LAUNCH, &extra->trigger->pos, 60.0f);
         }
@@ -240,13 +240,13 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
         extra->trigger->pos = spot;
     }
     if (!(extra->flags & CLOD_FLAG_EVENT_3_RAN)) {
-        StartActorEvent(extra->trigger, 3);
+        StartActorEvent(extra->trigger, CLOD_EVENT_CRUSH_BEGIN);
         extra->flags |= CLOD_FLAG_EVENT_3_RAN;
     } else if (extra->stateTimer >= 1.057f && !(extra->flags & CLOD_FLAG_EVENT_4_RAN)) {
-        StartActorEvent(extra->trigger, 4);
+        StartActorEvent(extra->trigger, CLOD_EVENT_CRUSH_1S);
         extra->flags |= CLOD_FLAG_EVENT_4_RAN;
     } else if (extra->stateTimer >= 2.057f && !(extra->flags & CLOD_FLAG_EVENT_5_RAN)) {
-        StartActorEvent(extra->trigger, 5);
+        StartActorEvent(extra->trigger, CLOD_EVENT_CRUSH_2S);
         extra->flags |= CLOD_FLAG_EVENT_5_RAN;
         SwitchAnimChannel(extra->trigger, extra->flags & CLOD_FLAG_SECOND_END);
         anim->flags |= MODEL_ANIM_HOLD | MODEL_PIN_ROOT;
@@ -286,14 +286,14 @@ void TickClod(Scene *scene, Actor *actor) {
         break;
     case CLOD_STATE_EVENT_A:
         trigger = extra->trigger;
-        StartActorEventFiber(trigger, 0xA, &extra->event);
+        StartActorEventFiber(trigger, CLOD_EVENT_CRUSH_DONE, &extra->event);
         extra->state = CLOD_STATE_EVENT_B;
         break;
     case CLOD_STATE_EVENT_B:
         trigger = extra->trigger;
         carried = extra->carried;
         carriedExtra = carried->extraData;
-        StartActorEventFiber(trigger, 0xB, &extra->event);
+        StartActorEventFiber(trigger, CLOD_EVENT_CARRY, &extra->event);
         SwitchAnimChannel(carried, 0x15);
         carriedExtra->flags &= ~MODEL_PIN_ROOT;
         carriedExtra->flags |= MODEL_ANIM_HOLD;
@@ -317,7 +317,7 @@ void TickClod(Scene *scene, Actor *actor) {
     case CLOD_STATE_LET_GO_WAIT:
         trigger = extra->trigger;
         if (!(trigger->flags & ACTOR_FLAG_HAS_EVENT) || (((Actor *) extra->event)->shapeIndex & 0x80)) {
-            StartActorEventFiber(trigger, 0xC, &extra->event);
+            StartActorEventFiber(trigger, CLOD_EVENT_LET_GO, &extra->event);
             actor->flags |= ACTOR_FLAG_SOLID;
             AbandonGroundMovement(extra->carried, extra->carried->extraData);
             extra->carried = NULL;

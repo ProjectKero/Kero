@@ -301,7 +301,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
                     dx *= dx;
                     dx += dz * dz;
                     if (dx <= radiusSq) {
-                        StartActorEventFiber(actor, 0, &extra->event);
+                        StartActorEventFiber(actor, MYSTERY_SPACE_EVENT_GRAB, &extra->event);
                         PlaySfxAtPositionB(SFX_MYSTERY_SPACE_GRAB, &actor->pos, 40.0f);
                         GrabFrog(player, -1, 1);
                         extra->target = player;
@@ -317,7 +317,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
                 extra->event = NULL;
             }
         } else {
-            StartActorEvent(actor, 1);
+            StartActorEvent(actor, MYSTERY_SPACE_EVENT_GRABBED);
             extra->state = MYSTERY_SPACE_STATE_PAUSE;
         }
         break;
@@ -329,7 +329,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         }
         break;
     case MYSTERY_SPACE_STATE_POP:
-        StartActorEvent(actor, 2);
+        StartActorEvent(actor, MYSTERY_SPACE_EVENT_POP);
         PlaySfxAtPositionB(SFX_MYSTERY_SPACE_EVENT, &actor->pos, 20.0f);
         actor->flags |= ACTOR_FLAG_HIDDEN;
         extra->model->flags &= ~ACTOR_FLAG_HIDDEN;
@@ -371,7 +371,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         extra->state = MYSTERY_SPACE_STATE_HIDE_MODEL;
         break;
     case MYSTERY_SPACE_STATE_HIDE_MODEL:
-        StartActorEvent(actor, 3);
+        StartActorEvent(actor, MYSTERY_SPACE_EVENT_HIDE_MODEL);
         extra->timer = 0.0f;
         extra->model->flags |= ACTOR_FLAG_HIDDEN;
         extra->state = MYSTERY_SPACE_STATE_SETTLE;
@@ -381,7 +381,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         extra->state = MYSTERY_SPACE_STATE_RELEASE;
         break;
     case MYSTERY_SPACE_STATE_RELEASE:
-        StartActorEvent(actor, 4);
+        StartActorEvent(actor, MYSTERY_SPACE_EVENT_RELEASE);
         AbandonGroundMovement(extra->target, extra->target->extraData);
         extra->target = NULL;
         actor->flags |= ACTOR_FLAG_DISABLED;

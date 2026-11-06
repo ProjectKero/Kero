@@ -308,14 +308,14 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
                 jitter *= -1;
             }
             if (actor->eventIndex != 0) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BUBBLE_GHOST_EVENT_LAUNCH);
             }
             RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
             RotatePoint(&launchDir, &launchDir, yawMtx.m);
             part->anchor = launchDir;
             ResetWalkerForLaunch(extra->carried, 0, speed, -0.87266463f);
             extra->carried = NULL;
-            StartActorEvent(actor, 3);
+            StartActorEvent(actor, BUBBLE_GHOST_EVENT_LAUNCHED);
             id = GetTimedEventLogId(&g_timedEventLog, GetTrackerStep(&g_timedEventLog));
             if (id != 0) {
                 KeroVM *records = g_scene->vm;
@@ -423,7 +423,7 @@ static inline s32 TickBubbleGhostIdle(Scene *scene, Actor *actor, BubbleGhostExt
         ReplayTimedEventLog(extra, g_timedEventLogSet.logs[0].ids, g_timedEventLogSet.logs[0].values, &g_timedEventLogSet.counts[1]);
         SetAnimationFramesRepeats(extra->child, 1);
         extra->state = BUBBLE_GHOST_STATE_LIFT;
-        StartActorEvent(actor, 1);
+        StartActorEvent(actor, BUBBLE_GHOST_EVENT_CATCH);
         SwitchAnimChannel(player, 0x10);
         SetMovementPose(player, MOVEMENT_POSE_CARRIED);
         extra->grabPos = player->pos;

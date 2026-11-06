@@ -22,6 +22,22 @@ typedef enum ClodState {
     CLOD_STATE_DONE = 7
 } ClodState;
 
+/* The message a clod passes its trigger's event script (StartKeroEvent's last argument). */
+typedef enum ClodEvent {
+    CLOD_EVENT_TAKEN_AT_END_A = 1, /* the resting frog is taken at endA */
+    CLOD_EVENT_TAKEN_AT_END_B = 2, /* the resting frog is taken at endB */
+    CLOD_EVENT_CRUSH_BEGIN = 3,    /* the crush's first frame */
+    CLOD_EVENT_CRUSH_1S = 4,       /* 1.057 seconds into the crush */
+    CLOD_EVENT_CRUSH_2S = 5,       /* 2.057 seconds in: the exit animation starts */
+    CLOD_EVENT_EXIT_RELEASE = 6,   /* exit frame 0x421: the frog is released (with the release sound) */
+    CLOD_EVENT_EXIT_AT_END_A = 7,  /* exit frame 0x44C, when the frog was taken at endA */
+    CLOD_EVENT_EXIT_AT_END_B = 8,  /* exit frame 0x44C, when the frog was taken at endB */
+    CLOD_EVENT_EXIT_LAUNCH = 9,    /* exit frame 0x514 (with the launch sound) */
+    CLOD_EVENT_CRUSH_DONE = 0xA,   /* the trigger animation is over (CLOD_STATE_EVENT_A) */
+    CLOD_EVENT_CARRY = 0xB,        /* the carried frog's animation starts (CLOD_STATE_EVENT_B) */
+    CLOD_EVENT_LET_GO = 0xC        /* the frog is let go (CLOD_STATE_LET_GO_WAIT) */
+} ClodEvent;
+
 /* Actor.extraData of a Clod (extra data code 0x21; its two ends are the two potholes it jumps between): built by
  * InitClod and stepped by TickClod. The trigger can be taken at
  * either end of a line; `basis` faces across that line and sits at `home`. */
