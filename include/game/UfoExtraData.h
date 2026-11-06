@@ -30,8 +30,8 @@ typedef enum UfoEvent {
     UFO_EVENT_GRAB = 0,        /* it grabs the resting frog */
     UFO_EVENT_GRABBED = 1,     /* the grab animation has the frog */
     UFO_EVENT_PULLED = 2,      /* the three-second pull is over */
-    UFO_EVENT_LAUNCH = 3,      /* it launches the frog (sent together with LAUNCH_2) */
-    UFO_EVENT_LAUNCH_2 = 4,    /* sent right after LAUNCH */
+    UFO_EVENT_LAUNCH = 3,      /* it launches the frog; the scripts turn the camera back to it */
+    UFO_EVENT_LAUNCH_SCORE = 4, /* sent right after LAUNCH: the scripts score the ride and pop up the points */
     UFO_EVENT_FIRST_TOUCH = 5, /* a frog's first touch: the frog is rewound */
     UFO_EVENT_BLOWN_UP = 6,    /* a frog landed on it and blows it up */
     UFO_EVENT_BLOWUP_DONE = 7  /* the blow-up animation is over */

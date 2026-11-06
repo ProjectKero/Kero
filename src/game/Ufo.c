@@ -381,7 +381,7 @@ void TickUfo(Scene *scene, Actor *actor) {
                 extra->timer = 0.0f;
                 extra->state = UFO_STATE_RESPAWN_WAIT;
                 StartActorEvent(actor, UFO_EVENT_LAUNCH);
-                StartActorEvent(actor, UFO_EVENT_LAUNCH_2);
+                StartActorEvent(actor, UFO_EVENT_LAUNCH_SCORE);
             }
         }
         break;

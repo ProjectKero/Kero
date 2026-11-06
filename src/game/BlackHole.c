@@ -215,7 +215,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
     CrossVec(&basis[2], &basis[0], &basis[1]);
     NormalizeVec3(&basis[1]);
     if (SquareDistVec(&object->pos, &actor->pos) <= 2.25f && !(ctx->flags & BLACK_HOLE_FLAG_ARRIVAL_RAN)) {
-        StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_NEAR);
+        StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_BURST);
         ctx->flags |= BLACK_HOLE_FLAG_ARRIVAL_RAN;
     }
     return 0;
@@ -264,7 +264,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
         ResetWalkerForLaunch(object, 0, speed, -0.5235988f);
         ctx->object = NULL;
         StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_LAUNCH);
-        StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_NEAR);
+        StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_BURST);
         if (ctx->effect != NULL) {
             ReleaseActor(g_scene->actorPool, ctx->effect);
             ctx->effect = NULL;

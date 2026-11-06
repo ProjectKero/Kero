@@ -29,9 +29,9 @@ typedef enum BlackHoleEvent {
     BLACK_HOLE_EVENT_TOUCHED = 0, /* a ball touches it (with the enter sound) */
     BLACK_HOLE_EVENT_ENTER = 1,   /* the ball is in: the transfer starts */
     BLACK_HOLE_EVENT_RECEIVE = 2, /* the partner receives the ball after five seconds */
-    BLACK_HOLE_EVENT_LAUNCH = 3,  /* the partner launches the ball (sent with NEAR) */
+    BLACK_HOLE_EVENT_LAUNCH = 3,  /* the partner launches the ball (sent with BURST) */
     BLACK_HOLE_EVENT_CLOSED = 4,  /* the opening has wound down */
-    BLACK_HOLE_EVENT_NEAR = 5     /* the ball comes within 1.5 units, and again at the launch */
+    BLACK_HOLE_EVENT_BURST = 5    /* the scripts play a particle burst at the hole: when the ball comes within 1.5 units, and again at the launch */
 } BlackHoleEvent;
 
 /* The state block of a gadget that hands an actor on to the next gadget

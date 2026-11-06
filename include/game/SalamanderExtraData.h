@@ -33,7 +33,7 @@ typedef enum SalamanderEvent {
     SALAMANDER_EVENT_PUT_DOWN = 8, /* it reaches `target` and puts the player down */
     SALAMANDER_EVENT_THROW = 9,    /* it throws the player */
     SALAMANDER_EVENT_FINISH = 10,  /* the put-down animation is over */
-    SALAMANDER_EVENT_GRIP = 11     /* it grabs or lets go of the player (with the pick-up or release sound) */
+    SALAMANDER_EVENT_SPLASH = 11  /* it goes into or comes out of the water with the player (the scripts start a water splash; with the pick-up or release sound) */
 } SalamanderEvent;
 
 /* The extra data of ACTOR_CODE_SALAMANDER (0x90 bytes), the controller of a creature

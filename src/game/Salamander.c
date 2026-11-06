@@ -152,7 +152,7 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
             partner->flags |= ACTOR_FLAG_HIDDEN;
         }
         StartActorEvent(state->owner, SALAMANDER_EVENT_PICK_UP);
-        StartActorEvent(state->owner, SALAMANDER_EVENT_GRIP);
+        StartActorEvent(state->owner, SALAMANDER_EVENT_SPLASH);
         PlaySfxAtPositionB(SFX_SALAMANDER_PICK_UP, &state->owner->pos, 40.0f);
     }
 }
@@ -242,7 +242,7 @@ static s32 StepSalamanderPutDown(Scene *scene, Actor *actor, SalamanderExtraData
   if ((ownerExtra->animTime >= 0x1D7) && (!(state->flags & SALAMANDER_FLAG_THROW_SOUND_PLAYED)))
   {
     owner = state->owner;
-    StartActorEvent(owner, SALAMANDER_EVENT_GRIP);
+    StartActorEvent(owner, SALAMANDER_EVENT_SPLASH);
     state->flags |= SALAMANDER_FLAG_THROW_SOUND_PLAYED;
     PlaySfxAtPositionB(SFX_SALAMANDER_RELEASE, &state->owner->pos, 40.0f);
   }
