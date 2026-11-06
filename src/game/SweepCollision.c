@@ -1533,25 +1533,27 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
     return out->hits != NULL;
 }
 
-#pragma inline_max_size(4000)
+/* Artificial: ResolveSweepPasses only inlines above the default size limit; 600 is the lowest
+ * round value that inlines it without changing the other functions in this file. */
+#pragma inline_max_size(600)
 /* Runs sweep passes over `head`'s nodes until a pass finds no winner; returns 1 if any pass committed a hit.
- * Artificial: the declaration order below and the per-pass `found` copy of `result` come from a
- * register-allocation search (oracle, asm-equivalent); retail's own spelling is unknown. */
-static inline s32 ResolveSweepPasses(Actor *actor, Vec *dest, s32 canStepUp, f32 threshold, f32 yPad, void *head, SweepQueryContext *sweep) {
-    Vec *srcPoints;
+ * Artificial: the declaration and parameter order below and the per-pass `found` copy of `result`
+ * come from a register-allocation search (oracle); retail's own spelling is unknown. */
+static inline s32 ResolveSweepPasses(f32 yPad, f32 threshold, Vec *dest, s32 canStepUp, Actor *actor, SweepQueryContext *sweep, void *head) {
+    Actor *node;
     s32 result;
-    void *list;
-    s32 found;
+    Vec *srcPoints;
     Vec *faceNormal;
-    f32 sentinel;
-    Vec *contact;
     Mtx44 mtx;
+    Vec *contact;
     Vec *movedPoint;
     Vec *points;
     u16 *face;
     Vec *vertices;
     s32 i;
+    s32 found;
     s32 anyFaceHit;
+    f32 sentinel;
     ShapeRecord *shape;
 
     /* Read once, for both the reseed and the commit test. */
@@ -1567,15 +1569,13 @@ static inline s32 ResolveSweepPasses(Actor *actor, Vec *dest, s32 canStepUp, f32
 
     do {
     found = result;
-    list = head;
 
     sweep->srcPoints[1] = *dest;
     sweep->winnerNode = NULL;
     sweep->bestFraction = sentinel;
     SubVec(&sweep->delta0, dest, &actor->pos);
 
-    for (; list != NULL; list = ((Actor *) list)->listNext) {
-        Actor *node = (Actor *) list;
+    for (node = (Actor *) head; node != NULL; node = node->listNext) {
         u32 flags = node->flags;
 
         /* A node is skipped when either bit is set. ACTOR_FLAG_HIT_MARK is the
@@ -1772,7 +1772,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
      * outputs are dead at this call site. */
     BuildNodeWorldAabbCorners(sweep.boxCorners, actor, initScratch.m);
 
-    return ResolveSweepPasses(actor, dest, canStepUp, threshold, yPad, head, &sweep);
+    return ResolveSweepPasses(yPad, threshold, dest, canStepUp, actor, &sweep, head);
 }
 #pragma inline_max_size reset
 
@@ -2595,17 +2595,9 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     return 0;
 }
 
-static inline BOOL PushOutOfSphere(Vec *push, Vec *point, Actor *node, f32 reach) {
-    Vec offset;
-    f32 lenSq;
-
-    SubVec(&offset, point, &node->pos);
-    lenSq = DotVec(&offset, &offset);
-    if (lenSq < reach * reach) {
-        ScaleVec(push, &offset, reach * FastInvSqrt(lenSq) - kSegmentIntersectOne);
-        return TRUE;
-    }
-    return FALSE;
+/* Artificial: identity, kept for register allocation. */
+static inline f32 PassReach(f32 reach) {
+    return reach;
 }
 
 /**
@@ -2663,12 +2655,26 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 ra
             case 3:
                 hit = PushPointOutOfCapsule(&ctx, node);
                 break;
-            case 2:
-                if (PushOutOfSphere(&ctx.delta0, &ctx.srcPoints[1], node, g_scene->shapeTable->entries[node->shapeIndex].shape->radius + ctx.threshold)) {
+            case 2: {
+                f32 reach;
+                f32 lenSq;
+                BOOL inside;
+
+                SubVec(&offset, &ctx.srcPoints[1], &node->pos);
+                reach = PassReach(g_scene->shapeTable->entries[node->shapeIndex].shape->radius + ctx.threshold);
+                lenSq = DotVec(&offset, &offset);
+                if (lenSq < reach * reach) {
+                    inside = TRUE;
+                    ScaleVec(&ctx.delta0, &offset, reach * FastInvSqrt(lenSq) - kSegmentIntersectOne);
+                } else {
+                    inside = FALSE;
+                }
+                if (inside) {
                     AddVecInPlace(to, &ctx.delta0);
                     return 1;
                 }
                 break;
+            }
             }
         }
     }
@@ -2852,6 +2858,10 @@ s32 TestSweepHitsModelMeshes(SweepQueryContext *ctx, Actor *node, ParsedBlobHead
  * the face's first three vertices. The start may be at most
  * kSweepBehindFaceEpsilon behind the plane; the push goes to ctx->delta.
  */
+/* Artificial: keeps this out of line under the raised inline_max_size that ResolveSweepPasses needs
+ * (deferred inlining applies the file-final limit to every function). */
+#pragma push
+#pragma dont_inline on
 s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *vertices) {
     s32 count = *face++;
     Vec *v0 = &vertices[face[0]];
@@ -2895,6 +2905,7 @@ s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *ve
     }
     return 0;
 }
+#pragma pop
 
 /**
  * @note Address: 0x800B2928

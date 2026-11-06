@@ -951,7 +951,7 @@ config.libs = [
             Object(Matching, "game/ModelKeyLookup.c"),
             Object(Matching, "game/ParseResourceBlobAndComputeBounds.c"),
             Object(Matching, "game/ModelKeyTable.c"),
-            Object(NonMatching, "game/SweepCollision.c"),
+            Object(Matching, "game/SweepCollision.c"),
             Object(Matching, "game/TextureCacheLoad.c"),
             Object(Matching, "game/ResourceSlotTable.c"),
             Object(Matching, "game/PadTriggerPopup.c"),
