@@ -1866,7 +1866,6 @@ void BindTextRenderState(void) {
  * read.
  */
 void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *text, s32 colorArg) {
-    s32 width;
     union {
         s32 i;
         u8 b[4];
@@ -1874,7 +1873,7 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
     DrawGlyphParams params;
     struct {
         f32 x0, y0, x1, y1;
-    } quad;
+    } quad ATTRIBUTE_ALIGN(8);
     GlyphMetric glyphs[256];
     s32 count;
     s32 r, g, b;
@@ -1883,8 +1882,6 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
     color.i = colorArg;
 
     count = LayoutText(text, glyphs, &params);
-    /* Artificial: self-assignment, kept for the stack frame layout. */
-    width = *(s32 *) &width;
     if (count <= 0) {
         return;
     }
@@ -1952,7 +1949,7 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
     DrawGlyphParams params;
     struct {
         f32 x0, y0, x1, y1;
-    } quad;
+    } quad ATTRIBUTE_ALIGN(8);
     GlyphMetric glyphs[256];
     FontAtlasContext *atlas = g_activeFontAtlas;
     s32 count;
