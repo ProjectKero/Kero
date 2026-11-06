@@ -256,12 +256,84 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
     return 0;
 }
 
+/* TickTarget, TARGET_STATE_PULL_IN. */
+static inline void TickTargetPullIn(Scene *scene, Actor *actor, TargetExtraData *extra) {
+    f32 ease;
+    f32 height;
+    f32 lift;
+    Vec point;
+
+    if (!(extra->flags & TARGET_FLAG_ARMED)) {
+        extra->state = TARGET_STATE_LET_GO;
+        return;
+    }
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 2.5f) {
+        extra->timer = 0.0f;
+        extra->state = TARGET_STATE_LET_GO;
+        return;
+    }
+    g_currentActor->flags &= ~ACTOR_FLAG_HIDDEN;
+    ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
+    height = g_currentActor->extentMax.y;
+    lift = height * g_currentActor->scale.y;
+    point = actor->pos;
+    point.y -= lift;
+    point.y = (2.0f * height + 0.3f) * ease + point.y;
+    ((BonusBubbleExtraData *) g_currentActorExtra)->base = point;
+}
+
+/* TickTarget, TARGET_STATE_LET_GO. */
+static inline void TickTargetLetGo(Scene *scene, Actor *actor, TargetExtraData *extra) {
+    ModelExtraData *caughtExtra;
+    Actor *caught;
+
+    caught = extra->caught;
+    caughtExtra = caught->extraData;
+
+    caughtExtra->velocity.z = 0.0f;
+    caughtExtra->velocity.y = 0.0f;
+    caughtExtra->velocity.x = 0.0f;
+    if (extra->flags & TARGET_FLAG_ARMED) {
+        HitBonusBubble(g_currentActor, extra->caught, &extra->caught->pos);
+    }
+    AbandonGroundMovement(caught, caughtExtra);
+    extra->caught = NULL;
+    StartActorEventFiber(actor, 0, &extra->event);
+    extra->timer = 0.0f;
+    extra->state = TARGET_STATE_WAIT_EVENT;
+}
+
+/* TickTarget, TARGET_STATE_WAIT_EVENT. */
+static inline void TickTargetWaitEvent(Scene *scene, Actor *actor, TargetExtraData *extra) {
+    if (extra->event != NULL) {
+        if (extra->event->waitFlags & KERO_WAIT_ENDED) {
+            extra->flags |= TARGET_FLAG_EVENT_OVER;
+        }
+    } else {
+        extra->flags |= TARGET_FLAG_EVENT_OVER;
+    }
+    if ((extra->flags & TARGET_FLAG_EVENT_OVER) && g_levelData->player == NULL) {
+        extra->flags &= 0xFC;
+        extra->state = TARGET_STATE_WAITING;
+    }
+}
+
+/* TickTarget, TARGET_STATE_RESET. */
+static inline void TickTargetReset(Scene *scene, Actor *actor, TargetExtraData *extra) {
+    extra->timer = 0.0f;
+    ResetBonusBubble(g_currentActor);
+    g_currentActor->flags |= ACTOR_FLAG_HIDDEN;
+    extra->state = TARGET_STATE_WAITING;
+}
+
 /**
  * @note Address: 0x800742EC
  * @note Size: 0x25C
  * @note Match: 100%
  *
- * Per-frame update of a Target (code 0x2A). State 0 waits for a frog to
+ * Per-frame update of a Target (code 0x2A), one helper per state as in the
+ * PS2 build. State 0 waits for a frog to
  * land in it (TickTargetIdle), 1 pulls the carried actor in while a timer runs, 2 lets the player go and starts the
  * actor's event, 3 waits for that event and for the player to be gone and 4
  * puts the carried actor back.
@@ -273,67 +345,17 @@ void TickTarget(Scene *scene, Actor *actor) {
     case TARGET_STATE_WAITING:
         TickTargetIdle(scene, actor, extra);
         break;
-    case TARGET_STATE_PULL_IN: {
-        f32 ease;
-        f32 height;
-        f32 lift;
-        Vec point;
-
-        if (!(extra->flags & TARGET_FLAG_ARMED)) {
-            extra->state = TARGET_STATE_LET_GO;
-            break;
-        }
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 2.5f) {
-            extra->timer = 0.0f;
-            extra->state = TARGET_STATE_LET_GO;
-            break;
-        }
-        g_currentActor->flags &= ~ACTOR_FLAG_HIDDEN;
-        ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
-        height = g_currentActor->extentMax.y;
-        lift = height * g_currentActor->scale.y;
-        point = actor->pos;
-        point.y -= lift;
-        point.y = (2.0f * height + 0.3f) * ease + point.y;
-        ((BonusBubbleExtraData *) g_currentActorExtra)->base = point;
+    case TARGET_STATE_PULL_IN:
+        TickTargetPullIn(scene, actor, extra);
         break;
-    }
-    case TARGET_STATE_LET_GO: {
-        Actor *caught = extra->caught;
-        ModelExtraData *caughtExtra = caught->extraData;
-
-        caughtExtra->velocity.z = 0.0f;
-        caughtExtra->velocity.y = 0.0f;
-        caughtExtra->velocity.x = 0.0f;
-        if (extra->flags & TARGET_FLAG_ARMED) {
-            HitBonusBubble(g_currentActor, extra->caught, &extra->caught->pos);
-        }
-        AbandonGroundMovement(caught, caughtExtra);
-        extra->caught = NULL;
-        StartActorEventFiber(actor, 0, &extra->event);
-        extra->timer = 0.0f;
-        extra->state = TARGET_STATE_WAIT_EVENT;
+    case TARGET_STATE_LET_GO:
+        TickTargetLetGo(scene, actor, extra);
         break;
-    }
     case TARGET_STATE_WAIT_EVENT:
-        if (extra->event != NULL) {
-            if (extra->event->waitFlags & KERO_WAIT_ENDED) {
-                extra->flags |= TARGET_FLAG_EVENT_OVER;
-            }
-        } else {
-            extra->flags |= TARGET_FLAG_EVENT_OVER;
-        }
-        if ((extra->flags & TARGET_FLAG_EVENT_OVER) && g_levelData->player == NULL) {
-            extra->flags &= 0xFC;
-            extra->state = TARGET_STATE_WAITING;
-        }
+        TickTargetWaitEvent(scene, actor, extra);
         break;
     case TARGET_STATE_RESET:
-        extra->timer = 0.0f;
-        ResetBonusBubble(g_currentActor);
-        g_currentActor->flags |= ACTOR_FLAG_HIDDEN;
-        extra->state = TARGET_STATE_WAITING;
+        TickTargetReset(scene, actor, extra);
         break;
     }
 }
