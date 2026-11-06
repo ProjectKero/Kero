@@ -6,7 +6,6 @@
     python tools/build_test.py --name mytest   # build_nm/mytest (default: test_<date>_<time>)
     python tools/build_test.py --short-movies 30   # cut cutscenes to 30 frames
     python tools/build_test.py --trap          # trap every function we have not decompiled
-    python tools/build_test.py --trace         # TRACE() calls print through OSReport
 
 The build is the all-source one (tools/build_nm.py): our C for every
 decompiled unit, NonMatching ones included, plus dtk's retail assembly for
@@ -48,12 +47,11 @@ def main():
     ap.add_argument('--trap', action='store_true', help='trap every function that is still retail assembly')
     ap.add_argument('--short-movies', type=int, metavar='N', help='cut every movie to N frames (disc folder only)')
     ap.add_argument('--no-build', action='store_true', help='reuse the last build_nm link instead of rebuilding')
-    ap.add_argument('--trace', action='store_true', help='print TRACE() output through OSReport (include/game/DebugTrace.h)')
     args = ap.parse_args()
 
     name = args.name or datetime.datetime.now().strftime('test_%Y_%m_%d_%H%M')
     if not args.no_build:
-        run([sys.executable, 'tools/build_nm.py', '-j', str(args.j), *(['--trace'] if args.trace else [])])
+        run([sys.executable, 'tools/build_nm.py', '-j', str(args.j)])
     if not os.path.exists(DOL):
         sys.exit('no %s: run without --no-build' % DOL)
 

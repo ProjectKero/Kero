@@ -132,12 +132,6 @@ parser.add_argument(
     help="with --non-matching, also link NonMatching objects from source (runs our own code)",
 )
 parser.add_argument(
-    "--trace",
-    dest="trace",
-    action="store_true",
-    help="with --all-source, define KERO_TRACE so TRACE() (include/game/DebugTrace.h) prints via OSReport",
-)
-parser.add_argument(
     "--warn",
     dest="warn",
     type=str,
@@ -228,10 +222,6 @@ if args.map:
     config.ldflags.append("-mapunused")
     # config.ldflags.append("-listclosure") # For Wii linkers
 
-if args.trace:
-    if not args.all_source:
-        sys.exit("--trace requires --all-source")
-
 # Use for any additional files that should cause a re-configure when modified
 config.reconfig_deps = []
 
@@ -280,9 +270,6 @@ elif args.warn == "off":
     cflags_base.append("-W off")
 elif args.warn == "error":
     cflags_base.append("-W error")
-
-if args.trace:
-    cflags_base.append("-DKERO_TRACE=1")
 
 # Metrowerks library flags
 # Game code: retail pools string literals read-only (short ones in .sdata2,
