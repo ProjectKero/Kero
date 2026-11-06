@@ -592,6 +592,13 @@ static inline void SetLevelFadeColor(LevelData *level, f32 r, f32 g) {
     level->fadeColor[3] = 1.0f;
 }
 
+/* Puts back the held and trg fields saved before a muted phase call; `slot`
+ * is a PlayerState.padSlotIndex. */
+static inline void RestorePadInput(LevelData *level, s8 slot, u32 held, u32 trg) {
+    level->pads[slot]->held = held;
+    level->pads[slot]->trg = trg;
+}
+
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
@@ -696,9 +703,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                     level->pads[activeSlot]->held = 0;
                     newState = g_strokePlayPhaseHandlers[level->subState](ctx, level->pads[activeSlot], 0.033333335f);
 
-                    /* Artificial: no-op cast, kept for register allocation. */
-                    level->pads[(s8) activeSlot]->held = savedHeld;
-                    level->pads[(s8) activeSlot]->trg = savedTrg;
+                    RestorePadInput(level, activeSlot, savedHeld, savedTrg);
                 } else {
                     newState = g_strokePlayPhaseHandlers[level->subState](ctx, level->pads[activeSlot], 0.033333335f);
                 }
