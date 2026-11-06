@@ -790,9 +790,8 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done);
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
  *
- * Artificial: the locals' declaration order, the slot colour read through
- * three byte pointers set up before the loop, and the retry flag of the
- * inlined FitShotToTarget living here (`done`), kept for register
+ * Artificial: the locals' declaration order and the slot colour read
+ * through three byte pointers set up before the loop, kept for register
  * allocation.
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
