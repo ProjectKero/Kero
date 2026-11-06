@@ -1112,34 +1112,6 @@ s32 TestNodeBoxVsCorners(Actor *node, Vec *corners) {
     return mask == 0;
 }
 
-/* SubVecXZ(dst, a, b), returning dst->x squared.
- * Artificial: SubVecXZ split around the read of dst->x, so its z store
- * comes after that read and the caller reloads dst->x later; kept for
- * register allocation (retail's EdgeNearAxisXZ reloads x but not z). */
-static inline f32 SubVecXZSquareX(register Vec *dst, register Vec *a, register Vec *b) {
-    f32 x;
-    register f32 ax;
-    register f32 az;
-    register f32 bx;
-    register f32 bz;
-
-    asm {
-        psq_l  ax, 0(a), 1, 0
-        psq_l  bx, 0(b), 1, 0
-        psq_l  az, 8(a), 1, 0
-        psq_l  bz, 8(b), 1, 0
-        ps_sub ax, ax, bx
-        ps_sub az, az, bz
-        psq_st ax, 0(dst), 0, 0
-    }
-    x = dst->x;
-    asm {
-        psq_st az, 8(dst), 1, 0
-    }
-    x = x * x;
-    return x;
-}
-
 /* Whether the edge from `a` to `b` (in a capsule's frame) comes within
  * `radiusSq` (squared) of the capsule's axis in XZ. An edge wholly below
  * `bottom` or wholly above `top` never does. */
@@ -1147,8 +1119,7 @@ static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiu
     Vec delta;
     f32 lenSq;
     f32 distSq;
-    f32 az;
-    f32 dz;
+    f32 t;
 
     if (a->y < bottom && b->y < bottom) {
         return FALSE;
@@ -1156,23 +1127,15 @@ static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiu
     if (a->y > top && b->y > top) {
         return FALSE;
     }
-    lenSq = SubVecXZSquareX(&delta, b, a);
-    dz = delta.z;
-    lenSq += dz * dz;
+    SubVecXZ(&delta, b, a);
+    lenSq = SquareLengthXZ(&delta);
     if (lenSq < kSegmentIntersectEpsilon) {
         distSq = LengthSqXZ(a->z, a->x);
     } else {
-        /* `top` (dead after the band test) holds t, the projection of the
-         * origin onto the edge. Artificial: reusing the parameter makes t a
-         * split web, kept for register allocation. */
-        top = delta.x;
-        top *= a->x;
-        az = a->z;
-        top = dz * az + top;
-        top = -top;
-        if (top <= kSegmentIntersectZero) {
-            distSq = LengthSqXZ(az, a->x);
-        } else if (top >= lenSq) {
+        t = -DotVecXZ(&delta, a);
+        if (t <= kSegmentIntersectZero) {
+            distSq = LengthSqXZ(a->z, a->x);
+        } else if (t >= lenSq) {
             distSq = LengthSqXZ(b->z, b->x);
         } else {
             distSq = (-delta.z * a->x + delta.x * a->z) * ComputeXZInverseDistance(&delta.x);

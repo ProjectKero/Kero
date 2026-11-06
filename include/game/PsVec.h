@@ -831,6 +831,46 @@ PSVEC_INLINE f32 SquareDistVec(register Vec *a, register Vec *b) {
 #endif
 }
 
+/* a.x * b.x + a.z * b.z. */
+PSVEC_INLINE f32 DotVecXZ(register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 ax;
+    register f32 az;
+    register f32 bx;
+    register f32 bz;
+
+    ax = a->x;
+    az = a->z;
+    bx = b->x;
+    bz = b->z;
+    asm {
+        fmuls   ax, ax, bx
+        fmadds  ax, az, bz, ax
+    }
+    return ax;
+#else // clang-format on
+    return a->x * b->x + a->z * b->z;
+#endif
+}
+
+/* v.x * v.x + v.z * v.z. */
+PSVEC_INLINE f32 SquareLengthXZ(register Vec *v) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 x;
+    register f32 z;
+
+    x = v->x;
+    z = v->z;
+    asm {
+        fmuls   x, x, x
+        fmadds  x, z, z, x
+    }
+    return x;
+#else // clang-format on
+    return v->x * v->x + v->z * v->z;
+#endif
+}
+
 /* (a->x - b->x)^2 + (a->z - b->z)^2: SquareDistVec in the ground plane */
 PSVEC_INLINE f32 SquareDistXZ(register Vec *a, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off
