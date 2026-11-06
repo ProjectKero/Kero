@@ -9,6 +9,7 @@
 #include "game/DecalDraws.h"
 #include "game/DrawCourseMeshNodeSlot.h"
 #include "game/IndexedElementArray.h"
+#include "game/KeroAssert.h"
 #include "game/SceneCamera.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
@@ -937,7 +938,6 @@ BOOL BuildCourseMeshRenderNode(CourseMesh *root, CourseMeshNode *node, s32 triCo
     node->max.z = -FLT_MAX;
     node->vertices = (CourseMeshVertex *) root->vertexPool->count;
     vertices = GetIndexedElementData(root->buildVertices);
-    /* Artificial: dead count, kept for register allocation. */
     for (k = j = 0; k < root->vertexRemapCount; k++) {
         if (root->vertexRemap[k] != 0) {
             CourseMeshVertex *dst = PushIndexedElement(root->vertexPool);
@@ -947,6 +947,7 @@ BOOL BuildCourseMeshRenderNode(CourseMesh *root, CourseMeshNode *node, s32 triCo
             j++;
         }
     }
+    KERO_ASSERT(j == vertexCount);
 
     for (i = 0; i < 64; i++) {
         if (node->slotMask & ((u64) 1 << i)) {
