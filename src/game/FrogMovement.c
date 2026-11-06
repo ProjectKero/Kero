@@ -1513,7 +1513,7 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     {
         s32 code = FindGroundHeight(actor, obj, 0);
         switch (code) {
-        case GROUND_HEIGHT_OCTREE:
+        case GROUND_HEIGHT_COURSE_MESH:
         case GROUND_HEIGHT_FLOOR:
         case GROUND_HEIGHT_STEPPABLE_NODE:
             SetMovementPose(actor, MOVEMENT_POSE_LAND_PATH_END); return;
@@ -1847,7 +1847,7 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
             SeatOnGround(actor, extra);
         }
 
-        if (FindGroundHeight(actor, extra, 0) == GROUND_HEIGHT_OCTREE) {
+        if (FindGroundHeight(actor, extra, 0) == GROUND_HEIGHT_COURSE_MESH) {
             s32 sel;
 
             extra->surface = g_scene->octree->cachedKind;
@@ -3385,7 +3385,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         void *hitOut;
         s32 kind = FindGroundHeight(actor, obj, &hitOut);
         switch (kind) {
-        case GROUND_HEIGHT_OCTREE:
+        case GROUND_HEIGHT_COURSE_MESH:
             if (g_scene->octree->cachedPlane.normal.y >= 0.25881904f) {
                 obj->flags |= MODEL_LANDED;
                 return;

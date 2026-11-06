@@ -63,7 +63,7 @@ s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos,
  * FindGroundHeightWithOctree) found under the actor. */
 typedef enum GroundHeightKind {
     GROUND_HEIGHT_NONE = -1,
-    GROUND_HEIGHT_OCTREE = 0,           /* a face of the course's octree */
+    GROUND_HEIGHT_COURSE_MESH = 0,      /* a face of the course mesh (found through its octree) */
     GROUND_HEIGHT_FLOOR = 1,            /* a probed floor (or a ceiling the actor came up through) */
     GROUND_HEIGHT_LIQUID = 2,           /* the surface of an ACTOR_FLAG_LIQUID node */
     GROUND_HEIGHT_STEPPABLE_NODE = 3,   /* a steppable node; FindGroundHeight stores it through `hitOut` */
