@@ -287,7 +287,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
         web->timer = 0.0f;
         web->amplitude = 0.0f;
         web->state = SPIDERWEB_DONE;
-        StartActorEvent(actor, 4);
+        StartActorEvent(actor, SPIDERWEB_EVENT_SETTLED);
         count = g_currentSaveSlot->webBounceCount;
         if (count < 50) {
             count++;
@@ -343,7 +343,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
         }
         ResetWalkerForLaunch(holder, 0, speed, angle);
         web->holder = NULL;
-        StartActorEvent(actor, 3);
+        StartActorEvent(actor, SPIDERWEB_EVENT_LAUNCHED);
     }
     return 0;
 }
@@ -374,7 +374,7 @@ void TickTrampoline(Scene *scene, Actor *actor) {
             web->timer = 0.0f;
             web->amplitude = web->depth;
             web->state = SPIDERWEB_REBOUND;
-            StartActorEvent(actor, 2);
+            StartActorEvent(actor, SPIDERWEB_EVENT_REBOUND);
         } else {
             /* Inline copy of GetActorShape: calling it changes this function's code. */
             SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->shapeIndex].shape, web->spoke,
@@ -502,7 +502,7 @@ s32 HitTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         web->depth = -0.5f;
         web->state = SPIDERWEB_PRESSING;
         web->holderDistance = 30.0f * DistanceBetween(&moverExtra->prevPos, &web->holder->pos);
-        StartActorEvent(target, 1);
+        StartActorEvent(target, SPIDERWEB_EVENT_LANDED);
         course = g_levelData->courseIndex;
         if (course == COURSE_FROSTICLE_1 || (u32) (course - COURSE_FROSTICLE_2) <= 1 || course == COURSE_FROSTICLE_4) {
             PlaySfxAtPositionB(SFX_FROSTICLE_TRAMPOLINE_PRESS, &mover->pos, 20.0f);

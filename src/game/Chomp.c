@@ -198,7 +198,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     player->pos = extra->owner->pos;
                     extra->flags |= GRABBER_FLAG_HOLDING;
                     extra->timer = 0.0f;
-                    StartActorEvent(actor, 1);
+                    StartActorEvent(actor, CHOMP_EVENT_GRAB);
                     ResetAnimationPlayback(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[0]; i++) {
                         AppendAnimationFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->shapeIndex, g_timedEventPhaseLogs.times0[i],
@@ -243,7 +243,7 @@ void TickChomp(Scene *scene, Actor *actor) {
 
             extra->timer += scene->frameDt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[2]) {
-                StartActorEvent(actor, 3);
+                StartActorEvent(actor, CHOMP_EVENT_SPIT_OVER);
                 ResetStepTracker(&g_timedEventPhaseLog);
                 extra->timer = 0.0f;
                 extra->startY = actor->pos.y;
@@ -284,7 +284,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 extra->flags &= ~GRABBER_FLAG_HOLDING;
                 PlaySfxAtPositionB(SFX_CHOMP_THROW, &actor->pos, 100.0f);
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 2);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, CHOMP_EVENT_THROWN);
                     return;
                 }
             }

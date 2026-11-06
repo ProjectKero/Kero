@@ -18,6 +18,13 @@ typedef enum ChompState {
     CHOMP_STATE_RESET = 5    /* plays the fourth log and puts the actor back home (also the state after Init) */
 } ChompState;
 
+/* The message a chomp passes its event script (StartKeroEvent's last argument). */
+typedef enum ChompEvent {
+    CHOMP_EVENT_GRAB = 1,      /* it takes the player */
+    CHOMP_EVENT_THROWN = 2,    /* it shoots the player out (with the throw sound) */
+    CHOMP_EVENT_SPIT_OVER = 3  /* the spit log is over */
+} ChompEvent;
+
 /* Actor.extraData of a code 0x1E actor (InitChomp): a launcher that
  * takes hold of the level's player when it comes close, holds it over the
  * actor for a while and shoots it out. */

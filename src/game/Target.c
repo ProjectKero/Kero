@@ -233,8 +233,8 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                 f32 lift;
 
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 0);
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, found + 1);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, TARGET_EVENT_CATCH_OR_RELEASE);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, found + TARGET_EVENT_BOX_FIRST);
                 }
                 lift = g_currentActor->extentMax.y * g_currentActor->scale.y;
                 point = actor->pos;
@@ -299,7 +299,7 @@ static inline void TickTargetLetGo(Scene *scene, Actor *actor, TargetExtraData *
     }
     AbandonGroundMovement(caught, caughtExtra);
     extra->caught = NULL;
-    StartActorEventFiber(actor, 0, &extra->event);
+    StartActorEventFiber(actor, TARGET_EVENT_CATCH_OR_RELEASE, &extra->event);
     extra->timer = 0.0f;
     extra->state = TARGET_STATE_WAIT_EVENT;
 }

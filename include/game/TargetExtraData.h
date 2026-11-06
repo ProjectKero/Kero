@@ -19,6 +19,12 @@ typedef enum TargetState {
     TARGET_STATE_RESET = 4             /* puts the bonus bubble away (also the state after Init) */
 } TargetState;
 
+/* The message a target passes its event script (StartKeroEvent's last argument). */
+typedef enum TargetEvent {
+    TARGET_EVENT_CATCH_OR_RELEASE = 0, /* a frog lands in one of its boxes (followed by BOX_FIRST + the box), and again when it is let go */
+    TARGET_EVENT_BOX_FIRST = 1         /* BOX_FIRST + n: the frog landed in box n */
+} TargetEvent;
+
 /* A Target (code 0x2A, Hypnotron and Planet Frosticle): a bullseye whose
  * rings (or boxes) score 30/50/70/100 for the frog that lands in them.
  * Only the fields TickTarget and its idle state touch are named. */

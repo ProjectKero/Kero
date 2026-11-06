@@ -13,6 +13,14 @@ struct Actor;
 #define SPIDERWEB_REBOUND 2  /* the web springs back, launching the holder */
 #define SPIDERWEB_DONE 3
 
+/* The message a spiderweb trampoline passes its event script (StartKeroEvent's last argument). */
+typedef enum SpiderwebEvent {
+    SPIDERWEB_EVENT_LANDED = 1,   /* a frog lands on it and starts sinking in */
+    SPIDERWEB_EVENT_REBOUND = 2,  /* the web springs back */
+    SPIDERWEB_EVENT_LAUNCHED = 3, /* the frog has been launched */
+    SPIDERWEB_EVENT_SETTLED = 4   /* six seconds later the web is at rest again */
+} SpiderwebEvent;
+
 /* TrampolineExtraData.state of a scripted web (code 0x13, TickTargetWeb); Trampoline.c's webs use SPIDERWEB_* above. */
 #define TARGET_WEB_STATE_IDLE 0
 #define TARGET_WEB_STATE_WAIT_LANDING 1 /* a frog is held; waits for it to land on a spoke */

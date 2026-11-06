@@ -66,7 +66,7 @@ void TickBubblePost(Scene *scene, Actor *actor) {
     case BUBBLE_POST_STATE_HIT: {
         u8 toggle;
 
-        StartActorEvent(actor, 0);
+        StartActorEvent(actor, BUBBLE_POST_EVENT_HIT);
 
         g_bubblePosts.toggle = (g_bubblePosts.toggle + 1);
         toggle = g_bubblePosts.toggle & 1;
@@ -74,9 +74,9 @@ void TickBubblePost(Scene *scene, Actor *actor) {
 
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             if (toggle != 0) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 1);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BUBBLE_POST_EVENT_TOGGLED_ON);
             } else {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BUBBLE_POST_EVENT_TOGGLED_OFF);
             }
         }
 
@@ -91,7 +91,7 @@ void TickBubblePost(Scene *scene, Actor *actor) {
         if (extra->timer >= 1.5f) {
             u32 flags;
 
-            StartActorEvent(actor, 3);
+            StartActorEvent(actor, BUBBLE_POST_EVENT_REARMED);
             flags = actor->flags;
             actor->flags = flags | ACTOR_FLAG_SOLID;
             extra->timer = 0.0f;
