@@ -11,4 +11,18 @@
 #define KERO_BYTESWAP(format, ptr) ((void) 0)
 #endif
 
+/* Colors are also moved around as packed 0xRRGGBBAA words, and GXColor's
+ * fields are ordered so a GXColor reads as that word (on the port, the
+ * fields run a, b, g, r in memory). Code that picks a packed word apart
+ * byte by byte goes through KERO_COLOR_BYTES(word), which gives its bytes
+ * in r, g, b, a order, and GXColor initializers are written
+ * KERO_GXCOLOR(r, g, b, a). */
+#ifdef KERO_PORT
+#define KERO_COLOR_BYTES(word) ((u8 *) &(u32) { __builtin_bswap32(*(u32 *) &(word)) })
+#define KERO_GXCOLOR(r, g, b, a) { a, b, g, r }
+#else
+#define KERO_COLOR_BYTES(word) ((u8 *) &(word))
+#define KERO_GXCOLOR(r, g, b, a) { r, g, b, a }
+#endif
+
 #endif

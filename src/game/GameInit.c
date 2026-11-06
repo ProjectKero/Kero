@@ -3,6 +3,7 @@
 #include <dolphin/dvd.h>
 #include <dolphin/card.h>
 
+#include "game/ByteSwap.h"
 #include "game/GameSystem.h"
 #include "game/GameInit.h"
 #include "doom/z_zone.h"
@@ -19,7 +20,7 @@ __declspec(section ".sdata2")
 const struct {
     GXColor color;
     u8 pad[4];
-} kCopyClearColor = {{0, 0x80, 0xa0, 0}, {0, 0, 0, 0}};
+} kCopyClearColor = {KERO_GXCOLOR(0, 0x80, 0xa0, 0), {0, 0, 0, 0}};
 
 /**
  * @note Address: 0x8012F68C

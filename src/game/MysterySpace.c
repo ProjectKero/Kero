@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ByteSwap.h"
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/MysterySpaceExtraData.h"
@@ -589,7 +590,7 @@ void DrawBalloonString(Actor *node, void *item) {
             }
         }
         list = *g_renderState.drawItemList;
-        color = (u8 *) &list.defaultChanColor;
+        color = KERO_COLOR_BYTES(list.defaultChanColor);
         list.defaultChanColor.packed = (color[0] << 24) | ((color[1] << 16) & 0xFF0000) | (color[2] << 8)
             | (u8) (255.0f * alpha);
         SetDrawItemList(&list);

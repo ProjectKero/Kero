@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <dolphin/mtx.h>
 
+#include "game/ByteSwap.h"
 #include "game/PsVec.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
@@ -853,7 +854,7 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
  * reads the same atlas values from a precomputed DrawGlyphParams.
  */
 void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v) {
-    u8 *colorBytes = (u8 *) &cursor->color;
+    u8 *colorBytes = KERO_COLOR_BYTES(cursor->color);
     s16 duU = (cursor->advance * atlas->atlasCellWidth);
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);

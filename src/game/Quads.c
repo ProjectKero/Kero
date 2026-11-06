@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ByteSwap.h"
 #include "game/Quads.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
@@ -49,7 +50,7 @@ void DrawFloatUvRectQuad(FloatUvRect *rect, f32 depth) {
  * DrawFloatUvRectQuad with a per-vertex color (`color` is RGBA).
  */
 void DrawColoredFloatUvRectQuad(FloatUvRect *rect, u32 color, f32 depth) {
-    u8 *c = (u8 *) &color;
+    u8 *c = KERO_COLOR_BYTES(color);
     u8 r = c[0];
     u8 g = c[1];
     u8 b = c[2];
@@ -157,7 +158,7 @@ void DrawQuad(TexturedRect *rect, s32 depth) {
  * 0xRRGGBBAA word, read byte by byte.
  */
 void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color) {
-    u8 *c = (u8 *) &color;
+    u8 *c = KERO_COLOR_BYTES(color);
     u8 r = c[0];
     u8 g = c[1];
     u8 b = c[2];
@@ -342,7 +343,7 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s16 du) {
  */
 void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32 dy) {
     TexturedRect r = *rect;
-    u8 *rgba = (u8 *) &color;
+    u8 *rgba = KERO_COLOR_BYTES(color);
     u8 alpha, blue, green, red;
 
     red = rgba[0];
@@ -556,7 +557,7 @@ void DrawQuadAtPointsF(TexturedRect *uvRect, s32 x0, s32 y0, s32 x1, s32 y1, s32
  */
 void DrawColoredQuadAtCorners(TexturedRect *uvRect, s16 depth, u32 color, s32 x0, s32 y0, s32 x1, s32 y1) {
     TexturedRect r = *uvRect;
-    u8 *colorBytes = (u8 *) &color;
+    u8 *colorBytes = KERO_COLOR_BYTES(color);
     u8 alpha, blue, green, red;
 
     red = colorBytes[0];

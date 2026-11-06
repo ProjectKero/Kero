@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <dolphin/card.h>
 
+#include "game/ByteSwap.h"
 #include "game/TextureCatalog.h"
 #include "game/SaveSlotSelect.h"
 #include "game/SaveSlotSelectPhases.h"
@@ -2082,8 +2083,8 @@ PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s32 x, s32 y, s32 selected) 
  * DrawLanguageSelectMenu as `(0xFF, 0xFF)`.
  */
 void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
-    u8 *top = (u8 *) &colorTop;
-    u8 *bottom = (u8 *) &colorBottom;
+    u8 *top = KERO_COLOR_BYTES(colorTop);
+    u8 *bottom = KERO_COLOR_BYTES(colorBottom);
 
     BindTexture(NO_TEXTURE);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);

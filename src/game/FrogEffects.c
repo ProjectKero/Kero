@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
+#include "game/ByteSwap.h"
 #include "game/ParticleEmitter.h"
 #include "game/ParticleTasks.h"
 #include "game/GameState.h"
@@ -402,7 +403,7 @@ s32 TickSplash(ParticleEmitter *task, f32 dt) {
  */
 void DrawRingStrip(s32 rowIndex, s32 color, f32 outer, f32 inner, f32 height, f32 fade) {
     s16 *row = g_ringUvRows[rowIndex];
-    u8 *rgba = (u8 *) &color;
+    u8 *rgba = KERO_COLOR_BYTES(color);
     f32 angle;
     f32 sine;
     f32 cosine;
