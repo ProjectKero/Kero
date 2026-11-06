@@ -32,7 +32,6 @@
 #include "game/FrontEnd.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
-#include "game/ProbeCardStatus.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "zlib/crc32.h"
 #include "game/GameState.h"
@@ -478,10 +477,10 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
  * @note Address: 0x8009D334
  * @note Size: 0xB0
  *
- * The out-of-line copy of ClassifyCardProbe.
- *
- * Artificial: written out rather than calling the inline, kept for the
- * stack frame layout.
+ * Probes `channel`'s Memory Card and classifies the result for the save
+ * screens' `cardStatus`: 1 ready (caching its memSize/sectorSize in
+ * `state`), 2 wrong device, 3 no card or a fatal error, 0 busy or anything
+ * else. This file's own calls are inlined (-inline auto); SaveScreen calls it.
  */
 s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel) {
     s32 memSize;
@@ -616,7 +615,7 @@ s32 SaveSlotPhaseProbeCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapsed
         return SAVE_SLOT_SELECT_PHASE_EXIT_TO_FRONT_END;
     }
 
-    status = ClassifyCardProbe(state, 0);
+    status = ProbeCardStatus(state, 0);
     if (state->cardStatus != status) {
         state->cardStatus = status;
         switch (status) {
@@ -1106,7 +1105,7 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         state->widget->flags = (state->widget->flags & ~WIDGET_FLAG_HIDDEN);
         OpenSaveSlotConfirm(state, 0);
     }
-    switch (ClassifyCardProbe(state, 0)) {
+    switch (ProbeCardStatus(state, 0)) {
     case 3:
         state->messageKind = 1;
         /* fallthrough */
@@ -1342,7 +1341,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
         OpenSaveSlotConfirm(state, 1);
         break;
     case 1:
-        cardStatus = ClassifyCardProbe(state, 0);
+        cardStatus = ProbeCardStatus(state, 0);
         if (cardStatus >= 2 || cardStatus < 0) {
             result = SAVE_SLOT_SELECT_PHASE_INIT;
         }
