@@ -525,9 +525,6 @@ s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
  * spline (the segment index counts up as the knots are passed and wraps at
  * the loop length), the carrier is moved there, and its basis is turned to
  * face along the move once that is long enough. Returns 0.
- *
- * Artificial: the spline parameter goes through GetCarrierSplineAParam
- * rather than GetCarrierSplineParam, kept for code generation.
  */
 s32 UpdateDinoBirdState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, ModelExtraData *owner) {
     f32 t;
