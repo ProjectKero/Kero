@@ -186,6 +186,24 @@ void UpdateHubCharacterWalkPose(Actor *actor, ModelExtraData *extra, f32 dt) {
     }
 }
 
+/* Face texture for each of the posed character's animations: 9 while
+ * striking or leaving the pose (5, 8), 11 while holding it (6, 7), and
+ * the plain face 1 otherwise. */
+static inline s32 PosedFaceFrame(s32 anim) {
+    switch (anim) {
+    case 5:
+        return 9;
+    case 6:
+    case 7:
+        return 11;
+    case 8:
+        return 9;
+    case 0:
+    default:
+        return 1;
+    }
+}
+
 /**
  * @note Address: 0x80047DA8
  * @note Size: 0x210
@@ -229,29 +247,8 @@ void UpdateHubPosedCharacter(Actor *actor, ModelExtraData *extra, f32 dt) {
                 break;
             }
         }
-        switch (extra->animIndex) {
-        case 5:
-            frame = 9;
-            break;
-        case 6:
-        case 7:
-            frame = 11;
-            break;
-        case 8:
-            frame = 9;
-            break;
-        case 0:
-        default:
-            frame = 1;
-            break;
-        }
-        /* Artificial: SetFaceFrame written out, kept for code generation. */
-        {
-            ParsedBlobHeader *link = extra->link;
-            DrawItemList *face = GetTextureCacheSlot(g_renderState.texBindingCache, link->recordTable[5]->firstPrimitive.textureId);
-
-            face->items->texIndex = frame + link->firstTexIndex;
-        }
+        frame = PosedFaceFrame(extra->animIndex);
+        SetFaceFrame(extra, frame);
         AdvanceAnimTimerAndEvaluate(actor, dt);
         ScaleAddVec(&actor->pos, &actor->rot[2], extra->rootDelta.y, &actor->pos);
         break;
