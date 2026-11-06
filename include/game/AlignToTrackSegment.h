@@ -30,9 +30,9 @@ typedef struct AttachPointSpan {
  * takes the direction between its two track-segment attach points onto the
  * direction of the track segment the cursor (track + 0x7E) is on: from the
  * previous node to the cursor's node, the first segment while the cursor is
- * still at the start. Returns 0, turning nothing, when that segment is
- * degenerate, else 1. */
-static inline s32 AlignActorToTrackSegment(Actor *actor, ModelExtraData *obj) {
+ * still at the start. Returns FALSE, turning nothing, when that segment is
+ * degenerate. */
+static inline BOOL AlignActorToTrackSegment(Actor *actor, ModelExtraData *obj) {
     MotionSweep *track = obj->sweep;
     Vec *nodes = (Vec *) track->path->data;
     AttachPointSpan span;
@@ -51,19 +51,19 @@ static inline s32 AlignActorToTrackSegment(Actor *actor, ModelExtraData *obj) {
         SubVec(&span.to, &nodes[cursor], prev);
     }
     if (NormalizeVec3(&span.to) < 1e-07f) {
-        return 0;
+        return FALSE;
     }
     CrossVec(&span.dir, &span.to, &span.from);
     NormalizeVec3(&span.from);
     AxisAngleToMtx44(rotMtx, &span.from, ArcCosPoly(DotVec(&span.dir, &span.to)));
     TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
-    return 1;
+    return TRUE;
 }
 
 /* The same turn, but toward the direction the actor has just moved: from
  * where the actor was at the start of this frame (prevPos) to where it is now.
- * Returns 0, turning nothing, when the actor has not moved, else 1. */
-static inline s32 AlignActorToMotion(Actor *actor, ModelExtraData *obj) {
+ * Returns FALSE, turning nothing, when the actor has not moved. */
+static inline BOOL AlignActorToMotion(Actor *actor, ModelExtraData *obj) {
     AttachPointSpan span;
     Mtx44 rotMtx;
 
@@ -72,13 +72,13 @@ static inline s32 AlignActorToMotion(Actor *actor, ModelExtraData *obj) {
 
     SubVec(&span.to, &actor->pos, &obj->prevPos);
     if (NormalizeVec3(&span.to) < 1e-07f) {
-        return 0;
+        return FALSE;
     }
     CrossVec(&span.dir, &span.to, &span.from);
     NormalizeVec3(&span.from);
     AxisAngleToMtx44(rotMtx, &span.from, ArcCosPoly(DotVec(&span.dir, &span.to)));
     TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
-    return 1;
+    return TRUE;
 }
 
 #endif
