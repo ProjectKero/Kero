@@ -17,6 +17,7 @@
 #include "game/KeroVM.h"
 #include "game/SceneViewCameras.h"
 #include "game/Vec3Math.h"
+#include "game/DistanceXZBetween.h"
 #include "game/SceneCamera.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/UnitAxes.h"
@@ -178,7 +179,7 @@ typedef enum AttractSubstate {
 } AttractSubstate;
 
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
-static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
+static void FitShotToTarget(LevelData *level);
 
 /* The course for attract-mode step `step`, or NULL outside steps 0-3. */
 static inline AttractCourse *GetAttractCourseEntry(s8 step) {
@@ -946,9 +947,8 @@ static inline AttractCourse *GetAttractCourse(void) {
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
  *
- * Artificial: the locals' declaration order, the course and slot-marker
- * inline helpers and the shot setup written out here, kept for register
- * allocation.
+ * Artificial: the locals' declaration order and the course and slot-marker
+ * inline helpers, kept for register allocation.
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
@@ -1097,22 +1097,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
             level->aimCharge = 0.0f;
             level->sweep.windScale = rec->preset.params[3];
-            {
-                f32 dist;
-                Vec delta;
-                u8 *teePos;
-
-                SubVecXZ(&delta, &level->aimFrom, &level->aimTarget);
-                dist = ComputeXZDistance(&delta.x);
-                if (dist < 2.0f) {
-                    lv->flags |= LEVEL_FLAG_WHIFF;
-                } else {
-                    lv->flags &= ~LEVEL_FLAG_WHIFF;
-                }
-
-                teePos = (u8 *) &level->sweep.landing;
-                FitShotToTarget(level, dist, teePos);
-            }
+            FitShotToTarget(level);
 
             if (level->sweep.path != NULL) {
                 FreeIndexedElementArray(level->sweep.path);
@@ -1866,12 +1851,26 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
     }
 }
 
-/* Lowers the shot until its arc reaches `dist`: the speed that lands it
- * there, capped at the maximum; a steep shot that would hit the ground
- * before its apex is flattened by ten degrees and solved again. */
-static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
+/* Sets LEVEL_FLAG_WHIFF when the aim target is under 2.0f away on the
+ * ground, then lowers the shot until its arc reaches the target: the speed
+ * that lands it there, capped at the maximum; a steep shot that would hit the
+ * ground before its apex is flattened by ten degrees and solved again.
+ * The same as stroke play's FitShotToTarget. */
+static void FitShotToTarget(LevelData *level) {
+    f32 dist;
+    u8 *teePos;
+    s32 done;
+
+    dist = DistanceXZBetween(&level->aimFrom, &level->aimTarget);
+    if (dist < 2.0f) {
+        level->flags |= LEVEL_FLAG_WHIFF;
+    } else {
+        level->flags &= ~LEVEL_FLAG_WHIFF;
+    }
+
+    teePos = (u8 *) &level->sweep.landing;
     for (;;) {
-        s32 done = 1;
+        done = 1;
 
         if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
             f32 sinV;
@@ -1883,9 +1882,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
             SinCosPoly(&sinV, &cosV, -level->sweep.angle);
             gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
             if (gate > 0.0f) {
-                f32 quotient = (9.81f * level->sweep.gravityScale) / gate;
-
-                level->sweep.speed = dist * FastSqrt(quotient);
+                level->sweep.speed = dist * FastSqrt((9.81f * level->sweep.gravityScale) / gate);
                 if (level->flags & LEVEL_FLAG_WHIFF) {
                     break;
                 }

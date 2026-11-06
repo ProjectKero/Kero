@@ -24,6 +24,7 @@
 #include "game/SceneViewCameras.h"
 #include "game/SceneCamera.h"
 #include "game/Vec3Math.h"
+#include "game/DistanceXZBetween.h"
 #include "game/UnitAxes.h"
 #include "game/TextLinePair.h"
 #include "game/WidgetRecords.h"
@@ -155,14 +156,6 @@ GXColor g_strokePlaySlotColors[8] = {
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex);
 static void FitShotToTarget(LevelData *level);
-
-/* The distance from `b` to `a` in the XZ plane. */
-static inline f32 DistanceXZBetween(Vec *a, Vec *b) {
-    Vec delta;
-
-    SubVecXZ(&delta, a, b);
-    return ComputeXZDistance(&delta.x);
-}
 
 /* The distance from `b` to `a`. */
 static inline f32 DistanceBetween(Vec *a, Vec *b) {
