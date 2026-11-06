@@ -103,6 +103,11 @@ typedef struct {
 } PackedField1A;
 
 
+/* Stores `task` in particle node `owner`'s task slot `index`. */
+static inline void SetParticleTask(void *owner, s32 index, void *task) {
+    ((Actor *) owner)->particleTasks[index] = task;
+}
+
 /**
  * @note Address: 0x8002A34C
  * @note Size: 0xC
@@ -2328,9 +2333,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
     u8 *owner = (u8 *) stack[-4];
     s32 slotIdx = stack[-3];
     ParticleTask *task = AllocParticleTask(stack[-2], owner + 0x38, NULL, 0, 0x70);
-
-    /* Artificial: particleTasks[slotIdx], addressed by byte offset. */
-    *(void **) (owner + offsetof(Actor, particleTasks) + slotIdx * 4) = task;
+    SetParticleTask(owner, slotIdx, task);
 
     if (task != NULL) {
         ParticleTemplate *tmpl = GetKeroResource(record->vm, stack[-1]);
@@ -2356,9 +2359,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *st
     u8 *owner = (u8 *) stack[-5];
     s32 slotIdx = stack[-4];
     ParticleTask *task = AllocParticleTask(stack[-3], owner + 0x38, NULL, 0, 0x70);
-
-    /* Artificial: particleTasks[slotIdx], addressed by byte offset. */
-    *(void **) (owner + offsetof(Actor, particleTasks) + slotIdx * 4) = task;
+    SetParticleTask(owner, slotIdx, task);
 
     if (task != NULL) {
         PackedParticleTemplate *tmpl = GetKeroResource(record->vm, stack[-2]);

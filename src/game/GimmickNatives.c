@@ -107,6 +107,11 @@ u32 gap_05_80167D44_data[1] = {
     0x00000000,
 };
 
+/* Stores `task` in particle node `owner`'s task slot `index`. */
+static inline void SetParticleTask(void *owner, s32 index, void *task) {
+    ((Actor *) owner)->particleTasks[index] = task;
+}
+
 /**
  * @note Address: 0x8002F2C8
  * @note Size: 0x28
@@ -715,8 +720,7 @@ void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, s32 *stack) {
     void *task;
 
     task = AllocParticleTask(stack[-2], &owner->pos, (ParticleTaskTickFn) UpdateDelayedEmitter, (s32) UpdateEmitterParticles, 0x70);
-    /* Artificial: particleTasks[idx3], addressed by byte offset. */
-    *(void **) ((u8 *) owner + idx3 * 4 + offsetof(Actor, particleTasks)) = task;
+    SetParticleTask(owner, idx3, task);
 
     if (task != NULL) {
         InitTaskFromSpawnTemplate(task, GetKeroResource(dest->vm, stack[-1]));
@@ -2126,9 +2130,7 @@ void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, s32 *stack) {
 
     if (actor != NULL) {
         ParticleTask *task = AllocParticleTask(stack[-3], &base->pos, NULL, 0, 0x70);
-
-        /* Artificial: particleTasks[index], addressed by byte offset. */
-        *(void **) ((u8 *) base + offsetof(Actor, particleTasks) + index * 4) = task;
+        SetParticleTask(base, index, task);
 
         if (task != NULL) {
             ApplySpawnTemplateToTask(task, GetKeroResource(record->vm, stack[-2]));
@@ -2165,9 +2167,7 @@ void OpSpawnQuadParticleTask(KeroFiber *record, s32 *stack) {
     if (actor != NULL) {
         f32 k2;
         QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
-
-        /* Artificial: particleTasks[index], addressed by byte offset. */
-        *(void **) ((u8 *) base + offsetof(Actor, particleTasks) + index * 4) = task;
+        SetParticleTask(base, index, task);
 
         if (task != NULL) {
             QuadParticleTemplate *tmpl;
@@ -2264,9 +2264,7 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
     if (actor != NULL) {
         f32 k2;
         QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
-
-        /* Artificial: particleTasks[index], addressed by byte offset. */
-        *(void **) ((u8 *) base + offsetof(Actor, particleTasks) + index * 4) = task;
+        SetParticleTask(base, index, task);
 
         if (task != NULL) {
             QuadParticleTemplate *tmpl;
@@ -2361,9 +2359,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, s32 *stack) {
     s32 index = stack[-3];
     ParticleTask *task = AllocParticleTask(stack[-2], &base->pos, (ParticleTaskTickFn) UpdateParticleBoxEmitter, 0, 0x70);
     Actor *src;
-
-    /* Artificial: particleTasks[index], addressed by byte offset. */
-    *(void **) ((u8 *) base + offsetof(Actor, particleTasks) + index * 4) = task;
+    SetParticleTask(base, index, task);
 
     if (task != NULL) {
         ApplySpawnTemplateToTask(task, GetKeroResource(record->vm, stack[-1]));
