@@ -1693,7 +1693,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
 
             switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
             case PATH_GROUND_PLATFORM:
-            event_10:
+            descend_probing:
                 SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                 return;
             case PATH_GROUND_PATH_END: {
@@ -1705,7 +1705,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
                 Vec *probe = &trajectoryPos;
 
                 if (GroundHeightAbove(probe, &best) && best < actor->pos.y) {
-                    goto event_10;
+                    goto descend_probing;
                 }
 
                 actorNode = g_scene->octree;
@@ -1728,11 +1728,11 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
                 }
             }
             /* fallthrough */
-            case 1: {
+            case PATH_GROUND_SOLID: {
                 StandUprightInPose(actor, MOVEMENT_POSE_LAND_PROBED);
                 break;
             }
-            case 0:
+            case PATH_GROUND_NONE:
                 break;
             }
         }
