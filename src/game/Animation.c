@@ -705,9 +705,345 @@ static inline u32 AnimationTick(AnimationNodeState *state) {
     return (s32) (ANIMATION_TICKS_PER_SECOND * state->time);
 }
 
-/* Artificial: identity, kept for register allocation. */
-static inline f32 PassF32(f32 x) {
-    return x;
+/* UpdateAnimationNode, ANIMATION_KIND_TRACKS: steps a target (or the view) along its position and rotation keyframe tracks. */
+static inline void UpdateTracksAnimation(AnimationNodeState *state, f32 dt) {
+    Actor *target = state->target;
+    u32 tick;
+
+    if (target != NULL) {
+        Vec pos;
+        Quaternion rot;
+        Mtx44 mtx;
+        u32 last;
+
+        state->time += dt;
+        tick = (s32) (ANIMATION_TICKS_PER_SECOND * state->time);
+
+        if (state->u.tracks.pos.keys != NULL) {
+            last = GetVecTrackLastFrame(&state->u.tracks.pos);
+
+            EvaluateVecTrack(&pos, &state->u.tracks.pos, tick > last ? last : tick);
+            if (target == ANIMATION_TARGET_VIEW) {
+                Vec *eye = &g_scene->activeView->camera.eye;
+
+                eye->x = pos.x;
+                eye->y = pos.z;
+                eye->z = pos.y;
+            } else {
+                target->pos.x = pos.x;
+                target->pos.y = pos.z;
+                target->pos.z = pos.y;
+            }
+        }
+
+        if (state->u.tracks.rot.keys != NULL) {
+            last = GetQuatTrackLastFrame(&state->u.tracks);
+
+            tick = tick > last ? last : tick;
+            EvaluateQuatTrack(&rot, &state->u.tracks, tick);
+            QuatToMtx44(mtx, &rot);
+            if (target == ANIMATION_TARGET_VIEW) {
+                SceneCamera *camera = &g_scene->activeView->camera;
+
+                camera->right.x = mtx[0][0];
+                camera->right.y = mtx[2][0];
+                camera->right.z = mtx[1][0];
+                camera->up.x = mtx[0][1];
+                camera->up.y = mtx[2][1];
+                camera->up.z = mtx[1][1];
+                camera->forward.x = -mtx[0][2];
+                camera->forward.y = -mtx[2][2];
+                camera->forward.z = -mtx[1][2];
+            } else {
+                target->rot[0].x = mtx[0][0];
+                target->rot[0].y = mtx[2][0];
+                target->rot[0].z = mtx[1][0];
+                target->rot[1].x = mtx[0][1];
+                target->rot[1].y = mtx[2][1];
+                target->rot[1].z = mtx[1][1];
+                target->rot[2].x = -mtx[0][2];
+                target->rot[2].y = -mtx[2][2];
+                target->rot[2].z = -mtx[1][2];
+                target->flags |= ACTOR_FLAG_ROTATED;
+            }
+        }
+    }
+}
+
+/* UpdateAnimationNode, ANIMATION_KIND_FOV: eases the view's field of view between two ticks. */
+static inline void UpdateFovAnimation(AnimationNodeState *state, f32 dt) {
+    void *target = state->target;
+
+    if (target != NULL) {
+        u32 tick;
+
+        state->time += dt;
+        tick = AnimationTick(state);
+
+        if (target == ANIMATION_TARGET_VIEW && tick >= state->u.fov.startTick) {
+            SceneView *view = g_scene->activeView;
+            f32 fov;
+
+            if (AnimationTick(state) < state->u.fov.endTick) {
+                f32 t = (tick - state->u.fov.startTick) / (f32) (state->u.fov.endTick - state->u.fov.startTick);
+
+                fov = state->u.fov.from * (1.0f - t) + state->u.fov.to * t;
+            } else {
+                fov = state->u.fov.to;
+            }
+            if (view->fovY != fov) {
+                view->fovY = fov;
+                UpdateSceneViewProjection(view);
+            }
+        }
+    }
+}
+
+/* UpdateAnimationNode, ANIMATION_KIND_SWAY: bobs the parent model's vertical offset on a sine wave. */
+static inline void UpdateSwayAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
+    Actor *parent = node->parent;
+
+    if (parent != NULL) {
+        ModelExtraData *slot = parent->extraData;
+
+        if (slot != NULL) {
+            s32 turns;
+
+            state->u.sway.phase = dt * state->u.sway.rate + state->u.sway.phase;
+            turns = (state->u.sway.phase / (2.0f * PI_F));
+            if (abs(turns) >= 1) {
+                state->u.sway.phase = state->u.sway.phase - (2.0f * PI_F) * turns;
+            }
+            state->u.sway.offset = state->u.sway.amplitude * SinPoly(state->u.sway.phase);
+            if (parent->subtype == MODEL_MODE_PROP) {
+                slot->verticalOffset = state->u.sway.offset;
+            } else {
+                slot->verticalOffset = state->u.sway.offset + state->u.sway.base;
+            }
+        }
+    }
+}
+
+/* UpdateAnimationNode, ANIMATION_KIND_SLIDE: moves the parent (or a local target) along the slide from `from` to `to`. */
+static inline void UpdateSlideAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
+    if (node->parent != NULL && ANIMATION_IS_RUNNING(state)) {
+        f32 progress = StepAnimationProgress(state, dt);
+        Vec delta;
+        Vec next;
+
+        LerpVec3(&next, &state->u.slide.from, &state->u.slide.to, progress);
+        SubVec(&delta, &next, &state->u.slide.current);
+        state->u.slide.current = next;
+        if (state->flags & ANIMATION_FLAG_LOCAL) {
+            AddVecInPlace(&((LocalAnimationTarget *) state->target)->position, &delta);
+        } else {
+            TranslateCollisionTree(node->parent, &delta, FALSE);
+        }
+    }
+}
+
+/* UpdateAnimationNode, ANIMATION_KIND_TURN: turns the parent (or a local target) along the slerp from `from` to `to`. */
+static inline void UpdateTurnAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
+    if (node->parent != NULL && ANIMATION_IS_RUNNING(state)) {
+        f32 progress = StepAnimationProgress(state, dt);
+        Mtx44 mtx;
+        Quaternion step;
+        Quaternion turned;
+
+        QuatSlerp(&step, &state->u.turn.from, &state->u.turn.to, progress);
+        NormalizeQuat(&step, &step);
+        ConjugateQuatInPlace(&state->u.turn.last);
+        QuatMultiply(&turned, &step, &state->u.turn.last);
+        state->u.turn.last = step;
+        QuatToMtx44(mtx, &turned);
+        if (state->flags & ANIMATION_FLAG_LOCAL) {
+            Vec *direction = &((LocalAnimationTarget *) state->target)->direction;
+
+            RotatePoint(direction, direction, mtx);
+        } else {
+            RotateCollisionTree(node->parent, mtx, FALSE);
+        }
+    }
+}
+
+/* UpdateAnimationNode, ANIMATION_KIND_SPIN: spins the parent (or a local target) about an axis. */
+static inline void UpdateSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
+    f32 progress = StepAnimationProgress(state, dt);
+    Mtx44 mtx;
+    Quaternion quat;
+    AxisAngle axisAngle;
+
+    axisAngle.axis.x = state->u.spin.axis.x;
+    axisAngle.axis.y = state->u.spin.axis.y;
+    axisAngle.axis.z = state->u.spin.axis.z;
+    axisAngle.angle = state->u.spin.angle * progress;
+    AxisAngleToQuat(&quat, &axisAngle);
+    QuatToMtx44(mtx, &quat);
+    if (state->flags & ANIMATION_FLAG_LOCAL) {
+        Vec *direction = &((LocalAnimationTarget *) state->target)->direction;
+
+        RotatePoint(direction, direction, mtx);
+    } else {
+        Actor *parent = node->parent;
+
+        if (parent != NULL) {
+            TransformAndNormalizeVectors(mtx, &parent->rot[0], &parent->rot[0], 3);
+            parent->flags |= ACTOR_FLAG_ROTATED;
+        }
+    }
+}
+
+/* UpdateAnimationNode, ANIMATION_KIND_SNAP_TO_TRIANGLE: seats the target on a triangle of the parent's vertices. */
+static inline void UpdateSnapToTriangleAnimation(Actor *node, AnimationNodeState *state) {
+    Actor *target = state->target;
+    Actor *parent = node->parent;
+
+    if (target != NULL && parent != NULL) {
+        Vec corners[3];
+
+        GetAttachPointPositions(parent, 3, state->u.snap.vertices, corners, 0);
+        ComputeTriangleNormal(&target->rot[1], &corners[0], &corners[1], &corners[2]);
+        ComputeNormalizedDelta(&target->rot[0], &corners[0], &corners[2]);
+        CrossVec(&target->rot[0], &target->rot[1], &target->rot[2]);
+        CrossVec(&target->rot[1], &target->rot[2], &target->rot[0]);
+        target->flags |= ACTOR_FLAG_ROTATED;
+        target->pos.x = (1.0f / 3.0f) * (corners[2].x + (corners[0].x + corners[1].x));
+        target->pos.y = (1.0f / 3.0f) * (corners[2].y + (corners[0].y + corners[1].y));
+        target->pos.z = (1.0f / 3.0f) * (corners[2].z + (corners[0].z + corners[1].z));
+    }
+}
+
+/* UpdateAnimationNode, ANIMATION_KIND_PLACE: puts the target at a point in the parent's frame. */
+static inline void UpdatePlaceAnimation(Actor *node, AnimationNodeState *state) {
+    Actor *target = state->target;
+    Actor *parent = node->parent;
+
+    if (target != NULL && parent != NULL) {
+        f32 frame[16];
+
+        BuildNodeFrame(frame, parent);
+        TransformPoint(&target->pos, &state->u.place.point, frame);
+    }
+}
+
+/* UpdateAnimationNode, ANIMATION_KIND_PLACE_ROTATED: puts the target at a point in the parent's frame and turns its basis with it. */
+static inline void UpdatePlaceRotatedAnimation(Actor *node, AnimationNodeState *state) {
+    Actor *target = state->target;
+    Actor *parent = node->parent;
+
+    if (target != NULL && parent != NULL) {
+        f32 frame[16];
+
+        BuildNodeFrame(frame, parent);
+        if (state->flags & ANIMATION_FLAG_LOCAL) {
+            LocalAnimationTarget *local = (LocalAnimationTarget *) target;
+
+            switch (local->kind) {
+            case 2:
+                break;
+            case 1:
+                TransformPoint(&local->position, &state->u.place.point, frame);
+                break;
+            case 3:
+                RotatePoint(&local->direction, &state->u.place.localDirection, frame);
+                break;
+            }
+        } else {
+            TransformPoint(&target->pos, &state->u.place.point, frame);
+            RotateVectors(frame, &target->rot[0], &state->u.place.direction, 3);
+            target->flags |= ACTOR_FLAG_ROTATED;
+        }
+    }
+}
+
+/* UpdateAnimationNode, ANIMATION_KIND_CURVE: steps a target (or the view) along a curve of position and angles. */
+static inline void UpdateCurveAnimation(AnimationNodeState *state, f32 dt) {
+    Actor *target = state->target;
+
+    if (target != NULL) {
+        f32 frame;
+
+        state->time += dt;
+        frame = 30.0f * state->time;
+        if (state->u.curve.keyCount > 0 && state->u.curve.keys != NULL) {
+            Mtx44 mtx;
+            f32 values[6];
+
+            if (frame > state->u.curve.lastFrame) {
+                frame = state->u.curve.lastFrame;
+            }
+            EvaluateCurveChannel(&state->u.curve, 6, values, frame);
+            RotZXYToMtx44(mtx, PI_F * values[4] / 180.0f, PI_F * values[3] / 180.0f, PI_F * values[5] / 180.0f);
+            if (target == ANIMATION_TARGET_VIEW) {
+                SceneCamera *camera = &g_scene->activeView->camera;
+
+                camera->eye.x = values[0];
+                camera->eye.y = values[1];
+                camera->eye.z = values[2];
+                camera->right.x = mtx[0][0];
+                camera->right.y = mtx[0][1];
+                camera->right.z = mtx[0][2];
+                camera->up.x = mtx[1][0];
+                camera->up.y = mtx[1][1];
+                camera->up.z = mtx[1][2];
+                camera->forward.x = mtx[2][0];
+                camera->forward.y = mtx[2][1];
+                camera->forward.z = mtx[2][2];
+            } else {
+                target->pos.x = values[0];
+                target->pos.y = values[1];
+                target->pos.z = values[2];
+                target->rot[0].x = mtx[0][0];
+                target->rot[0].y = mtx[0][1];
+                target->rot[0].z = mtx[0][2];
+                target->rot[1].x = mtx[1][0];
+                target->rot[1].y = mtx[1][1];
+                target->rot[1].z = mtx[1][2];
+                target->rot[2].x = mtx[2][0];
+                target->rot[2].y = mtx[2][1];
+                target->rot[2].z = mtx[2][2];
+                target->flags |= ACTOR_FLAG_ROTATED;
+            }
+        }
+    }
+}
+
+/* UpdateAnimationNode, ANIMATION_KIND_SEQUENCE: starts the next timer run of a sequence once the current one is done. */
+static inline void UpdateSequenceAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
+    AnimationSequence *seq = &state->u.sequence;
+
+    if (seq->count != 0 && (state->flags & ANIMATION_FLAG_DONE) && (seq->index != 0 || seq->repeatsLeft != 0)
+        && seq->durations[seq->index] > 0.0f) {
+        if (seq->index == 0 && seq->repeatsLeft > 0) {
+            seq->repeatsLeft--;
+        }
+        state->flags &= ~ANIMATION_FLAG_DONE;
+        state->time = 0.0f;
+        state->duration = seq->durations[seq->index];
+        seq->index = (seq->index + 1) % seq->count;
+    }
+}
+
+/* UpdateAnimationNode, ANIMATION_KIND_UV_ROTATE: turns a texture matrix. */
+static inline void UpdateUvRotateAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
+    if (state->u.uv.texture != NULL) {
+        DrawItemRecord *entry;
+        f32 sinA;
+        f32 cosA;
+
+        SinCosPoly(&sinA, &cosA, state->u.uv.angle);
+        entry = &state->u.uv.texture->items[state->u.uv.entry];
+        entry->indMtx00 = state->u.uv.m[0] * cosA + state->u.uv.m[1] * sinA;
+        entry->indMtx10 = -state->u.uv.m[0] * sinA + state->u.uv.m[1] * cosA;
+        entry->indMtx01 = state->u.uv.m[2] * cosA + state->u.uv.m[3] * sinA;
+        entry->indMtx11 = -state->u.uv.m[2] * sinA + state->u.uv.m[3] * cosA;
+        state->u.uv.angle = state->u.uv.rate * dt + state->u.uv.angle;
+        if (state->u.uv.angle > (2.0f * PI_F)) {
+            state->u.uv.angle -= (2.0f * PI_F);
+        } else if (state->u.uv.angle < -(2.0f * PI_F)) {
+            state->u.uv.angle += (2.0f * PI_F);
+        }
+    }
 }
 
 /**
@@ -739,329 +1075,45 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
     case ANIMATION_KIND_TRANSITION:
         UpdateTransitionAnimation(node, state, scene->frameDt);
         break;
-    case ANIMATION_KIND_TRACKS: {
-        f32 dt = scene->frameDt;
-        u32 tick;
-        Actor *target = state->target;
-
-        if (target != NULL) {
-            u32 last;
-            Mtx44 mtx;
-            Quaternion rot;
-            Vec pos;
-
-            state->time += dt;
-            tick = AnimationTick(state);
-
-            if (state->u.tracks.pos.keys != NULL) {
-                last = GetVecTrackLastFrame(&state->u.tracks.pos);
-
-                EvaluateVecTrack(&pos, &state->u.tracks.pos, tick > last ? last : tick);
-                if (target == ANIMATION_TARGET_VIEW) {
-                    Vec *eye = &g_scene->activeView->camera.eye;
-
-                    eye->x = pos.x;
-                    eye->y = pos.z;
-                    eye->z = pos.y;
-                } else {
-                    target->pos.x = pos.x;
-                    target->pos.y = pos.z;
-                    target->pos.z = pos.y;
-                }
-            }
-
-            if (state->u.tracks.rot.keys != NULL) {
-                last = GetQuatTrackLastFrame(&state->u.tracks);
-
-                tick = tick > last ? last : tick;
-                EvaluateQuatTrack(&rot, &state->u.tracks, tick);
-                QuatToMtx44(mtx, &rot);
-                if (target == ANIMATION_TARGET_VIEW) {
-                    SceneCamera *camera = &g_scene->activeView->camera;
-
-                    camera->right.x = mtx[0][0];
-                    camera->right.y = mtx[2][0];
-                    camera->right.z = mtx[1][0];
-                    camera->up.x = mtx[0][1];
-                    camera->up.y = mtx[2][1];
-                    camera->up.z = mtx[1][1];
-                    camera->forward.x = -mtx[0][2];
-                    camera->forward.y = -mtx[2][2];
-                    camera->forward.z = -mtx[1][2];
-                } else {
-                    target->rot[0].x = mtx[0][0];
-                    target->rot[0].y = mtx[2][0];
-                    target->rot[0].z = mtx[1][0];
-                    target->rot[1].x = mtx[0][1];
-                    target->rot[1].y = mtx[2][1];
-                    target->rot[1].z = mtx[1][1];
-                    target->rot[2].x = -mtx[0][2];
-                    target->rot[2].y = -mtx[2][2];
-                    target->rot[2].z = -mtx[1][2];
-                    target->flags |= ACTOR_FLAG_ROTATED;
-                }
-            }
-        }
+    case ANIMATION_KIND_TRACKS:
+        UpdateTracksAnimation(state, scene->frameDt);
         break;
-    }
-    case ANIMATION_KIND_FOV: {
-        f32 dt = scene->frameDt;
-        void *target = state->target;
-
-        if (target != NULL) {
-            u32 tick;
-
-            state->time += dt;
-            tick = AnimationTick(state);
-
-            if (target == ANIMATION_TARGET_VIEW && tick >= state->u.fov.startTick) {
-                SceneView *view = g_scene->activeView;
-                f32 fov;
-
-                if (AnimationTick(state) < state->u.fov.endTick) {
-                    f32 t = (tick - state->u.fov.startTick) / (f32) (state->u.fov.endTick - state->u.fov.startTick);
-
-                    fov = state->u.fov.from * (1.0f - t) + state->u.fov.to * t;
-                } else {
-                    fov = state->u.fov.to;
-                }
-                if (view->fovY != fov) {
-                    view->fovY = fov;
-                    UpdateSceneViewProjection(view);
-                }
-            }
-        }
+    case ANIMATION_KIND_FOV:
+        UpdateFovAnimation(state, scene->frameDt);
         break;
-    }
-    case ANIMATION_KIND_SWAY: {
-        f32 dt = scene->frameDt;
-        ModelExtraData *slot;
-        Actor *parent = node->parent;
-
-        if (parent != NULL) {
-            slot = parent->extraData;
-            if (slot != NULL) {
-                s32 turns;
-
-                state->u.sway.phase = dt * state->u.sway.rate + state->u.sway.phase;
-                turns = (state->u.sway.phase / (2.0f * PI_F));
-                if (abs(turns) >= 1) {
-                    state->u.sway.phase = state->u.sway.phase - (2.0f * PI_F) * turns;
-                }
-                state->u.sway.offset = state->u.sway.amplitude * SinPoly(state->u.sway.phase);
-                if (parent->subtype == MODEL_MODE_PROP) {
-                    slot->verticalOffset = state->u.sway.offset;
-                } else {
-                    slot->verticalOffset = state->u.sway.offset + state->u.sway.base;
-                }
-            }
-        }
+    case ANIMATION_KIND_SWAY:
+        UpdateSwayAnimation(node, state, scene->frameDt);
         break;
-    }
-    case ANIMATION_KIND_SLIDE: {
-        f32 dt = PassF32(scene->frameDt);
-
-        if (node->parent != NULL && ANIMATION_IS_RUNNING(state)) {
-            f32 progress = StepAnimationProgress(state, dt);
-            Vec next;
-            Vec delta;
-
-            LerpVec3(&next, &state->u.slide.from, &state->u.slide.to, progress);
-            SubVec(&delta, &next, &state->u.slide.current);
-            state->u.slide.current = next;
-            if (state->flags & ANIMATION_FLAG_LOCAL) {
-                AddVecInPlace(&((LocalAnimationTarget *) state->target)->position, &delta);
-            } else {
-                TranslateCollisionTree(node->parent, &delta, FALSE);
-            }
-        }
+    case ANIMATION_KIND_SLIDE:
+        UpdateSlideAnimation(node, state, scene->frameDt);
         break;
-    }
-    case ANIMATION_KIND_TURN: {
-        f32 dt = PassF32(scene->frameDt);
-
-        if (node->parent != NULL && ANIMATION_IS_RUNNING(state)) {
-            f32 progress = StepAnimationProgress(state, dt);
-            Quaternion turned;
-            Quaternion step;
-            Mtx44 mtx;
-
-            QuatSlerp(&step, &state->u.turn.from, &state->u.turn.to, progress);
-            NormalizeQuat(&step, &step);
-            ConjugateQuatInPlace(&state->u.turn.last);
-            QuatMultiply(&turned, &step, &state->u.turn.last);
-            state->u.turn.last = step;
-            QuatToMtx44(mtx, &turned);
-            if (state->flags & ANIMATION_FLAG_LOCAL) {
-                Vec *direction = &((LocalAnimationTarget *) state->target)->direction;
-
-                RotatePoint(direction, direction, mtx);
-            } else {
-                RotateCollisionTree(node->parent, mtx, FALSE);
-            }
-        }
+    case ANIMATION_KIND_TURN:
+        UpdateTurnAnimation(node, state, scene->frameDt);
         break;
-    }
-    case ANIMATION_KIND_SPIN: {
-        f32 dt = scene->frameDt;
-        f32 progress = StepAnimationProgress(state, dt);
-        AxisAngle axisAngle;
-        Quaternion quat;
-        Mtx44 mtx;
-
-        axisAngle.axis.x = state->u.spin.axis.x;
-        axisAngle.axis.y = state->u.spin.axis.y;
-        axisAngle.axis.z = state->u.spin.axis.z;
-        axisAngle.angle = state->u.spin.angle * progress;
-        AxisAngleToQuat(&quat, &axisAngle);
-        QuatToMtx44(mtx, &quat);
-        if (state->flags & ANIMATION_FLAG_LOCAL) {
-            Vec *direction = &((LocalAnimationTarget *) state->target)->direction;
-
-            RotatePoint(direction, direction, mtx);
-        } else {
-            Actor *parent = node->parent;
-
-            if (parent != NULL) {
-                TransformAndNormalizeVectors(mtx, &parent->rot[0], &parent->rot[0], 3);
-                parent->flags |= ACTOR_FLAG_ROTATED;
-            }
-        }
+    case ANIMATION_KIND_SPIN:
+        UpdateSpinAnimation(node, state, scene->frameDt);
         break;
-    }
-    case ANIMATION_KIND_SNAP_TO_TRIANGLE: {
-        Actor *target = state->target;
-        Actor *parent = node->parent;
-
-        if (target != NULL && parent != NULL) {
-            Vec corners[3];
-
-            GetAttachPointPositions(parent, 3, state->u.snap.vertices, corners, 0);
-            ComputeTriangleNormal(&target->rot[1], &corners[0], &corners[1], &corners[2]);
-            ComputeNormalizedDelta(&target->rot[0], &corners[0], &corners[2]);
-            CrossVec(&target->rot[0], &target->rot[1], &target->rot[2]);
-            CrossVec(&target->rot[1], &target->rot[2], &target->rot[0]);
-            target->flags |= ACTOR_FLAG_ROTATED;
-            target->pos.x = (1.0f / 3.0f) * (corners[2].x + (corners[0].x + corners[1].x));
-            target->pos.y = (1.0f / 3.0f) * (corners[2].y + (corners[0].y + corners[1].y));
-            target->pos.z = (1.0f / 3.0f) * (corners[2].z + (corners[0].z + corners[1].z));
-        }
+    case ANIMATION_KIND_SNAP_TO_TRIANGLE:
+        UpdateSnapToTriangleAnimation(node, state);
         break;
-    }
-    case ANIMATION_KIND_PLACE: {
-        Actor *target = state->target;
-        Actor *parent = node->parent;
-
-        if (target != NULL && parent != NULL) {
-            f32 frame[16];
-
-            BuildNodeFrame(frame, parent);
-            TransformPoint(&target->pos, &state->u.place.point, frame);
-        }
+    case ANIMATION_KIND_PLACE:
+        UpdatePlaceAnimation(node, state);
         break;
-    }
-    case ANIMATION_KIND_PLACE_ROTATED: {
-        Actor *target = state->target;
-        Actor *parent = node->parent;
-
-        if (target != NULL && parent != NULL) {
-            f32 frame[16];
-
-            BuildNodeFrame(frame, parent);
-            if (state->flags & ANIMATION_FLAG_LOCAL) {
-                LocalAnimationTarget *local = (LocalAnimationTarget *) target;
-
-                switch (local->kind) {
-                case 2:
-                    break;
-                case 1:
-                    TransformPoint(&local->position, &state->u.place.point, frame);
-                    break;
-                case 3:
-                    RotatePoint(&local->direction, &state->u.place.localDirection, frame);
-                    break;
-                }
-            } else {
-                TransformPoint(&target->pos, &state->u.place.point, frame);
-                RotateVectors(frame, &target->rot[0], &state->u.place.direction, 3);
-                target->flags |= ACTOR_FLAG_ROTATED;
-            }
-        }
+    case ANIMATION_KIND_PLACE_ROTATED:
+        UpdatePlaceRotatedAnimation(node, state);
         break;
-    }
-    case ANIMATION_KIND_CURVE: {
-        f32 dt = scene->frameDt;
-        Actor *target = state->target;
-
-        if (target != NULL) {
-            f32 frame;
-
-            state->time += dt;
-            frame = 30.0f * state->time;
-            if (state->u.curve.keyCount > 0 && state->u.curve.keys != NULL) {
-                f32 values[6];
-                Mtx44 mtx;
-
-                if (frame > state->u.curve.lastFrame) {
-                    frame = state->u.curve.lastFrame;
-                }
-                EvaluateCurveChannel(&state->u.curve, 6, values, frame);
-                RotZXYToMtx44(mtx, PI_F * values[4] / 180.0f, PI_F * values[3] / 180.0f, PI_F * values[5] / 180.0f);
-                if (target == ANIMATION_TARGET_VIEW) {
-                    SceneCamera *camera = &g_scene->activeView->camera;
-
-                    camera->eye.x = values[0];
-                    camera->eye.y = values[1];
-                    camera->eye.z = values[2];
-                    camera->right.x = mtx[0][0];
-                    camera->right.y = mtx[0][1];
-                    camera->right.z = mtx[0][2];
-                    camera->up.x = mtx[1][0];
-                    camera->up.y = mtx[1][1];
-                    camera->up.z = mtx[1][2];
-                    camera->forward.x = mtx[2][0];
-                    camera->forward.y = mtx[2][1];
-                    camera->forward.z = mtx[2][2];
-                } else {
-                    target->pos.x = values[0];
-                    target->pos.y = values[1];
-                    target->pos.z = values[2];
-                    target->rot[0].x = mtx[0][0];
-                    target->rot[0].y = mtx[0][1];
-                    target->rot[0].z = mtx[0][2];
-                    target->rot[1].x = mtx[1][0];
-                    target->rot[1].y = mtx[1][1];
-                    target->rot[1].z = mtx[1][2];
-                    target->rot[2].x = mtx[2][0];
-                    target->rot[2].y = mtx[2][1];
-                    target->rot[2].z = mtx[2][2];
-                    target->flags |= ACTOR_FLAG_ROTATED;
-                }
-            }
-        }
+    case ANIMATION_KIND_CURVE:
+        UpdateCurveAnimation(state, scene->frameDt);
         break;
-    }
     case ANIMATION_KIND_SCROLL:
         UpdateScrollAnimation(node, state, scene->frameDt);
         break;
     case ANIMATION_KIND_FRAMES:
         UpdateFrameSequenceAnimation(node, state, scene->frameDt);
         break;
-    case ANIMATION_KIND_SEQUENCE: {
-        AnimationSequence *seq = &state->u.sequence;
-
-        if (seq->count != 0 && (state->flags & ANIMATION_FLAG_DONE) && (seq->index != 0 || seq->repeatsLeft != 0)
-            && seq->durations[seq->index] > 0.0f) {
-            if (seq->index == 0 && seq->repeatsLeft > 0) {
-                seq->repeatsLeft--;
-            }
-            state->flags &= ~ANIMATION_FLAG_DONE;
-            state->time = 0.0f;
-            state->duration = seq->durations[seq->index];
-            seq->index = (seq->index + 1) % seq->count;
-        }
+    case ANIMATION_KIND_SEQUENCE:
+        UpdateSequenceAnimation(node, state, scene->frameDt);
         break;
-    }
     case ANIMATION_KIND_KEYFRAME_TIMER:
         StepColorKeyframeAnimation(node, state, scene->frameDt);
         break;
@@ -1086,28 +1138,9 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
     case ANIMATION_KIND_FOLLOW:
         UpdateFollowAnimation(node, state, scene->frameDt);
         break;
-    case ANIMATION_KIND_UV_ROTATE: {
-        f32 dt = scene->frameDt;
-        if (state->u.uv.texture != NULL) {
-            f32 cosA;
-            f32 sinA;
-            DrawItemRecord *entry;
-
-            SinCosPoly(&sinA, &cosA, state->u.uv.angle);
-            entry = &state->u.uv.texture->items[state->u.uv.entry];
-            entry->indMtx00 = state->u.uv.m[0] * cosA + state->u.uv.m[1] * sinA;
-            entry->indMtx10 = -state->u.uv.m[0] * sinA + state->u.uv.m[1] * cosA;
-            entry->indMtx01 = state->u.uv.m[2] * cosA + state->u.uv.m[3] * sinA;
-            entry->indMtx11 = -state->u.uv.m[2] * sinA + state->u.uv.m[3] * cosA;
-            state->u.uv.angle = state->u.uv.rate * dt + state->u.uv.angle;
-            if (state->u.uv.angle > (2.0f * PI_F)) {
-                state->u.uv.angle -= (2.0f * PI_F);
-            } else if (state->u.uv.angle < -(2.0f * PI_F)) {
-                state->u.uv.angle += (2.0f * PI_F);
-            }
-        }
+    case ANIMATION_KIND_UV_ROTATE:
+        UpdateUvRotateAnimation(node, state, scene->frameDt);
         break;
-    }
     }
     return 0;
 }
