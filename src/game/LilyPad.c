@@ -224,14 +224,122 @@ inline f32 LilyPadRemainingTime(LilyPadExtraData *extra) {
     return 3.0f - extra->timer;
 }
 
+/* TickLilyPad, LILY_PAD_STATE_SWING_BACK. */
+static inline void TickLilyPadSwingBack(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
+    Actor *rider;
+    Mtx44 turn;
+    Mtx44 negShift;
+    Mtx44 posShift;
+    Mtx44 both;
+
+    rider = extra->rider;
+    extra->timer += scene->frameDt;
+    if (extra->timer >= extra->settleDuration) {
+        StartActorEvent(actor, 2);
+        extra->riderStartRot[0].x = actor->rot[0].x;
+        extra->riderStartRot[0].y = actor->rot[0].y;
+        extra->riderStartRot[0].z = actor->rot[0].z;
+        extra->riderStartRot[1].x = actor->rot[1].x;
+        extra->riderStartRot[1].y = actor->rot[1].y;
+        extra->riderStartRot[1].z = actor->rot[1].z;
+        extra->riderStartRot[2].x = actor->rot[2].x;
+        extra->riderStartRot[2].y = actor->rot[2].y;
+        extra->riderStartRot[2].z = actor->rot[2].z;
+        extra->timer = 0.0f;
+        extra->state = LILY_PAD_STATE_RELEASE;
+        return;
+    }
+    AxisAngleToMtx44(turn, &extra->axis, -extra->swingAngle * EvaluateEasingCurve(2, extra->timer, extra->settleDuration));
+    RotateVectors(turn, actor->rot, extra->riderStartRot, 3);
+    actor->flags |= ACTOR_FLAG_ROTATED;
+    Mtx44Identity(negShift);
+    Mtx44Identity(posShift);
+    negShift[3][0] = -actor->pos.x;
+    negShift[3][1] = -actor->pos.y;
+    negShift[3][2] = -actor->pos.z;
+    posShift[3][0] = actor->pos.x;
+    posShift[3][1] = actor->pos.y;
+    posShift[3][2] = actor->pos.z;
+    ConcatMtx44(both, negShift, turn);
+    ConcatMtx44(negShift, both, posShift);
+    TransformPoint(&rider->pos, &extra->riderOffset, negShift);
+    RotateVectors(turn, rider->rot, extra->riderRot, 3);
+    rider->flags |= ACTOR_FLAG_ROTATED;
+}
+
+/* TickLilyPad, LILY_PAD_STATE_RELEASE. */
+static inline void TickLilyPadRelease(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
+    Actor *rider;
+    Mtx44 oscillation;
+    f32 remaining;
+    f32 fade;
+    f32 wave;
+
+    rider = extra->rider;
+    if (extra->flags & LILY_PAD_FLAG_RIDER_ATTACHED) {
+        MotionSweep *riderRecord;
+
+        StartActorEvent(actor, 3);
+        riderRecord = ((ModelExtraData *) extra->rider->extraData)->sweep;
+        riderRecord->anchor.x = rider->rot[2].x;
+        riderRecord->anchor.y = 0.0f;
+        riderRecord->anchor.z = rider->rot[2].z;
+        ResetWalkerForLaunch(rider, 0, extra->launchSpeed, -0.7853982f);
+        extra->flags &= 0xFFFE;
+        extra->rider = NULL;
+    }
+    extra->timer += scene->frameDt;
+    remaining = LilyPadRemainingTime(extra);
+    if (remaining <= 0.0f) {
+        extra->timer = 0.0f;
+        extra->state = LILY_PAD_STATE_SETTLE;
+        return;
+    }
+    fade = remaining / 3.0f;
+    wave = SinPoly(5.0f * extra->timer);
+    fade *= wave;
+    AxisAngleToMtx44(oscillation, &extra->axis, -extra->swingAngle * fade);
+    RotateVectors(oscillation, actor->rot, extra->riderStartRot, 3);
+    actor->flags |= ACTOR_FLAG_ROTATED;
+}
+
+/* TickLilyPad, LILY_PAD_STATE_SETTLE. */
+static inline void TickLilyPadSettle(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
+    Mtx44 back;
+
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 1.5f) {
+        actor->rot[0].x = extra->baseRot[0].x;
+        actor->rot[0].y = extra->baseRot[0].y;
+        actor->rot[0].z = extra->baseRot[0].z;
+        actor->rot[1].x = extra->baseRot[1].x;
+        actor->rot[1].y = extra->baseRot[1].y;
+        actor->rot[1].z = extra->baseRot[1].z;
+        actor->rot[2].x = extra->baseRot[2].x;
+        actor->rot[2].y = extra->baseRot[2].y;
+        actor->rot[2].z = extra->baseRot[2].z;
+        extra->timer = 0.0f;
+        extra->state = LILY_PAD_STATE_IDLE;
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
+            return;
+        }
+    } else {
+        RotYToMtx44(back, extra->turn * (1.0f - extra->timer / 1.5f));
+        RotateVectors(back, actor->rot, extra->baseRot, 3);
+        actor->flags |= ACTOR_FLAG_ROTATED;
+        return;
+    }
+}
+
 /**
  * @note Address: 0x80053970
  * @note Size: 0x408
  * @note Match: 100%
  *
  * Per-frame update of a Lily Pad (code 0x04): it dips and swings under the
- * frog and flings it, by the state in its extra data. SWING_OUT is TickLilyPadSwingOut and
- * WOBBLE TickLilyPadWobble; the others are done here. SWING_BACK swings the rider back
+ * frog and flings it, by the state in its extra data, one helper per state
+ * (as in the PS2 build). SWING_BACK swings the rider back
  * the other way until the settle time is up, then fires event 2 and goes to
  * RELEASE. RELEASE lets the rider go (event 3, ResetWalkerForLaunch), then rocks the
  * actor with a fading oscillation until its time is up and goes to SETTLE.
@@ -240,13 +348,6 @@ inline f32 LilyPadRemainingTime(LilyPadExtraData *extra) {
  */
 void TickLilyPad(Scene *scene, Actor *actor) {
     LilyPadExtraData *extra = actor->extraData;
-    Actor *rider;
-    Mtx44 both;
-    Mtx44 posShift;
-    Mtx44 negShift;
-    Mtx44 turn;
-    Mtx44 oscillation;
-    Mtx44 back;
 
     switch (extra->state) {
     case LILY_PAD_STATE_SWING_OUT:
@@ -256,98 +357,14 @@ void TickLilyPad(Scene *scene, Actor *actor) {
         TickLilyPadWobble(scene, actor, extra);
         return;
     case LILY_PAD_STATE_SWING_BACK:
-        rider = extra->rider;
-        extra->timer += scene->frameDt;
-        if (extra->timer >= extra->settleDuration) {
-            StartActorEvent(actor, 2);
-            extra->riderStartRot[0].x = actor->rot[0].x;
-            extra->riderStartRot[0].y = actor->rot[0].y;
-            extra->riderStartRot[0].z = actor->rot[0].z;
-            extra->riderStartRot[1].x = actor->rot[1].x;
-            extra->riderStartRot[1].y = actor->rot[1].y;
-            extra->riderStartRot[1].z = actor->rot[1].z;
-            extra->riderStartRot[2].x = actor->rot[2].x;
-            extra->riderStartRot[2].y = actor->rot[2].y;
-            extra->riderStartRot[2].z = actor->rot[2].z;
-            extra->timer = 0.0f;
-            extra->state = LILY_PAD_STATE_RELEASE;
-            return;
-        }
-        AxisAngleToMtx44(turn, &extra->axis, -extra->swingAngle * EvaluateEasingCurve(2, extra->timer, extra->settleDuration));
-        RotateVectors(turn, actor->rot, extra->riderStartRot, 3);
-        actor->flags |= ACTOR_FLAG_ROTATED;
-        Mtx44Identity(negShift);
-        Mtx44Identity(posShift);
-        negShift[3][0] = -actor->pos.x;
-        negShift[3][1] = -actor->pos.y;
-        negShift[3][2] = -actor->pos.z;
-        posShift[3][0] = actor->pos.x;
-        posShift[3][1] = actor->pos.y;
-        posShift[3][2] = actor->pos.z;
-        ConcatMtx44(both, negShift, turn);
-        ConcatMtx44(negShift, both, posShift);
-        TransformPoint(&rider->pos, &extra->riderOffset, negShift);
-        RotateVectors(turn, rider->rot, extra->riderRot, 3);
-        rider->flags |= ACTOR_FLAG_ROTATED;
+        TickLilyPadSwingBack(scene, actor, extra);
         return;
-    case LILY_PAD_STATE_RELEASE: {
-        f32 remaining;
-        f32 fade;
-        f32 wave;
-
-        rider = extra->rider;
-        if (extra->flags & LILY_PAD_FLAG_RIDER_ATTACHED) {
-            MotionSweep *riderRecord;
-
-            StartActorEvent(actor, 3);
-            riderRecord = ((ModelExtraData *) extra->rider->extraData)->sweep;
-            riderRecord->anchor.x = rider->rot[2].x;
-            riderRecord->anchor.y = 0.0f;
-            riderRecord->anchor.z = rider->rot[2].z;
-            ResetWalkerForLaunch(rider, 0, extra->launchSpeed, -0.7853982f);
-            extra->flags &= 0xFFFE;
-            extra->rider = NULL;
-        }
-        extra->timer += scene->frameDt;
-        remaining = LilyPadRemainingTime(extra);
-        if (remaining <= 0.0f) {
-            extra->timer = 0.0f;
-            extra->state = LILY_PAD_STATE_SETTLE;
-            return;
-        }
-        fade = remaining / 3.0f;
-        wave = SinPoly(5.0f * extra->timer);
-        fade *= wave;
-        AxisAngleToMtx44(oscillation, &extra->axis, -extra->swingAngle * fade);
-        RotateVectors(oscillation, actor->rot, extra->riderStartRot, 3);
-        actor->flags |= ACTOR_FLAG_ROTATED;
+    case LILY_PAD_STATE_RELEASE:
+        TickLilyPadRelease(scene, actor, extra);
         return;
-    }
     case LILY_PAD_STATE_SETTLE:
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 1.5f) {
-            actor->rot[0].x = extra->baseRot[0].x;
-            actor->rot[0].y = extra->baseRot[0].y;
-            actor->rot[0].z = extra->baseRot[0].z;
-            actor->rot[1].x = extra->baseRot[1].x;
-            actor->rot[1].y = extra->baseRot[1].y;
-            actor->rot[1].z = extra->baseRot[1].z;
-            actor->rot[2].x = extra->baseRot[2].x;
-            actor->rot[2].y = extra->baseRot[2].y;
-            actor->rot[2].z = extra->baseRot[2].z;
-            extra->timer = 0.0f;
-            extra->state = LILY_PAD_STATE_IDLE;
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
-                return;
-            }
-        } else {
-            RotYToMtx44(back, extra->turn * (1.0f - extra->timer / 1.5f));
-            RotateVectors(back, actor->rot, extra->baseRot, 3);
-            actor->flags |= ACTOR_FLAG_ROTATED;
-            return;
-        }
-        break;
+        TickLilyPadSettle(scene, actor, extra);
+        return;
     }
 }
 
