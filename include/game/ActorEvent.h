@@ -23,9 +23,7 @@ static inline void StartActorEventFiber(Actor *actor, s32 index, KeroFiber **fib
 }
 
 /* Starts the course script's event, if the course has one, with message
- * `message` (a CourseEventMessage) and value `value`. A macro: the PS2 build
- * has no out-of-line copy, and on GC the static inline's extra level changes
- * the code at six call sites. */
+ * `message` (a CourseEventMessage) and value `value`. */
 #define StartCourseEvent(message, value)                                                       \
     do {                                                                                        \
         if (g_resolvedCourseHandle.courseEventId != 0) {                                        \

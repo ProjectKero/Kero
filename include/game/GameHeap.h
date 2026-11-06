@@ -16,8 +16,8 @@ static inline void *AllocFromGameHeap(s32 size) {
         (p) = NULL; \
     }
 
-/* Frees `p` when it is set and clears it (a statement: no trailing
- * semicolon needed, and no do-while wrapper, which would change the code). */
+/* Frees `p` when it is set and clears it (a plain if statement: no trailing
+ * semicolon needed). */
 #define FREE_IF_USED(p) \
     if ((p) != NULL) { \
         Z_Free(p); \

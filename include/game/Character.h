@@ -28,7 +28,7 @@ typedef enum Character {
     CHARACTER_KOSMO_2 = 16,           /* "adm2" */
     CHARACTER_GUMBAH_GOO = 17,        /* ガシャポン・ムック Gashapon Mukku, the first campaign's boss, "boss" */
     CHARACTER_KING_HIPPITY_HOP = 18,  /* 王様 Ōsama, "king" */
-    CHARACTER_CAPTAIN_OINKA = 19,     /* ブーチン Būchin (the PS2 version's replacement for the King), "booc" */
+    CHARACTER_CAPTAIN_OINKA = 19,     /* ブーチン Būchin, "booc" */
     CHARACTER_COUNT = 20
 } Character;
 

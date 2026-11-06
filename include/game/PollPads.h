@@ -5,8 +5,7 @@
 #include "game/GameSystem.h"
 
 /* Reads all four pads for one simulated tick: pad 0 is polled again only after the first tick, since
- * the frame already read it into g_padStatus. A macro: as a static inline it
- * changes UpdateVsArenaSetupState's catch-up loop. */
+ * the frame already read it into g_padStatus. */
 #define PollPads(pads, tick)              \
     do {                                  \
         if ((tick) > 0) {                 \

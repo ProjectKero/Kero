@@ -61,7 +61,7 @@ StreamBuffer *OpenStreamFile(char **path, char *mode) {
 
     FormatLangSuffixedFilename(filename, *path);
 
-    /* The slot search written out, as in the PS2 build's stream opener. */
+    /* Finds the first free stream slot. */
     for (slotIndex = 0; slotIndex < 4; slotIndex++) {
         if (!((1 << slotIndex) & g_streamBufferMask)) {
             break;
