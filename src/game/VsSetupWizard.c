@@ -705,9 +705,6 @@ static inline u8 GetOrderedPad(VsSetupWizard *wizard, int index) {
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
  *
- * Artificial: the pick-removal loop reusing `i`, and pickedGridIcon declared
- * in that block, kept for register allocation.
- *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `catchUpFrames` catch-up ticks of the phase machine (`phase`: the
  * ruleset picker, ASSIGN PLAYERS, SELECT A CHARACTER AND FROG, a
