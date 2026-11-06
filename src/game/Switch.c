@@ -124,9 +124,9 @@ static inline void TickSwitchLowering(Scene *scene, Actor *actor, SwitchExtraDat
         g_switchList.mode &= 1;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             if (g_switchList.mode != 0) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 5);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, SWITCH_EVENT_TOGGLED_ON);
             } else {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, SWITCH_EVENT_TOGGLED_OFF);
             }
         }
         course = g_levelData->courseIndex;
@@ -150,7 +150,7 @@ static inline void TickSwitchRaising(Scene *scene, Actor *actor, SwitchExtraData
         extra->platform->pos.y = extra->baseY;
         extra->rod->pos.y = 0.02f + extra->baseY;
         extra->state = SWITCH_STATE_WAIT_EVENT;
-        StartActorEventFiber(actor, 7, &extra->event);
+        StartActorEventFiber(actor, SWITCH_EVENT_RAISED, &extra->event);
         return;
     }
     extra->platform->pos.y = 0.15f * (extra->timer / 0.15f) + (extra->baseY - 0.15f);
@@ -166,7 +166,7 @@ static inline void TickSwitchWaitEvent(Scene *scene, Actor *actor, SwitchExtraDa
     } else {
         Actor *rod;
 
-        StartActorEvent(actor, 2);
+        StartActorEvent(actor, SWITCH_EVENT_REWARD);
         rod = extra->rod;
         ((ModelExtraData *) rod->extraData)->contact = extra->lift;
         rod->rot[1] = g_unitAxes[1];
@@ -260,7 +260,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
             anchorY = anchor->pos.y;
             moverY = mover->pos.y;
             if (anchorY - 1.0f < moverY && moverY < 1.0f + anchorY && carrierExtra->holding == 0) {
-                StartActorEvent(target, 1);
+                StartActorEvent(target, SWITCH_EVENT_PRESSED);
                 SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
                 carrierExtra->carried = mover;
                 carrierExtra->holding = 1;
@@ -308,7 +308,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
     if (carrierExtra->holding == 0) {
         target = carrierExtra->target;
         if (DistSqXZ(&item->pos, &target->pos) <= 2.25f) {
-            StartActorEvent(carrier, 1);
+            StartActorEvent(carrier, SWITCH_EVENT_PRESSED);
             SetMovementPose(item, MOVEMENT_POSE_CARRIED);
             itemExtra->carrier = carrier;
             carrierExtra->carried = item;

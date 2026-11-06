@@ -253,7 +253,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
                 extra->timer = 0.0f;
                 extra->state = BUBBLE_TOWER_STATE_CATCH;
             } else {
-                StartActorEvent(extra->center, 2);
+                StartActorEvent(extra->center, BUBBLE_TOWER_EVENT_SPIN);
                 extra->state = BUBBLE_TOWER_STATE_SPIN;
                 ((AnimationNodeState *) extra->shadow->extraData)->u.keys.index = 0;
                 PlaySfxAtPositionB(SFX_BUBBLE_TOWER_TURN_END, &extra->hub->pos, 20.0f);
@@ -543,8 +543,8 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             extra->flags &= ~BUBBLE_TOWER_FLAG_SKIP_CATCH;
         }
         if (((BombExtraData *) extra->spare->extraData)->target == NULL) {
-            StartActorEvent(extra->center, 3);
-            StartActorEvent(extra->center, 5);
+            StartActorEvent(extra->center, BUBBLE_TOWER_EVENT_THROWN);
+            StartActorEvent(extra->center, BUBBLE_TOWER_EVENT_RESET);
             if (extra->spare != NULL) {
                 ResetBomb(extra->spare);
             }
@@ -555,7 +555,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     case BUBBLE_TOWER_STATE_SETTLE:
         extra->timer += scene->frameDt;
         if (extra->timer >= 1.0f) {
-            StartActorEvent(extra->center, 5);
+            StartActorEvent(extra->center, BUBBLE_TOWER_EVENT_RESET);
             extra->state = BUBBLE_TOWER_STATE_RESET;
         } else {
             Actor *held;
@@ -699,7 +699,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
                 ring->top->flags &= ~ACTOR_FLAG_STEPPABLE;
                 return 0;
             }
-            StartActorEvent(center, 1);
+            StartActorEvent(center, BUBBLE_TOWER_EVENT_STEPPED_ON);
             ring->flags |= 1;
             ring->state = BUBBLE_TOWER_STATE_TURN_UP;
             mover->pos.y = 0.48f + ring->hub->pos.y;
@@ -717,9 +717,9 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             }
             if (closeToRing == 0) {
                 ring->flags |= BUBBLE_TOWER_FLAG_SKIP_CATCH;
-                StartActorEvent(ring->center, 7);
+                StartActorEvent(ring->center, BUBBLE_TOWER_EVENT_LANDED_AWAY);
             } else {
-                StartActorEvent(ring->center, 6);
+                StartActorEvent(ring->center, BUBBLE_TOWER_EVENT_LANDED_AT_RING);
             }
             return 1;
         }

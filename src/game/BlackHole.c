@@ -182,7 +182,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
         next->object = object;
         object->pos = next->dest->pos;
         next->timer = 0.0f;
-        StartActorEvent(next->dest, 2);
+        StartActorEvent(next->dest, BLACK_HOLE_EVENT_RECEIVE);
         next->state = BLACK_HOLE_STATE_RECEIVE;
         ctx->object = NULL;
         ctx->timer = 0.0f;
@@ -215,7 +215,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
     CrossVec(&basis[2], &basis[0], &basis[1]);
     NormalizeVec3(&basis[1]);
     if (SquareDistVec(&object->pos, &actor->pos) <= 2.25f && !(ctx->flags & BLACK_HOLE_FLAG_ARRIVAL_RAN)) {
-        StartActorEvent(ctx->dest, 5);
+        StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_NEAR);
         ctx->flags |= BLACK_HOLE_FLAG_ARRIVAL_RAN;
     }
     return 0;
@@ -263,8 +263,8 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
         object->rot[2].z = -object->rot[2].z;
         ResetWalkerForLaunch(object, 0, speed, -0.5235988f);
         ctx->object = NULL;
-        StartActorEvent(ctx->dest, 3);
-        StartActorEvent(ctx->dest, 5);
+        StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_LAUNCH);
+        StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_NEAR);
         if (ctx->effect != NULL) {
             ReleaseActor(g_scene->actorPool, ctx->effect);
             ctx->effect = NULL;
@@ -302,7 +302,7 @@ static inline void ShowBlackHoleParts(BlackHoleExtraData *ctx) {
 
 /* TickBlackHole, BLACK_HOLE_STATE_ENTER. */
 static inline void TickBlackHoleEnter(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
-    StartActorEvent(ctx->dest, 1);
+    StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_ENTER);
     ctx->timer = 0.0f;
     ctx->state = BLACK_HOLE_STATE_TRANSFER;
 }
@@ -333,7 +333,7 @@ static inline void TickBlackHoleClosing(Scene *scene, Actor *actor, BlackHoleExt
 
     ctx->timer += scene->frameDt;
     if (ctx->timer >= 1.0f) {
-        StartActorEvent(ctx->dest, 4);
+        StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_CLOSED);
         ctx->state = BLACK_HOLE_STATE_CLOSED_WAIT;
         return;
     }
@@ -506,7 +506,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
 
             {
                 Actor *other2 = linkedExtra->dest;
-                StartActorEvent(other2, 0);
+                StartActorEvent(other2, BLACK_HOLE_EVENT_TOUCHED);
             }
 
             linkedExtra->flags |= BLACK_HOLE_FLAG_PARTNER_STARTED;

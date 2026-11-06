@@ -20,8 +20,18 @@ typedef enum BubbleTowerState {
     BUBBLE_TOWER_STATE_SPIN_DOWN = 5,        /* slows the spin (StepBubbleTowerSpinDown) */
     BUBBLE_TOWER_STATE_CATCH = 6,            /* ends the catch and puts the spare actor away */
     BUBBLE_TOWER_STATE_TURN_WITH_PLAYER = 7, /* turns the ring while the level player is there */
-    BUBBLE_TOWER_STATE_SETTLE = 8            /* turns up once more, carrying the held actor, then event 5 */
+    BUBBLE_TOWER_STATE_SETTLE = 8            /* turns up once more, carrying the held actor, then BUBBLE_TOWER_EVENT_RESET */
 } BubbleTowerState;
+
+/* The message a bubble tower passes its center's event script (StartKeroEvent's last argument). */
+typedef enum BubbleTowerEvent {
+    BUBBLE_TOWER_EVENT_STEPPED_ON = 1,     /* a frog steps on the top: the ring turns up */
+    BUBBLE_TOWER_EVENT_SPIN = 2,           /* the spin starts */
+    BUBBLE_TOWER_EVENT_THROWN = 3,         /* the spare bomb has thrown the frog (sent with RESET) */
+    BUBBLE_TOWER_EVENT_RESET = 5,          /* the tower goes back to RESET */
+    BUBBLE_TOWER_EVENT_LANDED_AT_RING = 6, /* a frog lands on the top close to a ring */
+    BUBBLE_TOWER_EVENT_LANDED_AWAY = 7     /* a frog lands on the top away from every ring: the catch is skipped */
+} BubbleTowerEvent;
 
 /* Actor.extraData of code 0x22: a ring of six actors orbiting a centre actor. */
 typedef struct BubbleTowerExtraData {
