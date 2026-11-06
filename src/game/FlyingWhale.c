@@ -294,6 +294,11 @@ static inline f32 DistanceBetween(Vec *a, Vec *b) {
     return ComputeDistance3D(&delta.x);
 }
 
+/* How far the whale's owner is from `point`. */
+static inline f32 OwnerDistanceFrom(FlyingWhaleExtraData *extra, Vec *point) {
+    return DistanceBetween(&extra->owner->pos, point);
+}
+
 /* The player the whale is carrying. */
 static inline Actor *GetCarriedPlayer(FlyingWhaleExtraData *extra) {
     return extra->player;
@@ -365,6 +370,24 @@ static inline void TickFlyingWhaleReset(Scene *scene, Actor *actor, FlyingWhaleE
     ((ModelExtraData *) extra->owner->extraData)->flags &= ~MODEL_ANIM_HOLD;
 }
 
+/* Carries the held player between the owner's three attach points. */
+static inline void CarryFlyingWhalePlayer(Actor *actor, FlyingWhaleExtraData *extra, Actor *player) {
+    if (player != NULL && (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND)) {
+        Vec points[3];
+        Vec along;
+
+        GetAttachPointPositions(extra->owner, 3, g_actorCode29AttachPoints, points, 0);
+        SubVec(&along, &points[2], &points[0]);
+        ScaleAddVec(&player->pos, &along, 0.5f, &points[0]);
+        SubVec(&player->rot[2], &points[2], &points[0]);
+        NormalizeVec3(&player->rot[2]);
+        SubVec(&player->rot[1], &points[1], &player->pos);
+        NormalizeVec3(&player->rot[1]);
+        CrossVec(&player->rot[1], &player->rot[2], &player->rot[0]);
+        NormalizeVec3(&player->rot[0]);
+    }
+}
+
 /* The owner has run out of path: fires FLYING_WHALE_EVENT_RUN_END and resets. */
 static inline void EndFlyingWhaleRun(Scene *scene, Actor *actor, FlyingWhaleExtraData *extra) {
     StartActorEvent(extra->owner, FLYING_WHALE_EVENT_RUN_END);
@@ -391,9 +414,9 @@ static inline void EndFlyingWhaleRun(Scene *scene, Actor *actor, FlyingWhaleExtr
  * path (MoveFlyingWhaleOwner, which ends at state 6) and, holding the player, the
  * player is carried between the owner's attach points.
  *
- * Artificial: THROW and the hold-the-player tail are written out here rather
- * than in helpers like the other states (the PS2 build has both as their own
- * functions), kept for register allocation and the stack frame layout.
+ * Artificial: THROW is written out here rather than in a helper like the
+ * other states (the PS2 build has it as its own function), kept for
+ * register allocation.
  */
 void TickFlyingWhale(Scene *scene, Actor *actor) {
     ModelExtraData *ownerExtra;
@@ -432,7 +455,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
 
             SwitchAnimChannel(player, 0x10);
             ComputeNormalizedDelta(&toward, &ownerExtra->prevPos, &extra->owner->pos);
-            distance = DistanceBetween(&extra->owner->pos, &ownerExtra->prevPos);
+            distance = OwnerDistanceFrom(extra, &ownerExtra->prevPos);
             LaunchFrogAlong(player, &extra->owner->rot[2], 0.5f * MTRandomFloat() + distance, -1.0f);
             if (extra->sfx != -1U) {
                 KeyOffSfxVoice(extra->sfx);
@@ -466,20 +489,6 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         EndFlyingWhaleRun(scene, actor, extra);
     }
     if (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) {
-        player = GetCarriedPlayer(extra);
-        if (player != NULL && (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND)) {
-            Vec points[3];
-            Vec along;
-
-            GetAttachPointPositions(extra->owner, 3, g_actorCode29AttachPoints, points, 0);
-            SubVec(&along, &points[2], &points[0]);
-            ScaleAddVec(&player->pos, &along, 0.5f, &points[0]);
-            SubVec(&player->rot[2], &points[2], &points[0]);
-            NormalizeVec3(&player->rot[2]);
-            SubVec(&player->rot[1], &points[1], &player->pos);
-            NormalizeVec3(&player->rot[1]);
-            CrossVec(&player->rot[1], &player->rot[2], &player->rot[0]);
-            NormalizeVec3(&player->rot[0]);
-        }
+        CarryFlyingWhalePlayer(actor, extra, GetCarriedPlayer(extra));
     }
 }
