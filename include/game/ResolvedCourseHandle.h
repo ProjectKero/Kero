@@ -92,11 +92,11 @@ typedef Vec CourseZoneRecord;
  * pad20/pad38/pad52/pad56/pad64 are never read or written.
  *
  * +0x00-0x34: five count/offset/size triples, read by
- * game/ResolveCourseHandle.c (which LoadStateScene calls to resolve the raw
+ * game/CatalogDisplay.c (which LoadStateScene calls to resolve the raw
  * DVD blob into this struct and build the scene's tables from it). Each
  * triple describes one variable-length trailing section of the same raw
  * blob this struct's first 0x3C0 bytes are copied from (a self-describing
- * container, like game/ParseResourceBlobAndComputeBounds.c's `blob`, which
+ * container, like game/ModelKeyLookup.c's `blob`, which
  * uses the same AppendTextureCacheEntry/AddTexObjCacheEntry helpers):
  *  - poolNodeInitRecord{Count,Offset,Size}: `count` 0x44-byte
  *    PoolNodeInitRecords (game/LoadPoolNodeTree.h), fed to
@@ -116,12 +116,12 @@ typedef Vec CourseZoneRecord;
  *    generation-like bias (scene->texObjCache->count) into
  *    every one of that many non-negative signed 16-bit slots in the
  *    result's own +0x20 sub-array (0x28-byte stride, +8 sub-offset), as
- *    game/ParseResourceBlobAndComputeBounds.c's pass 2 does.
+ *    game/ModelKeyLookup.c's pass 2 does.
  *  - texCacheRecord{Count,Offset,Size}: `count` variable-size records
  *    (each one's own +8 field is its byte size, +0x20-byte header),
  *    each registered via
  *    AddTexObjCacheEntry(scene->texObjCache, record+0x20, record), as
- *    game/ParseResourceBlobAndComputeBounds.c's pass 1 does - result
+ *    game/ModelKeyLookup.c's pass 1 does - result
  *    cached at scene->texCacheBlob.
  *  - eventScriptBlob{Offset,Size}: passed whole to
  *    LoadKeroScripts(scene->vm, blob) - the script container described in

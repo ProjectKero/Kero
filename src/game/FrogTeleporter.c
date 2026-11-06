@@ -31,7 +31,7 @@
 #include "game/FrogMovement.h"
 #include "game/KeroVM.h"
 #include "game/LevelTransitionParams.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/ActorSlots.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"

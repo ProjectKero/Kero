@@ -16,4 +16,6 @@ void SetNumberPopupMode(struct Actor *ctx, s32 kind, f32 timer, f32 unused);
 Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s32 value, Actor *owner);
 void DrawNumberPopup(SceneView *view, Actor *node);
 
+void QueueCallbackNodeDraw(SceneView *view, Actor *node);
+
 #endif

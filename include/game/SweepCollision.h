@@ -8,7 +8,7 @@
 #include "game/SweepQueryContext.h"
 #include "game/PlaneOutcode.h"
 #include "game/ShapeRecord.h"
-#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/ModelKeyLookup.h"
 
 struct SweepQueryContext;
 

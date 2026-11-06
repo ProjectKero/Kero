@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/AnimSkeleton.h"
 #include "game/FrogKind.h"
-#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/ModelKeyLookup.h"
 #include "game/ShapeRecord.h"
 
 /* Actor.extraData for Actor.type == ACTOR_TYPE_MODEL, allocated via

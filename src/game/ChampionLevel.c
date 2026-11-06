@@ -25,7 +25,7 @@
 #include "game/Scene.h"
 #include "game/ProjectileSweep.h"
 #include "game/FrogMovement.h"
-#include "game/PoolNodeList.h"
+#include "game/ModelNodeDraw.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/AlignedMtx44.h"
 #include "game/Mtx44.h"
@@ -33,7 +33,6 @@
 #include "game/AnimSkeleton.h"
 #include "game/Quat.h"
 #include "game/CameraMatrices.h"
-#include "game/ModelNodeDraw.h"
 #include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
@@ -2682,8 +2681,6 @@ s32 UpdateChampionFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 #include "game/FlyIntroCurve.h"
-#include "game/GameSettings.h"
-#include "game/ItemId.h"
 
 /**
  * @note Address: 0x800085E0

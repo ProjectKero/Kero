@@ -8,7 +8,6 @@
 #include "game/FontAtlas.h"
 #include "game/RenderPipeline.h"
 #include "game/TextData.h"
-#include "game/TextLayout.h"
 #include "game/RenderPipelineState.h"
 #include "game/TevSlotOption.h"
 #include "dolphin/gx/GXEnum.h"

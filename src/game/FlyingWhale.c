@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/FlyingWhaleExtraData.h"
 #include "game/ActorTreeOps.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "dolphin/mtx.h"
 #include "game/FlyingWhale.h"
 #include <stddef.h>

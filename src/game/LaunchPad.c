@@ -23,7 +23,7 @@
 #include "game/LaunchPad.h"
 #include "game/UnitAxes.h"
 #include "game/ActorCode.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/MotionSweep.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"

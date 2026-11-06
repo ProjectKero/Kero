@@ -14,4 +14,13 @@ BOOL InitFontAtlas(FontAtlasContext *atlas, TexImageDesc *image, s32 size, s32 c
 /* Looks up `code`'s cell in `atlas`, writing its texel x/y to `cell`. */
 void LookupGlyphCell(FontAtlasContext *atlas, s32 code, s16 *cell);
 
+/* The font atlas text is laid out and drawn with. */
+extern FontAtlasContext *g_activeFontAtlas;
+
+s32 LayoutTextLine(char *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32 *widthOut);
+s32 ComputeTextLineWidth(const char *str);
+s32 LayoutText(const char *text, GlyphMetric *glyphs, DrawGlyphParams *outParams);
+
+GlyphTableEntry *GetGlyphTableEntry(FontAtlasContext *atlas, s32 charCode);
+
 #endif

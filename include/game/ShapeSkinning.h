@@ -4,12 +4,12 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/ModelKeyLookup.h"
 #include "game/ModelExtraData.h"
 #include "game/ShapeRecord.h"
 #include "game/SkinnedMeshEntry.h"
 #include "game/ActorPool.h"
-#include "game/PoolNodeList.h"
+#include "game/ModelNodeDraw.h"
 
 /* Writes the world position of attach point `indices[i]` of the render slot
  * `actor` to `out[i]` for each of `count` indices (a point past the model's

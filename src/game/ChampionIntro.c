@@ -20,7 +20,7 @@
 #include "game/LoadLevelThread.h"
 #include "game/SoundPlayback.h"
 #include "game/Ending.h"
-#include "game/TextureCacheLoad.h"
+#include "game/ResourceSlotTable.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/GameSystem.h"
 #include "game/LevelTransitionParams.h"

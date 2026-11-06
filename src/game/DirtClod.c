@@ -3,7 +3,7 @@
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/DirtClodExtraData.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/GetSceneTextureId.h"
 #include "game/RenderPipeline.h"
 #include <dolphin/mtx.h>

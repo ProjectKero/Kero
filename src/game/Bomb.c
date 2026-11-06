@@ -14,7 +14,7 @@
 #include "game/PsVec.h"
 #include "game/Vec3Math.h"
 #include "game/ActorCode.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/MotionSweep.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"

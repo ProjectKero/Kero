@@ -7,7 +7,7 @@
 #include "game/SceneViewCameras.h"
 #include "game/CameraMatrices.h"
 #include "game/Mtx44.h"
-#include "game/Mtx44Mtx33Convert.h"
+#include "game/FindChildActorByType.h"
 #include "game/LayoutGlyphCells.h"
 #include "game/Font.h"
 #include "game/RenderPipelineState.h"
@@ -21,6 +21,21 @@
 #include "game/Actor.h"
 #include "game/SceneLight.h"
 #include "musyx/musyx.h"
+
+/**
+ * @note Address: 0x8006E8FC
+ * @note Size: 0x34
+ * @note Match: 100%
+ *
+ * Points the font binding's item at font atlas 0's texture and returns
+ * the binding.
+ */
+DrawItemListDesc *GetFontTextureBinding(void) {
+    FontAtlasContext *atlas = GetFontAtlas(0);
+
+    g_fontBindingDesc.item.texIndex = atlas->fontTexIndex;
+    return &g_fontBindingDesc;
+}
 
 /* The render-slot actor of stocked item `index`. */
 static inline Actor *GetStockedItemActor(s32 index) {

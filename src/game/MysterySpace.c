@@ -5,8 +5,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/OctreeCollision.h"
-#include "game/ProjectActorDecal.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/Scene.h"
 #include "game/MysterySpace.h"
 #include <stddef.h>

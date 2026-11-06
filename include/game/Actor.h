@@ -145,7 +145,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_UNUSED_2000000 0x02000000 /* only SpawnMeshParticleBurstActor sets it; no code, script or level data reads it */
 #define ACTOR_FLAG_ANIM_BLEND 0x04000000 /* drawn with DrawAnimBlendShapeNode instead of DrawShapeNode */
 #define ACTOR_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
-#define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - BuildNodeWorldToLocalMtx (applies 1/scale)/BuildNodeLocalToWorldMtx (game/ModelNodeDraw.c) (applies scale directly)/BuildNodeWorldAabbCorners (game/ClassifyAabbCorners.c) */
+#define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - BuildNodeWorldToLocalMtx (applies 1/scale)/BuildNodeLocalToWorldMtx (game/ModelNodeDraw.c) (applies scale directly)/BuildNodeWorldAabbCorners (game/ActorPool.c) */
 #define ACTOR_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */
 #define ACTOR_FLAG_HIDDEN_TREE 0x40000000 /* DrawRenderTree skips the node and everything under it */
 #define ACTOR_FLAG_EXTRA_BORROWED 0x80000000 /* extraData points into memory the node doesn't own: releasing the node or reallocating its extra data doesn't free it */

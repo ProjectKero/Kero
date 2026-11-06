@@ -22,7 +22,7 @@
 #include "game/KeroVM.h"
 #include "game/ActorCode.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/MotionSweep.h"
 #include "game/SfxIds.h"
 

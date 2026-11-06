@@ -3,7 +3,7 @@
 
 #include "doom/z_zone.h"
 #include "game/Actor.h"
-#include "game/AllocExtraBuffer.h"
+#include "game/ModelNodeDraw.h"
 #include "game/ShapeTexAnimAlloc.h"
 #include "game/DrawTimedShapeNode.h"
 

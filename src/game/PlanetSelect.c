@@ -56,7 +56,7 @@
 #include "game/GameHeap.h"
 #include "game/FrontEnd.h"
 #include "game/SaveSlotState.h"
-#include "game/TextureCacheLoad.h"
+#include "game/ResourceSlotTable.h"
 #include "game/SfxIds.h"
 #include "game/DolphinRuntimeState.h"
 

@@ -21,7 +21,7 @@
 #include "game/Mtx44.h"
 #include "game/ActorCode.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/ShapeRecord.h"
 #include "game/MotionSweep.h"
 #include "musyx/musyx.h"

@@ -10,7 +10,7 @@
 #include "game/ShapeEffectExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/OctreeCollision.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AlignedMtx44.h"
 

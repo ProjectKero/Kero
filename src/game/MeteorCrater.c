@@ -18,7 +18,7 @@
 #include "game/PsVec.h"
 #include "game/TrigPoly.h"
 #include "game/ActorCode.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/AlignedMtx44.h"
 #include "game/ModelNodeDraw.h"
 #include "game/MeteorCraterExtraData.h"

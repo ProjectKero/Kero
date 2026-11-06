@@ -8,6 +8,7 @@
 #include "game/GameSystem.h"
 #include <stddef.h>
 #include "game/SaveSlotState.h"
+#include "game/Quads.h"
 
 PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s32 x, s32 y, s32 selected);
 s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 arg);
@@ -46,5 +47,8 @@ void InitSaveSlotSelectState(void);
 void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx);
 
 extern SaveDataBuffer g_saveDataBuffer;
+
+void DrawTiledScrollBackground(TexturedRect *uv, s32 depth, s32 span, s32 tileW, s32 tileH);
+void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom);
 
 #endif

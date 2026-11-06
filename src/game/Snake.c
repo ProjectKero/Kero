@@ -27,7 +27,7 @@
 #include "game/MotionSweep.h"
 #include "game/ActorTreeOps.h"
 #include "game/FastSqrt.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/SfxIds.h"
 #include "game/RenderPipeline.h"
 #include "game/QuadBatchExtraData.h"

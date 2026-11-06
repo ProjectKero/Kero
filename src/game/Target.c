@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/Scene.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/Target.h"
 #include "game/Actor.h"
 #include "game/TargetExtraData.h"
-#include "game/ProjectActorDecal.h"
+#include "game/OctreeCollision.h"
 #include <string.h>
 #include "game/BillboardNumberActor.h"
 #include <stddef.h>

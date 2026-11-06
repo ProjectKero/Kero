@@ -8,7 +8,7 @@
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ActorAlloc.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/BlackHole.h"
 #include "game/BlackHoleExtraData.h"
 #include "game/AnimationNodeState.h"

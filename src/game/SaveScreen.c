@@ -40,7 +40,7 @@
 #include "game/AssetTables.h"
 #include "game/StreamBuffer.h"
 #include "game/LoadLevelThread.h"
-#include "game/TextureCacheLoad.h"
+#include "game/ResourceSlotTable.h"
 #include "dolphin/card.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/KeroVM.h"

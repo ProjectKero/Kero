@@ -5,7 +5,7 @@
 #include "game/ActorPool.h"
 #include "game/MeshParticleBurst.h"
 #include "game/ActorTreeOps.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/Scene.h"
 #include "dolphin/mtx.h"
 #include "game/ShapeRecord.h"

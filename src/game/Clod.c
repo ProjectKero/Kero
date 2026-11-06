@@ -19,7 +19,7 @@
 #include "game/GimmickNatives.h"
 #include "game/Mtx44.h"
 #include "game/UnitAxes.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/Vec3Math.h"
 #include "game/EasingAndBasis.h"
 #include "game/ModelExtraData.h"

@@ -17,7 +17,7 @@
 #include "game/SweepCollision.h"
 #include "dolphin/mtx.h"
 #include "game/DrawItemList.h"
-#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/ModelKeyLookup.h"
 #include "game/ShapeRecord.h"
 #include "game/WorldHubState.h"
 #include "game/SfxIds.h"

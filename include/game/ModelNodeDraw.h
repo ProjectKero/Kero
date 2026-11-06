@@ -22,4 +22,17 @@ void BuildNodeMirroredLocalToWorldMtx(Mtx44 outMtx, Actor *node);
  * see BuildNodeWorldToLocalMtx's doc comment. */
 void BuildNodeLocalToWorldMtx(void *outMtx, void *node);
 
+void *AllocExtraBuffer(void *ctx, s32 size, s32 flags);
+
+extern Actor **g_actorPool;
+
+void UnpoolActor(Actor *node);
+void PoolActor(Actor *owner, Actor *node);
+
+struct ShapeTable;
+
+struct ShapeRecord *LinkPoolNodeToChain(struct ShapeTable *base, s32 idx1, s32 idx2);
+
+void SetActorPool(Actor **pool);
+
 #endif

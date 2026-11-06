@@ -1,7 +1,7 @@
 #include <stddef.h>
 #include "game/BubblePostExtraData.h"
 #include "game/ActorCode.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/BubblePost.h"
 #include "game/Actor.h"
 #include <dolphin/types.h>

@@ -6,6 +6,8 @@
 #include "game/OctreeNode.h"
 #include "game/PlaneOutcode.h"
 #include "game/IndexedElementArray.h"
+#include "game/Actor.h"
+#include "game/Scene.h"
 
 /* A sphere of `radius` moving from `start` by `move` to `end`. The push
  * out of every face the sphere ends up penetrating accumulates in `push`. */
@@ -66,5 +68,9 @@ BOOL CheckAabbOverlap(Vec *box, Vec *otherMin, Vec *otherMax);
 
 /* The ground plane FindNearestNodeAndCacheResult last found. */
 extern Plane g_octreeHitPlane;
+
+struct OctreeRoot;
+struct Actor;
+s32 ProjectActorDecal(struct OctreeRoot *octree, struct Actor *actor, f32 radius);
 
 #endif

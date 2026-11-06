@@ -11,6 +11,8 @@
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/fabsf.h"
+#include "game/Actor.h"
+#include "game/AsmQualifier.h"
 
 Plane g_octreeHitPlane;
 
@@ -1172,4 +1174,135 @@ s32 PushSphereOutOfOctreeNode(OctreeNode *node, SphereSweep *query) {
         }
     }
     return result;
+}
+
+/* The five clip planes of a marker decal (x, y, z normal and distance, filled in per decal). */
+f32 g_markerDecalCorners[20] = {
+    0.0f, 0.0f, -1.0f, 0.0f,
+    -1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f,
+    1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, -1.0f, 0.0f, 0.0f,
+};
+
+/**
+ * @note Address: 0x800C6F68
+ * @note Size: 0x1B4
+ * @note Match: 100%
+ *
+ * Appends a new decal to the octree root `octree`'s fixed-capacity (64)
+ * `decals` array - a NO-OP if already full. Looks up the actor `actor`'s
+ * `shapeIndex` in the root's shapeTable, and the shape's first primitive's
+ * textureId seeds the new decal's textureId. Allocates an
+ * IndexedElementArray via CreateIndexedElementArray(4, 0x200, 0x100) -
+ * same allocator/args as FlushActorMarkerQueue's own
+ * `trail` local - into the decal's `vertices`.
+ *
+ * If that allocation succeeds, fills in the decal's 5 clip planes in
+ * the shared `g_markerDecalCorners` buffer: for each fixed plane normal
+ * (four sides and the floor), dots the normal against the actor's `pos`
+ * and stores `radius - dot` as the plane's distance. Hands that buffer to SetGqr6AndCullOctree (4 arguments) along
+ * with the slot's own vertex-record list
+ * (`vertices`, freshly allocated above).
+ *
+ * If that produced any vertex-record words (`vertices->count > 0`), commits
+ * the new decal: caches the actor's position, a back-pointer to it and
+ * `radius` (as `radius`), marks the actor's flags bit 0x40 (a "marker already spawned" latch,
+ * plausibly), increments the slot count, and returns 1. Otherwise frees
+ * the just-allocated (but empty) list via FreeIndexedElementArray
+ * and returns 0 (also the return value whenever the slot array is
+ * already full).
+ *
+ * The paired-single dot-product math (ps_mul/ps_madd/ps_sum0) is a
+ * straight-line, branch-free asm block.
+ */
+s32 ProjectActorDecal(OctreeRoot *octree, Actor *actor, f32 radius) {
+    s32 count = octree->decalCount;
+
+    if (count < 0x40) {
+        ShapeTable *table = octree->shapeTable;
+        u16 idx = actor->shapeIndex;
+        ShapeRecord *entry = table->entries[idx].shape;
+        OctreeDecal *ctx = &octree->decals[count];
+
+        ctx->textureId = entry->firstPrimitive.textureId;
+        ctx->vertices = CreateIndexedElementArray(4, 0x200, 0x100);
+
+        if (ctx->vertices != NULL) {
+            f32 dot0, dot1, dot2, dot3, dot4;
+
+            {
+                register f32 *corners = g_markerDecalCorners;
+                register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
+                register f32 *pQuery = (f32 *) actor;
+#ifdef __MWERKS__ // clang-format off
+                ASM {
+                    psq_l   ps_1, 0x38(pQuery), 0, 0
+                    psq_l   ps_0, 0x40(pQuery), 1, 0
+                    psq_l   ps_3, 0x0(corners), 0, 0
+                    psq_l   ps_5, 0x10(corners), 0, 0
+                    ps_mul  ps_3, ps_3, ps_1
+                    psq_l   ps_7, 0x20(corners), 0, 0
+                    psq_l   ps_9, 0x30(corners), 0, 0
+                    ps_mul  ps_5, ps_5, ps_1
+                    psq_l   ps_11, 0x40(corners), 0, 0
+                    ps_mul  ps_7, ps_7, ps_1
+                    psq_l   ps_2, 0x8(corners), 1, 0
+                    ps_mul  ps_9, ps_9, ps_1
+                    psq_l   ps_4, 0x18(corners), 1, 0
+                    ps_mul  ps_11, ps_11, ps_1
+                    ps_madd ps_2, ps_2, ps_0, ps_3
+                    psq_l   ps_6, 0x28(corners), 1, 0
+                    psq_l   ps_8, 0x38(corners), 1, 0
+                    psq_l   ps_10, 0x48(corners), 1, 0
+                    ps_madd ps_4, ps_4, ps_0, ps_5
+                    ps_madd ps_6, ps_6, ps_0, ps_7
+                    ps_madd ps_8, ps_8, ps_0, ps_9
+                    ps_madd ps_10, ps_10, ps_0, ps_11
+                    ps_sum0 ps_3, ps_2, ps_3, ps_3
+                    ps_sum0 ps_7, ps_6, ps_7, ps_7
+                    ps_sum0 ps_9, ps_8, ps_9, ps_9
+                    ps_sum0 ps_5, ps_4, ps_5, ps_5
+                    ps_sum0 ps_11, ps_10, ps_11, ps_11
+                }
+#else // clang-format on
+                ps_3 = (corners[2] * actor->pos.z + corners[0] * actor->pos.x) + corners[1] * actor->pos.y;
+                ps_5 = (corners[6] * actor->pos.z + corners[4] * actor->pos.x) + corners[5] * actor->pos.y;
+                ps_7 = (corners[10] * actor->pos.z + corners[8] * actor->pos.x) + corners[9] * actor->pos.y;
+                ps_9 = (corners[14] * actor->pos.z + corners[12] * actor->pos.x) + corners[13] * actor->pos.y;
+                ps_11 = (corners[18] * actor->pos.z + corners[16] * actor->pos.x) + corners[17] * actor->pos.y;
+#endif
+                dot0 = ps_3;
+                dot1 = ps_5;
+                dot2 = ps_7;
+                dot3 = ps_9;
+                dot4 = ps_11;
+            }
+
+            g_markerDecalCorners[3] = radius - dot0;
+            g_markerDecalCorners[7] = radius - dot1;
+            g_markerDecalCorners[11] = radius - dot2;
+            g_markerDecalCorners[15] = radius - dot3;
+            g_markerDecalCorners[19] = radius - dot4;
+
+            SetGqr6AndCullOctree(octree, 5, (Plane *) g_markerDecalCorners, ctx->vertices);
+
+            if ((s32) ctx->vertices->count > 0) {
+                SealIndexedElementArray(ctx->vertices, TRUE);
+                ctx->pos.x = actor->pos.x;
+                ctx->pos.y = actor->pos.y;
+                ctx->pos.z = actor->pos.z;
+                ctx->node = actor;
+                ctx->radius = radius;
+                actor->flags |= ACTOR_FLAG_HIDDEN;
+                octree->decalCount++;
+                return 1;
+            }
+
+            FreeIndexedElementArray(ctx->vertices);
+            ctx->vertices = NULL;
+        }
+    }
+
+    return 0;
 }

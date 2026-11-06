@@ -2,7 +2,7 @@
 """Build docs/actor_codes.md: every actor "code" (subtype of the type-12 actors
 InitCtxSubtypeAndAllocExtraData makes) with its extra data size, its tick and
 touch handlers and the files that set it up. The tables come from the landed
-sources: the size switch (InitCtxSubtypeAndAllocExtraData.c), the tick
+sources: the size switch (DispatchActorHit.c), the tick
 dispatch (DispatchActorTick) and the touch dispatch (DispatchActorHit).
 
     python tools/build_actor_code_list.py
@@ -38,7 +38,7 @@ def cases(src, func):
     return out
 
 sizes = {}
-t = read('src/game/InitCtxSubtypeAndAllocExtraData.c')
+t = read('src/game/DispatchActorHit.c')
 pend = []
 for line in t.split('\n'):
     m = re.match(r'\s*case ' + TOKEN + ':', line)

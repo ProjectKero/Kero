@@ -4,7 +4,7 @@
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/TevSlotOption.h"
-#include "game/TextLayout.h"
+#include "game/FontAtlas.h"
 #include "game/PsVec.h"
 #include "doom/z_zone.h"
 #include "game/GameState.h"

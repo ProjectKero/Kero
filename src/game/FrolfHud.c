@@ -44,7 +44,6 @@
 #include "doom/z_zone.h"
 #include "game/AssetTables.h"
 #include "game/LoadLevelThread.h"
-#include "game/TextureCacheLoad.h"
 #include "game/ChampionLevel.h"
 #include "game/BindLevelTexture.h"
 #include "game/VertexFormats.h"

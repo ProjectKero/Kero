@@ -21,7 +21,7 @@
 #include "game/CameraMatrices.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/TexCacheEntries.h"
-#include "game/ClassifyAabbCorners.h"
+#include "game/ActorPool.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/KeroVM.h"
 #include "game/SoundPlayback.h"

@@ -32,7 +32,7 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorTreeOps.h"
 #include "game/ActorCode.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SplatVec.h"

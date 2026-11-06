@@ -2,7 +2,7 @@
 
 #include "game/TextureCatalog.h"
 #include "game/RenderPipeline.h"
-#include "game/DrawTiledScrollBackground.h"
+#include "game/SaveSlotSelect.h"
 #include "game/Quads.h"
 #include "game/JpTitleState.h"
 #include "game/Font.h"
@@ -29,7 +29,7 @@
 #include "game/AssetTables.h"
 #include "game/StreamBuffer.h"
 #include "game/LoadLevelThread.h"
-#include "game/TextureCacheLoad.h"
+#include "game/ResourceSlotTable.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/TextureCacheEntry.h"
 #include "musyx/musyx.h"

@@ -3,7 +3,7 @@
 #include <stddef.h>
 
 #include "game/BoxPlane.h"
-#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/ModelKeyLookup.h"
 #include "game/SkinnedMeshEntry.h"
 
 /* The sweep and collision tests' float constants. */
@@ -42,7 +42,7 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
-#include "game/ClassifyAabbCorners.h"
+#include "game/ActorPool.h"
 #include "game/AccumulateCornerExtents.h"
 #include "game/SweepQuery.h"
 #include "game/ShapeRecord.h"
@@ -1731,7 +1731,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
 
     /* Fills `actor`'s 8 world-space AABB corners into a slice of the
      * `sweep` record (sweep+0x40), but nothing here reads them back. See
-     * BuildNodeWorldAabbCorners's doc comment (game/ClassifyAabbCorners.c) for why both
+     * BuildNodeWorldAabbCorners's doc comment (game/ActorPool.c) for why both
      * outputs are dead at this call site. */
     BuildNodeWorldAabbCorners(sweep.boxCorners, actor, initScratch.m);
 

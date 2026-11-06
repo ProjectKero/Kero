@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-#include "game/ClassifyAabbCorners.h"
+#include "game/ActorPool.h"
 #include "game/RenderPipeline.h"
 #include "game/Mtx44.h"
 #include "game/ActorAlloc.h"

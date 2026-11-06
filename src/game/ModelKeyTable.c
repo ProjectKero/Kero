@@ -5,7 +5,7 @@
 #include "game/ModelKeyTable.h"
 #include "game/AnimSkeleton.h"
 #include <stddef.h>
-#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/ModelKeyLookup.h"
 
 /**
  * @note Address: 0x8013BB58

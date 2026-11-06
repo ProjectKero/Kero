@@ -22,7 +22,7 @@
 #include "perlin/noise.h"
 #include "game/ActorCode.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"

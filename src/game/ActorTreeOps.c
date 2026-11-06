@@ -9,8 +9,7 @@
 #include "game/UnitAxes.h"
 #include "game/Vec3Math.h"
 #include "game/fabsf.h"
-#include "game/AllocExtraBuffer.h"
-#include "game/PoolNodeList.h"
+#include "game/ModelNodeDraw.h"
 #include "game/ActorPool.h"
 #include "game/SoundPlayback.h"
 #include "game/Scene.h"
@@ -26,11 +25,9 @@
 #include "game/LoadLevelThread.h"
 #include "game/ModelKeyTable.h"
 #include "game/ModelKeyLookup.h"
-#include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/GroundProbe.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
-#include "game/ClassifyAabbCorners.h"
 
 /* The header of an .msf model file: where its model resource and its
  * skeleton data sit in the file. */

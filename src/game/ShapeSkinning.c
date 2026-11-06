@@ -4,11 +4,11 @@
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
-#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/ModelKeyLookup.h"
 #include <stddef.h>
 #include "game/ModelExtraData.h"
 #include "game/Actor.h"
-#include "game/PoolNodeList.h"
+#include "game/ModelNodeDraw.h"
 #include "game/ShapeSkinning.h" // IWYU pragma: keep
 #include "game/SkinnedMeshEntry.h" // IWYU pragma: keep
 #include "game/PsVec.h"
@@ -16,7 +16,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/AnimSkeleton.h"
 #include "game/AttachPoint.h"
-#include "game/ModelNodeDraw.h"
 #include "game/Mtx44.h"
 #include "game/MathConstants.h"
 #include "game/CameraMatrices.h"

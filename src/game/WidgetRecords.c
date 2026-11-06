@@ -14,7 +14,7 @@
 #include "game/SoundPlayback.h"
 #include "game/KeroVM.h"
 #include "game/Scene.h"
-#include "game/TextLayout.h"
+#include "game/FontAtlas.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/WidgetRecord.h"

@@ -19,7 +19,7 @@
 #include "game/Tube.h"
 #include "game/UnitAxes.h"
 #include "game/fabsf.h"
-#include "game/AllocExtraBuffer.h"
+#include "game/ModelNodeDraw.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"

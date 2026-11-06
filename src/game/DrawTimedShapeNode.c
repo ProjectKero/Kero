@@ -2,7 +2,7 @@
 #include <stddef.h>
 
 #include "game/AlignedMtx44.h"
-#include "game/ClassifyAabbCorners.h"
+#include "game/ActorPool.h"
 #include "game/ModelNodeDraw.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawTimedShapeNode.h"

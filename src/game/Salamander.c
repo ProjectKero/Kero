@@ -11,7 +11,7 @@
 #include "game/Salamander.h"
 #include "game/ActorAlloc.h"
 #include "game/ActorCode.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/SalamanderExtraData.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"

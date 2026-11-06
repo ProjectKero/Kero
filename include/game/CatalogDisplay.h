@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/LayoutGlyphCells.h"
+#include "game/Scene.h"
 
 struct Actor;
 
@@ -46,5 +47,9 @@ void ReleaseCatalogDisplay(struct Scene *scene, CatalogDisplay *catalog);
 
 /* `scene` is never read. */
 s32 InitCatalogDisplay(struct Scene *scene, CatalogDisplay *catalog, s32 mode);
+
+/* Loads the course data at `path` (a DVD asset-table entry, e.g.
+ * `g_stateAssetTable + N`, handed to LoadDvdAssetEntry) into `scene`. */
+s32 ResolveCourseHandle(Scene *scene, char **path);
 
 #endif

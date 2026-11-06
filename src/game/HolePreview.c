@@ -9,7 +9,7 @@
 #include "game/HolePreviewState.h"
 #include "game/HolePreview.h"
 #include "game/RenderPipeline.h"
-#include "game/DrawTiledScrollBackground.h"
+#include "game/SaveSlotSelect.h"
 #include "game/Quads.h"
 #include "game/Font.h"
 #include "game/Movie.h"

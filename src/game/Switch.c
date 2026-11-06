@@ -18,7 +18,7 @@
 #include "game/UnitAxes.h"
 #include "game/Vec3Math.h"
 #include "game/ActorCode.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/RenderPipeline.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"

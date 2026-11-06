@@ -23,8 +23,7 @@
 #include "game/EasingAndBasis.h"
 #include "game/Mtx44.h"
 #include "game/Vec3Math.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/AllocAnimationNode.h"
+#include "game/DispatchActorHit.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 

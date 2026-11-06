@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/Actor.h"
 
 void ResetLevelExitState(void);
 
@@ -16,5 +17,8 @@ Vec *CopyMtx34ToVecRows(Vec *dst, Mtx44 src);
 MtxPtr BuildBasisFromDirection(Vec *dir, Mtx44 out);
 
 f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration);
+
+Actor *AllocAnimationNode(Actor *parent, s8 kind, s8 easing);
+s32 RandomSign(void);
 
 #endif

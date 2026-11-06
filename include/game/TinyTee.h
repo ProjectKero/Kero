@@ -26,4 +26,6 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
 
 extern Actor *g_actorCode07Sfx;
 
+s32 CountActorChainLength(void *actor);
+
 #endif

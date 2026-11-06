@@ -111,11 +111,8 @@ game/Slimy.c:
 	.data       start:0x80167DC8 end:0x80167E20
 	.sdata2     start:0x8029D088 end:0x8029D148
 
-game/CountActorChainLength.c:
-	.text       start:0x80037138 end:0x80037164
-
 game/TinyTee.c:
-	.text       start:0x80037164 end:0x80037D54
+	.text       start:0x80037138 end:0x80037D54
 	.sbss       start:0x8029C0A0 end:0x8029C0A8
 	.sdata2     start:0x8029D148 end:0x8029D198
 
@@ -140,12 +137,8 @@ game/TouchMammothEventChild.c:
 	.text       start:0x8003E3D4 end:0x8003E43C
 
 game/DispatchActorHit.c:
-	.text       start:0x8003E43C end:0x8003E6B8
-	.data       start:0x80167EC0 end:0x801680D8
-
-game/InitCtxSubtypeAndAllocExtraData.c:
-	.text       start:0x8003E6B8 end:0x8003E8FC
-	.data       start:0x801680D8 end:0x801684D8
+	.text       start:0x8003E43C end:0x8003E8FC
+	.data       start:0x80167EC0 end:0x801684D8
 
 game/ProjectileSweep.c:
 	.text       start:0x8003E8FC end:0x80041B08
@@ -158,11 +151,8 @@ game/Smushy.c:
 	.sdata2     start:0x8029D2C8 end:0x8029D320
 
 game/EasingAndBasis.c:
-	.text       start:0x80042700 end:0x80042A88
+	.text       start:0x80042700 end:0x80042B18
 	.sdata2     start:0x8029D320 end:0x8029D338
-
-game/AllocAnimationNode.c:
-	.text       start:0x80042A88 end:0x80042B18
 
 game/Cloud.c:
 	.text       start:0x80042B18 end:0x80043A74
@@ -236,11 +226,8 @@ game/FrogTeleporter.c:
 	.text       start:0x80050B00 end:0x80051F3C
 	.sdata2     start:0x8029D8F8 end:0x8029D960
 
-game/QueueCallbackNodeDraw.c:
-	.text       start:0x80051F3C end:0x80052168
-
 game/NumberPopup.c:
-	.text       start:0x80052168 end:0x80052F14
+	.text       start:0x80051F3C end:0x80052F14
 	.data       start:0x8016A728 end:0x8016A7E8
 	.sdata      start:0x8029BD00 end:0x8029BD10
 	.sdata2     start:0x8029D960 end:0x8029D990
@@ -288,20 +275,14 @@ game/DrawShapePrimitiveListed.c:
 game/UpdateCallbackAnimation.c:
 	.text       start:0x8005A32C end:0x8005A364
 
-game/CopyTexBindingCacheEntry.c:
-	.text       start:0x8005A364 end:0x8005A3B0
-
 game/GetSceneTextureId.c:
-	.text       start:0x8005A3B0 end:0x8005A3CC
+	.text       start:0x8005A364 end:0x8005A3CC
 
 game/Chomp.c:
-	.text       start:0x8005A3CC end:0x8005ACE4
+	.text       start:0x8005A3CC end:0x8005AE28
+	.bss        start:0x80263B28 end:0x80263C38
 	.sdata      start:0x8029BD18 end:0x8029BD20
 	.sdata2     start:0x8029DB10 end:0x8029DB58
-
-game/TimedEventPhaseLog.c:
-	.text       start:0x8005ACE4 end:0x8005AE28
-	.bss        start:0x80263B28 end:0x80263C38
 
 game/Bomb.c:
 	.text       start:0x8005AE28 end:0x8005B45C
@@ -315,13 +296,10 @@ game/PicwickScreen.c:
 	.sdata2     start:0x8029DB88 end:0x8029DBF0
 
 game/BubbleGhost.c:
-	.text       start:0x8005FBEC end:0x80060DE8
+	.text       start:0x8005FBEC end:0x80060F38
 	.data       start:0x8016B398 end:0x8016B3D0
-	.sdata2     start:0x8029DBF0 end:0x8029DC38
-
-game/TimedEventLog.c:
-	.text       start:0x80060DE8 end:0x80060F38
 	.bss        start:0x80263C38 end:0x80263D50
+	.sdata2     start:0x8029DBF0 end:0x8029DC38
 
 game/BillboardNumberActor.c:
 	.text       start:0x80060F38 end:0x800628AC
@@ -381,16 +359,7 @@ game/GlowRings.c:
 	.sdata2     start:0x8029DE60 end:0x8029DE80
 
 game/FindChildActorByType.c:
-	.text       start:0x80069974 end:0x800699A8
-
-game/TickApproachIntegratorWidget.c:
-	.text       start:0x800699A8 end:0x800699F0
-
-game/ReleasePoolNodeTree.c:
-	.text       start:0x800699F0 end:0x80069B20
-
-game/Mtx44Mtx33Convert.c:
-	.text       start:0x80069B20 end:0x80069BDC
+	.text       start:0x80069974 end:0x80069BDC
 	.sdata2     start:0x8029DE80 end:0x8029DE88
 
 game/LevelPicwickMenu.c:
@@ -414,12 +383,9 @@ game/GetOwnedItemCount.c:
 	.text       start:0x8006E3DC end:0x8006E440
 
 game/LayoutCatalogDisplay.c:
-	.text       start:0x8006E440 end:0x8006E8FC
+	.text       start:0x8006E440 end:0x8006E930
 	.rodata     start:0x8014A2B0 end:0x8014A2C0
 	.sdata2     start:0x8029DF90 end:0x8029DFB8
-
-game/GetFontTextureBinding.c:
-	.text       start:0x8006E8FC end:0x8006E930
 
 game/Results.c:
 	.text       start:0x8006E930 end:0x80071B94
@@ -655,11 +621,8 @@ game/SquareTarget.c:
 	.sdata      start:0x8029BD98 end:0x8029BDA0
 	.sdata2     start:0x8029EAD8 end:0x8029EAF0
 
-game/DrawTiledScrollBackground.c:
-	.text       start:0x80099CA0 end:0x80099F2C
-
 game/SaveSlotSelect.c:
-	.text       start:0x80099F2C end:0x8009DB04
+	.text       start:0x80099CA0 end:0x8009DB04
 	.rodata     start:0x8014C840 end:0x8014C898
 	.data       start:0x8016EFF0 end:0x8016F3C0
 	.bss        start:0x80264280 end:0x80264698
@@ -699,10 +662,7 @@ zlib/crc32.c:
 	.rodata     start:0x8014C990 end:0x8014C9A0
 
 game/CatalogDisplay.c:
-	.text       start:0x800A145C end:0x800A150C
-
-game/ResolveCourseHandle.c:
-	.text       start:0x800A150C end:0x800A1878
+	.text       start:0x800A145C end:0x800A1878
 
 game/LoadPoolNodeTree.c:
 	.text       start:0x800A1878 end:0x800A1BE0
@@ -792,13 +752,10 @@ game/DrawPrimitiveStreams.c:
 	.text       start:0x800B7C90 end:0x800B98D8
 	.data       start:0x8024FED0 end:0x8024FFF0
 
-game/TextureCacheLoad.c:
-	.text       start:0x800B98D8 end:0x800B9A98
-	.sdata2     start:0x8029ED90 end:0x8029EDA0
-
 game/ResourceSlotTable.c:
-	.text       start:0x800B9A98 end:0x800B9C20
+	.text       start:0x800B98D8 end:0x800B9C20
 	.sbss       start:0x8029C178 end:0x8029C188
+	.sdata2     start:0x8029ED90 end:0x8029EDA0
 
 game/NopCluster_800B9C20.c:
 	.text       start:0x800B9C20 end:0x800B9C2C
@@ -860,12 +817,9 @@ game/SoundTest.c:
 	.sbss       start:0x8029C1A8 end:0x8029C1B0
 	.sdata2     start:0x8029EFA0 end:0x8029F120
 
-game/ProjectActorDecal.c:
-	.text       start:0x800C6F68 end:0x800C711C
-	.data       start:0x802510C0 end:0x80251110
-
 game/OctreeCollision.c:
-	.text       start:0x800C711C end:0x800CB970
+	.text       start:0x800C6F68 end:0x800CB970
+	.data       start:0x802510C0 end:0x80251110
 	.bss        start:0x80269940 end:0x80269950
 	.sdata      start:0x8029BDE0 end:0x8029BDE8
 	.sdata2     start:0x8029F120 end:0x8029F140
@@ -1740,16 +1694,10 @@ doom/z_zone.c:
 	.sbss       start:0x8029C858 end:0x8029C860
 
 game/ModelNodeDraw.c:
-	.text       start:0x801282E4 end:0x8012A2EC
+	.text       start:0x801282E4 end:0x8012A4F8
 	.data       start:0x8025EC10 end:0x8025EC28
-	.sdata2     start:0x8029FD40 end:0x8029FD50
-
-game/AllocExtraBuffer.c:
-	.text       start:0x8012A2EC end:0x8012A378
-
-game/PoolNodeList.c:
-	.text       start:0x8012A378 end:0x8012A4F8
 	.sbss       start:0x8029C860 end:0x8029C868
+	.sdata2     start:0x8029FD40 end:0x8029FD50
 
 game/ShapeTable.c:
 	.text       start:0x8012A4F8 end:0x8012A628
@@ -1764,11 +1712,8 @@ game/ShapeSkinning.c:
 	.bss        start:0x802975C0 end:0x802985C0
 	.sdata2     start:0x8029FD68 end:0x8029FD78
 
-game/ClassifyAabbCorners.c:
-	.text       start:0x8012C52C end:0x8012CAB0
-
 game/ActorPool.c:
-	.text       start:0x8012CAB0 end:0x8012CD60
+	.text       start:0x8012C52C end:0x8012CD60
 	.sbss       start:0x8029C868 end:0x8029C86C
 	.sdata2     start:0x8029FD78 end:0x8029FD80
 
@@ -1829,13 +1774,10 @@ perlin/noise.c:
 	.data       start:0x8025EED0 end:0x802608F8
 	.sdata2     start:0x8029FE40 end:0x8029FE58
 
-game/TextLayout.c:
-	.text       start:0x80137734 end:0x80137A50
+game/FontAtlas.c:
+	.text       start:0x80137734 end:0x80137E2C
 	.sbss       start:0x8029C890 end:0x8029C894
 	.sdata2     start:0x8029FE58 end:0x8029FE60
-
-game/FontAtlas.c:
-	.text       start:0x80137A50 end:0x80137E2C
 
 game/CurveTracks.c:
 	.text       start:0x80137E2C end:0x801396C0
@@ -1854,10 +1796,7 @@ game/SkyDome.c:
 	.sdata2     start:0x8029FEB8 end:0x8029FEF0
 
 game/ModelKeyLookup.c:
-	.text       start:0x8013B410 end:0x8013B5C4
-
-game/ParseResourceBlobAndComputeBounds.c:
-	.text       start:0x8013B5C4 end:0x8013B860
+	.text       start:0x8013B410 end:0x8013B860
 	.sdata2     start:0x8029FEF0 end:0x8029FEF8
 
 game/ModelKeyTable.c:

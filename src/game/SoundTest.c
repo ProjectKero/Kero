@@ -6,7 +6,7 @@
 #include "game/SoundTest.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
-#include "game/DrawTiledScrollBackground.h"
+#include "game/SaveSlotSelect.h"
 #include "game/DrawMultilineText.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"

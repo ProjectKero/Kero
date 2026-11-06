@@ -40,7 +40,7 @@
 #include "game/ActorCode.h"
 #include "game/ActorTreeOps.h"
 #include "game/GetSceneTextureId.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/ActorSlots.h"
 #include "game/macros.h"
 #include "game/SpunQuadCorners.h"

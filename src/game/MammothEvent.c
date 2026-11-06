@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/MammothEventExtraData.h"
 #include "game/ActorTreeOps.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include <stddef.h>
 #include "game/MammothEvent.h"
 #include "game/ModelExtraData.h"

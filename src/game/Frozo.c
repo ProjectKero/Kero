@@ -21,7 +21,7 @@
 #include "game/SfxIds.h"
 #include "game/ActorCode.h"
 #include "game/ActorTreeOps.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 
 /* The candidate states, picked by MTRandomSmall() % 3. */
 u8 g_frozoIdlePicks[8] = {1, 2, 3};

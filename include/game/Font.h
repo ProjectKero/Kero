@@ -40,7 +40,7 @@ typedef struct DrawGlyphParams {
 
 /* A font atlas and its text context (0x30 bytes): the type of
  * g_activeFontAtlas/g_fontAtlas0/g_fontAtlas1 (game/Font.c). Read by
- * game/TextLayout.c's layout code and by BindTextRenderState. */
+ * game/FontAtlas.c's layout code and by BindTextRenderState. */
 typedef struct FontAtlasContext {
     u16 measureCellWidth;   /* +0x0: copied into DrawGlyphParams.cellWidth as a float, LayoutTextLine's per-string measurement pass; also ResetFontAtlas's own atlasCellWidth-fixed-point-ratio numerator */
     u16 measureCellHeight;  /* +0x2: copied into DrawGlyphParams.cellHeight as a float; also ResetFontAtlas's own atlasCellHeight numerator */

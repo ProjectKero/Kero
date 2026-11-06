@@ -9,4 +9,6 @@
 s32 DispatchActorHit(Actor *target, Actor *mover, Vec *moverPos);
 s32 DispatchActorTick(Scene *scene, Actor *actor);
 
+void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code);
+
 #endif

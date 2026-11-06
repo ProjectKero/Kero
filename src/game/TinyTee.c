@@ -2,6 +2,8 @@
 #include <stddef.h>
 
 #include "game/Actor.h"
+#include "game/TinyTee.h"
+#include "game/TinyTeeExtraData.h"
 
 /*
  * UNDEFINED BEHAVIOUR - read before touching.
@@ -26,9 +28,7 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "game/MathConstants.h"
 
 #include "game/AsmQualifier.h"
-#include "game/TinyTee.h"
 #include "game/ModelExtraData.h"
-#include "game/TinyTeeExtraData.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
@@ -44,7 +44,7 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "game/AnimationNodeState.h"
 #include "game/ActorTreeOps.h"
 #include "game/OctreeCollision.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/SfxIds.h"
 
 Actor *g_actorCode07Sfx;
@@ -491,4 +491,27 @@ void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     sub->body.aimSpread = 0.017453292f * pitchDeg;
     sub->body.speedSpread = value;
     sub->body.angleSpread = 0.017453292f * yawDeg;
+}
+
+/**
+ * @note Address: 0x80037138
+ * @note Size: 0x2C
+ * @note Match: 100%
+ *
+ * Counts the tiny tees chained after `actor` through their extra data's
+ * body.next (TinyTeeExtraData).
+ */
+s32 CountActorChainLength(void *actor) {
+    TinyTeeExtraData *cur = ((Actor *) actor)->extraData;
+    s32 count = 0;
+    Actor **ptr = &cur->body.next;
+    Actor *node;
+
+    while ((node = *ptr) != NULL) {
+        cur = node->extraData;
+        count++;
+        ptr = &cur->body.next;
+    }
+
+    return count;
 }

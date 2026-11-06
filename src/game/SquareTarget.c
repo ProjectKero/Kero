@@ -16,7 +16,7 @@
 #include "game/KeroVM.h"
 #include "game/SquareTarget.h"
 #include "game/ActorCode.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/Mtx44.h"
 #include "game/ActorEvent.h"
 

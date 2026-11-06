@@ -32,7 +32,7 @@
 #include "game/ActorCode.h"
 #include "game/DrawItemList.h"
 #include "game/TexCacheEntries.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/ShapeRecord.h"
 #include "game/ActorTreeOps.h"
 #include "dolphin/gx/GXEnum.h"

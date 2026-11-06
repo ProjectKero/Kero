@@ -142,7 +142,7 @@ The project's first find was an error-message dialog, so early names put
 game/Font.c, DrawHelpPopup and others were renamed). Be suspicious of any
 new Text/Message name. The ones left are real: TextBanner (letter-by-letter
 word banners), TypewriterText, the text layout and glyph drawing in
-game/Font.c and game/TextLayout.c, the movie subtitle TextWindow, the
+game/Font.c and game/FontAtlas.c, the movie subtitle TextWindow, the
 VM's ShowMessage ops and widget text, level/results/save-screen messages,
 and g_sysMessageStringTable (the disc-error dialog strings).
 

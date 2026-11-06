@@ -25,7 +25,7 @@
 
 /* One frame at 30 fps: motion hold times are whole frames times this. */
 #define SECONDS_PER_FRAME (1.0f / 30.0f)
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include "game/ModelExtraData.h"
 #include "game/SfxIds.h"
 

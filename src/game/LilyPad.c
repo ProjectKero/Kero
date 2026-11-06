@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/ActorCode.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/DispatchActorHit.h"
 #include <dolphin/mtx.h>
 #include <stddef.h>
 #include "game/LilyPad.h"
@@ -10,7 +10,7 @@
 #include "game/UnitAxes.h"
 #include "game/Vec3Math.h"
 #include "game/FrogMovement.h"
-#include "game/AllocAnimationNode.h"
+#include "game/EasingAndBasis.h"
 #include "game/KeroVM.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/SoundPlayback.h"
@@ -20,7 +20,6 @@
 #include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/CameraMatrices.h"
-#include "game/EasingAndBasis.h"
 #include "game/Mtx44.h"
 #include "game/TrigPoly.h"
 #include "game/AlignedMtx44.h"
