@@ -868,7 +868,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/ActorAlloc.c"),
-            Object(NonMatching, "game/Animation.c"),
+            Object(Matching, "game/Animation.c"),
             Object(Matching, "game/AnimationNodeOps.c"),
             Object(Matching, "game/CountActorChainLength.c"),
             Object(NonMatching, "game/MeshParticleBurst.c"),

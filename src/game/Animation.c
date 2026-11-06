@@ -514,15 +514,10 @@ static inline void ScaleTangentPair(Vec *uOut, Vec *vOut, Vec *uTan, Vec *vTan, 
     ScaleVec(vOut, vTan, w);
 }
 
-/* The scroll stream's quad `index`. */
-static inline ScrollQuad *GetScrollQuad(u16 *stream, s32 index) {
-    return (ScrollQuad *) stream + index;
-}
-
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 99.96% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * How fast a conveyor belt carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -595,7 +590,8 @@ s32 GetConveyorBeltVelocity(Actor *node, AnimationNodeState *link, Vec *pos, s32
         stream += 2;
         stream += triangleCount * 12;
         if (quadIndex < quadCount) {
-            quad = GetScrollQuad(stream, quadIndex);
+            stream += quadIndex * 8;
+            quad = (ScrollQuad *) stream;
             uv0 = uvs[quad->uv0];
             p0 = (Vec *) (vertices + quad->vertex0 * 0x14);
             x0 = p0->x;
