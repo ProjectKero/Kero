@@ -154,7 +154,7 @@ GXColor g_strokePlaySlotColors[8] = {
 #pragma inline_max_size(10000)
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex);
-static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done);
+static void FitShotToTarget(LevelData *level);
 
 /* The distance from `b` to `a` in the XZ plane. */
 static inline f32 DistanceXZBetween(Vec *a, Vec *b) {
@@ -928,9 +928,8 @@ s32 AutoAdvanceStrokePlayPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
  *
- * Artificial: the locals' declaration order (here and in TintSlotMarker),
- * the slot colour read through byte pointers, and FitShotToTarget's retry
- * flag living here (`done`), kept for register allocation.
+ * Artificial: the locals' declaration order (here and in TintSlotMarker) and
+ * the slot colour read through byte pointers, kept for register allocation.
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1121,21 +1120,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             level->aimCharge = 0.0f;
             level->sweep.windScale = rec->preset.params[3];
-            {
-                f32 dist;
-                s32 done;
-                u8 *teePos;
-
-                dist = DistanceXZBetween(&level->aimFrom, &level->aimTarget);
-                if (dist < 2.0f) {
-                    lv->flags |= LEVEL_FLAG_WHIFF;
-                } else {
-                    lv->flags &= ~LEVEL_FLAG_WHIFF;
-                }
-
-                teePos = (u8 *) &level->sweep.landing;
-                FitShotToTarget(level, dist, teePos, &done);
-            }
+            FitShotToTarget(level);
 
             if (level->sweep.path != NULL) {
                 FreeIndexedElementArray(level->sweep.path);
@@ -2219,14 +2204,27 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
     }
 }
 
-/* Lowers the shot until its arc reaches `dist`: the speed that lands it
- * there, capped at the maximum; a steep shot that would hit the ground
- * before its apex is flattened by ten degrees and solved again. `*done` is
- * the retry flag: set at the start of each attempt, cleared when the arc is
- * blocked. */
-static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done) {
+/* Sets LEVEL_FLAG_WHIFF when the aim target is under 2.0f away on the
+ * ground, then lowers the shot until its arc reaches the target: the speed
+ * that lands it there, capped at the maximum; a steep shot that would hit the
+ * ground before its apex is flattened by ten degrees and solved again.
+ * `done` is the retry flag: set at the start of each attempt, cleared when
+ * the arc is blocked. */
+static void FitShotToTarget(LevelData *level) {
+    f32 dist;
+    u8 *teePos;
+    s32 done;
+
+    dist = DistanceXZBetween(&level->aimFrom, &level->aimTarget);
+    if (dist < 2.0f) {
+        level->flags |= LEVEL_FLAG_WHIFF;
+    } else {
+        level->flags &= ~LEVEL_FLAG_WHIFF;
+    }
+
+    teePos = (u8 *) &level->sweep.landing;
     for (;;) {
-        *done = 1;
+        done = 1;
 
         if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
             f32 sinV;
@@ -2253,13 +2251,13 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done) {
                         level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                     }
                     if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
-                        *done = 0;
+                        done = 0;
                         level->sweep.angle -= 0.17453294f;
                     }
                 }
             }
         }
-        if (*done) {
+        if (done) {
             break;
         }
     }
