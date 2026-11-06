@@ -262,7 +262,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
     scene->spawnQueueAHead = NULL;
     scene->spawnQueueBHead = NULL;
     scene->detachedTableNodes = NULL;
-    scene->detachedPlatforms = 0;
+    scene->detachedLiquids = 0;
     ResolveCourseHandle(scene, path);
 
     for (i = 0; i < 3; i++) {
@@ -364,7 +364,7 @@ static void InitSceneView(SceneView *view) {
  * @note Match: 100%
  *
  * Walks the sibling chain `node` and the enabled branches below it, moving
- * each type-3 node flagged 0x800 onto the scene's detachedPlatforms list and each
+ * each type-3 liquid node (ACTOR_FLAG_LIQUID) onto the scene's detachedLiquids list and each
  * flagged 0x8 onto its detachedTableNodes list.
  */
 void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
@@ -380,8 +380,8 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
                 Actor *next = node->next;
 
                 UnpoolActor(node);
-                node->next = scene->detachedPlatforms;
-                scene->detachedPlatforms = node;
+                node->next = scene->detachedLiquids;
+                scene->detachedLiquids = node;
                 node = next;
                 continue;
             }

@@ -25,7 +25,7 @@ s32 GetSweepPathApexPoint(Actor *actor, Vec *dest);
  * not NULL) receives the node found. */
 s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos, Actor **hitOut);
 
-/* ModelExtraData.surface: the ground state under a walker, copied from the
+/* ModelExtraData.surface: the ground state under the frog, copied from the
  * collision face it stands on (g_scene->octree->cachedKind). The upper byte is the
  * kind of ground, which picks the landing sound, whether the frog bounces and which
  * slide pose it takes; the low byte is a signed grip: the more positive, the more of
@@ -63,9 +63,9 @@ typedef enum GroundHeightKind {
     GROUND_HEIGHT_NONE = -1,
     GROUND_HEIGHT_OCTREE = 0,           /* a face of the course's octree */
     GROUND_HEIGHT_FLOOR = 1,            /* a probed floor (or a ceiling the actor came up through) */
-    GROUND_HEIGHT_LIQUID = 2,         /* an ACTOR_FLAG_LIQUID node */
+    GROUND_HEIGHT_LIQUID = 2,           /* the surface of an ACTOR_FLAG_LIQUID node */
     GROUND_HEIGHT_STEPPABLE_NODE = 3,   /* a steppable node; FindGroundHeight stores it through `hitOut` */
-    GROUND_HEIGHT_LAVA = 4, /* a platform with ACTOR_FLAG_LAVA */
+    GROUND_HEIGHT_LAVA = 4,             /* a liquid that is also ACTOR_FLAG_LAVA */
     GROUND_HEIGHT_WALL = 5              /* the nearest face leans slightly downward (normal.y < 0): still a wall splat; the plane is left in g_groundHitPlane */
 } GroundHeightKind;
 
@@ -93,14 +93,14 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach);
 typedef enum PathGroundKind {
     PATH_GROUND_NO_HIT = 0,          /* the look-ahead point is on the path, but no contact node has ground within reach of it (or there are no contacts) */
     PATH_GROUND_SOLID = 1,           /* ground on a node that is not an ACTOR_FLAG_LIQUID node */
-    PATH_GROUND_LIQUID = 2,        /* ground on an ACTOR_FLAG_LIQUID node */
+    PATH_GROUND_LIQUID = 2,          /* the surface of an ACTOR_FLAG_LIQUID node */
     PATH_GROUND_PAST_PATH_END = 3    /* the look-ahead point is past the path's last point: nothing is probed; `*pos` is that last point */
 } PathGroundKind;
 
 /* Writes a pointer through `hitOut`: DispatchFrogMovementState reads it
  * back (and its +0x10) after the call;
  * UpdateFlightMovementState passes NULL. */
-PathGroundKind ProbePathGroundAhead(struct Actor *actor, struct ModelExtraData *obj, s32 kind, Vec *pos, void **hitOut);
+PathGroundKind ProbePathGroundAhead(struct Actor *actor, struct ModelExtraData *obj, s32 steps, Vec *pos, void **hitOut);
 
 /* Called from 5 sites across the ground/ledge-probe movement states. */
 void ChooseGroundPose(Actor *actor, struct ModelExtraData *obj);
@@ -118,7 +118,7 @@ void *FindGroundUnderActor(Actor *actor, struct ModelExtraData *obj, Vec *pos, V
 #define REFINE_GROUND_CONTACT_HELD 0x8
 #define REFINE_GROUND_NODE_FOUND 0x10
 
-/* Moves `pos` (a walker's position) onto the ground under it: the cached
+/* Moves `pos` (the frog's position) onto the ground under it: the cached
  * contact node's surface, else the nearest octree node or probed surface,
  * with `weight` added to the height. Returns 8 for the contact node,
  * otherwise FindNearestNodeAndStoreResult's 0x10 found flag OR'd with
@@ -169,7 +169,7 @@ void UpdateJumpToFlyMovementState(struct Actor *actor, struct ModelExtraData *ob
 
 void UpdateWhiffTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
-void UpdateBounceTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
+void UpdateLavaBounceMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
 void UpdateLaunchTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 

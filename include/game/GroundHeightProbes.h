@@ -12,7 +12,7 @@ s32 ProbeNodeGroundHeight(GroundProbe *probe);
 /* Probes for the first surface under or over `probe->pos`; returns a bit
  * mask of what was found (GROUND_PROBE_FLOOR, GROUND_PROBE_CEILING) and fills
  * the matching field. */
-s32 FindFirstGroundHit(GroundProbe *probe);
+s32 FindLiquidSurface(GroundProbe *probe);
 
 s32 FindSurfacesAboveAndBelow(GroundProbe *probe);
 s32 GetNodePrimitiveTextureId(Actor *node, s32 index);

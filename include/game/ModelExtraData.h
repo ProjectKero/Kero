@@ -29,17 +29,17 @@ typedef enum MovementPose {
     MOVEMENT_POSE_CARRIED = 8,          /* held by a gadget: it does not move itself */
     MOVEMENT_POSE_LAUNCH_LOCKED = 9,    /* flies a simulated sweep (the locked variant, never entered) */
     MOVEMENT_POSE_LAUNCH = 10,          /* flies a simulated sweep after a launch or a hit */
-    MOVEMENT_POSE_BOUNCE = 11,          /* bouncing along a lob sweep */
+    MOVEMENT_POSE_LAVA_BOUNCE = 11,     /* hopping off lava after a lava bounce */
     MOVEMENT_POSE_FLY_RISING = 12,      /* flying along its track, still rising */
     MOVEMENT_POSE_FLY_FALLING = 13,     /* flying along its track, past the apex */
     MOVEMENT_POSE_LAND_PROBED = 14,     /* has landed where the probe found ground */
     MOVEMENT_POSE_LAND_PATH_END = 15,   /* has landed at the end of its track */
     MOVEMENT_POSE_DESCEND_PROBING = 16, /* walks its track down, probing the ground ahead */
-    MOVEMENT_POSE_SPLASH_DOWN = 17,   /* touching down: blends its height onto the ground */
-    MOVEMENT_POSE_LAVA_DROP = 18,  /* touching down within a height window */
-    MOVEMENT_POSE_SWIM = 19,    /* rotates through its swing after a slide or a hit */
-    MOVEMENT_POSE_HOP_OUT = 20,       /* hops along the ground with ground within reach */
-    MOVEMENT_POSE_HOP_OUT_RISE = 21,  /* the rise of that hop */
+    MOVEMENT_POSE_SPLASH_DOWN = 17,     /* has splashed into a liquid: settles to swimming height, bounces if it is lava */
+    MOVEMENT_POSE_LAVA_DROP = 18,       /* drops onto lava and bounces off it once it reaches the surface */
+    MOVEMENT_POSE_SWIM = 19,            /* swimming (Insta-Ice lets the frog swim in lava too) */
+    MOVEMENT_POSE_HOP_OUT = 20,         /* hops out of the liquid onto ground within reach */
+    MOVEMENT_POSE_HOP_OUT_RISE = 21,    /* the rise of that hop */
     MOVEMENT_POSE_LANDING_SEARCH = 22,  /* walks its track looking for a surface to land on (script) */
     MOVEMENT_POSE_WALL_SPLAT = 23,       /* splats against a wall or steep face and drops; against the hole's own edge it counts as success (frog in) */
     MOVEMENT_POSE_CONVEYOR = 24,        /* carried along by a conveyor belt */
@@ -66,8 +66,8 @@ typedef struct ModelExtraData {
     struct Actor *contact; /* 0x08: the node the walker stands on or last hit, NULL for none */
     u8 pad0C[4];
     f32 poseParam;   /* 0x10: per pose: seconds in the pose (cleared entering poses 6 and 0x20; the
-                      * fly-jump crouch, the textured-surface roll), or the ground reach fraction
-                      * that scales the root motion's stride (the swing poses) */
+                      * fly-jump crouch, resting), or the ground reach fraction
+                      * that scales the root motion's stride (splashing down, swimming) */
     f32 crouchDuration; /* 0x14: seconds the crouch before a jump to a fly lasts (0.7) */
     f32 scale;       /* 0x18: default kModelDefaultScale, mirrored at 0xC4 */
     struct Actor *groundNode; /* 0x1C: the node the actor was last found standing on (a conveyor belt's, for the conveyor-belt movement state) */
@@ -82,7 +82,7 @@ typedef struct ModelExtraData {
         u8 bounceCount; /* 0x44: a shot: landing bounces so far, counted up to bounceLimit (TryLandingBounce) */
     };
     u8 bounceLimit;  /* 0x45: landing bounces the shot gets (the preset's bounces plus a random bit) */
-    u8 swimStage;   /* 0x46: the swing poses' sub-stage, advanced at fixed animation times */
+    u8 swimStage;    /* 0x46: the swim and hop-out poses' sub-stage, advanced at fixed animation times */
     u8 sparkFrames;  /* 0x47: frames left of sparks under the actor (SparkUnderShapeMidpoint) */
     u8 pad48[0x60 - 0x48];
     Vec wallNormal;  /* 0x60: the normal of the steep face that stopped the actor (pose 0x17) */
@@ -151,10 +151,10 @@ typedef struct ModelExtraData {
 #define MODEL_MARKER4_DONE 0x00000020 /* ... and its marker 4 */
 #define MODEL_STEP1_PLAYED 0x00001000 /* a hub character's first footstep sound has played this stride */
 #define MODEL_STEP2_PLAYED 0x00002000 /* ... and the second (shares its bit with PROBE_OFFSET) */
-#define MODEL_ABOVE_GROUND 0x00000008   /* a walker on a track has been above the ground height at its position */
+#define MODEL_ABOVE_GROUND 0x00000008   /* a frog hopping out of a liquid has risen above its surface (LiquidAboveGround) */
 #define MODEL_GROUND_DAMPED 0x00000100 /* the walker's moveVelocity is damped by g_groundMoveDamping */
 #define MODEL_GROUND_TOUCHED 0x00000010 /* a walking frog's first ground touch sound has played (shares MARKER1_DONE's bit) */
-#define MODEL_GROUND_AHEAD 0x00001000   /* FindGroundReachFraction or FindSteppableNodeAhead found ground within reach: the swing goes on into the trajectory pose (shares STEP1_PLAYED's bit) */
+#define MODEL_GROUND_AHEAD 0x00001000   /* FindGroundReachFraction or FindSteppableNodeAhead found ground within reach: a swimming frog hops out (HOP_OUT) (shares STEP1_PLAYED's bit) */
 #define MODEL_PROBE_OFFSET 0x00002000 /* probeOffset is computed for this frame (EnsureProbeOffset) */
 #define MODEL_UNUSED_200 0x00000200 /* never set; only cleared with the pose bits */
 #define MODEL_CATAPULT_HIT 0x00004000 /* the frog struck (or whiffed on) the catapult; cleared when the pose changes, never read */

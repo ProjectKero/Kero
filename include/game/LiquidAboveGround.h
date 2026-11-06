@@ -1,5 +1,5 @@
-#ifndef _GAME_GROUNDHEIGHTABOVE
-#define _GAME_GROUNDHEIGHTABOVE
+#ifndef _GAME_LIQUIDABOVEGROUND
+#define _GAME_LIQUIDABOVEGROUND
 
 #include <dolphin/types.h>
 #include <float.h>
@@ -10,11 +10,11 @@
 #include "game/GroundHeightProbes.h"
 
 
-/* The movement states' shared check: does a ground surface under `pos` lie
- * above the octree's nearest one? The probe's floor is preferred, the ceiling
- * is used when there is no floor above that height; `*out` receives the
- * height found. Returns 0 when neither surface qualifies. */
-static inline s32 GroundHeightAbove(Vec *pos, f32 *out) {
+/* Is there a liquid surface at `pos` above the course's octree ground there
+ * (so the frog would be in the liquid, not on the ground)? The surface below
+ * `pos` is preferred, the one above is used otherwise; `*out` receives its
+ * height. Returns 0 when neither qualifies. */
+static inline s32 LiquidAboveGround(Vec *pos, f32 *out) {
     GroundProbe probe;
     f32 nearest;
 
@@ -22,7 +22,7 @@ static inline s32 GroundHeightAbove(Vec *pos, f32 *out) {
         nearest = -FLT_MAX;
     }
     probe.pos = *pos;
-    switch (FindFirstGroundHit(&probe)) {
+    switch (FindLiquidSurface(&probe)) {
     case 1:
         if (probe.floorY > nearest) {
             *out = probe.floorY;

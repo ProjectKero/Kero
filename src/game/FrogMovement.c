@@ -49,15 +49,15 @@
 #include "game/SceneViewCameras.h"
 #include "game/GetActorWorldBounds.h"
 #include "game/GroundPlane.h"
-#include "game/LaunchLedgeMarker.h"
+#include "game/LaunchRandomHop.h"
 #include "game/Animation.h"
 #include "game/MotionSweep.h"
 #include "game/AlignToTrackSegment.h"
 #include "game/ActorGroundFrame.h"
 #include "game/SceneCamera.h"
 #include "game/PadRumble.h"
-#include "game/GroundHeightAbove.h"
-#include "game/FloorBoundAt.h"
+#include "game/LiquidAboveGround.h"
+#include "game/LiquidSurfaceAt.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/KeroNatives.h"
 #include "game/Fly.h"
@@ -188,7 +188,7 @@ static inline void ApplyEnergyTexture(ModelExtraData *obj, PlayerKindPreset *own
     }
 }
 
-/* Whether the course launches swings at the steeper angle. */
+/* Whether the course launches the hop out of a liquid at the steeper angle (-60 degrees). */
 static inline BOOL IsSteepHopOutCourse(void) {
     u8 courseIndex = g_levelData->courseIndex;
     BOOL steep = courseIndex >= COURSE_HYPNOTRON_1;
@@ -220,7 +220,7 @@ static inline BOOL HopOffGround(Actor *actor, ModelExtraData *obj) {
         speed = 1.0f;
     }
     JitterHeading(obj, 0.0f);
-    return LaunchLedgeMarker(actor, obj, -1.0471976f, 2.0f * speed, 1.0f);
+    return LaunchRandomHop(actor, obj, -1.0471976f, 2.0f * speed, 1.0f);
 }
 
 /* Sweeps the probe box from the previous position to `pos` and lets the node
@@ -380,7 +380,7 @@ static inline s32 SeatOnGround(Actor *actor, ModelExtraData *obj) {
 }
 
 /* Snaps the actor onto the ground under it (RefineActorGroundY), records the
- * ground's marker sound, and either hands off to the swing hit reaction or
+ * ground's surface, and either takes the frog into the liquid (EnterLiquid) or
  * seats the actor on the cached or nearest ground node. */
 static inline void SettleOnGround(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 r = RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
@@ -433,23 +433,13 @@ static inline void SeekTrackCursorToActorHeight(Actor *actor, ModelExtraData *ob
  * @note Size: 0x23C
  * @note Match: 100%
  *
- * The movement-state cluster's shared "fire event `pose` on `actor`"
- * dispatcher - reached from 70+ call sites project-wide. Shifts
- * `actor->extraData`'s own +0x7A "current event" byte into +0x7B
- * ("previous event"), stores `pose` into +0x7A, resets +0xC4 to
- * `1.0f`, then recomputes +0x0's own 32-bit flags word
- * (masking off bits 0x60002007 and setting bit 0x10000000) before the
- * `switch`. Each case ORs in its own additional flag bits and/or picks
- * a `newPhase` value (default -1, "leave `SwitchAnimChannel`
- * unchanged"); at the end, +0x0 is always rewritten with the
- * accumulated flags word (| 0x800), and if any case set `newPhase`,
- * calls `SwitchAnimChannel(actor, newPhase)` and zeroes
- * +0xA0/+0xA4/+0xA8.
- *
- * Two cases forward to sibling helpers: case 8/30 re-reads
- * `extraData->0x4` (a secondary node pointer) and forwards it to
- * `ReleaseFly` when it's a live "kind 0xC, sub 3" node; cases 9/10
- * call `PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f)`.
+ * Switches the frog to movement pose `pose` (keeping the old one in
+ * prevPose): resets animSpeed, clears the per-pose flags, sets
+ * MODEL_POSE_SET so the new pose's handler runs its entry code, and starts
+ * the pose's animation channel (zeroing rootDelta) where it has its own.
+ * Poses also set their flags (MODEL_ANIM_HOLD, RISING, FALLING, LANDED) and
+ * animation times; LAUNCH and LAUNCH_LOCKED play SFX_LANDING_BOUNCE, and
+ * CARRIED and TUBE release a fly the frog was holding (ReleaseFly).
  */
 void SetMovementPose(Actor *actor, s32 pose) {
     ModelExtraData *sub = actor->extraData;
@@ -501,7 +491,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
         SeekAnimChannel(actor, 4, 0x400);
         flags |= MODEL_ANIM_HOLD | MODEL_LANDED;
         break;
-    case MOVEMENT_POSE_BOUNCE:
+    case MOVEMENT_POSE_LAVA_BOUNCE:
         flags |= MODEL_RISING;
         if (sub->animIndex != 0x14) {
             newPhase = 0x14;
@@ -633,8 +623,9 @@ static inline void SimulateSweepPath(MotionSweep *sweep, s32 useExtraAccel) {
  * @note Size: 0xF8
  * @note Match: 100%
  *
- * StartWhiffShot without the final speed scaling, and with +0x45 set to the
- * preset's bounces plus a random bit.
+ * Starts the frog's normal shot along `sweep`: the bounces it gets are the
+ * preset's plus a random bit, the sweep's speed is scaled by the meter's
+ * power and the path is simulated (SimulateSweepPath).
  */
 void StartFrogShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     ModelExtraData *extra = actor->extraData;
@@ -652,12 +643,9 @@ void StartFrogShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * @note Size: 0xFC
  * @note Match: 100%
  *
- * Starts a sweep for `actor` with the record `sweep` (kept at
- * extraData+0x110): clears extraData+0x44, sets +0x45 to a random bit, keeps
- * the actor's position at +0xEC and the sweep's direction (`anchor`) at
- * +0xF8, scales the sweep's speed by the float at +8 of `power`, creates the
- * path array on first use, has SimulateProjectileLanding and CollectSweepHits
- * collect the contacts, clears +0x7E, and finally scales the speed by 0.1.
+ * Starts the frog's whiffed shot (LEVEL_FLAG_WHIFF) along `sweep`: as
+ * StartFrogShot, but the frog gets only a random bit of bounces and the
+ * sweep then flies at a tenth of its speed.
  */
 void StartWhiffShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     ModelExtraData *extra = actor->extraData;
@@ -676,16 +664,11 @@ void StartWhiffShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * @note Size: 0x164
  * @note Match: 100%
  *
- * Resets the walker state at `actor->extraData` for a new launch: clears
- * +0x44, sets +0x45 to the preset's bounces plus a
- * random bit, keeps the actor's position at +0xEC and the sub-record's
- * position (+0x24) at +0xF8, then puts the actor's position in the sub-record
- * at +0x110 (+0x18), stores `speed`/`angle` in its +0x0/+0xC, clears +0x8C,
- * creates its element array (+0x78) on first use, has it reset by
- * SimulateProjectileLanding (and CollectSweepHits when that succeeds), clears
- * +0x7E, fires event 10 (9 when `flag` is set) on the actor, cancels pending
- * level event 9 and clears bit 0 of g_levelData's flags word (+0x4). Every
- * caller passes 0 for `flag`.
+ * Launches the frog from where it is at `speed` and `angle` along its
+ * sweep's direction, as the gadgets that throw it do: the bounces it gets are
+ * the preset's plus a random bit, the path is simulated and the frog takes
+ * pose LAUNCH (LAUNCH_LOCKED when `flag` is set; every caller passes 0).
+ * Super Spring is used up and LEVEL_FLAG_WHIFF cleared.
  */
 void LaunchFrog(Actor *actor, s32 flag, f32 speed, f32 angle) {
     ModelExtraData *extra = actor->extraData;
@@ -709,15 +692,10 @@ void LaunchFrog(Actor *actor, s32 flag, f32 speed, f32 angle) {
  * @note Size: 0x120
  * @note Match: 100%
  *
- * Starts a random lob for `actor`: `sweep` becomes the record at
- * extraData+0x110, extraData+0x44/+0x45 are cleared and the actor's position
- * is kept at +0xEC. The sweep's direction (`anchor`) is turned about the Y
- * axis by up to 22.5 degrees either way into extraData+0xF8, its angle is set
- * to a random one between 70 and 80 degrees down and its speed follows from a
- * random range of 1.5 to 2.5 through CalcProjectileSpeed (divisor
- * extraData+0x18). Then, as in LaunchFrog, the path array is
- * created on first use, SimulateProjectileLanding and CollectSweepHits
- * collect the contacts and +0x7E is cleared.
+ * Starts the frog's weak shot (power under 0.25) as a random lob along
+ * `sweep`, with no bounces: its direction turned up to 22.5 degrees either
+ * way, an angle of 70 to 80 degrees and a speed that carries it 1.5 to 2.5
+ * units (CalcProjectileSpeed).
  */
 void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     ModelExtraData *extra = actor->extraData;
@@ -777,7 +755,7 @@ static inline s32 GroundFrameUnder(Actor *actor, ModelExtraData *extra, Vec *fra
  * launch angle and speed then follow from the rise over the flat distance,
  * the way a ballistic arc reaches that point: when the flat distance is
  * negligible the angle is the straight-up constant, and a speed below the
- * floor is raised to it. Event 0x1F is fired last.
+ * floor is raised to it. The actor then takes pose JUMP_TO_FLY.
  */
 void StartJumpToFly(Actor *actor, Actor *target) {
     ModelExtraData *extra = actor->extraData;
@@ -830,13 +808,13 @@ void StartJumpToFly(Actor *actor, Actor *target) {
  * @note Size: 0x118
  * @note Match: 100%
  *
- * Sets up the walker sweep record at extraData+0x110 for a launch along
- * `dir`: clears its angle and +0x8C, stores the normalised direction in
- * `anchor` (and moveDir), the actor's position in `origin` (and prevPos) and
- * `speed`, clears bounceCount and sets bounceLimit to the preset's bounces plus a
- * random bit less one. When SimulateProjectileLanding accepts the sweep it
- * collects the contacts, rewinds pathCursor, fires event 13 on the actor
- * and returns 1; otherwise returns 0.
+ * Launches the frog from where it is along `dir` at `speed`, as the gadgets
+ * that fling it do (Tube, LaunchPad, DinoBird, Cloud): the sweep is aimed
+ * flat along `dir` (AimSweepFromActor; `angle` is not used), and the bounces
+ * it gets are the preset's plus a random bit, less one. When
+ * SimulateProjectileLanding finds a landing it collects the contacts,
+ * rewinds the track and the frog falls along it (FLY_FALLING): returns 1.
+ * Otherwise returns 0.
  */
 s32 LaunchFrogAlong(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     ModelExtraData *extra = actor->extraData;
@@ -856,9 +834,6 @@ s32 LaunchFrogAlong(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     }
     return 0;
 }
-/* Real 3-arg signature - a genuine hidden 3rd float argument
- * some earlier callers still miss. */
-
 /* The active stocked item, or -1 while the level flags hold it back (0x08000000). */
 static inline s32 GetActiveItem(u32 levelFlags) {
     return (levelFlags & LEVEL_FLAG_ITEM_HIDDEN) ? -1 : g_levelData->activeItem;
@@ -869,24 +844,22 @@ static inline s32 GetActiveItem(u32 levelFlags) {
  * @note Size: 0x3F8
  * @note Match: 100%
  *
- * Tries to bounce `actor` off the ground it just landed on; `surface` is
- * the surface state (only its upper byte is used). Returns 1 when it
- * starts a bounce, 0 otherwise.
+ * Tries to bounce the frog off the ground it just landed on; `surface` is
+ * its surface state. Returns 1 when it bounces, 0 otherwise.
  *
- * First resets the active player's colour to 3 (refreshing the texture
- * cache entry of the kind preset's colour). No bounce while level flag
- * 0x800 is set, while item 0xE is active, or once the bounce counter
- * (`bounceCount`) reaches `bounceLimit`. Surface states 0x200, 0x400, 0x500 and
- * 0x900 never bounce; 0x8000 sets level flag 0x20 instead; 0x800/0xA00
- * bounce only the first time, 0x300/0x700 only while item 0x10 is active,
- * and 0x100 counts two bounces.
+ * First any energy the frog picked up is dropped (back to FROG_ENERGY_NORMAL,
+ * the texture swapped as in ApplyEnergyTexture). No bounce under
+ * LEVEL_FLAG_FORCE_ADVANCE, with De-Bouncer active, or once bounceCount
+ * reaches bounceLimit. SURFACE_ROUGH_200, the slide and slope surfaces and
+ * SURFACE_NO_BOUNCE_900 never bounce (SURFACE_SLIDE_300/700 do with Rock);
+ * SURFACE_ROUGH_800/A00 bounce only the first time; SURFACE_NO_GROUND loses
+ * the shot (LEVEL_FLAG_SHOT_LOST); SURFACE_BOUNCE_COUNTS_TWICE counts two.
  *
- * A bounce restarts the sweep from the actor's position with its speed
- * scaled by 0.9 (level flag 1), 0.8 (item 9) or 0.5, and simulates the
- * landing. When the arc lands, the bounce is rejected unless the path's
- * end and every contact with a node lacking flag 0x800 lie further away
- * in XZ than the frog kind's minimum bounce distance. An accepted bounce
- * plays SFX_LANDING_BOUNCE (SFX_LANDING_BOUNCE_WADSWORTH for frog kind 7).
+ * A bounce restarts the sweep from the frog with its speed scaled by 0.9
+ * (level flag 1), 0.8 (Super Spring) or 0.5. It is rejected when the new
+ * arc's end, or any non-liquid contact on it, is no further away in XZ than
+ * the frog kind's minBounceDist. An accepted bounce plays SFX_LANDING_BOUNCE
+ * (Wadsworth has his own).
  */
 s32 TryLandingBounce(Actor *actor, ModelExtraData *obj, u16 surface) {
     MotionSweep *track;
@@ -1033,16 +1006,14 @@ static inline void StepAlongPath(Actor *actor, s32 axis, f32 dist, ModelExtraDat
  * @note Size: 0x6A8
  * @note Match: 100%
  *
- * The trajectory-follow movement state used past frame 0xD8 (extra->animTime), the
- * sibling of UpdateStrikeTrajectoryMovementState without the entry sound. Past the threshold it
- * re-seeks the track cursor on the first frame, walks the track one step,
- * turns the heading onto the motion, hands off to event 0xC from 0x14D on,
- * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result GROUND_HEIGHT_WALL starts
- * the landing event 0x17 at the classifier's hit position, any other
- * non-negative result lifts the actor to the height it found. Before the
- * threshold it blends the position along the basis vector and creeps the
- * cursor forward while the next node is closer. Both paths end in the shared
- * probe sweep.
+ * MOVEMENT_POSE_LAUNCH_LOCKED (never entered): the sibling of
+ * UpdateStrikeTrajectoryMovementState without the entry sound. From animation
+ * time 0xD8 it puts the track cursor level with the frog on the first frame,
+ * walks the track one step, turns the heading onto the motion, is in flight
+ * (FLY_RISING) from 0x14D on, and FindGroundHeightWithOctree decides: a
+ * downward-leaning face splats it (WALL_SPLAT), any other ground lifts it to
+ * that height. Before 0xD8 it moves along its basis and creeps the cursor
+ * forward while the next node is closer. Both end in the wall probe.
  */
 void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     AdvanceAnimTimerAndEvaluate(actor, dt);
@@ -1088,38 +1059,15 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *ext
  * @note Size: 0x704
  * @note Match: 100%
  *
- * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
- * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
- * exact collision-dispatch tail (the `obj->flags` bit-0x2000 gate,
- * midpoint+BuildNodeLocalToWorldMtx+RotatePoint dance, and
- * FindNodeHitBySweep/PushSweepEndOutOfNode dispatch) verbatim.
- *
- * Branches on `obj->animTime` (a frame/phase counter): below 0x50c, blends
- * the actor's own cached position with 2 weighted vectors
- * (`self->0x50.../0x5c...` scaled by `obj->rootDelta.y`/`obj->rootDelta.z`) via
- * RefineActorGroundY, then re-scans forward from the trajectory cursor for the
- * closest node (a bounded search) and advances the
- * cursor if it improved. At/above 0x50c: if flag bit 0x800 is set,
- * scans forward from the cursor for the last node whose Y is still
- * within `0.0f` of self's own Y (tracking the closest
- * non-qualifying one as a fallback), storing the result back as the
- * new cursor; then does the SAME "advance to the next trajectory node,
- * normalize the remaining delta, scale by `1.0f/dt`" step as
- * UpdateBounceTrajectoryMovementState's own trajectory-advance block. Also computes (via
- * GetAttachPointPositions/ComputeNormalizedDelta) a
- * rotation axis as the cross product of 2 opaque outputs, and if
- * its dot with the trajectory delta clears `1e-07f`, builds a
- * rotation matrix from that axis (AxisAngleToMtx44) and applies it to
- * `actor->rot` (TransformAndNormalizeVectors) - the purpose of this
- * cross-product/rotation step is unknown.
- *
- * Once `obj->animTime >= 0x50c` (the track-following branch) it also calls
- * `SetMovementPose(self, MOVEMENT_POSE_FLY_RISING)` past 0x580, then always
- * `FindGroundHeightWithOctree`: GROUND_HEIGHT_WALL copies `g_groundHitPlane->normal` into
- * `obj->wallNormal`, clears `obj->supportNode` and switches to pose 0x17; >= 0 sets
- * `actor->pos.y = localVec[0] + obj->rootPos.z`. Only below 0x50c does it blend
- * the root motion, RefineActorGroundY and search the trajectory array;
- * both then reach the shared sweep tail.
+ * The frog's take-off (MOVEMENT_POSE_LAUNCH: after a launch by a gadget or
+ * a landing bounce). Until animation time 0x50C the take-off animation's
+ * root motion moves it and it creeps along its track (StepAlongPath). From
+ * then on it follows the track: on the first frame the cursor is put at the
+ * node level with the frog (SeekTrackCursorToActorHeight), each frame it
+ * steps along and turns onto the segment, and from 0x580 it is in flight
+ * (FLY_RISING). FindGroundHeightWithOctree under it keeps it above the
+ * ground; a downward-leaning face splats it (WALL_SPLAT). Walls are probed
+ * last (ProbeForWall).
  */
 void UpdateLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     /* RefineActorGroundY takes four arguments. */
@@ -1166,16 +1114,17 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 
     ProbeForWall(actor, obj);
 }
 
-/* Sets the marker sweep up for a lob from the actor along moveDir at the
- * fixed lob angle (-1.0471976, 60 degrees), `angle` adding to its range. */
-static inline void AimLobMarker(MotionSweep *marker, f32 angle, ModelExtraData *obj, Actor *actor) {
-    marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, obj->scale);
+/* Aims the frog's hop off lava: from the actor along moveDir at 60 degrees
+ * (-1.0471976), with the speed that carries it 2 + `distance` units (the
+ * callers pass a random fraction). */
+static inline void AimLavaBounceHop(MotionSweep *marker, f32 distance, ModelExtraData *obj, Actor *actor) {
+    marker->speed = CalcProjectileSpeed(2.0f + distance, -1.0471976f, obj->scale);
     marker->anchor = obj->moveDir;
     marker->origin = actor->pos;
     marker->sideAccel = 0.0f;
 }
 
-/* The shot is lost: the lava sparkles stop, the lost-shot flag is set, the
+/* The shot is lost: the lava bounce run ends, the lost-shot flag is set, the
  * loss sound plays and the actor takes `pose`. */
 static inline void LoseShot(Actor *actor, s32 pose) {
     g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
@@ -1189,35 +1138,14 @@ static inline void LoseShot(Actor *actor, s32 pose) {
  * @note Size: 0x740
  * @note Match: 100%
  *
- * One of a cluster of near-identical per-actor "follow a trajectory of
- * waypoint nodes" movement-state handlers occupying this whole
- * 0x800114F4-0x80021000 span (siblings include
- * UpdateSplashDownMovementState, UpdateLavaDropMovementState, UpdateSwimMovementState, UpdateLaunchTrajectoryMovementState, etc - all share
- * the same FindFirstGroundHit "classify against a movement band" call, the
- * same `obj->probeOffset` BuildNodeLocalToWorldMtx+RotatePoint dance, and the
- * same FindNodeHitBySweep/PushSweepEndOutOfNode collision-dispatch tail). `actor` is the
- * actor being moved, `obj` a per-actor movement record (flags @0x0,
- * cached position @0x38/0x3c/0x40, trajectory cursor @0x7e, target anchor
- * @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-marker
- * list head @0x110), `dt` the frame delta time.
- *
- * Ticks the keyframe/anim clock (AdvanceAnimTimerAndEvaluate), then uses FindFirstGroundHit
- * twice to classify the actor's cached X position against the level's
- * current movement band; if either call rejects it (return 0, or the
- * band record's own node doesn't have flag bit 0x1000 set) or the
- * classified boundary is below the actor's cached Y, forwards entirely
- * to UpdateFlightMovementState instead. Otherwise walks `obj`'s own trajectory-node
- * array (via its `+0x78` track descriptor's count/array fields) one
- * step per call, using its own `+0x7e` cursor: at the last node, spawns
- * a fade-out "trail marker" record (SimulateProjectileLanding/CollectSweepHits, same
- * record shape as DrawChampionAimRibbon's own trail-ribbon spawn) and
- * signals a state advance; otherwise re-derives a "remaining distance"
- * unit vector (NormalizeVec3) and a `1.0f/dt`-scaled delta into
- * `obj->0xac/0xb0/0xb4`, then dispatches the corresponding collision
- * probe (FindNodeHitBySweep, with a second PushSweepEndOutOfNode refinement against any
- * hit node) that rotates `obj->probeOffset` into world space first.
+ * The frog hops along its track after bouncing off lava
+ * (MOVEMENT_POSE_LAVA_BOUNCE). While it is over lava and not above the
+ * surface it follows the track; at the track's end it bounces again (as in
+ * UpdateSplashDownMovementState: the fifth lava bounce ends the shot), else
+ * walls are probed (ProbeForWall). Anywhere else it is an ordinary flight
+ * (UpdateFlightMovementState).
  */
-void UpdateBounceTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
+void UpdateLavaBounceMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Vec delta;
     u8 st[0x40];
     GroundProbe probe;
@@ -1229,9 +1157,9 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     probe.pos = actor->pos;
-    band = FindFirstGroundHit(&probe);
+    band = FindLiquidSurface(&probe);
     if (band != 0 && (probe.liquidNode->flags & ACTOR_FLAG_LAVA)) {
-        bound = FloorBoundAt(&floorProbe, &actor->pos);
+        bound = LiquidSurfaceAt(&floorProbe, &actor->pos);
 
         if (bound >= actor->pos.y) {
             s32 atEnd;
@@ -1242,10 +1170,10 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 
 
             if (atEnd) {
                 /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
-                 * earlier ones play the bounce sounds, start the sparkle trail and
+                 * earlier ones play the bounce sounds, start the smoke puffs and
                  * steer along the stick. Without a stick direction (and always after
-                 * the fifth) the bounce turns a random amount, then the trail marker
-                 * is launched from the landing height. */
+                 * the fifth) the bounce turns a random amount; then the frog hops off
+                 * the surface (pose BOUNCE). */
                 u8 counter = ++obj->lavaBounces;
                 Mtx44 rotMtx;
                 f32 angle;
@@ -1270,7 +1198,7 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 
                 RotatePoint(&obj->moveDir, &obj->moveDir, rotMtx);
 steered:
 
-                bound = FloorBoundAt(&landingProbe, &actor->pos);
+                bound = LiquidSurfaceAt(&landingProbe, &actor->pos);
                 if (actor->pos.y < bound) {
                     actor->pos.y = bound;
                 }
@@ -1278,11 +1206,11 @@ steered:
                 angle = MTRandomFloat();
                 marker = obj->sweep;
                 marker->angle = -1.0471976f;
-                AimLobMarker(marker, angle, obj, actor);
+                AimLavaBounceHop(marker, angle, obj, actor);
 
                 if (TryCollectMotionSweep(marker)) {
-                    SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
-                    StartCourseEvent(COURSE_EVENT_LOB_BOUNCE, 0);
+                    SetMovementPose(actor, MOVEMENT_POSE_LAVA_BOUNCE);
+                    StartCourseEvent(COURSE_EVENT_LAVA_BOUNCE, 0);
                     {
                         s32 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
@@ -1304,17 +1232,10 @@ steered:
  * @note Size: 0x6C8
  * @note Match: 100%
  *
- * The trajectory-follow movement state used past frame 0xD8 (extra->animTime), the
- * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (SFX_LANDING_BOUNCE/SFX_LANDING_BOUNCE_WADSWORTH,
- * by the movement kind in extra->modelKind). Past the threshold it re-seeks the
- * track cursor on the first frame, walks the track one step, turns the
- * heading onto the motion, hands off to event 0xC from 0xE9 on,
- * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result GROUND_HEIGHT_WALL starts
- * the landing event 0x17 at the classifier's hit position, any other
- * non-negative result lifts the actor to the height it found. Before the
- * threshold it blends the position along the basis vector and creeps the
- * cursor forward while the next node is closer. Both paths end in the shared
- * probe sweep.
+ * The frog flies off after a whiff (MOVEMENT_POSE_CATAPULT_WHIFF): as
+ * UpdateLockedLaunchTrajectoryMovementState, with an entry sound
+ * (SFX_LANDING_BOUNCE, Wadsworth's own for him) and flight (FLY_RISING) from
+ * animation time 0xE9 on.
  */
 void UpdateWhiffTrajectoryMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     AdvanceAnimTimerAndEvaluate(actor, dt);
@@ -1559,21 +1480,16 @@ static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
  * @note Size: 0xDC4
  * @note Match: 100%
  *
- * Third and largest of this cluster's ground/ledge-probe state
- * handlers. Shares the trajectory-node walk with UpdateLandingMovementState (same
- * `+0x110` track descriptor), but on reaching the LAST node instead
- * commits the position directly, re-derives the actor's own lean/normal
- * fields via CrossVec blended against `g_unitAxes`'s own row 1, and
- * returns a state-transition event (0xF). Otherwise ticks a marker
- * record (GetAttachPointPositions/ComputeNormalizedDelta), optionally re-orients the actor via
- * AxisAngleToMtx44/TransformAndNormalizeVectors when the delta to the
- * marker exceeds a threshold, dispatches on FindGroundHeight's own result,
- * then runs the same BuildNodeLocalToWorldMtx/RotatePoint +
- * FindNodeHitBySweep/PushSweepEndOutOfNode collision-probe dance as this cluster's other
- * members before falling back to a `GetIndexedElement` search
- * over nearby track nodes (via TestPointVsActor then
- * TestVerticalProbeVsActor) and finally the ground/ledge search
- * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
+ * The frog's flight along its shot track (FLY_RISING, then FLY_FALLING once
+ * the cursor passes the apex). At the track's end it lands (LAND_PATH_END).
+ * Otherwise FindGroundHeight decides: solid ground lands it (LAND_PATH_END),
+ * a liquid splashes it down (SPLASH_DOWN; LAVA_DROP for lava while it plays
+ * anim 0x14). With nothing under it, a wall the sweep hits splats it
+ * (WALL_SPLAT, pushed back out of the wall). Else it looks 0x18 track points
+ * ahead (FindSolidNodeAlongPathAhead, ProbePathGroundAhead): ground there
+ * lands it where the probe found it (LAND_PROBED), a liquid ahead sends it
+ * down its track probing (DESCEND_PROBING), and past the track's end a face
+ * steeper than 75 degrees splats it.
  */
 void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 atEnd;
@@ -1704,7 +1620,7 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
                 Vec *probe = &trajectoryPos;
 
-                if (GroundHeightAbove(probe, &best) && best < actor->pos.y) {
+                if (LiquidAboveGround(probe, &best) && best < actor->pos.y) {
                     goto descend_probing;
                 }
 
@@ -1739,7 +1655,7 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         }
     }
 }
-/* Drops the walker's movement input: no acceleration, no walk request. */
+/* Drops the frog's movement input: no acceleration, no walk request. */
 static inline void ClearMoveInput(ModelExtraData *extra) {
     extra->moveAccel.x = 0.0f;
     extra->moveAccel.y = 0.0f;
@@ -1870,21 +1786,16 @@ static inline void PlayLandingSfx(Actor *actor, u16 surface) {
  * @note Size: 0xE14
  * @note Match: 100%
  *
- * Second of this cluster's ground/ledge-probe state handlers, sharing
- * the same per-actor movement record as UpdateSkidMovementState. Unlike that
- * sibling, this one drives its own trajectory-node walk directly (the same
- * `+0x110`-owned track descriptor as UpdateBounceTrajectoryMovementState's own trajectory
- * cluster) while `+0xB8` stays below 0x4A7, advancing the cursor each
- * tick and re-deriving the actor's own velocity/lean fields from the
- * delta to each node; once `+0xB8` reaches 0x4A7 it instead re-derives
- * the actor's cached ground-node normal (either from `+0x8`'s own cached
- * node or by re-querying FindNearestNodeAndCacheResult) via CrossVec.
- * At `+0xB8` >= 0x443 it also
- * clamps `+0x3c` to the trajectory node's own Y and runs the same
- * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep collision-probe
- * dance as UpdateSkidMovementState's own tail before
- * finally dispatching a `+0x114`-state-keyed marker/sound event and a
- * second state-transition event switch.
+ * The frog has landed (LAND_PROBED, LAND_PATH_END). On entry it ends a lava
+ * bounce run that has not used up its bounces. Until animation time 0x4A7 it
+ * keeps following its track (taking a steppable node within 0.25 of its top
+ * as its contact, splatting on a wall), stays on the ground under it, seats
+ * itself from 0x443 on, and on octree ground starts sliding on the slide
+ * surfaces and plays the touch-down sound once (Wadsworth has his own). From
+ * 0x4A7 it aligns to the ground and picks what comes next: LAVA_SINK after
+ * more than four lava bounces, else another bounce (TryLandingBounce, pose
+ * LAUNCH, dust on the first), else a slide or skid by surface, else
+ * ChooseGroundPose. Rough ground raises dust.
  */
 void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     Vec probePos;
@@ -2018,7 +1929,7 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     }
 }
 /* Launches `actor` off the nearest steep face within half a unit of it, as
- * LaunchLedgeMarker does with no angle. Returns 1 once launched. */
+ * LaunchRandomHop does with no angle. Returns 1 once launched. */
 static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *actorNode, Vec *boxMin, Vec *boxMax) {
     OctreeNode *boxList = CollectLeavesInBox(actorNode, boxMin, boxMax);
     if (boxList != NULL) {
@@ -2034,7 +1945,7 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *
             obj->moveDir.z = ledge->normal.z;
             NormalizeVec3(&obj->moveDir);
 
-            if (LaunchHopOutSweep(actor, obj, 0.5f * MTRandomFloat() + 0.5f, 0.0f)) {
+            if (LaunchSweepAlongMoveDir(actor, obj, 0.5f * MTRandomFloat() + 0.5f, 0.0f)) {
                 SetMovementPose(actor, MOVEMENT_POSE_LAUNCH);
                 return 1;
             }
@@ -2048,49 +1959,18 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *
  * @note Size: 0xB80
  * @note Match: 100%
  *
- * One of a cluster of "ground/ledge probe" per-actor movement-state
- * handlers sharing the same 0x120+-byte per-actor movement record as
- * UpdateBounceTrajectoryMovementState's own trajectory-follow sibling cluster (flags @0x0,
- * cached position @0x38/0x3c/0x40, direction @0x2c/0x30/0x34, target
- * anchor @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-
- * marker list head @0x110) - but this cluster ALSO probes the
- * FindNearestFaceInLeaves/CollectLeavesInBox/FindNearestNodeAndCacheResult/SpawnSfxEmitterActor ground/ledge search
- * helpers and drives its own state entirely through a 2-byte `+0x114`
- * field (high byte a state code compared against 0x200/0x300/0x400/
- * 0x700/0x800/0xA00/0xB00/0x8000, low byte a signed blend selector) plus
- * a `+0x120` "already spawned a marker" cache.
- *
- * `actor` is the actor, `extra` the movement record, `dt` the frame
- * delta time.
- *
- * Roughly: ticks the anim clock, projects a candidate probe point ahead
- * of the actor along the record's own direction vector, blends the
- * record's own direction with its accumulated "accel" field, re-scales
- * the direction by a state-dependent factor (byte-encoded in `+0x114`'s
- * low byte), then
- * asks FindNearestNodeAndCacheResult to find the nearest ground/ledge node to the probe
- * point. If nothing is found, forces state 0x8000 ("no ground"). If the
- * found node is a legitimate candidate (either an "in-air" state or a
- * shallow-enough slope), solves a plane equation for the actor's real Y
- * position there via RefineActorGroundY, updates `+0x114` from the ground
- * node's own cached kind, and - unless fully airborne (`+0x1C` set) -
- * either commits the new position directly or (when close enough to the
- * current position) blends a rotated "lean" direction and possibly spawns
- * a fade-out trail marker (same SimulateProjectileLanding/CollectSweepHits shape as
- * DrawChampionAimRibbon's own trail-ribbon spawn) before dispatching a state
- * transition event. Otherwise (no usable found node initially), builds
- * an AABB from the candidate probe box via CollectLeavesInBox/FindNearestFaceInLeaves to
- * look for a nearby ledge and, if close enough, spawns its own trail
- * marker directly. Both marker-spawn paths converge on the same
- * `+0x114`-keyed event-dispatch switch, then the same
- * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep/PushSweepEndOutOfNode
- * collision-probe tail already established in UpdateBounceTrajectoryMovementState. Finally lazily
- * spawns a "type 0x14F" companion actor via SpawnSfxEmitterActor the first time
- * `+0x120` is still zero.
- *
- * The ledge search sits right after the drop test and is also entered
- * directly when the found node is too steep; the "no ground found" 0x8000
- * assignment is the else of the found test.
+ * The frog skids to a stop (MOVEMENT_POSE_SKID). Its slide velocity carries
+ * it on, damped by the surface's grip (harder on rough ground), and the
+ * octree face under the point ahead sets its height and surface. Reaching
+ * ground on a node ends the skid (ChooseGroundPose). A face steeper than 80
+ * degrees (except on SURFACE_B00) or a drop of more than half a unit hops it
+ * off the edge (LaunchOffNearbyLedge, else LaunchRandomHop, else
+ * ChooseGroundPose). A liquid under it takes it in (EnterLiquid). Otherwise
+ * it leans onto the face, is pulled downhill on slopes past about 26.6
+ * degrees, switches to the slide poses on slide surfaces, and stops
+ * (ChooseGroundPose) once it is nearly still or on full-grip ground. Walls
+ * push it back, solid nodes put it at rest (RESTING), and the skid sound loop
+ * starts the first time.
  */
 void UpdateSkidMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     f32 scale;
@@ -2171,7 +2051,7 @@ ledge_search:
 
                     JitterHeading(extra, 0.0f);
 
-                    if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 0.5f, 0.5f)) {
+                    if (!LaunchRandomHop(actor, extra, -1.0471976f, 0.5f, 0.5f)) {
                         ChooseGroundPose(actor, extra);
                     }
                     return;
@@ -2259,7 +2139,7 @@ ledge_search:
 
 collision_tail:
     /* Shared collision-dispatch tail, the same as
-     * UpdateBounceTrajectoryMovementState's own copy. */
+     * UpdateLavaBounceMovementState's own copy. */
     {
         {
             Actor *hitNode = SweepProbeAt(actor, extra, &actor->pos);
@@ -2299,7 +2179,7 @@ collision_tail:
  *
  * Moves an actor along its facing by the forward distance its animation's root
  * bone covered this frame (`rootDelta.y` scaled by `poseParam`) and settles it on
- * the ground: the point is probed (FindFirstGroundHit) and its height eased a
+ * the ground: the point is probed (FindLiquidSurface) and its height eased a
  * quarter of the way onto the floor under it (or the ceiling over it, or the
  * nearer of the two when both are found). On a surface steeper than
  * 0.9659258f the actor is also pushed down the slope by `dt` (a random way
@@ -2325,7 +2205,7 @@ s32 StepRootMotionOnGround(Actor *actor, ModelExtraData *obj, f32 dt) {
     }
     newPos.y = newPos.y - obj->rootPos.z;
     probe.pos = newPos;
-    hit = FindFirstGroundHit(&probe);
+    hit = FindLiquidSurface(&probe);
     switch (hit) {
     case 1:
         if (newPos.y - probe.floorY > 1e-07f) {
@@ -2382,11 +2262,11 @@ s32 StepRootMotionOnGround(Actor *actor, ModelExtraData *obj, f32 dt) {
     return onSlope;
 }
 
-/* FloorBoundAt with its own scratch probe. */
+/* LiquidSurfaceAt with its own scratch probe. */
 static inline f32 FloorBoundUnder(Vec *pos) {
     GroundProbe probe;
 
-    return FloorBoundAt(&probe, pos);
+    return LiquidSurfaceAt(&probe, pos);
 }
 
 /* Spawns a spark on the floor under the middle of the actor's first shape
@@ -2414,27 +2294,17 @@ static inline void SparkUnderShapeMidpoint(Actor *actor, ModelExtraData *obj) {
  * @note Size: 0xCA0
  * @note Match: 100%
  *
- * Largest sibling of the actor movement/collision cluster filling this
- * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
- * UpdateSwimMovementState/UpdateLavaDropMovementState). Shares UpdateSwimMovementState's own entry dispatch
- * shape (bit 0x80000000 forwards to UpdateHopOutMovementState or UpdateSwimMovementState; bit
- * 0x800 clears and re-derives a fixed local frame from `actor->rot[2]` via
- * a cross-product against `g_unitAxes`'s row, then tries
- * FindGroundReachFraction/FindSteppableNodeAhead against the shared `g_frogKindMovementParams` per-segment
- * table) and its own tail (fixed-axis cross-product/rotation, then the
- * standard collision-dispatch block).
- *
- * The middle section blends `self`'s cached Y toward `extra->rootPos.z` (a
- * target), scaled by `extra->rootDelta.y*extra->poseParam` when clamped by
- * `1e-07f`, classifies the blended position against the movement
- * band (FindFirstGroundHit) twice (once to decide whether to
- * spawn a trail-marker record when the actor is moving the "wrong way"
- * relative to `extra->rootDelta.z`'s sign, like UpdateBounceTrajectoryMovementState's own
- * spawn block; once more - only when NOT spawning - to nudge the
- * blended Y toward one of 3 band-boundary candidates before committing
- * it and calling StepRootMotionOnGround), then runs the same normalized-delta /
- * negate-if-wrong-way mirroring and swing-counter position-nudge blocks
- * as UpdateSwimMovementState.
+ * The frog has splashed into a liquid (MOVEMENT_POSE_SPLASH_DOWN). On entry
+ * it faces its motion, looks for ground within splashDownReach to hop out
+ * onto (MODEL_GROUND_AHEAD), and the first time sprays (StartSparkleFlash)
+ * and plays the splash sound. Each frame its root motion moves it; moving
+ * past the liquid's surface (LiquidSurfaceAt) when the liquid is lava and the
+ * frog is not lava-proof and Insta-Ice is not active is a lava bounce: the
+ * fifth ends the shot (LoseShot), earlier ones smoke and may be steered with
+ * the stick, and the frog hops off as a BOUNCE. Late in the animation its
+ * height eases onto the surface, and with ground ahead it starts the hop out
+ * (HOP_OUT_RISE). When the animation ends it swims (SWIM) or hops out
+ * (HOP_OUT).
  */
 void UpdateSplashDownMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     GroundProbe hitProbe;
@@ -2489,7 +2359,7 @@ void UpdateSplashDownMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
         {
             f32 bound;
             f32 stepB;
-            bound = FloorBoundAt(&probe, &pos);
+            bound = LiquidSurfaceAt(&probe, &pos);
 
             stepB = extra->rootDelta.z;
             if ((stepB > 0.0f && bound < pos.y) ||
@@ -2506,14 +2376,14 @@ void UpdateSplashDownMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
                         s32 band2;
 
                         hitProbe.pos = actor->pos;
-                        band2 = FindFirstGroundHit(&hitProbe);
+                        band2 = FindLiquidSurface(&hitProbe);
 
                         if (band2 != 0 && (hitProbe.liquidNode->flags & ACTOR_FLAG_LAVA)) {
                             /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
-                             * earlier ones play the bounce sounds, start the sparkle trail and
+                             * earlier ones play the bounce sounds, start the smoke puffs and
                              * steer along the stick. Without a stick direction (and always after
-                             * the fifth) the bounce turns a random amount, then the trail marker
-                             * is launched from the landing height.
+                             * the fifth) the bounce turns a random amount; then the frog hops off
+                             * the surface (pose BOUNCE).
                              * The spawn then returns, skipping the collision tail below for
                              * this frame. */
                             u8 counter = ++extra->lavaBounces;
@@ -2541,7 +2411,7 @@ void UpdateSplashDownMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
                             RotatePoint(&extra->moveDir, &extra->moveDir, rotMtx);
 steered:
 
-                            bound = FloorBoundAt(&landingProbe, &actor->pos);
+                            bound = LiquidSurfaceAt(&landingProbe, &actor->pos);
                             if (actor->pos.y < bound) {
                                 actor->pos.y = bound;
                             }
@@ -2549,12 +2419,12 @@ steered:
                             angle = MTRandomFloat();
                             marker = extra->sweep;
                             marker->angle = -1.0471976f;
-                            AimLobMarker(marker, angle, extra, actor);
+                            AimLavaBounceHop(marker, angle, extra, actor);
 
                             {
                                 if (TryCollectMotionSweep(marker)) {
-                                    SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
-                                    StartCourseEvent(COURSE_EVENT_LOB_BOUNCE, 0);
+                                    SetMovementPose(actor, MOVEMENT_POSE_LAVA_BOUNCE);
+                                    StartCourseEvent(COURSE_EVENT_LAVA_BOUNCE, 0);
                                     {
                                         s32 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                                         if (idx >= 0) {
@@ -2577,7 +2447,7 @@ steered:
                 s32 band3;
 
                 bandProbe.pos = pos;
-                band3 = FindFirstGroundHit(&bandProbe);
+                band3 = FindLiquidSurface(&bandProbe);
                 switch (band3) {
                 case 1:
                     if ((pos.y - bandProbe.floorY) > 1e-07f) {
@@ -2649,27 +2519,10 @@ steered:
  * @note Size: 0x808
  * @note Match: 100%
  *
- * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwimMovementState (same actor movement/
- * collision cluster) - shares UpdateSwimMovementState's own delta-normalize/dot/
- * cross-product/tail-dispatch block verbatim (the `else` branch below),
- * and UpdateBounceTrajectoryMovementState's own trail-marker-spawn block verbatim (the `if`
- * branch), but gates between them on the ACTOR'S OWN cached Y position
- * vs a window (`actor->pos.y` vs `actor->pos.y+actor->extentMin.y`) rather than a
- * trajectory-array cursor - this variant has no trajectory array at all.
- *
- * On entry, if `obj->flags` bit 0x100000 is set, clears it and derives a
- * fixed local frame from `actor->rot[2]` (NormalizeVec3Into + a Gekko paired-
- * single cross-product against `g_unitAxes`'s row) into `self->0x44/
- * 0x48` and `self->0x50/0x54/0x58`. Ticks the anim clock, integrates
- * `self`'s own position by its cached velocity (`self->0xac...`
- * scaled by `dt`), then classifies the new Y against the movement band
- * (FindFirstGroundHit) to pick a boundary. If that boundary
- * exceeds `actor->pos.y+actor->extentMin.y`, spawns a fade-out trail-marker
- * record (same shape as UpdateBounceTrajectoryMovementState's own); otherwise
- * normalizes the self-to-obj delta, mirrors it (negated if pointing
- * the "wrong way") into `obj->0xf8...`, and runs the same fixed-axis
- * cross-product/rotation step as UpdateSwimMovementState before falling into the
- * shared collision-dispatch tail (FindNodeHitBySweep/PushSweepEndOutOfNode).
+ * The frog drops onto lava (MOVEMENT_POSE_LAVA_DROP): it falls by its
+ * velocity, facing its motion, until the lava's surface (LiquidSurfaceAt) is
+ * above its bottom, then bounces off as in UpdateSplashDownMovementState (the
+ * fifth lava bounce ends the shot).
  */
 void UpdateLavaDropMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
@@ -2689,14 +2542,14 @@ void UpdateLavaDropMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         f32 bound;
         GroundProbe probe;
 
-        bound = FloorBoundAt(&probe, &actor->pos);
+        bound = LiquidSurfaceAt(&probe, &actor->pos);
 
         if (bound > actor->pos.y + actor->extentMin.y) {
             /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
-             * earlier ones play the bounce sounds, start the sparkle trail and
+             * earlier ones play the bounce sounds, start the smoke puffs and
              * steer along the stick. Without a stick direction (and always after
-             * the fifth) the bounce turns a random amount, then the trail marker
-             * is launched from the landing height. */
+             * the fifth) the bounce turns a random amount; then the frog hops off
+             * the surface (pose BOUNCE). */
             Mtx44 rotMtx;
             GroundProbe landingProbe;
             f32 bound;
@@ -2722,7 +2575,7 @@ void UpdateLavaDropMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
             RotatePoint(&obj->moveDir, &obj->moveDir, rotMtx);
 steered:
 
-            bound = FloorBoundAt(&landingProbe, &actor->pos);
+            bound = LiquidSurfaceAt(&landingProbe, &actor->pos);
             if (actor->pos.y < bound) {
                 actor->pos.y = bound;
             }
@@ -2730,12 +2583,12 @@ steered:
             angle = MTRandomFloat();
             marker = obj->sweep;
             marker->angle = -1.0471976f;
-            AimLobMarker(marker, angle, obj, actor);
+            AimLavaBounceHop(marker, angle, obj, actor);
 
             {
                 if (TryCollectMotionSweep(marker)) {
-                    SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
-                    StartCourseEvent(COURSE_EVENT_LOB_BOUNCE, 0);
+                    SetMovementPose(actor, MOVEMENT_POSE_LAVA_BOUNCE);
+                    StartCourseEvent(COURSE_EVENT_LAVA_BOUNCE, 0);
                     {
                         s32 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
@@ -2759,32 +2612,14 @@ steered:
  * @note Size: 0x758
  * @note Match: 100%
  *
- * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState (same "actor movement/collision"
- * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
- * exact collision-dispatch tail verbatim.
- *
- * Unlike the trajectory-follower siblings, this variant doesn't walk a
- * waypoint array: on entry, if `obj->flags` bit 0x80000000 is set,
- * forwards to UpdateHopOutMovementState (bit 0x1000 also set) or fires a
- * PlaySfxAtPositionB event (SFX_FROG_SWIM/SFX_FROG_SWIM_DIPSY based on
- * `obj->modelKind==4`) and falls through. If bit 0x800 is set, clears it and
- * tries FindGroundReachFraction then FindSteppableNodeAhead (both passed a per-segment
- * threshold from the shared `g_frogKindMovementParams` table, indexed by
- * `obj->modelKind`), forwarding to UpdateHopOutMovementState on success; otherwise resets
- * `obj->swimStage` (a sub-phase byte) and `obj->animSpeed` (from one of 2 level-
- * state-gated constants). Then ticks the anim clock and calls
- * StepRootMotionOnGround (its return latched for later), normalizes the
- * self-to-obj delta and mirrors it into `obj->0xf8.../0x100...`
- * (negated if it and `obj->rootDelta.y` both point the "wrong way" against
- * `self->0x5c...`, a fixed heading vector). Runs `obj->swimStage`'s own
- * 2-stage swing-duration state machine (gated by
- * `g_frogKindMovementParams[obj->modelKind].swimSparkFrame/swimSparkFrame2`), and while `obj->sparkFrames`'s swing
- * counter is running, applies a scaled position nudge (segment
- * midpoint blended via FindFirstGroundHit's band classification) then
- * SpawnSpark. If StepRootMotionOnGround returned 0, computes a fixed-axis
- * (`g_unitAxes` row) cross-product/rotation step identical in shape
- * to UpdateLaunchTrajectoryMovementState's own GetAttachPointPositions-derived one, applied to `actor->rot`
- * when the dot product clears `0.9961947f`.
+ * The frog swims (MOVEMENT_POSE_SWIM). Each time the stroke animation ends it
+ * hops out when there is ground ahead, else starts the next stroke and plays
+ * the swim sound (Dipsy, who "swims laps", has her own). On entering the
+ * pose it looks for ground within swimReach (hopping out at once when that
+ * ground is under half the reach away) and sets the stroke speed (0.8 on
+ * Techtron 4, else 1.5). Its root motion carries it through the liquid, and
+ * at swimSparkFrame and swimSparkFrame2 the stroke throws up spray
+ * (SparkUnderShapeMidpoint) for a few frames.
  */
 void UpdateSwimMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 stepped;
@@ -2880,23 +2715,16 @@ void UpdateSwimMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
  * @note Size: 0x15E4
  * @note Match: 100%
  *
- * Movement state of a walker swinging along a trajectory. Anim 15 is the
- * swing itself: it runs the swing-duration sub-state machine (swimStage/sparkFrames,
- * as UpdateSwimMovementState does), spawns sparks at the segment
- * midpoint while the counter runs, and at the end either launches the
- * walker along a new motion sweep or steps it by its root motion. Anim 5
- * follows the track cursor and, at the track's end, seats the walker on
- * the cached or nearest ground node and fires the event picked by the
- * marker's sound group. Both fall into the shared sweep-collision tail,
- * which probes the track position (`pos`, the same point the final
- * RefineActorGroundY uses) against the node hit.
- * The swing launches at -60 degrees on the courses from 0x18 on and on
- * course 0x12, at -45 degrees elsewhere.
- *
- * A swept node that is neither stepped onto nor a wall still lets the actor
- * follow the ground, as when nothing is hit; only a stopped pose skips that.
- * The spark comes from SparkUnderShapeMidpoint, as in the two swing
- * siblings.
+ * The frog hops out of a liquid onto the ground ahead (HOP_OUT,
+ * HOP_OUT_RISE). Anim 15 is the climb: spray from hopOutSparkFrame, and at
+ * hopOutLaunchFrame the hop is launched 1.5 times swimReach away (at -60
+ * degrees on IsSteepHopOutCourse courses, -45 elsewhere) and anim 5 follows
+ * its track; when the hop finds no landing it switches to anim 4 instead.
+ * Before that the root motion moves it. Anim 5 follows the track: dropping
+ * back under the liquid's surface takes it in again (EnterLiquid); at the
+ * track's end it seats itself and slides, skids or picks its ground pose by
+ * surface; on the way a steppable node it reaches the top of seats it and a
+ * wall splats it.
  */
 void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Vec pos;
@@ -2942,7 +2770,7 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
             {
                 f32 launchRadius = 1.5f * g_frogKindMovementParams[obj->modelKind].swimReach;
 
-                if (!LaunchHopOutSweep(actor, obj, launchRadius, dur)) {
+                if (!LaunchSweepAlongMoveDir(actor, obj, launchRadius, dur)) {
                     SwitchAnimChannel(actor, 4);
                 } else {
                     SeekAnimChannel(actor, 5, 0x64);
@@ -2971,7 +2799,7 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         }
 
         if (!(obj->flags & MODEL_ABOVE_GROUND)) {
-            if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y > candidate) {
+            if (LiquidAboveGround(&actor->pos, &candidate) && actor->pos.y > candidate) {
                 obj->flags |= MODEL_ABOVE_GROUND;
             }
         }
@@ -2990,11 +2818,11 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         actor->pos = pos;
 
         if (!(obj->flags & MODEL_ABOVE_GROUND)) {
-            if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y > candidate) {
+            if (LiquidAboveGround(&actor->pos, &candidate) && actor->pos.y > candidate) {
                 obj->flags |= MODEL_ABOVE_GROUND;
             }
         } else {
-            if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y < candidate) {
+            if (LiquidAboveGround(&actor->pos, &candidate) && actor->pos.y < candidate) {
                 EnterLiquid(actor, obj, dt);
                 return;
             }
@@ -3071,14 +2899,12 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
  * @note Size: 0x2E4
  * @note Match: 100%
  *
- * The ball's state while it rolls along a surface that carries a texture
- * animation. On entry (flag 0x800) it settles onto the node it touches,
- * picks the course-mode sound state kept in the active player slot
- * (slot + 0x84, mirrored to slot + 0x7B once the sound plays) and points the
- * surface texture at the matching frame. Each frame it follows the ground
- * (RefineActorGroundY); when that finds nothing it launches the trail marker from the
- * actor's own record (event 0xD), and after the state timer (extra->poseParam)
- * passes 1.0f it hands off to event 4.
+ * The frog comes to rest (RESTING, LAVA_SINK). On entry it hits an
+ * ACTOR_TYPE_ANIM_BLEND contact (DispatchActorHit) and applies the energy it
+ * picked up: Frocket leaves it dizzy, Scrappy always goes back to normal,
+ * and any other change plays the eat sound and swaps the frog's texture
+ * (ApplyEnergyTexture). It stays on the ground under it; with none it falls
+ * off along a zero-speed sweep (FLY_FALLING). After a second it is RESTED.
  */
 void UpdateRestingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     MotionSweep *marker;
@@ -3183,13 +3009,13 @@ static inline void LandIfProbeHits(Actor *actor, ModelExtraData *obj, Actor *fou
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
  * (the shared helper), moves the actor onto the node and sweeps the probe box
- * (FindNodeHitBySweep); a hit on a steppable node ends the state with event 0x17.
+ * (FindNodeHitBySweep); a hit on a steppable node splats it (WALL_SPLAT).
  * Without a hit it looks ahead along the next eight track nodes for a node
  * whose box contains the point (TestPointVsActor). Finding one, it
  * checks the vertical probe on the node the cursor will reach next: when
  * that lands, the node becomes the contact and the actor's basis is turned
- * onto the world up axis (event 0xE); otherwise any node that is neither
- * kind 0xC nor kind 4 ends the state with event 0x17. With no node found at
+ * onto the world up axis (LAND_PROBED); otherwise any node that is neither
+ * kind 0xC nor kind 4 splats it (WALL_SPLAT). With no node found at
  * all, a cursor that has run off the end falls back to ChooseGroundPose.
  */
 void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
@@ -3256,38 +3082,13 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *ob
  * @note Size: 0x52C
  * @note Match: 100%
  *
- * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
- * swing-trail marker or hand off to UpdateSwimMovementState"
- * helper (UpdateSkidMovementState/
- * UpdateWallSplatMovementState/
- * UpdateHopOutMovementState's caller). Runs
- * FindFirstGroundHit against `self`'s own
- * position to classify it against the level's lean-node graph; if bit
- * 0x2 isn't set in the result, does nothing further and returns 0.
- *
- * Otherwise turns the actor to face away from prevPos in the XZ plane,
- * upright, with rot[0] = up x forward. When it is too close to prevPos for
- * a heading it keeps its current forward (flipped in XZ for pose 0x17 with
- * flag 0x10) and squares up rot[0] and rot[2] against the Y axis instead.
- *
- * Then, if the hit node FindFirstGroundHit found has its own 0x1000 flag set
- * and the companion object's own linked node (`obj->preset`) doesn't
- * already have flag 0x2 set (and the level isn't in the final-hole
- * "sunk" dispatch state), either bumps the "no-progress" shot counter
- * (`obj->markerTime`) toward a give-up bailout (event 0xe, once it exceeds
- * 4) or fires 2 hazard marker callbacks plus a fade-out trail-marker
- * re-aim (`StartSmokePuffs`/`GetStickWorldDirection`, falling back to a fixed-angle
- * `RotYToMtx44`/`RotatePoint` re-aim when that fails) before
- * re-deriving a swing-duration bound (FindFirstGroundHit's 2nd, differently-
- * shaped call, same case-1/2/3/default bound select as
- * UpdateLavaDropMovementState's own sibling block) and spawning
- * a splash/impact hit-reaction node into `obj->sweep` (CalcProjectileSpeed
- * duration, SimulateProjectileLanding probe, CollectSweepHits spawn, SetMovementPose event
- * 0xB, InitRumbleChannelPattern) - same shared shape as
- * UpdateSlide400MovementState's own sibling block. Returns 2.
- *
- * If that whole condition is false, instead fires event 0x13 and hands
- * off entirely to UpdateSwimMovementState, returning 1.
+ * The frog goes into the liquid it is under (FindLiquidSurface's surface
+ * above it). It faces away from prevPos, upright; when it has not moved it
+ * keeps its facing (turned around after a WALL_SPLAT that touched ground).
+ * Lava, when the frog is not lava-proof and Insta-Ice is not active, is a
+ * lava bounce as in UpdateSplashDownMovementState: returns 2. Otherwise it
+ * starts to swim (SWIM, UpdateSwimMovementState): returns 1. Returns 0 when
+ * there is no liquid over it.
  */
 s32 EnterLiquid(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 flags;
@@ -3295,7 +3096,7 @@ s32 EnterLiquid(Actor *actor, ModelExtraData *obj, f32 dt) {
     GroundProbe probe;
 
     probe.pos = actor->pos;
-    flags = FindFirstGroundHit(&probe);
+    flags = FindLiquidSurface(&probe);
 
     if (flags & 2) {
         {
@@ -3324,10 +3125,10 @@ s32 EnterLiquid(Actor *actor, ModelExtraData *obj, f32 dt) {
         if ((probe.liquidNode->flags & ACTOR_FLAG_LAVA) && !(obj->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF)) {
             if (GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE) {
                 /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
-                 * earlier ones play the bounce sounds, start the sparkle trail and
+                 * earlier ones play the bounce sounds, start the smoke puffs and
                  * steer along the stick. Without a stick direction (and always after
-                 * the fifth) the bounce turns a random amount, then the trail marker
-                 * is launched from the landing height. */
+                 * the fifth) the bounce turns a random amount; then the frog hops off
+                 * the surface (pose BOUNCE). */
                 Mtx44 mtx;
                 GroundProbe landingProbe;
                 f32 bound;
@@ -3352,7 +3153,7 @@ s32 EnterLiquid(Actor *actor, ModelExtraData *obj, f32 dt) {
                 RotYToMtx44(mtx, 1.5707964f * (MTRandomFloat() - 0.5f));
                 RotatePoint(&obj->moveDir, &obj->moveDir, mtx);
 steered:
-                bound = FloorBoundAt(&landingProbe, &actor->pos);
+                bound = LiquidSurfaceAt(&landingProbe, &actor->pos);
                 if (actor->pos.y < bound) {
                     actor->pos.y = bound;
                 }
@@ -3361,11 +3162,11 @@ steered:
                 marker = obj->sweep;
                 markerAngle = -1.0471976f;
                 marker->angle = markerAngle;
-                AimLobMarker(marker, dur, obj, actor);
+                AimLavaBounceHop(marker, dur, obj, actor);
 
                 if (TryCollectMotionSweep(marker)) {
-                    SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
-                    StartCourseEvent(COURSE_EVENT_LOB_BOUNCE, 0);
+                    SetMovementPose(actor, MOVEMENT_POSE_LAVA_BOUNCE);
+                    StartCourseEvent(COURSE_EVENT_LAVA_BOUNCE, 0);
                     {
                         s32 rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (rumbleIdx >= 0) {
@@ -3638,7 +3439,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
  * cursor to the nearest node at or below the actor's height and plays the
  * entry sound for the current course mode; then it walks the track one step
  * with the shared cursor helper, turns the heading onto the segment it landed
- * on, and past 0x258 hands off to event 0xC. Before the threshold it blends
+ * on, and past 0x258 is in flight (FLY_RISING). Before the threshold it blends
  * the position along the two basis vectors and creeps the cursor forward
  * while the next node is closer. Both paths end in the shared probe sweep.
  */
@@ -3715,8 +3516,8 @@ static inline void CarryAndTurnAlongScroll(Actor *actor, Vec *total, f32 dt, s32
  * is a conveyor belt the actor is moved by the mean of their velocities
  * and turned toward it, the aim follows how it has moved and, if it has no
  * sound yet, a looping one starts on the course's two scrolling planets.
- * With no such ground it is launched along its aim like a walker leaving the
- * ground (a random speed, its arc simulated and event 10 fired) and, if that
+ * With no such ground it is launched along its aim off the belt (a random
+ * speed, its arc simulated, pose LAUNCH) and, if that
  * fails, put to the state that comes next with the sound released.
  */
 void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
@@ -3807,7 +3608,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
     }
     obj->groundNode = NULL;
     JitterHeading(obj, 0.0f);
-    if (!LaunchLedgeMarker(actor, obj, -1.0471976f, 1.0f, 2.0f)) {
+    if (!LaunchRandomHop(actor, obj, -1.0471976f, 1.0f, 2.0f)) {
         ChooseGroundPose(actor, obj);
         if (obj->sfxEmitter != NULL) {
             ReleaseActor(actor->poolBackLink, obj->sfxEmitter);
@@ -3820,17 +3621,18 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
  * @note Size: 0xA88
  * @note Match: 100%
  *
- * The slope slide of movement kinds 26 and 29, the same ground follow as
- * UpdateSlopeSlideMovementState: advance and damp the velocity, find the
- * plane under the next position, re-seat the frame on it (or hand over to the
- * swing rotation state on a floor hit, or mark the kind 0x8000 without
- * ground) and recompute the slope acceleration. What differs is the ending.
- * Kind 26 launches the trail marker (event 0xA) unless the ground kind is
- * already 0x300; kind 29, unless it is already 0x700, fires event 0x1C on a
- * 0x400 surface and otherwise launches the marker with a spread scaled by how
- * fast the actor is moving (capped at 1). Otherwise a rest check falls back to
- * ChooseGroundPose. The probe sweep closes the frame, except for a kind-0x13 level
- * while the record's byte at +0x7B is 0x17.
+ * The frog slides on SURFACE_SLIDE_300 or SURFACE_SLIDE_700
+ * (SLIDE_GROUND_300, SLIDE_GROUND_700), the same ground follow as
+ * UpdateSlopeSlideMovementState: the velocity advances and is damped by the
+ * surface's grip, the octree face under the next position sets its height,
+ * and the frog leans onto it and is pulled downhill on slopes past about 26.6
+ * degrees; a liquid over it makes it swim (SWIM); with no face it is
+ * SURFACE_NO_GROUND. Leaving its slide surface ends the slide: off 0x300 it
+ * hops (LaunchRandomHop), off 0x700 it slides on as SLIDE_GROUND_400 onto
+ * that surface or hops off (HopOffGround); when the hop finds no landing,
+ * ChooseGroundPose. Otherwise it stops (ChooseGroundPose) once nearly still or
+ * on full-grip ground. Walls are probed last, except on Techtron 4 right after
+ * a WALL_SPLAT.
  */
 void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     s32 surface;
@@ -3870,7 +3672,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt
             GroundProbe probe;
 
             probe.pos = pos;
-            if (FindFirstGroundHit(&probe) & 2) {
+            if (FindLiquidSurface(&probe) & 2) {
                 actor->pos = pos;
                 SubVecXZ(&pos, &actor->pos, &extra->prevPos);
                 if (NormalizeVec3(&pos) >= 1e-07f) {
@@ -3912,7 +3714,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt
     surface = extra->surface & SURFACE_TYPE_MASK;
     if (kind == MOVEMENT_POSE_SLIDE_GROUND_300 && surface != SURFACE_SLIDE_300) {
         JitterHeading(extra, 0.0f);
-        if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
+        if (!LaunchRandomHop(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
             ChooseGroundPose(actor, extra);
         }
     } else if (kind == MOVEMENT_POSE_SLIDE_GROUND_700 && surface != SURFACE_SLIDE_700) {
@@ -3941,18 +3743,15 @@ void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt
  * @note Size: 0x8C0
  * @note Match: 100%
  *
- * The movement state of an actor sliding down a slope (movement kind 27), a
- * sibling of UpdateSkidMovementState. Each frame it advances the
- * velocity by the slope acceleration, damps it by a factor read from the low
- * byte of the ground kind (obj + 0x114), and finds the ground plane under the
- * next position. On a plane it solves the height there (RefineActorGroundY); a
- * vertical hit that FindFirstGroundHit reports as a floor hands the actor to the swing
- * rotation state (event 0x13), anything else re-seats the actor's frame on the
- * plane and recomputes the slope acceleration (gravity less its component
- * along the normal) and the heading. Without ground it marks the kind
- * 0x8000. A rest check (small acceleration and speed, or a stop kind) or
- * leaving the 0x500 ground kind then launches the trail marker (event 0xA)
- * or falls back to ChooseGroundPose, and the shared probe sweep closes the frame.
+ * The frog slides down a slope (MOVEMENT_POSE_SLIDE_SLOPE, on
+ * SURFACE_SLIDE_SLOPE), as UpdateSkidMovementState: the velocity advances by
+ * the slope's pull and is damped by the surface's grip, and the octree face
+ * under the next position sets its height. A liquid over it makes it swim
+ * (SWIM); otherwise it leans onto the face and the pull becomes gravity less
+ * its part along the normal. With no face it is SURFACE_NO_GROUND. Leaving the
+ * slope surface hops it off (LaunchRandomHop, with up to 30 degrees of
+ * jitter), else ChooseGroundPose; on the slope it stops (ChooseGroundPose)
+ * once nearly still or on full-grip ground. Walls are probed last.
  */
 void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     Vec proj;
@@ -3991,7 +3790,7 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
             GroundProbe probe;
 
             probe.pos = pos;
-            if (FindFirstGroundHit(&probe) & 2) {
+            if (FindLiquidSurface(&probe) & 2) {
                 actor->pos = pos;
                 SubVecXZ(&pos, &actor->pos, &extra->prevPos);
                 if (NormalizeVec3(&pos) >= 1e-07f) {
@@ -4028,7 +3827,7 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
 
     if ((extra->surface & SURFACE_TYPE_MASK) != SURFACE_SLIDE_SLOPE) {
         JitterHeading(extra, 0.5235988f);
-        if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
+        if (!LaunchRandomHop(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
             ChooseGroundPose(actor, extra);
         }
     } else {
@@ -4047,51 +3846,19 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
  * @note Size: 0xAE4
  * @note Match: 100%
  *
- * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwimMovementState (same actor movement/
- * collision cluster filling this whole 0x800114F4-0x80021000 span) -
- * shares their exact collision-dispatch tail verbatim.
- *
- * On entry, if `obj->flags` bit 0x800 is set, clears bits 0x4810 and
- * fires StartSceneViewFollow(g_scene->0xC, self, 0). Ticks the anim clock
- * (AdvanceAnimTimerAndEvaluate), then scales `obj->0x2C...` (a velocity-shaped vec3) by
- * `2.0f * dt` into a scratch (`velAccum`, NOT written back to
- * `obj->moveVelocity` yet). If bit 0x2000 isn't set, computes the midpoint of
- * the current track node into `obj->0x104...` and rotates it to world
- * space. Pushes a sphere moving by `velAccum` from `posAccum =
- * obj->0x104... + self->0x38...` out of the ground octree twice
- * (PushSphereOutOfOctree, radius `obj->probeOffset.y`, then `obj->collisionRadius`), each
- * hit adding the push to `velAccum` and subtracting the radius from its Y. Recomputes
- * `posAccum = self->0x38... + velAccum`, then integrates the walker's
- * acceleration into its velocity (`moveVelocity += moveAccel * (2.0f*dt) /
- * obj->scale`) - and if `obj->flags` bit 0x100 is set (left over from a prior
- * frame's reflection below), damps it by `g_groundMoveDamping`.
- *
- * Resets a second accumulator to 0 and, if the pool-node list is
- * non-empty, sweeps the collision tree around `posAccum`
- * (GetActorWorldBounds/QueryCollisionTreeRange/AccumulateSweepAgainstFaceRecordList),
- * each hit accumulating `hitPos - posAccum` into that accumulator and
- * advancing `posAccum` to the hit position. Looks up the final ground
- * node via FindNearestNodeAndCacheResult: if found, adopts `posAccum` as `self`'s new
- * position, computes a plane-intersection duration from the node's own
- * plane equation, and (if it beats `actor->pos.y`) adopts the node as
- * `self`'s new ground normal (`self->0x50...`) and dots
- * `{0,-9.81f*obj->scale,0}` against the normal; a dot whose
- * magnitude clears `1e-07f` projects a purely-vertical
- * reference vector onto the ground plane into `obj->0x6C.../0x74`,
- * scaling `obj->moveAccel.y` by `0.5f` if still positive, and sets
- * `obj->flags` bit 0x100 (the gravity and its rejected part reuse the
- * posAccum and velAccum locals). On ground of class 0x400 a walker whose
- * XZ acceleration and velocity have both died out (or ground marked 0x7F)
- * abandons ground movement; otherwise with bit 0x100 set it hops off the
- * ground (HopOffGround), abandoning ground movement when the hop finds no
- * landing.
- *
- * When a ground node is adopted, the tangent frame at self+0x44/+0x5c is
- * re-derived from the new normal (two cross products, each normalized), and
- * the slide result is offset by the sweep accumulator. The travel direction
- * across the ground (self position minus obj+0xec, Y flattened) is stored
- * at obj+0xf8, flipped when it runs against the tangent. The plane
- * intersection height is written into posAccum.y before RefineActorGroundY sees it.
+ * The frog slides on SURFACE_SLIDE_400 (SLIDE_GROUND_400), the slide that
+ * collides with the course: on entry the camera follows it. Each frame it
+ * moves by its velocity, pushed out of the octree walls (PushSphereOutOfOctree
+ * at its probe height, then its collision radius) and out of the collision
+ * actors' faces (AccumulateSweepAgainstFaceRecordList), and the octree face
+ * under it sets its height. Climbing onto a face, it leans onto it and the
+ * pull becomes gravity along the face (halved when it points up) with the
+ * velocity damped (g_groundMoveDamping) next frame; otherwise it falls under
+ * gravity. The face pushes are added to the pull. With no face it is
+ * SURFACE_NO_GROUND. Off the 0x400 surface, after climbing a face, it hops
+ * off (HopOffGround, else ChooseGroundPose); on it, it stops
+ * (ChooseGroundPose) once nearly still or on full-grip ground. Walls are
+ * probed last.
  */
 void UpdateSlide400MovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Vec velAccum;
@@ -4387,8 +4154,8 @@ static inline void UpdateActionAnimMovementState(Actor *actor, ModelExtraData *e
     PushOutOfWallAhead(actor, extra);
 }
 
-/* Adds `dist` to the player's distance tallies (the swing tally too while
- * rotating through a swing). The PS2 build has this and TallyDistanceMoved
+/* Adds `dist` to the player's distance tallies (the swim tally too while
+ * swimming). The PS2 build has this and TallyDistanceMoved
  * inline in the dispatcher, so the split is a guess; it is the one that
  * numbers `dist` as retail does. */
 static inline void AddDistanceMoved(ModelExtraData *extra, f32 dist) {
@@ -4413,36 +4180,23 @@ static inline void TallyDistanceMoved(Actor *actor, ModelExtraData *extra) {
  * @note Size: 0xE20
  * @note Match: 100%
  *
- * Top-level per-state dispatcher for actor movement: switches on
- * `extra->pose` to one of ~30 movement-state
- * handlers, including the siblings UpdateBounceTrajectoryMovementState/
- * UpdateLaunchTrajectoryMovementState/UpdateLavaDropMovementState/UpdateSplashDownMovementState/UpdateSwimMovementState/UpdateHopOutMovementState/
- * UpdateSlide400MovementState/UpdateWallSplatMovementState.
+ * The frog's movement state machine (MODEL_MODE_MOVER), run each frame:
+ * switches on `extra->pose` to the pose's handler, one helper per pose as in
+ * the PS2 build.
  *
- * On entry, if the actor is being rewound (MODEL_REWOUND), restores it
- * with RestoreActorSnapshot (from `AllocSnapshotRingSlot()`'s slot, or
- * `g_levelData->fallbackSnapshot` when there is none), snaps it to the item
- * icon's attach points unless the icon is disabled, then returns
- * immediately (never reaching the switch below).
+ * A frog being rewound (MODEL_REWOUND) is instead restored from its snapshot
+ * ring (AllocSnapshotRingSlot, or g_levelData->fallbackSnapshot when the ring
+ * is empty) and snapped to the item icon.
  *
- * Otherwise, dispatches on `extra->pose`, one helper per state as in the PS2
- * build (its dispatcher calls them out of line). Cases 0/4 tick the anim clock
- * and reset a pending "reduce accuracy" flag. Cases 16 and 5 each
- * independently re-derive the same "advance to next trajectory node,
- * cross-product-rotate `actor->rot` if the delta clears a threshold,
- * then dispatch on ProbePathGroundAhead's own classification" shape. Case 33 blends `self`'s
- * position toward a fixed target using `self->0x50/0x58`/`self->0x5C/
- * 0x64` weights, then runs the exact same collision-dispatch tail as
- * UpdateSwimMovementState's own ending. After the switch, if the level has a
- * course event (`g_resolvedCourseHandle.courseEventId`) and the state is one of
- * 0x11/0x13/0x18/0x1E, accumulates dt into `extra->stateTime` and fires
- * `StartKeroEvent` once it crosses a threshold; if `extra->pose>=7`, checks
- * `ComputeXZDistance` against `kFloatEpsilon` for `AddPlayerSlotFloatDelta`;
- * if this actor owns the level's "active" slot, re-derives the same
- * course-state cross-product axes as the entry block and checks
- * `g_levelData->0x85F0` against several difficulty-scaled Y thresholds
- * to flag a sticky-error counter; finally releases `extra->sfxEmitter`'s pool
- * node once the state leaves 0x18/0x19.
+ * After the pose's update: on a course with a course event, each whole second
+ * spent swimming (SPLASH_DOWN, SWIM), on a conveyor or in a tube fires that
+ * course event (COURSE_EVENT_SWIM_SECOND, CONVEYOR_SECOND,
+ * TUBE_POSE_SECOND). From GRABBED on, the distance moved is tallied. For the
+ * active player's frog it snaps to the item icon, counts frames out of bounds
+ * on courses 0x14 to 0x17, loses the shot when it falls 5 units below the
+ * course (LEVEL_FLAG_SHOT_LOST, the camera set to status 4) and pushes a
+ * rewind snapshot. The skid/conveyor sound loop is released once the frog
+ * leaves those poses.
  */
 void DispatchFrogMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     s32 rewound;
@@ -4481,8 +4235,8 @@ void DispatchFrogMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     case MOVEMENT_POSE_LAUNCH:
         UpdateLaunchTrajectoryMovementState(actor, extra, dt);
         break;
-    case MOVEMENT_POSE_BOUNCE:
-        UpdateBounceTrajectoryMovementState(actor, extra, dt);
+    case MOVEMENT_POSE_LAVA_BOUNCE:
+        UpdateLavaBounceMovementState(actor, extra, dt);
         break;
     case MOVEMENT_POSE_CATAPULT_WHIFF:
         UpdateWhiffTrajectoryMovementState(actor, extra, dt);
@@ -4693,11 +4447,9 @@ static void TiltTowardUpright(Actor *actor) {
  * @note Size: 0x220
  * @note Match: 100%
  *
- * Ground-probe "adopt/refine the actor's real Y position at `pos`"
- * helper shared by this whole ground/ledge-probe + swing-trajectory
- * cluster (UpdateSkidMovementState, DispatchFrogMovementState/
- * UpdateWallSplatMovementState, UpdateHopOutMovementState all call it as
- * `RefineActorGroundY(actor, obj, pos, weight)`).
+ * Finds the actor's ground height at `pos` and eases `pos->y` onto it, for
+ * the movement states that follow the ground (skid, slides, wall splat, hop
+ * out, resting).
  *
  * If `obj->contact` (a cached collision-node pointer) is set, runs
  * TestVerticalProbeVsActor against `pos`; on a hit, blends
@@ -4881,23 +4633,16 @@ void *FindGroundUnderActor(Actor *actor, ModelExtraData *obj, Vec *pos, Vec *out
  * @note Size: 0x2DC
  * @note Match: 100%
  *
- * The movement states' shared fallback when the actor loses its footing:
- * clears the level's 0x04000000 bit and calls StopSmokePuffs; with level flag
- * 0x20 already set it just fires event 6.
- *
- * Standing on a ground node whose owner (groundNode->extraData) is a
- * animation node, it fires event 0x18 when that owner's kind byte is 0x18.
- * With no ground node it fires event 6 when there is a contact, else
- * dispatches on the high byte of the cached ground kind (`surface`):
- *  - 0x700/0x400/0x300 pick events 0x1D/0x1C/0x1A (event 6 when the actor
- *    is already in that pose). Unless the forward axis is nearly
- *    perpendicular to the velocity, moveVelocity becomes the forward axis
- *    scaled by half that dot product and moveAccel is cleared.
- *  - 0x8000 (no ground): plays the hazard sound once (flag 0x20) and
- *    fires event 6.
- *  - anything else: unless the actor is nearly upright, sets moveAccel to
- *    gravity (-9.81 * scale on Y) plus its projection on the up axis
- *    (AddProjectionVec), clears moveVelocity and fires event 0x19.
+ * Picks the frog's pose once ground movement (a landing, skid, slide or a
+ * gadget letting go) is over. Ends a lava bounce run and the script camera.
+ * After a lost shot it is RESTING. On a node it is CONVEYOR on a conveyor
+ * belt's node and RESTING on any other (nothing on a non-conveyor animation
+ * node); with a contact it is RESTING. Otherwise the surface decides: the
+ * slide surfaces start their slide (RESTING when already in it), keeping
+ * half the velocity along the facing; SURFACE_NO_GROUND plays the hazard
+ * sound once (LEVEL_FLAG_SHOT_LOST) and rests; on anything else it rests
+ * when the ground is within about 26.6 degrees of level, else skids down it
+ * under gravity (SKID).
  */
 void ChooseGroundPose(Actor *actor, ModelExtraData *obj) {
 
@@ -5017,34 +4762,23 @@ sel2_unrecognized: {
  * @note Size: 0x27C
  * @note Match: 100%
  *
- * Ground/ledge-probe search helper. `obj->sweep` owns the same
- * `track` descriptor documented across this cluster's siblings (`track->
- * 0x78` an indexed Vec3 array context passed to `GetIndexedElement`,
- * `track->0x7e` the current cursor, `track->0x80` its count, `track->0x94`
- * a 2nd, distinct loop-iteration count).
+ * Looks `steps` points ahead along the frog's track (obj->sweep) for ground.
+ * Past the track's end `*pos` is the last point and the result is
+ * PATH_GROUND_PAST_PATH_END; with no contacts on the track it is
+ * PATH_GROUND_NO_HIT.
  *
- * 2 early-out paths, both ending in the same "fetch a track Vec3 and copy
- * it into `*pos` (a Vec copy), return PATH_GROUND_PAST_PATH_END" shape: one when the next
- * cursor position (`pathCursor + kind`) would run past `pathCount` (fetches the LAST element instead), one when there are no contacts (returns PATH_GROUND_NO_HIT with no fetch at all).
- *
- * Otherwise fetches path point `pathCursor + kind` into `*pos`, lazily
- * builds a per-node local-to-world transform the first time this object is
- * touched (`obj->0 & 0x2000` guard, same `average 4 corners via kHalf then
- * BuildNodeLocalToWorldMtx/RotatePoint` idiom as DispatchFrogMovementState's
- * own case 33/UpdateFlightMovementState's sibling copies, reading the
- * model's first shape record, `link->recordTable[0]`), combines `obj->probeOffset` (the just-built
- * transformed Vec3) with `*pos` into a local Vec3, then probes each
- * of the sweep's contacts' nodes at that point
- * with `ProbeNodeGroundHeight`. A floor or ceiling hit moves `*pos` onto the
+ * Otherwise `*pos` is the point `steps` ahead, and each of the sweep's
+ * contact nodes is probed there, at the frog's probe offset
+ * (EnsureProbeOffset), with ProbeNodeGroundHeight. A floor or ceiling hit moves `*pos` onto the
  * hit height less `obj->collisionRadius` and returns PATH_GROUND_SOLID or
  * PATH_GROUND_LIQUID from the hit node's flags; anything else continues the loop; falling off the end
  * returns PATH_GROUND_NO_HIT.
  */
-PathGroundKind ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
+PathGroundKind ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 steps, Vec *pos, void **hitOut) {
     MotionSweep *track = obj->sweep;
     u16 cursor = track->pathCursor;
     u16 count = track->pathCount;
-    s32 nextIdx = cursor + kind;
+    s32 nextIdx = cursor + steps;
 
     if (nextIdx >= (s32) count) {
         void *ctx = track->path;
@@ -5226,7 +4960,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
  * fraction of `reach`: the distance runs from its movement kind's distance
  * limit to that limit plus `reach`. Probes the point at the far end, then
  * bisects (four halvings, or three quarter steps when the far end is blocked
- * by a platform) toward the edge of the ground, a nearest octree surface or
+ * by a liquid) toward the edge of the ground, a nearest octree surface or
  * an overhead surface deciding which side each probe falls on. Stores the
  * fraction in `dst` (0 when it comes out negative) and returns whether a
  * bisection ran.
@@ -5315,7 +5049,7 @@ s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 r
         for (i = 0; i < 4; i++) {
             step = step / 2.0f;
             ScaleAddVec(&probe.pos, &actor->rot[2], fraction * reach + limit, &actor->pos);
-            if (FindFirstGroundHit(&probe) != 0) {
+            if (FindLiquidSurface(&probe) != 0) {
                 fraction += step;
             } else {
                 fraction -= step;
@@ -5332,18 +5066,12 @@ s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 r
  * @note Size: 0x228
  * @note Match: 100%
  *
- * A ground/ledge-probe classifier: tries a handful of search helpers against `g_scene->octree`'s
- * collision context, then walks the `Actor` result list returned
- * by `CollectActorsAlongSweep` looking for the highest-Y steppable node
- * (`TestVerticalProbeVsActor`'s own `out.y`), then runs one more
- * search (`FindSurfacesAboveAndBelow`) whose 3-bit result mask can either return `1`
- * immediately (a hard "hazard" classification) or feed 2 more
- * best-so-far updates. The whole thing funnels into a single running
- * `best` (highest Y value seen) plus `code` (the classification to
- * return), gated at the very end by whether `actor`'s own Y sits in the
- * half-open `[best, best + 0.25f)` band - i.e. `code` is only
- * actually returned when `best` is a close, slightly-above match for the
- * actor's current Y; otherwise the whole search reports "no match" (-1).
+ * What the frog is touching down on, as a GroundHeightKind: the highest of
+ * the octree face under it, the steppable nodes along its sweep
+ * (CollectActorsAlongSweep, TestVerticalProbeVsActor) and the probed floor,
+ * ceiling and liquid surfaces (FindSurfacesAboveAndBelow). The kind is only
+ * returned when the frog's height is within [best, best + 0.25) of that
+ * surface; otherwise GROUND_HEIGHT_NONE (-1).
  */
 s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
     Actor *self = actor;
@@ -5437,7 +5165,7 @@ s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
  * the starting height (or -1 when it holds nothing there), and the surface
  * face under `actor` is recorded in g_groundHitPlane when it is within
  * obj->collisionRadius and its normal's y is below 0.087155744f. Steppable nodes near `actor` (code 3), then the
- * ground probe's floor and ceiling (code 1) and platform (code 2) surfaces
+ * ground probe's floor and ceiling (code 1) and liquid (code 2) surfaces
  * replace it when higher and below the reach in obj+0xF0. Fails (-1) unless
  * the best height is at or above `actor`'s own and within 0.25f of it;
  * otherwise stores the height in `heightOut`, the node it came from in
@@ -5518,7 +5246,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, ModelExtraData *obj, f32 *heightOut
  * @note Match: 100%
  *
  * Sibling of FindGroundHeightForActor that probes from `actor`'s own position and takes
- * the floor, ceiling and platform surfaces of the ground probe when they lie
+ * the floor, ceiling and liquid surfaces of the ground probe when they lie
  * below the reach in `obj` (+0xF0) and above the best height so far. Stores
  * the height found in `heightOut`, gives the node it came from to `hitOut`
  * (if not NULL) and returns the kind of surface found.

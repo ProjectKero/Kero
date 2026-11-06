@@ -125,8 +125,8 @@ typedef struct Actor {
 #define ACTOR_FLAG_STEPPABLE 0x00000100 /* "step up onto this instead of colliding" (ResolveSweepVsCapsuleNode/ResolveActorSweepCollision) */
 #define ACTOR_FLAG_NO_CALLBACK 0x00000200 /* a branch or leaf node (types 2 and 4) whose code callback is skipped (TickCollisionTreeSiblings) */
 #define ACTOR_FLAG_CEILING_ONLY 0x00000400 /* a collision node that only counts as a ceiling in FindSurfacesAboveAndBelow */
-#define ACTOR_FLAG_LIQUID 0x00000800 /* a platform: FindSurfacesAboveAndBelow tracks it apart from the floor and ceiling; the walker treats its contacts as platform hits */
-#define ACTOR_FLAG_LAVA 0x00001000 /* a platform the frog only lands on while above FloorBoundAt */
+#define ACTOR_FLAG_LIQUID 0x00000800 /* a liquid surface (water or lava) the frog swims in: FindSurfacesAboveAndBelow tracks it apart from the floor and ceiling, and DetachFlaggedSceneNodes keeps these nodes in their own list */
+#define ACTOR_FLAG_LAVA 0x00001000 /* a liquid that is lava: the frog bounces off it (lavaBounces) unless it is lava-proof or Insta-Ice is active */
 #define ACTOR_FLAG_TRIGGER_STANDING 0x00002000 /* an event trigger that fires only while the frog stands in it (pose 6),
                                                 * not as it passes through (CheckObjectTrigger) */
 #define ACTOR_FLAG_TRIGGER_FIRED 0x00004000 /* the trigger fired and waits for the frog to leave (CheckObjectTrigger) */

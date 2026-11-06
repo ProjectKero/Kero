@@ -281,7 +281,7 @@ static inline Actor *GetSalamanderBody(SalamanderExtraData *state) {
     return state->owner;
 }
 
-/* Whether `player` is rolling (MOVEMENT_POSE_SPLASH_DOWN or SWING_ROTATE) within reach of the point
+/* Whether `player` is swimming (MOVEMENT_POSE_SPLASH_DOWN or SWIM) within reach of the point
  * just ahead of the creature's mouth. */
 static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
     Vec ahead;
@@ -294,9 +294,9 @@ static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
     return FALSE;
 }
 
-/* The height FindFirstGroundHit found under `probe` (0 when none). */
+/* The height of the liquid surface FindLiquidSurface found at `probe` (0 when none). */
 static inline f32 GroundHitHeight(GroundProbe *probe) {
-    s32 hit = FindFirstGroundHit(probe);
+    s32 hit = FindLiquidSurface(probe);
 
     if (hit != 0) {
         switch (hit) {
@@ -434,7 +434,7 @@ static inline f32 XZDistanceBetween(Vec *a, Vec *b) {
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. WAITING waits for the player to come within 1.2 units in front
- * of it in the pose of a fall (MOVEMENT_POSE_SPLASH_DOWN or SWING_ROTATE) and takes it: the creature goes
+ * of it while it swims (MOVEMENT_POSE_SPLASH_DOWN or SWIM) and takes it: the creature goes
  * to TURN when the player is facing the way it faces, and otherwise straight
  * to CARRY (StepSalamanderCarry). TURN turns to the player for 0.4 seconds,
  * then CARRY. WALK walks the carried player to `target` and, when it is

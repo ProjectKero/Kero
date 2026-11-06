@@ -1052,7 +1052,7 @@ static inline ActorPool *SceneActorPool(void) {
  * Collects what the sweep along `sweep->path` hits. Clears the contact mark
  * (0x80000) on every live pool node of type above 2, has CollectSweepPathNodes find
  * the nodes it touches, then for each of the scene's two collision-node lists
- * (detachedTableNodes, then detachedPlatforms) finds the nodes the path's segment (first to
+ * (detachedTableNodes, then detachedLiquids) finds the nodes the path's segment (first to
  * last point) passes, builds the query's world-to-frame matrix on first use
  * (the transpose of its axes, moved by -origin), and appends what
  * CollectNodeSweepContacts reports for each node to the contact list, marking the node.
@@ -1077,7 +1077,7 @@ s32 CollectSweepHits(MotionSweep *sweep) {
     points = GetIndexedElementData(sweep->path);
     CollectSweepPathNodes(sweep, points, 0, sweep->pathCount);
     CollectSweepContacts(sweep, g_scene->detachedTableNodes, points);
-    CollectSweepContacts(sweep, g_scene->detachedPlatforms, points);
+    CollectSweepContacts(sweep, g_scene->detachedLiquids, points);
     if (sweep->contactCount > 1) {
         qsort(sweep->contacts, sweep->contactCount, sizeof(SweepContact), CompareSweepContacts);
     }

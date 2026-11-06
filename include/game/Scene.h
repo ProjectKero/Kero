@@ -233,9 +233,9 @@ typedef struct Scene {
     struct Actor *poolNodeListHead;
     /* +0x14: the ACTOR_FLAG_LIQUID nodes DetachFlaggedSceneNodes took out of
      * the tree - walked by FindSurfacesAboveAndBelow (after detachedTableNodes)
-     * and FindFirstGroundHit. LoadStateScene zeroes it alongside
+     * and FindLiquidSurface. LoadStateScene zeroes it alongside
      * detachedTableNodes/spawnQueueBHead/spawnQueueAHead at load time. */
-    Actor *detachedPlatforms;
+    Actor *detachedLiquids;
     /* +0x18: the ACTOR_FLAG_TABLE_ENTRY nodes DetachFlaggedSceneNodes took out
      * of the tree. Read by FindLowestNodeBottom and FindSurfacesAboveAndBelow;
      * zeroed by LoadStateScene at course load. */

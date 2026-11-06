@@ -95,7 +95,7 @@ s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
  * @note Match: 100%
  *
  * Finds the surfaces above and below `probe->pos` across both of g_scene's
- * detached collision-node lists (detachedTableNodes, then detachedPlatforms). For each node
+ * detached collision-node lists (detachedTableNodes, then detachedLiquids). For each node
  * whose XZ footprint contains the node-local query point, it tests the
  * point against each face of the node's collision mesh, and the first face
  * hit gives a height. Flag-0x800 nodes feed the platform tracker (nearest
@@ -211,7 +211,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
 
         if (listPhase == 0) {
             listPhase = 1;
-            node = g_scene->detachedPlatforms;
+            node = g_scene->detachedLiquids;
             if (node != NULL) {
                 continue;
             }
@@ -245,12 +245,14 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
  * @note Size: 0x3D0
  * @note Match: 100%
  *
- * The one-hit variant of FindSurfacesAboveAndBelow over g_scene's detachedPlatforms list only:
- * the first face hit under or over `pos` ends the search. Its height goes
- * to the probe's floor (bit 0 of the result) when at or below `pos`, else
- * to its ceiling (bit 1), and the node to `liquidNode`.
+ * Finds the liquid surface at `pos`: the one-hit variant of
+ * FindSurfacesAboveAndBelow over g_scene's detachedLiquids list only. The
+ * first liquid face found under or over `pos` ends the search. Its height goes
+ * to the probe's floor (bit 0 of the result) when at or below `pos`, else to
+ * its ceiling (bit 1: `pos` is under the surface), and the node to
+ * `liquidNode`.
  */
-s32 FindFirstGroundHit(GroundProbe *probe) {
+s32 FindLiquidSurface(GroundProbe *probe) {
     f32 hitY;
     f32 floorY;
     f32 ceilY;
@@ -258,7 +260,7 @@ s32 FindFirstGroundHit(GroundProbe *probe) {
     s32 bits;
 
     floorY = -FLT_MAX;
-    node = g_scene->detachedPlatforms;
+    node = g_scene->detachedLiquids;
     ceilY = FLT_MAX;
 
     for (; node != NULL; node = node->next) {

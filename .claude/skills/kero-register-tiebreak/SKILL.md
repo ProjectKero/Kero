@@ -630,7 +630,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
 - **Identical code in sibling functions is a lost helper.** A block copied
   verbatim into 2-3 functions (the swing states' spark at the shape
   midpoint) was one inline helper in retail; extracting it fixed
-  UpdateSwingTrajectory's frame (139 -> 94) and kept the siblings at 0.
+  UpdateHopOutMovementState's frame (139 -> 94) and kept the siblings at 0.
   Give the helper's scratch struct (a GroundProbe) to the innermost helper
   that uses it.
 - **A helper argument written `-x` negates at the call.** If retail loads
@@ -738,7 +738,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   retail. Nesting an inline inside another gives each its own `return 0`
   block. Copy the inner body into a single helper that ends in one
   `return 0` (UpdateSkidMovementState: leaf search plus
-  LaunchLedgeMarker's body, 5 -> 0).
+  LaunchRandomHop's body, 5 -> 0).
 - **A variable reused across switch cases may be two variables in
   retail.** A function-scope local that one case uses as its own (e.g. a
   player index set at the top of cases 6-9 and also used as a loop
