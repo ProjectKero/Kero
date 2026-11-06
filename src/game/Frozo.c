@@ -174,16 +174,101 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
 
 static s32 TryFrozoGrab(Actor *frozo, Actor *target);
 
-/* Artificial: identity, kept for register allocation. */
-static inline Actor *PassActor(Actor *a) {
-    return a;
-}
-
 /* Releases the owner's held anim for `anim` and enters state `next`. */
 static inline void SetFrozoAnim(ModelExtraData *ownerExtra, s32 anim, FrozoExtraData *extra, s32 next) {
     ownerExtra->flags &= ~MODEL_ANIM_HOLD;
     ownerExtra->pendingAnim = anim;
     extra->state = next;
+}
+
+/* TickFrozo's FROZO_STATE_IDLE: waits for the frog to stand within reach and grabs it. */
+static inline void TickFrozoIdle(Scene *scene, Actor *actor, FrozoExtraData *extra) {
+    ModelExtraData *ownerExtra;
+    Actor *target;
+
+    extra->timer += ((Scene *) scene)->frameDt;
+    if (extra->timer > 1.0f) {
+        extra->model->flags |= ACTOR_FLAG_SOLID;
+    }
+
+    target = g_levelData->player;
+    ownerExtra = extra->model->extraData;
+    if (target != NULL) {
+        s32 result = TryFrozoGrab(actor, target);
+
+        if (result != 0) {
+            StartActorEvent(extra->model, 1);
+            GrabFrog(target, -1, 1);
+            extra->timer = 0.0f;
+        }
+    } else if (extra->timer > 8.0f) {
+        /* Stores the masked flags back, clearing every bit but
+         * 0x80000000. */
+        if (ownerExtra->flags &= MODEL_ANIM_DONE) {
+            u32 r = MTRandomSmall() % 3;
+
+            ownerExtra->pendingAnim = g_frozoIdlePicks[r];
+            extra->state = FROZO_STATE_IDLE_ANIM;
+        } else {
+            ownerExtra->flags |= MODEL_ANIM_HOLD;
+        }
+    }
+}
+
+/* TickFrozo's FROZO_STATE_RESET: puts the owner's anim back and returns to idle. */
+static inline void TickFrozoReset(Scene *scene, Actor *actor, FrozoExtraData *extra) {
+    ModelExtraData *ownerExtra = extra->model->extraData;
+
+    ownerExtra->pendingAnim = 0;
+    ownerExtra->flags &= ~MODEL_ANIM_HOLD;
+    extra->model->flags |= ACTOR_FLAG_SOLID;
+    extra->swingEvents = 0;
+    extra->timer = 0.0f;
+    extra->state = FROZO_STATE_IDLE;
+}
+
+/* TickFrozo's FROZO_STATE_GRAB_ANIM: waits out the grab anim, then starts the swing. */
+static inline void TickFrozoGrabAnim(Scene *scene, Actor *actor, FrozoExtraData *extra) {
+    ModelExtraData *ownerExtra = extra->model->extraData;
+
+    if (ownerExtra->animIndex == 4) {
+        ownerExtra->flags |= MODEL_ANIM_HOLD;
+        if (ownerExtra->flags & MODEL_ANIM_DONE) {
+            StartActorEvent(extra->model, 2);
+            SetFrozoAnim(ownerExtra, 5, extra, FROZO_STATE_SWING);
+        }
+    }
+}
+
+/* TickFrozo's FROZO_STATE_WAIT_PLAYER_GONE: waits for the level's player to leave. */
+static inline void TickFrozoWaitPlayerGone(Scene *scene, Actor *actor, FrozoExtraData *extra) {
+    if (g_levelData->player == NULL) {
+        ((ModelExtraData *) extra->model->extraData)->pendingAnim = 0;
+        ((ModelExtraData *) extra->model->extraData)->flags &= ~MODEL_ANIM_HOLD;
+        extra->state = FROZO_STATE_RESET;
+    }
+}
+
+/* TickFrozo's FROZO_STATE_IDLE_ANIM: plays out an idle pick, then returns to idle. */
+static inline void TickFrozoIdleAnim(Scene *scene, Actor *actor, FrozoExtraData *extra) {
+    Actor *owner = extra->model;
+    ModelExtraData *ownerExtra = owner->extraData;
+    u32 msb = ownerExtra->flags & MODEL_ANIM_DONE;
+
+    /* Clobbers the owner's flags down to just the tested MSB (or 0). */
+    ownerExtra->flags = msb;
+
+    if (msb != 0) {
+        extra->timer = 0.0f;
+        SetFrozoAnim(ownerExtra, 0, extra, FROZO_STATE_IDLE);
+    } else if (g_levelData->player != NULL) {
+        SwitchAnimChannel(extra->model, 0);
+        extra->timer = 0.0f;
+        ownerExtra->flags &= ~MODEL_ANIM_HOLD;
+        extra->state = FROZO_STATE_IDLE;
+    } else {
+        ownerExtra->flags |= MODEL_ANIM_HOLD;
+    }
 }
 
 /**
@@ -252,94 +337,24 @@ void TickFrozo(Scene *scene, Actor *actor) {
     u8 state = extra->state;
 
     switch (state) {
-    case FROZO_STATE_IDLE: {
-        Actor *target;
-        ModelExtraData *ownerExtra;
-
-        extra->timer += ((Scene *) scene)->frameDt;
-        if (extra->timer > 1.0f) {
-            extra->model->flags |= ACTOR_FLAG_SOLID;
-        }
-
-        target = PassActor(g_levelData->player);
-        ownerExtra = extra->model->extraData;
-        if (target != NULL) {
-            s32 result = TryFrozoGrab(actor, target);
-
-            if (result != 0) {
-                StartActorEvent(extra->model, 1);
-                GrabFrog(target, -1, 1);
-                extra->timer = 0.0f;
-            }
-        } else if (extra->timer > 8.0f) {
-            /* Stores the masked flags back, clearing every bit but
-             * 0x80000000. */
-            if (ownerExtra->flags &= MODEL_ANIM_DONE) {
-                u32 r = MTRandomSmall() % 3;
-
-                ownerExtra->pendingAnim = g_frozoIdlePicks[r];
-                extra->state = FROZO_STATE_IDLE_ANIM;
-            } else {
-                ownerExtra->flags |= MODEL_ANIM_HOLD;
-            }
-        }
+    case FROZO_STATE_IDLE:
+        TickFrozoIdle(scene, actor, extra);
         break;
-    }
-    case FROZO_STATE_RESET: {
-        ModelExtraData *ownerExtra = extra->model->extraData;
-
-        ownerExtra->pendingAnim = 0;
-        ownerExtra->flags &= ~MODEL_ANIM_HOLD;
-        extra->model->flags |= ACTOR_FLAG_SOLID;
-        extra->swingEvents = 0;
-        extra->timer = 0.0f;
-        extra->state = FROZO_STATE_IDLE;
+    case FROZO_STATE_RESET:
+        TickFrozoReset(scene, actor, extra);
         break;
-    }
-    case FROZO_STATE_GRAB_ANIM: {
-        ModelExtraData *ownerExtra = extra->model->extraData;
-
-        if (ownerExtra->animIndex == 4) {
-            ownerExtra->flags |= MODEL_ANIM_HOLD;
-            if (ownerExtra->flags & MODEL_ANIM_DONE) {
-                StartActorEvent(extra->model, 2);
-                SetFrozoAnim(ownerExtra, 5, extra, FROZO_STATE_SWING);
-            }
-        }
+    case FROZO_STATE_GRAB_ANIM:
+        TickFrozoGrabAnim(scene, actor, extra);
         break;
-    }
     case FROZO_STATE_SWING:
         TickFrozoSwing(scene, actor, extra);
         break;
-    case FROZO_STATE_WAIT_PLAYER_GONE: {
-        if (g_levelData->player == NULL) {
-            ((ModelExtraData *) extra->model->extraData)->pendingAnim = 0;
-            ((ModelExtraData *) extra->model->extraData)->flags &= ~MODEL_ANIM_HOLD;
-            extra->state = FROZO_STATE_RESET;
-        }
+    case FROZO_STATE_WAIT_PLAYER_GONE:
+        TickFrozoWaitPlayerGone(scene, actor, extra);
         break;
-    }
-    case FROZO_STATE_IDLE_ANIM: {
-        Actor *owner = extra->model;
-        ModelExtraData *ownerExtra = owner->extraData;
-        u32 msb = ownerExtra->flags & MODEL_ANIM_DONE;
-
-        /* Clobbers the owner's flags down to just the tested MSB (or 0). */
-        ownerExtra->flags = msb;
-
-        if (msb != 0) {
-            extra->timer = 0.0f;
-            SetFrozoAnim(ownerExtra, 0, extra, FROZO_STATE_IDLE);
-        } else if (g_levelData->player != NULL) {
-            SwitchAnimChannel(extra->model, 0);
-            extra->timer = 0.0f;
-            ownerExtra->flags &= ~MODEL_ANIM_HOLD;
-            extra->state = FROZO_STATE_IDLE;
-        } else {
-            ownerExtra->flags |= MODEL_ANIM_HOLD;
-        }
+    case FROZO_STATE_IDLE_ANIM:
+        TickFrozoIdleAnim(scene, actor, extra);
         break;
-    }
     default:
         break;
     }
