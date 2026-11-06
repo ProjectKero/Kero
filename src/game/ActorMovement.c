@@ -1824,6 +1824,47 @@ static inline void AlignActorToGroundNormal(ModelExtraData *extra, Actor *actor,
     }
 }
 
+/* Plays the landing sound for the surface the actor landed on (its own
+ * function in the PS2 build, called with extra->surface). */
+static inline void PlayLandingSfx(Actor *actor, u16 surface) {
+    s32 sel = surface & SURFACE_TYPE_MASK;
+    s32 code = 0;
+
+    switch (sel) {
+    case SURFACE_BOUNCE_COUNTS_TWICE:
+        code = 1;
+        break;
+    case SURFACE_NO_GROUND:
+        if (GetCoursePlanetIndex() == PLANET_LAVATRON) {
+            code = -1;
+        } else {
+            code = 2;
+        }
+        break;
+    case SURFACE_ROUGH_A00:
+    case SURFACE_ROUGH_800:
+    case SURFACE_ROUGH_200:
+        PlaySfxAtPositionB(SFX_LAND_ROUGH_GROUND, &actor->pos, 100.0f);
+        /* fallthrough */
+    case SURFACE_SLIDE_700:
+    case SURFACE_NO_BOUNCE_900:
+    case SURFACE_SLIDE_300:
+    case SURFACE_SLIDE_SLOPE:
+    case SURFACE_SLIDE_400:
+        code = -1;
+        break;
+    }
+
+    if (code == 0 && (s32) g_levelData->courseIndex == COURSE_TECHTRON_2) {
+        PlaySfxAtPositionB(SFX_TECHTRON_LAND_COURSE_11, &actor->pos, 100.0f);
+    } else if (code >= 0) {
+        s32 table = g_landingSurfaceSfxIds[code][GetCoursePlanetIndex()];
+        if (table >= 0) {
+            PlaySfxAtPositionB(table, &actor->pos, 100.0f);
+        }
+    }
+}
+
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
@@ -1849,7 +1890,6 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, ModelExtraData *ext
     Vec probePos;
     Vec spos;
     Vec normal; /* FindGroundUnderActor's surface normal */
-    s32 hasCode;
 
     {
         s32 flags = extra->flags;
@@ -1943,45 +1983,8 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, ModelExtraData *ext
 
         {
             s32 hitEvent = TryLandingBounce(actor, extra, extra->surface);
-            s32 sel = extra->surface & SURFACE_TYPE_MASK;
-            s32 code = 0;
 
-            switch (sel) {
-            case SURFACE_BOUNCE_COUNTS_TWICE:
-                code = 1;
-                break;
-            case SURFACE_NO_GROUND:
-                if (GetCoursePlanetIndex() == PLANET_LAVATRON) {
-                    code = -1;
-                } else {
-                    code = 2;
-                }
-                break;
-            case SURFACE_ROUGH_A00:
-            case SURFACE_ROUGH_800:
-            case SURFACE_ROUGH_200:
-                PlaySfxAtPositionB(SFX_LAND_ROUGH_GROUND, &actor->pos, 100.0f);
-                /* fallthrough */
-            case SURFACE_SLIDE_700:
-            case SURFACE_NO_BOUNCE_900:
-            case SURFACE_SLIDE_300:
-            case SURFACE_SLIDE_SLOPE:
-            case SURFACE_SLIDE_400:
-                code = -1;
-                break;
-            }
-
-            if (code == 0 && (s32) g_levelData->courseIndex == COURSE_TECHTRON_2) {
-                PlaySfxAtPositionB(SFX_TECHTRON_LAND_COURSE_11, &actor->pos, 100.0f);
-            } else {
-                hasCode = code >= 0;
-                if (hasCode) {
-                    s32 table = g_landingSurfaceSfxIds[code][GetCoursePlanetIndex()];
-                    if (table >= 0) {
-                        PlaySfxAtPositionB(table, &actor->pos, 100.0f);
-                    }
-                }
-            }
+            PlayLandingSfx(actor, extra->surface);
 
             if (hitEvent != 0) {
                 SetMovementPose(actor, MOVEMENT_POSE_LAUNCH);
