@@ -304,6 +304,11 @@ static inline Actor *GetCarriedPlayer(FlyingWhaleExtraData *extra) {
     return extra->player;
 }
 
+/* The model data of the whale's owner. */
+static inline ModelExtraData *GetOwnerModelData(FlyingWhaleExtraData *extra) {
+    return extra->owner->extraData;
+}
+
 /* Starts on entry `index` with both clocks at zero. */
 static inline void StartFlyingWhaleIndex(FlyingWhaleExtraData *extra, s32 index) {
     extra->index = index;
@@ -316,7 +321,7 @@ static inline void StartFlyingWhaleIndex(FlyingWhaleExtraData *extra, s32 index)
 static inline ModelExtraData *PlayFlyingWhaleHoldSound(FlyingWhaleExtraData *extra) {
     ModelExtraData *ownerExtra;
 
-    ownerExtra = extra->owner->extraData;
+    ownerExtra = GetOwnerModelData(extra);
     if (!(extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) && ownerExtra->animTime >= 0xA64) {
         extra->flags |= FLYING_WHALE_FLAG_HOLD_SOUND;
         extra->sfx = PlaySfx(SFX_FLYING_WHALE_HOLD);
@@ -346,7 +351,7 @@ static inline void TickFlyingWhaleCarry(Scene *scene, Actor *actor, FlyingWhaleE
 
     player = GetCarriedPlayer(extra);
     if (extra->index >= extra->ringValue) {
-        ((ModelExtraData *) extra->owner->extraData)->pendingAnim = 3;
+        GetOwnerModelData(extra)->pendingAnim = 3;
         extra->state = FLYING_WHALE_STATE_THROW;
     } else if (player != NULL && g_resolvedCourseHandle.courseEventId != 0) {
         f32 whole;
@@ -367,7 +372,48 @@ static inline void TickFlyingWhaleReset(Scene *scene, Actor *actor, FlyingWhaleE
     extra->flags = FLYING_WHALE_FLAG_PATH_A;
     ResetFlyingWhaleColliders(actor);
     SwitchAnimChannel(extra->owner, 0);
-    ((ModelExtraData *) extra->owner->extraData)->flags &= ~MODEL_ANIM_HOLD;
+    GetOwnerModelData(extra)->flags &= ~MODEL_ANIM_HOLD;
+}
+
+/* TickFlyingWhale, FLYING_WHALE_STATE_THROW. Returns 1 when the creature finishes its animation
+ * without holding the player. */
+static inline s32 TickFlyingWhaleThrow(Scene *scene, Actor *actor, FlyingWhaleExtraData *extra) {
+    Actor *player;
+    ModelExtraData *ownerExtra;
+
+    player = GetCarriedPlayer(extra);
+    ownerExtra = GetOwnerModelData(extra);
+    ownerExtra->flags |= MODEL_ANIM_HOLD;
+    if (ownerExtra->flags & MODEL_ANIM_DONE) {
+        if (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) {
+            ownerExtra->pendingAnim = 3;
+            ownerExtra->flags &= ~MODEL_ANIM_HOLD;
+        } else {
+            ownerExtra->flags |= MODEL_ANIM_HOLD;
+            extra->state = FLYING_WHALE_STATE_THROWN;
+            ownerExtra->pendingAnim = 4;
+            return 1;
+        }
+    }
+    if ((extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) && ownerExtra->animIndex == 3 && ownerExtra->animTime >= 0x4EF) {
+        Vec toward;
+        f32 distance;
+
+        SwitchAnimChannel(player, 0x10);
+        ComputeNormalizedDelta(&toward, &ownerExtra->prevPos, &extra->owner->pos);
+        distance = OwnerDistanceFrom(extra, &ownerExtra->prevPos);
+        LaunchFrogAlong(player, &extra->owner->rot[2], 0.5f * MTRandomFloat() + distance, -1.0f);
+        if (extra->sfx != -1U) {
+            KeyOffSfxVoice(extra->sfx);
+        }
+        PlaySfxAtPositionB(SFX_FROG_LET_GO_BIRD_WHALE, &player->pos, 50.0f);
+        extra->player = NULL;
+        extra->state = FLYING_WHALE_STATE_THROWN;
+        extra->flags &= ~FLYING_WHALE_FLAG_HOLD_SOUND;
+        ownerExtra->flags |= MODEL_ANIM_HOLD;
+        StartActorEvent(extra->owner, FLYING_WHALE_EVENT_THROWN);
+    }
+    return 0;
 }
 
 /* Carries the held player between the owner's three attach points. */
@@ -413,15 +459,9 @@ static inline void EndFlyingWhaleRun(Scene *scene, Actor *actor, FlyingWhaleExtr
  * player's bumps into the colliders are tested, the owner is moved along its
  * path (MoveFlyingWhaleOwner, which ends at state 6) and, holding the player, the
  * player is carried between the owner's attach points.
- *
- * Artificial: THROW is written out here rather than in a helper like the
- * other states (the PS2 build has it as its own function), kept for
- * register allocation.
  */
 void TickFlyingWhale(Scene *scene, Actor *actor) {
-    ModelExtraData *ownerExtra;
     FlyingWhaleExtraData *extra = actor->extraData;
-    Actor *player;
     s32 i;
 
     switch (extra->state) {
@@ -435,38 +475,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         TickFlyingWhaleCarry(scene, actor, extra);
         break;
     case FLYING_WHALE_STATE_THROW:
-        player = GetCarriedPlayer(extra);
-        ownerExtra = extra->owner->extraData;
-        ownerExtra->flags |= MODEL_ANIM_HOLD;
-        if (ownerExtra->flags & MODEL_ANIM_DONE) {
-            if (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) {
-                ownerExtra->pendingAnim = 3;
-                ownerExtra->flags &= ~MODEL_ANIM_HOLD;
-            } else {
-                ownerExtra->flags |= MODEL_ANIM_HOLD;
-                extra->state = FLYING_WHALE_STATE_THROWN;
-                ownerExtra->pendingAnim = 4;
-                break;
-            }
-        }
-        if ((extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) && ownerExtra->animIndex == 3 && ownerExtra->animTime >= 0x4EF) {
-            Vec toward;
-            f32 distance;
-
-            SwitchAnimChannel(player, 0x10);
-            ComputeNormalizedDelta(&toward, &ownerExtra->prevPos, &extra->owner->pos);
-            distance = OwnerDistanceFrom(extra, &ownerExtra->prevPos);
-            LaunchFrogAlong(player, &extra->owner->rot[2], 0.5f * MTRandomFloat() + distance, -1.0f);
-            if (extra->sfx != -1U) {
-                KeyOffSfxVoice(extra->sfx);
-            }
-            PlaySfxAtPositionB(SFX_FROG_LET_GO_BIRD_WHALE, &player->pos, 50.0f);
-            extra->player = NULL;
-            extra->state = FLYING_WHALE_STATE_THROWN;
-            extra->flags &= ~FLYING_WHALE_FLAG_HOLD_SOUND;
-            ownerExtra->flags |= MODEL_ANIM_HOLD;
-            StartActorEvent(extra->owner, FLYING_WHALE_EVENT_THROWN);
-        }
+        TickFlyingWhaleThrow(scene, actor, extra);
         break;
     case FLYING_WHALE_STATE_RESET:
         TickFlyingWhaleReset(scene, actor, extra);
@@ -476,10 +485,8 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         for (i = 0; i < extra->colliderCount; i++) {
             Actor *collider = extra->colliders[i];
             f32 reach = collider->extentMax.z * collider->scale.x;
-            Vec between;
 
-            SubVec(&between, &extra->player->pos, &collider->pos);
-            if (ComputeDistance3D(&between.x) < 2.2f + reach) {
+            if (DistanceBetween(&extra->player->pos, &collider->pos) < 2.2f + reach) {
                 HitBonusBubble(collider, extra->player, &collider->pos);
             }
         }
