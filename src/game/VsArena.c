@@ -1112,29 +1112,10 @@ PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex) {
  * connectivity-retry logic.
  */
 s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
-    s32 candidate = padSlot;
-    PadSlot *slot;
-
-    for (;;) {
-        candidate = PrevPadSlotCandidate(candidate);
-
-        if (candidate < 4) {
-            if ((u32) candidate > 3) {
-                slot = NULL;
-            } else {
-                slot = state->pads[candidate];
-                if (slot == NULL) {
-                    slot = NULL; /* Artificial: self-assignment, kept for the branch layout. */
-                } else if (slot->err == PAD_ERR_NO_CONTROLLER) {
-                    slot = NULL;
-                }
-            }
-            if (slot == NULL) {
-                continue;
-            }
-        }
-        return candidate;
-    }
+    do {
+        padSlot = PrevPadSlotCandidate(padSlot);
+    } while (padSlot < 4 && GetConnectedPadSlot(state, padSlot) == NULL);
+    return padSlot;
 }
 
 /**
@@ -1151,29 +1132,10 @@ s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
  * ("COM") is always accepted without a `state->pads[]` lookup.
  */
 s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
-    s32 candidate = padSlot;
-    PadSlot *slot;
-
-    for (;;) {
-        candidate = NextPadSlotCandidate(candidate);
-
-        if (candidate < 4) {
-            if ((u32) candidate > 3) {
-                slot = NULL;
-            } else {
-                slot = state->pads[candidate];
-                if (slot == NULL) {
-                    slot = NULL; /* Artificial: self-assignment, kept for the branch layout. */
-                } else if (slot->err == PAD_ERR_NO_CONTROLLER) {
-                    slot = NULL;
-                }
-            }
-            if (slot == NULL) {
-                continue;
-            }
-        }
-        return candidate;
-    }
+    do {
+        padSlot = NextPadSlotCandidate(padSlot);
+    } while (padSlot < 4 && GetConnectedPadSlot(state, padSlot) == NULL);
+    return padSlot;
 }
 
 /**
