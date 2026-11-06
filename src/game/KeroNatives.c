@@ -3415,9 +3415,9 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, s32 *stack) {
         /* each player is 7 words after the 5-word header; distanceSwum and distanceMoved are its words 2 and 3 */
         g_levelTransitionParams.players[i].distanceSwum = GetKeroResourceFloat(src, i * 7 + 7);
         g_levelTransitionParams.players[i].distanceMoved = GetKeroResourceFloat(src, i * 7 + 8);
-        g_levelTransitionParams.players[i].count0 = src->players[i].count0;
+        g_levelTransitionParams.players[i].jumps = src->players[i].jumps;
         g_levelTransitionParams.players[i].shotsLost = src->players[i].shotsLost;
-        g_levelTransitionParams.players[i].wallSplats = src->players[i].wallSplats;
+        g_levelTransitionParams.players[i].crashes = src->players[i].crashes;
     }
 
     order[0] = 0;

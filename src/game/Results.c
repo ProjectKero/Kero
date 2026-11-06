@@ -1510,8 +1510,9 @@ s32 FindBestTimePlayer(void) {
  * @note Address: 0x8006F794
  * @note Size: 0x26C
  *
- * Awards a random bonus. Finds the player leading each of the five
- * per-player stats (two floats and three shorts, strictly greater than the
+ * Awards a random bonus: Drive King, Swim King, Jump King, OB King or Crash
+ * King (g_resultsBonusPoints: 100, 100, 100, 150, 200). Finds the player
+ * leading each of the five per-player stats (two floats and three shorts, strictly greater than the
  * previous leader; ties go to the first player), picks a random category
  * that has a leader, and adds that category's bonus points to the leader's
  * score and time, capped at 999999. The leader's new time is written as
@@ -1535,9 +1536,9 @@ s32 AwardRandomBonus(void) {
     s32 winner;
     u8 *digit;
     s32 value;
-    u16 count0;
+    u16 jumps;
     u16 shotsLost;
-    u16 wallSplats;
+    u16 crashes;
 
     bestA = bestB = 0.0f;
     bestShort.b = 0;
@@ -1560,10 +1561,10 @@ s32 AwardRandomBonus(void) {
             leader[1] = i;
             found |= 2;
         }
-        count0 = g_levelTransitionParams.players[i].count0;
-        if (bestShort.a < count0) {
+        jumps = g_levelTransitionParams.players[i].jumps;
+        if (bestShort.a < jumps) {
             leader[2] = i;
-            bestShort.a = count0;
+            bestShort.a = jumps;
             found |= 4;
         }
         shotsLost = g_levelTransitionParams.players[i].shotsLost;
@@ -1572,10 +1573,10 @@ s32 AwardRandomBonus(void) {
             bestShort.b = shotsLost;
             found |= 8;
         }
-        wallSplats = g_levelTransitionParams.players[i].wallSplats;
-        if (bestShortC < wallSplats) {
+        crashes = g_levelTransitionParams.players[i].crashes;
+        if (bestShortC < crashes) {
             leader[4] = i;
-            bestShortC = wallSplats;
+            bestShortC = crashes;
             found |= 0x10;
         }
     }

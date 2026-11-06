@@ -256,16 +256,16 @@ extern PlayerKindPreset g_playerKindPresets[FROG_KIND_COUNT];
 /* PlayerState.distances: the distance stats the results screen's random
  * bonus can go to (LevelTransitionPlayerRecord). */
 typedef enum PlayerDistance {
-    PLAYER_DISTANCE_MOVED = 0, /* how far the frog has moved over the ground */
-    PLAYER_DISTANCE_SWUM = 1   /* the part of that swimming (MOVEMENT_POSE_SWIM) */
+    PLAYER_DISTANCE_MOVED = 0, /* how far the frog has moved over the ground (the Drive King bonus) */
+    PLAYER_DISTANCE_SWUM = 1   /* the part of that swimming, MOVEMENT_POSE_SWIM (Swim King) */
 } PlayerDistance;
 
 /* PlayerState.counts: the count stats the results screen's random bonus can
  * go to. */
 typedef enum PlayerCount {
-    PLAYER_COUNT_0 = 0,         /* never counted */
-    PLAYER_COUNT_SHOTS_LOST = 1, /* shots that ended lost (LEVEL_FLAG_SHOT_LOST, the lost-frog overlay) */
-    PLAYER_COUNT_WALL_SPLATS = 2   /* wall splats (AnnounceWallSplat) */
+    PLAYER_COUNT_JUMPS = 0,      /* Jump King's count; nothing counts it, so that bonus never goes to anyone */
+    PLAYER_COUNT_SHOTS_LOST = 1, /* shots that ended lost, LEVEL_FLAG_SHOT_LOST (OB King) */
+    PLAYER_COUNT_CRASHES = 2     /* wall splats, AnnounceWallSplat (Crash King) */
 } PlayerCount;
 
 typedef struct PlayerState {

@@ -77,9 +77,9 @@ typedef struct {
                         * (one of these five stats, g_resultsBonusPoints) goes to the player
                         * with the most. */
     f32 distanceSwum;  /* +0x18: distances[PLAYER_DISTANCE_SWUM], the same way */
-    u16 count0;        /* +0x1C: counts[PLAYER_COUNT_0] (never counted), the same way */
+    u16 jumps;         /* +0x1C: counts[PLAYER_COUNT_JUMPS] (never counted), the same way */
     u16 shotsLost;     /* +0x1E: counts[PLAYER_COUNT_SHOTS_LOST], the same way */
-    u16 wallSplats;       /* +0x20: counts[PLAYER_COUNT_WALL_SPLATS], the same way (truncated from the
+    u16 crashes;       /* +0x20: counts[PLAYER_COUNT_CRASHES], the same way (truncated from the
                         * script's s32) */
 } LevelTransitionPlayerRecord; /* 0x24 bytes */
 
@@ -179,9 +179,9 @@ typedef struct LevelTransitionScriptPlayer {
     s32 score;       /* 0x04 */
     f32 distanceSwum;  /* 0x08 */
     f32 distanceMoved; /* 0x0C */
-    s32 count0;        /* 0x10 */
+    s32 jumps;         /* 0x10 */
     s32 shotsLost;     /* 0x14 */
-    s32 wallSplats;       /* 0x18 */
+    s32 crashes;       /* 0x18 */
 } LevelTransitionScriptPlayer;
 
 /* An event script's resource (GetKeroResource) that

@@ -312,7 +312,7 @@ static inline void AnnounceWallSplat(Actor *actor) {
 
     if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         StartCourseEvent(COURSE_EVENT_WALL_SPLAT, 0);
-        AddPlayerSlotCounterDelta(PLAYER_COUNT_WALL_SPLATS, 1);
+        AddPlayerSlotCounterDelta(PLAYER_COUNT_CRASHES, 1);
     }
 
     markerIdx = g_wallSplatSfxIds[GetCoursePlanetIndex()];
