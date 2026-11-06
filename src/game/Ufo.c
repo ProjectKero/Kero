@@ -220,6 +220,227 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
     extra->saucer->flags |= ACTOR_FLAG_ROTATED;
 }
 
+/* TickUfo, UFO_STATE_WAITING. */
+static inline void TickUfoWaiting(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    Actor *player;
+    ModelExtraData *creature;
+
+    player = g_levelData->player;
+    creature = extra->model->extraData;
+
+    if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && extra->flags == 0) {
+        if (player != NULL) {
+            ModelExtraData *playerExtra = player->extraData;
+
+            if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & MODEL_REWOUND)) {
+                if (DistSqXZ(&extra->home, &player->pos) < 4.0f) {
+                    StartActorEvent(actor, UFO_EVENT_GRAB);
+                    GrabFrog(player, -1, 1);
+                    extra->held = player;
+                    creature->pendingAnim = 1;
+                }
+            }
+        }
+        if (extra->held != NULL && creature->animIndex == 1) {
+            StartActorEvent(actor, UFO_EVENT_GRABBED);
+            creature->flags |= MODEL_ANIM_HOLD;
+            extra->target = player->pos;
+            extra->timer = 0.0f;
+            extra->state = UFO_STATE_GRAB_ANIM;
+        }
+    }
+}
+
+/* TickUfo, UFO_STATE_GRAB_ANIM. */
+static inline void TickUfoGrabAnim(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    ModelExtraData *creature;
+
+    creature = extra->model->extraData;
+
+    if (creature->flags & MODEL_ANIM_DONE) {
+        creature->pendingAnim = 2;
+        creature->flags &= ~MODEL_ANIM_HOLD;
+        extra->timer = 0.0f;
+        extra->state = UFO_STATE_BEAM_DELAY;
+    }
+}
+
+/* TickUfo, UFO_STATE_BEAM_DELAY. */
+static inline void TickUfoBeamDelay(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 2.0f) {
+        Actor *markerActor;
+
+        extra->timer = 0.0f;
+        extra->state = UFO_STATE_BEAM_ON;
+        markerActor = extra->beam;
+        if (markerActor != NULL) {
+            UfoBeamExtraData *marker;
+
+            markerActor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+            marker = markerActor->extraData;
+            marker->state = UFO_BEAM_FADE_IN;
+            marker->timer = 0.0f;
+        }
+    }
+}
+
+/* TickUfo, UFO_STATE_BEAM_ON. */
+static inline void TickUfoBeamOn(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    Actor *held = extra->held;
+
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 2.0f) {
+        Mtx44 mtx;
+
+        extra->timer = 0.0f;
+        extra->state = UFO_STATE_PULL;
+        extra->holdSfx = SpawnSfxEmitterActor(SFX_UFO_HOLD, extra->dome, 30.0f);
+        SwitchAnimChannel(held, 0x10);
+        AxisAngleToMtx44(mtx, &held->rot[0], 0.69813174f);
+        RotateVectors(mtx, &held->rot[0], &held->rot[0], 3);
+    }
+}
+
+/* TickUfo, UFO_STATE_PULL. */
+static inline void TickUfoPull(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 3.0f) {
+        Actor *markerActor;
+
+        StartActorEvent(actor, UFO_EVENT_PULLED);
+        if (extra->holdSfx != NULL) {
+            ReleaseActor(g_scene->actorPool, extra->holdSfx);
+        }
+        extra->timer = 0.0f;
+        extra->state = UFO_STATE_RELEASE_DELAY;
+        PlaySfxAtPositionB(SFX_UFO_RELEASE, &extra->dome->pos, 50.0f);
+        markerActor = extra->beam;
+        if (markerActor != NULL) {
+            UfoBeamExtraData *marker = markerActor->extraData;
+
+            marker->timer = 0.0f;
+            marker->state = UFO_BEAM_FADE_OUT;
+        }
+    } else {
+        f32 ease = EvaluateEasingCurve(0, extra->timer, 3.0f);
+        Vec dir;
+        f32 dist = ComputeNormalizedDelta(&dir, &extra->target, &extra->pos);
+
+        ScaleAddVec(&extra->held->pos, &dir, dist * ease, &extra->target);
+    }
+}
+
+/* TickUfo, UFO_STATE_RELEASE_DELAY. */
+static inline void TickUfoReleaseDelay(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 1.5f) {
+        ((ModelExtraData *) extra->model->extraData)->pendingAnim = 3;
+        extra->timer = 0.0f;
+        extra->state = UFO_STATE_LAUNCH;
+    }
+}
+
+/* TickUfo, UFO_STATE_LAUNCH. */
+static inline void TickUfoLaunch(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    ModelExtraData *creature;
+
+    creature = extra->model->extraData;
+
+    if (creature->animIndex == 3) {
+        creature->flags |= MODEL_ANIM_HOLD;
+        if (creature->flags & MODEL_ANIM_DONE) {
+            MotionSweep *walkerMtx;
+            ModelExtraData *walker;
+            Actor *held = extra->held;
+
+            walker = held->extraData;
+            walkerMtx = walker->sweep;
+
+            extra->dome->flags &= ~ACTOR_FLAG_SOLID;
+            extra->saucer->flags &= ~ACTOR_FLAG_SOLID;
+            if (extra->launchYaw < 0) {
+                extra->launchYaw = MTRandomSmall() % 360;
+            }
+            {
+                Mtx44 rot;
+
+                RotYToMtx44(rot, 3.1415927f * extra->launchYaw / 180.0f);
+                RotatePoint(&walkerMtx->anchor, &g_unitAxes[2], rot);
+            }
+            ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
+            extra->held = NULL;
+            extra->timer = 0.0f;
+            extra->state = UFO_STATE_RESPAWN_WAIT;
+            StartActorEvent(actor, UFO_EVENT_LAUNCH);
+            StartActorEvent(actor, UFO_EVENT_LAUNCH_SCORE);
+        }
+    }
+}
+
+/* TickUfo, UFO_STATE_BLOWUP_START. */
+static inline void TickUfoBlowupStart(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    ModelExtraData *creature;
+
+    creature = extra->model->extraData;
+
+    if (creature->animIndex == 4) {
+        creature->flags |= MODEL_ANIM_HOLD;
+        extra->state = UFO_STATE_BLOWUP_ANIM;
+    }
+}
+
+/* TickUfo, UFO_STATE_BLOWUP_ANIM. */
+static inline void TickUfoBlowupAnim(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    ModelExtraData *creature;
+
+    creature = extra->model->extraData;
+
+    if (creature->flags & MODEL_ANIM_DONE) {
+        extra->timer = 0.0f;
+        creature->flags &= ~MODEL_ANIM_HOLD;
+        creature->pendingAnim = 5;
+        extra->state = UFO_STATE_BLOWN_UP;
+        StartActorEvent(actor, UFO_EVENT_BLOWUP_DONE);
+    }
+}
+
+/* TickUfo, UFO_STATE_BLOWN_UP. */
+static inline void TickUfoBlownUp(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    if (extra->held != NULL && (extra->flags & UFO_FLAG_LETS_GO)) {
+        f32 speed = extra->launchSpeed;
+
+        extra->dome->flags &= ~ACTOR_FLAG_SOLID;
+        extra->saucer->flags &= ~ACTOR_FLAG_SOLID;
+        ResetWalkerForLaunch(extra->held, 0, speed, -0.7853982f);
+        extra->held = NULL;
+    }
+}
+
+/* TickUfo, UFO_STATE_RESPAWN_WAIT. */
+static inline void TickUfoRespawnWait(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    Actor *player;
+
+    if (g_levelData->player == NULL) {
+        extra->dome->flags |= ACTOR_FLAG_SOLID;
+        extra->saucer->flags |= ACTOR_FLAG_SOLID;
+        extra->state = UFO_STATE_RESET;
+    }
+}
+
+/* TickUfo, UFO_STATE_RESET. */
+static inline void TickUfoReset(Scene *scene, Actor *actor, UfoExtraData *extra) {
+    ModelExtraData *creature;
+
+    creature = extra->model->extraData;
+
+    extra->timer = 0.0f;
+    extra->flags = 0;
+    extra->state = UFO_STATE_WAITING;
+    creature->flags &= ~MODEL_ANIM_HOLD;
+    SwitchAnimChannel(extra->model, 0);
+}
+
 /**
  * @note Address: 0x80078E10
  * @note Size: 0x6E0
@@ -235,197 +456,45 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
  * swing nodes, and the creature's animation advances.
  */
 void TickUfo(Scene *scene, Actor *actor) {
-    ModelExtraData *creature;
-    Actor *player;
     UfoExtraData *extra = actor->extraData;
 
     switch (extra->state) {
-    case UFO_STATE_WAITING: {
-        player = g_levelData->player;
-        creature = extra->model->extraData;
-
-        if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && extra->flags == 0) {
-            if (player != NULL) {
-                ModelExtraData *playerExtra = player->extraData;
-
-                if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & MODEL_REWOUND)) {
-                    if (DistSqXZ(&extra->home, &player->pos) < 4.0f) {
-                        StartActorEvent(actor, UFO_EVENT_GRAB);
-                        GrabFrog(player, -1, 1);
-                        extra->held = player;
-                        creature->pendingAnim = 1;
-                    }
-                }
-            }
-            if (extra->held != NULL && creature->animIndex == 1) {
-                StartActorEvent(actor, UFO_EVENT_GRABBED);
-                creature->flags |= MODEL_ANIM_HOLD;
-                extra->target = player->pos;
-                extra->timer = 0.0f;
-                extra->state = UFO_STATE_GRAB_ANIM;
-            }
-        }
+    case UFO_STATE_WAITING:
+        TickUfoWaiting(scene, actor, extra);
         break;
-    }
-    case UFO_STATE_GRAB_ANIM: {
-        creature = extra->model->extraData;
-
-        if (creature->flags & MODEL_ANIM_DONE) {
-            creature->pendingAnim = 2;
-            creature->flags &= ~MODEL_ANIM_HOLD;
-            extra->timer = 0.0f;
-            extra->state = UFO_STATE_BEAM_DELAY;
-        }
+    case UFO_STATE_GRAB_ANIM:
+        TickUfoGrabAnim(scene, actor, extra);
         break;
-    }
     case UFO_STATE_BEAM_DELAY:
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 2.0f) {
-            Actor *markerActor;
-
-            extra->timer = 0.0f;
-            extra->state = UFO_STATE_BEAM_ON;
-            markerActor = extra->beam;
-            if (markerActor != NULL) {
-                UfoBeamExtraData *marker;
-
-                markerActor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                marker = markerActor->extraData;
-                marker->state = UFO_BEAM_FADE_IN;
-                marker->timer = 0.0f;
-            }
-        }
+        TickUfoBeamDelay(scene, actor, extra);
         break;
-    case UFO_STATE_BEAM_ON: {
-        Actor *held = extra->held;
-
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 2.0f) {
-            Mtx44 mtx;
-
-            extra->timer = 0.0f;
-            extra->state = UFO_STATE_PULL;
-            extra->holdSfx = SpawnSfxEmitterActor(SFX_UFO_HOLD, extra->dome, 30.0f);
-            SwitchAnimChannel(held, 0x10);
-            AxisAngleToMtx44(mtx, &held->rot[0], 0.69813174f);
-            RotateVectors(mtx, &held->rot[0], &held->rot[0], 3);
-        }
+    case UFO_STATE_BEAM_ON:
+        TickUfoBeamOn(scene, actor, extra);
         break;
-    }
     case UFO_STATE_PULL:
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 3.0f) {
-            Actor *markerActor;
-
-            StartActorEvent(actor, UFO_EVENT_PULLED);
-            if (extra->holdSfx != NULL) {
-                ReleaseActor(g_scene->actorPool, extra->holdSfx);
-            }
-            extra->timer = 0.0f;
-            extra->state = UFO_STATE_RELEASE_DELAY;
-            PlaySfxAtPositionB(SFX_UFO_RELEASE, &extra->dome->pos, 50.0f);
-            markerActor = extra->beam;
-            if (markerActor != NULL) {
-                UfoBeamExtraData *marker = markerActor->extraData;
-
-                marker->timer = 0.0f;
-                marker->state = UFO_BEAM_FADE_OUT;
-            }
-        } else {
-            f32 ease = EvaluateEasingCurve(0, extra->timer, 3.0f);
-            Vec dir;
-            f32 dist = ComputeNormalizedDelta(&dir, &extra->target, &extra->pos);
-
-            ScaleAddVec(&extra->held->pos, &dir, dist * ease, &extra->target);
-        }
+        TickUfoPull(scene, actor, extra);
         break;
     case UFO_STATE_RELEASE_DELAY:
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 1.5f) {
-            ((ModelExtraData *) extra->model->extraData)->pendingAnim = 3;
-            extra->timer = 0.0f;
-            extra->state = UFO_STATE_LAUNCH;
-        }
+        TickUfoReleaseDelay(scene, actor, extra);
         break;
-    case UFO_STATE_LAUNCH: {
-        creature = extra->model->extraData;
-
-        if (creature->animIndex == 3) {
-            creature->flags |= MODEL_ANIM_HOLD;
-            if (creature->flags & MODEL_ANIM_DONE) {
-                Actor *held = extra->held;
-                ModelExtraData *walker = held->extraData;
-                MotionSweep *walkerMtx = walker->sweep;
-
-                extra->dome->flags &= ~ACTOR_FLAG_SOLID;
-                extra->saucer->flags &= ~ACTOR_FLAG_SOLID;
-                if (extra->launchYaw < 0) {
-                    extra->launchYaw = MTRandomSmall() % 360;
-                }
-                {
-                    Mtx44 rot;
-
-                    RotYToMtx44(rot, 3.1415927f * extra->launchYaw / 180.0f);
-                    RotatePoint(&walkerMtx->anchor, &g_unitAxes[2], rot);
-                }
-                ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
-                extra->held = NULL;
-                extra->timer = 0.0f;
-                extra->state = UFO_STATE_RESPAWN_WAIT;
-                StartActorEvent(actor, UFO_EVENT_LAUNCH);
-                StartActorEvent(actor, UFO_EVENT_LAUNCH_SCORE);
-            }
-        }
+    case UFO_STATE_LAUNCH:
+        TickUfoLaunch(scene, actor, extra);
         break;
-    }
-    case UFO_STATE_BLOWUP_START: {
-        creature = extra->model->extraData;
-
-        if (creature->animIndex == 4) {
-            creature->flags |= MODEL_ANIM_HOLD;
-            extra->state = UFO_STATE_BLOWUP_ANIM;
-        }
+    case UFO_STATE_BLOWUP_START:
+        TickUfoBlowupStart(scene, actor, extra);
         break;
-    }
-    case UFO_STATE_BLOWUP_ANIM: {
-        creature = extra->model->extraData;
-
-        if (creature->flags & MODEL_ANIM_DONE) {
-            extra->timer = 0.0f;
-            creature->flags &= ~MODEL_ANIM_HOLD;
-            creature->pendingAnim = 5;
-            extra->state = UFO_STATE_BLOWN_UP;
-            StartActorEvent(actor, UFO_EVENT_BLOWUP_DONE);
-        }
+    case UFO_STATE_BLOWUP_ANIM:
+        TickUfoBlowupAnim(scene, actor, extra);
         break;
-    }
     case UFO_STATE_BLOWN_UP:
-        if (extra->held != NULL && (extra->flags & UFO_FLAG_LETS_GO)) {
-            f32 speed = extra->launchSpeed;
-
-            extra->dome->flags &= ~ACTOR_FLAG_SOLID;
-            extra->saucer->flags &= ~ACTOR_FLAG_SOLID;
-            ResetWalkerForLaunch(extra->held, 0, speed, -0.7853982f);
-            extra->held = NULL;
-        }
+        TickUfoBlownUp(scene, actor, extra);
         break;
     case UFO_STATE_RESPAWN_WAIT:
-        if (g_levelData->player == NULL) {
-            extra->dome->flags |= ACTOR_FLAG_SOLID;
-            extra->saucer->flags |= ACTOR_FLAG_SOLID;
-            extra->state = UFO_STATE_RESET;
-        }
+        TickUfoRespawnWait(scene, actor, extra);
         break;
-    case UFO_STATE_RESET: {
-        creature = extra->model->extraData;
-
-        extra->timer = 0.0f;
-        extra->flags = 0;
-        extra->state = UFO_STATE_WAITING;
-        creature->flags &= ~MODEL_ANIM_HOLD;
-        SwitchAnimChannel(extra->model, 0);
+    case UFO_STATE_RESET:
+        TickUfoReset(scene, actor, extra);
         break;
-    }
     }
 
     if (extra->state != UFO_STATE_BLOWUP_START && extra->state != UFO_STATE_BLOWUP_ANIM && extra->state != UFO_STATE_BLOWN_UP) {
