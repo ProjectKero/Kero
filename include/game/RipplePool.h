@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleHeader.h"
 
 /* Four floats, copied as a block. */
 typedef struct Float4 {
@@ -33,7 +33,7 @@ typedef struct RippleParticle {
  * "x / xSpread" pair is a value and how far a random draw may move it. Only the
  * fields its users touch are named. */
 typedef struct RipplePool {
-    ParticleTask header; /* 0x00 */
+    ParticleHeader header; /* 0x00 */
     u8 pad1C[0x34 - 0x1C];
     s32 liveCount;       /* 0x34: how many particles the last step kept alive */
     f32 life;            /* 0x38: a particle's lifetime in seconds */

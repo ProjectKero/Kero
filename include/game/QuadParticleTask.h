@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleHeader.h"
 
 /* One particle of a QuadParticleTask (0x5C bytes), drawn as a camera-facing
  * quad. A negative age means the slot is free. */
@@ -39,7 +39,7 @@ typedef struct QuadParticle {
  * rotates the 0xA0 matrix of any slot, so a quad task's transform starts half
  * shifted. */
 typedef struct QuadParticleTask {
-    ParticleTask header; /* 0x00 */
+    ParticleHeader header; /* 0x00 */
     u8 pad1C[0x34 - 0x1C];
     s32 emitRate;       /* 0x34: particles per second */
     s32 liveCount;      /* 0x38 */

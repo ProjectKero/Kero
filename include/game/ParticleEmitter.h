@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleHeader.h"
 
 /* A value and the rate it changes at, per second. */
 typedef struct RateValue {
@@ -54,7 +54,7 @@ typedef struct TaskParticle {
  * channels and a second color, and their particles as EmitterParticle; those
  * readings are the second member of each union below. */
 typedef struct ParticleEmitter {
-    ParticleTask header;    /* 0x00 */
+    ParticleHeader header;    /* 0x00 */
     u8 pad1C[0x34 - 0x1C];
     s32 emitRate;           /* 0x34: particles per second */
     s32 liveCount;          /* 0x38: how many the last step kept alive */
