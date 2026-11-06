@@ -1362,28 +1362,18 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
     FlushChannelState();
 }
 
-/* Draws the score in `*number` least significant digit first, right to
- * left: `digits` moved down to the player's row at `rowY`, the digit in place
- * p (from 0) `spacing` * (5 - p) along it. Leaves `*number` at 0. The score
- * goes through the caller's `number`, which lives in memory (its address is
- * taken for SplitFloatToInt), as retail's reloads around each draw show. */
-static inline void DrawScoreRow(FloatUvRect *digits, s32 *number, f32 rowY, f32 spacing) {
-    s32 place = 0;
+/* Draws a copy of `src` moved by (dx, dy) and showing the atlas cell `du`
+ * along from its own (a score digit). The PS2 prototype keeps this as an
+ * out-of-line function taking the same arguments. */
+static inline void DrawOffsetRect(FloatUvRect *src, f32 depth, f32 dx, f32 dy, s16 du) {
+    FloatUvRect rect = *src;
 
-    do {
-        FloatUvRect rect;
-        s16 du = ATLAS_U(*number % 10 * 16);
-
-        rect = *digits;
-        rect.y0 += rowY;
-        rect.y1 += rowY;
-        ShiftRectU(&rect, du);
-        rect.x0 += spacing * (5 - place);
-        rect.x1 += spacing * (5 - place);
-        DrawFloatUvRectQuad(&rect, 1.0f);
-        place++;
-        *number /= 10;
-    } while (*number > 0);
+    rect.x0 += dx;
+    rect.x1 += dx;
+    rect.y0 += dy;
+    rect.y1 += dy;
+    ShiftRectU(&rect, du);
+    DrawFloatUvRectQuad(&rect, depth);
 }
 
 /* Draws `level`'s text banner from the atlas texture `texture`, laid out by
@@ -1434,7 +1424,7 @@ static inline void DrawCourseNumberBanner(LevelData *level, s32 *number) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 99.83% (fuzzy) 47 (objcmp) 47 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The frolf HUD (Champion, Vs Stroke Play and the attract demo), drawn
  * every frame by the level states. Outside
@@ -1566,20 +1556,31 @@ void DrawFrolfHud(LevelData *level) {
             DrawShiftedRect(&g_hudRects[14], ATLAS_U(number * 24));
         }
 
-        /* The scores, least significant digit first, right to left. */
+        /* The scores, least significant digit first, right to left: the digit in
+         * place p (from 0) is (5 - p) * spacing along the row. */
         if (level->playerCount == 2) {
             for (i = 0; i < 2; i++) {
                 f32 rowY = i * 88;
+                s32 place = 0;
 
                 number = level->playerStates[i].score;
-                DrawScoreRow(&g_hudRects[21], &number, rowY, 11.0f);
+                do {
+                    DrawOffsetRect(&g_hudRects[21], 1.0f, (5 - place) * 11.0f, rowY, ATLAS_U(number % 10 * 16));
+                    number /= 10;
+                    place++;
+                } while (number > 0);
             }
         } else {
             for (i = 0; i < level->playerCount; i++) {
                 f32 rowY = i * 48;
+                s32 place = 0;
 
                 number = level->playerStates[i].score;
-                DrawScoreRow(&g_hudRects[20], &number, rowY, 10.0f);
+                do {
+                    DrawOffsetRect(&g_hudRects[20], 1.0f, (5 - place) * 10.0f, rowY, ATLAS_U(number % 10 * 16));
+                    number /= 10;
+                    place++;
+                } while (number > 0);
             }
         }
 

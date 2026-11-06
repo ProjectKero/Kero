@@ -839,7 +839,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "game/FrolfHud.c"),
+            Object(Matching, "game/FrolfHud.c"),
             Object(Matching, "game/UnitAxes.c"),
             Object(Matching, "game/ActorWalker.c"),
             Object(Matching, "game/ActorMovement.c"),
