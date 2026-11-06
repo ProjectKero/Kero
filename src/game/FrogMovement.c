@@ -1664,15 +1664,6 @@ static inline void MoveAlongFacingInPose(Actor *actor, ModelExtraData *extra, f3
     SetMovementPose(actor, pose);
 }
 
-/* Sends `actor` along its facing at half the stored velocity's component
- * along the facing, then switches to movement pose `pose`.
- * Artificial: the extra inline level is kept for register allocation; the
- * other caller in UpdateLandingMovementState calls
- * MoveAlongFacingInPose directly. */
-static inline void MoveAlongHalfFacingVelocity(Actor *actor, ModelExtraData *extra, s32 pose) {
-    MoveAlongFacingInPose(actor, extra, DotVec(&actor->rot[2], &extra->velocity) / 2.0f, pose);
-}
-
 /* dst = a x b, CrossVec's sequence.
  * Artificial: a copy of CrossVec that declares `az` first, kept for register
  * allocation (AlignActorToGroundNormal's last cross product). */
@@ -1895,8 +1886,10 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                     ClearMoveInput(extra);
                     SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
                 } else if (surface == SURFACE_SLIPPERY_300 || surface == SURFACE_SLIPPERY_700 || surface == SURFACE_HALFPIPE || SURFACE_GRIP(surfaceState) < 0) {
+                    /* keep half the stored velocity's component along the facing */
+                    f32 along = DotVec(&actor->rot[2], &extra->velocity);
 
-                    MoveAlongHalfFacingVelocity(actor, extra, surface == SURFACE_SLIPPERY_300 ? MOVEMENT_POSE_SLIP_300 : surface == SURFACE_SLIPPERY_700 ? MOVEMENT_POSE_SLIP_700 : surface == SURFACE_HALFPIPE ? MOVEMENT_POSE_HALFPIPE : MOVEMENT_POSE_SKID);
+                    MoveAlongFacingInPose(actor, extra, along / 2.0f, surface == SURFACE_SLIPPERY_300 ? MOVEMENT_POSE_SLIP_300 : surface == SURFACE_SLIPPERY_700 ? MOVEMENT_POSE_SLIP_700 : surface == SURFACE_HALFPIPE ? MOVEMENT_POSE_HALFPIPE : MOVEMENT_POSE_SKID);
                 } else {
                     ChooseGroundPose(actor, extra);
                 }
