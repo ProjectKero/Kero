@@ -15,6 +15,11 @@ struct Actor;
 #define BONUS_BUBBLE_MODE_HIT 0x20      /* has been hit */
 #define BONUS_BUBBLE_MODE_ONE_SHOT_HIT (BONUS_BUBBLE_MODE_ONE_SHOT | BONUS_BUBBLE_MODE_HIT)
 
+/* The message a bonus bubble passes its event script (StartKeroEvent's last
+ * argument): the points it is worth when hit, or this when a diving frog
+ * (ABILITY_FLAG_DIVE or the Scuba Frog item) comes within its radius. */
+#define BONUS_BUBBLE_EVENT_DIVER_NEAR (-1)
+
 /* BonusBubbleExtraData.bits */
 #define BONUS_BUBBLE_BITS_FLICKER_ODD 0x1 /* set while the flicker is in its odd half */
 
