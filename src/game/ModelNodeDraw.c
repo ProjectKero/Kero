@@ -71,15 +71,15 @@ static inline void BuildNodeViewCorners(SceneView *view, Actor *node, Vec *corne
  * the node's centre. */
 static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleEmitter *item, Vec *boundsMin,
                                      Vec *boundsMax, Vec *centre) {
-    if (item != NULL && (item->kind != 0 || item->liveCount > 0)) {
-        if (item->flags & (PARTICLE_TASK_AT_MIN_Z | PARTICLE_TASK_AT_MAX_Z)) {
-            if (item->flags & PARTICLE_TASK_AT_MIN_Z) {
+    if (item != NULL && (item->header.kind != 0 || item->liveCount > 0)) {
+        if (item->header.flags & (PARTICLE_TASK_AT_MIN_Z | PARTICLE_TASK_AT_MAX_Z)) {
+            if (item->header.flags & PARTICLE_TASK_AT_MIN_Z) {
                 if (FLT_MAX == boundsMin->z) {
                     ResolveNodeAabb(node, boundsMin, boundsMax);
                 }
                 AddDepthSortedDrawNoVertices(view->drawStream, boundsMin->z, node, item);
             }
-            if (item->flags & PARTICLE_TASK_AT_MAX_Z) {
+            if (item->header.flags & PARTICLE_TASK_AT_MAX_Z) {
                 if (-FLT_MAX == boundsMax->z) {
                     ResolveNodeAabb(node, boundsMin, boundsMax);
                 }
@@ -571,16 +571,16 @@ void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
         for (i = 0; i < 4; i++) {
             item = node->particleTasks[i];
 
-            if (item != NULL && (item->kind != 0 || item->liveCount != 0)) {
-                if (item->flags & (PARTICLE_TASK_AT_MIN_Z | PARTICLE_TASK_AT_MAX_Z)) {
-                    if (item->flags & PARTICLE_TASK_AT_MIN_Z) {
-                        g_particleItemDrawFns[item->kind](view, node, item);
+            if (item != NULL && (item->header.kind != 0 || item->liveCount != 0)) {
+                if (item->header.flags & (PARTICLE_TASK_AT_MIN_Z | PARTICLE_TASK_AT_MAX_Z)) {
+                    if (item->header.flags & PARTICLE_TASK_AT_MIN_Z) {
+                        g_particleItemDrawFns[item->header.kind](view, node, item);
                     }
-                    if (item->flags & PARTICLE_TASK_AT_MAX_Z) {
-                        g_particleItemDrawFns[item->kind](view, node, item);
+                    if (item->header.flags & PARTICLE_TASK_AT_MAX_Z) {
+                        g_particleItemDrawFns[item->header.kind](view, node, item);
                     }
                 } else {
-                    g_particleItemDrawFns[item->kind](view, node, item);
+                    g_particleItemDrawFns[item->header.kind](view, node, item);
                 }
             }
         }

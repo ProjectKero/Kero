@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/ParticleTask.h"
 
 /* A value and the rate it changes at, per second. */
 typedef struct RateValue {
@@ -53,16 +54,7 @@ typedef struct TaskParticle {
  * channels and a second color, and their particles as EmitterParticle; those
  * readings are the second member of each union below. */
 typedef struct ParticleEmitter {
-    Actor *bounds;  /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
-    u32 texture;            /* 0x04: -1 until ResolveParticleTaskManagerTexture finds the task's texture */
-    u16 textureName;        /* 0x08 */
-    u16 vertexArray;        /* 0x0A: which texture-coordinate row the quad draws use */
-    u16 kind;               /* 0x0C: g_particleItemDrawFns index; the event script ops that spawn the task set it */
-    s16 count;              /* 0x0E */
-    s32 (*tick)(void *task, f32 dt); /* 0x10 */
-    s32 (*hook)(struct ParticleEmitter *task, TaskParticle *particle, f32 dt); /* 0x14: returns 0 to retire the particle */
-    u16 flags;              /* 0x18: PARTICLE_TASK_* */
-    u16 stride;             /* 0x1A: size of a particle */
+    ParticleTask header;    /* 0x00 */
     u8 pad1C[0x34 - 0x1C];
     s32 emitRate;           /* 0x34: particles per second */
     s32 liveCount;          /* 0x38: how many the last step kept alive */

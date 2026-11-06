@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/ParticleTask.h"
 
 /* One particle of a QuadParticleTask (0x5C bytes), drawn as a camera-facing
  * quad. A negative age means the slot is free. */
@@ -33,15 +34,8 @@ typedef struct QuadParticle {
  * ParticleEmitter's does; each "x / xSpread" pair is a value and how far a
  * random draw may move it. */
 typedef struct QuadParticleTask {
-    Actor *bounds;      /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
-    u8 pad04[4];
-    u16 textureName;    /* 0x08: the texture of the spawning actor's shape */
-    u16 vertexArray;    /* 0x0A: from the template */
-    u16 kind;           /* 0x0C: g_particleItemDrawFns index; the event script ops that spawn the task set it */
-    s16 count;          /* 0x0E */
-    u8 pad10[8];
-    u16 flags;          /* 0x18: PARTICLE_TASK_*; 0x20 puts the particles in the node's own space */
-    u8 pad1A[0x34 - 0x1A];
+    ParticleTask header; /* 0x00 */
+    u8 pad1C[0x34 - 0x1C];
     s32 emitRate;       /* 0x34: particles per second */
     s32 liveCount;      /* 0x38 */
     f32 speed;          /* 0x3C */

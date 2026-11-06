@@ -652,10 +652,10 @@ void InitTaskFromSpawnTemplate(void *task, EmitterTemplate *tmpl) {
     ParticleEmitter *t = task;
     s32 i;
 
-    t->vertexArray = tmpl->vertexArray;
-    t->kind = 2;
-    t->flags = 0;
-    t->stride = 0x70;
+    t->header.vertexArray = tmpl->vertexArray;
+    t->header.kind = 2;
+    t->header.flags = 0;
+    t->header.stride = 0x70;
     t->emitRate = tmpl->emitRate;
     t->liveCount = 0;
     t->channel0Start = tmpl->channel0Start;
@@ -698,7 +698,7 @@ void InitTaskFromSpawnTemplate(void *task, EmitterTemplate *tmpl) {
     t->colorBEnd[2] = tmpl->colorBEnd[2];
     t->colorBEnd[3] = tmpl->colorBEnd[3];
 
-    for (i = 0; i < t->count; i++) {
+    for (i = 0; i < t->header.count; i++) {
         ((ParticleEmitter *) task)->channelParticles[i].age = -1.0f;
     }
 }
@@ -724,7 +724,7 @@ void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, s32 *stack) {
 
     if (task != NULL) {
         InitTaskFromSpawnTemplate(task, GetKeroResource(dest->vm, stack[-1]));
-        ((ParticleEmitter *) task)->bounds = owner;
+        ((ParticleEmitter *) task)->header.bounds = owner;
     }
 }
 
@@ -1773,7 +1773,7 @@ void OpSetTaskParticleSpin(KeroFiber *record, s32 *stack) {
     }
 
     task->rollSpread = 3.1415927f * *(f32 *) &stack[-1] / 180.0f;
-    task->hook = (void *) SpinParticleEaseOut;
+    task->header.hook = (void *) SpinParticleEaseOut;
 }
 
 /**
@@ -1788,7 +1788,7 @@ void OpInstallParticleSizeEase(KeroFiber *dest, s32 *stack) {
     ParticleEmitter **channels = ((Actor *) stack[-2])->particleTasks;
     ParticleEmitter *target = channels[stack[-1]];
 
-    target->hook = (void *) EaseParticleSize;
+    target->header.hook = (void *) EaseParticleSize;
 }
 
 /**
@@ -1828,7 +1828,7 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
                     ConcatMtx44(task->transform, task->transform, mtx.m);
                     AxisAngleToMtx44(mtx.m, &axisBase->rot[2], PI_F * *(f32 *) &stack[-1] / 180.0f);
                     ConcatMtx44(task->transform, task->transform, mtx.m);
-                    task->flags |= PARTICLE_TASK_ROTATE_VELOCITY;
+                    task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
                 }
             }
         } else {
@@ -1842,7 +1842,7 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
                     ConcatMtx44(task->transform, task->transform, mtx.m);
                     AxisAngleToMtx44(mtx.m, &axisBase->rot[2], PI_F * *(f32 *) &stack[-1] / 180.0f);
                     ConcatMtx44(task->transform, task->transform, mtx.m);
-                    task->flags |= PARTICLE_TASK_ROTATE_VELOCITY;
+                    task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
                 }
             }
         }
@@ -1857,7 +1857,7 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
             RotYToMtx44(mtx.m, PI_F * *(f32 *) &stack[-2] / 180.0f);
             RotZToMtx44(mtx.m, PI_F * *(f32 *) &stack[-1] / 180.0f);
             ConcatMtx44(task->transform, task->transform, mtx.m);
-            task->flags |= PARTICLE_TASK_ROTATE_VELOCITY;
+            task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
         }
     } else {
         task = iterBase->particleTasks[selector];
@@ -1867,7 +1867,7 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
             RotYToMtx44(mtx.m, PI_F * *(f32 *) &stack[-2] / 180.0f);
             RotZToMtx44(mtx.m, PI_F * *(f32 *) &stack[-1] / 180.0f);
             ConcatMtx44(task->transform, task->transform, mtx.m);
-            task->flags |= PARTICLE_TASK_ROTATE_VELOCITY;
+            task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
         }
     }
 }
@@ -2134,15 +2134,15 @@ void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, s32 *stack) {
 
         if (task != NULL) {
             ApplySpawnTemplateToTask(task, GetKeroResource(record->vm, stack[-2]));
-            task->bounds = base;
+            task->header.bounds = base;
 
-            if (task->vertexArray == 0) {
+            if (task->header.vertexArray == 0) {
                 u16 idx = actor->shapeIndex;
                 ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-                task->textureName = shape->firstPrimitive.textureId;
+                task->header.textureName = shape->firstPrimitive.textureId;
             }
-            task->kind = 0xF;
+            task->header.kind = 0xF;
         }
     }
 }
@@ -2195,16 +2195,16 @@ void OpSpawnQuadParticleTask(KeroFiber *record, s32 *stack) {
             task->alpha = tmpl->alpha;
             task->alphaSpread = tmpl->alphaSpread;
             task->alphaEnd = tmpl->alphaEnd;
-            task->vertexArray = tmpl->vertexArray;
-            task->bounds = base;
+            task->header.vertexArray = tmpl->vertexArray;
+            task->header.bounds = base;
 
             {
                 u16 idx = actor->shapeIndex;
                 ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-                task->textureName = shape->firstPrimitive.textureId;
+                task->header.textureName = shape->firstPrimitive.textureId;
             }
-            task->kind = 0x10;
+            task->header.kind = 0x10;
         }
     }
 }
@@ -2294,16 +2294,16 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
             task->alpha = tmpl->alpha;
             task->alphaSpread = tmpl->alphaSpread;
             task->alphaEnd = tmpl->alphaEnd;
-            task->vertexArray = tmpl->vertexArray;
-            task->bounds = base;
+            task->header.vertexArray = tmpl->vertexArray;
+            task->header.bounds = base;
 
             {
                 u16 idx = actor->shapeIndex;
                 ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-                task->textureName = shape->firstPrimitive.textureId;
+                task->header.textureName = shape->firstPrimitive.textureId;
             }
-            task->kind = 0x10;
+            task->header.kind = 0x10;
         }
     }
 }
@@ -2363,7 +2363,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, s32 *stack) {
 
     if (task != NULL) {
         ApplySpawnTemplateToTask(task, GetKeroResource(record->vm, stack[-1]));
-        task->bounds = base;
+        task->header.bounds = base;
     }
 
     src = (Actor *) stack[-5];
@@ -2682,11 +2682,11 @@ void OpSetTaskKind(KeroFiber *dest, s32 *stack) {
     if (index == -1) {
         for (i = 0; i < 4; i++) {
             if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->kind = stack[-1];
+                owner->tasks[i]->header.kind = stack[-1];
             }
         }
     } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->kind = stack[-1];
+        owner->tasks[index]->header.kind = stack[-1];
     }
 }
 

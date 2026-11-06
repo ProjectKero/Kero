@@ -570,7 +570,7 @@ static inline s32 SharedStopTeleportEntryParticles(void *ctx) {
     }
     sub = ((Actor *) owner)->particleTasks[0];
     if (sub != NULL) {
-        ((ParticleEmitter *) sub)->flags |= PARTICLE_TASK_PAUSED;
+        ((ParticleEmitter *) sub)->header.flags |= PARTICLE_TASK_PAUSED;
     }
     return 0;
 }
@@ -767,7 +767,7 @@ static inline s32 SetColorQuadBlendState(ParticleEmitter *task) {
     SetSlotOption(0, 3, 0);
     SetSlotOption(0, 6, 0);
     EnableAlphaBlend();
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->header.flags >> 0xD) & 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -805,7 +805,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
         }
-        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -813,7 +813,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         FlushChannelState();
         p = ((ParticleEmitter *) item)->particles;
-        for (i = 0; i < ((ParticleEmitter *) item)->count; i++, p++) {
+        for (i = 0; i < ((ParticleEmitter *) item)->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 packed = QuantizedColor(p->color);
                 if (p->roll) {
@@ -829,7 +829,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(in, s, s);
                 }
-                if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+                if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;

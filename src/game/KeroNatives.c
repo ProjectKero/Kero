@@ -2323,7 +2323,7 @@ void ApplySpawnTemplateToTask(ParticleEmitter *task, ParticleTemplate *tmpl) {
     task->colorEnd[1] = tmpl->colorEnd[1];
     task->colorEnd[2] = tmpl->colorEnd[2];
     task->colorEnd[3] = tmpl->colorEnd[3];
-    task->vertexArray = tmpl->vertexArray;
+    task->header.vertexArray = tmpl->vertexArray;
 }
 
 /**
@@ -2347,7 +2347,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
 
         ApplySpawnTemplateToTask(task, tmpl);
 
-        task->bounds = owner;
+        task->header.bounds = owner;
     }
 }
 
@@ -2401,9 +2401,9 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *st
             UnpackColor4fK(task->colorEnd, &end.r, scale);
         }
 
-        task->vertexArray = tmpl->vertexArray;
-        task->bounds = owner;
-        task->kind = stack[-1];
+        task->header.vertexArray = tmpl->vertexArray;
+        task->header.bounds = owner;
+        task->header.kind = stack[-1];
     }
 }
 
@@ -2422,11 +2422,11 @@ void OpSetTaskFlags(KeroFiber *dest, s32 *stack) {
     if (index == -1) {
         for (i = 0; i < 4; i++) {
             if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->flags |= stack[-1];
+                owner->tasks[i]->header.flags |= stack[-1];
             }
         }
     } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->flags |= stack[-1];
+        owner->tasks[index]->header.flags |= stack[-1];
     }
 }
 
@@ -2445,11 +2445,11 @@ void OpClearTaskFlags(KeroFiber *dest, s32 *stack) {
     if (index == -1) {
         for (i = 0; i < 4; i++) {
             if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->flags &= ~stack[-1];
+                owner->tasks[i]->header.flags &= ~stack[-1];
             }
         }
     } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->flags &= ~stack[-1];
+        owner->tasks[index]->header.flags &= ~stack[-1];
     }
 }
 
@@ -2472,14 +2472,14 @@ void OpResumeTaskEmission(KeroFiber *dest, s32 *stack) {
         for (i = 0; i < 4; i++) {
             task = owner->tasks[i];
             if (task != NULL) {
-                task->flags &= ~PARTICLE_TASK_PAUSED;
+                task->header.flags &= ~PARTICLE_TASK_PAUSED;
                 task->emitAccum = zero;
             }
         }
     } else {
         task = owner->tasks[index];
         if (task != NULL) {
-            task->flags &= ~PARTICLE_TASK_PAUSED;
+            task->header.flags &= ~PARTICLE_TASK_PAUSED;
             task->emitAccum = 0.0f;
         }
     }

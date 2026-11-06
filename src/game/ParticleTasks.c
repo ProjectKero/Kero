@@ -74,8 +74,8 @@ s32 UpdateParticleEmitter(ParticleEmitter *task, f32 dt) {
     TaskParticle *p;
     Vec emitVel;
 
-    if (task->tick != NULL) {
-        s32 result = task->tick(task, dt);
+    if (task->header.tick != NULL) {
+        s32 result = task->header.tick(task, dt);
 
         if (result < 0) {
             return 0;
@@ -88,10 +88,10 @@ s32 UpdateParticleEmitter(ParticleEmitter *task, f32 dt) {
     task->liveCount = StepParticleTask(task, dt);
     owed = task->emitRate * dt + task->emitAccum;
     spawn = owed;
-    if (task->bounds != NULL && !(task->flags & PARTICLE_TASK_FIXED_POS)) {
-        task->pos = task->bounds->pos;
+    if (task->header.bounds != NULL && !(task->header.flags & PARTICLE_TASK_FIXED_POS)) {
+        task->pos = task->header.bounds->pos;
     }
-    if (!(task->flags & PARTICLE_TASK_PAUSED)) {
+    if (!(task->header.flags & PARTICLE_TASK_PAUSED)) {
         task->emitAccum = owed - spawn;
         SubVec(&emitVel, &task->pos, &task->prevPos);
         ScaleVec(&emitVel, &emitVel, 1.0f / dt);
@@ -101,7 +101,7 @@ s32 UpdateParticleEmitter(ParticleEmitter *task, f32 dt) {
     }
 
     p = task->particles;
-    for (i = 0; spawn > 0 && i < task->count; i++, p++) {
+    for (i = 0; spawn > 0 && i < task->header.count; i++, p++) {
         f32 invLife;
         f32 azimuth;
         f32 elevation;
@@ -133,7 +133,7 @@ s32 UpdateParticleEmitter(ParticleEmitter *task, f32 dt) {
 
         azimuth = 2.0f * (PI_F * MTRandomFloat());
         elevation = (PI_F * fabsf(task->cone)) / 180.0f;
-        if (!(task->flags & PARTICLE_TASK_CONE_EDGE)) {
+        if (!(task->header.flags & PARTICLE_TASK_CONE_EDGE)) {
             elevation *= MTRandomFloat();
         }
         SinCosPoly(&elevationSin, &elevationCos, elevation);
@@ -148,7 +148,7 @@ s32 UpdateParticleEmitter(ParticleEmitter *task, f32 dt) {
         }
 
         if (fabsf(task->radius) > 0.0f) {
-            if (!(task->flags & PARTICLE_TASK_JITTER_ALONG_VELOCITY)) {
+            if (!(task->header.flags & PARTICLE_TASK_JITTER_ALONG_VELOCITY)) {
                 p->pos.x = task->radius * (0.5f - MTRandomFloat()) + p->pos.x;
                 p->pos.y = task->radius * (0.5f - MTRandomFloat()) + p->pos.y;
                 p->pos.z = task->radius * (0.5f - MTRandomFloat()) + p->pos.z;
@@ -156,7 +156,7 @@ s32 UpdateParticleEmitter(ParticleEmitter *task, f32 dt) {
                 ScaleAddVec(&p->pos, &p->velocity, task->radius, &p->pos);
             }
         }
-        if (task->flags & PARTICLE_TASK_ROTATE_VELOCITY) {
+        if (task->header.flags & PARTICLE_TASK_ROTATE_VELOCITY) {
             RotatePoint(&p->velocity, &p->velocity, task->transform);
         }
 
@@ -194,7 +194,7 @@ void ResolveParticleTaskManagerTexture(void *ctx, s32 slot) {
         result = -1;
     }
 
-    ((ParticleEmitter *) ctx)->texture = result;
+    ((ParticleEmitter *) ctx)->header.texture = result;
 }
 
 /**
@@ -235,7 +235,7 @@ s32 StepParticleTask(ParticleEmitter *task, f32 dt) {
     Vec boundsMax;
 #endif
 
-    bounds = task->bounds;
+    bounds = task->header.bounds;
     if (bounds != NULL) {
 #ifdef __MWERKS__ // clang-format off
         asm {
@@ -268,7 +268,7 @@ s32 StepParticleTask(ParticleEmitter *task, f32 dt) {
 
     zero = 0.0f;
     p = task->particles;
-    for (i = 0; i < task->count; i++, p++) {
+    for (i = 0; i < task->header.count; i++, p++) {
         f32 age;
 
         if (p->age < zero) {
@@ -286,7 +286,7 @@ s32 StepParticleTask(ParticleEmitter *task, f32 dt) {
         pull = p->gravityScale * dt;
         ScaleAddVec(&p->velocity, &g_particleGravity[0], pull, &p->velocity);
 
-        if (task->flags & PARTICLE_TASK_NOISE_DRIFT) {
+        if (task->header.flags & PARTICLE_TASK_NOISE_DRIFT) {
             Vec drift;
 
             drift.x = noise1(p->pos.x);
@@ -296,7 +296,7 @@ s32 StepParticleTask(ParticleEmitter *task, f32 dt) {
                 ScaleAddVec(&p->velocity, &drift, dt, &p->velocity);
             }
         }
-        if (task->flags & PARTICLE_TASK_REPEL_FROM_POS) {
+        if (task->header.flags & PARTICLE_TASK_REPEL_FROM_POS) {
             Vec away;
             f32 strength;
 
@@ -305,7 +305,7 @@ s32 StepParticleTask(ParticleEmitter *task, f32 dt) {
             ScaleAddVec(&p->velocity, &away, strength, &p->velocity);
         }
 
-        if (task->hook != NULL && task->hook(task, p, dt) == 0) {
+        if (task->header.hook != NULL && task->header.hook(task, p, dt) == 0) {
             p->age = -1.0f;
             continue;
         }
@@ -367,7 +367,7 @@ s32 StepParticleTask(ParticleEmitter *task, f32 dt) {
     }
 
     {
-        register Actor *out = task->bounds;
+        register Actor *out = task->header.bounds;
 
         if (out != NULL) {
 #ifdef __MWERKS__ // clang-format off
@@ -461,17 +461,17 @@ static inline ParticleEmitter *NewParticleTask(s32 count, void *initVec, s32 (*t
 
     if (task != NULL) {
         memset(task, 0, size);
-        task->tick = tick;
-        task->hook = (void *) userData;
-        task->texture = -1;
+        task->header.tick = tick;
+        task->header.hook = (void *) userData;
+        task->header.texture = -1;
 
         if (initVec != NULL) {
             task->pos = *(Vec *) initVec;
             task->prevPos = task->pos;
         }
 
-        task->count = count;
-        task->stride = stride;
+        task->header.count = count;
+        task->header.stride = stride;
 
         if (stride == 0x70) {
             MarkParticlesUnborn(count, task);

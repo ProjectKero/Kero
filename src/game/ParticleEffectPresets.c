@@ -31,10 +31,10 @@ static inline s32 TickPresetEmitter(ParticleEmitter *task, f32 dt, void (*preset
     task->liveCount = StepParticleTask(task, dt);
     owed = task->emitRate * dt + task->emitAccum;
     spawn = owed;
-    if (task->bounds != NULL) {
-        task->pos = task->bounds->pos;
+    if (task->header.bounds != NULL) {
+        task->pos = task->header.bounds->pos;
     }
-    if (!(task->flags & PARTICLE_TASK_PAUSED)) {
+    if (!(task->header.flags & PARTICLE_TASK_PAUSED)) {
         task->emitAccum = owed - spawn;
         SubVec(&emitVel, &task->pos, &task->prevPos);
         ScaleVec(&emitVel, &emitVel, 1.0f / dt);
@@ -44,7 +44,7 @@ static inline s32 TickPresetEmitter(ParticleEmitter *task, f32 dt, void (*preset
     }
 
     p = task->particles;
-    for (i = 0; spawn > 0 && i < task->count; i++, p++) {
+    for (i = 0; spawn > 0 && i < task->header.count; i++, p++) {
         if (p->age >= 0.0f) {
             continue;
         }
@@ -53,7 +53,7 @@ static inline s32 TickPresetEmitter(ParticleEmitter *task, f32 dt, void (*preset
         p->prevPos = task->pos;
         p->pos = task->pos;
         if (preset != NULL) {
-            preset((void **) &task->bounds, p);
+            preset((void **) &task->header.bounds, p);
         }
         spawn--;
         task->liveCount++;
@@ -68,9 +68,9 @@ static inline void FillScatterEffect(void *task) {
     ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
-    base->vertexArray = 0;
+    base->header.vertexArray = 0;
     t0 = 512.0f;
-    base->kind = 0xd;
+    base->header.kind = 0xd;
     t1 = 1.0f;
     base->emitRate = 0;
     t2 = 0.0f;
@@ -84,9 +84,9 @@ static inline void FillDirtClodDustEffect(void *task) {
     ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
-    base->vertexArray = 0;
+    base->header.vertexArray = 0;
     t0 = 128.0f;
-    base->kind = 0xd;
+    base->header.kind = 0xd;
     t1 = 1.0f;
     base->emitRate = 0;
     t2 = 0.0f;
@@ -100,9 +100,9 @@ static inline void FillTexturedDirtClodDustEffect(void *task) {
     ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
-    base->vertexArray = 0;
+    base->header.vertexArray = 0;
     t0 = 32.0f;
-    base->kind = 0x11;
+    base->header.kind = 0x11;
     t1 = 1.0f;
     base->emitRate = 0;
     t2 = 0.0f;
@@ -170,19 +170,19 @@ void DrawLevelEffectActors(LevelData *level, Scene *scene) {
         if (actor != NULL && (actor->flags & ACTOR_FLAG_HIDDEN) == 0) {
             item = actor->particleTasks[0];
             if (item != NULL) {
-                g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
+                g_particleItemDrawFns[item->header.kind](scene->activeView, actor, item);
             }
             item = actor->particleTasks[1];
             if (item != NULL) {
-                g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
+                g_particleItemDrawFns[item->header.kind](scene->activeView, actor, item);
             }
             item = actor->particleTasks[2];
             if (item != NULL) {
-                g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
+                g_particleItemDrawFns[item->header.kind](scene->activeView, actor, item);
             }
             item = actor->particleTasks[3];
             if (item != NULL) {
-                g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
+                g_particleItemDrawFns[item->header.kind](scene->activeView, actor, item);
             }
         }
     }
@@ -258,7 +258,7 @@ void InitSmushySmokePreset(void **owner, TaskParticle *record) {
 void ConfigureSmushySmokeEffect(void *task) {
     ParticleEmitter *base = task;
 
-    base->vertexArray = 0xd;
+    base->header.vertexArray = 0xd;
     base->emitRate = 0x1e;
     base->emitAccum = 5.0f;
     base->speed = 2.0f;
@@ -323,7 +323,7 @@ void InitSmushyFlashPreset(void **owner, TaskParticle *record) {
 void ConfigureSmushyFlashEffect(void *task) {
     ParticleEmitter *base = task;
 
-    base->vertexArray = 0xd;
+    base->header.vertexArray = 0xd;
     base->emitRate = 0x3c;
     base->emitAccum = 5.0f;
     base->speed = 1.0f;
@@ -528,9 +528,9 @@ void ConfigureInwardScatterEffect(void *task) {
     ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
-    base->vertexArray = 0;
+    base->header.vertexArray = 0;
     t0 = 0.0f;
-    base->kind = 0xd;
+    base->header.kind = 0xd;
     t1 = 1.0f;
     base->emitRate = 0x12c;
     t2 = 0.0f;
@@ -618,9 +618,9 @@ void ConfigurePlayerChaseEffect(void *task) {
     ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
-    base->vertexArray = 0;
+    base->header.vertexArray = 0;
     t0 = 0.0f;
-    base->kind = 0xe;
+    base->header.kind = 0xe;
     t1 = 1.0f;
     base->emitRate = 0x82;
     t2 = 0.0f;
@@ -638,7 +638,7 @@ void ConfigurePlayerChaseEffect(void *task) {
  * the emitter's node on the level's player first.
  */
 s32 TickPlayerChasePreset(void *task, f32 dt) {
-    ((ParticleEmitter *) task)->bounds->pos = (g_levelData->player)->pos;
+    ((ParticleEmitter *) task)->header.bounds->pos = (g_levelData->player)->pos;
     return TickPresetEmitter(task, dt, InitPlayerChasePreset);
 }
 

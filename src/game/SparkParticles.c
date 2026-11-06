@@ -105,12 +105,12 @@ s32 StepSparkPoolParticles(SparkPool *pool, f32 dt) {
     f32 zero;
     SparkParticle *p;
     s32 i;
-    Actor *bounds = pool->bounds;
+    Actor *bounds = pool->header.bounds;
 
     zero = 0.0f;
     p = pool->particles;
     pool->liveCount = 0;
-    for (i = 0; i < pool->count; i++, p++) {
+    for (i = 0; i < pool->header.count; i++, p++) {
         f32 age;
 
         if (p->age < zero) {
@@ -154,10 +154,10 @@ static void InitSparkleLightPool(SparkPool *light, Actor *node) {
     SparkParticle *p;
     s32 i;
 
-    light->bounds = node;
-    light->flags = 0;
-    light->vertexArray = 1;
-    light->kind = 7;
+    light->header.bounds = node;
+    light->header.flags = 0;
+    light->header.vertexArray = 1;
+    light->header.kind = 7;
     light->liveCount = 0;
     light->life = 1.0f;
     light->lifeSpread = 0.5f;
@@ -173,7 +173,7 @@ static void InitSparkleLightPool(SparkPool *light, Actor *node) {
     light->end.v[2] = 0.8f;
     light->end.v[3] = 0.1f;
     p = light->particles;
-    for (i = 0; i < light->count; i++, p++) {
+    for (i = 0; i < light->header.count; i++, p++) {
         p->age = -1.0f;
     }
 }
@@ -200,7 +200,7 @@ BOOL SpawnSpark(f32 *v) {
     if (node != NULL) {
         pool = (SparkPool *) node->particleTasks[0];
         p = pool->particles;
-        for (i = pool->count; i > 0; i--, p++) {
+        for (i = pool->header.count; i > 0; i--, p++) {
             if (p->age >= 0.0f) {
                 continue;
             }
@@ -252,8 +252,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         }
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
         BindTexture(NO_TEXTURE);
-        if (((SparkPool *) item)->texture == -1U) {
-            ResolveParticleTaskManagerTexture(item, ((SparkPool *) item)->textureName);
+        if (((SparkPool *) item)->header.texture == -1U) {
+            ResolveParticleTaskManagerTexture(item, ((SparkPool *) item)->header.textureName);
         }
         SetSlotOption(0, 1, 2);
         SetSlotOption(0, 2, 2);
@@ -273,8 +273,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         SetSlotOption(2, 6, 0);
         SetSlotOption(3, 1, 1);
         SetSlotOption(3, 4, 1);
-        SetTexObjByIndex(0, ((SparkPool *) item)->texture);
-        SetTexObjByIndex(1, ((SparkPool *) item)->texture);
+        SetTexObjByIndex(0, ((SparkPool *) item)->header.texture);
+        SetTexObjByIndex(1, ((SparkPool *) item)->header.texture);
         SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -297,7 +297,7 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX1, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         p = ((SparkPool *) item)->particles;
-        for (i = 0; i < ((SparkPool *) item)->count; i++, p++) {
+        for (i = 0; i < ((SparkPool *) item)->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 f32 b;
                 f32 a;
@@ -340,7 +340,7 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
 
 /* Sets up the sparkle node's flash pool (TickSparkleFlash). */
 static void InitSparkleFlashPool(ParticleEmitter *task, Actor *node) {
-    task->bounds = node;
+    task->header.bounds = node;
     task->emitRate = 0x20;
     task->life = 0.25f;
     task->lifeSpread = 0.1f;
@@ -361,9 +361,9 @@ static void InitSparkleFlashPool(ParticleEmitter *task, Actor *node) {
     task->colorEnd[2] = 1.0f;
     task->colorEnd[3] = 0.5f;
     task->rollSpread = 0.7853982f;
-    task->vertexArray = 0x1E;
-    task->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
-    task->kind = 0xC;
+    task->header.vertexArray = 0x1E;
+    task->header.flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
+    task->header.kind = 0xC;
 }
 
 /**
@@ -383,7 +383,7 @@ s32 TickSparkleFlash(ParticleEmitter *task, f32 dt) {
         task->timer -= dt;
 
         if (task->timer <= threshold) {
-            task->flags |= PARTICLE_TASK_PAUSED;
+            task->header.flags |= PARTICLE_TASK_PAUSED;
             task->timer = threshold;
         }
     }
@@ -526,7 +526,7 @@ s32 StartSparkleFlash(Actor *actor) {
 
         inner->pos = actor->pos;
         inner->timer = 0.75f;
-        inner->flags &= ~PARTICLE_TASK_PAUSED;
+        inner->header.flags &= ~PARTICLE_TASK_PAUSED;
         inner->emitAccum = 0.0f;
         return 1;
     }
@@ -536,7 +536,7 @@ s32 StartSparkleFlash(Actor *actor) {
 
 /* Sets up the sparkle node's dust cloud pool (TickDustCloud). */
 static void InitDustCloudPool(ParticleEmitter *task, Actor *node) {
-    task->bounds = node;
+    task->header.bounds = node;
     task->emitRate = 0x20;
     task->life = 0.5f;
     task->lifeSpread = 0.25f;
@@ -557,8 +557,8 @@ static void InitDustCloudPool(ParticleEmitter *task, Actor *node) {
     task->colorEnd[2] = 0.627451f;
     task->colorEnd[3] = 0.0f;
     task->rollSpread = 0.7853982f;
-    task->vertexArray = 0xD;
-    task->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
+    task->header.vertexArray = 0xD;
+    task->header.flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
 }
 
 /**
@@ -584,7 +584,7 @@ s32 TickDustCloud(ParticleEmitter *task, f32 dt) {
         task->timer -= dt;
 
         if (task->timer <= threshold) {
-            task->flags |= PARTICLE_TASK_PAUSED;
+            task->header.flags |= PARTICLE_TASK_PAUSED;
         }
 
         other = task->follow;
@@ -645,8 +645,8 @@ s32 StartDustCloudAt(void *pos, void *actor, f32 duration) {
         inner->emitAccum = a;
         inner->timer = duration;
 
-        flags = inner->flags;
-        inner->flags = flags & ~4;
+        flags = inner->header.flags;
+        inner->header.flags = flags & ~4;
 
         inner->radius = b;
         inner->size = b;
@@ -681,7 +681,7 @@ s32 IsDustCloudActive(void) {
     Actor *node;
 
     node = g_levelData->sparkNode;
-    if ((node != NULL) && !(node->particleTasks[2]->flags & PARTICLE_TASK_PAUSED)) {
+    if ((node != NULL) && !(node->particleTasks[2]->header.flags & PARTICLE_TASK_PAUSED)) {
         return 1;
     }
     return 0;
@@ -700,10 +700,10 @@ void StopDustCloud(void) {
 
     if (temp != NULL) {
         ParticleEmitter *task = temp->particleTasks[2];
-        u16 flags = task->flags;
+        u16 flags = task->header.flags;
 
         if (!(flags & PARTICLE_TASK_PAUSED)) {
-            task->flags = flags | PARTICLE_TASK_PAUSED;
+            task->header.flags = flags | PARTICLE_TASK_PAUSED;
         }
     }
 }
@@ -736,8 +736,8 @@ s32 StartDustCloud(Actor *actor, f32 duration) {
         inner->emitAccum = a;
         inner->timer = duration;
 
-        flags = inner->flags;
-        inner->flags = flags & ~4;
+        flags = inner->header.flags;
+        inner->header.flags = flags & ~4;
 
         inner->radius = a;
         inner->size = b;
@@ -767,7 +767,7 @@ s32 TickSmokePuffs(ParticleEmitter *task, f32 dt) {
         task->timer -= dt;
 
         if (task->timer <= threshold) {
-            task->flags |= PARTICLE_TASK_PAUSED;
+            task->header.flags |= PARTICLE_TASK_PAUSED;
         }
 
         other = task->follow;
@@ -800,7 +800,7 @@ s32 FadeSmokePuffTail(void *self, TaskParticle *f) {
 
 /* Sets up the sparkle node's burst pool (TickSmokePuffs). */
 static void InitSmokePuffPool(ParticleEmitter *task, Actor *node) {
-    task->bounds = node;
+    task->header.bounds = node;
     task->emitRate = 8;
     task->life = 0.5f;
     task->lifeSpread = 0.25f;
@@ -822,8 +822,8 @@ static void InitSmokePuffPool(ParticleEmitter *task, Actor *node) {
     task->colorEnd[2] = 0.78431374f;
     task->colorEnd[3] = 1.0f;
     task->rollSpread = 0.5235988f;
-    task->vertexArray = 0x1F;
-    task->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
+    task->header.vertexArray = 0x1F;
+    task->header.flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
 }
 
 /**
@@ -848,7 +848,7 @@ s32 StartSmokePuffs(void *pos, s32 follow, f32 duration) {
         inner->pos = *(Vec *) pos;
         a = 0.0f;
         b = 180.0f;
-        flagsPtr = &inner->flags;
+        flagsPtr = &inner->header.flags;
 
         inner->timer = duration;
         inner->emitAccum = a;
@@ -875,10 +875,10 @@ void StopSmokePuffs(void) {
 
     if (temp != NULL) {
         ParticleEmitter *inner = temp->particleTasks[3];
-        u16 flags = inner->flags;
+        u16 flags = inner->header.flags;
 
         if (!(flags & PARTICLE_TASK_PAUSED)) {
-            inner->flags = flags | PARTICLE_TASK_PAUSED;
+            inner->header.flags = flags | PARTICLE_TASK_PAUSED;
         }
     }
 }

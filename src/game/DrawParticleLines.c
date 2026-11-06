@@ -39,7 +39,7 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
         SetChannelMtx(RS_MTX_MODEL, channelMtx.m);
         GetChannelMtx(1, channelMtx.m);
         TransposeMtx44InPlace(channelMtx.m);
-        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogOn);
@@ -65,7 +65,7 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         FlushChannelState();
         p = ((ParticleEmitter *) item)->particles;
-        for (i = 0; i < ((ParticleEmitter *) item)->count; i++, p++) {
+        for (i = 0; i < ((ParticleEmitter *) item)->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 QuantizeColor4f(packed, p->color);
                 *(u32 *) color = *(u32 *) packed;

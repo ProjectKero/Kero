@@ -1008,7 +1008,7 @@ s32 RotateParticleAboutEmitter(ParticleEmitter *task, TaskParticle *particle, f3
 void SetParticleRotateHook(Actor *node, s32 index) {
     ParticleEmitter *task = node->particleTasks[index];
 
-    task->hook = RotateParticleAboutEmitter;
+    task->header.hook = RotateParticleAboutEmitter;
 }
 
 /**

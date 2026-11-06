@@ -63,7 +63,7 @@ ParticleTaskKind g_particleTaskKinds[10] = {
 ParticleEmitter *AllocParticleTaskFromPreset(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
     ParticleEmitter *task = AllocParticleTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);
 
-    task->bounds = bounds;
+    task->header.bounds = bounds;
 
     if (g_particleTaskKinds[kind].configure != NULL) {
         g_particleTaskKinds[kind].configure(task);

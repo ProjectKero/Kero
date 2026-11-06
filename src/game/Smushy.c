@@ -363,11 +363,11 @@ s32 PauseEmitterTasks(void *ctx) {
     }
     item = emitter->particleTasks[0];
     if (item != NULL) {
-        item->flags |= PARTICLE_TASK_PAUSED;
+        item->header.flags |= PARTICLE_TASK_PAUSED;
     }
     item = emitter->particleTasks[1];
     if (item != NULL) {
-        item->flags |= PARTICLE_TASK_PAUSED;
+        item->header.flags |= PARTICLE_TASK_PAUSED;
     }
     return 0;
 }

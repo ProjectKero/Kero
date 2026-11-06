@@ -70,10 +70,10 @@ Actor *SpawnGlowRingNode(void) {
         ParticleEmitter *task = AllocParticleTask(0x40, 0, (ParticleTaskTickFn) TickFadeOutCountdown, 0, 0x70);
 
         if (task != NULL) {
-            task->bounds = node;
-            task->flags = PARTICLE_TASK_PAUSED;
+            task->header.bounds = node;
+            task->header.flags = PARTICLE_TASK_PAUSED;
             task->liveCount = 0;
-            task->kind = 0xB;
+            task->header.kind = 0xB;
         }
         node->particleTasks[0] = task;
         node->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);

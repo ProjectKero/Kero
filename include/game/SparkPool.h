@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/ParticleTask.h"
 
 /* Four floats, copied as a block. */
 typedef struct Float4 {
@@ -32,15 +33,8 @@ typedef struct SparkParticle {
  * "x / xSpread" pair is a value and how far a random draw may move it. Only the
  * fields its users touch are named. */
 typedef struct SparkPool {
-    Actor *bounds;       /* 0x00: its extents grow to hold every live particle */
-    u32 texture;         /* 0x04: -1 until ResolveParticleTaskManagerTexture finds it */
-    u16 textureName;     /* 0x08 */
-    u16 vertexArray;     /* 0x0A: as ParticleEmitter.vertexArray */
-    u16 kind;            /* 0x0C: index in the particle-item draw table */
-    s16 count;           /* 0x0E: slots in `particles` */
-    u8 pad10[0x18 - 0x10];
-    u16 flags;           /* 0x18 */
-    u8 pad1A[0x34 - 0x1A];
+    ParticleTask header; /* 0x00 */
+    u8 pad1C[0x34 - 0x1C];
     s32 liveCount;       /* 0x34: how many particles the last step kept alive */
     f32 life;            /* 0x38: a particle's lifetime in seconds */
     f32 lifeSpread;      /* 0x3C */

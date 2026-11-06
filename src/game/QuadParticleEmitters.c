@@ -63,7 +63,7 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
     s32 live = 0;
     EmitterParticle *particle = emitter->channelParticles;
 
-    for (i = 0; i < emitter->count; i++, particle++) {
+    for (i = 0; i < emitter->header.count; i++, particle++) {
         if (!(particle->age < zero)) {
             f32 age = particle->age + dt;
 
@@ -114,9 +114,9 @@ s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
     emitter->delay = emitter->delay; /* Artificial: self-assignment, kept for register allocation. */
     emitter->liveCount = UpdateEmitterParticles(emitter, dt);
 
-    spawn = emitter->count;
+    spawn = emitter->header.count;
     owed = emitter->emitRate * dt + emitter->emitAccum;
-    if (!(emitter->flags & PARTICLE_TASK_PAUSED)) {
+    if (!(emitter->header.flags & PARTICLE_TASK_PAUSED)) {
         emitter->emitAccum = owed - spawn;
         SubVec(&emitVel, &emitter->pos, &emitter->prevPos);
         ScaleVec(&emitVel, &emitVel, 1.0f / dt);
@@ -126,7 +126,7 @@ s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
     }
 
     p = emitter->channelParticles;
-    for (i = 0; spawn > 0 && i < emitter->count; i++, p++) {
+    for (i = 0; spawn > 0 && i < emitter->header.count; i++, p++) {
         f32 invLife;
 
         if (p->age >= 0.0f) {
@@ -186,17 +186,17 @@ s32 SetParticleQuadBlendState(void *ctx) {
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
 
-    if (((ParticleEmitter *) ctx)->vertexArray == 0) {
-        BindTexture(((ParticleEmitter *) ctx)->textureName);
+    if (((ParticleEmitter *) ctx)->header.vertexArray == 0) {
+        BindTexture(((ParticleEmitter *) ctx)->header.textureName);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
     } else {
         BindTexture(NO_TEXTURE);
 
-        if ((((ParticleEmitter *) ctx)->texture + 0x10000) == 0xFFFF) {
-            ResolveParticleTaskManagerTexture(ctx, ((ParticleEmitter *) ctx)->textureName);
+        if ((((ParticleEmitter *) ctx)->header.texture + 0x10000) == 0xFFFF) {
+            ResolveParticleTaskManagerTexture(ctx, ((ParticleEmitter *) ctx)->header.textureName);
         }
 
-        SetTexObjByIndex(0, ((ParticleEmitter *) ctx)->texture);
+        SetTexObjByIndex(0, ((ParticleEmitter *) ctx)->header.texture);
         SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -215,7 +215,7 @@ s32 SetParticleQuadBlendState(void *ctx) {
     }
 
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleEmitter *) ctx)->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleEmitter *) ctx)->header.flags >> 0xD) & 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -251,7 +251,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
     if (((ParticleEmitter *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetParticleQuadBlendState(item);
-        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -259,13 +259,13 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        if (((ParticleEmitter *) item)->vertexArray == 0) {
+        if (((ParticleEmitter *) item)->header.vertexArray == 0) {
             GXSetArray(GX_VA_TEX0, g_quadParticleFullUvs, 4);
         } else {
-            GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->vertexArray], 4);
+            GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->header.vertexArray], 4);
         }
         p = ((ParticleEmitter *) item)->particles;
-        for (i = 0; i < ((ParticleEmitter *) item)->count; i++, p++) {
+        for (i = 0; i < ((ParticleEmitter *) item)->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 packed = QuantizedColor(p->color);
                 if (p->roll) {
@@ -281,7 +281,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(in, s, s);
                 }
-                if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+                if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;
@@ -347,7 +347,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
     Vec boundsMax;
 #endif
 
-    bounds = task->bounds;
+    bounds = task->header.bounds;
     if (bounds != NULL) {
 #ifdef __MWERKS__ // clang-format off
         asm {
@@ -379,7 +379,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
     }
 
     p = task->particles;
-    for (i = 0; i < task->count; i++, p++) {
+    for (i = 0; i < task->header.count; i++, p++) {
         if (p->age < 0.0f) {
             continue;
         }
@@ -399,7 +399,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
         base = task->speed;
         p->speed = (task->speedEnd - (base + p->speedRate)) * CosPoly(1.5707964f * (1.0f - p->age / p->lifetime)) + base;
 
-        if (task->flags & PARTICLE_TASK_NOISE_DRIFT) {
+        if (task->header.flags & PARTICLE_TASK_NOISE_DRIFT) {
             Vec drift;
 
             drift.x = noise1(p->pos.x);
@@ -409,7 +409,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
                 ScaleAddVec(&p->velocity, &drift, dt, &p->velocity);
             }
         }
-        if (task->flags & PARTICLE_TASK_REPEL_FROM_POS) {
+        if (task->header.flags & PARTICLE_TASK_REPEL_FROM_POS) {
             Vec away;
             f32 strength;
 
@@ -487,7 +487,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
     }
 
     {
-        register Actor *out = task->bounds;
+        register Actor *out = task->header.bounds;
 
         if (out != NULL) {
 #ifdef __MWERKS__ // clang-format off
@@ -529,10 +529,10 @@ s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
     task->liveCount = StepQuadParticles(task, dt);
     owed = task->emitRate * dt + task->emitAccum;
     spawn = owed;
-    if (task->bounds != NULL && !(task->flags & PARTICLE_TASK_FIXED_POS)) {
-        task->pos = task->bounds->pos;
+    if (task->header.bounds != NULL && !(task->header.flags & PARTICLE_TASK_FIXED_POS)) {
+        task->pos = task->header.bounds->pos;
     }
-    if (!(task->flags & PARTICLE_TASK_PAUSED)) {
+    if (!(task->header.flags & PARTICLE_TASK_PAUSED)) {
         task->emitAccum = owed - spawn;
         SubVec(&emitVel, &task->pos, &task->prevPos);
         ScaleVec(&emitVel, &emitVel, 1.0f / dt);
@@ -542,7 +542,7 @@ s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
     }
 
     p = task->particles;
-    for (i = 0; spawn > 0 && i < task->count; i++, p++) {
+    for (i = 0; spawn > 0 && i < task->header.count; i++, p++) {
         f32 invLife;
         f32 azimuth;
         f32 elevation;
@@ -571,7 +571,7 @@ s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
 
         azimuth = 2.0f * (3.1415927f * MTRandomFloat());
         elevation = (3.1415927f * fabsf(task->cone)) / 180.0f;
-        if (!(task->flags & PARTICLE_TASK_CONE_EDGE)) {
+        if (!(task->header.flags & PARTICLE_TASK_CONE_EDGE)) {
             elevation *= MTRandomFloat();
         }
         SinCosPoly(&elevationSin, &elevationCos, elevation);
@@ -586,7 +586,7 @@ s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
         }
 
         if (fabsf(task->radius) > 0.0f) {
-            if (!(task->flags & PARTICLE_TASK_JITTER_ALONG_VELOCITY)) {
+            if (!(task->header.flags & PARTICLE_TASK_JITTER_ALONG_VELOCITY)) {
                 p->pos.x = task->radius * (0.5f - MTRandomFloat()) + p->pos.x;
                 p->pos.y = task->radius * (0.5f - MTRandomFloat()) + p->pos.y;
                 p->pos.z = task->radius * (0.5f - MTRandomFloat()) + p->pos.z;
@@ -594,7 +594,7 @@ s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
                 ScaleAddVec(&p->pos, &p->velocity, task->radius, &p->pos);
             }
         }
-        if (task->flags & PARTICLE_TASK_ROTATE_VELOCITY) {
+        if (task->header.flags & PARTICLE_TASK_ROTATE_VELOCITY) {
             RotatePoint(&p->velocity, &p->velocity, task->transform);
         }
 
@@ -637,7 +637,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
     if (item->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetParticleQuadBlendState(item);
-        if (item->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (item->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -651,7 +651,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
             GXSetArray(GX_VA_TEX0, g_quadParticleCellUvs, 4);
         }
         p = item->particles;
-        for (i = 0; i < item->count; i++, p++) {
+        for (i = 0; i < item->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 *(u32 *) &color = (u8) (u32) (255.0f * p->alpha) | 0xFFFFFF00;
                 if (p->angle) {
@@ -678,7 +678,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
                     in[3][1] = -p->size;
                     in[3][2] = 0.0f;
                 }
-                if (item->flags & PARTICLE_TASK_LOCAL_SPACE) {
+                if (item->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                     if (item->drawFlags & 2) {
                         TransformPoint(&cameraMtx.m[3][0], &item->pos, worldMtx.m);
                     } else {
@@ -742,10 +742,10 @@ s32 UpdateParticleBoxEmitter(ParticleEmitter *task, f32 dt) {
     task->liveCount = StepParticleTask(task, dt);
     owed = task->emitRate * dt + task->emitAccum;
     spawn = owed;
-    if (task->bounds != NULL && !(task->flags & PARTICLE_TASK_FIXED_POS)) {
-        task->pos = task->bounds->pos;
+    if (task->header.bounds != NULL && !(task->header.flags & PARTICLE_TASK_FIXED_POS)) {
+        task->pos = task->header.bounds->pos;
     }
-    if (!(task->flags & PARTICLE_TASK_PAUSED)) {
+    if (!(task->header.flags & PARTICLE_TASK_PAUSED)) {
         task->emitAccum = owed - spawn;
     } else {
         task->emitAccum = owed;
@@ -753,7 +753,7 @@ s32 UpdateParticleBoxEmitter(ParticleEmitter *task, f32 dt) {
     }
 
     p = task->particles;
-    for (i = 0; spawn > 0 && i < task->count; i++, p++) {
+    for (i = 0; spawn > 0 && i < task->header.count; i++, p++) {
         f32 scale; /* 1 / lifetime, then the launch speed */
         f32 azimuth;
         f32 elevation;
@@ -792,7 +792,7 @@ s32 UpdateParticleBoxEmitter(ParticleEmitter *task, f32 dt) {
 
         azimuth = 2.0f * (3.1415927f * MTRandomFloat());
         elevation = (3.1415927f * fabsf(task->cone)) / 180.0f;
-        if (!(task->flags & PARTICLE_TASK_CONE_EDGE)) {
+        if (!(task->header.flags & PARTICLE_TASK_CONE_EDGE)) {
             elevation *= MTRandomFloat();
         }
         SinCosPoly(&elevationSin, &elevationCos, elevation);
@@ -807,7 +807,7 @@ s32 UpdateParticleBoxEmitter(ParticleEmitter *task, f32 dt) {
         }
 
         if (fabsf(task->radius) > 0.0f) {
-            if (!(task->flags & PARTICLE_TASK_JITTER_ALONG_VELOCITY)) {
+            if (!(task->header.flags & PARTICLE_TASK_JITTER_ALONG_VELOCITY)) {
                 p->pos.x = task->radius * (0.5f - MTRandomFloat()) + p->pos.x;
                 p->pos.y = task->radius * (0.5f - MTRandomFloat()) + p->pos.y;
                 p->pos.z = task->radius * (0.5f - MTRandomFloat()) + p->pos.z;
@@ -815,7 +815,7 @@ s32 UpdateParticleBoxEmitter(ParticleEmitter *task, f32 dt) {
                 ScaleAddVec(&p->pos, &p->velocity, task->radius, &p->pos);
             }
         }
-        if (task->flags & PARTICLE_TASK_ROTATE_VELOCITY) {
+        if (task->header.flags & PARTICLE_TASK_ROTATE_VELOCITY) {
             RotatePoint(&p->velocity, &p->velocity, task->transform);
         }
 

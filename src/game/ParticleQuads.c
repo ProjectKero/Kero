@@ -90,7 +90,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
         TransformPoint(&eyeLocal, &view->camera.eye, worldMtx.m);
         RotYToMtx44(worldMtx.m, 0.34906587f);
         RotatePoint(&eyeLocal, &eyeLocal, worldMtx.m);
-        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         fogWasOn = BeginAdditiveParticleDraw(item);
@@ -134,7 +134,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             quad[3][0] = -b;
             quad[3][1] = -a;
             quad[3][2] = 0.0f;
-            if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+            if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                 TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
             } else {
                 cameraMtx.m[3][0] = p->pos.x;
@@ -265,7 +265,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
         TransposeMtx44InPlace(cameraMtx.m);
         BuildNodeWorldToLocalMtx(worldMtx.m, node);
         TransformPoint(&eyeLocal, &view->camera.eye, worldMtx.m);
-        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         fogWasOn = BeginAdditiveParticleDraw(item);
@@ -274,7 +274,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->vertexArray], 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->header.vertexArray], 4);
         p = ((ParticleEmitter *) item)->particles;
         for (i = 0; i < ((ParticleEmitter *) item)->liveCount; i++, p++) {
             f32 facing;
@@ -307,7 +307,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
             quad[3][0] = -b;
             quad[3][1] = -a;
             quad[3][2] = 0.0f;
-            if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+            if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                 TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
             } else {
                 cameraMtx.m[3][0] = p->pos.x;
@@ -365,7 +365,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
         TransposeMtx44InPlace(cameraMtx.m);
         BuildNodeWorldToLocalMtx(worldMtx.m, node);
         TransformPoint(&eyeLocal, &view->camera.eye, worldMtx.m);
-        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         fogWasOn = BeginAdditiveParticleDraw(item);
@@ -374,7 +374,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->vertexArray], 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->header.vertexArray], 4);
         p = ((ParticleEmitter *) item)->particles;
         for (i = 0; i < ((ParticleEmitter *) item)->liveCount; i++, p++) {
             f32 facing;
@@ -407,7 +407,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
             quad[3][0] = -b;
             quad[3][1] = -a;
             quad[3][2] = 0.0f;
-            if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+            if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                 TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
             } else {
                 cameraMtx.m[3][0] = p->pos.x;

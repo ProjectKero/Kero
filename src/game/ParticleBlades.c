@@ -146,11 +146,11 @@ static inline s32 SetChannelQuadBlendState(ParticleEmitter *task) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
-    if (task->texture == -1U) {
-        ResolveParticleTaskManagerTexture(task, task->textureName);
+    if (task->header.texture == -1U) {
+        ResolveParticleTaskManagerTexture(task, task->header.textureName);
     }
     BindTexture(NO_TEXTURE);
-    SetTexObjByIndex(0, task->texture);
+    SetTexObjByIndex(0, task->header.texture);
     SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
     SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
     DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -160,7 +160,7 @@ static inline s32 SetChannelQuadBlendState(ParticleEmitter *task) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->header.flags >> 0xD) & 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -220,12 +220,12 @@ s32 BeginAdditiveParticleDraw(void *ctx) {
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
 
-    if ((((ParticleEmitter *) ctx)->texture + 0x10000) == 0xFFFF) {
-        ResolveParticleTaskManagerTexture(ctx, ((ParticleEmitter *) ctx)->textureName);
+    if ((((ParticleEmitter *) ctx)->header.texture + 0x10000) == 0xFFFF) {
+        ResolveParticleTaskManagerTexture(ctx, ((ParticleEmitter *) ctx)->header.textureName);
     }
 
     BindTexture(NO_TEXTURE);
-    SetTexObjByIndex(0, ((ParticleEmitter *) ctx)->texture);
+    SetTexObjByIndex(0, ((ParticleEmitter *) ctx)->header.texture);
     SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
     SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
     DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -235,7 +235,7 @@ s32 BeginAdditiveParticleDraw(void *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleEmitter *) ctx)->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleEmitter *) ctx)->header.flags >> 0xD) & 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -278,7 +278,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
         cameraMtx.m[3][2] = 0.0f;
         TransposeMtx44InPlace(cameraMtx.m);
         fogWasOn = SetChannelQuadBlendState(item);
-        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -286,9 +286,9 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->vertexArray], 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->header.vertexArray], 4);
         p = ((ParticleEmitter *) item)->particles;
-        for (i = 0; i < ((ParticleEmitter *) item)->count; i++, p++) {
+        for (i = 0; i < ((ParticleEmitter *) item)->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 packed = QuantizedColor(p->color);
                 if (p->roll) {
@@ -304,7 +304,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(in, s, s);
                 }
-                if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+                if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;
