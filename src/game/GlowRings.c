@@ -284,18 +284,12 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
  * undershoots. Always returns 0.
  */
 s32 TickFadeOutCountdown(ParticleTask *base, f32 delta) {
-    f32 current = base->timer;
-    f32 floor = 0.0f;
-
-    if (current > floor) {
+    if (base->timer > 0.0f) {
         base->timer -= delta;
-        if (base->timer < floor) {
-            base->timer = floor;
+        if (base->timer < 0.0f) {
+            base->timer = 0.0f;
         }
     }
-    /* Artificial: no-op pair, kept for instruction scheduling. */
-    current++;
-    current--;
     return 0;
 }
 
