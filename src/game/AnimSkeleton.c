@@ -13,7 +13,7 @@
 #include "dolphin/mtx.h"
 #include "game/AlignedQuaternion.h"
 
-u8 g_boneMatricesPad[0xC]; /* Artificial: unreferenced, kept for the .bss layout. */
+Vec g_boneMatricesPad; /* Unused: nothing in the game reads it. */
 Vec g_animChannelOrigin;
 
 /* GetAnimKeyPos and GetAnimKeyRot written out as statements, for
