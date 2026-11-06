@@ -108,8 +108,9 @@ u32 gap_05_80167D44_data[1] = {
 };
 
 /* Stores `task` in particle node `owner`'s task slot `index`. */
-static inline void SetParticleTask(void *owner, s32 index, void *task) {
-    ((Actor *) owner)->particleTasks[index] = task;
+static inline void SetParticleTask(Actor *owner, s32 index, void *task) {
+    struct ParticleTask **slot = &owner->particleTasks[index];
+    *slot = task;
 }
 
 /**

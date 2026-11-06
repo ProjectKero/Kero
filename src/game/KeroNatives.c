@@ -110,8 +110,9 @@ static inline s32 GetCpuAimPoint(LevelData *level, s32 index) {
 }
 
 /* Stores `task` in particle node `owner`'s task slot `index`. */
-static inline void SetParticleTask(void *owner, s32 index, void *task) {
-    ((Actor *) owner)->particleTasks[index] = task;
+static inline void SetParticleTask(Actor *owner, s32 index, void *task) {
+    struct ParticleTask **slot = &owner->particleTasks[index];
+    *slot = task;
 }
 
 /**
@@ -2336,9 +2337,9 @@ void ApplySpawnTemplateToTask(ParticleTask *task, ParticleTemplate *tmpl) {
  * sets the owner as its bounds.
  */
 void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
-    u8 *owner = (u8 *) stack[-4];
+    Actor *owner = (Actor *) stack[-4];
     s32 slotIdx = stack[-3];
-    ParticleTask *task = AllocParticleTask(stack[-2], owner + 0x38, NULL, 0, 0x70);
+    ParticleTask *task = AllocParticleTask(stack[-2], &owner->pos, NULL, 0, 0x70);
     SetParticleTask(owner, slotIdx, task);
 
     if (task != NULL) {
@@ -2346,7 +2347,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
 
         ApplySpawnTemplateToTask(task, tmpl);
 
-        task->bounds = (Actor *) owner;
+        task->bounds = owner;
     }
 }
 
@@ -2362,9 +2363,9 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
  * Then sets the owner as its bounds and stack[-1] as its kind.
  */
 void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *stack) {
-    u8 *owner = (u8 *) stack[-5];
+    Actor *owner = (Actor *) stack[-5];
     s32 slotIdx = stack[-4];
-    ParticleTask *task = AllocParticleTask(stack[-3], owner + 0x38, NULL, 0, 0x70);
+    ParticleTask *task = AllocParticleTask(stack[-3], &owner->pos, NULL, 0, 0x70);
     SetParticleTask(owner, slotIdx, task);
 
     if (task != NULL) {
@@ -2401,7 +2402,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *st
         }
 
         task->vertexArray = tmpl->vertexArray;
-        task->bounds = (Actor *) owner;
+        task->bounds = owner;
         task->kind = stack[-1];
     }
 }
