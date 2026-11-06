@@ -22,6 +22,8 @@
 #include "game/ActorAlloc.h"
 #undef AppendAnimationFrame
 void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
+#else
+#include "game/ActorAlloc.h"
 #endif
 
 #include "dolphin/mtx.h"

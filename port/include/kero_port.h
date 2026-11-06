@@ -1,0 +1,21 @@
+/* Force-included into every game file in the port build (-include). Fills
+ * the gaps between Kero's SDK headers and Aurora's. */
+#ifndef KERO_PORT_H
+#define KERO_PORT_H
+
+#include <dolphin/types.h>
+
+#ifndef MIN
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#endif
+#ifndef MAX
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#endif
+
+/* SDK macros Kero's headers define and Aurora's leave out. */
+#define PADStopMotorHard(chan) PADControlMotor((chan), PAD_MOTOR_STOP_HARD)
+#define VIPadFrameBufferWidth(width) ((u16) (((u16) (width) + 15) & ~15))
+#define VI_DISPLAY_PIX_SZ 2
+void GXClearGPMetric(void);
+
+#endif

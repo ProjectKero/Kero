@@ -1657,6 +1657,7 @@ static inline void MoveAlongFacingInPose(Actor *actor, ModelExtraData *extra, f3
  * Artificial: a copy of CrossVec that declares `az` first, kept for register
  * allocation (AlignActorToGroundNormal's last cross product). */
 static inline void CrossVecAzFirst(register Vec *a, register Vec *b, register Vec *dst) {
+#ifdef __MWERKS__ // clang-format off
     register f32 az;
     register f32 axy;
     register f32 bxy;
@@ -1679,6 +1680,9 @@ static inline void CrossVecAzFirst(register Vec *a, register Vec *b, register Ve
         ps_neg     axy, axy
         psq_st     axy, 4(dst), 0, 0
     }
+#else // clang-format on
+    CrossVec(a, b, dst);
+#endif
 }
 
 /* Finds the ground under the actor and, when it is a solid track, turns the actor's basis onto the
