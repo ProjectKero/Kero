@@ -96,8 +96,9 @@ void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
  *
  * Recomputes the bounds of every node in the actor pool `base` (the node
  * count at +8, the 0x80-byte nodes from +0x10, the shape table at +0).
- * A shape node (type 3) takes its shape's box; one flagged 0x10 with
- * shape kind 0 also becomes type 11 and drops flags 0x800100. A
+ * A shape node (type 3) takes its shape's box; a box flagged
+ * ACTOR_FLAG_TRIGGER also becomes a trigger volume (ACTOR_TYPE_TRIGGER) and
+ * drops ACTOR_FLAG_HAS_EVENT and ACTOR_FLAG_STEPPABLE. A
  * branch (type 2) starts empty, then every root branch with a child
  * is merged up from its subtree (MergeAabbTreeRecursive).
  */
@@ -112,10 +113,10 @@ void RecomputePoolBounds(ActorPool *base) {
             u32 flags = node->flags;
             ShapeRecord *shape = base->shapeTable->entries[node->shapeIndex].shape;
 
-            if (flags & 0x10) {
+            if (flags & ACTOR_FLAG_TRIGGER) {
                 switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
                 case 0:
-                    node->type = ACTOR_TYPE_BAKED;
+                    node->type = ACTOR_TYPE_TRIGGER;
                     node->flags &= ~(ACTOR_FLAG_HAS_EVENT | ACTOR_FLAG_STEPPABLE);
                     break;
                 }
@@ -437,7 +438,7 @@ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
         break;
     case ACTOR_TYPE_COURSE_MESH:
     case ACTOR_TYPE_COLLISION_STOP:
-    case ACTOR_TYPE_BAKED:
+    case ACTOR_TYPE_TRIGGER:
     case ACTOR_TYPE_ANIM_BLEND:
     default:
         return NULL;

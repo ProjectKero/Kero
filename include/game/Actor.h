@@ -55,7 +55,7 @@ enum ActorType {
     ACTOR_TYPE_ANIMATION = 8,          /* an animation node (AnimationNodeState) */
     ACTOR_TYPE_COLLISION_STOP = 9,  /* tree traversal does not descend below it */
     ACTOR_TYPE_CALLBACK_DRAW = 10,  /* drawn through a callback (DrawNumberPopup) */
-    ACTOR_TYPE_BAKED = 11,          /* a coded node converted by RecomputePoolBounds (TABLE_ENTRY flag + box/quad shape): no longer drawn, event/steppable flags cleared */
+    ACTOR_TYPE_TRIGGER = 11,        /* an event trigger volume: a box shape node flagged ACTOR_FLAG_TRIGGER, converted by RecomputePoolBounds; ticked by CheckObjectTrigger, which starts its event when the frog is inside */
     ACTOR_TYPE_ANIM_BLEND = 12,     /* extra data starts with an AnimBlendState */
     ACTOR_TYPE_SOUND_EMITTER = 13   /* a positioned sound emitter (SfxEmitterExtraData) */
 };
@@ -119,6 +119,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_SOLID 0x00000004 /* walkers collide with it: TestPointVsActor candidates, pushed out of by
                                      * PushSweepEndOutOfNode; gadgets clear it while they hold or launch the player */
 #define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* taken out of the collision tree onto Scene.detachedTableNodes (DetachFlaggedSceneNodes); the sweep queries skip it */
+#define ACTOR_FLAG_TRIGGER 0x00000010 /* level data: this box shape node is an event trigger volume; RecomputePoolBounds makes it ACTOR_TYPE_TRIGGER (the hole's cup trigger is one) */
 #define ACTOR_FLAG_NO_FADE 0x00000020 /* never faded when it blocks the camera's view of the focus (DrawShapeNode); set on the gadgets */
 #define ACTOR_FLAG_HIDDEN 0x00000040 /* not drawn: every draw path of DrawRenderTree/DrawTransformedSubtree skips it */
 #define ACTOR_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsActor) */

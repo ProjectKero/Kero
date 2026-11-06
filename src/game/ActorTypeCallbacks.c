@@ -211,11 +211,10 @@ s32 StepActorTrailTasks(Scene *scene, Actor *actor) {
  * @note Address: 0x80022858
  * @note Size: 0xDC
  *
- * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
- * even run) overlaps a target object - the current level's boss/actor at
- * g_levelData+0x294, or a special one from GetWorldHubPlayer when
- * g_gameStateIndex is GAME_STATE_WORLD_HUB (3) - via
- * TestPointInsideConvexFaceRegion(trigger, target). If it overlaps, and
+ * The per-frame tick of a trigger volume (ACTOR_TYPE_TRIGGER), such as the
+ * hole's cup. When it has an event (eventIndex >= 0) and the player's frog
+ * (the world hub's player character in the hub) is inside it
+ * (TestPointInsideConvexFaceRegion), and
  * the trigger isn't ACTOR_FLAG_TRIGGER_STANDING or the frog stands (pose 6),
  * starts the trigger's event once (ACTOR_FLAG_TRIGGER_FIRED); otherwise
  * clears ACTOR_FLAG_TRIGGER_FIRED so it fires again on the next entry.

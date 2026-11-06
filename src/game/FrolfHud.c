@@ -144,25 +144,25 @@ FloatUvRect g_frogPortraitRects[8] = {
     { 23.0f, 390.0f, 87.0f, 454.0f, { 0x3000, 0x2000, 0x4000, 0x4000 } },
 };
 
-FloatUvUvCorners g_textBanner3RectsJp[2] = {
+FloatUvUvCorners g_obBannerRectsJp[2] = {
     { 0x0000, 0x0000, 0x1C00, 0x3B6D },
     { 0x1C00, 0x0000, 0x3800, 0x3B6D },
 };
 
-FloatUvUvCorners g_textBanner3RectsEs[1] = {
+FloatUvUvCorners g_obBannerRectsEs[1] = {
     { 0x0000, 0x0000, 0x3700, 0x3924 },
 };
 
 UvRectList g_obBannerRects[6] = {
-    { g_textBanner3RectsJp, 2 },
-    { g_textBanner3RectsJp, 2 },
-    { g_textBanner3RectsEs, 1 },
-    { g_textBanner3RectsJp, 2 },
-    { g_textBanner3RectsJp, 2 },
-    { g_textBanner3RectsJp, 2 },
+    { g_obBannerRectsJp, 2 },
+    { g_obBannerRectsJp, 2 },
+    { g_obBannerRectsEs, 1 },
+    { g_obBannerRectsJp, 2 },
+    { g_obBannerRectsJp, 2 },
+    { g_obBannerRectsJp, 2 },
 };
 
-FloatUvUvCorners g_textBanner1RectsJp[6] = {
+FloatUvUvCorners g_frogInBannerRectsJp[6] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
@@ -171,7 +171,7 @@ FloatUvUvCorners g_textBanner1RectsJp[6] = {
     { 0x0000, 0x2924, 0x1200, 0x3DB6 },
 };
 
-FloatUvUvCorners g_textBanner1RectsEn[8] = {
+FloatUvUvCorners g_frogInBannerRectsEn[8] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
@@ -182,7 +182,7 @@ FloatUvUvCorners g_textBanner1RectsEn[8] = {
     { 0x2400, 0x2924, 0x3600, 0x3DB6 },
 };
 
-FloatUvUvCorners g_textBanner1RectsEs[11] = {
+FloatUvUvCorners g_frogInBannerRectsEs[11] = {
     { 0x0000, 0x0000, 0x1000, 0x1400 },
     { 0x1000, 0x0000, 0x2000, 0x1400 },
     { 0x2000, 0x0000, 0x3000, 0x1400 },
@@ -196,14 +196,14 @@ FloatUvUvCorners g_textBanner1RectsEs[11] = {
     { 0x2000, 0x1400, 0x3000, 0x2800 },
 };
 
-FloatUvUvCorners g_textBanner1RectsFr[4] = {
+FloatUvUvCorners g_frogInBannerRectsFr[4] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
     { 0x0000, 0x1492, 0x1200, 0x2924 },
 };
 
-FloatUvUvCorners g_textBanner1RectsDe[9] = {
+FloatUvUvCorners g_frogInBannerRectsDe[9] = {
     { 0x0000, 0x0000, 0x1000, 0x1492 },
     { 0x1000, 0x0000, 0x2000, 0x1492 },
     { 0x2000, 0x0000, 0x3000, 0x1492 },
@@ -215,7 +215,7 @@ FloatUvUvCorners g_textBanner1RectsDe[9] = {
     { 0x0000, 0x2924, 0x1000, 0x3DB6 },
 };
 
-FloatUvUvCorners g_textBanner1RectsIt[4] = {
+FloatUvUvCorners g_frogInBannerRectsIt[4] = {
     { 0x0000, 0x0000, 0x1280, 0x1524 },
     { 0x1280, 0x0000, 0x2500, 0x1524 },
     { 0x2500, 0x0000, 0x3780, 0x1524 },
@@ -223,15 +223,15 @@ FloatUvUvCorners g_textBanner1RectsIt[4] = {
 };
 
 UvRectList g_frogInBannerRects[6] = {
-    { g_textBanner1RectsJp, 6 },
-    { g_textBanner1RectsEn, 8 },
-    { g_textBanner1RectsEs, 11 },
-    { g_textBanner1RectsFr, 4 },
-    { g_textBanner1RectsDe, 9 },
-    { g_textBanner1RectsIt, 4 },
+    { g_frogInBannerRectsJp, 6 },
+    { g_frogInBannerRectsEn, 8 },
+    { g_frogInBannerRectsEs, 11 },
+    { g_frogInBannerRectsFr, 4 },
+    { g_frogInBannerRectsDe, 9 },
+    { g_frogInBannerRectsIt, 4 },
 };
 
-FloatUvUvCorners g_textBanner2RectsJp[8] = {
+FloatUvUvCorners g_frogInOneBannerRectsJp[8] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
@@ -242,7 +242,7 @@ FloatUvUvCorners g_textBanner2RectsJp[8] = {
     { 0x0000, 0x2924, 0x1200, 0x3DB6 },
 };
 
-FloatUvUvCorners g_textBanner2RectsEn[12] = {
+FloatUvUvCorners g_frogInOneBannerRectsEn[12] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
@@ -257,7 +257,7 @@ FloatUvUvCorners g_textBanner2RectsEn[12] = {
     { 0x2400, 0x2924, 0x3600, 0x3DB6 },
 };
 
-FloatUvUvCorners g_textBanner2RectsEs[13] = {
+FloatUvUvCorners g_frogInOneBannerRectsEs[13] = {
     { 0x2000, 0x2800, 0x3000, 0x3C00 },
     { 0x0000, 0x0000, 0x1000, 0x1400 },
     { 0x1000, 0x0000, 0x2000, 0x1400 },
@@ -273,7 +273,7 @@ FloatUvUvCorners g_textBanner2RectsEs[13] = {
     { 0x1000, 0x2800, 0x2000, 0x3C00 },
 };
 
-FloatUvUvCorners g_textBanner2RectsFr[11] = {
+FloatUvUvCorners g_frogInOneBannerRectsFr[11] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
@@ -287,7 +287,7 @@ FloatUvUvCorners g_textBanner2RectsFr[11] = {
     { 0x2400, 0x2924, 0x3600, 0x3DB6 },
 };
 
-FloatUvUvCorners g_textBanner2RectsDe[16] = {
+FloatUvUvCorners g_frogInOneBannerRectsDe[16] = {
     { 0x0000, 0x0000, 0x1000, 0x1492 },
     { 0x1000, 0x0000, 0x2000, 0x1492 },
     { 0x2000, 0x0000, 0x3000, 0x1492 },
@@ -306,7 +306,7 @@ FloatUvUvCorners g_textBanner2RectsDe[16] = {
     { 0x3000, 0x2924, 0x4000, 0x3DB6 },
 };
 
-FloatUvUvCorners g_textBanner2RectsIt[10] = {
+FloatUvUvCorners g_frogInOneBannerRectsIt[10] = {
     { 0x0000, 0x0000, 0x1280, 0x1524 },
     { 0x1280, 0x0000, 0x2500, 0x1524 },
     { 0x2500, 0x0000, 0x3780, 0x1524 },
@@ -320,15 +320,15 @@ FloatUvUvCorners g_textBanner2RectsIt[10] = {
 };
 
 UvRectList g_frogInOneBannerRects[6] = {
-    { g_textBanner2RectsJp, 8 },
-    { g_textBanner2RectsEn, 12 },
-    { g_textBanner2RectsEs, 13 },
-    { g_textBanner2RectsFr, 11 },
-    { g_textBanner2RectsDe, 16 },
-    { g_textBanner2RectsIt, 10 },
+    { g_frogInOneBannerRectsJp, 8 },
+    { g_frogInOneBannerRectsEn, 12 },
+    { g_frogInOneBannerRectsEs, 13 },
+    { g_frogInOneBannerRectsFr, 11 },
+    { g_frogInOneBannerRectsDe, 16 },
+    { g_frogInOneBannerRectsIt, 10 },
 };
 
-FloatUvUvCorners g_textBanner4RectsJp[5] = {
+FloatUvUvCorners g_giveUpBannerRectsJp[5] = {
     { 0x0000, 0x0000, 0x1200, 0x1E50 },
     { 0x1200, 0x0000, 0x2400, 0x1E50 },
     { 0x2400, 0x0000, 0x3600, 0x1E50 },
@@ -336,7 +336,7 @@ FloatUvUvCorners g_textBanner4RectsJp[5] = {
     { 0x1200, 0x1E50, 0x2400, 0x3CA1 },
 };
 
-FloatUvUvCorners g_textBanner4RectsEn[6] = {
+FloatUvUvCorners g_giveUpBannerRectsEn[6] = {
     { 0x0000, 0x0000, 0x1200, 0x1E50 },
     { 0x1200, 0x0000, 0x2400, 0x1E50 },
     { 0x2400, 0x0000, 0x3600, 0x1E50 },
@@ -345,7 +345,7 @@ FloatUvUvCorners g_textBanner4RectsEn[6] = {
     { 0x2400, 0x1E50, 0x3600, 0x3CA1 },
 };
 
-FloatUvUvCorners g_textBanner4RectsEs[8] = {
+FloatUvUvCorners g_giveUpBannerRectsEs[8] = {
     { 0x0000, 0x0000, 0x1200, 0x1E50 },
     { 0x1200, 0x0000, 0x2400, 0x1E50 },
     { 0x2400, 0x0000, 0x3600, 0x1E50 },
@@ -356,7 +356,7 @@ FloatUvUvCorners g_textBanner4RectsEs[8] = {
     { 0x1200, 0x0000, 0x2400, 0x1E50 },
 };
 
-FloatUvUvCorners g_textBanner4RectsFr[10] = {
+FloatUvUvCorners g_giveUpBannerRectsFr[10] = {
     { 0x0000, 0x0000, 0x1000, 0x1E50 },
     { 0x1000, 0x0000, 0x2000, 0x1E50 },
     { 0x0000, 0x0000, 0x1000, 0x1E50 },
@@ -369,7 +369,7 @@ FloatUvUvCorners g_textBanner4RectsFr[10] = {
     { 0x2000, 0x1E50, 0x3000, 0x3CA1 },
 };
 
-FloatUvUvCorners g_textBanner4RectsDe[8] = {
+FloatUvUvCorners g_giveUpBannerRectsDe[8] = {
     { 0x0000, 0x0000, 0x1000, 0x1E50 },
     { 0x1000, 0x0000, 0x2000, 0x1E50 },
     { 0x2000, 0x0000, 0x3000, 0x1E50 },
@@ -380,7 +380,7 @@ FloatUvUvCorners g_textBanner4RectsDe[8] = {
     { 0x2000, 0x1E50, 0x3000, 0x3CA1 },
 };
 
-FloatUvUvCorners g_textBanner4RectsIt[8] = {
+FloatUvUvCorners g_giveUpBannerRectsIt[8] = {
     { 0x0000, 0x0000, 0x1280, 0x1F28 },
     { 0x1280, 0x0000, 0x2500, 0x1F28 },
     { 0x2500, 0x0000, 0x3780, 0x1F28 },
@@ -392,12 +392,12 @@ FloatUvUvCorners g_textBanner4RectsIt[8] = {
 };
 
 UvRectList g_giveUpBannerRects[6] = {
-    { g_textBanner4RectsJp, 5 },
-    { g_textBanner4RectsEn, 6 },
-    { g_textBanner4RectsEs, 8 },
-    { g_textBanner4RectsFr, 10 },
-    { g_textBanner4RectsDe, 8 },
-    { g_textBanner4RectsIt, 8 },
+    { g_giveUpBannerRectsJp, 5 },
+    { g_giveUpBannerRectsEn, 6 },
+    { g_giveUpBannerRectsEs, 8 },
+    { g_giveUpBannerRectsFr, 10 },
+    { g_giveUpBannerRectsDe, 8 },
+    { g_giveUpBannerRectsIt, 8 },
 };
 
 FloatUvUvCorners g_courseNumberBannerRectsJp[4] = {
