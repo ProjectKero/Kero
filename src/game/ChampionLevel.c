@@ -3295,18 +3295,12 @@ s32 RewindSnapshotRing(s32 steps) {
  *
  * Takes back the snapshot at snapshotTail and advances it, or returns NULL
  * if there is no ring or the tail has caught up with snapshotHead.
- *
- * Artificial: the ring pointer's own `static inline` helper, and reading
- * `g_levelData` into `level` right before the `ring != NULL` check, kept for
- * code generation.
  */
 ActorSnapshot *AllocSnapshotRingSlot(void) {
-    LevelData *level;
     ActorSnapshot *ring = LoadRingBufferArray();
-    level = g_levelData;
 
     if (ring != NULL) {
-        u8 head = level->snapshotHead;
+        u8 head = g_levelData->snapshotHead;
         u8 tail = g_levelData->snapshotTail;
 
         if (tail != head) {
