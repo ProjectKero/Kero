@@ -39,21 +39,22 @@ s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos,
  *  - SLIPPERY_300/700 and the SLIDE_* kinds put a landed frog into the slip or slide pose of the
  *    same number (SLIDE_SLOPE: the slope pose), and none of them bounces. The Rock item ("makes
  *    frogs so heavy they don't slip") makes the SLIPPERY kinds bounce like ordinary ground;
- *  - the ROUGH_* kinds play the rough-ground landing sound, damp the frog's slide more and raise
- *    dust; ROUGH_800 and ROUGH_A00 bounce once, ROUGH_200 not at all;
+ *  - ROUGH (rough grass and sand), ROUGH_800 and SNOW (Ice planet snow) play the rough-ground
+ *    landing sound, damp the frog's slide more and raise dust; ROUGH_800 and SNOW bounce once,
+ *    ROUGH not at all;
  *  - BOUNCE_COUNTS_TWICE uses up two bounces of the allowance and has its own landing sound on
  *    Ribbetopia; NO_BOUNCE_900 never bounces and lands silently.
  * No course uses SLIDE_SLOPE (0x500) or 0x600. A few stray faces carry upper bytes 0x39, 0x4A and
  * 0xFB, which no code tests, so they act as ordinary ground. */
 #define SURFACE_BOUNCE_COUNTS_TWICE 0x100
-#define SURFACE_ROUGH_200 0x200
+#define SURFACE_ROUGH 0x200
 #define SURFACE_SLIPPERY_300 0x300
 #define SURFACE_HALFPIPE 0x400 /* the halfpipe slide down the Ice planet's mountain */
 #define SURFACE_SLIDE_SLOPE 0x500
 #define SURFACE_SLIPPERY_700 0x700
 #define SURFACE_ROUGH_800 0x800
 #define SURFACE_NO_BOUNCE_900 0x900
-#define SURFACE_ROUGH_A00 0xA00
+#define SURFACE_SNOW 0xA00
 #define SURFACE_CUP_WALL 0xB00 /* the steep inside wall of a hole's cup: each of the three ResolvedCourseHandle.zones sits on a cup's rim, and the course script hangs the spinning hole marker above the aim zone. space1 also uses it on its sunken centre ring. The flight and skid skip their steep-wall tests on it so the frog can drop into the cup. city3 and ice3 build the same cups but leave their walls kind 0, so a frog can wall-splat on the rim there, slide down into the cup trigger and still score */
 
 #define SURFACE_GRIP(surface) ((s8) (u8) (surface))

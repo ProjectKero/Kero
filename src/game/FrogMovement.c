@@ -841,9 +841,9 @@ static inline s32 GetActiveItem(u32 levelFlags) {
  * First any energy the frog picked up is dropped (back to FROG_ENERGY_NORMAL,
  * the texture swapped as in ApplyEnergyTexture). No bounce under
  * LEVEL_FLAG_FORCE_ADVANCE, with De-Bouncer active, or once bounceCount
- * reaches bounceLimit. SURFACE_ROUGH_200, the slide and slope surfaces and
+ * reaches bounceLimit. SURFACE_ROUGH, the slide and slope surfaces and
  * SURFACE_NO_BOUNCE_900 never bounce (SURFACE_SLIPPERY_300/700 do with Rock);
- * SURFACE_ROUGH_800/A00 bounce only the first time; SURFACE_OUT_OF_BOUNDS loses
+ * SURFACE_ROUGH_800 and SURFACE_SNOW bounce only the first time; SURFACE_OUT_OF_BOUNDS loses
  * the shot (LEVEL_FLAG_SHOT_LOST); SURFACE_BOUNCE_COUNTS_TWICE counts two.
  *
  * A bounce restarts the sweep from the frog with its speed scaled by 0.9
@@ -902,13 +902,13 @@ s32 TryLandingBounce(Actor *actor, ModelExtraData *obj, u16 surface) {
         case SURFACE_OUT_OF_BOUNDS:
             g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             return 0;
-        case SURFACE_ROUGH_A00:
+        case SURFACE_SNOW:
         case SURFACE_ROUGH_800:
             if (obj->bounceCount == 1) {
                 break;
             }
             /* fallthrough */
-        case SURFACE_ROUGH_200:
+        case SURFACE_ROUGH:
             return 0;
         case SURFACE_SLIPPERY_700:
         case SURFACE_SLIPPERY_300:
@@ -1742,9 +1742,9 @@ static inline void PlayLandingSfx(Actor *actor, u16 surface) {
             code = 2;
         }
         break;
-    case SURFACE_ROUGH_A00:
+    case SURFACE_SNOW:
     case SURFACE_ROUGH_800:
-    case SURFACE_ROUGH_200:
+    case SURFACE_ROUGH:
         PlaySfxAtPositionB(SFX_LAND_ROUGH_GROUND, &actor->pos, 100.0f);
         /* fallthrough */
     case SURFACE_SLIPPERY_700:
@@ -1901,7 +1901,7 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                     ChooseGroundPose(actor, extra);
                 }
 
-                if (surface == SURFACE_ROUGH_200 || surface == SURFACE_ROUGH_800) {
+                if (surface == SURFACE_ROUGH || surface == SURFACE_ROUGH_800) {
                     if (extra->pose == MOVEMENT_POSE_SKID) {
                         StartDustCloudAt(&actor->pos, actor, 9999.9f);
                     } else {
@@ -1979,9 +1979,9 @@ void UpdateSkidMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     ScaleAddVec(&extra->moveVelocity, &extra->moveAccel, scale, &extra->moveVelocity);
 
     switch (extra->surface & SURFACE_TYPE_MASK) {
-    case SURFACE_ROUGH_200:
+    case SURFACE_ROUGH:
     case SURFACE_ROUGH_800:
-    case SURFACE_ROUGH_A00:
+    case SURFACE_SNOW:
         scale = 0.2f * ((-SURFACE_GRIP(extra->surface)) / 128.0f) + 0.8f;
         break;
     default:
@@ -2058,7 +2058,7 @@ ledge_search:
             if (DotVec(&actor->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
                 s32 sel = extra->surface & SURFACE_TYPE_MASK;
 
-                if (sel == SURFACE_ROUGH_200 || sel == SURFACE_ROUGH_800 || sel == SURFACE_ROUGH_A00) {
+                if (sel == SURFACE_ROUGH || sel == SURFACE_ROUGH_800 || sel == SURFACE_SNOW) {
                     scale = 0.8f * (-9.81f * extra->scale);
                 } else {
                     scale = -9.81f * extra->scale;
@@ -2111,7 +2111,7 @@ ledge_search:
             }
             if (IsDustCloudActive() != 0) {
                 s32 sel2 = extra->surface & SURFACE_TYPE_MASK;
-                if ((sel2 != SURFACE_ROUGH_200 && sel2 != SURFACE_ROUGH_800) || dirSq < 0.1f) {
+                if ((sel2 != SURFACE_ROUGH && sel2 != SURFACE_ROUGH_800) || dirSq < 0.1f) {
                     StopDustCloud();
                 }
             }
