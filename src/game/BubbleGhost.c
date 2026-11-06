@@ -11,7 +11,6 @@
 #include "game/BubbleGhostExtraData.h"
 #include <dolphin/mtx.h>
 #include <stddef.h>
-#include "game/DistSqXZ.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/AnimationNodeState.h"
 #include "game/KeroVM.h"
@@ -64,15 +63,13 @@ static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
 /* Whether any unfinished player's frog is within 2 of the ghost on the ground plane. */
 static inline BOOL IsAnyFrogNearGhost(Actor *actor) {
     BOOL near = FALSE;
-    s32 count = g_levelData->playerCount;
     s32 i;
 
-
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < g_levelData->playerCount; i++) {
         if (g_levelData->playerStates[i].finished == 0) {
             Actor *frog = g_levelData->playerStates[i].frog;
 
-            if (DistSqXZ(&frog->pos, &actor->pos) < 4.0f) {
+            if (SquareDistXZ(&frog->pos, &actor->pos) < 4.0f) {
                 near = TRUE;
                 break;
             }
@@ -442,8 +439,7 @@ static inline s32 TickBubbleGhostIdle(Scene *scene, Actor *actor, BubbleGhostExt
 static inline s32 TickBubbleGhostWaitPlayerAway(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
     BOOL near = IsAnyFrogNearGhost(actor);
 
-    /* Artificial: volatile re-read of g_levelData, kept for register allocation. */
-    if (!near && (*(LevelData *volatile *) &g_levelData)->player == NULL) {
+    if (!near && g_levelData->player == NULL) {
         SetBonusBubblePoints(extra->bubble, kBubbleGhostPointTable[extra->tier][extra->pointColumn]);
         extra->state = BUBBLE_GHOST_STATE_COOLDOWN;
         extra->timer = 0.0f;
