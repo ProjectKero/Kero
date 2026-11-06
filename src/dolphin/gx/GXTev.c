@@ -373,7 +373,6 @@ void GXSetTevSwapMode(GXTevStageID stage, GXTevSwapSel ras_sel, GXTevSwapSel tex
 void GXSetTevSwapModeTable(GXTevSwapSel table, GXTevColorChan red, GXTevColorChan green, GXTevColorChan blue, GXTevColorChan alpha) {
     u32* Kreg;
 #if !DEBUG
-    // Artificial: not a real variable, kept for code generation.
     int index = table * 2;
 #endif
 

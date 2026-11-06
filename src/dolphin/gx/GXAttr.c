@@ -340,7 +340,7 @@ void GXSetArray(GXAttr attr, void* base_ptr, u8 stride) {
     GXAttr cpAttr;
     u32 phyAddr;
 
-    attr;  // Artificial: no-op read, kept for code generation.
+    attr;
 
     CHECK_GXBEGIN(963, "GXSetArray");
     if (attr == GX_VA_NBT) {
@@ -471,8 +471,6 @@ void GXSetNumTexGens(u8 nTexGens) {
     __GXData->dirtyState |= 4;
 }
 
-/* Artificial: the game never calls the functions below; they are defined
- * last for the data layout. */
 void GXSetVtxDescv(const GXVtxDescList *attrPtr) {
     CHECK_GXBEGIN(306, "GXSetVtxDescv");
     CHECK_ATTRPTR(307, attrPtr);

@@ -57,7 +57,6 @@ size_t wcstombs(char* s, const wchar_t* pwcs, size_t n)
             *(s + chars_written) = '\0';
             break;
         } else {
-            /* Artificial: comma expression, kept for register allocation. */
             result = (0, wctomb(temp, *source++));
             if ((chars_written + result) <= n) {
                 strncpy(s + chars_written, temp, result);

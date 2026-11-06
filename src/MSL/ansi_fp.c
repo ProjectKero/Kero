@@ -359,8 +359,6 @@ void __two_exp(decimal* result, short exp)
     }
 }
 
-/* Artificial: never called by the game, kept for the string layout (its
- * string comes before __two_exp's). */
 void dummy(decimal* result, short exp)
 {
     __str2dec(result, "179769313486231580793729011405303420", 308);

@@ -540,8 +540,6 @@ void __GXSetMatrixIndex(GXAttr matIdxAttr) {
     __GXData->bpSentNot = 1;
 }
 
-/* Artificial: the game never calls the functions below; they are defined
- * last for the constant layout. */
 void GXProject(f32 x, f32 y, f32 z, const Mtx mtx, const f32* pm, const f32* vp, f32* sx, f32* sy, f32* sz) {
     Vec peye;
     f32 xc;

@@ -136,7 +136,7 @@ DSError TRKAppendBuffer(TRKBuffer* msg, const void* data, size_t length)
 DSError TRKReadBuffer(TRKBuffer* msg, void* data, size_t length)
 {
 	DSError error = DS_NoError;
-	unsigned int bytesLeft; // Artificial: unsigned int rather than u32, kept for code generation.
+	unsigned int bytesLeft;
 
 	// Return if no bytes to read
 	if (length == 0) {

@@ -248,8 +248,8 @@ void __GXInitRevisionBits(void) {
 GXFifoObj* GXInit(void* base, u32 size) {
     static u32 resetFuncRegistered = 0;
     u32 i;
-    u32 pad;  /* Artificial: unused, kept for the stack frame layout. */
-    u32 pad2; /* Artificial: unused, kept for the stack frame layout. */
+    u32 pad;
+    u32 pad2;
 
     OSRegisterVersion(__GXVersion);
     __GXData->inDispList = 0;

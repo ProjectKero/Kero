@@ -131,7 +131,7 @@ void __OSThreadInit() {
 #ifdef DEBUG
     OSInitMutexQueue(&thread->queueMutex);
 #else
-    thread->queueMutex.head = thread->queueMutex.tail = 0; // Artificial: OSInitMutexQueue written out, kept for instruction order.
+    thread->queueMutex.head = thread->queueMutex.tail = 0;
 #endif
 
     ASSERTLINE(LINE(348, 357, 357), PPCMfmsr() & MSR_FP);

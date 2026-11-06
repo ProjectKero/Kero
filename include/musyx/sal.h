@@ -12,7 +12,6 @@ typedef void (*SND_SOME_CALLBACK)();
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
 #endif
 #define CLAMP(value, min, max) ((value) > (max) ? (max) : (value) < (min) ? (min) : (value))
-// Artificial: CLAMP with the tests swapped, kept for code generation.
 #define CLAMP_INV(value, min, max) ((value) < (min) ? (min) : (value) > (max) ? (max) : (value))
 
 #ifdef __cplusplus

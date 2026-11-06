@@ -163,11 +163,6 @@ f32 noise2(f32 x, f32 y) {
  * game's permutation and gradient tables, each corner's at3 done as a
  * paired-single dot of a stack offset Vec with the gradient. Perlin's own
  * order: for each z and y row, the two x corners, then the lerps.
- *
- *
- * Artificial: `rxSq`, the second `sy = s_curve(ry0)` and recomputing
- * ry0 - 1.0f for the second Vec, kept for instruction order and register
- * allocation.
  */
 f32 noise3(f32 x, f32 y, f32 z) {
     s32 ix, iy, iz, bx0, i, j, by0, by1, b00, b10, b01, b11;

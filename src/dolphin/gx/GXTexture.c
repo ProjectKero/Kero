@@ -841,7 +841,7 @@ void GXInvalidateTexRegion(GXTexRegion* region) {
     }
     __GXFlushTextureState();
 
-    reg0; reg1; r;  // Artificial: no-op reads, kept for code generation.
+    reg0; reg1; r;
 }
 
 void GXInvalidateTexAll(void) {
@@ -1022,7 +1022,6 @@ void GXPreLoadEntireTexture(GXTexObj* tex_obj, GXTexRegion* region) {
     }
     __GXFlushTextureState();
 
-    // Artificial: no-op reads, kept for code generation.
     maxLevelIndex; maxLevelIndex; base; base; base; tmem1; tmem1; tmem2; tmem2;
 }
 
@@ -1226,8 +1225,6 @@ void __GXSetTmemConfig(u32 config) {
     }
 }
 
-/* Artificial: the game never calls the functions below; they are defined
- * last for the data layout. */
 u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, GXBool mipmap, u8 max_lod) {
     u32 tileShiftX;
     u32 tileShiftY;

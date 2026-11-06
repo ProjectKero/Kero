@@ -23,8 +23,6 @@ static ARQCallback __ARQCallbackHi;
 static ARQCallback __ARQCallbackLo;
 static u32 __ARQChunkSize;
 static BOOL __ARQ_init_flag;
-/* Artificial: only the request-removal functions (never called by the game)
- * use these; they are defined last for the data layout. */
 static ARQRequest* __ARQRequestQueueTemp;
 static ARQRequest* __ARQRequestTailTemp;
 

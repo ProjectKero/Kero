@@ -126,7 +126,6 @@ s32 THPVideoDecode(void* file, void* tileY, void* tileU, void* tileV,
 
 				all_done = TRUE;
 			} else if (status == 216) {
-				// Artificial: empty branch, kept for instruction order.
 			} else {
 				goto _err_unsupported_marker;
 			}

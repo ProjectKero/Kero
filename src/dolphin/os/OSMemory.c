@@ -216,7 +216,7 @@ void __OSInitMemoryProtection(void) {
 #ifdef DEBUG
     if (OSGetConsoleSimulatedMemSize() < OSGetPhysicalMemSize() && OSGetConsoleSimulatedMemSize() == 0x1800000)
 #else
-    temp = OSGetConsoleSimulatedMemSize();  // Artificial: temp local, kept for instruction order.
+    temp = OSGetConsoleSimulatedMemSize();
     if (temp < OSGetPhysicalMemSize() && temp == 0x1800000)
 #endif
     {

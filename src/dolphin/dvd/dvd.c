@@ -1154,7 +1154,7 @@ BOOL DVDCancelAsync(DVDCommandBlock* block, DVDCBCallback callback)
 {
 	BOOL enabled;
 	DVDLowCallback old;
-	u32 tmp; // Artificial: unused, kept for the stack frame layout.
+	u32 tmp;
 
 	enabled = OSDisableInterrupts();
 

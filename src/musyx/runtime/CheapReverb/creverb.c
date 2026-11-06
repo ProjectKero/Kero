@@ -406,8 +406,6 @@ void ReverbSTDFree(_SND_REVSTD_WORK* rv) {
   }
 }
 
-/* Artificial: never called by the game; defined last for the constant
- * layout. */
 bool ReverbSTDModify(_SND_REVSTD_WORK* rv, float coloration, float time, float mix, float damping,
                      float predelay) {
   unsigned char i;
