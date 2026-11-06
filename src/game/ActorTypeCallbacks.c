@@ -1,4 +1,5 @@
 #include "game/ActorTypeCallbacks.h"
+#include "game/fabsf.h"
 #include "game/ModelActorMode.h"
 #include "game/ActorCode.h"
 
@@ -64,11 +65,9 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
  * and any outside 0-15 do nothing. Returns 0, like the other type
  * callbacks.
  */
-#pragma opt_dead_assignments off
 s32 UpdateModelActor(Scene *scene, Actor *actor) {
     ModelExtraData *extra = actor->extraData;
     BOOL advanceTimer = FALSE;
-    f32 stateTime; /* Artificial: dead, kept for register allocation. */
 
     switch (actor->subtype) {
     case MODEL_MODE_WALKER:
@@ -91,7 +90,6 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
     case MODEL_MODE_PROP:
     case MODEL_MODE_HELD:
         advanceTimer = TRUE;
-        stateTime = extra->stateTime;
         break;
     case MODEL_MODE_HUB_POSED_CHARACTER:
         UpdateHubPosedCharacter(actor, extra, scene->frameDt);
@@ -111,11 +109,11 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
     }
     if (advanceTimer) {
         AdvanceAnimTimerAndEvaluate(actor, scene->frameDt);
-        stateTime = extra->stateTime - stateTime; /* Artificial: dead store, kept for register allocation. */
+        /* Unused result; the PS2 build (0x150528) computes the same fabs and drops it. */
+        fabsf(extra->stateTime);
     }
     return 0;
 }
-#pragma opt_dead_assignments reset
 
 /**
  * @note Address: 0x8002299C
