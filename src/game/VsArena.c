@@ -2,6 +2,7 @@
 #include <string.h>
 #include <dolphin/pad.h>
 
+#include "game/PollPads.h"
 #include "game/Character.h"
 #include "game/main.h"
 #include "game/Scene.h"
@@ -1160,15 +1161,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
 
     state->port1AltIcon = 0;
     for (catchUpIndex = 0; catchUpIndex < catchUpFrames; catchUpIndex++) {
-        /* Artificial: PollPads written out, kept for code generation. */
-        if (catchUpIndex > 0) {
-            state->pads[0] = GetPadState(0);
-        } else {
-            state->pads[0] = g_padStatus;
-        }
-        state->pads[1] = GetPadState(1);
-        state->pads[2] = GetPadState(2);
-        state->pads[3] = GetPadState(3);
+        PollPads(state->pads, catchUpIndex);
         state->unused10 = 0;
         anyHeld = anyInput = 0;
         for (padIndex = 0; padIndex < 5; padIndex++) {
