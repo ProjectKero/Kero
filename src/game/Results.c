@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include "doom/z_zone.h"
+#include "game/ByteSwap.h"
 #include "game/GameHeap.h"
 #include "game/ModelActorMode.h"
 #include "game/Actor.h"
@@ -402,6 +403,7 @@ void InitResultsState(void) {
         s32 entrySize;
         TextureCatalog *entry = LoadDvdAssetEntry(&g_awardTexCatPath, &entrySize);
 
+        KERO_BYTESWAP(TextureCatalog, entry);
         if (entry != NULL) {
             LoadTextureCacheImage(&g_resultsScreenContext->texCache[0], TextureCatalogImage(entry, 0),
                                    TextureCatalogImageSize(entry, 0), 0x530);

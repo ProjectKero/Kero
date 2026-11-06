@@ -20,12 +20,12 @@ const server = http.createServer((req, res) => {
   const port = server.address().port;
   const browser = await chromium.launch({ args: ['--js-flags=--no-wasm-trap-handler', '--enable-unsafe-webgpu', '--enable-features=Vulkan',
     '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader'] });
-  const tab = await browser.newPage({ viewport: { width: 800, height: 600 } });
+  const tab = await browser.newPage({ viewport: { width: 1400, height: 1200 } });
   tab.on('console', m => console.log(`[${m.type()}] ${m.text()}`));
   tab.on("pageerror", e => console.log(`[pageerror] ${e.stack || e.message}`));
   await tab.goto(`http://localhost:${port}/${page}`);
   await tab.waitForTimeout(parseFloat(secs) * 1000);
-  await tab.screenshot({ path: out });
+  await (await tab.$('canvas')).screenshot({ path: out });
   await browser.close();
   server.close();
 });

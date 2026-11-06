@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
+#include "game/ByteSwap.h"
 #include "game/TextureCatalog.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
@@ -120,6 +121,7 @@ void InitPlanetSelectState(void) {
     LoadStateScene(scene, g_stateAssetTable, FALSE, NULL);
 
     asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
+    KERO_BYTESWAP(TextureCatalog, asset);
     if (asset != NULL) {
         TextureCatalog *catalog = (TextureCatalog *) asset;
 

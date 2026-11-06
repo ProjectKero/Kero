@@ -54,6 +54,8 @@ if (NOT TARGET ZLIB::ZLIB)
   set(ZLIB_LIBRARIES kero_zlib)
 endif ()
 
+# GXColor reads as a packed 0xRRGGBBAA word, the way the game moves colors around.
+add_compile_definitions(AURORA_GXCOLOR_WORD_ORDER)
 add_subdirectory("${AURORA_DIR}" aurora)
 
 if (EMSCRIPTEN)
@@ -112,7 +114,7 @@ set_source_files_properties("${KERO_ROOT}/src/game/main.c" PROPERTIES COMPILE_DE
 set(KERO_PRELOAD_DISC_DIR "" CACHE PATH "Local disc files to bundle for testing (never publish)")
 if (EMSCRIPTEN)
   set_target_properties(kero PROPERTIES SUFFIX ".html")
-  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0")
+  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead")
   if (KERO_PRELOAD_DISC_DIR)
     target_link_options(kero PRIVATE "SHELL:--preload-file ${KERO_PRELOAD_DISC_DIR}@/disc/files")
   endif ()

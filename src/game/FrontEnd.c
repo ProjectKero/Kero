@@ -2,6 +2,7 @@
 #include <string.h>
 #include <dolphin/pad.h>
 
+#include "game/ByteSwap.h"
 #include "game/main.h"
 #include "game/TextureCatalog.h"
 #include "game/GameSettings.h"
@@ -478,6 +479,7 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
 
     SetDvdReadMode(1);
     buf = LoadDvdAssetEntry(&g_titleCatPath, &size);
+    KERO_BYTESWAP(TextureCatalog, buf);
     SetSyncDvdRead();
 
     if (buf != NULL) {

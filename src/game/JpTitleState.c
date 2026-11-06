@@ -1,5 +1,6 @@
 #include <string.h>
 
+#include "game/ByteSwap.h"
 #include "game/TextureCatalog.h"
 #include "game/RenderPipeline.h"
 #include "game/SaveSlotSelect.h"
@@ -176,6 +177,7 @@ void InitJpTitleState(void) {
 
     SetDvdReadMode(1);
     asset = LoadDvdAssetEntry(&g_modeSelCatPath, &assetSize);
+    KERO_BYTESWAP(TextureCatalog, asset);
     SetSyncDvdRead();
 
     if (asset != NULL) {

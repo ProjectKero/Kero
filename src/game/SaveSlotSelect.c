@@ -212,6 +212,7 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
     s32 size;
 
     list = LoadDvdAssetEntry(path, &size);
+    KERO_BYTESWAP(TextureCatalog, list);
     if (list != NULL) {
         s32 count = list->count;
 

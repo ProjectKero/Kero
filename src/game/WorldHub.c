@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <dolphin/mtx.h>
 
+#include "game/ByteSwap.h"
 #include "game/BitArray.h"
 #include "game/TextureCatalog.h"
 #include "game/LocalizedText.h"
@@ -433,6 +434,7 @@ void InitWorldHubState(void) {
 
     g_activeCourse = NULL;
     asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
+    KERO_BYTESWAP(TextureCatalog, asset);
     if (asset != NULL) {
         TextureCatalog *catalog = (TextureCatalog *) asset;
 

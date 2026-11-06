@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 
+#include "game/ByteSwap.h"
 #include "game/ResourceSlotTable.h"
 #include "game/TextureCatalog.h"
 #include "game/AssetTables.h"
@@ -34,6 +35,7 @@ void InitResourceSlotTable(void) {
     TextureCacheEntry *slot;
     s32 i;
 
+    KERO_BYTESWAP(TextureCatalog, catalog);
     if (catalog == NULL) {
         return;
     }

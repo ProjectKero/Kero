@@ -3,6 +3,7 @@
 #include <dolphin/pad.h>
 #include <stddef.h>
 
+#include "game/ByteSwap.h"
 #include "game/TextureCatalog.h"
 #include "game/TextLinePair.h"
 #include "game/SaveSlotSelectState.h"
@@ -1008,6 +1009,7 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
     s32 size;
 
     list = LoadDvdAssetEntry(path, &size);
+    KERO_BYTESWAP(TextureCatalog, list);
     if (list != NULL) {
         s32 count = list->count;
 

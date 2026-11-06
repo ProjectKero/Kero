@@ -1,5 +1,6 @@
 #include <stdio.h>
 
+#include "game/ByteSwap.h"
 #include "game/Planet.h"
 #include "game/TextureCatalog.h"
 #include "game/LocalizedText.h"
@@ -1160,6 +1161,7 @@ void LoadLevelTextureSets(LevelData *level) {
     s32 *cursor; /* walks the catalogue's header words, starting at `count` */
     s32 i;
 
+    KERO_BYTESWAP(TextureCatalog, catalog);
     if (catalog != NULL) {
         if (variant > 0) {
             // The length goes through `i` before `keepFirst`.
@@ -1189,6 +1191,7 @@ void LoadLevelTextureSets(LevelData *level) {
     }
     level->textureCatalog = catalog;
     variantCatalog = LoadDvdAssetEntry(&g_planetVariantCatalogPaths[GetCoursePlanetIndex()], &size);
+    KERO_BYTESWAP(TextureCatalog, variantCatalog);
     if (variantCatalog != NULL) {
         TextureCatalog *variantTextures = variantCatalog;
         LoadTextureCacheEntryWithAlpha(LEVEL_TEX(28), TextureCatalogImage(variantTextures, 0), TextureCatalogImageSize(variantTextures, 0), 1, 0x520, 0, 0, 0.0f);

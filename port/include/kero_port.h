@@ -22,7 +22,9 @@ void GXClearGPMetric(void);
  * a freshly loaded buffer to native byte order (port/src/port_swap.c). */
 struct TexturePair;
 struct TexImageDesc;
+struct TextureCatalog;
 void PortSwapTexturePair(struct TexturePair *pair);
 void PortSwapTexImageDesc(struct TexImageDesc *image);
+void PortSwapTextureCatalog(struct TextureCatalog *catalog);
 
 #endif

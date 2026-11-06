@@ -275,6 +275,7 @@ void InitLevelState(void) {
         }
 
         level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[tableIndex], &assetSize);
+        KERO_BYTESWAP(TextureCatalog, level->introCatalog);
         if (level->introCatalog != NULL) {
             break;
         }
@@ -282,6 +283,7 @@ void InitLevelState(void) {
         /* fallthrough */
     case 9:
         level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[6], &assetSize);
+        KERO_BYTESWAP(TextureCatalog, level->introCatalog);
         break;
     }
 
