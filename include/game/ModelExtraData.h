@@ -46,7 +46,7 @@ typedef enum MovementPose {
     MOVEMENT_POSE_SKID = 25,            /* skids to a stop after losing its ground contact */
     MOVEMENT_POSE_SLIP_300 = 26,        /* slips along SURFACE_SLIPPERY_300 ground */
     MOVEMENT_POSE_SLIDE_SLOPE = 27,     /* slides down a slope (ground kind 0x500) */
-    MOVEMENT_POSE_SLIDE_GROUND_400 = 28, /* slides on ground kind 0x400 */
+    MOVEMENT_POSE_HALFPIPE = 28,        /* rides the halfpipe slide (Ice planet's mountain), the camera following */
     MOVEMENT_POSE_SLIP_700 = 29,        /* slips along SURFACE_SLIPPERY_700 ground */
     MOVEMENT_POSE_TUBE = 30,            /* travelling through a tube */
     MOVEMENT_POSE_JUMP_TO_FLY = 31,     /* crouches, then jumps to the fly holding it */

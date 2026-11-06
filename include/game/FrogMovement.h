@@ -46,7 +46,7 @@ s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos,
 #define SURFACE_BOUNCE_COUNTS_TWICE 0x100
 #define SURFACE_ROUGH_200 0x200
 #define SURFACE_SLIPPERY_300 0x300
-#define SURFACE_SLIDE_400 0x400
+#define SURFACE_HALFPIPE 0x400 /* the halfpipe slide down the Ice planet's mountain */
 #define SURFACE_SLIDE_SLOPE 0x500
 #define SURFACE_SLIPPERY_700 0x700
 #define SURFACE_ROUGH_800 0x800
@@ -129,7 +129,7 @@ s32 RefineActorGroundY(struct Actor *actor, struct ModelExtraData *obj, Vec *pos
  * actor->extraData. */
 void DispatchFrogMovementState(Actor *actor, ModelExtraData *extra, f32 dt);
 
-void UpdateSlide400MovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
+void UpdateHalfpipeMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
 void UpdateSlopeSlideMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 

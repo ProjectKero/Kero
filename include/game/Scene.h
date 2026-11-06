@@ -261,7 +261,7 @@ typedef struct Scene {
     Actor *focusNode;
     /* +0x2C: an inline pointer array stored in the struct itself, not a
      * separate allocation: OpSetSceneCollisionActor stores an actor into slot `slot`. Slot [0] is read back by
-     * UpdateSlide400MovementState, which reads a float at +0x8 of the
+     * UpdateHalfpipeMovementState, which reads a float at +0x8 of the
      * pointee. The element count is unknown. */
     void *collisionActors[1];
     u8 pad30[0xC]; /* unknown; possibly the rest of collisionActors */

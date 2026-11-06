@@ -505,7 +505,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
         /* fallthrough */
     case MOVEMENT_POSE_SLIP_300:
     case MOVEMENT_POSE_SLIDE_SLOPE:
-    case MOVEMENT_POSE_SLIDE_GROUND_400:
+    case MOVEMENT_POSE_HALFPIPE:
     case MOVEMENT_POSE_SLIP_700:
         newPhase = 0xC;
         break;
@@ -916,7 +916,7 @@ s32 TryLandingBounce(Actor *actor, ModelExtraData *obj, u16 surface) {
             }
             /* fallthrough */
         case SURFACE_SLIDE_SLOPE:
-        case SURFACE_SLIDE_400:
+        case SURFACE_HALFPIPE:
         case SURFACE_NO_BOUNCE_900:
             return 0;
         default:
@@ -1749,7 +1749,7 @@ static inline void PlayLandingSfx(Actor *actor, u16 surface) {
     case SURFACE_NO_BOUNCE_900:
     case SURFACE_SLIPPERY_300:
     case SURFACE_SLIDE_SLOPE:
-    case SURFACE_SLIDE_400:
+    case SURFACE_HALFPIPE:
         code = -1;
         break;
     }
@@ -1850,10 +1850,10 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
 
             extra->surface = g_scene->octree->cachedKind;
             sel = extra->surface & SURFACE_TYPE_MASK;
-            if (sel == SURFACE_SLIPPERY_300 || sel == SURFACE_SLIPPERY_700 || sel == SURFACE_SLIDE_400) {
+            if (sel == SURFACE_SLIPPERY_300 || sel == SURFACE_SLIPPERY_700 || sel == SURFACE_HALFPIPE) {
                 /* keep half the stored velocity's component along the facing (the s32 casts keep the ?: an int: enum operands compile differently) */
                 MoveAlongFacingInPose(actor, extra, DotVec(&actor->rot[2], &extra->velocity) / 2.0f,
-                                      (sel == SURFACE_SLIPPERY_300) ? (s32) MOVEMENT_POSE_SLIP_300 : ((sel == SURFACE_SLIPPERY_700) ? (s32) MOVEMENT_POSE_SLIP_700 : (s32) MOVEMENT_POSE_SLIDE_GROUND_400));
+                                      (sel == SURFACE_SLIPPERY_300) ? (s32) MOVEMENT_POSE_SLIP_300 : ((sel == SURFACE_SLIPPERY_700) ? (s32) MOVEMENT_POSE_SLIP_700 : (s32) MOVEMENT_POSE_HALFPIPE));
             }
 
             {
@@ -1892,9 +1892,9 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                     ProjectToPlaneVec(&extra->moveVelocity, &extra->velocity, &g_scene->octree->cachedPlane.normal);
                     ClearMoveInput(extra);
                     SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
-                } else if (surface == SURFACE_SLIPPERY_300 || surface == SURFACE_SLIPPERY_700 || surface == SURFACE_SLIDE_400 || SURFACE_GRIP(surfaceState) < 0) {
+                } else if (surface == SURFACE_SLIPPERY_300 || surface == SURFACE_SLIPPERY_700 || surface == SURFACE_HALFPIPE || SURFACE_GRIP(surfaceState) < 0) {
 
-                    MoveAlongHalfFacingVelocity(actor, extra, surface == SURFACE_SLIPPERY_300 ? MOVEMENT_POSE_SLIP_300 : surface == SURFACE_SLIPPERY_700 ? MOVEMENT_POSE_SLIP_700 : surface == SURFACE_SLIDE_400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
+                    MoveAlongHalfFacingVelocity(actor, extra, surface == SURFACE_SLIPPERY_300 ? MOVEMENT_POSE_SLIP_300 : surface == SURFACE_SLIPPERY_700 ? MOVEMENT_POSE_SLIP_700 : surface == SURFACE_HALFPIPE ? MOVEMENT_POSE_HALFPIPE : MOVEMENT_POSE_SKID);
                 } else {
                     ChooseGroundPose(actor, extra);
                 }
@@ -2091,8 +2091,8 @@ ledge_search:
     {
         s32 sel = extra->surface & SURFACE_TYPE_MASK;
         switch (sel) {
-        case SURFACE_SLIDE_400:
-            SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_400);
+        case SURFACE_HALFPIPE:
+            SetMovementPose(actor, MOVEMENT_POSE_HALFPIPE);
             break;
         case SURFACE_SLIPPERY_300:
             SetMovementPose(actor, MOVEMENT_POSE_SLIP_300);
@@ -2819,10 +2819,10 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     ClearMoveInput(obj);
                     SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
                     return;
-                } else if (hi == SURFACE_SLIPPERY_300 || hi == SURFACE_SLIPPERY_700 || hi == SURFACE_SLIDE_400 || SURFACE_GRIP(obj->surface) < 0) {
+                } else if (hi == SURFACE_SLIPPERY_300 || hi == SURFACE_SLIPPERY_700 || hi == SURFACE_HALFPIPE || SURFACE_GRIP(obj->surface) < 0) {
                     /* keep half the stored velocity's component along the facing */
                     along = DotVec(&actor->rot[2], &obj->velocity) / 2.0f;
-                    MoveAlongFacingInPose(actor, obj, along, hi == SURFACE_SLIPPERY_300 ? MOVEMENT_POSE_SLIP_300 : hi == SURFACE_SLIPPERY_700 ? MOVEMENT_POSE_SLIP_700 : hi == SURFACE_SLIDE_400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
+                    MoveAlongFacingInPose(actor, obj, along, hi == SURFACE_SLIPPERY_300 ? MOVEMENT_POSE_SLIP_300 : hi == SURFACE_SLIPPERY_700 ? MOVEMENT_POSE_SLIP_700 : hi == SURFACE_HALFPIPE ? MOVEMENT_POSE_HALFPIPE : MOVEMENT_POSE_SKID);
                     return;
                 } else {
                     ChooseGroundPose(actor, obj);
@@ -3597,7 +3597,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
  * and the frog leans onto it and is pulled downhill on slopes past about 26.6
  * degrees; a liquid over it makes it swim (SWIM); with no face it is
  * SURFACE_NO_GROUND. Leaving its slide surface ends the slide: off 0x300 it
- * hops (LaunchRandomHop), off 0x700 it slides on as SLIDE_GROUND_400 onto
+ * hops (LaunchRandomHop), off 0x700 it slides on as HALFPIPE onto
  * that surface or hops off (HopOffGround); when the hop finds no landing,
  * ChooseGroundPose. Otherwise it stops (ChooseGroundPose) once nearly still or
  * on full-grip ground. Walls are probed last, except on Techtron 4 right after
@@ -3687,8 +3687,8 @@ void UpdateSlipMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
             ChooseGroundPose(actor, extra);
         }
     } else if (kind == MOVEMENT_POSE_SLIP_700 && surface != SURFACE_SLIPPERY_700) {
-        if (surface == SURFACE_SLIDE_400) {
-            SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_400);
+        if (surface == SURFACE_HALFPIPE) {
+            SetMovementPose(actor, MOVEMENT_POSE_HALFPIPE);
         } else {
             if (!HopOffGround(actor, extra)) {
                 ChooseGroundPose(actor, extra);
@@ -3813,7 +3813,7 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
  *
- * The frog slides on SURFACE_SLIDE_400 (SLIDE_GROUND_400), the slide that
+ * The frog rides the halfpipe slide on the Ice planet's mountain (HALFPIPE), the slide that
  * collides with the course: on entry the camera follows it. Each frame it
  * moves by its velocity, pushed out of the octree walls (PushSphereOutOfOctree
  * at its probe height, then its collision radius) and out of the collision
@@ -3827,7 +3827,7 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
  * (ChooseGroundPose) once nearly still or on full-grip ground. Walls are
  * probed last.
  */
-void UpdateSlide400MovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
+void UpdateHalfpipeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Vec velAccum;
     f32 scale;
 
@@ -3960,7 +3960,7 @@ void UpdateSlide400MovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
         obj->velocity = obj->moveVelocity;
 
-        if ((obj->surface & SURFACE_TYPE_MASK) != SURFACE_SLIDE_400) {
+        if ((obj->surface & SURFACE_TYPE_MASK) != SURFACE_HALFPIPE) {
             if (obj->flags & MODEL_GROUND_DAMPED) {
                 if (!HopOffGround(actor, obj)) {
                     ChooseGroundPose(actor, obj);
@@ -4270,8 +4270,8 @@ void DispatchFrogMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     case MOVEMENT_POSE_SLIDE_SLOPE:
         UpdateSlopeSlideMovementState(actor, extra, dt);
         break;
-    case MOVEMENT_POSE_SLIDE_GROUND_400:
-        UpdateSlide400MovementState(actor, extra, dt);
+    case MOVEMENT_POSE_HALFPIPE:
+        UpdateHalfpipeMovementState(actor, extra, dt);
         break;
 
     case MOVEMENT_POSE_ACTION_ANIM:
@@ -4644,8 +4644,8 @@ void ChooseGroundPose(Actor *actor, ModelExtraData *obj) {
             s32 idx;
 
             switch (sel2) {
-            case SURFACE_SLIDE_400:
-                idx = MOVEMENT_POSE_SLIDE_GROUND_400;
+            case SURFACE_HALFPIPE:
+                idx = MOVEMENT_POSE_HALFPIPE;
                 break;
             case SURFACE_SLIPPERY_700:
                 idx = MOVEMENT_POSE_SLIP_700;
