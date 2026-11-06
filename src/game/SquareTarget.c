@@ -74,6 +74,94 @@ void SetSquareTargetBubble(Actor *actor, Actor *bubble) {
     extra->bubble = bubble;
 }
 
+/* TickSquareTarget, SQUARE_TARGET_STATE_WAITING. */
+static inline void TickSquareTargetWaiting(Scene *scene, Actor *actor, SquareTargetExtraData *extra) {
+    Actor *player = g_levelData->player;
+
+    if (player != NULL) {
+        ModelExtraData *playerExtra = player->extraData;
+
+        if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & MODEL_REWOUND)) {
+            if (SquareTargetContains(actor, player)) {
+                StartActorEventFiber(actor, 0, &extra->event);
+                extra->state = SQUARE_TARGET_STATE_WAIT_EVENT;
+                GrabFrog(player, -1, 1);
+                extra->held = player;
+            }
+        }
+    }
+}
+
+/* TickSquareTarget, SQUARE_TARGET_STATE_WAIT_EVENT. */
+static inline void TickSquareTargetWaitEvent(Scene *scene, Actor *actor, SquareTargetExtraData *extra) {
+    if (extra->event == NULL) {
+        AbandonGroundMovement(extra->held, extra->held->extraData);
+        extra->held = NULL;
+        extra->state = SQUARE_TARGET_STATE_WAIT_PLAYER_GONE;
+        return;
+    }
+    if (extra->event->waitFlags & KERO_WAIT_ENDED) {
+        if (extra->bubble != NULL) {
+            Actor *held;
+            BonusBubbleExtraData *bubbleExtra;
+
+            held = extra->held;
+            bubbleExtra = extra->bubble->extraData;
+            ResetBonusBubble(extra->bubble);
+            bubbleExtra->base.x = held->pos.x;
+            bubbleExtra->base.y = held->pos.y - extra->bubble->extentMax.y * extra->bubble->scale.y;
+            bubbleExtra->base.z = held->pos.z;
+            extra->state = SQUARE_TARGET_STATE_RAISE_BUBBLE;
+            return;
+        }
+        AbandonGroundMovement(extra->held, extra->held->extraData);
+        extra->state = SQUARE_TARGET_STATE_WAIT_PLAYER_GONE;
+        return;
+    }
+}
+
+/* TickSquareTarget, SQUARE_TARGET_STATE_RAISE_BUBBLE. */
+static inline void TickSquareTargetRaiseBubble(Scene *scene, Actor *actor, SquareTargetExtraData *extra) {
+    BonusBubbleExtraData *bubbleExtra;
+    Actor *held;
+    BOOL finished;
+
+    extra->timer += scene->frameDt;
+    finished = extra->timer / 2.5f >= 1.0f;
+    held = extra->held;
+    if (finished) {
+        HitBonusBubble(extra->bubble, held, &held->pos);
+        AbandonGroundMovement(held, held->extraData);
+        extra->state = SQUARE_TARGET_STATE_WAIT_PLAYER_GONE;
+        return;
+    }
+    {
+        f32 ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
+
+        bubbleExtra = extra->bubble->extraData;
+
+        bubbleExtra->base.y = held->pos.y - extra->bubble->extentMax.y * extra->bubble->scale.y;
+        bubbleExtra->base.y = (2.0f * extra->bubble->extentMax.y + 0.6f) * ease + bubbleExtra->base.y;
+    }
+}
+
+/* TickSquareTarget, SQUARE_TARGET_STATE_WAIT_PLAYER_GONE. */
+static inline void TickSquareTargetWaitPlayerGone(Scene *scene, Actor *actor, SquareTargetExtraData *extra) {
+    if (g_levelData->player == NULL) {
+        extra->state = SQUARE_TARGET_STATE_RESET;
+        return;
+    }
+}
+
+/* TickSquareTarget, SQUARE_TARGET_STATE_RESET. */
+static inline void TickSquareTargetReset(Scene *scene, Actor *actor, SquareTargetExtraData *extra) {
+    extra->timer = 0.0f;
+    extra->event = NULL;
+    extra->bubble = NULL;
+    extra->held = NULL;
+    extra->state = SQUARE_TARGET_STATE_WAITING;
+}
+
 /**
  * @note Address: 0x80099944
  * @note Size: 0x300
@@ -92,85 +180,20 @@ void TickSquareTarget(Scene *scene, Actor *actor) {
     SquareTargetExtraData *extra = actor->extraData;
 
     switch (extra->state) {
-    case SQUARE_TARGET_STATE_WAITING: {
-        Actor *player = g_levelData->player;
-
-        if (player != NULL) {
-            ModelExtraData *playerExtra = player->extraData;
-
-            if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & MODEL_REWOUND)) {
-                if (SquareTargetContains(actor, player)) {
-                    StartActorEventFiber(actor, 0, &extra->event);
-                    extra->state = SQUARE_TARGET_STATE_WAIT_EVENT;
-                    GrabFrog(player, -1, 1);
-                    extra->held = player;
-                }
-            }
-        }
+    case SQUARE_TARGET_STATE_WAITING:
+        TickSquareTargetWaiting(scene, actor, extra);
         break;
-    }
     case SQUARE_TARGET_STATE_WAIT_EVENT:
-        if (extra->event == NULL) {
-            AbandonGroundMovement(extra->held, extra->held->extraData);
-            extra->held = NULL;
-            extra->state = SQUARE_TARGET_STATE_WAIT_PLAYER_GONE;
-            return;
-        }
-        if (extra->event->waitFlags & KERO_WAIT_ENDED) {
-            if (extra->bubble != NULL) {
-                BonusBubbleExtraData *bubbleExtra;
-                Actor *held;
-
-                held = extra->held;
-                bubbleExtra = extra->bubble->extraData;
-                ResetBonusBubble(extra->bubble);
-                bubbleExtra->base.x = held->pos.x;
-                bubbleExtra->base.y = held->pos.y - extra->bubble->extentMax.y * extra->bubble->scale.y;
-                bubbleExtra->base.z = held->pos.z;
-                extra->state = SQUARE_TARGET_STATE_RAISE_BUBBLE;
-                return;
-            }
-            AbandonGroundMovement(extra->held, extra->held->extraData);
-            extra->state = SQUARE_TARGET_STATE_WAIT_PLAYER_GONE;
-            return;
-        }
+        TickSquareTargetWaitEvent(scene, actor, extra);
         break;
-    case SQUARE_TARGET_STATE_RAISE_BUBBLE: {
-        BonusBubbleExtraData *bubbleExtra;
-        Actor *held;
-        BOOL finished;
-
-        extra->timer += scene->frameDt;
-        finished = extra->timer / 2.5f >= 1.0f;
-        held = extra->held;
-        if (finished) {
-            HitBonusBubble(extra->bubble, held, &held->pos);
-            AbandonGroundMovement(held, held->extraData);
-            extra->state = SQUARE_TARGET_STATE_WAIT_PLAYER_GONE;
-            return;
-        }
-        {
-            f32 ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
-
-            bubbleExtra = extra->bubble->extraData;
-
-            bubbleExtra->base.y = held->pos.y - extra->bubble->extentMax.y * extra->bubble->scale.y;
-            bubbleExtra->base.y = (2.0f * extra->bubble->extentMax.y + 0.6f) * ease + bubbleExtra->base.y;
-        }
-        return;
-    }
+    case SQUARE_TARGET_STATE_RAISE_BUBBLE:
+        TickSquareTargetRaiseBubble(scene, actor, extra);
+        break;
     case SQUARE_TARGET_STATE_WAIT_PLAYER_GONE:
-        if (g_levelData->player == NULL) {
-            extra->state = SQUARE_TARGET_STATE_RESET;
-            return;
-        }
+        TickSquareTargetWaitPlayerGone(scene, actor, extra);
         break;
     case SQUARE_TARGET_STATE_RESET:
-        extra->timer = 0.0f;
-        extra->event = NULL;
-        extra->bubble = NULL;
-        extra->held = NULL;
-        extra->state = SQUARE_TARGET_STATE_WAITING;
+        TickSquareTargetReset(scene, actor, extra);
         break;
     }
 }
