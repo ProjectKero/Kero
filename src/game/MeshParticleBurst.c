@@ -94,7 +94,7 @@ s32 MeshBurstGroupsSize(Actor *source) {
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 99.91% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Shatters `source`'s shape: allocates a coded actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -113,9 +113,9 @@ s32 MeshBurstGroupsSize(Actor *source) {
  * groups are built, as the particle counter (the loop that shows the 64
  * particles, then the count of particles launched), and `p` is reused as the
  * fill pointer. The counts are read with `*idx++` and the next particle is
- * picked inline after every triangle, as PS2 does. Skin vertices keep one
- * `idx` pointer: past the vertices, then past the texture coordinates when
- * there are any. Each corner is copied with its own helper call, as in the PS2
+ * picked inline after every triangle, as PS2 does. All three layouts share
+ * the one `idx` pointer: past the vertices, then (for skin vertices) past the
+ * texture coordinates when there are any. Each corner is copied with its own helper call, as in the PS2
  * prototype (which keeps CopyMeshBurstSkinCorner, CopyMeshBurstUV,
  * CopyMeshBurstCorner and LaunchMeshBurstParticle out of line). The triangle
  * and quad counts are s32 (u16 or s16 locals cost extra extensions).
@@ -279,9 +279,10 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
         } else {
             /* Texture coordinates in the vertices. */
             ShapeVertex *verts = prim->vertices;
-            u16 *idx = (u16 *) (verts + prim->vertexCount);
             s32 triangleCount;
             s32 quadCount;
+
+            idx = (u16 *) (verts + prim->vertexCount);
 
             triangleCount = *idx++;
             quadCount = *idx++;

@@ -871,7 +871,7 @@ config.libs = [
             Object(Matching, "game/Animation.c"),
             Object(Matching, "game/AnimationNodeOps.c"),
             Object(Matching, "game/CountActorChainLength.c"),
-            Object(NonMatching, "game/MeshParticleBurst.c"),
+            Object(Matching, "game/MeshParticleBurst.c"),
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
             Object(Matching, "game/EasingAndBasis.c"),
             Object(Matching, "game/AllocAnimationNode.c"),
