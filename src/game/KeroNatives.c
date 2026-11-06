@@ -12,7 +12,7 @@
 #include "game/AnimationNodeState.h"
 #include "game/Animation.h"
 #include "game/ModelExtraData.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/ParticleTasks.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/ActorCode.h"
@@ -110,8 +110,8 @@ static inline s32 GetCpuAimPoint(LevelData *level, s32 index) {
 }
 
 /* Stores `task` in particle node `owner`'s task slot `index`. */
-static inline void SetParticleTask(Actor *owner, s32 index, ParticleTask *task) {
-    ParticleTask **slot = &owner->particleTasks[index];
+static inline void SetParticleTask(Actor *owner, s32 index, ParticleEmitter *task) {
+    ParticleEmitter **slot = &owner->particleTasks[index];
     *slot = task;
 }
 
@@ -2305,7 +2305,7 @@ void OpFloatToIntCast(KeroFiber *dest, s32 *stack) {
  * Copies a ParticleTemplate's emission rate, life, cone, speed, gravity, size,
  * start and end colors and vertex array into a freshly allocated particle task.
  */
-void ApplySpawnTemplateToTask(ParticleTask *task, ParticleTemplate *tmpl) {
+void ApplySpawnTemplateToTask(ParticleEmitter *task, ParticleTemplate *tmpl) {
     task->emitRate = tmpl->emitRate;
     task->life = tmpl->life;
     task->lifeSpread = tmpl->lifeSpread;
@@ -2339,7 +2339,7 @@ void ApplySpawnTemplateToTask(ParticleTask *task, ParticleTemplate *tmpl) {
 void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
     Actor *owner = (Actor *) stack[-4];
     s32 slotIdx = stack[-3];
-    ParticleTask *task = AllocParticleTask(stack[-2], &owner->pos, NULL, 0, 0x70);
+    ParticleEmitter *task = AllocParticleTask(stack[-2], &owner->pos, NULL, 0, 0x70);
     SetParticleTask(owner, slotIdx, task);
 
     if (task != NULL) {
@@ -2365,7 +2365,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
 void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *stack) {
     Actor *owner = (Actor *) stack[-5];
     s32 slotIdx = stack[-4];
-    ParticleTask *task = AllocParticleTask(stack[-3], &owner->pos, NULL, 0, 0x70);
+    ParticleEmitter *task = AllocParticleTask(stack[-3], &owner->pos, NULL, 0, 0x70);
     SetParticleTask(owner, slotIdx, task);
 
     if (task != NULL) {
@@ -2463,7 +2463,7 @@ void OpClearTaskFlags(KeroFiber *dest, s32 *stack) {
 void OpResumeTaskEmission(KeroFiber *dest, s32 *stack) {
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
-    ParticleTask *task;
+    ParticleEmitter *task;
     s32 i;
 
     if (index == -1) {
@@ -2543,7 +2543,7 @@ void OpSetTaskGravitySpread(KeroFiber *dest, s32 *stack) {
 void OpSetTaskColorSpread(KeroFiber *dest, s32 *stack) {
     TaskOwner *owner = (TaskOwner *) stack[-6];
     s32 index = stack[-5];
-    ParticleTask *task;
+    ParticleEmitter *task;
     s32 i;
 
     if (index == -1) {
@@ -2676,8 +2676,8 @@ void OpFillBurstPoolFromShape(KeroFiber *dest, s32 *stack) {
  * OpSetTaskRadius it takes no -1 and does not check for a NULL task.
  */
 void OpSetIndexedTaskRadius(KeroFiber *dest, s32 *stack) {
-    ParticleTask **channels = ((TaskOwner *) stack[-3])->tasks;
-    ParticleTask *target = channels[stack[-2]];
+    ParticleEmitter **channels = ((TaskOwner *) stack[-3])->tasks;
+    ParticleEmitter *target = channels[stack[-2]];
 
     target->radius = *(f32 *) &stack[-1];
 }

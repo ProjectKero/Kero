@@ -21,7 +21,7 @@
 #include "game/ParticleTasks.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/FrogMovement.h"
 #include "game/ShapeSkinning.h"
 #include "game/ModelExtraData.h"
@@ -141,7 +141,7 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
     actor->extentMax.y = -FLT_MAX;
     actor->extentMax.z = -FLT_MAX;
     for (i = 0; i < 4; i++) {
-        ParticleTask *pool = actor->particleTasks[i];
+        ParticleEmitter *pool = actor->particleTasks[i];
 
         if (pool != NULL) {
             if (pool->flags & PARTICLE_TASK_LOCAL_SPACE) {

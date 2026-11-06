@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/ParticleTemplate.h"
 
 void OpGetActorPose(KeroFiber *dest, s32 *stack);
@@ -90,7 +90,7 @@ void OpClearTaskFlags(KeroFiber *dest, s32 *stack);
 void OpSetTaskFlags(KeroFiber *dest, s32 *stack);
 void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *stack);
 void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack);
-void ApplySpawnTemplateToTask(ParticleTask *task, ParticleTemplate *tmpl);
+void ApplySpawnTemplateToTask(ParticleEmitter *task, ParticleTemplate *tmpl);
 void OpFloatToIntCast(KeroFiber *dest, s32 *stack);
 void OpIntToFloat(KeroFiber *ctx, s32 *stack);
 void OpFloatDiv(KeroFiber *dest, s32 *stack);

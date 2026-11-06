@@ -4,7 +4,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/ModelNodeDraw.h"
 #include "game/RenderPipeline.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
@@ -20,7 +20,7 @@
  * @note Size: 0x2F0
  * @note Match: 100%
  *
- * Draw callback of a particle task (ParticleTask, 0x70-byte particles) that
+ * Draw callback of a particle task (ParticleEmitter, 0x70-byte particles) that
  * shows each live particle as a vertical line: from its position down by its
  * size, in its colour. Fog and lighting are switched off and additive-style
  * blending on while it draws.
@@ -34,12 +34,12 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
     s32 i;
     TaskParticle *p;
 
-    if (((ParticleTask *) item)->liveCount > 0) {
+    if (((ParticleEmitter *) item)->liveCount > 0) {
         Mtx44Identity(channelMtx.m);
         SetChannelMtx(RS_MTX_MODEL, channelMtx.m);
         GetChannelMtx(1, channelMtx.m);
         TransposeMtx44InPlace(channelMtx.m);
-        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogOn);
@@ -64,8 +64,8 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         FlushChannelState();
-        p = ((ParticleTask *) item)->particles;
-        for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
+        p = ((ParticleEmitter *) item)->particles;
+        for (i = 0; i < ((ParticleEmitter *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
                 QuantizeColor4f(packed, p->color);
                 *(u32 *) color = *(u32 *) packed;

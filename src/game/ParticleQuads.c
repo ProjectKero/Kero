@@ -9,7 +9,7 @@
 #include "game/RenderPipeline.h"
 #include "game/ParticleQuads.h"
 #include "game/Mtx44.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/ParticleTasks.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
@@ -52,7 +52,7 @@ static inline void DrawParticleQuad(f32 (*quad)[3], u8 *color) {
  * @note Size: 0x478
  * @note Match: 100%
  *
- * Draw callback of a ParticleTask whose particles are textured camera-facing
+ * Draw callback of a ParticleEmitter whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
  * turned by two times pi times (`roll` + facing). `facing` is the dot product
  * of the direction from the node's origin to the particle with the direction
@@ -78,7 +78,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
     s32 i;
     TaskParticle *p;
 
-    if (((ParticleTask *) item)->liveCount > 0) {
+    if (((ParticleEmitter *) item)->liveCount > 0) {
         Mtx44Identity(cameraMtx.m);
         SetChannelMtx(RS_MTX_MODEL, cameraMtx.m);
         GetChannelMtx(1, cameraMtx.m);
@@ -90,7 +90,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
         TransformPoint(&eyeLocal, &view->camera.eye, worldMtx.m);
         RotYToMtx44(worldMtx.m, 0.34906587f);
         RotatePoint(&eyeLocal, &eyeLocal, worldMtx.m);
-        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         fogWasOn = BeginAdditiveParticleDraw(item);
@@ -99,8 +99,8 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        p = ((ParticleTask *) item)->particles;
-        for (i = 0; i < ((ParticleTask *) item)->liveCount; i++, p++) {
+        p = ((ParticleEmitter *) item)->particles;
+        for (i = 0; i < ((ParticleEmitter *) item)->liveCount; i++, p++) {
             f32 facing;
             f32 fade;
             f32 size;
@@ -111,7 +111,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             NormalizeVec3Into(&toEmitter, &p->pos);
             facing = DotVec(&toEmitter, &eyeDelta);
             if (facing <= 0.0f) {
-                ((ParticleTask *) item)->flipbookFrame = (((ParticleTask *) item)->flipbookFrame + 1) & 3;
+                ((ParticleEmitter *) item)->flipbookFrame = (((ParticleEmitter *) item)->flipbookFrame + 1) & 3;
                 continue;
             }
             fade = facing * facing;
@@ -134,7 +134,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             quad[3][0] = -b;
             quad[3][1] = -a;
             quad[3][2] = 0.0f;
-            if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+            if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                 TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
             } else {
                 cameraMtx.m[3][0] = p->pos.x;
@@ -142,7 +142,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
                 cameraMtx.m[3][2] = p->pos.z;
             }
             TransformPoints(cameraMtx.m, quad, quad, 4);
-            GXSetArray(GX_VA_TEX0, g_ringUvRows[g_flipbookTexCoordIndex[((ParticleTask *) item)->flipbookFrame]], 4);
+            GXSetArray(GX_VA_TEX0, g_ringUvRows[g_flipbookTexCoordIndex[((ParticleEmitter *) item)->flipbookFrame]], 4);
             DrawParticleQuad(quad, color);
         }
         if (fogWasOn != 0) {
@@ -229,7 +229,7 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
  * @note Size: 0x474
  * @note Match: 100%
  *
- * Draw callback of a ParticleTask whose particles are textured camera-facing
+ * Draw callback of a ParticleEmitter whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
  * turned by two times pi times (`roll` + facing), where `facing` is the dot
  * product of the direction from the emitter to the particle with the direction
@@ -255,7 +255,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
     s32 i;
     TaskParticle *p;
 
-    if (((ParticleTask *) item)->liveCount > 0) {
+    if (((ParticleEmitter *) item)->liveCount > 0) {
         Mtx44Identity(cameraMtx.m);
         SetChannelMtx(RS_MTX_MODEL, cameraMtx.m);
         GetChannelMtx(1, cameraMtx.m);
@@ -265,7 +265,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
         TransposeMtx44InPlace(cameraMtx.m);
         BuildNodeWorldToLocalMtx(worldMtx.m, node);
         TransformPoint(&eyeLocal, &view->camera.eye, worldMtx.m);
-        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         fogWasOn = BeginAdditiveParticleDraw(item);
@@ -274,9 +274,9 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleTask *) item)->vertexArray], 4);
-        p = ((ParticleTask *) item)->particles;
-        for (i = 0; i < ((ParticleTask *) item)->liveCount; i++, p++) {
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->vertexArray], 4);
+        p = ((ParticleEmitter *) item)->particles;
+        for (i = 0; i < ((ParticleEmitter *) item)->liveCount; i++, p++) {
             f32 facing;
             f32 fade;
             f32 size;
@@ -284,7 +284,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
             f32 a;
 
             ComputeNormalizedXZDelta(&eyeDelta, &p->pos, &eyeLocal);
-            SubVecXZ(&toEmitter, &p->pos, &((ParticleTask *) item)->pos);
+            SubVecXZ(&toEmitter, &p->pos, &((ParticleEmitter *) item)->pos);
             NormalizeVec3(&toEmitter);
             facing = DotVec(&toEmitter, &eyeDelta);
             fade = facing * facing;
@@ -307,7 +307,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
             quad[3][0] = -b;
             quad[3][1] = -a;
             quad[3][2] = 0.0f;
-            if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+            if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                 TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
             } else {
                 cameraMtx.m[3][0] = p->pos.x;
@@ -331,7 +331,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
  * @note Size: 0x45C
  * @note Match: 100%
  *
- * Draw callback of a ParticleTask whose particles are textured camera-facing
+ * Draw callback of a ParticleEmitter whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
  * always turned, by two times pi times (`roll` + 1). Color and size are both
  * scaled by a fade (1 * 1, a leftover of a variant that faded them), and the
@@ -355,7 +355,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
     s32 i;
     TaskParticle *p;
 
-    if (((ParticleTask *) item)->liveCount > 0) {
+    if (((ParticleEmitter *) item)->liveCount > 0) {
         Mtx44Identity(cameraMtx.m);
         SetChannelMtx(RS_MTX_MODEL, cameraMtx.m);
         GetChannelMtx(1, cameraMtx.m);
@@ -365,7 +365,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
         TransposeMtx44InPlace(cameraMtx.m);
         BuildNodeWorldToLocalMtx(worldMtx.m, node);
         TransformPoint(&eyeLocal, &view->camera.eye, worldMtx.m);
-        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         fogWasOn = BeginAdditiveParticleDraw(item);
@@ -374,9 +374,9 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleTask *) item)->vertexArray], 4);
-        p = ((ParticleTask *) item)->particles;
-        for (i = 0; i < ((ParticleTask *) item)->liveCount; i++, p++) {
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->vertexArray], 4);
+        p = ((ParticleEmitter *) item)->particles;
+        for (i = 0; i < ((ParticleEmitter *) item)->liveCount; i++, p++) {
             f32 facing;
             f32 fade;
             f32 size;
@@ -384,7 +384,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
             f32 a;
 
             ComputeNormalizedXZDelta(&eyeDelta, &p->pos, &eyeLocal);
-            SubVecXZ(&toEmitter, &p->pos, &((ParticleTask *) item)->pos);
+            SubVecXZ(&toEmitter, &p->pos, &((ParticleEmitter *) item)->pos);
             NormalizeVec3(&toEmitter);
             facing = 1.0f;
             fade = facing * facing;
@@ -407,7 +407,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
             quad[3][0] = -b;
             quad[3][1] = -a;
             quad[3][2] = 0.0f;
-            if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+            if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                 TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
             } else {
                 cameraMtx.m[3][0] = p->pos.x;

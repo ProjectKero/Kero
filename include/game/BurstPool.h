@@ -16,7 +16,7 @@ typedef struct BurstParticle {
     f32 values[4];   /* 0x40: integrated from the pool's ranges */
     u8 pad50[0x68 - 0x50];
     f32 random;      /* 0x68 */
-    u8 rollRateHi;   /* 0x6C: cleared when filled; the high byte of a ParticleTask particle's rollRate, so probably stops the spin */
+    u8 rollRateHi;   /* 0x6C: cleared when filled; the high byte of a ParticleEmitter particle's rollRate, so probably stops the spin */
 } BurstParticle;
 
 /* A particle pool an actor's shape can fill with one particle per point

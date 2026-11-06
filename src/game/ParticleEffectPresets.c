@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/GameState.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/ParticleTasks.h"
 #include "game/PsVec.h"
 #include "game/TrigPoly.h"
@@ -21,7 +21,7 @@
  * emitAccum and, for each free slot it starts, places the particle at a
  * random point of the way the emitter moved since the last tick and lets
  * `preset` fill in the rest. Each tick below runs it with its own preset. */
-static inline s32 TickPresetEmitter(ParticleTask *task, f32 dt, void (*preset)(void **, TaskParticle *)) {
+static inline s32 TickPresetEmitter(ParticleEmitter *task, f32 dt, void (*preset)(void **, TaskParticle *)) {
     s32 spawn;
     s32 i;
     f32 owed;
@@ -65,7 +65,7 @@ static inline s32 TickPresetEmitter(ParticleTask *task, f32 dt, void (*preset)(v
 
 /* The effect setup ConfigureInwardHalfScatterEffect and ConfigureOutwardScatterEffect share. */
 static inline void FillScatterEffect(void *task) {
-    ParticleTask *base = task;
+    ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -81,7 +81,7 @@ static inline void FillScatterEffect(void *task) {
 
 /* The effect setup both ConfigureDirtClodDustEffect and ConfigureUnusedDirtClodDustEffect perform. */
 static inline void FillDirtClodDustEffect(void *task) {
-    ParticleTask *base = task;
+    ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -97,7 +97,7 @@ static inline void FillDirtClodDustEffect(void *task) {
 
 /* The effect setup both ConfigureTexturedDirtClodDustEffect and ConfigureUnusedTexturedDirtClodDustEffect perform. */
 static inline void FillTexturedDirtClodDustEffect(void *task) {
-    ParticleTask *base = task;
+    ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -163,7 +163,7 @@ void TickLevelEffectActorTrails(LevelData *level, Scene *scene) {
 void DrawLevelEffectActors(LevelData *level, Scene *scene) {
     s32 i;
     Actor *actor;
-    ParticleTask *item;
+    ParticleEmitter *item;
 
     for (i = 0; i < 4; i++) {
         actor = g_levelData->effectActors[i];
@@ -256,7 +256,7 @@ void InitSmushySmokePreset(void **owner, TaskParticle *record) {
  * +0x3c=2.0f, +0x40=-0.5571429f.
  */
 void ConfigureSmushySmokeEffect(void *task) {
-    ParticleTask *base = task;
+    ParticleEmitter *base = task;
 
     base->vertexArray = 0xd;
     base->emitRate = 0x1e;
@@ -321,7 +321,7 @@ void InitSmushyFlashPreset(void **owner, TaskParticle *record) {
  * +0x3c=1.0f, +0x40=-0.28285715f.
  */
 void ConfigureSmushyFlashEffect(void *task) {
-    ParticleTask *base = task;
+    ParticleEmitter *base = task;
 
     base->vertexArray = 0xd;
     base->emitRate = 0x3c;
@@ -525,7 +525,7 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
  * emitAccum 0.0f, speed 1.0f, no speed spread.
  */
 void ConfigureInwardScatterEffect(void *task) {
-    ParticleTask *base = task;
+    ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -615,7 +615,7 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
  * emitAccum 0.0f, speed 1.0f, no speed spread.
  */
 void ConfigurePlayerChaseEffect(void *task) {
-    ParticleTask *base = task;
+    ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -638,7 +638,7 @@ void ConfigurePlayerChaseEffect(void *task) {
  * the emitter's node on the level's player first.
  */
 s32 TickPlayerChasePreset(void *task, f32 dt) {
-    ((ParticleTask *) task)->bounds->pos = (g_levelData->player)->pos;
+    ((ParticleEmitter *) task)->bounds->pos = (g_levelData->player)->pos;
     return TickPresetEmitter(task, dt, InitPlayerChasePreset);
 }
 

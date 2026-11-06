@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/Scene.h"
 
 void *InitDirtClod(void *ctx, void *dustSource);

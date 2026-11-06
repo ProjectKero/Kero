@@ -3,7 +3,7 @@
 #include <stddef.h>
 
 #include "game/ParticleTasks.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/PsVec.h"
 #include "game/TrailPool.h"
 #include "game/ParticlePools.h"

@@ -6,7 +6,7 @@
 #include "game/Actor.h"
 #include <dolphin/mtx.h>
 #include "game/BlizzardMonsterExtraData.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/Scene.h"
 
 void SetBlizzardMonsterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
@@ -15,8 +15,8 @@ void AddBlizzardMonsterLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angle
 
 void SetParticleRotateHook(Actor *node, s32 index);
 
-/* A ParticleTask hook (see ParticleTask.hook); `dt` is not read. */
-s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 dt);
+/* A ParticleEmitter hook (see ParticleEmitter.hook); `dt` is not read. */
+s32 RotateParticleAboutEmitter(ParticleEmitter *task, TaskParticle *particle, f32 dt);
 
 s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos);
 

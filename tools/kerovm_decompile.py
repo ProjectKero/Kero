@@ -374,7 +374,7 @@ def flag_names(header, prefix):
 
 
 ACTOR_FLAGS = flag_names('include/game/Actor.h', 'ACTOR_FLAG_')
-TASK_FLAGS = flag_names('include/game/ParticleTask.h', 'PARTICLE_TASK_')
+TASK_FLAGS = flag_names('include/game/ParticleEmitter.h', 'PARTICLE_TASK_')
 # handler: (index of its flags argument, flag names)
 FLAG_ARGS = {'SetActorFlags': (1, ACTOR_FLAGS), 'ClearActorFlags': (1, ACTOR_FLAGS),
              'SetTaskFlags': (2, TASK_FLAGS), 'ClearTaskFlags': (2, TASK_FLAGS)}

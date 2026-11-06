@@ -5,19 +5,16 @@
 #include "game/Actor.h"
 #include "game/QuadParticleTask.h"
 #include "game/Scene.h"
-#include "game/ParticleTask.h"
-#include <dolphin/mtx.h>
 #include "game/ParticleEmitter.h"
+#include <dolphin/mtx.h>
 
-struct ParticleTask;
 
 struct QuadParticleTask;
 
-struct ParticleEmitter;
 
-/* The emitter callback of the boxed ParticleTask the event handlers build with
+/* The emitter callback of the boxed ParticleEmitter the event handlers build with
  * AllocParticleTask (see UpdateParticleEmitter for the usual one). */
-s32 UpdateParticleBoxEmitter(struct ParticleTask *task, f32 dt);
+s32 UpdateParticleBoxEmitter(struct ParticleEmitter *task, f32 dt);
 
 void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item);
 

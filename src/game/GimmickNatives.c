@@ -57,7 +57,6 @@
 #include "game/Bomb.h"
 #include "game/ParticleEmitter.h"
 #include "game/QuadParticleTask.h"
-#include "game/ParticleTask.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/ActorSlots.h"
 #include "game/LilyPad.h"
@@ -108,8 +107,8 @@ u32 gap_05_80167D44_data[1] = {
 };
 
 /* Stores `task` in particle node `owner`'s task slot `index`. */
-static inline void SetParticleTask(Actor *owner, s32 index, ParticleTask *task) {
-    ParticleTask **slot = &owner->particleTasks[index];
+static inline void SetParticleTask(Actor *owner, s32 index, ParticleEmitter *task) {
+    ParticleEmitter **slot = &owner->particleTasks[index];
     *slot = task;
 }
 
@@ -674,18 +673,18 @@ void InitTaskFromSpawnTemplate(void *task, EmitterTemplate *tmpl) {
     t->channel3Start = (3.1415927f * tmpl->channel3Start) / 180.0f;
     t->channel3Spread = (3.1415927f * tmpl->channel3Spread) / 180.0f;
     t->channel3End = (3.1415927f * tmpl->channel3End) / 180.0f;
-    t->colorAStart[0] = tmpl->colorAStart[0];
-    t->colorAStart[1] = tmpl->colorAStart[1];
-    t->colorAStart[2] = tmpl->colorAStart[2];
-    t->colorAStart[3] = tmpl->colorAStart[3];
-    t->colorASpread[0] = tmpl->colorASpread[0];
-    t->colorASpread[1] = tmpl->colorASpread[1];
-    t->colorASpread[2] = tmpl->colorASpread[2];
-    t->colorASpread[3] = tmpl->colorASpread[3];
-    t->colorAEnd[0] = tmpl->colorAEnd[0];
-    t->colorAEnd[1] = tmpl->colorAEnd[1];
-    t->colorAEnd[2] = tmpl->colorAEnd[2];
-    t->colorAEnd[3] = tmpl->colorAEnd[3];
+    t->colorStart[0] = tmpl->colorAStart[0];
+    t->colorStart[1] = tmpl->colorAStart[1];
+    t->colorStart[2] = tmpl->colorAStart[2];
+    t->colorStart[3] = tmpl->colorAStart[3];
+    t->colorSpread[0] = tmpl->colorASpread[0];
+    t->colorSpread[1] = tmpl->colorASpread[1];
+    t->colorSpread[2] = tmpl->colorASpread[2];
+    t->colorSpread[3] = tmpl->colorASpread[3];
+    t->colorEnd[0] = tmpl->colorAEnd[0];
+    t->colorEnd[1] = tmpl->colorAEnd[1];
+    t->colorEnd[2] = tmpl->colorAEnd[2];
+    t->colorEnd[3] = tmpl->colorAEnd[3];
     t->colorBStart[0] = tmpl->colorBStart[0];
     t->colorBStart[1] = tmpl->colorBStart[1];
     t->colorBStart[2] = tmpl->colorBStart[2];
@@ -700,7 +699,7 @@ void InitTaskFromSpawnTemplate(void *task, EmitterTemplate *tmpl) {
     t->colorBEnd[3] = tmpl->colorBEnd[3];
 
     for (i = 0; i < t->count; i++) {
-        ((ParticleEmitter *) task)->particles[i].age = -1.0f;
+        ((ParticleEmitter *) task)->channelParticles[i].age = -1.0f;
     }
 }
 
@@ -1762,7 +1761,7 @@ void OpTryPickUpItem(KeroFiber *dest, s32 *stack) {
  */
 void OpSetTaskParticleSpin(KeroFiber *record, s32 *stack) {
     Actor *iterBase = (Actor *) stack[-3];
-    ParticleTask *task;
+    ParticleEmitter *task;
 
     if (iterBase == NULL) {
         return;
@@ -1786,8 +1785,8 @@ void OpSetTaskParticleSpin(KeroFiber *record, s32 *stack) {
  * EaseParticleSize, without a NULL check.
  */
 void OpInstallParticleSizeEase(KeroFiber *dest, s32 *stack) {
-    ParticleTask **channels = ((Actor *) stack[-2])->particleTasks;
-    ParticleTask *target = channels[stack[-1]];
+    ParticleEmitter **channels = ((Actor *) stack[-2])->particleTasks;
+    ParticleEmitter *target = channels[stack[-1]];
 
     target->hook = (void *) EaseParticleSize;
 }
@@ -1809,7 +1808,7 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
     Actor *axisBase = (Actor *) stack[-5];
     s32 selector = stack[-4];
     AlignedMtx44 mtx;
-    ParticleTask *task;
+    ParticleEmitter *task;
 
     if (iterBase == NULL) {
         return;
@@ -2130,7 +2129,7 @@ void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, s32 *stack) {
     Actor *actor = (Actor *) stack[-1];
 
     if (actor != NULL) {
-        ParticleTask *task = AllocParticleTask(stack[-3], &base->pos, NULL, 0, 0x70);
+        ParticleEmitter *task = AllocParticleTask(stack[-3], &base->pos, NULL, 0, 0x70);
         SetParticleTask(base, index, task);
 
         if (task != NULL) {
@@ -2168,7 +2167,7 @@ void OpSpawnQuadParticleTask(KeroFiber *record, s32 *stack) {
     if (actor != NULL) {
         f32 k2;
         QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
-        SetParticleTask(base, index, (ParticleTask *) task);
+        SetParticleTask(base, index, (ParticleEmitter *) task);
 
         if (task != NULL) {
             QuadParticleTemplate *tmpl;
@@ -2265,7 +2264,7 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
     if (actor != NULL) {
         f32 k2;
         QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
-        SetParticleTask(base, index, (ParticleTask *) task);
+        SetParticleTask(base, index, (ParticleEmitter *) task);
 
         if (task != NULL) {
             QuadParticleTemplate *tmpl;
@@ -2358,7 +2357,7 @@ void OpSetTaskCone(KeroFiber *dest, s32 *stack) {
 void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, s32 *stack) {
     Actor *base = (Actor *) stack[-4];
     s32 index = stack[-3];
-    ParticleTask *task = AllocParticleTask(stack[-2], &base->pos, (ParticleTaskTickFn) UpdateParticleBoxEmitter, 0, 0x70);
+    ParticleEmitter *task = AllocParticleTask(stack[-2], &base->pos, (ParticleTaskTickFn) UpdateParticleBoxEmitter, 0, 0x70);
     Actor *src;
     SetParticleTask(base, index, task);
 

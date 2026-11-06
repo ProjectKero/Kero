@@ -3,9 +3,9 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 
-/* The spawn template ApplySpawnTemplateToTask copies into a ParticleTask
+/* The spawn template ApplySpawnTemplateToTask copies into a ParticleEmitter
  * (an event script's relocated entry). */
 typedef struct ParticleTemplate {
     u8 pad00[4];
@@ -51,7 +51,7 @@ typedef struct PackedParticleTemplate {
 /* An object whose event script drives up to four tasks. */
 typedef struct TaskOwner {
     u8 pad00[0x68];
-    ParticleTask *tasks[4]; /* +0x68 */
+    ParticleEmitter *tasks[4]; /* +0x68 */
 } TaskOwner;
 
 #endif

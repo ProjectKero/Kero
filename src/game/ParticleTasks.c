@@ -8,7 +8,7 @@
 #include "game/ParticleTasks.h"
 #include "game/ParticleTaskManager.h"
 #include "game/MathConstants.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/PsVec.h"
 #include "game/Vec3Math.h"
 #include "perlin/noise.h"
@@ -55,7 +55,7 @@ f32 RandomSpreadClamped(f32 value, f32 rate, f32 min, f32 max) {
  * @note Size: 0x700
  * @note Match: 100%
  *
- * Runs a ParticleTask as an emitter. Its own tick, if it has one, goes first
+ * Runs a ParticleEmitter as an emitter. Its own tick, if it has one, goes first
  * (a negative result ends the task and returns 0, zero skips the rest);
  * then the particles are stepped (StepParticleTask) and the emission owed
  * this frame is worked out from emitRate and the unspent fraction in
@@ -67,7 +67,7 @@ f32 RandomSpreadClamped(f32 value, f32 rate, f32 min, f32 max) {
  * and a velocity picked inside the spawn cone and scaled by a drawn speed.
  * Returns 0 if the task's tick ended it, 1 otherwise.
  */
-s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
+s32 UpdateParticleEmitter(ParticleEmitter *task, f32 dt) {
     s32 spawn;
     s32 i;
     f32 owed;
@@ -194,7 +194,7 @@ void ResolveParticleTaskManagerTexture(void *ctx, s32 slot) {
         result = -1;
     }
 
-    ((ParticleTask *) ctx)->texture = result;
+    ((ParticleEmitter *) ctx)->texture = result;
 }
 
 /**
@@ -219,7 +219,7 @@ void ResolveParticleTaskManagerTexture(void *ctx, s32 slot) {
  *
  * Asm: paired-single instructions have no C form.
  */
-s32 StepParticleTask(ParticleTask *task, f32 dt) {
+s32 StepParticleTask(ParticleEmitter *task, f32 dt) {
     register Actor *bounds;
     f32 zero;
     f32 pull;
@@ -443,7 +443,7 @@ void ResetParticleTaskManager(void) {
 }
 
 /* Marks every particle of a fresh task as unborn. */
-static inline void MarkParticlesUnborn(s32 count, ParticleTask *task) {
+static inline void MarkParticlesUnborn(s32 count, ParticleEmitter *task) {
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -453,8 +453,8 @@ static inline void MarkParticlesUnborn(s32 count, ParticleTask *task) {
 
 /* A new task of `count` elements of `stride` bytes after its 0x110-byte header, cleared and set up to
  * run `tick`, or NULL when the heap is full. */
-static inline ParticleTask *NewParticleTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, u32 stride) {
-    ParticleTask *task;
+static inline ParticleEmitter *NewParticleTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, u32 stride) {
+    ParticleEmitter *task;
     u32 size = count * stride + 0x110;
 
     task = Z_Malloc(size);
@@ -508,7 +508,7 @@ void *AllocParticleTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 
 
         for (index = 0; index < maxSlots; index++) {
             if (manager->tasks[index] == NULL) {
-                ParticleTask *task = NewParticleTask(count, initVec, tick, userData, stride);
+                ParticleEmitter *task = NewParticleTask(count, initVec, tick, userData, stride);
 
                 manager->tasks[index] = task;
 
@@ -529,7 +529,7 @@ void *AllocParticleTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 
  * manager's pool, frees it and clears its entry, returning TRUE. Returns
  * FALSE if the manager isn't allocated yet or `task` isn't in the pool.
  */
-BOOL FreeTaskFromPool(ParticleTask *task) {
+BOOL FreeTaskFromPool(ParticleEmitter *task) {
     ParticleTaskManager *manager = g_particleTaskManager;
     s32 count;
     s32 i;

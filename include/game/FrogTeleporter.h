@@ -6,7 +6,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/FrogTeleporterState.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 
 
 struct Actor;

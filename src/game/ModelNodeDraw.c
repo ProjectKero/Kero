@@ -3,7 +3,7 @@
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/Vec3Math.h"
@@ -69,7 +69,7 @@ static inline void BuildNodeViewCorners(SceneView *view, Actor *node, Vec *corne
 /* Queues `item` on the view's depth-sorted draws: at the depth its flags
  * pick from the node's world bounds (computed once, on first use), or at
  * the node's centre. */
-static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleTask *item, Vec *boundsMin,
+static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleEmitter *item, Vec *boundsMin,
                                      Vec *boundsMax, Vec *centre) {
     if (item != NULL && (item->kind != 0 || item->liveCount > 0)) {
         if (item->flags & (PARTICLE_TASK_AT_MIN_Z | PARTICLE_TASK_AT_MAX_Z)) {
@@ -563,7 +563,7 @@ void QueueParticleNodeDraws(SceneView *view, Actor *node, s32 unused) {
  */
 void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
     Vec corners[8];
-    ParticleTask *item;
+    ParticleEmitter *item;
     s32 i;
 
     BuildNodeViewCorners(view, node, corners);

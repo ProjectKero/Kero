@@ -30,7 +30,7 @@ typedef struct QuadParticle {
 
 /* The task body of particles AllocParticleTask makes 0x5C bytes each: a 0x10C-byte
  * header, then `count` particles. The header describes an emitter the way
- * ParticleTask's does; each "x / xSpread" pair is a value and how far a
+ * ParticleEmitter's does; each "x / xSpread" pair is a value and how far a
  * random draw may move it. */
 typedef struct QuadParticleTask {
     Actor *bounds;      /* 0x00: its extents grow to hold every live particle; its position is the emitter's */

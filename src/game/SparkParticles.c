@@ -2,7 +2,7 @@
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/ParticleTasks.h"
 #include "game/GameState.h"
 #include "game/SparkParticles.h"
@@ -36,9 +36,9 @@ PackedCurveKey g_fadingRing1Swell[4] = { { 0.0f, 0, 3, 0.0f, 0.0f, 0.0f }, { 0.0
 PackedCurveKey g_fadingRing1Fade[2] = { { 0.0f, 50, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 60, 0, 0.0f, 0.0f, 0.0f } };
 
 static void InitSparkleLightPool(SparkPool *light, Actor *node);
-static void InitSparkleFlashPool(ParticleTask *task, Actor *node);
-static void InitDustCloudPool(ParticleTask *task, Actor *node);
-static void InitSmokePuffPool(ParticleTask *task, Actor *node);
+static void InitSparkleFlashPool(ParticleEmitter *task, Actor *node);
+static void InitDustCloudPool(ParticleEmitter *task, Actor *node);
+static void InitSmokePuffPool(ParticleEmitter *task, Actor *node);
 
 /**
  * @note Address: 0x80050788
@@ -57,14 +57,14 @@ static void InitSmokePuffPool(ParticleTask *task, Actor *node);
 Actor *SpawnSparkleNode(void) {
     Actor *node = AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
     SparkPool *light;
-    ParticleTask *task;
+    ParticleEmitter *task;
 
     if (node != NULL) {
         light = AllocParticleTask(0x20, NULL, (ParticleTaskTickFn) StepSparkPoolParticles, 0, 0x50);
         if (light != NULL) {
             InitSparkleLightPool(light, node);
         }
-        node->particleTasks[0] = (ParticleTask *) light;
+        node->particleTasks[0] = (ParticleEmitter *) light;
 
         task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickSparkleFlash, 0, 0x70);
         if (task != NULL) {
@@ -339,7 +339,7 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
 }
 
 /* Sets up the sparkle node's flash pool (TickSparkleFlash). */
-static void InitSparkleFlashPool(ParticleTask *task, Actor *node) {
+static void InitSparkleFlashPool(ParticleEmitter *task, Actor *node) {
     task->bounds = node;
     task->emitRate = 0x20;
     task->life = 0.25f;
@@ -375,7 +375,7 @@ static void InitSparkleFlashPool(ParticleTask *task, Actor *node) {
  * counts it down by `dt`; once it runs out, flags the task (bit 0x4) and
  * clamps the timer at 0. Always returns 1.
  */
-s32 TickSparkleFlash(ParticleTask *task, f32 dt) {
+s32 TickSparkleFlash(ParticleEmitter *task, f32 dt) {
     f32 current = task->timer;
     f32 threshold = 0.0f;
 
@@ -458,7 +458,7 @@ void DrawRingStrip(s32 rowIndex, s32 color, f32 outer, f32 inner, f32 height, f3
  * back.
  */
 void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
-    ParticleTask *itemBytes;
+    ParticleEmitter *itemBytes;
     AlignedMtx44 mtx;
     f32 curve;
     f32 sizeA;
@@ -522,7 +522,7 @@ s32 StartSparkleFlash(Actor *actor) {
     Actor *outer = g_levelData->sparkNode;
 
     if (outer != NULL) {
-        ParticleTask *inner = outer->particleTasks[1];
+        ParticleEmitter *inner = outer->particleTasks[1];
 
         inner->pos = actor->pos;
         inner->timer = 0.75f;
@@ -535,7 +535,7 @@ s32 StartSparkleFlash(Actor *actor) {
 }
 
 /* Sets up the sparkle node's dust cloud pool (TickDustCloud). */
-static void InitDustCloudPool(ParticleTask *task, Actor *node) {
+static void InitDustCloudPool(ParticleEmitter *task, Actor *node) {
     task->bounds = node;
     task->emitRate = 0x20;
     task->life = 0.5f;
@@ -575,7 +575,7 @@ static void InitDustCloudPool(ParticleTask *task, Actor *node) {
  * Idle tasks hold AllocParticleTask's identity matrix at +0xA0, so the followed
  * actor is only read while the countdown runs.
  */
-s32 TickDustCloud(ParticleTask *task, f32 dt) {
+s32 TickDustCloud(ParticleEmitter *task, f32 dt) {
     f32 current = task->timer;
     f32 threshold = 0.0f;
     Actor *other;
@@ -630,7 +630,7 @@ s32 PullDustCloudParticles(void *unused, void *particle, f32 t) {
  */
 s32 StartDustCloudAt(void *pos, void *actor, f32 duration) {
     Actor *outer = g_levelData->sparkNode;
-    ParticleTask *inner;
+    ParticleEmitter *inner;
     u16 flags;
     f32 c, b, a;
 
@@ -699,7 +699,7 @@ void StopDustCloud(void) {
     Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {
-        ParticleTask *task = temp->particleTasks[2];
+        ParticleEmitter *task = temp->particleTasks[2];
         u16 flags = task->flags;
 
         if (!(flags & PARTICLE_TASK_PAUSED)) {
@@ -720,7 +720,7 @@ void StopDustCloud(void) {
  */
 s32 StartDustCloud(Actor *actor, f32 duration) {
     Actor *outer = g_levelData->sparkNode;
-    ParticleTask *inner;
+    ParticleEmitter *inner;
     u16 flags;
     f32 d, c, b, a;
 
@@ -758,7 +758,7 @@ s32 StartDustCloud(Actor *actor, f32 duration) {
  * Tick of the sparkle node's smoke puff task: like TickDustCloud, and while
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
  */
-s32 TickSmokePuffs(ParticleTask *task, f32 dt) {
+s32 TickSmokePuffs(ParticleEmitter *task, f32 dt) {
     f32 current = task->timer;
     f32 threshold = 0.0f;
     Actor *other;
@@ -799,7 +799,7 @@ s32 FadeSmokePuffTail(void *self, TaskParticle *f) {
 }
 
 /* Sets up the sparkle node's burst pool (TickSmokePuffs). */
-static void InitSmokePuffPool(ParticleTask *task, Actor *node) {
+static void InitSmokePuffPool(ParticleEmitter *task, Actor *node) {
     task->bounds = node;
     task->emitRate = 8;
     task->life = 0.5f;
@@ -837,7 +837,7 @@ static void InitSmokePuffPool(ParticleTask *task, Actor *node) {
  */
 s32 StartSmokePuffs(void *pos, s32 follow, f32 duration) {
     Actor *outer;
-    ParticleTask *inner;
+    ParticleEmitter *inner;
     u16 *flagsPtr;
     f32 b;
     f32 a;
@@ -874,7 +874,7 @@ void StopSmokePuffs(void) {
     Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {
-        ParticleTask *inner = temp->particleTasks[3];
+        ParticleEmitter *inner = temp->particleTasks[3];
         u16 flags = inner->flags;
 
         if (!(flags & PARTICLE_TASK_PAUSED)) {

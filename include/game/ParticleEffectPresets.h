@@ -2,7 +2,7 @@
 #define GAME_PARTICLEEFFECTPRESETS_H
 
 #include <dolphin/types.h>
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/Actor.h"
 #include "game/GameState.h"
 #include "game/Scene.h"

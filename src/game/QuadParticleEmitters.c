@@ -9,7 +9,7 @@
 #include "game/RenderPipeline.h"
 #include "game/QuadParticleEmitters.h"
 #include "game/QuadParticleTask.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/ParticleTasks.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
@@ -22,7 +22,6 @@
 #include "game/PsVec.h"
 #include "game/fabsf.h"
 #include "game/TevSlotOption.h"
-#include "game/ParticleEmitter.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXStruct.h"
@@ -62,7 +61,7 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
     f32 zero = 0.0f;
     s32 i;
     s32 live = 0;
-    EmitterParticle *particle = emitter->particles;
+    EmitterParticle *particle = emitter->channelParticles;
 
     for (i = 0; i < emitter->count; i++, particle++) {
         if (!(particle->age < zero)) {
@@ -126,7 +125,7 @@ s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
         spawn = 0;
     }
 
-    p = emitter->particles;
+    p = emitter->channelParticles;
     for (i = 0; spawn > 0 && i < emitter->count; i++, p++) {
         f32 invLife;
 
@@ -140,15 +139,15 @@ s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
         p->channel[1].rate = emitter->channel1Rate * invLife;
         p->channel[0].value = RandomSpreadClamped(emitter->channel0Start, emitter->channel0Spread, 0.0f, 50.0f);
         p->channel[0].rate = emitter->channel0Start * invLife;
-        p->colorA[0] = RandomSpreadClamped(emitter->colorAStart[0], emitter->colorASpread[0], 0.0f, 1.0f);
-        p->colorA[1] = RandomSpreadClamped(emitter->colorAStart[1], emitter->colorASpread[1], 0.0f, 1.0f);
-        p->colorA[2] = RandomSpreadClamped(emitter->colorAStart[2], emitter->colorASpread[2], 0.0f, 1.0f);
-        p->colorA[3] = RandomSpreadClamped(emitter->colorAStart[3], emitter->colorASpread[3], 0.0f, 1.0f);
+        p->colorA[0] = RandomSpreadClamped(emitter->colorStart[0], emitter->colorSpread[0], 0.0f, 1.0f);
+        p->colorA[1] = RandomSpreadClamped(emitter->colorStart[1], emitter->colorSpread[1], 0.0f, 1.0f);
+        p->colorA[2] = RandomSpreadClamped(emitter->colorStart[2], emitter->colorSpread[2], 0.0f, 1.0f);
+        p->colorA[3] = RandomSpreadClamped(emitter->colorStart[3], emitter->colorSpread[3], 0.0f, 1.0f);
         p->colorB[0] = RandomSpreadClamped(emitter->colorBStart[0], emitter->colorBSpread[0], 0.0f, 1.0f);
         p->colorB[1] = RandomSpreadClamped(emitter->colorBStart[1], emitter->colorBSpread[1], 0.0f, 1.0f);
         p->colorB[2] = RandomSpreadClamped(emitter->colorBStart[2], emitter->colorBSpread[2], 0.0f, 1.0f);
         p->colorB[3] = RandomSpreadClamped(emitter->colorBStart[3], emitter->colorBSpread[3], 0.0f, 1.0f);
-        SubScaleFloat4(p->colorAStep, emitter->colorAEnd, p->colorA, invLife);
+        SubScaleFloat4(p->colorAStep, emitter->colorEnd, p->colorA, invLife);
         SubScaleFloat4(p->colorBStep, emitter->colorBEnd, p->colorB, invLife);
         p->channel[3].value = RandomSpreadClamped(emitter->channel3Start, emitter->channel3Spread, 0.0f, 1.5707964f);
         spawn--;
@@ -187,17 +186,17 @@ s32 SetParticleQuadBlendState(void *ctx) {
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
 
-    if (((ParticleTask *) ctx)->vertexArray == 0) {
-        BindTexture(((ParticleTask *) ctx)->textureName);
+    if (((ParticleEmitter *) ctx)->vertexArray == 0) {
+        BindTexture(((ParticleEmitter *) ctx)->textureName);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
     } else {
         BindTexture(NO_TEXTURE);
 
-        if ((((ParticleTask *) ctx)->texture + 0x10000) == 0xFFFF) {
-            ResolveParticleTaskManagerTexture(ctx, ((ParticleTask *) ctx)->textureName);
+        if ((((ParticleEmitter *) ctx)->texture + 0x10000) == 0xFFFF) {
+            ResolveParticleTaskManagerTexture(ctx, ((ParticleEmitter *) ctx)->textureName);
         }
 
-        SetTexObjByIndex(0, ((ParticleTask *) ctx)->texture);
+        SetTexObjByIndex(0, ((ParticleEmitter *) ctx)->texture);
         SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -216,7 +215,7 @@ s32 SetParticleQuadBlendState(void *ctx) {
     }
 
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleTask *) ctx)->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleEmitter *) ctx)->flags >> 0xD) & 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -229,7 +228,7 @@ s32 SetParticleQuadBlendState(void *ctx) {
  * @note Size: 0x39C
  * @note Match: 100%
  *
- * Draw callback of a ParticleTask whose particles are camera-facing quads in
+ * Draw callback of a ParticleEmitter whose particles are camera-facing quads in
  * their own color, `size` either side of the particle's position (turned by
  * its `roll` angle when that is not 0), with texture coordinates from the
  * table the task's `vertexArray` row picks (the first table when it is 0).
@@ -249,10 +248,10 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
     s32 i;
     TaskParticle *p;
 
-    if (((ParticleTask *) item)->liveCount > 0) {
+    if (((ParticleEmitter *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetParticleQuadBlendState(item);
-        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -260,13 +259,13 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        if (((ParticleTask *) item)->vertexArray == 0) {
+        if (((ParticleEmitter *) item)->vertexArray == 0) {
             GXSetArray(GX_VA_TEX0, g_quadParticleFullUvs, 4);
         } else {
-            GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleTask *) item)->vertexArray], 4);
+            GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->vertexArray], 4);
         }
-        p = ((ParticleTask *) item)->particles;
-        for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
+        p = ((ParticleEmitter *) item)->particles;
+        for (i = 0; i < ((ParticleEmitter *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
                 packed = QuantizedColor(p->color);
                 if (p->roll) {
@@ -282,7 +281,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(in, s, s);
                 }
-                if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+                if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;
@@ -725,7 +724,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
  * @note Size: 0x4D8
  * @note Match: 100%
  *
- * An emitter tick for a ParticleTask (the callback AllocParticleTask gets, no tick of
+ * An emitter tick for a ParticleEmitter (the callback AllocParticleTask gets, no tick of
  * its own to run first): steps the particles (StepParticleTask), then starts
  * the ones owed this frame (emitRate and the unspent fraction in emitAccum,
  * none while paused) in free slots. It draws its ranges the way
@@ -734,7 +733,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
  * keeps the box's sides there), not along the way the emitter moved. Always
  * returns 0.
  */
-s32 UpdateParticleBoxEmitter(ParticleTask *task, f32 dt) {
+s32 UpdateParticleBoxEmitter(ParticleEmitter *task, f32 dt) {
     s32 spawn;
     s32 i;
     f32 owed;

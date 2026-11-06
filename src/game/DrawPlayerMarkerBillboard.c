@@ -13,7 +13,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/ParticleTasks.h"
 #include "game/ParticleEffectPresets.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/VertexFormats.h"
 
@@ -60,8 +60,8 @@ ParticleTaskKind g_particleTaskKinds[10] = {
  * particles starting at `initPos`, attaches it to `bounds`, and runs the
  * preset's configure hook on it.
  */
-ParticleTask *AllocParticleTaskFromPreset(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
-    ParticleTask *task = AllocParticleTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);
+ParticleEmitter *AllocParticleTaskFromPreset(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
+    ParticleEmitter *task = AllocParticleTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);
 
     task->bounds = bounds;
 

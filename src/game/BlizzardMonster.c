@@ -4,7 +4,7 @@
 #include "game/ActorCode.h"
 #include "game/BlizzardMonster.h"
 #include "game/Actor.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/MathConstants.h"
 #include "game/BlizzardMonsterExtraData.h"
 #include "game/StickWiggle.h"
@@ -980,7 +980,7 @@ s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos) {
  * step (cos 0.956305, sin 0.292372, about 17 degrees), and turns its
  * velocity by the same step. Always returns 1.
  */
-s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 dt) {
+s32 RotateParticleAboutEmitter(ParticleEmitter *task, TaskParticle *particle, f32 dt) {
     f32 c = 0.956305f;
     f32 s = 0.292372f;
     f32 dx = particle->pos.x - task->pos.x;
@@ -1006,7 +1006,7 @@ s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 d
  * RotateParticleAboutEmitter.
  */
 void SetParticleRotateHook(Actor *node, s32 index) {
-    ParticleTask *task = node->particleTasks[index];
+    ParticleEmitter *task = node->particleTasks[index];
 
     task->hook = RotateParticleAboutEmitter;
 }

@@ -7,7 +7,7 @@
 #include "game/ModelNodeDraw.h"
 #include "game/RenderPipeline.h"
 #include "game/FrogTeleporter.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
@@ -570,7 +570,7 @@ static inline s32 SharedStopTeleportEntryParticles(void *ctx) {
     }
     sub = ((Actor *) owner)->particleTasks[0];
     if (sub != NULL) {
-        ((ParticleTask *) sub)->flags |= PARTICLE_TASK_PAUSED;
+        ((ParticleEmitter *) sub)->flags |= PARTICLE_TASK_PAUSED;
     }
     return 0;
 }
@@ -604,7 +604,7 @@ static inline s32 SharedAreTeleportEntryParticlesDone(void *ctx) {
     if (sub == NULL) {
         return TRUE;
     }
-    return ((ParticleTask *) sub)->liveCount == 0;
+    return ((ParticleEmitter *) sub)->liveCount == 0;
 }
 
 /**
@@ -745,7 +745,7 @@ void AddPerpendicularXZ(Actor *origin, Vec *point, Vec *out) {
 /* Sets the untextured, alpha-tested, blended, unlit state the colour quads
  * draw with, writing depth per the task's flag 0x2000. Returns whether fog
  * was on (it is switched off). */
-static inline s32 SetColorQuadBlendState(ParticleTask *task) {
+static inline s32 SetColorQuadBlendState(ParticleEmitter *task) {
     u32 fogWasOn;
 
     GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, (s32 *) &fogWasOn);
@@ -779,7 +779,7 @@ static inline s32 SetColorQuadBlendState(ParticleTask *task) {
  * @note Size: 0x45C
  * @note Match: 100%
  *
- * Draw callback of a ParticleTask whose particles are plain camera-facing quads
+ * Draw callback of a ParticleEmitter whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's
  * position, turned by its `roll` angle when that is not 0. Fog and lighting
  * are off and the blend is the usual source alpha one while it draws; Z is
@@ -799,21 +799,21 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
     s32 i;
     TaskParticle *p;
 
-    if (((ParticleTask *) item)->liveCount > 0) {
+    if (((ParticleEmitter *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetColorQuadBlendState(item);
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
         }
-        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         FlushChannelState();
-        p = ((ParticleTask *) item)->particles;
-        for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
+        p = ((ParticleEmitter *) item)->particles;
+        for (i = 0; i < ((ParticleEmitter *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
                 packed = QuantizedColor(p->color);
                 if (p->roll) {
@@ -829,7 +829,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(in, s, s);
                 }
-                if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+                if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;

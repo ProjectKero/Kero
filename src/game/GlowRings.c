@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include "game/GameState.h"
 #include "game/GlowRings.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/AlignedMtx44.h"
 #include "game/RenderPipeline.h"
 #include "game/Mtx44.h"
@@ -67,7 +67,7 @@ Actor *SpawnGlowRingNode(void) {
     Actor *node = AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
 
     if (node != NULL) {
-        ParticleTask *task = AllocParticleTask(0x40, 0, (ParticleTaskTickFn) TickFadeOutCountdown, 0, 0x70);
+        ParticleEmitter *task = AllocParticleTask(0x40, 0, (ParticleTaskTickFn) TickFadeOutCountdown, 0, 0x70);
 
         if (task != NULL) {
             task->bounds = node;
@@ -236,12 +236,12 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
     f32 blend;
     s32 fog;
 
-    if (((ParticleTask *) rawItem)->timer > 0.0f) {
-        age = 0.5f * (2.0f - ((ParticleTask *) rawItem)->timer);
+    if (((ParticleEmitter *) rawItem)->timer > 0.0f) {
+        age = 0.5f * (2.0f - ((ParticleEmitter *) rawItem)->timer);
         Mtx44Identity(mtx.m);
-        mtx.m[3][0] = ((ParticleTask *) rawItem)->pos.x;
-        mtx.m[3][1] = ((ParticleTask *) rawItem)->pos.y;
-        mtx.m[3][2] = ((ParticleTask *) rawItem)->pos.z;
+        mtx.m[3][0] = ((ParticleEmitter *) rawItem)->pos.x;
+        mtx.m[3][1] = ((ParticleEmitter *) rawItem)->pos.y;
+        mtx.m[3][2] = ((ParticleEmitter *) rawItem)->pos.z;
         SetChannelMtx(RS_MTX_MODEL, mtx.m);
         fog = BeginAdditiveParticleDraw(rawItem);
         fade = EvaluatePackedCurve(g_glowRing0Fade, 4, age);
@@ -283,7 +283,7 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
  * subtracts `delta` from it, clamping back up to the floor if it
  * undershoots. Always returns 0.
  */
-s32 TickFadeOutCountdown(ParticleTask *base, f32 delta) {
+s32 TickFadeOutCountdown(ParticleEmitter *base, f32 delta) {
     if (base->timer > 0.0f) {
         base->timer -= delta;
         if (base->timer < 0.0f) {
@@ -305,7 +305,7 @@ s32 ShowGlowRingsAt(Vec *pos, f32 unused) {
     Actor *node = g_levelData->glowRingNode;
 
     if (node != NULL) {
-        ParticleTask *task = node->particleTasks[0];
+        ParticleEmitter *task = node->particleTasks[0];
 
         task->pos = *pos;
         task->timer = 2.0f;

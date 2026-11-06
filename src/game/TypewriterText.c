@@ -2,7 +2,7 @@
 #include <string.h>
 
 #include "game/TypewriterText.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/TrigPoly.h"
 #include "game/TextLayout.h"
 #include "game/RenderPipeline.h"
@@ -296,14 +296,14 @@ s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt) {
  * @note Size: 0x74
  * @note Match: 100%
  *
- * A ParticleTask hook (installed by OpInstallParticleSizeEase):
+ * A ParticleEmitter hook (installed by OpInstallParticleSizeEase):
  * t = SinPoly(pi/2 * particle lifetime / age), then sets the particle's
  * size to the task's size + (sizeEnd - size) * t. Always returns 1.
  */
 s32 EaseParticleSize(void *ctx, f32 *out) {
-    f32 start = ((ParticleTask *) ctx)->size;
+    f32 start = ((ParticleEmitter *) ctx)->size;
     f32 eased = SinPoly((PI_F / 2.0f) * (((TaskParticle *) out)->lifetime / ((TaskParticle *) out)->age));
-    f32 end = ((ParticleTask *) ctx)->sizeEnd;
+    f32 end = ((ParticleEmitter *) ctx)->sizeEnd;
 
     f32 delta = end - start;
     ((TaskParticle *) out)->size = delta * eased + start;

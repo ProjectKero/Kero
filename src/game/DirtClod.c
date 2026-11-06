@@ -10,7 +10,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/ModelNodeDraw.h"
 #include "game/DirtClod.h"
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
 #include "game/TrigPoly.h"
@@ -111,7 +111,7 @@ s32 TickDirtClod(Scene *scene, Actor *actor) {
  */
 s32 StopDirtClodDust(void *ctx) {
     Actor *emitter = ((Actor *) ctx)->child;
-    ParticleTask *item;
+    ParticleEmitter *item;
 
     if (emitter == NULL) {
         return 0;
@@ -133,7 +133,7 @@ s32 StopDirtClodDust(void *ctx) {
  */
 s32 IsDirtClodDustDone(void *ctx) {
     Actor *emitter = ((Actor *) ctx)->child;
-    ParticleTask *item;
+    ParticleEmitter *item;
 
     if (emitter == NULL) {
         return 1;
@@ -188,7 +188,7 @@ static void PuffDirtClodDust(Actor *actor) {
     DirtClodExtraData *self = actor->extraData;
     Actor *emitter;
     Actor *carrier;
-    ParticleTask *task;
+    ParticleEmitter *task;
 
     emitter = SpawnFollowAnimation(actor, 0.0f, 0.5f, 0.0f);
     emitter->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
@@ -208,7 +208,7 @@ static void PuffDirtClodDust(Actor *actor) {
 /* Sets the alpha-tested, blended, unlit state the billboards draw with,
  * bound to the owner's texture, with depth writes per the task's flag 0x2000.
  * Returns whether fog was on (it is switched off). */
-static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *owner) {
+static inline s32 SetBillboardBlendState(ParticleEmitter *task, DirtClodExtraData *owner) {
     s32 fogWasOn;
 
     GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
@@ -235,7 +235,7 @@ static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *
  * @note Size: 0x460
  * @note Match: 100%
  *
- * Draw callback of a ParticleTask whose particles are drawn as plain white
+ * Draw callback of a ParticleEmitter whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,
  * turned by its `roll` angle when that is not 0, with the whole texture on
  * each. The texture is the one in the extra data of the node's owner (two
@@ -254,10 +254,10 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
 
     owner = **(Actor ***) node;
 
-    if (((ParticleTask *) item)->liveCount > 0) {
+    if (((ParticleEmitter *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetBillboardBlendState(item, owner->extraData);
-        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -265,8 +265,8 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
         FlushChannelState();
-        p = ((ParticleTask *) item)->particles;
-        for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
+        p = ((ParticleEmitter *) item)->particles;
+        for (i = 0; i < ((ParticleEmitter *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
                 PackedColor color;
 
@@ -287,7 +287,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(in, s, s);
                 }
-                if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+                if (((ParticleEmitter *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;

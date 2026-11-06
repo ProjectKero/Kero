@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 
-#include "game/ParticleTask.h"
+#include "game/ParticleEmitter.h"
 #include "game/Actor.h"
 #include "game/ActorTreeOps.h"
 #include "game/FollowAnimation.h"
@@ -356,7 +356,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
  */
 s32 PauseEmitterTasks(void *ctx) {
     Actor *emitter = ((Actor *) ctx)->child;
-    ParticleTask *item;
+    ParticleEmitter *item;
 
     if (emitter == NULL) {
         return 0;
@@ -383,8 +383,8 @@ s32 PauseEmitterTasks(void *ctx) {
  */
 s32 AreEmitterTasksIdle(void *owner) {
     Actor *emitter = ((Actor *) owner)->child;
-    ParticleTask *a;
-    ParticleTask *b;
+    ParticleEmitter *a;
+    ParticleEmitter *b;
     s32 total = 0;
 
     if (emitter == NULL) {

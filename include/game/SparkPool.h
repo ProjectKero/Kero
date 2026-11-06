@@ -35,7 +35,7 @@ typedef struct SparkPool {
     Actor *bounds;       /* 0x00: its extents grow to hold every live particle */
     u32 texture;         /* 0x04: -1 until ResolveParticleTaskManagerTexture finds it */
     u16 textureName;     /* 0x08 */
-    u16 vertexArray;     /* 0x0A: as ParticleTask.vertexArray */
+    u16 vertexArray;     /* 0x0A: as ParticleEmitter.vertexArray */
     u16 kind;            /* 0x0C: index in the particle-item draw table */
     s16 count;           /* 0x0E: slots in `particles` */
     u8 pad10[0x18 - 0x10];
