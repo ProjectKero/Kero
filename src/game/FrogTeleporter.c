@@ -293,6 +293,114 @@ static inline void SettleFrogOntoTeleporter(Actor *actor, FrogTeleporterState *s
     }
 }
 
+/* Spawns the follow marker at the player and its entry particles (preset 2),
+ * which stop after a second. */
+static inline void SpawnTeleportEntryMarker(Actor *actor, Actor *player) {
+    Actor *marker;
+    Actor *carrier;
+
+    marker = SpawnFollowAnimation(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
+    marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    marker->flags |= ACTOR_FLAG_DYNAMIC;
+    carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
+    carrier->particleTasks[0] = AllocParticleTaskFromPreset(carrier, 2, 0x200, &marker->pos, marker);
+    carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    carrier->flags |= ACTOR_FLAG_DYNAMIC;
+    StartFollowLimitTimer(marker, 1.0f, StopTeleportEntryParticles, AreTeleportEntryParticlesDone);
+}
+
+/* Spawns the follow marker at the player with its spiral particles (preset 4). */
+static inline Actor *SpawnTeleportSpiralMarker(Actor *actor, Actor *player) {
+    Actor *marker;
+    Actor *carrier;
+
+    marker = SpawnFollowAnimation(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
+    marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    marker->flags |= ACTOR_FLAG_DYNAMIC;
+    carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
+    carrier->particleTasks[0] = AllocParticleTaskFromPreset(carrier, 4, 0x200, &marker->pos, marker);
+    carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    carrier->flags |= ACTOR_FLAG_DYNAMIC;
+    return marker;
+}
+
+/* TickFrogTeleporter, FROG_TELEPORTER_WAIT: once the player is grabbed here,
+ * spawns the entry marker and carries the player. */
+static inline void TickFrogTeleporterWait(Scene *scene, Actor *actor, FrogTeleporterState *state) {
+    Actor *player = g_levelData->player;
+
+    if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && state->armed != 0) {
+        ModelExtraData *playerExtra = player->extraData;
+
+        if (playerExtra->pose == MOVEMENT_POSE_GRABBED) {
+            SpawnTeleportEntryMarker(actor, player);
+            switch (state->courseGroup) {
+            case 1:
+                PlaySfxAtPositionB(SFX_LAND_ROUGH_GROUND, &actor->pos, 20.0f);
+                break;
+            }
+            playerExtra->pose = MOVEMENT_POSE_CARRIED;
+            state->mode = FROG_TELEPORTER_SETTLE;
+            state->launched = 1;
+        }
+    }
+}
+
+/* TickFrogTeleporter, FROG_TELEPORTER_TILT: circles the player in until it
+ * is level with the teleporter, then starts the spiral. */
+static inline void TickFrogTeleporterTilt(Scene *scene, Actor *actor, FrogTeleporterState *state) {
+    f32 cosine;
+    f32 sine;
+    f32 turn;
+    Actor *player;
+
+    player = g_levelData->player;
+    turn = 1.5f * scene->frameDt;
+    if (player->pos.y >= actor->pos.y - 0.05f) {
+        player->pos.y = actor->pos.y;
+        state->startY = player->pos.y;
+        state->follower = SpawnTeleportSpiralMarker(actor, player);
+        state->mode = FROG_TELEPORTER_SPIRAL;
+        SwitchAnimChannel(player, 0x10);
+        switch (state->courseGroup) {
+        case 1:
+            PlaySfxAtPositionB(SFX_LAVATRON_TELEPORT, &actor->pos, 20.0f);
+            break;
+        case 2:
+            PlaySfxAtPositionB(SFX_FROSTICLE_TELEPORT, &actor->pos, 20.0f);
+            break;
+        case 3:
+            PlaySfxAtPositionB(SFX_HYPNOTRON_TELEPORT, &actor->pos, 20.0f);
+            break;
+        default:
+            PlaySfxAtPositionB(SFX_RIBBETOPIA_TELEPORT, &actor->pos, 20.0f);
+            break;
+        }
+        StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) actor, 1);
+    } else {
+        f32 x = state->dirX;
+        f32 z = state->dirZ;
+
+        SinCosPoly(&sine, &cosine, turn);
+        state->dirX = x * cosine + z * sine;
+        state->dirZ = z * cosine - x * sine;
+        player->pos.x = state->dirX * state->orbitRadius + actor->pos.x;
+        player->pos.z = state->dirZ * state->orbitRadius + actor->pos.z;
+        player->pos.y += 0.2f * (actor->pos.y - player->pos.y);
+    }
+}
+
+/* TickFrogTeleporter, FROG_TELEPORTER_COOLDOWN. */
+static inline void TickFrogTeleporterCooldown(Scene *scene, Actor *actor, FrogTeleporterState *state) {
+    Actor *player = g_levelData->player;
+
+    state->timer = state->timer - scene->frameDt;
+    if (player == NULL || state->timer < 0.0f) {
+        state->mode = FROG_TELEPORTER_WAIT;
+        StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) actor, 3);
+    }
+}
+
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
@@ -310,87 +418,18 @@ static inline void SettleFrogOntoTeleporter(Actor *actor, FrogTeleporterState *s
  */
 s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
     FrogTeleporterExtraData *extra = actor->extraData;
-    Actor *player;
-    Actor *carrier;
-    ModelExtraData *playerExtra;
-    Actor *marker;
     FrogTeleporterState *state = &extra->state;
-    f32 turn;
-    f32 sine;
-    f32 cosine;
 
     if (state->paused == 0) {
         switch (state->mode) {
         case FROG_TELEPORTER_WAIT:
-            player = g_levelData->player;
-            if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && state->armed != 0) {
-                playerExtra = player->extraData;
-                if (playerExtra->pose == MOVEMENT_POSE_GRABBED) {
-                    marker = SpawnFollowAnimation(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
-                    marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                    marker->flags |= ACTOR_FLAG_DYNAMIC;
-                    carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
-                    carrier->particleTasks[0] = AllocParticleTaskFromPreset(carrier, 2, 0x200, &marker->pos, marker);
-                    carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                    carrier->flags |= ACTOR_FLAG_DYNAMIC;
-                    StartFollowLimitTimer(marker, 1.0f, StopTeleportEntryParticles, AreTeleportEntryParticlesDone);
-                    switch (state->courseGroup) {
-                    case 1:
-                        PlaySfxAtPositionB(SFX_LAND_ROUGH_GROUND, &actor->pos, 20.0f);
-                        break;
-                    }
-                    playerExtra->pose = MOVEMENT_POSE_CARRIED;
-                    state->mode = FROG_TELEPORTER_SETTLE;
-                    state->launched = 1;
-                }
-            }
+            TickFrogTeleporterWait(scene, actor, state);
             break;
         case FROG_TELEPORTER_SETTLE:
             SettleFrogOntoTeleporter(actor, state, scene);
             break;
         case FROG_TELEPORTER_TILT:
-            player = g_levelData->player;
-            turn = 1.5f * scene->frameDt;
-            if (player->pos.y >= actor->pos.y - 0.05f) {
-                player->pos.y = actor->pos.y;
-                state->startY = player->pos.y;
-                marker = SpawnFollowAnimation(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
-                marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                marker->flags |= ACTOR_FLAG_DYNAMIC;
-                carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
-                carrier->particleTasks[0] = AllocParticleTaskFromPreset(carrier, 4, 0x200, &marker->pos, marker);
-                carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                carrier->flags |= ACTOR_FLAG_DYNAMIC;
-                state->follower = marker;
-                state->mode = FROG_TELEPORTER_SPIRAL;
-                SwitchAnimChannel(player, 0x10);
-                switch (state->courseGroup) {
-                case 1:
-                    PlaySfxAtPositionB(SFX_LAVATRON_TELEPORT, &actor->pos, 20.0f);
-                    break;
-                case 2:
-                    PlaySfxAtPositionB(SFX_FROSTICLE_TELEPORT, &actor->pos, 20.0f);
-                    break;
-                case 3:
-                    PlaySfxAtPositionB(SFX_HYPNOTRON_TELEPORT, &actor->pos, 20.0f);
-                    break;
-                default:
-                    PlaySfxAtPositionB(SFX_RIBBETOPIA_TELEPORT, &actor->pos, 20.0f);
-                    break;
-                }
-                StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) actor, 1);
-            } else {
-                f32 z;
-                f32 x = state->dirX;
-                z = state->dirZ;
-
-                SinCosPoly(&sine, &cosine, turn);
-                state->dirX = x * cosine + z * sine;
-                state->dirZ = z * cosine - x * sine;
-                player->pos.x = state->dirX * state->orbitRadius + actor->pos.x;
-                player->pos.z = state->dirZ * state->orbitRadius + actor->pos.z;
-                player->pos.y += 0.2f * (actor->pos.y - player->pos.y);
-            }
+            TickFrogTeleporterTilt(scene, actor, state);
             break;
         case FROG_TELEPORTER_SPIRAL:
             TickFrogTeleporterSpiral(scene, actor, state);
@@ -399,12 +438,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
             LaunchFromFrogTeleporter(scene, actor, state);
             break;
         case FROG_TELEPORTER_COOLDOWN:
-            player = g_levelData->player;
-            state->timer = state->timer - scene->frameDt;
-            if (player == NULL || state->timer < 0.0f) {
-                state->mode = FROG_TELEPORTER_WAIT;
-                StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) actor, 3);
-            }
+            TickFrogTeleporterCooldown(scene, actor, state);
             break;
         }
     }
