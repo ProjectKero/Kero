@@ -278,7 +278,7 @@ def text(names):
 
 PRIM_HAS_COLOR = 0x2
 PRIM_SEPARATE_UVS = 0x80
-PRIM_FACE_TRAILER = 0x200  # an extra u16 after each face's corners (purpose unknown)
+PRIM_FACE_TRAILER = 0x200  # a u16 ground kind after each face's corners (SHAPE_PRIMITIVE_FACE_KINDS; tools/surface_kinds.py)
 
 
 def read_primitive(data, p):
