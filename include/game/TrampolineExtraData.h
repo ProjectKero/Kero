@@ -16,9 +16,20 @@ struct Actor;
 /* TrampolineExtraData.state of a scripted web (code 0x13, TickTargetWeb); Trampoline.c's webs use SPIDERWEB_* above. */
 #define TARGET_WEB_STATE_IDLE 0
 #define TARGET_WEB_STATE_WAIT_LANDING 1 /* a frog is held; waits for it to land on a spoke */
-#define TARGET_WEB_STATE_PRESS 2        /* presses the spoke down along a cosine for 0.8 seconds, then runs event 3 */
+#define TARGET_WEB_STATE_PRESS 2        /* presses the spoke down along a cosine for 0.8 seconds, then runs TARGET_WEB_EVENT_PRESSED */
 #define TARGET_WEB_STATE_LAUNCH 3       /* TickTargetWebLaunch */
 #define TARGET_WEB_STATE_RESET 4        /* puts the web back to rest (also the state after Init) */
+
+/* The message a target web passes its event script (StartKeroEvent's last
+ * argument). The catch messages are the TARGET_WEB_HIT_* side bits. */
+typedef enum TargetWebEvent {
+    TARGET_WEB_EVENT_CATCH_INNER = 1,                    /* a frog is caught within two thirds of the radius */
+    TARGET_WEB_EVENT_CATCH_OUTER = 2,                    /* a frog is caught nearer the edge */
+    TARGET_WEB_EVENT_PRESSED = 3,                        /* the spoke is pressed down; the launch starts */
+    TARGET_WEB_EVENT_LAUNCH_INNER = 4,                   /* the frog is launched after an inner catch */
+    TARGET_WEB_EVENT_LAUNCH_OUTER = 5,                   /* the frog is launched after an outer catch */
+    TARGET_WEB_EVENT_SETTLED = 6                         /* the web's wobble has died down */
+} TargetWebEvent;
 
 /* Actor.extraData of a spiderweb trampoline: a flat ring of 25 points (a
  * centre and three rings of eight spokes, as CreateActorRingShapeRecord

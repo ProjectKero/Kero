@@ -655,7 +655,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                     body->launchSpeed = 5.0f;
                     body->launchAngle = -1.3f;
                 }
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 1);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, BLIZZARD_EVENT_GRAB);
             }
         }
     }
@@ -684,7 +684,7 @@ static inline void ResetBlizzardSteps(BlizzardMonsterBody *body) {
  * involves an body->0xB0/0xB4 coefficient pair. Once the countdown expires,
  * resets the wobble state (0xB8/0xAC/0xC8 to 0, mode bytes 0/3 to 2, 3 u16
  * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
- * StartKeroFiberAt(g_scene->0x44, body->0xF8, (s32) self, 2) - the same
+ * StartKeroFiberAt(g_scene->0x44, body->0xF8, (s32) self, BLIZZARD_EVENT_SWIRL) - the same
  * g_scene->0x44 first-argument shape as StartKeroEvent's dispatch calls
  * (see StartBombGrab). The single caller is TickBlizzardMonster.
  */
@@ -733,7 +733,7 @@ void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     ResetBlizzardSteps(body);
     body->dirX = body->launchDirX;
     body->dirZ = body->launchDirZ;
-    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 2);
+    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, BLIZZARD_EVENT_SWIRL);
 }
 
 /**
@@ -812,7 +812,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
         spreadA = RANDOM_SPREAD(body->speedSpread);
         spreadB = RANDOM_SPREAD(body->angleSpread);
         StartWalkerLaunch(player, &launchDir, body->launchSpeed + spreadA, body->launchAngle + spreadB);
-        StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 3);
+        StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, BLIZZARD_EVENT_BLOW);
         body->holdingPlayer = 0;
     }
 }
@@ -846,7 +846,7 @@ static inline void StartBlizzardState4(BlizzardMonsterBody *body, Actor *actor) 
     body->state = BLIZZARD_STATE_REST;
     ResetBlizzardSteps(body);
     body->restTimer = 5.0f;
-    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 4);
+    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, BLIZZARD_EVENT_REST);
 }
 
 /* Turns the basis row's x toward its z by the (cos, sin) pair and returns the x it had. */

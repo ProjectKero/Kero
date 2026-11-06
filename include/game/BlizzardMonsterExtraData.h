@@ -14,6 +14,14 @@ typedef enum BlizzardMonsterState {
     BLIZZARD_STATE_REST = 4    /* rests five seconds, back to WAIT */
 } BlizzardMonsterState;
 
+/* The message a blizzard monster passes its event script (StartKeroFiberAt's last argument). */
+typedef enum BlizzardMonsterEvent {
+    BLIZZARD_EVENT_GRAB = 1,  /* it takes the player and picks the launch direction */
+    BLIZZARD_EVENT_SWIRL = 2, /* the swirl starts */
+    BLIZZARD_EVENT_BLOW = 3,  /* it blows the player away */
+    BLIZZARD_EVENT_REST = 4   /* the five-second rest starts */
+} BlizzardMonsterEvent;
+
 /* BlizzardMonsterBody.mode: which animation the parts play. */
 typedef enum BlizzardMonsterMode {
     BLIZZARD_MODE_CALM = 0,

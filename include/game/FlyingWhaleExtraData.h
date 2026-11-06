@@ -16,6 +16,14 @@ typedef enum FlyingWhaleState {
     FLYING_WHALE_STATE_RESET = 6    /* end of the path: back to rest (also the state after Init) */
 } FlyingWhaleState;
 
+/* The message a flying whale passes its owner's event script (StartKeroEvent's last argument). */
+typedef enum FlyingWhaleEvent {
+    FLYING_WHALE_EVENT_CATCH = 1,   /* it stops and catches the player */
+    FLYING_WHALE_EVENT_CARRY = 2,   /* the catch animation is over: it flies off along its path */
+    FLYING_WHALE_EVENT_THROWN = 3,  /* it lets go of the player */
+    FLYING_WHALE_EVENT_RUN_END = 4  /* it has run out of path and resets */
+} FlyingWhaleEvent;
+
 /* Actor.extraData of the Flying Whale (code 0x29, ice; InitFlyingWhale): it
  * waits at `home`, picks up a frog that lands on its tour button, carries
  * it round and flings it out. `owner` is the actor that is drawn and moved

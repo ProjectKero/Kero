@@ -177,7 +177,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                             SwitchAnimChannel(player, 0x16);
                             grabbed->flags |= MODEL_ANIM_HOLD;
                         }
-                        StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 1);
+                        StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, CLOUD_EVENT_GRAB);
                     }
                 } else if (IsLevelPlayerWithin(actor, 0.8f)) {
                     extra->phase = CLOUD_PHASE_LAUNCH;
@@ -189,7 +189,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                     } else {
                         PlaySfxAtPositionB(SFX_CLOUD_CATCH, &actor->pos, 20.0f);
                     }
-                    StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 3);
+                    StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, CLOUD_EVENT_TOUCH);
                 }
             }
             break;
@@ -229,15 +229,15 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                         SwitchAnimChannel(player, 0x16);
                         grabbed->flags |= MODEL_ANIM_HOLD;
                     }
-                    StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 1);
+                    StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, CLOUD_EVENT_GRAB);
                 }
             }
             break;
         }
         case CLOUD_PHASE_GRAB_EVENTS:
             extra->phase = CLOUD_PHASE_RELEASE;
-            StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 2);
-            StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 4);
+            StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, CLOUD_EVENT_RELEASE);
+            StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, CLOUD_EVENT_RELEASE_2);
             break;
         case CLOUD_PHASE_RELEASE:
             ((ModelExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_RESTING;

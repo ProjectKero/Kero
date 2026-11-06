@@ -83,7 +83,7 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
     if (remaining < 0.0f) {
         sub->timer = 0.0f;
         sub->amplitude = 0.0f;
-        StartActorEvent(actor, 6);
+        StartActorEvent(actor, TARGET_WEB_EVENT_SETTLED);
         sub->state = TARGET_WEB_STATE_RESET;
         return 1;
     }
@@ -148,9 +148,9 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
 
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (sub->sides & TARGET_WEB_HIT_INNER) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, TARGET_WEB_EVENT_LAUNCH_INNER);
                 } else if (sub->sides & TARGET_WEB_HIT_OUTER) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 5);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, TARGET_WEB_EVENT_LAUNCH_OUTER);
                 }
             }
             sub->sides &= ~(TARGET_WEB_HIT_OUTER | TARGET_WEB_HIT_INNER);
@@ -209,7 +209,7 @@ void TickTargetWeb(Scene *scene, Actor *actor) {
             sub->timer = 0.0f;
             sub->amplitude = sub->depth;
             sub->state = TARGET_WEB_STATE_LAUNCH;
-            StartActorEvent(actor, 3);
+            StartActorEvent(actor, TARGET_WEB_EVENT_PRESSED);
         }
         break;
     }
@@ -231,7 +231,8 @@ void TickTargetWeb(Scene *scene, Actor *actor) {
     }
 }
 
-/* Marks side `side` hit, with its event and sound `sfx`. */
+/* Marks side `side` hit, with its event (the side bit doubles as the
+ * TARGET_WEB_EVENT_CATCH_* message) and sound `sfx`. */
 static inline void HitTargetWebSide(TrampolineExtraData *targetExtra, s32 side, Actor *target, s32 sfx) {
     targetExtra->sides |= side;
     StartActorEvent(target, side);
@@ -290,9 +291,9 @@ s32 HitTargetWeb(Actor *target, Actor *mover, Vec *moverPos) {
             dx += dz * dz;
 
             if (dx < half * half) {
-                HitTargetWebSide(targetExtra, 1, target, SFX_SPIDER_WEB_CATCH_INNER);
+                HitTargetWebSide(targetExtra, TARGET_WEB_HIT_INNER, target, SFX_SPIDER_WEB_CATCH_INNER);
             } else {
-                HitTargetWebSide(targetExtra, 2, target, SFX_SPIDER_WEB_CATCH_OUTER);
+                HitTargetWebSide(targetExtra, TARGET_WEB_HIT_OUTER, target, SFX_SPIDER_WEB_CATCH_OUTER);
             }
 
             target->shapeIndex = g_ringTargetShapeIndex;

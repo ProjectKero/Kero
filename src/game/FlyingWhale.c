@@ -205,7 +205,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, Actor *unused, FlyingWhaleExtraData *
                 ctx->flags &= ~FLYING_WHALE_FLAG_PATH_A;
                 ctx->state = FLYING_WHALE_STATE_CATCH;
                 visual = ctx->owner;
-                StartActorEvent(visual, 1);
+                StartActorEvent(visual, FLYING_WHALE_EVENT_CATCH);
                 PlaySfxAtPositionB(SFX_FLYING_WHALE_STOP_WAIT, &ctx->owner->pos, 50.0f);
                 return 1;
             }
@@ -333,7 +333,7 @@ static inline void TickFlyingWhaleCatch(Scene *scene, Actor *actor, FlyingWhaleE
 
     ownerExtra = PlayFlyingWhaleHoldSound(extra);
     if (ownerExtra->flags & MODEL_ANIM_DONE) {
-        StartActorEvent(extra->owner, 2);
+        StartActorEvent(extra->owner, FLYING_WHALE_EVENT_CARRY);
         extra->pathB[1] = extra->owner->pos;
         StartFlyingWhaleIndex(extra, 1);
         extra->flags |= FLYING_WHALE_FLAG_PATH_B;
@@ -373,9 +373,9 @@ static inline void TickFlyingWhaleReset(Scene *scene, Actor *actor, FlyingWhaleE
     ((ModelExtraData *) extra->owner->extraData)->flags &= ~MODEL_ANIM_HOLD;
 }
 
-/* The owner has run out of path: fires its event 4 and resets. */
+/* The owner has run out of path: fires FLYING_WHALE_EVENT_RUN_END and resets. */
 static inline void EndFlyingWhaleRun(Scene *scene, Actor *actor, FlyingWhaleExtraData *extra) {
-    StartActorEvent(extra->owner, 4);
+    StartActorEvent(extra->owner, FLYING_WHALE_EVENT_RUN_END);
     extra->state &= ~FLYING_WHALE_STATE_THROWN;
     extra->state = FLYING_WHALE_STATE_RESET;
 }
@@ -453,7 +453,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
             extra->state = FLYING_WHALE_STATE_THROWN;
             extra->flags &= ~FLYING_WHALE_FLAG_HOLD_SOUND;
             ownerExtra->flags |= MODEL_ANIM_HOLD;
-            StartActorEvent(extra->owner, 3);
+            StartActorEvent(extra->owner, FLYING_WHALE_EVENT_THROWN);
         }
         break;
     case FLYING_WHALE_STATE_RESET:
