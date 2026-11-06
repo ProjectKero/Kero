@@ -313,6 +313,96 @@ s32 IsModelAnimPastMarker(Actor *actor) {
     }
 }
 
+/* Plays the walker's marker sound once its animation reaches the marker
+ * time (not for walker parts). */
+static inline void PlayWalkerMarkerSfx(Actor *actor, ModelExtraData *extra) {
+    if (actor->subtype != MODEL_MODE_WALKER_PART && extra->markerSfx != 0xFFFF && extra->animTime >= extra->markerTime) {
+        if (extra->modelKind == 0xF || extra->modelKind == 0x10) {
+            PlaySfxAtPositionA(extra->markerSfx, &actor->pos, 100.0f, 0x78);
+        } else {
+            PlaySfxAtPositionB(extra->markerSfx, &actor->pos, 100.0f);
+        }
+        extra->markerSfx = 0xFFFF;
+    }
+}
+
+/* UpdateActorWalker, pose 0: walks while there is a walk request. */
+static inline void UpdateActorWalkerWalk(Actor *actor, ModelExtraData *extra, f32 dt) {
+    ModelExtraData *actorExtra = actor->extraData;
+
+    switch (actorExtra->animIndex) {
+    case 0:
+        if (extra->walkRequest > 0.0f) {
+            SwitchAnimChannel(actor, 1);
+            ((ModelExtraData *) actor->extraData)->pendingAnim = -1;
+            extra->animSpeed = 0.5f * extra->walkRequest + 1.0f;
+        } else {
+            extra->animSpeed = 1.0f;
+        }
+        break;
+    case 1:
+        if (0.0f == extra->walkRequest) {
+            actorExtra->pendingAnim = 0;
+            extra->animSpeed = 1.0f;
+        } else {
+            extra->animSpeed = 0.5f * extra->walkRequest + 1.0f;
+        }
+        break;
+    }
+    AdvanceAnimTimerAndEvaluate(actor, dt);
+    if (fabsf(extra->rootDelta.y) > 1e-07f) {
+        Vec moved;
+
+        ScaleAddVec(&moved, &actor->rot[2], extra->rootDelta.y, &actor->pos);
+        SettleYOnGround(actor, &moved);
+        actor->pos = moved;
+    }
+}
+
+/* UpdateActorWalker, pose 3: the marker animation (glow rings, light fades). */
+static inline void UpdateActorWalkerMarkers(Actor *actor, ModelExtraData *extra, f32 dt) {
+    SceneLightTable *lights = g_scene->lights;
+
+    if (extra->flags & MODEL_POSE_SET) {
+        extra->flags = (extra->flags & ~(MODEL_POSE_SET | MODEL_MARKER4_DONE | MODEL_MARKER1_DONE)) | MODEL_ANIM_HOLD;
+        if (actor->subtype != MODEL_MODE_WALKER_PART) {
+            StartSceneLightFade(lights, 1, 1.0f, 0.0f, 1.0f);
+            StartSceneLightFade(lights, 2, 1.0f, 0.0f, 1.0f);
+        }
+    }
+    if (!(extra->flags & MODEL_MARKER4_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[4]) {
+        if (actor->subtype != MODEL_MODE_WALKER_PART) {
+            ShowGlowRingsAt(&actor->pos, 1.5f);
+            PlaySfxAtPositionB(SFX_GLOW_RINGS_MARKER, &actor->pos, 100.0f);
+        }
+        extra->flags |= MODEL_MARKER4_DONE;
+    }
+    if (!(extra->flags & MODEL_MARKER1_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[1]) {
+        Vec toward;
+        Vec *playerPos = &g_levelData->playerStates[g_levelData->activePlayer].frog->pos;
+
+        ComputeNormalizedDelta(&toward, playerPos, &g_scene->activeView->camera.eye);
+        toward.y += 0.5f;
+        ScaleAddVec(&toward, &toward, 0.5f, playerPos);
+        extra->flags |= MODEL_MARKER1_DONE;
+        if (actor->subtype != MODEL_MODE_WALKER_PART) {
+            RestoreSceneLightColor(lights, 1);
+            RestoreSceneLightColor(lights, 2);
+            StartSceneLightFade(lights, 1, 0.0f, 1.0f, 2.0f);
+            StartSceneLightFade(lights, 2, 0.0f, 1.0f, 2.0f);
+        }
+    }
+    AdvanceAnimTimerAndEvaluate(actor, dt);
+    PlayWalkerMarkerSfx(actor, extra);
+}
+
+/* UpdateActorWalker, poses 2, 4 and 5: a held animation. */
+static inline void UpdateActorWalkerHold(Actor *actor, ModelExtraData *extra, f32 dt) {
+    extra->flags |= MODEL_ANIM_HOLD;
+    AdvanceAnimTimerAndEvaluate(actor, dt);
+    PlayWalkerMarkerSfx(actor, extra);
+}
+
 /**
  * @note Address: 0x8001071C
  * @note Size: 0x470
@@ -331,102 +421,19 @@ s32 IsModelAnimPastMarker(Actor *actor) {
  */
 void UpdateActorWalker(Actor *actor, ModelExtraData *extra, f32 dt) {
     switch (extra->pose) {
-    case 0: {
-        ModelExtraData *actorExtra = actor->extraData;
-
-        switch (actorExtra->animIndex) {
-        case 0:
-            if (extra->walkRequest > 0.0f) {
-                SwitchAnimChannel(actor, 1);
-                ((ModelExtraData *) actor->extraData)->pendingAnim = -1;
-                extra->animSpeed = 0.5f * extra->walkRequest + 1.0f;
-            } else {
-                extra->animSpeed = 1.0f;
-            }
-            break;
-        case 1:
-            if (0.0f == extra->walkRequest) {
-                actorExtra->pendingAnim = 0;
-                extra->animSpeed = 1.0f;
-            } else {
-                extra->animSpeed = 0.5f * extra->walkRequest + 1.0f;
-            }
-            break;
-        }
-        AdvanceAnimTimerAndEvaluate(actor, dt);
-        {
-            f32 forward;
-            f32 forwardAbs = fabsf(forward = extra->rootDelta.y);
-
-            if (forwardAbs > 1e-07f) {
-                Vec moved;
-
-                ScaleAddVec(&moved, &actor->rot[2], forward, &actor->pos);
-                SettleYOnGround(actor, &moved);
-                actor->pos = moved;
-            }
-        }
+    case 0:
+        UpdateActorWalkerWalk(actor, extra, dt);
         break;
-    }
     case 1:
         AdvanceAnimTimerAndEvaluate(actor, dt);
         break;
-    case 3: {
-        SceneLightTable *lights = g_scene->lights;
-
-        if (extra->flags & MODEL_POSE_SET) {
-            extra->flags = (extra->flags & ~(MODEL_POSE_SET | MODEL_MARKER4_DONE | MODEL_MARKER1_DONE)) | MODEL_ANIM_HOLD;
-            if (actor->subtype != MODEL_MODE_WALKER_PART) {
-                StartSceneLightFade(lights, 1, 1.0f, 0.0f, 1.0f);
-                StartSceneLightFade(lights, 2, 1.0f, 0.0f, 1.0f);
-            }
-        }
-        if (!(extra->flags & MODEL_MARKER4_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[4]) {
-            if (actor->subtype != MODEL_MODE_WALKER_PART) {
-                ShowGlowRingsAt(&actor->pos, 1.5f);
-                PlaySfxAtPositionB(SFX_GLOW_RINGS_MARKER, &actor->pos, 100.0f);
-            }
-            extra->flags |= MODEL_MARKER4_DONE;
-        }
-        if (!(extra->flags & MODEL_MARKER1_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[1]) {
-            Vec toward;
-            Vec *playerPos = &g_levelData->playerStates[g_levelData->activePlayer].frog->pos;
-
-            ComputeNormalizedDelta(&toward, playerPos, &g_scene->activeView->camera.eye);
-            toward.y += 0.5f;
-            ScaleAddVec(&toward, &toward, 0.5f, playerPos);
-            extra->flags |= MODEL_MARKER1_DONE;
-            if (actor->subtype != MODEL_MODE_WALKER_PART) {
-                RestoreSceneLightColor(lights, 1);
-                RestoreSceneLightColor(lights, 2);
-                StartSceneLightFade(lights, 1, 0.0f, 1.0f, 2.0f);
-                StartSceneLightFade(lights, 2, 0.0f, 1.0f, 2.0f);
-            }
-        }
-        AdvanceAnimTimerAndEvaluate(actor, dt);
-        if (actor->subtype != MODEL_MODE_WALKER_PART && extra->markerSfx != 0xFFFF && extra->animTime >= extra->markerTime) {
-            if (extra->modelKind == 0xF || extra->modelKind == 0x10) {
-                PlaySfxAtPositionA(extra->markerSfx, &actor->pos, 100.0f, 0x78);
-            } else {
-                PlaySfxAtPositionB(extra->markerSfx, &actor->pos, 100.0f);
-            }
-            extra->markerSfx = 0xFFFF;
-        }
+    case 3:
+        UpdateActorWalkerMarkers(actor, extra, dt);
         break;
-    }
     case 2:
     case 4:
     case 5:
-        extra->flags |= MODEL_ANIM_HOLD;
-        AdvanceAnimTimerAndEvaluate(actor, dt);
-        if (actor->subtype != MODEL_MODE_WALKER_PART && extra->markerSfx != 0xFFFF && extra->animTime >= extra->markerTime) {
-            if (extra->modelKind == 0xF || extra->modelKind == 0x10) {
-                PlaySfxAtPositionA(extra->markerSfx, &actor->pos, 100.0f, 0x78);
-            } else {
-                PlaySfxAtPositionB(extra->markerSfx, &actor->pos, 100.0f);
-            }
-            extra->markerSfx = 0xFFFF;
-        }
+        UpdateActorWalkerHold(actor, extra, dt);
         break;
     case 6:
         AdvanceAnimTimerAndEvaluate(actor, dt);
