@@ -39,7 +39,7 @@
 u16 kRiderAttachPoints[2] = {0, 1};
 f32 kSteerRate = 5.0f;
 
-static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading);
+static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *rider);
 static s32 StepSalamanderPutDown(Scene *scene, Actor *actor, SalamanderExtraData *state);
 static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state);
 
@@ -327,36 +327,39 @@ static inline void StartSalamanderStep(SalamanderExtraData *state, s32 event, s3
 }
 
 /* SALAMANDER_STATE_TURN: turns the creature toward the rider for 0.4 seconds, then starts
- * the carry; `dir` and `heading` are the caller's scratch Vecs. */
-static inline void TurnToRider(Scene *scene, SalamanderExtraData *state, Vec *dir, Vec *heading) {
+ * the carry. */
+static inline void TurnToRider(Scene *scene, SalamanderExtraData *state) {
     Actor *body = state->owner;
     Actor *target = state->rider;
     Vec *rot;
+    Vec dir;
+    Vec heading;
 
     state->timer += scene->frameDt;
     if (state->timer >= 0.4f) {
         StartSalamanderCarry(state);
     } else {
-        SubVecXZ(dir, &target->pos, &body->pos);
-        NormalizeVec3(dir);
-        SteerHeadingToward(heading, body, dir, scene->frameDt);
+        SubVecXZ(&dir, &target->pos, &body->pos);
+        NormalizeVec3(&dir);
+        SteerHeadingToward(&heading, body, &dir, scene->frameDt);
         rot = body->rot;
-        FaceBasisAlong(rot, heading);
+        FaceBasisAlong(rot, &heading);
     }
 }
 
-/* SALAMANDER_STATE_WALK: walks the carried player to `target`; `dir` and `heading` are the
- * caller's scratch Vecs. */
-static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *dir, Vec *heading) {
+/* SALAMANDER_STATE_WALK: walks the carried player to `target`. */
+static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state) {
     Actor *body = state->owner;
     ModelExtraData *bodyExtra = body->extraData;
+    Vec dir;
+    Vec heading;
 
     if (DistSqXZ(&state->target, &body->pos) <= 2.4837759f) {
         bodyExtra->pendingAnim = 4;
     }
-    ComputeNormalizedDelta(dir, &body->pos, &state->target);
-    SteerHeadingToward(heading, body, dir, scene->frameDt);
-    FaceBasisAlong(body->rot, heading);
+    ComputeNormalizedDelta(&dir, &body->pos, &state->target);
+    SteerHeadingToward(&heading, body, &dir, scene->frameDt);
+    FaceBasisAlong(body->rot, &heading);
     if (bodyExtra->animIndex == 4) {
         if (state->sfxEmitter != NULL) {
             ReleaseActor(g_scene->actorPool, state->sfxEmitter);
@@ -379,6 +382,50 @@ static inline BOOL CanSalamanderGrab(SalamanderExtraData *state, Actor *player) 
         return FALSE;
     }
     return IsPlayerAtMouth(state, player);
+}
+
+/* SALAMANDER_STATE_WAITING: catches the player once they stand at the creature's mouth,
+ * turning to them first if they face the same way. */
+static inline void WaitForRider(Scene *scene, SalamanderExtraData *state) {
+    Actor *player = g_levelData->player;
+
+    if (player != NULL) {
+        BOOL near;
+
+        near = CanSalamanderGrab(state, player);
+        if (near) {
+            state->rider = player;
+            if (DotVec(&player->rot[2], &GetSalamanderBody(state)->rot[2]) > 0.0f) {
+                state->timer = 0.0f;
+                state->state = SALAMANDER_STATE_TURN;
+            } else {
+                StartSalamanderCarry(state);
+            }
+            StartActorEvent(GetSalamanderBody(state), SALAMANDER_EVENT_CATCH);
+            PlaySfxAtPositionB(SFX_SALAMANDER_RELEASE, &GetSalamanderBody(state)->pos, 40.0f);
+        }
+    }
+}
+
+/* SALAMANDER_STATE_RESET: puts the creature back home and waits for the next ride. */
+static inline void ResetSalamander(SalamanderExtraData *state) {
+    ModelExtraData *bodyExtra = GetSalamanderBody(state)->extraData;
+
+    bodyExtra->flags &= ~MODEL_ANIM_HOLD;
+    bodyExtra->pendingAnim = -1;
+    PutSalamanderBodyHome(state);
+    state->flags = 0;
+    state->flags |= SALAMANDER_FLAG_STAND_ON_GROUND;
+    state->timer = 0.0f;
+    state->state = SALAMANDER_STATE_WAITING;
+}
+
+/* The XZ-plane distance from `b` to `a`. */
+static inline f32 XZDistanceBetween(Vec *a, Vec *b) {
+    Vec gap;
+
+    SubVecXZ(&gap, a, b);
+    return ComputeXZDistance(&gap.x);
 }
 
 /**
@@ -444,41 +491,24 @@ void TickSalamander(Scene *scene, Actor *actor) {
         }
         break;
     }
-    case SALAMANDER_STATE_TURN: {
-        Vec heading;
-        Vec dir;
-
-        TurnToRider(scene, state, &dir, &heading);
+    case SALAMANDER_STATE_TURN:
+        TurnToRider(scene, state);
         break;
-    }
     case SALAMANDER_STATE_CARRY:
         StepSalamanderCarry(scene, actor, state);
         break;
-    case SALAMANDER_STATE_WALK: {
-        Vec heading;
-        Vec dir;
-
-        WalkToTarget(scene, state, &dir, &heading);
+    case SALAMANDER_STATE_WALK:
+        WalkToTarget(scene, state);
         break;
-    }
     case SALAMANDER_STATE_PUT_DOWN:
         StepSalamanderPutDown(scene, actor, state);
         break;
     case SALAMANDER_STATE_FINISH:
         StartSalamanderStep(state, SALAMANDER_EVENT_FINISH, SALAMANDER_STATE_RESET);
         break;
-    case SALAMANDER_STATE_RESET: {
-        ModelExtraData *bodyExtra = GetSalamanderBody(state)->extraData;
-
-        bodyExtra->flags &= ~MODEL_ANIM_HOLD;
-        bodyExtra->pendingAnim = -1;
-        PutSalamanderBodyHome(state);
-        state->flags = 0;
-        state->flags |= SALAMANDER_FLAG_STAND_ON_GROUND;
-        state->timer = 0.0f;
-        state->state = SALAMANDER_STATE_WAITING;
+    case SALAMANDER_STATE_RESET:
+        ResetSalamander(state);
         break;
-    }
     }
     if (state->state != SALAMANDER_STATE_WAITING && state->state != SALAMANDER_STATE_CARRY) {
         /* How far its animation's root moved it this frame. */
@@ -491,12 +521,9 @@ void TickSalamander(Scene *scene, Actor *actor) {
                     Actor *holder = state->holders[i];
 
                     if (state->holders[i] != NULL && IsBonusBubbleUnpopped(holder)) {
-                        Vec gap;
-
                         f32 reach = holder->extentMax.z * holder->scale.x;
 
-                        SubVecXZ(&gap, &rider->pos, &holder->pos);
-                        if (ComputeXZDistance(&gap.x) < 0.5f + reach) {
+                        if (XZDistanceBetween(&rider->pos, &holder->pos) < 0.5f + reach) {
                             HitBonusBubble(holder, rider, &holder->pos);
                         }
                     }
@@ -514,21 +541,18 @@ void TickSalamander(Scene *scene, Actor *actor) {
             }
         }
     }
-    {
-        Vec heading;
-        Vec attach;
-
-        HoldRider(scene->frameDt, actor, state, rider, &attach, &heading);
-    }
+    HoldRider(scene->frameDt, actor, state, rider);
     AdvanceAnimTimerAndEvaluate(owner, scene->frameDt);
     ownerExtra->prevPos = owner->pos;
 }
 
 /* Holds the carried player at the creature's attach point: point 0 in
  * CARRY, WALK and PUT_DOWN; point 1, a little higher, in UNUSED_5 and UNUSED_7, turning the
- * player toward where the creature faces. `attach` and `heading` are the
- * caller's scratch Vecs. */
-static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading) {
+ * player toward where the creature faces. */
+static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *rider) {
+    Vec attach;
+    Vec heading;
+
     if (rider == NULL || !(state->flags & SALAMANDER_FLAG_CARRYING)) {
         return;
     }
@@ -536,17 +560,17 @@ static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *r
     case SALAMANDER_STATE_CARRY:
     case SALAMANDER_STATE_WALK:
     case SALAMANDER_STATE_PUT_DOWN:
-        GetAttachPointPositions(GetSalamanderBody(state), 1, &kRiderAttachPoints[0], attach, FALSE);
-        rider->pos = *attach;
+        GetAttachPointPositions(GetSalamanderBody(state), 1, &kRiderAttachPoints[0], &attach, FALSE);
+        rider->pos = attach;
         break;
     case SALAMANDER_STATE_UNUSED_5:
     case SALAMANDER_STATE_UNUSED_7:
         GetAttachPointPositions(((SalamanderExtraData *) actor->extraData)->owner, 1,
-                                &kRiderAttachPoints[1], attach, FALSE);
-        attach->y += 0.1f;
-        rider->pos = *attach;
-        SteerHeadingToward(heading, rider, &GetSalamanderBody(state)->rot[2], dt);
-        FaceBasisAlong(rider->rot, heading);
+                                &kRiderAttachPoints[1], &attach, FALSE);
+        attach.y += 0.1f;
+        rider->pos = attach;
+        SteerHeadingToward(&heading, rider, &GetSalamanderBody(state)->rot[2], dt);
+        FaceBasisAlong(rider->rot, &heading);
         break;
     }
 }
