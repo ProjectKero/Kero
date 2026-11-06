@@ -879,11 +879,11 @@ PSVEC_INLINE f32 SquareDistXZ(register Vec *a, register Vec *b) {
     register f32 bx;
     register f32 bz;
 
-    dx = a->x;
-    dz = a->z;
-    bx = b->x;
-    bz = b->z;
     asm {
+        lfs     dx, 0(a)
+        lfs     bx, 0(b)
+        lfs     dz, 8(a)
+        lfs     bz, 8(b)
         fsubs   dx, dx, bx
         fsubs   dz, dz, bz
         fmuls   dx, dx, dx

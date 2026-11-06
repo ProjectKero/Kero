@@ -95,21 +95,6 @@ void SetClodField25(Actor *actor, s32 value) {
     extra->unused25 = value;
 }
 
-/* Whether `frog` stands within 1 of `end` on the ground. */
-static inline s32 IsFrogAtEnd(Actor *frog, Vec *end) {
-    /* Artificial: volatile reads of the two positions, kept for register allocation. */
-    f32 dx = *(volatile f32 *) &frog->pos.x;
-    f32 ex = *(volatile f32 *) &end->x;
-    f32 dz = *(volatile f32 *) &frog->pos.z;
-    f32 ez = *(volatile f32 *) &end->z;
-
-    dx -= ex;
-    dz -= ez;
-    dx *= dx;
-    dx += dz * dz;
-    return dx < 1.0f;
-}
-
 /**
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
@@ -131,10 +116,10 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
             return 0;
         }
         if (((ModelExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING && !(((ModelExtraData *) player->extraData)->flags & MODEL_REWOUND)) {
-            if (IsFrogAtEnd(player, &extra->endB)) {
+            if (SquareDistXZ(&player->pos, &extra->endB) < 1.0f) {
                 taken = 1;
                 StartActorEvent(extra->trigger, CLOD_EVENT_TAKEN_AT_END_B);
-            } else if (IsFrogAtEnd(player, &extra->endA)) {
+            } else if (SquareDistXZ(&player->pos, &extra->endA) < 1.0f) {
                 taken = 1;
                 extra->flags |= CLOD_FLAG_SECOND_END;
                 StartActorEvent(extra->trigger, CLOD_EVENT_TAKEN_AT_END_A);
