@@ -61,7 +61,7 @@ StreamBuffer *OpenStreamFile(char **path, char *mode) {
 
     FormatLangSuffixedFilename(filename, *path);
 
-    /* Artificial: OpenStreamBufferSlot written out, kept for code generation. */
+    /* The slot search written out, as in the PS2 build's stream opener. */
     for (slotIndex = 0; slotIndex < 4; slotIndex++) {
         if (!((1 << slotIndex) & g_streamBufferMask)) {
             break;
