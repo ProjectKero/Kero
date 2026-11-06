@@ -979,14 +979,13 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     }
 
     for (i = 0; i < 4; i++) {
-        s32 y = 0x93 + i * 0x50;
+        u32 y = 0x93 + i * 0x50;
 
         cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].level * (2.0f * (state->widgets[i].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
         for (col = 0; col <= i; col++) {
             s32 x = 0x113 + col * 0x60;
-            /* Artificial: unsigned casts on the row's edges, kept for register allocation. */
-            s32 bottom = (u32) y + 0x24;
-            s32 top = (u32) y - 0x24;
+            s32 bottom = y + 0x24;
+            s32 top = y - 0x24;
             u8 port = state->playerPadSlot[col];
 
             switch (port) {
