@@ -125,7 +125,7 @@ typedef struct TexCoordGenRecord {
 /* GXSetIndTexMtx parameters (g_renderState.indMtx[9]). */
 typedef struct IndTexMtxRecord {
     f32 mtx[2][3];
-    s8 scaleExp;
+    char scaleExp; /* plain char, not s8: MWCC passes it to GXSetIndTexMtx's s8 without a temporary */
 } IndTexMtxRecord;
 
 /* GXSetIndTexOrder/GXSetIndTexCoordScale parameters for one indirect stage. */

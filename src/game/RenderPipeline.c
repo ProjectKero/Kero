@@ -2762,9 +2762,7 @@ void FlushChannelState(void) {
             mtxIdx = 1;
             while (indMtxFlags != 0) {
                 if (indMtxFlags & 1) {
-                    /* Artificial: the redundant cast sign-extends straight into the
-                     * argument register instead of through a temporary. */
-                    GXSetIndTexMtx(mtxIdx, indMtx->mtx, (s8) indMtx->scaleExp);
+                    GXSetIndTexMtx(mtxIdx, indMtx->mtx, indMtx->scaleExp);
                 }
                 if (mtxIdx & 3) {
                     indMtx += 1;
