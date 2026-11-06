@@ -52,7 +52,7 @@ s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos,
 #define SURFACE_ROUGH_800 0x800
 #define SURFACE_NO_BOUNCE_900 0x900
 #define SURFACE_ROUGH_A00 0xA00
-#define SURFACE_CUP_WALL 0xB00 /* the steep inside wall of a hole's cup: each of the three ResolvedCourseHandle.zones sits on a cup's rim, and the course script hangs the spinning hole marker above the aim zone. space1 also uses it on its sunken centre ring. The flight and skid skip their steep-wall tests on it so the frog can drop into the cup */
+#define SURFACE_CUP_WALL 0xB00 /* the steep inside wall of a hole's cup: each of the three ResolvedCourseHandle.zones sits on a cup's rim, and the course script hangs the spinning hole marker above the aim zone. space1 also uses it on its sunken centre ring. The flight and skid skip their steep-wall tests on it so the frog can drop into the cup. city3 and ice3 build the same cups but leave their walls kind 0, so a frog can wall-splat on the rim there, slide down into the cup trigger and still score */
 
 #define SURFACE_GRIP(surface) ((s8) (u8) (surface))
 #define SURFACE_GRIP_MAX 0x7F
