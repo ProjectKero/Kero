@@ -517,7 +517,7 @@ static inline void ScaleTangentPair(Vec *uOut, Vec *vOut, Vec *uTan, Vec *vTan, 
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 99.52% (fuzzy) 56 (objcmp) 56 (rawdiff) equivalent
+ * @note Match: 99.66% (fuzzy) 43 (objcmp) 43 (rawdiff) equivalent
  *
  * How fast a conveyor belt carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -556,27 +556,27 @@ s32 GetConveyorBeltVelocity(Actor *node, AnimationNodeState *link, Vec *pos, s32
     Vec uTan2;
     Vec vTan2;
     f32 scrollU;
-    f32 scrollV;
-    f32 bx;
-    f32 x0;
-    f32 pz;
-    f32 az;
-    f32 px;
-    f32 ax;
     f32 bz;
-    f32 x1;
+    f32 scrollV;
+    f32 x0;
+    f32 bx;
+    f32 ax;
+    f32 z0;
+    f32 az;
     f32 z1;
     f32 x3;
+    f32 x1;
     f32 z3;
-    f32 z0;
     f32 det;
+    f32 inv;
+    f32 px;
+    f32 w0;
+    f32 pz;
+    f32 w1;
+    f32 w2;
     s16 *uv0;
     s16 *uv1;
     Vec *p3;
-    f32 inv;
-    f32 w0;
-    f32 w1;
-    f32 w2;
 
     if (model != NULL) {
         shape = GetActorShape(model);
