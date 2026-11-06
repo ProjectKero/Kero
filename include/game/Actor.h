@@ -119,7 +119,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_SOLID 0x00000004 /* walkers collide with it: TestPointVsActor candidates, pushed out of by
                                      * PushSweepEndOutOfNode; gadgets clear it while they hold or launch the player */
 #define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* taken out of the collision tree onto Scene.detachedTableNodes (DetachFlaggedSceneNodes); the sweep queries skip it */
-#define ACTOR_FLAG_TRIGGER 0x00000010 /* level data: this box shape node is an event trigger volume; RecomputePoolBounds makes it ACTOR_TYPE_TRIGGER (the hole's cup trigger is one) */
+#define ACTOR_FLAG_TRIGGER 0x00000010 /* level data: this box shape node is an event trigger volume; RecomputePoolBounds makes it ACTOR_TYPE_TRIGGER (the hole's cup trigger is one). The exporter also sets it on course mesh pieces, which LoadStateScene merges into the course mesh before RecomputePoolBounds sees them */
 #define ACTOR_FLAG_NO_FADE 0x00000020 /* never faded when it blocks the camera's view of the focus (DrawShapeNode); set on the gadgets */
 #define ACTOR_FLAG_HIDDEN 0x00000040 /* not drawn: every draw path of DrawRenderTree/DrawTransformedSubtree skips it */
 #define ACTOR_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsActor) */
