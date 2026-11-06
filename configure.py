@@ -761,6 +761,7 @@ config.libs = [
             Object(Matching, "game/DrawTimedShapeNode.c"),
             Object(Matching, "game/ShapeTexAnimAlloc.c"),
             Object(Matching, "game/LayoutGlyphCells.c"),
+            Object(Matching, "game/Mtx44Mtx33Convert.c"),
             Object(Matching, "game/Shop.c"),  # one retail TU: the shop screens share one .sdata2 pool
             Object(Matching, "game/StickWiggle.c"),
             Object(Matching, "game/Frozo.c"),
@@ -885,6 +886,8 @@ config.libs = [
             Object(Matching, "game/Chomp.c"),
             Object(Matching, "game/Bomb.c"),
             Object(Matching, "game/FindChildActorByType.c"),
+            Object(Matching, "game/TickApproachIntegratorWidget.c"),
+            Object(Matching, "game/ReleasePoolNodeTree.c"),
             Object(Matching, "game/LevelPicwickMenu.c"),
             Object(Matching, "game/StepTracker.c"),
             Object(Matching, "game/TimingCountdown.c"),

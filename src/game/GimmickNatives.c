@@ -74,7 +74,7 @@
 #include "game/SoundPlayback.h"
 #include "game/Snake.h"
 #include "game/FrogTeleporter.h"
-#include "game/FindChildActorByType.h"
+#include "game/ReleasePoolNodeTree.h"
 #include "game/ShapeEffect.h"
 #include "game/NumberPopup.h"
 #include "game/SpinAnimation.h"

@@ -19,7 +19,7 @@
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/TevSlotOption.h"
-#include "game/FindChildActorByType.h"
+#include "game/TickApproachIntegratorWidget.h"
 #include "game/LevelTransitionParams.h"
 #include "game/SaveSlotState.h"
 #include "game/LayoutGlyphCells.h"

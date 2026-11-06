@@ -10,7 +10,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/OverlayFade.h"
-#include "game/FindChildActorByType.h"
+#include "game/TickApproachIntegratorWidget.h"
 #include "game/PicwickScreenData.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"

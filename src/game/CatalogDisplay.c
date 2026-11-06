@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "game/CatalogDisplay.h"
 #include "game/LayoutCatalogDisplay.h"
-#include "game/FindChildActorByType.h"
+#include "game/ReleasePoolNodeTree.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/RebaseDrawItemTextures.h"

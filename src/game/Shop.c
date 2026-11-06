@@ -25,7 +25,7 @@
 #include "game/PollPads.h"
 #include "game/GetOwnedItemCount.h"
 #include "game/ShapeSkinning.h"
-#include "game/FindChildActorByType.h"
+#include "game/Mtx44Mtx33Convert.h"
 #include "game/CameraMatrices.h"
 #include "game/KeroNatives.h"
 #include "game/SoundPlayback.h"

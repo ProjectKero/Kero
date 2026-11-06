@@ -21,7 +21,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/LevelTransition.h"
-#include "game/FindChildActorByType.h"
+#include "game/TickApproachIntegratorWidget.h"
 #include "game/WorldHubCourse.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"

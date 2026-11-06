@@ -5,7 +5,7 @@
 #include "game/AnimationNodeState.h"
 #include <stddef.h>
 #include "game/PsVec.h"
-#include "game/FindChildActorByType.h"
+#include "game/ReleasePoolNodeTree.h"
 #include "game/Scene.h"
 #include "game/FollowAnimation.h"
 

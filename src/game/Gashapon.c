@@ -23,7 +23,7 @@
 #include "game/PollPads.h"
 #include "game/GashaponState.h"
 #include "game/CameraMatrices.h"
-#include "game/FindChildActorByType.h"
+#include "game/Mtx44Mtx33Convert.h"
 #include "game/Mtx44.h"
 #include "game/SoundPlayback.h"
 #include "game/ShapeSkinning.h"

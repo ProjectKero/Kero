@@ -359,7 +359,16 @@ game/GlowRings.c:
 	.sdata2     start:0x8029DE60 end:0x8029DE80
 
 game/FindChildActorByType.c:
-	.text       start:0x80069974 end:0x80069BDC
+	.text       start:0x80069974 end:0x800699A8
+
+game/TickApproachIntegratorWidget.c:
+	.text       start:0x800699A8 end:0x800699F0
+
+game/ReleasePoolNodeTree.c:
+	.text       start:0x800699F0 end:0x80069B20
+
+game/Mtx44Mtx33Convert.c:
+	.text       start:0x80069B20 end:0x80069BDC
 	.sdata2     start:0x8029DE80 end:0x8029DE88
 
 game/LevelPicwickMenu.c:

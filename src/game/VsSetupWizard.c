@@ -39,7 +39,7 @@
 #include "game/LayoutGlyphCells.h"
 #include "game/AlignedMtx44.h"
 #include "game/Color4f.h"
-#include "game/FindChildActorByType.h"
+#include "game/TickApproachIntegratorWidget.h"
 #include "game/MathConstants.h"
 #include "game/main.h"
 #include "game/PollPads.h"

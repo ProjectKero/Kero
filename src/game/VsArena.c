@@ -20,7 +20,7 @@
 #include "game/SoundPlayback.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/OverlayFade.h"
-#include "game/FindChildActorByType.h"
+#include "game/TickApproachIntegratorWidget.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"

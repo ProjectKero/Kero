@@ -17,7 +17,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/Quads.h"
-#include "game/FindChildActorByType.h"
+#include "game/Mtx44Mtx33Convert.h"
 #include "game/SceneViewCameras.h"
 #include "game/ModelNodeDraw.h"
 #include "game/DrawMultilineText.h"
