@@ -398,7 +398,7 @@ void UpdateGroupScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) 
         state->u.scroll.minU = 0x7FFF;
         shiftU = ((s32) stepU - baseU);
         shiftV = ((s32) stepV - baseV);
-        GAME_ASSERT(shapes != NULL);
+        GAME_ASSERT(shapes != NULL && target->child != NULL);
 
         for (child = target->child; child != NULL; child = child->next) {
             if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | ACTOR_FLAG_HIDDEN)) && child->type == ACTOR_TYPE_SHAPE) {
