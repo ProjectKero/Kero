@@ -181,7 +181,7 @@ enum SfxId {
     SFX_PIECE_BURST = 0x16F,
     SFX_SNAKE_BITE = 0x170,
     SFX_SNAKE_HOLD = 0x171,
-    SFX_COURSE_COMPLETE = 0x174,             /* Champion mode: the course is complete */
+    SFX_GIVE_UP = 0x174,                     /* Champion mode: the GIVE UP banner (stroke limit) */
     SFX_MYSTERY_SPACE_GRAB = 0x176,
     SFX_MENU_CURSOR = 0x177,
     SFX_MENU_SELECT = 0x178,

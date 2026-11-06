@@ -719,10 +719,10 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                     }
                 }
 
-                if (level->overlayMode == 6) {
+                if (level->overlayMode == LEVEL_OVERLAY_TURN_INTRO) {
                     level->turnIntroTime += 0.033333335f;
                     if (level->turnIntroTime >= 5.0f) {
-                        level->overlayMode = 0;
+                        level->overlayMode = LEVEL_OVERLAY_NONE;
                     }
                 }
             }
@@ -964,7 +964,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (lv->flags & (LEVEL_FLAG_FIRST_TURN | LEVEL_FLAG_TURN_ENDED)) {
             SetTextBannerAnim(level->banner, 0, 0);
-            level->overlayMode = 6;
+            level->overlayMode = LEVEL_OVERLAY_TURN_INTRO;
             level->turnIntroTime = 0.0f;
 
             if (lv->flags & LEVEL_FLAG_SHOT_LOST) {
@@ -1673,8 +1673,8 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     lv->playerStates[lv->activePlayer].targetDistance = ComputeDistance3D(&distDelta.x);
 
     if (lv->flags & LEVEL_FLAG_SHOT_LOST) {
-        if (level->overlayMode != 3) {
-            level->overlayMode = 3;
+        if (level->overlayMode != LEVEL_OVERLAY_OB) {
+            level->overlayMode = LEVEL_OVERLAY_OB;
             level->bannerHoldTime = 0.0f;
             PlayUISound(SFX_FROG_LANDED);
             StartCourseEvent(COURSE_EVENT_SHOT_LOST, 0);
@@ -1750,10 +1750,10 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             if (actor->status != 1) {
                 StartSceneViewFollow(actor, anim, 1);
             } else if (lv->flags & LEVEL_FLAG_SHOT_LOST) {
-                /* Never true: the shot-lost check above has already set overlayMode to 3,
+                /* Never true: the shot-lost check above has already put up the OB banner,
                  * so the lost shot is never counted and OB King is never awarded. */
-                if (level->overlayMode != 3) {
-                    level->overlayMode = 3;
+                if (level->overlayMode != LEVEL_OVERLAY_OB) {
+                    level->overlayMode = LEVEL_OVERLAY_OB;
                     AddPlayerSlotCounterDelta(PLAYER_COUNT_SHOTS_LOST, 1);
                     PlayUISound(SFX_FROG_LANDED);
                 }
@@ -2418,9 +2418,9 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         lv->phaseStep = 2;
         if (level->turnsTaken >= lv->playerCount) {
-            level->overlayMode = 1;
+            level->overlayMode = LEVEL_OVERLAY_FROG_IN;
         } else {
-            level->overlayMode = 2;
+            level->overlayMode = LEVEL_OVERLAY_FROG_IN_ONE;
         }
         level->overlayTime = 0.5f;
         break;
@@ -2430,7 +2430,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (((ModelExtraData *) frog->extraData)->pose == MOVEMENT_POSE_CARRIED) {
             lv->phaseStep = state + 1;
-            level->overlayMode = 1;
+            level->overlayMode = LEVEL_OVERLAY_FROG_IN;
             level->overlayTime = 0.0f;
         }
         break;
@@ -2512,7 +2512,7 @@ s32 UpdateStrokePlayFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
         view->status = SCENE_VIEW_IDLE;
         SubVec(&dir, &level->aimTarget, &level->startPos);
         StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
-        level->overlayMode = 0xA;
+        level->overlayMode = LEVEL_OVERLAY_COURSE_NUMBER;
         level->phaseStep = 1;
         break;
     }
@@ -2556,7 +2556,7 @@ s32 UpdateStrokePlayFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
         break;
 
     case 4:
-        level->overlayMode = 6;
+        level->overlayMode = LEVEL_OVERLAY_TURN_INTRO;
         level->turnIntroTime = 0.0f;
         return LEVEL_PHASE_TURN_SETUP;
     }

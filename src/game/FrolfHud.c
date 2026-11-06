@@ -153,7 +153,7 @@ FloatUvUvCorners g_textBanner3RectsEs[1] = {
     { 0x0000, 0x0000, 0x3700, 0x3924 },
 };
 
-UvRectList g_textBanner3Rects[6] = {
+UvRectList g_obBannerRects[6] = {
     { g_textBanner3RectsJp, 2 },
     { g_textBanner3RectsJp, 2 },
     { g_textBanner3RectsEs, 1 },
@@ -222,7 +222,7 @@ FloatUvUvCorners g_textBanner1RectsIt[4] = {
     { 0x0000, 0x1524, 0x1280, 0x2A49 },
 };
 
-UvRectList g_textBanner1Rects[6] = {
+UvRectList g_frogInBannerRects[6] = {
     { g_textBanner1RectsJp, 6 },
     { g_textBanner1RectsEn, 8 },
     { g_textBanner1RectsEs, 11 },
@@ -319,7 +319,7 @@ FloatUvUvCorners g_textBanner2RectsIt[10] = {
     { 0x1280, 0x2A49, 0x2500, 0x3F6D },
 };
 
-UvRectList g_textBanner2Rects[6] = {
+UvRectList g_frogInOneBannerRects[6] = {
     { g_textBanner2RectsJp, 8 },
     { g_textBanner2RectsEn, 12 },
     { g_textBanner2RectsEs, 13 },
@@ -391,7 +391,7 @@ FloatUvUvCorners g_textBanner4RectsIt[8] = {
     { 0x2500, 0x1F28, 0x3780, 0x3E50 },
 };
 
-UvRectList g_textBanner4Rects[6] = {
+UvRectList g_giveUpBannerRects[6] = {
     { g_textBanner4RectsJp, 5 },
     { g_textBanner4RectsEn, 6 },
     { g_textBanner4RectsEs, 8 },
@@ -1438,9 +1438,9 @@ static inline void DrawCourseNumberBanner(LevelData *level, s32 *number) {
  *    inside them;
  *  - with flags bit 26, the icon at (522, 185), its last four pieces
  *    blinking twice a second.
- * Then, by overlayMode: the turn intro (6), one of the scaled banners (1-4),
- * or (10) the results banner for the course group, its last cell set to
- * the current hole.
+ * Then, by overlayMode: the turn intro, the FROG-IN!, FROG-IN-ONE!, OB or
+ * GIVE UP banner, or the course-number banner for the course group, its last
+ * cell set to the current hole.
  *
  * Every slid draw and score digit is at depth 1, and the power fill widens
  * only its u1 texture coordinate.
@@ -1648,22 +1648,22 @@ void DrawFrolfHud(LevelData *level) {
     }
 
     switch (level->overlayMode) {
-    case 6:
+    case LEVEL_OVERLAY_TURN_INTRO:
         DrawTurnIntro(level, player);
         break;
-    case 1:
-        ShowLevelTextBanner(level, 1, 6, g_textBanner1Rects);
+    case LEVEL_OVERLAY_FROG_IN:
+        ShowLevelTextBanner(level, TEXT_BANNER_FROG_IN, 6, g_frogInBannerRects);
         break;
-    case 3:
-        ShowLevelTextBanner(level, 3, 8, g_textBanner3Rects);
+    case LEVEL_OVERLAY_OB:
+        ShowLevelTextBanner(level, TEXT_BANNER_OB, 8, g_obBannerRects);
         break;
-    case 2:
-        ShowLevelTextBanner(level, 2, 6, g_textBanner2Rects);
+    case LEVEL_OVERLAY_FROG_IN_ONE:
+        ShowLevelTextBanner(level, TEXT_BANNER_FROG_IN_ONE, 6, g_frogInOneBannerRects);
         break;
-    case 4:
-        DrawLevelTextBanner(level, 7, g_textBanner4Rects);
+    case LEVEL_OVERLAY_GIVE_UP:
+        DrawLevelTextBanner(level, 7, g_giveUpBannerRects);
         break;
-    case 10:
+    case LEVEL_OVERLAY_COURSE_NUMBER:
         DrawCourseNumberBanner(level, &number);
         break;
     }

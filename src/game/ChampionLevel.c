@@ -133,7 +133,7 @@ LevelPhaseHandler g_championStateHandlers[12] = {
     UpdateChampionCourseIntro,
     UpdateChampionLoadingScreen,
     UpdateChampionFlyoverPhase,
-    UpdateChampionCompletionPhase,
+    UpdateChampionGiveUpPhase,
 };
 
 u16 g_frogKindSfxIds[16] = {
@@ -595,10 +595,10 @@ void UpdateLevelState(s32 elapsedFrames) {
                         }
                     }
 
-                    if (level->overlayMode == 6) {
+                    if (level->overlayMode == LEVEL_OVERLAY_TURN_INTRO) {
                         level->turnIntroTime += (1.0f / 30.0f);
                         if (level->turnIntroTime >= 2.5f) {
-                            level->overlayMode = 0;
+                            level->overlayMode = LEVEL_OVERLAY_NONE;
                         }
                     }
 
@@ -843,7 +843,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
         level->aimKeysHeld = 0;
         if (level->flags & (LEVEL_FLAG_FIRST_TURN | LEVEL_FLAG_TURN_ENDED)) {
             SetTextBannerAnim(level->banner, 0, 0);
-            level->overlayMode = 6;
+            level->overlayMode = LEVEL_OVERLAY_TURN_INTRO;
             level->turnIntroTime = 0.0f;
             if (level->flags & LEVEL_FLAG_SHOT_LOST) {
                 Actor *dst = level->playerStates[level->activePlayer].frog;
@@ -1595,8 +1595,8 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     UpdateTargetDistance(level, &frog->pos);
 
     if (level->flags & LEVEL_FLAG_SHOT_LOST) {
-        if (level->overlayMode != 3) {
-            level->overlayMode = 3U;
+        if (level->overlayMode != LEVEL_OVERLAY_OB) {
+            level->overlayMode = LEVEL_OVERLAY_OB;
             level->bannerHoldTime = 0.0f;
             PlayUISound(SFX_FROG_LANDED);
             StartCourseEvent(COURSE_EVENT_SHOT_LOST, 0);
@@ -1680,10 +1680,10 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     } else {
                         s32 flags3 = level->flags;
                         if (flags3 & LEVEL_FLAG_SHOT_LOST) {
-                            /* Never true: the shot-lost check above has already set overlayMode to 3,
+                            /* Never true: the shot-lost check above has already put up the OB banner,
                              * so the lost shot is never counted and OB King is never awarded. */
-                            if (level->overlayMode != 3) {
-                                level->overlayMode = 3U;
+                            if (level->overlayMode != LEVEL_OVERLAY_OB) {
+                                level->overlayMode = LEVEL_OVERLAY_OB;
                                 AddPlayerSlotCounterDelta(PLAYER_COUNT_SHOTS_LOST, 1);
                                 PlayUISound(SFX_FROG_LANDED);
                             }
@@ -1884,7 +1884,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
         level->activeItem = -1;
 
         if ((rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
-            return LEVEL_PHASE_COMPLETION;
+            return LEVEL_PHASE_GIVE_UP;
         }
 
         level->flags |= LEVEL_FLAG_TURN_ENDED;
@@ -2433,9 +2433,9 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         level->phaseStep = 2;
         if (level->turnsTaken >= level->playerCount) {
-            level->overlayMode = 1;
+            level->overlayMode = LEVEL_OVERLAY_FROG_IN;
         } else {
-            level->overlayMode = 2;
+            level->overlayMode = LEVEL_OVERLAY_FROG_IN_ONE;
 
             if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
                 SaveSlotData *save = g_currentSaveSlot;
@@ -2458,7 +2458,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 f32 tmp;
                 level->phaseStep = (level->phaseStep + 1);
                 tmp = 0.0f;
-                level->overlayMode = 1;
+                level->overlayMode = LEVEL_OVERLAY_FROG_IN;
                 level->overlayTime = tmp;
             }
         }
@@ -2599,7 +2599,7 @@ s32 UpdateChampionFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
             StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
         }
 
-        level->overlayMode = 0xA;
+        level->overlayMode = LEVEL_OVERLAY_COURSE_NUMBER;
         level->phaseStep = 1;
         break;
     }
@@ -2646,7 +2646,7 @@ s32 UpdateChampionFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
         break;
 
     case 4:
-        level->overlayMode = 6;
+        level->overlayMode = LEVEL_OVERLAY_TURN_INTRO;
         level->turnIntroTime = 0.0f;
         return LEVEL_PHASE_TURN_SETUP;
     }
@@ -2660,25 +2660,25 @@ s32 UpdateChampionFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Address: 0x800085E0
  * @note Size: 0x104
  *
- * LEVEL_PHASE_COMPLETION: the course is complete. Step 0 (`phaseStep`)
- * records the active player's finish (RecordPlayerTurn), sets overlayMode
- * to 4, starts text banner 4 and resets phaseTime; step 1 waits 0.5s, then
- * plays SFX_COURSE_COMPLETE. Every frame, once the banner has finished, it
+ * LEVEL_PHASE_GIVE_UP: the frog has taken eight strokes without holing out.
+ * Step 0 (`phaseStep`) records the active player's turn (RecordPlayerTurn),
+ * puts up the GIVE UP banner and resets phaseTime; step 1 waits 0.5s, then
+ * plays SFX_GIVE_UP. Every frame, once the banner has finished, it
  * sets LEVEL_FLAG_TURN_ENDED and returns LEVEL_PHASE_TURN_SETUP; otherwise
  * it stays.
  */
-s32 UpdateChampionCompletionPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
+s32 UpdateChampionGiveUpPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
 
     if (levelData->phaseStep == 0) {
         RecordPlayerTurn();
-        levelData->overlayMode = 4;
-        SetTextBannerAnim(levelData->banner, 4, 0);
+        levelData->overlayMode = LEVEL_OVERLAY_GIVE_UP;
+        SetTextBannerAnim(levelData->banner, TEXT_BANNER_GIVE_UP, 0);
         levelData->phaseTime = 0.0f;
         levelData->phaseStep += 1;
     } else if (levelData->phaseStep == 1) {
         levelData->phaseTime += dt;
         if (levelData->phaseTime >= 0.5f) {
-            PlayUISound(SFX_COURSE_COMPLETE);
+            PlayUISound(SFX_GIVE_UP);
             levelData->phaseStep += 1;
         }
     }

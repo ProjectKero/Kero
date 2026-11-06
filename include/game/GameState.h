@@ -379,7 +379,7 @@ typedef struct LevelData {
                                  * 0.93-0.98, or the AI script's own pick */
     s32 sceneActorCount;        /* 0x714: course entities spawned into sceneActors */
     struct Actor *sceneActors[24]; /* 0x718: 24 at most, as the phase fields from 0x778 on show */
-    u8 overlayMode;             /* 0x778: the HUD overlay: 0 none, 1-4 the text banners, 6 the turn intro, 10 the course results banner */
+    u8 overlayMode;             /* 0x778: LevelOverlay */
     s8 unused779;               /* 0x779: cleared when a shot resets, never read */
     u8 newRound;                /* 0x77A: set by PickNextUnfinishedPlayer when the turn order wraps
                                  * back round to the first player */
@@ -534,8 +534,19 @@ typedef enum LevelPhase {
     LEVEL_PHASE_COURSE_INTRO = 8,       /* Champion mode's first hole: the course's title card while the level loads */
     LEVEL_PHASE_LOADING_SCREEN = 9,     /* the loading screen, for every other hole */
     LEVEL_PHASE_FLYOVER = 10,           /* the camera flies over the hole, then the first turn */
-    LEVEL_PHASE_COMPLETION = 11         /* the level's completion sequence */
+    LEVEL_PHASE_GIVE_UP = 11            /* Champion mode: eight strokes without holing out, the GIVE UP banner */
 } LevelPhase;
+
+/* LevelData.overlayMode: the banner the HUD shows (DrawFrolfHud). */
+typedef enum LevelOverlay {
+    LEVEL_OVERLAY_NONE = 0,
+    LEVEL_OVERLAY_FROG_IN = 1,     /* "FROG-IN!": the frog is in the hole */
+    LEVEL_OVERLAY_FROG_IN_ONE = 2, /* "FROG-IN-ONE!": in the hole on the first stroke */
+    LEVEL_OVERLAY_OB = 3,          /* "OB": the shot is lost out of bounds */
+    LEVEL_OVERLAY_GIVE_UP = 4,     /* "GIVE UP": Champion mode's stroke limit */
+    LEVEL_OVERLAY_TURN_INTRO = 6,  /* DrawTurnIntro */
+    LEVEL_OVERLAY_COURSE_NUMBER = 10 /* the course-number banner */
+} LevelOverlay;
 
 /* One phase of a level mode, an entry of the Champion, Stroke Play and
  * Attract Mode phase tables: called every frame with the level, the active

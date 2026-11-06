@@ -6,10 +6,13 @@
 #include "game/Quads.h"
 #include "game/TextureCacheEntry.h"
 
-/* The ranges of banner animations SetTextBannerAnim knows besides 1-4, the
- * in-play banners. */
+/* The banner animations SetTextBannerAnim knows. */
 typedef enum TextBannerAnim {
     TEXT_BANNER_NONE = 0,
+    TEXT_BANNER_FROG_IN = 1,        /* "FROG-IN!" */
+    TEXT_BANNER_FROG_IN_ONE = 2,    /* "FROG-IN-ONE!" */
+    TEXT_BANNER_OB = 3,             /* "OB" */
+    TEXT_BANNER_GIVE_UP = 4,        /* "GIVE UP" */
     TEXT_BANNER_COURSE_NUMBER = 10, /* + the course's number on its planet, 0-4 */
     TEXT_BANNER_RESULTS_PAIR = 15,  /* + place, after reasons 1 and 7 */
     TEXT_BANNER_RESULTS_PLACE = 17, /* + place, 0-3 */

@@ -18,7 +18,7 @@
 /* The curves of every banner animation: each glyph is a set of five
  * channels (position, then four corners) over its own key arrays. */
 
-static CurveKey sBanner3Keys00[7] = {
+static CurveKey sObKeys00[7] = {
     {{-4.0f}},
     {{-4.0f}, 3},
     {{-0.5f}, 8},
@@ -28,7 +28,7 @@ static CurveKey sBanner3Keys00[7] = {
     {{3.0f}, 53},
 };
 
-static CurveKey sBanner3Keys01[7] = {
+static CurveKey sObKeys01[7] = {
     {{-0.7f, 0.5f}},
     {{-0.75f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 8},
@@ -38,7 +38,7 @@ static CurveKey sBanner3Keys01[7] = {
     {{-0.5f, 0.5f}, 25},
 };
 
-static CurveKey sBanner3Keys02[8] = {
+static CurveKey sObKeys02[8] = {
     {{0.28f, 0.5f}},
     {{0.24f, 0.5f}, 8},
     {{0.9f, 0.5f}, 14},
@@ -49,14 +49,14 @@ static CurveKey sBanner3Keys02[8] = {
     {{0.25f, 0.5f}, 43},
 };
 
-static CurveKey sBanner3Keys03[4] = {
+static CurveKey sObKeys03[4] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 38, 1},
     {{0.6f, -0.25f}, 43},
     {{0.6f, -0.5f}, 53},
 };
 
-static CurveKey sBanner3Keys04[6] = {
+static CurveKey sObKeys04[6] = {
     {{-0.53f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.25f, -0.5f}, 12},
@@ -65,7 +65,7 @@ static CurveKey sBanner3Keys04[6] = {
     {{-0.25f, -0.5f}, 53},
 };
 
-static CurveKey sBanner3Keys05[6] = {
+static CurveKey sObKeys05[6] = {
     {{-3.0f}},
     {{0.5f}, 5},
     {{0.843f}, 8},
@@ -74,7 +74,7 @@ static CurveKey sBanner3Keys05[6] = {
     {{4.0f}, 48},
 };
 
-static CurveKey sBanner3Keys06[7] = {
+static CurveKey sObKeys06[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 6, 1},
     {{0, 0.5f}, 11},
@@ -84,7 +84,7 @@ static CurveKey sBanner3Keys06[7] = {
     {{-0.5f, 0.5f}, 20},
 };
 
-static CurveKey sBanner3Keys07[9] = {
+static CurveKey sObKeys07[9] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5, 1},
     {{1.0f, 0.5f}, 11},
@@ -96,7 +96,7 @@ static CurveKey sBanner3Keys07[9] = {
     {{0.17f, 0.5f}, 36},
 };
 
-static CurveKey sBanner3Keys08[8] = {
+static CurveKey sObKeys08[8] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.34f}, 8},
@@ -107,29 +107,29 @@ static CurveKey sBanner3Keys08[8] = {
     {{0.8f, -0.5f}, 45},
 };
 
-static CurveKey sBanner3Keys09[3] = {
+static CurveKey sObKeys09[3] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 41, 1},
     {{-0.15f, -0.5f}, 46},
 };
 
-static CurveChannel sBanner3Glyph00[5] = {
-    {7, 53, sBanner3Keys00},
-    {7, 25, sBanner3Keys01},
-    {8, 43, sBanner3Keys02},
-    {4, 53, sBanner3Keys03},
-    {6, 53, sBanner3Keys04},
+static CurveChannel sObGlyph00[5] = {
+    {7, 53, sObKeys00},
+    {7, 25, sObKeys01},
+    {8, 43, sObKeys02},
+    {4, 53, sObKeys03},
+    {6, 53, sObKeys04},
 };
 
-static CurveChannel sBanner3Glyph01[5] = {
-    {6, 48, sBanner3Keys05},
-    {7, 20, sBanner3Keys06},
-    {9, 36, sBanner3Keys07},
-    {8, 45, sBanner3Keys08},
-    {3, 46, sBanner3Keys09},
+static CurveChannel sObGlyph01[5] = {
+    {6, 48, sObKeys05},
+    {7, 20, sObKeys06},
+    {9, 36, sObKeys07},
+    {8, 45, sObKeys08},
+    {3, 46, sObKeys09},
 };
 
-static CurveKey sBanner3EsKeys00[8] = {
+static CurveKey sObEsKeys00[8] = {
     {{1.0f, -0.5f}},
     {{1.0f, -0.5f}, 5},
     {{1.0f, -0.34f}, 8},
@@ -140,7 +140,7 @@ static CurveKey sBanner3EsKeys00[8] = {
     {{1.3f, -0.5f}, 45},
 };
 
-static CurveKey sBanner3EsKeys01[6] = {
+static CurveKey sObEsKeys01[6] = {
     {{-3.5f, 0.5f}},
     {{0, 0.5f}, 5},
     {{0.34f, 0.5f, 0, 0, 0, -0.349f}, 8},
@@ -149,13 +149,13 @@ static CurveKey sBanner3EsKeys01[6] = {
     {{3.5f, 0.5f}, 48},
 };
 
-static CurveKey sBanner3EsKeys02[3] = {
+static CurveKey sObEsKeys02[3] = {
     {{-1.0f, -0.5f}},
     {{-1.0f, -0.5f}, 41, 1},
     {{-0.615f, -0.5f}, 46},
 };
 
-static CurveKey sBanner3EsKeys03[9] = {
+static CurveKey sObEsKeys03[9] = {
     {{1.0f, 0.5f}},
     {{1.0f, 0.5f}, 5, 1},
     {{1.5f, 0.5f}, 11},
@@ -167,7 +167,7 @@ static CurveKey sBanner3EsKeys03[9] = {
     {{0.67f, 0.5f}, 36},
 };
 
-static CurveKey sBanner3EsKeys04[7] = {
+static CurveKey sObEsKeys04[7] = {
     {{-1.0f, 0.5f}},
     {{-1.0f, 0.5f}, 6, 1},
     {{-0.5f, 0.5f}, 11},
@@ -177,15 +177,15 @@ static CurveKey sBanner3EsKeys04[7] = {
     {{-1.0f, 0.5f}, 20},
 };
 
-static CurveChannel sBanner3EsGlyph00[5] = {
-    {6, 48, sBanner3EsKeys01},
-    {7, 20, sBanner3EsKeys04},
-    {9, 36, sBanner3EsKeys03},
-    {8, 45, sBanner3EsKeys00},
-    {3, 46, sBanner3EsKeys02},
+static CurveChannel sObEsGlyph00[5] = {
+    {6, 48, sObEsKeys01},
+    {7, 20, sObEsKeys04},
+    {9, 36, sObEsKeys03},
+    {8, 45, sObEsKeys00},
+    {3, 46, sObEsKeys02},
 };
 
-static CurveKey sBanner1JpKeys00[8] = {
+static CurveKey sFrogInJpKeys00[8] = {
     {{0}},
     {{0.309f}, 1},
     {{4.5f}, 8},
@@ -196,7 +196,7 @@ static CurveKey sBanner1JpKeys00[8] = {
     {{8.2f}, 40},
 };
 
-static CurveKey sBanner1JpKeys01[5] = {
+static CurveKey sFrogInJpKeys01[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -204,7 +204,7 @@ static CurveKey sBanner1JpKeys01[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys02[5] = {
+static CurveKey sFrogInJpKeys02[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -212,7 +212,7 @@ static CurveKey sBanner1JpKeys02[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys03[5] = {
+static CurveKey sFrogInJpKeys03[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -220,7 +220,7 @@ static CurveKey sBanner1JpKeys03[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys04[5] = {
+static CurveKey sFrogInJpKeys04[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -228,7 +228,7 @@ static CurveKey sBanner1JpKeys04[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys05[8] = {
+static CurveKey sFrogInJpKeys05[8] = {
     {{0}},
     {{-0.309f}, 1},
     {{-4.5f}, 8},
@@ -239,7 +239,7 @@ static CurveKey sBanner1JpKeys05[8] = {
     {{-8.2f}, 40},
 };
 
-static CurveKey sBanner1JpKeys06[5] = {
+static CurveKey sFrogInJpKeys06[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -247,7 +247,7 @@ static CurveKey sBanner1JpKeys06[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys07[5] = {
+static CurveKey sFrogInJpKeys07[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -255,7 +255,7 @@ static CurveKey sBanner1JpKeys07[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys08[5] = {
+static CurveKey sFrogInJpKeys08[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -263,7 +263,7 @@ static CurveKey sBanner1JpKeys08[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys09[5] = {
+static CurveKey sFrogInJpKeys09[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -271,7 +271,7 @@ static CurveKey sBanner1JpKeys09[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys10[7] = {
+static CurveKey sFrogInJpKeys10[7] = {
     {{0}},
     {{1.5f}, 8},
     {{0.25f}, 13},
@@ -281,7 +281,7 @@ static CurveKey sBanner1JpKeys10[7] = {
     {{7.2f}, 40},
 };
 
-static CurveKey sBanner1JpKeys11[5] = {
+static CurveKey sFrogInJpKeys11[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -289,7 +289,7 @@ static CurveKey sBanner1JpKeys11[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys12[5] = {
+static CurveKey sFrogInJpKeys12[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -297,7 +297,7 @@ static CurveKey sBanner1JpKeys12[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys13[5] = {
+static CurveKey sFrogInJpKeys13[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -305,7 +305,7 @@ static CurveKey sBanner1JpKeys13[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys14[5] = {
+static CurveKey sFrogInJpKeys14[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -313,7 +313,7 @@ static CurveKey sBanner1JpKeys14[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys15[8] = {
+static CurveKey sFrogInJpKeys15[8] = {
     {{0}},
     {{-0.514f}, 1},
     {{-7.5f}, 8},
@@ -324,7 +324,7 @@ static CurveKey sBanner1JpKeys15[8] = {
     {{-9.2f}, 40},
 };
 
-static CurveKey sBanner1JpKeys16[5] = {
+static CurveKey sFrogInJpKeys16[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -332,7 +332,7 @@ static CurveKey sBanner1JpKeys16[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys17[5] = {
+static CurveKey sFrogInJpKeys17[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -340,7 +340,7 @@ static CurveKey sBanner1JpKeys17[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys18[5] = {
+static CurveKey sFrogInJpKeys18[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -348,7 +348,7 @@ static CurveKey sBanner1JpKeys18[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys19[5] = {
+static CurveKey sFrogInJpKeys19[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -356,7 +356,7 @@ static CurveKey sBanner1JpKeys19[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys20[8] = {
+static CurveKey sFrogInJpKeys20[8] = {
     {{0}},
     {{0.514f}, 1},
     {{7.5f}, 8},
@@ -367,7 +367,7 @@ static CurveKey sBanner1JpKeys20[8] = {
     {{9.2f}, 40},
 };
 
-static CurveKey sBanner1JpKeys21[5] = {
+static CurveKey sFrogInJpKeys21[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -375,7 +375,7 @@ static CurveKey sBanner1JpKeys21[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys22[5] = {
+static CurveKey sFrogInJpKeys22[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -383,7 +383,7 @@ static CurveKey sBanner1JpKeys22[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys23[5] = {
+static CurveKey sFrogInJpKeys23[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -391,7 +391,7 @@ static CurveKey sBanner1JpKeys23[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys24[5] = {
+static CurveKey sFrogInJpKeys24[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -399,7 +399,7 @@ static CurveKey sBanner1JpKeys24[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys25[7] = {
+static CurveKey sFrogInJpKeys25[7] = {
     {{0}},
     {{-1.5f}, 8},
     {{-0.25f}, 13},
@@ -409,7 +409,7 @@ static CurveKey sBanner1JpKeys25[7] = {
     {{-7.2f, 0, 0.22f}, 40},
 };
 
-static CurveKey sBanner1JpKeys26[5] = {
+static CurveKey sFrogInJpKeys26[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -417,7 +417,7 @@ static CurveKey sBanner1JpKeys26[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys27[5] = {
+static CurveKey sFrogInJpKeys27[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -425,7 +425,7 @@ static CurveKey sBanner1JpKeys27[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys28[5] = {
+static CurveKey sFrogInJpKeys28[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -433,7 +433,7 @@ static CurveKey sBanner1JpKeys28[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1JpKeys29[5] = {
+static CurveKey sFrogInJpKeys29[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -441,55 +441,55 @@ static CurveKey sBanner1JpKeys29[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveChannel sBanner1JpGlyph00[5] = {
-    {8, 40, sBanner1JpKeys00},
-    {5, 23, sBanner1JpKeys01},
-    {5, 23, sBanner1JpKeys02},
-    {5, 23, sBanner1JpKeys04},
-    {5, 23, sBanner1JpKeys03},
+static CurveChannel sFrogInJpGlyph00[5] = {
+    {8, 40, sFrogInJpKeys00},
+    {5, 23, sFrogInJpKeys01},
+    {5, 23, sFrogInJpKeys02},
+    {5, 23, sFrogInJpKeys04},
+    {5, 23, sFrogInJpKeys03},
 };
 
-static CurveChannel sBanner1JpGlyph01[5] = {
-    {8, 40, sBanner1JpKeys05},
-    {5, 23, sBanner1JpKeys06},
-    {5, 23, sBanner1JpKeys07},
-    {5, 23, sBanner1JpKeys09},
-    {5, 23, sBanner1JpKeys08},
+static CurveChannel sFrogInJpGlyph01[5] = {
+    {8, 40, sFrogInJpKeys05},
+    {5, 23, sFrogInJpKeys06},
+    {5, 23, sFrogInJpKeys07},
+    {5, 23, sFrogInJpKeys09},
+    {5, 23, sFrogInJpKeys08},
 };
 
-static CurveChannel sBanner1JpGlyph02[5] = {
-    {7, 40, sBanner1JpKeys10},
-    {5, 23, sBanner1JpKeys11},
-    {5, 23, sBanner1JpKeys12},
-    {5, 23, sBanner1JpKeys14},
-    {5, 23, sBanner1JpKeys13},
+static CurveChannel sFrogInJpGlyph02[5] = {
+    {7, 40, sFrogInJpKeys10},
+    {5, 23, sFrogInJpKeys11},
+    {5, 23, sFrogInJpKeys12},
+    {5, 23, sFrogInJpKeys14},
+    {5, 23, sFrogInJpKeys13},
 };
 
-static CurveChannel sBanner1JpGlyph03[5] = {
-    {8, 40, sBanner1JpKeys15},
-    {5, 23, sBanner1JpKeys16},
-    {5, 23, sBanner1JpKeys17},
-    {5, 23, sBanner1JpKeys19},
-    {5, 23, sBanner1JpKeys18},
+static CurveChannel sFrogInJpGlyph03[5] = {
+    {8, 40, sFrogInJpKeys15},
+    {5, 23, sFrogInJpKeys16},
+    {5, 23, sFrogInJpKeys17},
+    {5, 23, sFrogInJpKeys19},
+    {5, 23, sFrogInJpKeys18},
 };
 
-static CurveChannel sBanner1JpGlyph04[5] = {
-    {8, 40, sBanner1JpKeys20},
-    {5, 23, sBanner1JpKeys21},
-    {5, 23, sBanner1JpKeys22},
-    {5, 23, sBanner1JpKeys24},
-    {5, 23, sBanner1JpKeys23},
+static CurveChannel sFrogInJpGlyph04[5] = {
+    {8, 40, sFrogInJpKeys20},
+    {5, 23, sFrogInJpKeys21},
+    {5, 23, sFrogInJpKeys22},
+    {5, 23, sFrogInJpKeys24},
+    {5, 23, sFrogInJpKeys23},
 };
 
-static CurveChannel sBanner1JpGlyph05[5] = {
-    {7, 40, sBanner1JpKeys25},
-    {5, 23, sBanner1JpKeys26},
-    {5, 23, sBanner1JpKeys27},
-    {5, 23, sBanner1JpKeys29},
-    {5, 23, sBanner1JpKeys28},
+static CurveChannel sFrogInJpGlyph05[5] = {
+    {7, 40, sFrogInJpKeys25},
+    {5, 23, sFrogInJpKeys26},
+    {5, 23, sFrogInJpKeys27},
+    {5, 23, sFrogInJpKeys29},
+    {5, 23, sFrogInJpKeys28},
 };
 
-static CurveKey sBanner1EnKeys00[8] = {
+static CurveKey sFrogInEnKeys00[8] = {
     {{0}},
     {{0.32f}, 1},
     {{2.0f}, 8},
@@ -500,7 +500,7 @@ static CurveKey sBanner1EnKeys00[8] = {
     {{7.2f}, 40},
 };
 
-static CurveKey sBanner1EnKeys01[5] = {
+static CurveKey sFrogInEnKeys01[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -508,7 +508,7 @@ static CurveKey sBanner1EnKeys01[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys02[5] = {
+static CurveKey sFrogInEnKeys02[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -516,7 +516,7 @@ static CurveKey sBanner1EnKeys02[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys03[5] = {
+static CurveKey sFrogInEnKeys03[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -524,7 +524,7 @@ static CurveKey sBanner1EnKeys03[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys04[5] = {
+static CurveKey sFrogInEnKeys04[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -532,7 +532,7 @@ static CurveKey sBanner1EnKeys04[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys05[8] = {
+static CurveKey sFrogInEnKeys05[8] = {
     {{0}},
     {{-0.887f}, 1},
     {{-6.4f}, 8},
@@ -543,7 +543,7 @@ static CurveKey sBanner1EnKeys05[8] = {
     {{-9.2f}, 40},
 };
 
-static CurveKey sBanner1EnKeys06[5] = {
+static CurveKey sFrogInEnKeys06[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -551,7 +551,7 @@ static CurveKey sBanner1EnKeys06[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys07[5] = {
+static CurveKey sFrogInEnKeys07[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -559,7 +559,7 @@ static CurveKey sBanner1EnKeys07[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys08[5] = {
+static CurveKey sFrogInEnKeys08[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -567,7 +567,7 @@ static CurveKey sBanner1EnKeys08[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys09[5] = {
+static CurveKey sFrogInEnKeys09[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -575,7 +575,7 @@ static CurveKey sBanner1EnKeys09[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys10[8] = {
+static CurveKey sFrogInEnKeys10[8] = {
     {{0}},
     {{-0.065f}, 1},
     {{-0.4f}, 8},
@@ -586,7 +586,7 @@ static CurveKey sBanner1EnKeys10[8] = {
     {{-7.2f}, 40},
 };
 
-static CurveKey sBanner1EnKeys11[5] = {
+static CurveKey sFrogInEnKeys11[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -594,7 +594,7 @@ static CurveKey sBanner1EnKeys11[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys12[5] = {
+static CurveKey sFrogInEnKeys12[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -602,7 +602,7 @@ static CurveKey sBanner1EnKeys12[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys13[5] = {
+static CurveKey sFrogInEnKeys13[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -610,7 +610,7 @@ static CurveKey sBanner1EnKeys13[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys14[5] = {
+static CurveKey sFrogInEnKeys14[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -618,7 +618,7 @@ static CurveKey sBanner1EnKeys14[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys15[8] = {
+static CurveKey sFrogInEnKeys15[8] = {
     {{0}},
     {{-1.3f}, 1},
     {{-9.4f}, 8},
@@ -629,7 +629,7 @@ static CurveKey sBanner1EnKeys15[8] = {
     {{-10.2f}, 40},
 };
 
-static CurveKey sBanner1EnKeys16[5] = {
+static CurveKey sFrogInEnKeys16[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -637,7 +637,7 @@ static CurveKey sBanner1EnKeys16[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys17[5] = {
+static CurveKey sFrogInEnKeys17[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -645,7 +645,7 @@ static CurveKey sBanner1EnKeys17[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys18[5] = {
+static CurveKey sFrogInEnKeys18[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -653,7 +653,7 @@ static CurveKey sBanner1EnKeys18[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys19[5] = {
+static CurveKey sFrogInEnKeys19[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -661,7 +661,7 @@ static CurveKey sBanner1EnKeys19[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys20[8] = {
+static CurveKey sFrogInEnKeys20[8] = {
     {{0}},
     {{0.56f}, 1},
     {{3.8f}, 8},
@@ -672,7 +672,7 @@ static CurveKey sBanner1EnKeys20[8] = {
     {{8.183f}, 40},
 };
 
-static CurveKey sBanner1EnKeys21[5] = {
+static CurveKey sFrogInEnKeys21[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -680,7 +680,7 @@ static CurveKey sBanner1EnKeys21[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys22[5] = {
+static CurveKey sFrogInEnKeys22[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -688,7 +688,7 @@ static CurveKey sBanner1EnKeys22[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys23[5] = {
+static CurveKey sFrogInEnKeys23[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -696,7 +696,7 @@ static CurveKey sBanner1EnKeys23[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys24[5] = {
+static CurveKey sFrogInEnKeys24[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -704,7 +704,7 @@ static CurveKey sBanner1EnKeys24[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys25[8] = {
+static CurveKey sFrogInEnKeys25[8] = {
     {{0}},
     {{-0.477f}, 1},
     {{-3.4f}, 8},
@@ -715,7 +715,7 @@ static CurveKey sBanner1EnKeys25[8] = {
     {{-8.2f}, 40},
 };
 
-static CurveKey sBanner1EnKeys26[5] = {
+static CurveKey sFrogInEnKeys26[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -723,7 +723,7 @@ static CurveKey sBanner1EnKeys26[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys27[5] = {
+static CurveKey sFrogInEnKeys27[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -731,7 +731,7 @@ static CurveKey sBanner1EnKeys27[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys28[5] = {
+static CurveKey sFrogInEnKeys28[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -739,7 +739,7 @@ static CurveKey sBanner1EnKeys28[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys29[5] = {
+static CurveKey sFrogInEnKeys29[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -747,7 +747,7 @@ static CurveKey sBanner1EnKeys29[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys30[8] = {
+static CurveKey sFrogInEnKeys30[8] = {
     {{0}},
     {{0.89f}, 1},
     {{6.4f}, 8},
@@ -758,7 +758,7 @@ static CurveKey sBanner1EnKeys30[8] = {
     {{9.2f}, 40},
 };
 
-static CurveKey sBanner1EnKeys31[5] = {
+static CurveKey sFrogInEnKeys31[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -766,7 +766,7 @@ static CurveKey sBanner1EnKeys31[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys32[5] = {
+static CurveKey sFrogInEnKeys32[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -774,7 +774,7 @@ static CurveKey sBanner1EnKeys32[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys33[5] = {
+static CurveKey sFrogInEnKeys33[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -782,7 +782,7 @@ static CurveKey sBanner1EnKeys33[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys34[5] = {
+static CurveKey sFrogInEnKeys34[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -790,7 +790,7 @@ static CurveKey sBanner1EnKeys34[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys35[8] = {
+static CurveKey sFrogInEnKeys35[8] = {
     {{0}},
     {{1.3f}, 1},
     {{9.4f}, 8},
@@ -801,7 +801,7 @@ static CurveKey sBanner1EnKeys35[8] = {
     {{10.2f}, 40},
 };
 
-static CurveKey sBanner1EnKeys36[5] = {
+static CurveKey sFrogInEnKeys36[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -809,7 +809,7 @@ static CurveKey sBanner1EnKeys36[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys37[5] = {
+static CurveKey sFrogInEnKeys37[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -817,7 +817,7 @@ static CurveKey sBanner1EnKeys37[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys38[5] = {
+static CurveKey sFrogInEnKeys38[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -825,7 +825,7 @@ static CurveKey sBanner1EnKeys38[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EnKeys39[5] = {
+static CurveKey sFrogInEnKeys39[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -833,71 +833,71 @@ static CurveKey sBanner1EnKeys39[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveChannel sBanner1EnGlyph00[5] = {
-    {8, 40, sBanner1EnKeys00},
-    {5, 23, sBanner1EnKeys01},
-    {5, 23, sBanner1EnKeys02},
-    {5, 23, sBanner1EnKeys04},
-    {5, 23, sBanner1EnKeys03},
+static CurveChannel sFrogInEnGlyph00[5] = {
+    {8, 40, sFrogInEnKeys00},
+    {5, 23, sFrogInEnKeys01},
+    {5, 23, sFrogInEnKeys02},
+    {5, 23, sFrogInEnKeys04},
+    {5, 23, sFrogInEnKeys03},
 };
 
-static CurveChannel sBanner1EnGlyph01[5] = {
-    {8, 40, sBanner1EnKeys05},
-    {5, 23, sBanner1EnKeys06},
-    {5, 23, sBanner1EnKeys07},
-    {5, 23, sBanner1EnKeys09},
-    {5, 23, sBanner1EnKeys08},
+static CurveChannel sFrogInEnGlyph01[5] = {
+    {8, 40, sFrogInEnKeys05},
+    {5, 23, sFrogInEnKeys06},
+    {5, 23, sFrogInEnKeys07},
+    {5, 23, sFrogInEnKeys09},
+    {5, 23, sFrogInEnKeys08},
 };
 
-static CurveChannel sBanner1EnGlyph02[5] = {
-    {8, 40, sBanner1EnKeys10},
-    {5, 23, sBanner1EnKeys11},
-    {5, 23, sBanner1EnKeys12},
-    {5, 23, sBanner1EnKeys14},
-    {5, 23, sBanner1EnKeys13},
+static CurveChannel sFrogInEnGlyph02[5] = {
+    {8, 40, sFrogInEnKeys10},
+    {5, 23, sFrogInEnKeys11},
+    {5, 23, sFrogInEnKeys12},
+    {5, 23, sFrogInEnKeys14},
+    {5, 23, sFrogInEnKeys13},
 };
 
-static CurveChannel sBanner1EnGlyph03[5] = {
-    {8, 40, sBanner1EnKeys15},
-    {5, 23, sBanner1EnKeys16},
-    {5, 23, sBanner1EnKeys17},
-    {5, 23, sBanner1EnKeys19},
-    {5, 23, sBanner1EnKeys18},
+static CurveChannel sFrogInEnGlyph03[5] = {
+    {8, 40, sFrogInEnKeys15},
+    {5, 23, sFrogInEnKeys16},
+    {5, 23, sFrogInEnKeys17},
+    {5, 23, sFrogInEnKeys19},
+    {5, 23, sFrogInEnKeys18},
 };
 
-static CurveChannel sBanner1EnGlyph04[5] = {
-    {8, 40, sBanner1EnKeys20},
-    {5, 23, sBanner1EnKeys21},
-    {5, 23, sBanner1EnKeys22},
-    {5, 23, sBanner1EnKeys24},
-    {5, 23, sBanner1EnKeys23},
+static CurveChannel sFrogInEnGlyph04[5] = {
+    {8, 40, sFrogInEnKeys20},
+    {5, 23, sFrogInEnKeys21},
+    {5, 23, sFrogInEnKeys22},
+    {5, 23, sFrogInEnKeys24},
+    {5, 23, sFrogInEnKeys23},
 };
 
-static CurveChannel sBanner1EnGlyph05[5] = {
-    {8, 40, sBanner1EnKeys25},
-    {5, 23, sBanner1EnKeys26},
-    {5, 23, sBanner1EnKeys27},
-    {5, 23, sBanner1EnKeys29},
-    {5, 23, sBanner1EnKeys28},
+static CurveChannel sFrogInEnGlyph05[5] = {
+    {8, 40, sFrogInEnKeys25},
+    {5, 23, sFrogInEnKeys26},
+    {5, 23, sFrogInEnKeys27},
+    {5, 23, sFrogInEnKeys29},
+    {5, 23, sFrogInEnKeys28},
 };
 
-static CurveChannel sBanner1EnGlyph06[5] = {
-    {8, 40, sBanner1EnKeys30},
-    {5, 23, sBanner1EnKeys31},
-    {5, 23, sBanner1EnKeys32},
-    {5, 23, sBanner1EnKeys34},
-    {5, 23, sBanner1EnKeys33},
+static CurveChannel sFrogInEnGlyph06[5] = {
+    {8, 40, sFrogInEnKeys30},
+    {5, 23, sFrogInEnKeys31},
+    {5, 23, sFrogInEnKeys32},
+    {5, 23, sFrogInEnKeys34},
+    {5, 23, sFrogInEnKeys33},
 };
 
-static CurveChannel sBanner1EnGlyph07[5] = {
-    {8, 40, sBanner1EnKeys35},
-    {5, 23, sBanner1EnKeys36},
-    {5, 23, sBanner1EnKeys37},
-    {5, 23, sBanner1EnKeys39},
-    {5, 23, sBanner1EnKeys38},
+static CurveChannel sFrogInEnGlyph07[5] = {
+    {8, 40, sFrogInEnKeys35},
+    {5, 23, sFrogInEnKeys36},
+    {5, 23, sFrogInEnKeys37},
+    {5, 23, sFrogInEnKeys39},
+    {5, 23, sFrogInEnKeys38},
 };
 
-static CurveKey sBanner1EsKeys00[8] = {
+static CurveKey sFrogInEsKeys00[8] = {
     {{0}},
     {{0}, 1},
     {{0}, 8},
@@ -908,7 +908,7 @@ static CurveKey sBanner1EsKeys00[8] = {
     {{9.2f}, 40},
 };
 
-static CurveKey sBanner1EsKeys01[5] = {
+static CurveKey sFrogInEsKeys01[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -916,7 +916,7 @@ static CurveKey sBanner1EsKeys01[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys02[5] = {
+static CurveKey sFrogInEsKeys02[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -924,7 +924,7 @@ static CurveKey sBanner1EsKeys02[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys03[5] = {
+static CurveKey sFrogInEsKeys03[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -932,7 +932,7 @@ static CurveKey sBanner1EsKeys03[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys04[5] = {
+static CurveKey sFrogInEsKeys04[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -940,7 +940,7 @@ static CurveKey sBanner1EsKeys04[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys05[8] = {
+static CurveKey sFrogInEsKeys05[8] = {
     {{0}},
     {{-1.06f}, 1},
     {{-7.7f}, 8},
@@ -951,7 +951,7 @@ static CurveKey sBanner1EsKeys05[8] = {
     {{-11.2f}, 40},
 };
 
-static CurveKey sBanner1EsKeys06[5] = {
+static CurveKey sFrogInEsKeys06[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -959,7 +959,7 @@ static CurveKey sBanner1EsKeys06[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys07[5] = {
+static CurveKey sFrogInEsKeys07[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -967,7 +967,7 @@ static CurveKey sBanner1EsKeys07[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys08[5] = {
+static CurveKey sFrogInEsKeys08[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -975,7 +975,7 @@ static CurveKey sBanner1EsKeys08[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys09[5] = {
+static CurveKey sFrogInEsKeys09[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -983,7 +983,7 @@ static CurveKey sBanner1EsKeys09[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys10[8] = {
+static CurveKey sFrogInEsKeys10[8] = {
     {{0}},
     {{-0.3f}, 1},
     {{-2.2f}, 8},
@@ -994,7 +994,7 @@ static CurveKey sBanner1EsKeys10[8] = {
     {{-9.2f}, 40},
 };
 
-static CurveKey sBanner1EsKeys11[5] = {
+static CurveKey sFrogInEsKeys11[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1002,7 +1002,7 @@ static CurveKey sBanner1EsKeys11[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys12[5] = {
+static CurveKey sFrogInEsKeys12[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1010,7 +1010,7 @@ static CurveKey sBanner1EsKeys12[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys13[5] = {
+static CurveKey sFrogInEsKeys13[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1018,7 +1018,7 @@ static CurveKey sBanner1EsKeys13[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys14[5] = {
+static CurveKey sFrogInEsKeys14[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1026,7 +1026,7 @@ static CurveKey sBanner1EsKeys14[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys15[8] = {
+static CurveKey sFrogInEsKeys15[8] = {
     {{0}},
     {{-1.45f}, 1},
     {{-10.65f}, 8},
@@ -1037,7 +1037,7 @@ static CurveKey sBanner1EsKeys15[8] = {
     {{-12.2f}, 40},
 };
 
-static CurveKey sBanner1EsKeys16[5] = {
+static CurveKey sFrogInEsKeys16[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1045,7 +1045,7 @@ static CurveKey sBanner1EsKeys16[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys17[5] = {
+static CurveKey sFrogInEsKeys17[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1053,7 +1053,7 @@ static CurveKey sBanner1EsKeys17[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys18[5] = {
+static CurveKey sFrogInEsKeys18[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1061,7 +1061,7 @@ static CurveKey sBanner1EsKeys18[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys19[5] = {
+static CurveKey sFrogInEsKeys19[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1069,7 +1069,7 @@ static CurveKey sBanner1EsKeys19[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys20[8] = {
+static CurveKey sFrogInEsKeys20[8] = {
     {{0}},
     {{0.38f}, 1},
     {{2.8f}, 8},
@@ -1080,7 +1080,7 @@ static CurveKey sBanner1EsKeys20[8] = {
     {{10.2f}, 40},
 };
 
-static CurveKey sBanner1EsKeys21[5] = {
+static CurveKey sFrogInEsKeys21[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1088,7 +1088,7 @@ static CurveKey sBanner1EsKeys21[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys22[5] = {
+static CurveKey sFrogInEsKeys22[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1096,7 +1096,7 @@ static CurveKey sBanner1EsKeys22[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys23[5] = {
+static CurveKey sFrogInEsKeys23[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1104,7 +1104,7 @@ static CurveKey sBanner1EsKeys23[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys24[5] = {
+static CurveKey sFrogInEsKeys24[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1112,7 +1112,7 @@ static CurveKey sBanner1EsKeys24[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys25[8] = {
+static CurveKey sFrogInEsKeys25[8] = {
     {{0}},
     {{-0.69f}, 1},
     {{-4.9f}, 8},
@@ -1123,7 +1123,7 @@ static CurveKey sBanner1EsKeys25[8] = {
     {{-10.2f}, 40},
 };
 
-static CurveKey sBanner1EsKeys26[5] = {
+static CurveKey sFrogInEsKeys26[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1131,7 +1131,7 @@ static CurveKey sBanner1EsKeys26[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys27[5] = {
+static CurveKey sFrogInEsKeys27[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1139,7 +1139,7 @@ static CurveKey sBanner1EsKeys27[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys28[5] = {
+static CurveKey sFrogInEsKeys28[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1147,7 +1147,7 @@ static CurveKey sBanner1EsKeys28[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys29[5] = {
+static CurveKey sFrogInEsKeys29[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1155,7 +1155,7 @@ static CurveKey sBanner1EsKeys29[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys30[8] = {
+static CurveKey sFrogInEsKeys30[8] = {
     {{0}},
     {{0.74f}, 1},
     {{5.7f}, 8},
@@ -1166,7 +1166,7 @@ static CurveKey sBanner1EsKeys30[8] = {
     {{11.2f}, 40},
 };
 
-static CurveKey sBanner1EsKeys31[5] = {
+static CurveKey sFrogInEsKeys31[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1174,7 +1174,7 @@ static CurveKey sBanner1EsKeys31[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys32[5] = {
+static CurveKey sFrogInEsKeys32[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1182,7 +1182,7 @@ static CurveKey sBanner1EsKeys32[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys33[5] = {
+static CurveKey sFrogInEsKeys33[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1190,7 +1190,7 @@ static CurveKey sBanner1EsKeys33[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys34[5] = {
+static CurveKey sFrogInEsKeys34[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1198,7 +1198,7 @@ static CurveKey sBanner1EsKeys34[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys35[8] = {
+static CurveKey sFrogInEsKeys35[8] = {
     {{-4.5f}},
     {{-1.85f}, 1},
     {{-13.6f}, 8},
@@ -1209,7 +1209,7 @@ static CurveKey sBanner1EsKeys35[8] = {
     {{-13.2f}, 40},
 };
 
-static CurveKey sBanner1EsKeys36[5] = {
+static CurveKey sFrogInEsKeys36[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1217,7 +1217,7 @@ static CurveKey sBanner1EsKeys36[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys37[5] = {
+static CurveKey sFrogInEsKeys37[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1225,7 +1225,7 @@ static CurveKey sBanner1EsKeys37[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys38[5] = {
+static CurveKey sFrogInEsKeys38[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1233,7 +1233,7 @@ static CurveKey sBanner1EsKeys38[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys39[5] = {
+static CurveKey sFrogInEsKeys39[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1241,7 +1241,7 @@ static CurveKey sBanner1EsKeys39[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys40[8] = {
+static CurveKey sFrogInEsKeys40[8] = {
     {{3.5f}},
     {{1.08f}, 1},
     {{8.2f}, 8},
@@ -1252,7 +1252,7 @@ static CurveKey sBanner1EsKeys40[8] = {
     {{12.2f}, 40},
 };
 
-static CurveKey sBanner1EsKeys41[5] = {
+static CurveKey sFrogInEsKeys41[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1260,7 +1260,7 @@ static CurveKey sBanner1EsKeys41[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys42[5] = {
+static CurveKey sFrogInEsKeys42[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1268,7 +1268,7 @@ static CurveKey sBanner1EsKeys42[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys43[5] = {
+static CurveKey sFrogInEsKeys43[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1276,7 +1276,7 @@ static CurveKey sBanner1EsKeys43[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys44[5] = {
+static CurveKey sFrogInEsKeys44[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1284,7 +1284,7 @@ static CurveKey sBanner1EsKeys44[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys45[8] = {
+static CurveKey sFrogInEsKeys45[8] = {
     {{4.5f}},
     {{1.45f}, 1},
     {{10.9f}, 8},
@@ -1295,7 +1295,7 @@ static CurveKey sBanner1EsKeys45[8] = {
     {{13.2f}, 40},
 };
 
-static CurveKey sBanner1EsKeys46[5] = {
+static CurveKey sFrogInEsKeys46[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1303,7 +1303,7 @@ static CurveKey sBanner1EsKeys46[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys47[5] = {
+static CurveKey sFrogInEsKeys47[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1311,7 +1311,7 @@ static CurveKey sBanner1EsKeys47[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys48[5] = {
+static CurveKey sFrogInEsKeys48[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1319,7 +1319,7 @@ static CurveKey sBanner1EsKeys48[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys49[5] = {
+static CurveKey sFrogInEsKeys49[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1327,7 +1327,7 @@ static CurveKey sBanner1EsKeys49[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys50[8] = {
+static CurveKey sFrogInEsKeys50[8] = {
     {{5.5f}},
     {{1.85f}, 1},
     {{13.6f}, 8},
@@ -1338,7 +1338,7 @@ static CurveKey sBanner1EsKeys50[8] = {
     {{14.2f}, 40},
 };
 
-static CurveKey sBanner1EsKeys51[5] = {
+static CurveKey sFrogInEsKeys51[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1346,7 +1346,7 @@ static CurveKey sBanner1EsKeys51[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys52[5] = {
+static CurveKey sFrogInEsKeys52[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1354,7 +1354,7 @@ static CurveKey sBanner1EsKeys52[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys53[5] = {
+static CurveKey sFrogInEsKeys53[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1362,7 +1362,7 @@ static CurveKey sBanner1EsKeys53[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1EsKeys54[5] = {
+static CurveKey sFrogInEsKeys54[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1370,95 +1370,95 @@ static CurveKey sBanner1EsKeys54[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveChannel sBanner1EsGlyph00[5] = {
-    {8, 40, sBanner1EsKeys00},
-    {5, 23, sBanner1EsKeys01},
-    {5, 23, sBanner1EsKeys02},
-    {5, 23, sBanner1EsKeys04},
-    {5, 23, sBanner1EsKeys03},
+static CurveChannel sFrogInEsGlyph00[5] = {
+    {8, 40, sFrogInEsKeys00},
+    {5, 23, sFrogInEsKeys01},
+    {5, 23, sFrogInEsKeys02},
+    {5, 23, sFrogInEsKeys04},
+    {5, 23, sFrogInEsKeys03},
 };
 
-static CurveChannel sBanner1EsGlyph01[5] = {
-    {8, 40, sBanner1EsKeys05},
-    {5, 23, sBanner1EsKeys06},
-    {5, 23, sBanner1EsKeys07},
-    {5, 23, sBanner1EsKeys09},
-    {5, 23, sBanner1EsKeys08},
+static CurveChannel sFrogInEsGlyph01[5] = {
+    {8, 40, sFrogInEsKeys05},
+    {5, 23, sFrogInEsKeys06},
+    {5, 23, sFrogInEsKeys07},
+    {5, 23, sFrogInEsKeys09},
+    {5, 23, sFrogInEsKeys08},
 };
 
-static CurveChannel sBanner1EsGlyph02[5] = {
-    {8, 40, sBanner1EsKeys10},
-    {5, 23, sBanner1EsKeys11},
-    {5, 23, sBanner1EsKeys12},
-    {5, 23, sBanner1EsKeys14},
-    {5, 23, sBanner1EsKeys13},
+static CurveChannel sFrogInEsGlyph02[5] = {
+    {8, 40, sFrogInEsKeys10},
+    {5, 23, sFrogInEsKeys11},
+    {5, 23, sFrogInEsKeys12},
+    {5, 23, sFrogInEsKeys14},
+    {5, 23, sFrogInEsKeys13},
 };
 
-static CurveChannel sBanner1EsGlyph03[5] = {
-    {8, 40, sBanner1EsKeys15},
-    {5, 23, sBanner1EsKeys16},
-    {5, 23, sBanner1EsKeys17},
-    {5, 23, sBanner1EsKeys19},
-    {5, 23, sBanner1EsKeys18},
+static CurveChannel sFrogInEsGlyph03[5] = {
+    {8, 40, sFrogInEsKeys15},
+    {5, 23, sFrogInEsKeys16},
+    {5, 23, sFrogInEsKeys17},
+    {5, 23, sFrogInEsKeys19},
+    {5, 23, sFrogInEsKeys18},
 };
 
-static CurveChannel sBanner1EsGlyph04[5] = {
-    {8, 40, sBanner1EsKeys20},
-    {5, 23, sBanner1EsKeys21},
-    {5, 23, sBanner1EsKeys22},
-    {5, 23, sBanner1EsKeys24},
-    {5, 23, sBanner1EsKeys23},
+static CurveChannel sFrogInEsGlyph04[5] = {
+    {8, 40, sFrogInEsKeys20},
+    {5, 23, sFrogInEsKeys21},
+    {5, 23, sFrogInEsKeys22},
+    {5, 23, sFrogInEsKeys24},
+    {5, 23, sFrogInEsKeys23},
 };
 
-static CurveChannel sBanner1EsGlyph05[5] = {
-    {8, 40, sBanner1EsKeys25},
-    {5, 23, sBanner1EsKeys26},
-    {5, 23, sBanner1EsKeys27},
-    {5, 23, sBanner1EsKeys29},
-    {5, 23, sBanner1EsKeys28},
+static CurveChannel sFrogInEsGlyph05[5] = {
+    {8, 40, sFrogInEsKeys25},
+    {5, 23, sFrogInEsKeys26},
+    {5, 23, sFrogInEsKeys27},
+    {5, 23, sFrogInEsKeys29},
+    {5, 23, sFrogInEsKeys28},
 };
 
-static CurveChannel sBanner1EsGlyph06[5] = {
-    {8, 40, sBanner1EsKeys30},
-    {5, 23, sBanner1EsKeys31},
-    {5, 23, sBanner1EsKeys32},
-    {5, 23, sBanner1EsKeys34},
-    {5, 23, sBanner1EsKeys33},
+static CurveChannel sFrogInEsGlyph06[5] = {
+    {8, 40, sFrogInEsKeys30},
+    {5, 23, sFrogInEsKeys31},
+    {5, 23, sFrogInEsKeys32},
+    {5, 23, sFrogInEsKeys34},
+    {5, 23, sFrogInEsKeys33},
 };
 
-static CurveChannel sBanner1EsGlyph07[5] = {
-    {8, 40, sBanner1EsKeys35},
-    {5, 23, sBanner1EsKeys36},
-    {5, 23, sBanner1EsKeys37},
-    {5, 23, sBanner1EsKeys39},
-    {5, 23, sBanner1EsKeys38},
+static CurveChannel sFrogInEsGlyph07[5] = {
+    {8, 40, sFrogInEsKeys35},
+    {5, 23, sFrogInEsKeys36},
+    {5, 23, sFrogInEsKeys37},
+    {5, 23, sFrogInEsKeys39},
+    {5, 23, sFrogInEsKeys38},
 };
 
-static CurveChannel sBanner1EsGlyph08[5] = {
-    {8, 40, sBanner1EsKeys40},
-    {5, 23, sBanner1EsKeys41},
-    {5, 23, sBanner1EsKeys42},
-    {5, 23, sBanner1EsKeys44},
-    {5, 23, sBanner1EsKeys43},
+static CurveChannel sFrogInEsGlyph08[5] = {
+    {8, 40, sFrogInEsKeys40},
+    {5, 23, sFrogInEsKeys41},
+    {5, 23, sFrogInEsKeys42},
+    {5, 23, sFrogInEsKeys44},
+    {5, 23, sFrogInEsKeys43},
 };
 
-static CurveChannel sBanner1EsGlyph09[5] = {
-    {8, 40, sBanner1EsKeys45},
-    {5, 23, sBanner1EsKeys46},
-    {5, 23, sBanner1EsKeys47},
-    {5, 23, sBanner1EsKeys49},
-    {5, 23, sBanner1EsKeys48},
+static CurveChannel sFrogInEsGlyph09[5] = {
+    {8, 40, sFrogInEsKeys45},
+    {5, 23, sFrogInEsKeys46},
+    {5, 23, sFrogInEsKeys47},
+    {5, 23, sFrogInEsKeys49},
+    {5, 23, sFrogInEsKeys48},
 };
 
-static CurveChannel sBanner1EsGlyph10[5] = {
-    {8, 40, sBanner1EsKeys50},
-    {5, 23, sBanner1EsKeys51},
-    {5, 23, sBanner1EsKeys52},
-    {5, 23, sBanner1EsKeys54},
-    {5, 23, sBanner1EsKeys53},
+static CurveChannel sFrogInEsGlyph10[5] = {
+    {8, 40, sFrogInEsKeys50},
+    {5, 23, sFrogInEsKeys51},
+    {5, 23, sFrogInEsKeys52},
+    {5, 23, sFrogInEsKeys54},
+    {5, 23, sFrogInEsKeys53},
 };
 
-static CurveKey sBanner1FrKeys00[8] = {
+static CurveKey sFrogInFrKeys00[8] = {
     {{0}},
     {{0.309f}, 1},
     {{4.1f}, 8},
@@ -1469,7 +1469,7 @@ static CurveKey sBanner1FrKeys00[8] = {
     {{8.2f}, 40},
 };
 
-static CurveKey sBanner1FrKeys01[5] = {
+static CurveKey sFrogInFrKeys01[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1477,7 +1477,7 @@ static CurveKey sBanner1FrKeys01[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys02[5] = {
+static CurveKey sFrogInFrKeys02[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1485,7 +1485,7 @@ static CurveKey sBanner1FrKeys02[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys03[5] = {
+static CurveKey sFrogInFrKeys03[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1493,7 +1493,7 @@ static CurveKey sBanner1FrKeys03[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys04[5] = {
+static CurveKey sFrogInFrKeys04[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1501,7 +1501,7 @@ static CurveKey sBanner1FrKeys04[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys05[8] = {
+static CurveKey sFrogInFrKeys05[8] = {
     {{0}},
     {{-0.309f}, 1},
     {{-4.1f}, 8},
@@ -1512,7 +1512,7 @@ static CurveKey sBanner1FrKeys05[8] = {
     {{-8.2f}, 40},
 };
 
-static CurveKey sBanner1FrKeys06[5] = {
+static CurveKey sFrogInFrKeys06[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1520,7 +1520,7 @@ static CurveKey sBanner1FrKeys06[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys07[5] = {
+static CurveKey sFrogInFrKeys07[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1528,7 +1528,7 @@ static CurveKey sBanner1FrKeys07[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys08[5] = {
+static CurveKey sFrogInFrKeys08[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1536,7 +1536,7 @@ static CurveKey sBanner1FrKeys08[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys09[5] = {
+static CurveKey sFrogInFrKeys09[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1544,7 +1544,7 @@ static CurveKey sBanner1FrKeys09[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys10[7] = {
+static CurveKey sFrogInFrKeys10[7] = {
     {{0}},
     {{1.36f}, 8},
     {{0.225f}, 13},
@@ -1554,7 +1554,7 @@ static CurveKey sBanner1FrKeys10[7] = {
     {{7.2f}, 40},
 };
 
-static CurveKey sBanner1FrKeys11[5] = {
+static CurveKey sFrogInFrKeys11[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1562,7 +1562,7 @@ static CurveKey sBanner1FrKeys11[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys12[5] = {
+static CurveKey sFrogInFrKeys12[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1570,7 +1570,7 @@ static CurveKey sBanner1FrKeys12[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys13[5] = {
+static CurveKey sFrogInFrKeys13[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1578,7 +1578,7 @@ static CurveKey sBanner1FrKeys13[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys14[5] = {
+static CurveKey sFrogInFrKeys14[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1586,7 +1586,7 @@ static CurveKey sBanner1FrKeys14[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys15[7] = {
+static CurveKey sFrogInFrKeys15[7] = {
     {{0}},
     {{-1.5f}, 8},
     {{-0.25f}, 13},
@@ -1596,7 +1596,7 @@ static CurveKey sBanner1FrKeys15[7] = {
     {{-7.2f, 0, 0.22f}, 40},
 };
 
-static CurveKey sBanner1FrKeys16[5] = {
+static CurveKey sFrogInFrKeys16[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1604,7 +1604,7 @@ static CurveKey sBanner1FrKeys16[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys17[5] = {
+static CurveKey sFrogInFrKeys17[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1612,7 +1612,7 @@ static CurveKey sBanner1FrKeys17[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys18[5] = {
+static CurveKey sFrogInFrKeys18[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1620,7 +1620,7 @@ static CurveKey sBanner1FrKeys18[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1FrKeys19[5] = {
+static CurveKey sFrogInFrKeys19[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1628,39 +1628,39 @@ static CurveKey sBanner1FrKeys19[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveChannel sBanner1FrGlyph00[5] = {
-    {8, 40, sBanner1FrKeys00},
-    {5, 23, sBanner1FrKeys01},
-    {5, 23, sBanner1FrKeys02},
-    {5, 23, sBanner1FrKeys04},
-    {5, 23, sBanner1FrKeys03},
+static CurveChannel sFrogInFrGlyph00[5] = {
+    {8, 40, sFrogInFrKeys00},
+    {5, 23, sFrogInFrKeys01},
+    {5, 23, sFrogInFrKeys02},
+    {5, 23, sFrogInFrKeys04},
+    {5, 23, sFrogInFrKeys03},
 };
 
-static CurveChannel sBanner1FrGlyph01[5] = {
-    {8, 40, sBanner1FrKeys05},
-    {5, 23, sBanner1FrKeys06},
-    {5, 23, sBanner1FrKeys07},
-    {5, 23, sBanner1FrKeys09},
-    {5, 23, sBanner1FrKeys08},
+static CurveChannel sFrogInFrGlyph01[5] = {
+    {8, 40, sFrogInFrKeys05},
+    {5, 23, sFrogInFrKeys06},
+    {5, 23, sFrogInFrKeys07},
+    {5, 23, sFrogInFrKeys09},
+    {5, 23, sFrogInFrKeys08},
 };
 
-static CurveChannel sBanner1FrGlyph02[5] = {
-    {7, 40, sBanner1FrKeys10},
-    {5, 23, sBanner1FrKeys11},
-    {5, 23, sBanner1FrKeys12},
-    {5, 23, sBanner1FrKeys14},
-    {5, 23, sBanner1FrKeys13},
+static CurveChannel sFrogInFrGlyph02[5] = {
+    {7, 40, sFrogInFrKeys10},
+    {5, 23, sFrogInFrKeys11},
+    {5, 23, sFrogInFrKeys12},
+    {5, 23, sFrogInFrKeys14},
+    {5, 23, sFrogInFrKeys13},
 };
 
-static CurveChannel sBanner1FrGlyph03[5] = {
-    {7, 40, sBanner1FrKeys15},
-    {5, 23, sBanner1FrKeys16},
-    {5, 23, sBanner1FrKeys17},
-    {5, 23, sBanner1FrKeys19},
-    {5, 23, sBanner1FrKeys18},
+static CurveChannel sFrogInFrGlyph03[5] = {
+    {7, 40, sFrogInFrKeys15},
+    {5, 23, sFrogInFrKeys16},
+    {5, 23, sFrogInFrKeys17},
+    {5, 23, sFrogInFrKeys19},
+    {5, 23, sFrogInFrKeys18},
 };
 
-static CurveKey sBanner1DeKeys00[8] = {
+static CurveKey sFrogInDeKeys00[8] = {
     {{0}},
     {{0}, 1},
     {{1.0f}, 8},
@@ -1671,7 +1671,7 @@ static CurveKey sBanner1DeKeys00[8] = {
     {{-10.2f}, 40},
 };
 
-static CurveKey sBanner1DeKeys01[5] = {
+static CurveKey sFrogInDeKeys01[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1679,7 +1679,7 @@ static CurveKey sBanner1DeKeys01[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys02[5] = {
+static CurveKey sFrogInDeKeys02[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1687,7 +1687,7 @@ static CurveKey sBanner1DeKeys02[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys03[5] = {
+static CurveKey sFrogInDeKeys03[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1695,7 +1695,7 @@ static CurveKey sBanner1DeKeys03[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys04[5] = {
+static CurveKey sFrogInDeKeys04[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1703,7 +1703,7 @@ static CurveKey sBanner1DeKeys04[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys05[8] = {
+static CurveKey sFrogInDeKeys05[8] = {
     {{0}},
     {{-0.9f}, 1},
     {{-7.3f}, 8},
@@ -1714,7 +1714,7 @@ static CurveKey sBanner1DeKeys05[8] = {
     {{-13.2f}, 40},
 };
 
-static CurveKey sBanner1DeKeys06[5] = {
+static CurveKey sFrogInDeKeys06[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1722,7 +1722,7 @@ static CurveKey sBanner1DeKeys06[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys07[5] = {
+static CurveKey sFrogInDeKeys07[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1730,7 +1730,7 @@ static CurveKey sBanner1DeKeys07[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys08[5] = {
+static CurveKey sFrogInDeKeys08[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1738,7 +1738,7 @@ static CurveKey sBanner1DeKeys08[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys09[5] = {
+static CurveKey sFrogInDeKeys09[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1746,7 +1746,7 @@ static CurveKey sBanner1DeKeys09[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys10[8] = {
+static CurveKey sFrogInDeKeys10[8] = {
     {{0}},
     {{-0.3f}, 1},
     {{-1.7f}, 8},
@@ -1757,7 +1757,7 @@ static CurveKey sBanner1DeKeys10[8] = {
     {{-11.2f}, 40},
 };
 
-static CurveKey sBanner1DeKeys11[5] = {
+static CurveKey sFrogInDeKeys11[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1765,7 +1765,7 @@ static CurveKey sBanner1DeKeys11[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys12[5] = {
+static CurveKey sFrogInDeKeys12[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1773,7 +1773,7 @@ static CurveKey sBanner1DeKeys12[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys13[5] = {
+static CurveKey sFrogInDeKeys13[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1781,7 +1781,7 @@ static CurveKey sBanner1DeKeys13[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys14[5] = {
+static CurveKey sFrogInDeKeys14[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1789,7 +1789,7 @@ static CurveKey sBanner1DeKeys14[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys15[8] = {
+static CurveKey sFrogInDeKeys15[8] = {
     {{0}},
     {{-1.2f}, 1},
     {{-10.0f}, 8},
@@ -1800,7 +1800,7 @@ static CurveKey sBanner1DeKeys15[8] = {
     {{-14.2f}, 40},
 };
 
-static CurveKey sBanner1DeKeys16[5] = {
+static CurveKey sFrogInDeKeys16[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1808,7 +1808,7 @@ static CurveKey sBanner1DeKeys16[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys17[5] = {
+static CurveKey sFrogInDeKeys17[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1816,7 +1816,7 @@ static CurveKey sBanner1DeKeys17[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys18[5] = {
+static CurveKey sFrogInDeKeys18[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1824,7 +1824,7 @@ static CurveKey sBanner1DeKeys18[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys19[5] = {
+static CurveKey sFrogInDeKeys19[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1832,7 +1832,7 @@ static CurveKey sBanner1DeKeys19[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys20[8] = {
+static CurveKey sFrogInDeKeys20[8] = {
     {{0}},
     {{0.3f}, 1},
     {{3.8f}, 8},
@@ -1843,7 +1843,7 @@ static CurveKey sBanner1DeKeys20[8] = {
     {{-9.2f}, 40},
 };
 
-static CurveKey sBanner1DeKeys21[5] = {
+static CurveKey sFrogInDeKeys21[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1851,7 +1851,7 @@ static CurveKey sBanner1DeKeys21[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys22[5] = {
+static CurveKey sFrogInDeKeys22[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1859,7 +1859,7 @@ static CurveKey sBanner1DeKeys22[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys23[5] = {
+static CurveKey sFrogInDeKeys23[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1867,7 +1867,7 @@ static CurveKey sBanner1DeKeys23[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys24[5] = {
+static CurveKey sFrogInDeKeys24[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1875,7 +1875,7 @@ static CurveKey sBanner1DeKeys24[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys25[8] = {
+static CurveKey sFrogInDeKeys25[8] = {
     {{0}},
     {{-0.6f}, 1},
     {{-4.5f}, 8},
@@ -1886,7 +1886,7 @@ static CurveKey sBanner1DeKeys25[8] = {
     {{-12.2f}, 40},
 };
 
-static CurveKey sBanner1DeKeys26[5] = {
+static CurveKey sFrogInDeKeys26[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1894,7 +1894,7 @@ static CurveKey sBanner1DeKeys26[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys27[5] = {
+static CurveKey sFrogInDeKeys27[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1902,7 +1902,7 @@ static CurveKey sBanner1DeKeys27[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys28[5] = {
+static CurveKey sFrogInDeKeys28[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1910,7 +1910,7 @@ static CurveKey sBanner1DeKeys28[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys29[5] = {
+static CurveKey sFrogInDeKeys29[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1918,7 +1918,7 @@ static CurveKey sBanner1DeKeys29[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys30[8] = {
+static CurveKey sFrogInDeKeys30[8] = {
     {{0}},
     {{0.6f}, 1},
     {{6.3f}, 8},
@@ -1929,7 +1929,7 @@ static CurveKey sBanner1DeKeys30[8] = {
     {{9.2f}, 40},
 };
 
-static CurveKey sBanner1DeKeys31[5] = {
+static CurveKey sFrogInDeKeys31[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1937,7 +1937,7 @@ static CurveKey sBanner1DeKeys31[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys32[5] = {
+static CurveKey sFrogInDeKeys32[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1945,7 +1945,7 @@ static CurveKey sBanner1DeKeys32[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys33[5] = {
+static CurveKey sFrogInDeKeys33[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1953,7 +1953,7 @@ static CurveKey sBanner1DeKeys33[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys34[5] = {
+static CurveKey sFrogInDeKeys34[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -1961,7 +1961,7 @@ static CurveKey sBanner1DeKeys34[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys35[8] = {
+static CurveKey sFrogInDeKeys35[8] = {
     {{0}},
     {{0.9f}, 1},
     {{7.8f}, 8},
@@ -1972,7 +1972,7 @@ static CurveKey sBanner1DeKeys35[8] = {
     {{10.2f}, 40},
 };
 
-static CurveKey sBanner1DeKeys36[5] = {
+static CurveKey sFrogInDeKeys36[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -1980,7 +1980,7 @@ static CurveKey sBanner1DeKeys36[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys37[5] = {
+static CurveKey sFrogInDeKeys37[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -1988,7 +1988,7 @@ static CurveKey sBanner1DeKeys37[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys38[5] = {
+static CurveKey sFrogInDeKeys38[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -1996,7 +1996,7 @@ static CurveKey sBanner1DeKeys38[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys39[5] = {
+static CurveKey sFrogInDeKeys39[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -2004,7 +2004,7 @@ static CurveKey sBanner1DeKeys39[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys40[8] = {
+static CurveKey sFrogInDeKeys40[8] = {
     {{0}},
     {{1.2f}, 1},
     {{10.0f}, 8},
@@ -2015,7 +2015,7 @@ static CurveKey sBanner1DeKeys40[8] = {
     {{11.2f}, 40},
 };
 
-static CurveKey sBanner1DeKeys41[5] = {
+static CurveKey sFrogInDeKeys41[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -2023,7 +2023,7 @@ static CurveKey sBanner1DeKeys41[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys42[5] = {
+static CurveKey sFrogInDeKeys42[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -2031,7 +2031,7 @@ static CurveKey sBanner1DeKeys42[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys43[5] = {
+static CurveKey sFrogInDeKeys43[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -2039,7 +2039,7 @@ static CurveKey sBanner1DeKeys43[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1DeKeys44[5] = {
+static CurveKey sFrogInDeKeys44[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -2047,79 +2047,79 @@ static CurveKey sBanner1DeKeys44[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveChannel sBanner1DeGlyph00[5] = {
-    {8, 40, sBanner1DeKeys00},
-    {5, 23, sBanner1DeKeys01},
-    {5, 23, sBanner1DeKeys02},
-    {5, 23, sBanner1DeKeys04},
-    {5, 23, sBanner1DeKeys03},
+static CurveChannel sFrogInDeGlyph00[5] = {
+    {8, 40, sFrogInDeKeys00},
+    {5, 23, sFrogInDeKeys01},
+    {5, 23, sFrogInDeKeys02},
+    {5, 23, sFrogInDeKeys04},
+    {5, 23, sFrogInDeKeys03},
 };
 
-static CurveChannel sBanner1DeGlyph01[5] = {
-    {8, 40, sBanner1DeKeys05},
-    {5, 23, sBanner1DeKeys06},
-    {5, 23, sBanner1DeKeys07},
-    {5, 23, sBanner1DeKeys09},
-    {5, 23, sBanner1DeKeys08},
+static CurveChannel sFrogInDeGlyph01[5] = {
+    {8, 40, sFrogInDeKeys05},
+    {5, 23, sFrogInDeKeys06},
+    {5, 23, sFrogInDeKeys07},
+    {5, 23, sFrogInDeKeys09},
+    {5, 23, sFrogInDeKeys08},
 };
 
-static CurveChannel sBanner1DeGlyph02[5] = {
-    {8, 40, sBanner1DeKeys10},
-    {5, 23, sBanner1DeKeys11},
-    {5, 23, sBanner1DeKeys12},
-    {5, 23, sBanner1DeKeys14},
-    {5, 23, sBanner1DeKeys13},
+static CurveChannel sFrogInDeGlyph02[5] = {
+    {8, 40, sFrogInDeKeys10},
+    {5, 23, sFrogInDeKeys11},
+    {5, 23, sFrogInDeKeys12},
+    {5, 23, sFrogInDeKeys14},
+    {5, 23, sFrogInDeKeys13},
 };
 
-static CurveChannel sBanner1DeGlyph03[5] = {
-    {8, 40, sBanner1DeKeys15},
-    {5, 23, sBanner1DeKeys16},
-    {5, 23, sBanner1DeKeys17},
-    {5, 23, sBanner1DeKeys19},
-    {5, 23, sBanner1DeKeys18},
+static CurveChannel sFrogInDeGlyph03[5] = {
+    {8, 40, sFrogInDeKeys15},
+    {5, 23, sFrogInDeKeys16},
+    {5, 23, sFrogInDeKeys17},
+    {5, 23, sFrogInDeKeys19},
+    {5, 23, sFrogInDeKeys18},
 };
 
-static CurveChannel sBanner1DeGlyph04[5] = {
-    {8, 40, sBanner1DeKeys20},
-    {5, 23, sBanner1DeKeys21},
-    {5, 23, sBanner1DeKeys22},
-    {5, 23, sBanner1DeKeys24},
-    {5, 23, sBanner1DeKeys23},
+static CurveChannel sFrogInDeGlyph04[5] = {
+    {8, 40, sFrogInDeKeys20},
+    {5, 23, sFrogInDeKeys21},
+    {5, 23, sFrogInDeKeys22},
+    {5, 23, sFrogInDeKeys24},
+    {5, 23, sFrogInDeKeys23},
 };
 
-static CurveChannel sBanner1DeGlyph05[5] = {
-    {8, 40, sBanner1DeKeys25},
-    {5, 23, sBanner1DeKeys26},
-    {5, 23, sBanner1DeKeys27},
-    {5, 23, sBanner1DeKeys29},
-    {5, 23, sBanner1DeKeys28},
+static CurveChannel sFrogInDeGlyph05[5] = {
+    {8, 40, sFrogInDeKeys25},
+    {5, 23, sFrogInDeKeys26},
+    {5, 23, sFrogInDeKeys27},
+    {5, 23, sFrogInDeKeys29},
+    {5, 23, sFrogInDeKeys28},
 };
 
-static CurveChannel sBanner1DeGlyph06[5] = {
-    {8, 40, sBanner1DeKeys30},
-    {5, 23, sBanner1DeKeys31},
-    {5, 23, sBanner1DeKeys32},
-    {5, 23, sBanner1DeKeys34},
-    {5, 23, sBanner1DeKeys33},
+static CurveChannel sFrogInDeGlyph06[5] = {
+    {8, 40, sFrogInDeKeys30},
+    {5, 23, sFrogInDeKeys31},
+    {5, 23, sFrogInDeKeys32},
+    {5, 23, sFrogInDeKeys34},
+    {5, 23, sFrogInDeKeys33},
 };
 
-static CurveChannel sBanner1DeGlyph07[5] = {
-    {8, 40, sBanner1DeKeys35},
-    {5, 23, sBanner1DeKeys36},
-    {5, 23, sBanner1DeKeys37},
-    {5, 23, sBanner1DeKeys39},
-    {5, 23, sBanner1DeKeys38},
+static CurveChannel sFrogInDeGlyph07[5] = {
+    {8, 40, sFrogInDeKeys35},
+    {5, 23, sFrogInDeKeys36},
+    {5, 23, sFrogInDeKeys37},
+    {5, 23, sFrogInDeKeys39},
+    {5, 23, sFrogInDeKeys38},
 };
 
-static CurveChannel sBanner1DeGlyph08[5] = {
-    {8, 40, sBanner1DeKeys40},
-    {5, 23, sBanner1DeKeys41},
-    {5, 23, sBanner1DeKeys42},
-    {5, 23, sBanner1DeKeys44},
-    {5, 23, sBanner1DeKeys43},
+static CurveChannel sFrogInDeGlyph08[5] = {
+    {8, 40, sFrogInDeKeys40},
+    {5, 23, sFrogInDeKeys41},
+    {5, 23, sFrogInDeKeys42},
+    {5, 23, sFrogInDeKeys44},
+    {5, 23, sFrogInDeKeys43},
 };
 
-static CurveKey sBanner1ItKeys00[8] = {
+static CurveKey sFrogInItKeys00[8] = {
     {{0}},
     {{0.309f}, 1},
     {{4.1f}, 8},
@@ -2130,7 +2130,7 @@ static CurveKey sBanner1ItKeys00[8] = {
     {{8.2f}, 40},
 };
 
-static CurveKey sBanner1ItKeys01[5] = {
+static CurveKey sFrogInItKeys01[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -2138,7 +2138,7 @@ static CurveKey sBanner1ItKeys01[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys02[5] = {
+static CurveKey sFrogInItKeys02[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -2146,7 +2146,7 @@ static CurveKey sBanner1ItKeys02[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys03[5] = {
+static CurveKey sFrogInItKeys03[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -2154,7 +2154,7 @@ static CurveKey sBanner1ItKeys03[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys04[5] = {
+static CurveKey sFrogInItKeys04[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -2162,7 +2162,7 @@ static CurveKey sBanner1ItKeys04[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys05[8] = {
+static CurveKey sFrogInItKeys05[8] = {
     {{0}},
     {{-0.309f}, 1},
     {{-4.1f}, 8},
@@ -2173,7 +2173,7 @@ static CurveKey sBanner1ItKeys05[8] = {
     {{-8.2f}, 40},
 };
 
-static CurveKey sBanner1ItKeys06[5] = {
+static CurveKey sFrogInItKeys06[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -2181,7 +2181,7 @@ static CurveKey sBanner1ItKeys06[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys07[5] = {
+static CurveKey sFrogInItKeys07[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -2189,7 +2189,7 @@ static CurveKey sBanner1ItKeys07[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys08[5] = {
+static CurveKey sFrogInItKeys08[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -2197,7 +2197,7 @@ static CurveKey sBanner1ItKeys08[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys09[5] = {
+static CurveKey sFrogInItKeys09[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -2205,7 +2205,7 @@ static CurveKey sBanner1ItKeys09[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys10[7] = {
+static CurveKey sFrogInItKeys10[7] = {
     {{0}},
     {{1.26f}, 8},
     {{0.225f}, 13},
@@ -2215,7 +2215,7 @@ static CurveKey sBanner1ItKeys10[7] = {
     {{7.2f}, 40},
 };
 
-static CurveKey sBanner1ItKeys11[5] = {
+static CurveKey sFrogInItKeys11[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -2223,7 +2223,7 @@ static CurveKey sBanner1ItKeys11[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys12[5] = {
+static CurveKey sFrogInItKeys12[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -2231,7 +2231,7 @@ static CurveKey sBanner1ItKeys12[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys13[5] = {
+static CurveKey sFrogInItKeys13[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -2239,7 +2239,7 @@ static CurveKey sBanner1ItKeys13[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys14[5] = {
+static CurveKey sFrogInItKeys14[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -2247,7 +2247,7 @@ static CurveKey sBanner1ItKeys14[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys15[7] = {
+static CurveKey sFrogInItKeys15[7] = {
     {{0}},
     {{-1.42f}, 8},
     {{-0.23f}, 13},
@@ -2257,7 +2257,7 @@ static CurveKey sBanner1ItKeys15[7] = {
     {{-7.2f, 0, 0.22f}, 40},
 };
 
-static CurveKey sBanner1ItKeys16[5] = {
+static CurveKey sFrogInItKeys16[5] = {
     {{0}},
     {{-1.5f, 1.5f}, 8},
     {{-0.25f, 0.25f}, 13},
@@ -2265,7 +2265,7 @@ static CurveKey sBanner1ItKeys16[5] = {
     {{-0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys17[5] = {
+static CurveKey sFrogInItKeys17[5] = {
     {{0}},
     {{1.5f, 1.5f}, 8},
     {{0.25f, 0.25f}, 13},
@@ -2273,7 +2273,7 @@ static CurveKey sBanner1ItKeys17[5] = {
     {{0.5f, 0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys18[5] = {
+static CurveKey sFrogInItKeys18[5] = {
     {{0}},
     {{-1.5f, -1.5f}, 8},
     {{-0.25f, -0.25f}, 13},
@@ -2281,7 +2281,7 @@ static CurveKey sBanner1ItKeys18[5] = {
     {{-0.5f, -0.5f}, 23},
 };
 
-static CurveKey sBanner1ItKeys19[5] = {
+static CurveKey sFrogInItKeys19[5] = {
     {{0}},
     {{1.5f, -1.5f}, 8},
     {{0.25f, -0.25f}, 13},
@@ -2289,39 +2289,39 @@ static CurveKey sBanner1ItKeys19[5] = {
     {{0.5f, -0.5f}, 23},
 };
 
-static CurveChannel sBanner1ItGlyph00[5] = {
-    {8, 40, sBanner1ItKeys00},
-    {5, 23, sBanner1ItKeys01},
-    {5, 23, sBanner1ItKeys02},
-    {5, 23, sBanner1ItKeys04},
-    {5, 23, sBanner1ItKeys03},
+static CurveChannel sFrogInItGlyph00[5] = {
+    {8, 40, sFrogInItKeys00},
+    {5, 23, sFrogInItKeys01},
+    {5, 23, sFrogInItKeys02},
+    {5, 23, sFrogInItKeys04},
+    {5, 23, sFrogInItKeys03},
 };
 
-static CurveChannel sBanner1ItGlyph01[5] = {
-    {8, 40, sBanner1ItKeys05},
-    {5, 23, sBanner1ItKeys06},
-    {5, 23, sBanner1ItKeys07},
-    {5, 23, sBanner1ItKeys09},
-    {5, 23, sBanner1ItKeys08},
+static CurveChannel sFrogInItGlyph01[5] = {
+    {8, 40, sFrogInItKeys05},
+    {5, 23, sFrogInItKeys06},
+    {5, 23, sFrogInItKeys07},
+    {5, 23, sFrogInItKeys09},
+    {5, 23, sFrogInItKeys08},
 };
 
-static CurveChannel sBanner1ItGlyph02[5] = {
-    {7, 40, sBanner1ItKeys10},
-    {5, 23, sBanner1ItKeys11},
-    {5, 23, sBanner1ItKeys12},
-    {5, 23, sBanner1ItKeys14},
-    {5, 23, sBanner1ItKeys13},
+static CurveChannel sFrogInItGlyph02[5] = {
+    {7, 40, sFrogInItKeys10},
+    {5, 23, sFrogInItKeys11},
+    {5, 23, sFrogInItKeys12},
+    {5, 23, sFrogInItKeys14},
+    {5, 23, sFrogInItKeys13},
 };
 
-static CurveChannel sBanner1ItGlyph03[5] = {
-    {7, 40, sBanner1ItKeys15},
-    {5, 23, sBanner1ItKeys16},
-    {5, 23, sBanner1ItKeys17},
-    {5, 23, sBanner1ItKeys19},
-    {5, 23, sBanner1ItKeys18},
+static CurveChannel sFrogInItGlyph03[5] = {
+    {7, 40, sFrogInItKeys15},
+    {5, 23, sFrogInItKeys16},
+    {5, 23, sFrogInItKeys17},
+    {5, 23, sFrogInItKeys19},
+    {5, 23, sFrogInItKeys18},
 };
 
-static CurveKey sBanner2JpKeys00[9] = {
+static CurveKey sFrogInOneJpKeys00[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{3.0f}, 18},
@@ -2333,7 +2333,7 @@ static CurveKey sBanner2JpKeys00[9] = {
     {{5.0f, 4.0f}, 65},
 };
 
-static CurveKey sBanner2JpKeys01[7] = {
+static CurveKey sFrogInOneJpKeys01[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -2343,7 +2343,7 @@ static CurveKey sBanner2JpKeys01[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys02[7] = {
+static CurveKey sFrogInOneJpKeys02[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -2353,7 +2353,7 @@ static CurveKey sBanner2JpKeys02[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys03[7] = {
+static CurveKey sFrogInOneJpKeys03[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -2363,7 +2363,7 @@ static CurveKey sBanner2JpKeys03[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys04[7] = {
+static CurveKey sFrogInOneJpKeys04[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -2373,7 +2373,7 @@ static CurveKey sBanner2JpKeys04[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys05[10] = {
+static CurveKey sFrogInOneJpKeys05[10] = {
     {{0}},
     {{0}, 5},
     {{-1.0f}, 10},
@@ -2386,7 +2386,7 @@ static CurveKey sBanner2JpKeys05[10] = {
     {{-5.853f, 5.94f}, 65},
 };
 
-static CurveKey sBanner2JpKeys06[8] = {
+static CurveKey sFrogInOneJpKeys06[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -2397,7 +2397,7 @@ static CurveKey sBanner2JpKeys06[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys07[8] = {
+static CurveKey sFrogInOneJpKeys07[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -2408,7 +2408,7 @@ static CurveKey sBanner2JpKeys07[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys08[8] = {
+static CurveKey sFrogInOneJpKeys08[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -2419,7 +2419,7 @@ static CurveKey sBanner2JpKeys08[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys09[8] = {
+static CurveKey sFrogInOneJpKeys09[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -2430,7 +2430,7 @@ static CurveKey sBanner2JpKeys09[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys10[10] = {
+static CurveKey sFrogInOneJpKeys10[10] = {
     {{0}},
     {{0}, 5},
     {{1.0f}, 10},
@@ -2443,7 +2443,7 @@ static CurveKey sBanner2JpKeys10[10] = {
     {{-1.045f, 8.57f}, 65},
 };
 
-static CurveKey sBanner2JpKeys11[8] = {
+static CurveKey sFrogInOneJpKeys11[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -2454,7 +2454,7 @@ static CurveKey sBanner2JpKeys11[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys12[8] = {
+static CurveKey sFrogInOneJpKeys12[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -2465,7 +2465,7 @@ static CurveKey sBanner2JpKeys12[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys13[8] = {
+static CurveKey sFrogInOneJpKeys13[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -2476,7 +2476,7 @@ static CurveKey sBanner2JpKeys13[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys14[8] = {
+static CurveKey sFrogInOneJpKeys14[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -2487,7 +2487,7 @@ static CurveKey sBanner2JpKeys14[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys15[10] = {
+static CurveKey sFrogInOneJpKeys15[10] = {
     {{0}},
     {{0}, 5},
     {{-2.0f}, 10},
@@ -2500,7 +2500,7 @@ static CurveKey sBanner2JpKeys15[10] = {
     {{-7.545f, 4.1f}, 65},
 };
 
-static CurveKey sBanner2JpKeys16[8] = {
+static CurveKey sFrogInOneJpKeys16[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -2511,7 +2511,7 @@ static CurveKey sBanner2JpKeys16[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys17[8] = {
+static CurveKey sFrogInOneJpKeys17[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -2522,7 +2522,7 @@ static CurveKey sBanner2JpKeys17[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys18[8] = {
+static CurveKey sFrogInOneJpKeys18[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -2533,7 +2533,7 @@ static CurveKey sBanner2JpKeys18[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys19[8] = {
+static CurveKey sFrogInOneJpKeys19[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -2544,7 +2544,7 @@ static CurveKey sBanner2JpKeys19[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys20[9] = {
+static CurveKey sFrogInOneJpKeys20[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{5.0f}, 18},
@@ -2556,7 +2556,7 @@ static CurveKey sBanner2JpKeys20[9] = {
     {{6.439f, 6.16f}, 65},
 };
 
-static CurveKey sBanner2JpKeys21[7] = {
+static CurveKey sFrogInOneJpKeys21[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -2566,7 +2566,7 @@ static CurveKey sBanner2JpKeys21[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys22[7] = {
+static CurveKey sFrogInOneJpKeys22[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -2576,7 +2576,7 @@ static CurveKey sBanner2JpKeys22[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys23[7] = {
+static CurveKey sFrogInOneJpKeys23[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -2586,7 +2586,7 @@ static CurveKey sBanner2JpKeys23[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys24[7] = {
+static CurveKey sFrogInOneJpKeys24[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -2596,7 +2596,7 @@ static CurveKey sBanner2JpKeys24[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys25[10] = {
+static CurveKey sFrogInOneJpKeys25[10] = {
     {{0}},
     {{0}, 5},
     {{2.0f}, 10},
@@ -2609,7 +2609,7 @@ static CurveKey sBanner2JpKeys25[10] = {
     {{1.211f, 8.51f}, 65},
 };
 
-static CurveKey sBanner2JpKeys26[8] = {
+static CurveKey sFrogInOneJpKeys26[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -2620,7 +2620,7 @@ static CurveKey sBanner2JpKeys26[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys27[8] = {
+static CurveKey sFrogInOneJpKeys27[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -2631,7 +2631,7 @@ static CurveKey sBanner2JpKeys27[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys28[8] = {
+static CurveKey sFrogInOneJpKeys28[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -2642,7 +2642,7 @@ static CurveKey sBanner2JpKeys28[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys29[8] = {
+static CurveKey sFrogInOneJpKeys29[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -2653,7 +2653,7 @@ static CurveKey sBanner2JpKeys29[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys30[10] = {
+static CurveKey sFrogInOneJpKeys30[10] = {
     {{0}},
     {{0}, 5},
     {{0}, 10},
@@ -2666,7 +2666,7 @@ static CurveKey sBanner2JpKeys30[10] = {
     {{-3.669f, 7.49f}, 65},
 };
 
-static CurveKey sBanner2JpKeys31[8] = {
+static CurveKey sFrogInOneJpKeys31[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -2677,7 +2677,7 @@ static CurveKey sBanner2JpKeys31[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys32[8] = {
+static CurveKey sFrogInOneJpKeys32[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -2688,7 +2688,7 @@ static CurveKey sBanner2JpKeys32[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys33[8] = {
+static CurveKey sFrogInOneJpKeys33[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -2699,7 +2699,7 @@ static CurveKey sBanner2JpKeys33[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys34[8] = {
+static CurveKey sFrogInOneJpKeys34[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -2710,7 +2710,7 @@ static CurveKey sBanner2JpKeys34[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys35[9] = {
+static CurveKey sFrogInOneJpKeys35[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{4.0f}, 18},
@@ -2722,7 +2722,7 @@ static CurveKey sBanner2JpKeys35[9] = {
     {{4.494f, 7.36f}, 65},
 };
 
-static CurveKey sBanner2JpKeys36[7] = {
+static CurveKey sFrogInOneJpKeys36[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -2732,7 +2732,7 @@ static CurveKey sBanner2JpKeys36[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys37[7] = {
+static CurveKey sFrogInOneJpKeys37[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -2742,7 +2742,7 @@ static CurveKey sBanner2JpKeys37[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys38[7] = {
+static CurveKey sFrogInOneJpKeys38[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -2752,7 +2752,7 @@ static CurveKey sBanner2JpKeys38[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2JpKeys39[7] = {
+static CurveKey sFrogInOneJpKeys39[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -2762,71 +2762,71 @@ static CurveKey sBanner2JpKeys39[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveChannel sBanner2JpGlyph00[5] = {
-    {9, 65, sBanner2JpKeys00},
-    {7, 40, sBanner2JpKeys01},
-    {7, 40, sBanner2JpKeys02},
-    {7, 40, sBanner2JpKeys04},
-    {7, 40, sBanner2JpKeys03},
+static CurveChannel sFrogInOneJpGlyph00[5] = {
+    {9, 65, sFrogInOneJpKeys00},
+    {7, 40, sFrogInOneJpKeys01},
+    {7, 40, sFrogInOneJpKeys02},
+    {7, 40, sFrogInOneJpKeys04},
+    {7, 40, sFrogInOneJpKeys03},
 };
 
-static CurveChannel sBanner2JpGlyph01[5] = {
-    {10, 65, sBanner2JpKeys05},
-    {8, 40, sBanner2JpKeys06},
-    {8, 40, sBanner2JpKeys07},
-    {8, 40, sBanner2JpKeys09},
-    {8, 40, sBanner2JpKeys08},
+static CurveChannel sFrogInOneJpGlyph01[5] = {
+    {10, 65, sFrogInOneJpKeys05},
+    {8, 40, sFrogInOneJpKeys06},
+    {8, 40, sFrogInOneJpKeys07},
+    {8, 40, sFrogInOneJpKeys09},
+    {8, 40, sFrogInOneJpKeys08},
 };
 
-static CurveChannel sBanner2JpGlyph02[5] = {
-    {10, 65, sBanner2JpKeys10},
-    {8, 40, sBanner2JpKeys11},
-    {8, 40, sBanner2JpKeys12},
-    {8, 40, sBanner2JpKeys14},
-    {8, 40, sBanner2JpKeys13},
+static CurveChannel sFrogInOneJpGlyph02[5] = {
+    {10, 65, sFrogInOneJpKeys10},
+    {8, 40, sFrogInOneJpKeys11},
+    {8, 40, sFrogInOneJpKeys12},
+    {8, 40, sFrogInOneJpKeys14},
+    {8, 40, sFrogInOneJpKeys13},
 };
 
-static CurveChannel sBanner2JpGlyph03[5] = {
-    {10, 65, sBanner2JpKeys15},
-    {8, 40, sBanner2JpKeys16},
-    {8, 40, sBanner2JpKeys17},
-    {8, 40, sBanner2JpKeys19},
-    {8, 40, sBanner2JpKeys18},
+static CurveChannel sFrogInOneJpGlyph03[5] = {
+    {10, 65, sFrogInOneJpKeys15},
+    {8, 40, sFrogInOneJpKeys16},
+    {8, 40, sFrogInOneJpKeys17},
+    {8, 40, sFrogInOneJpKeys19},
+    {8, 40, sFrogInOneJpKeys18},
 };
 
-static CurveChannel sBanner2JpGlyph04[5] = {
-    {9, 65, sBanner2JpKeys20},
-    {7, 40, sBanner2JpKeys21},
-    {7, 40, sBanner2JpKeys22},
-    {7, 40, sBanner2JpKeys24},
-    {7, 40, sBanner2JpKeys23},
+static CurveChannel sFrogInOneJpGlyph04[5] = {
+    {9, 65, sFrogInOneJpKeys20},
+    {7, 40, sFrogInOneJpKeys21},
+    {7, 40, sFrogInOneJpKeys22},
+    {7, 40, sFrogInOneJpKeys24},
+    {7, 40, sFrogInOneJpKeys23},
 };
 
-static CurveChannel sBanner2JpGlyph05[5] = {
-    {10, 65, sBanner2JpKeys25},
-    {8, 40, sBanner2JpKeys26},
-    {8, 40, sBanner2JpKeys27},
-    {8, 40, sBanner2JpKeys29},
-    {8, 40, sBanner2JpKeys28},
+static CurveChannel sFrogInOneJpGlyph05[5] = {
+    {10, 65, sFrogInOneJpKeys25},
+    {8, 40, sFrogInOneJpKeys26},
+    {8, 40, sFrogInOneJpKeys27},
+    {8, 40, sFrogInOneJpKeys29},
+    {8, 40, sFrogInOneJpKeys28},
 };
 
-static CurveChannel sBanner2JpGlyph06[5] = {
-    {10, 65, sBanner2JpKeys30},
-    {8, 40, sBanner2JpKeys31},
-    {8, 40, sBanner2JpKeys32},
-    {8, 40, sBanner2JpKeys34},
-    {8, 40, sBanner2JpKeys33},
+static CurveChannel sFrogInOneJpGlyph06[5] = {
+    {10, 65, sFrogInOneJpKeys30},
+    {8, 40, sFrogInOneJpKeys31},
+    {8, 40, sFrogInOneJpKeys32},
+    {8, 40, sFrogInOneJpKeys34},
+    {8, 40, sFrogInOneJpKeys33},
 };
 
-static CurveChannel sBanner2JpGlyph07[5] = {
-    {9, 65, sBanner2JpKeys35},
-    {7, 40, sBanner2JpKeys36},
-    {7, 40, sBanner2JpKeys37},
-    {7, 40, sBanner2JpKeys39},
-    {7, 40, sBanner2JpKeys38},
+static CurveChannel sFrogInOneJpGlyph07[5] = {
+    {9, 65, sFrogInOneJpKeys35},
+    {7, 40, sFrogInOneJpKeys36},
+    {7, 40, sFrogInOneJpKeys37},
+    {7, 40, sFrogInOneJpKeys39},
+    {7, 40, sFrogInOneJpKeys38},
 };
 
-static CurveKey sBanner2EnKeys00[9] = {
+static CurveKey sFrogInOneEnKeys00[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{5.5f}, 18},
@@ -2838,7 +2838,7 @@ static CurveKey sBanner2EnKeys00[9] = {
     {{3.0f, 6.8f}, 65},
 };
 
-static CurveKey sBanner2EnKeys01[7] = {
+static CurveKey sFrogInOneEnKeys01[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -2848,7 +2848,7 @@ static CurveKey sBanner2EnKeys01[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys02[7] = {
+static CurveKey sFrogInOneEnKeys02[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -2858,7 +2858,7 @@ static CurveKey sBanner2EnKeys02[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys03[7] = {
+static CurveKey sFrogInOneEnKeys03[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -2868,7 +2868,7 @@ static CurveKey sBanner2EnKeys03[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys04[7] = {
+static CurveKey sFrogInOneEnKeys04[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -2878,7 +2878,7 @@ static CurveKey sBanner2EnKeys04[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys05[10] = {
+static CurveKey sFrogInOneEnKeys05[10] = {
     {{0}},
     {{0}, 5},
     {{-0.5f}, 10},
@@ -2891,7 +2891,7 @@ static CurveKey sBanner2EnKeys05[10] = {
     {{-7.6f, 3.3f}, 65},
 };
 
-static CurveKey sBanner2EnKeys06[8] = {
+static CurveKey sFrogInOneEnKeys06[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -2902,7 +2902,7 @@ static CurveKey sBanner2EnKeys06[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys07[8] = {
+static CurveKey sFrogInOneEnKeys07[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -2913,7 +2913,7 @@ static CurveKey sBanner2EnKeys07[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys08[8] = {
+static CurveKey sFrogInOneEnKeys08[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -2924,7 +2924,7 @@ static CurveKey sBanner2EnKeys08[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys09[8] = {
+static CurveKey sFrogInOneEnKeys09[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -2935,7 +2935,7 @@ static CurveKey sBanner2EnKeys09[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys10[10] = {
+static CurveKey sFrogInOneEnKeys10[10] = {
     {{0}},
     {{0}, 5},
     {{1.5f}, 10},
@@ -2948,7 +2948,7 @@ static CurveKey sBanner2EnKeys10[10] = {
     {{-5.0f, 6.2f}, 65},
 };
 
-static CurveKey sBanner2EnKeys11[8] = {
+static CurveKey sFrogInOneEnKeys11[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -2959,7 +2959,7 @@ static CurveKey sBanner2EnKeys11[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys12[8] = {
+static CurveKey sFrogInOneEnKeys12[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -2970,7 +2970,7 @@ static CurveKey sBanner2EnKeys12[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys13[8] = {
+static CurveKey sFrogInOneEnKeys13[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -2981,7 +2981,7 @@ static CurveKey sBanner2EnKeys13[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys14[8] = {
+static CurveKey sFrogInOneEnKeys14[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -2992,7 +2992,7 @@ static CurveKey sBanner2EnKeys14[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys15[10] = {
+static CurveKey sFrogInOneEnKeys15[10] = {
     {{0}},
     {{0}, 5},
     {{-1.5f}, 10},
@@ -3005,7 +3005,7 @@ static CurveKey sBanner2EnKeys15[10] = {
     {{-8.0f, 1.4f}, 65},
 };
 
-static CurveKey sBanner2EnKeys16[8] = {
+static CurveKey sFrogInOneEnKeys16[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -3016,7 +3016,7 @@ static CurveKey sBanner2EnKeys16[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys17[8] = {
+static CurveKey sFrogInOneEnKeys17[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -3027,7 +3027,7 @@ static CurveKey sBanner2EnKeys17[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys18[8] = {
+static CurveKey sFrogInOneEnKeys18[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -3038,7 +3038,7 @@ static CurveKey sBanner2EnKeys18[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys19[8] = {
+static CurveKey sFrogInOneEnKeys19[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -3049,7 +3049,7 @@ static CurveKey sBanner2EnKeys19[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys20[9] = {
+static CurveKey sFrogInOneEnKeys20[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{4.5f}, 18},
@@ -3061,7 +3061,7 @@ static CurveKey sBanner2EnKeys20[9] = {
     {{1.0f, 7.0f}, 65},
 };
 
-static CurveKey sBanner2EnKeys21[7] = {
+static CurveKey sFrogInOneEnKeys21[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -3071,7 +3071,7 @@ static CurveKey sBanner2EnKeys21[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys22[7] = {
+static CurveKey sFrogInOneEnKeys22[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -3081,7 +3081,7 @@ static CurveKey sBanner2EnKeys22[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys23[7] = {
+static CurveKey sFrogInOneEnKeys23[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -3091,7 +3091,7 @@ static CurveKey sBanner2EnKeys23[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys24[7] = {
+static CurveKey sFrogInOneEnKeys24[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -3101,7 +3101,7 @@ static CurveKey sBanner2EnKeys24[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys25[9] = {
+static CurveKey sFrogInOneEnKeys25[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{2.5f}, 18, 1},
@@ -3113,7 +3113,7 @@ static CurveKey sBanner2EnKeys25[9] = {
     {{-3.0f, 6.8f}, 65},
 };
 
-static CurveKey sBanner2EnKeys26[8] = {
+static CurveKey sFrogInOneEnKeys26[8] = {
     {{-0.5f, 0.5f}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -3124,7 +3124,7 @@ static CurveKey sBanner2EnKeys26[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys27[8] = {
+static CurveKey sFrogInOneEnKeys27[8] = {
     {{0.5f, 0.5f}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -3135,7 +3135,7 @@ static CurveKey sBanner2EnKeys27[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys28[8] = {
+static CurveKey sFrogInOneEnKeys28[8] = {
     {{-0.5f, -0.5f}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -3146,7 +3146,7 @@ static CurveKey sBanner2EnKeys28[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys29[8] = {
+static CurveKey sFrogInOneEnKeys29[8] = {
     {{0.5f, -0.5f}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -3157,7 +3157,7 @@ static CurveKey sBanner2EnKeys29[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys30[10] = {
+static CurveKey sFrogInOneEnKeys30[10] = {
     {{0}},
     {{0}, 5},
     {{0.5f}, 10},
@@ -3170,7 +3170,7 @@ static CurveKey sBanner2EnKeys30[10] = {
     {{-6.8f, 5.2f}, 65},
 };
 
-static CurveKey sBanner2EnKeys31[8] = {
+static CurveKey sFrogInOneEnKeys31[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -3181,7 +3181,7 @@ static CurveKey sBanner2EnKeys31[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys32[8] = {
+static CurveKey sFrogInOneEnKeys32[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -3192,7 +3192,7 @@ static CurveKey sBanner2EnKeys32[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys33[8] = {
+static CurveKey sFrogInOneEnKeys33[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -3203,7 +3203,7 @@ static CurveKey sBanner2EnKeys33[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys34[8] = {
+static CurveKey sFrogInOneEnKeys34[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -3214,7 +3214,7 @@ static CurveKey sBanner2EnKeys34[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys35[9] = {
+static CurveKey sFrogInOneEnKeys35[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{3.5f}, 18},
@@ -3226,7 +3226,7 @@ static CurveKey sBanner2EnKeys35[9] = {
     {{-1.0f, 7.0f}, 65},
 };
 
-static CurveKey sBanner2EnKeys36[7] = {
+static CurveKey sFrogInOneEnKeys36[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -3236,7 +3236,7 @@ static CurveKey sBanner2EnKeys36[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys37[7] = {
+static CurveKey sFrogInOneEnKeys37[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -3246,7 +3246,7 @@ static CurveKey sBanner2EnKeys37[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys38[7] = {
+static CurveKey sFrogInOneEnKeys38[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -3256,7 +3256,7 @@ static CurveKey sBanner2EnKeys38[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys39[7] = {
+static CurveKey sFrogInOneEnKeys39[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -3266,7 +3266,7 @@ static CurveKey sBanner2EnKeys39[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys40[9] = {
+static CurveKey sFrogInOneEnKeys40[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{6.5f}, 18},
@@ -3278,7 +3278,7 @@ static CurveKey sBanner2EnKeys40[9] = {
     {{5.0f, 6.2f}, 65},
 };
 
-static CurveKey sBanner2EnKeys41[7] = {
+static CurveKey sFrogInOneEnKeys41[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -3288,7 +3288,7 @@ static CurveKey sBanner2EnKeys41[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys42[7] = {
+static CurveKey sFrogInOneEnKeys42[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -3298,7 +3298,7 @@ static CurveKey sBanner2EnKeys42[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys43[7] = {
+static CurveKey sFrogInOneEnKeys43[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -3308,7 +3308,7 @@ static CurveKey sBanner2EnKeys43[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys44[7] = {
+static CurveKey sFrogInOneEnKeys44[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -3318,7 +3318,7 @@ static CurveKey sBanner2EnKeys44[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys45[9] = {
+static CurveKey sFrogInOneEnKeys45[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{7.5f}, 18},
@@ -3330,7 +3330,7 @@ static CurveKey sBanner2EnKeys45[9] = {
     {{6.8f, 5.2f}, 65},
 };
 
-static CurveKey sBanner2EnKeys46[7] = {
+static CurveKey sFrogInOneEnKeys46[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -3340,7 +3340,7 @@ static CurveKey sBanner2EnKeys46[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys47[7] = {
+static CurveKey sFrogInOneEnKeys47[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -3350,7 +3350,7 @@ static CurveKey sBanner2EnKeys47[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys48[7] = {
+static CurveKey sFrogInOneEnKeys48[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -3360,7 +3360,7 @@ static CurveKey sBanner2EnKeys48[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys49[7] = {
+static CurveKey sFrogInOneEnKeys49[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -3370,7 +3370,7 @@ static CurveKey sBanner2EnKeys49[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys50[9] = {
+static CurveKey sFrogInOneEnKeys50[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{8.5f}, 18},
@@ -3382,7 +3382,7 @@ static CurveKey sBanner2EnKeys50[9] = {
     {{7.6f, 3.3f}, 65},
 };
 
-static CurveKey sBanner2EnKeys51[7] = {
+static CurveKey sFrogInOneEnKeys51[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -3392,7 +3392,7 @@ static CurveKey sBanner2EnKeys51[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys52[7] = {
+static CurveKey sFrogInOneEnKeys52[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -3402,7 +3402,7 @@ static CurveKey sBanner2EnKeys52[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys53[7] = {
+static CurveKey sFrogInOneEnKeys53[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -3412,7 +3412,7 @@ static CurveKey sBanner2EnKeys53[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys54[7] = {
+static CurveKey sFrogInOneEnKeys54[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -3422,7 +3422,7 @@ static CurveKey sBanner2EnKeys54[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys55[9] = {
+static CurveKey sFrogInOneEnKeys55[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{9.5f}, 18},
@@ -3434,7 +3434,7 @@ static CurveKey sBanner2EnKeys55[9] = {
     {{8.0f, 1.4f}, 65},
 };
 
-static CurveKey sBanner2EnKeys56[7] = {
+static CurveKey sFrogInOneEnKeys56[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -3444,7 +3444,7 @@ static CurveKey sBanner2EnKeys56[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys57[7] = {
+static CurveKey sFrogInOneEnKeys57[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -3454,7 +3454,7 @@ static CurveKey sBanner2EnKeys57[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys58[7] = {
+static CurveKey sFrogInOneEnKeys58[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -3464,7 +3464,7 @@ static CurveKey sBanner2EnKeys58[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EnKeys59[7] = {
+static CurveKey sFrogInOneEnKeys59[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -3474,103 +3474,103 @@ static CurveKey sBanner2EnKeys59[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveChannel sBanner2EnGlyph00[5] = {
-    {9, 65, sBanner2EnKeys00},
-    {7, 40, sBanner2EnKeys01},
-    {7, 40, sBanner2EnKeys02},
-    {7, 40, sBanner2EnKeys04},
-    {7, 40, sBanner2EnKeys03},
+static CurveChannel sFrogInOneEnGlyph00[5] = {
+    {9, 65, sFrogInOneEnKeys00},
+    {7, 40, sFrogInOneEnKeys01},
+    {7, 40, sFrogInOneEnKeys02},
+    {7, 40, sFrogInOneEnKeys04},
+    {7, 40, sFrogInOneEnKeys03},
 };
 
-static CurveChannel sBanner2EnGlyph01[5] = {
-    {10, 65, sBanner2EnKeys05},
-    {8, 40, sBanner2EnKeys06},
-    {8, 40, sBanner2EnKeys07},
-    {8, 40, sBanner2EnKeys09},
-    {8, 40, sBanner2EnKeys08},
+static CurveChannel sFrogInOneEnGlyph01[5] = {
+    {10, 65, sFrogInOneEnKeys05},
+    {8, 40, sFrogInOneEnKeys06},
+    {8, 40, sFrogInOneEnKeys07},
+    {8, 40, sFrogInOneEnKeys09},
+    {8, 40, sFrogInOneEnKeys08},
 };
 
-static CurveChannel sBanner2EnGlyph02[5] = {
-    {10, 65, sBanner2EnKeys10},
-    {8, 40, sBanner2EnKeys11},
-    {8, 40, sBanner2EnKeys12},
-    {8, 40, sBanner2EnKeys14},
-    {8, 40, sBanner2EnKeys13},
+static CurveChannel sFrogInOneEnGlyph02[5] = {
+    {10, 65, sFrogInOneEnKeys10},
+    {8, 40, sFrogInOneEnKeys11},
+    {8, 40, sFrogInOneEnKeys12},
+    {8, 40, sFrogInOneEnKeys14},
+    {8, 40, sFrogInOneEnKeys13},
 };
 
-static CurveChannel sBanner2EnGlyph03[5] = {
-    {10, 65, sBanner2EnKeys15},
-    {8, 40, sBanner2EnKeys16},
-    {8, 40, sBanner2EnKeys17},
-    {8, 40, sBanner2EnKeys19},
-    {8, 40, sBanner2EnKeys18},
+static CurveChannel sFrogInOneEnGlyph03[5] = {
+    {10, 65, sFrogInOneEnKeys15},
+    {8, 40, sFrogInOneEnKeys16},
+    {8, 40, sFrogInOneEnKeys17},
+    {8, 40, sFrogInOneEnKeys19},
+    {8, 40, sFrogInOneEnKeys18},
 };
 
-static CurveChannel sBanner2EnGlyph04[5] = {
-    {9, 65, sBanner2EnKeys20},
-    {7, 40, sBanner2EnKeys21},
-    {7, 40, sBanner2EnKeys22},
-    {7, 40, sBanner2EnKeys24},
-    {7, 40, sBanner2EnKeys23},
+static CurveChannel sFrogInOneEnGlyph04[5] = {
+    {9, 65, sFrogInOneEnKeys20},
+    {7, 40, sFrogInOneEnKeys21},
+    {7, 40, sFrogInOneEnKeys22},
+    {7, 40, sFrogInOneEnKeys24},
+    {7, 40, sFrogInOneEnKeys23},
 };
 
-static CurveChannel sBanner2EnGlyph05[5] = {
-    {9, 65, sBanner2EnKeys25},
-    {8, 40, sBanner2EnKeys26},
-    {8, 40, sBanner2EnKeys27},
-    {8, 40, sBanner2EnKeys29},
-    {8, 40, sBanner2EnKeys28},
+static CurveChannel sFrogInOneEnGlyph05[5] = {
+    {9, 65, sFrogInOneEnKeys25},
+    {8, 40, sFrogInOneEnKeys26},
+    {8, 40, sFrogInOneEnKeys27},
+    {8, 40, sFrogInOneEnKeys29},
+    {8, 40, sFrogInOneEnKeys28},
 };
 
-static CurveChannel sBanner2EnGlyph06[5] = {
-    {10, 65, sBanner2EnKeys30},
-    {8, 40, sBanner2EnKeys31},
-    {8, 40, sBanner2EnKeys32},
-    {8, 40, sBanner2EnKeys34},
-    {8, 40, sBanner2EnKeys33},
+static CurveChannel sFrogInOneEnGlyph06[5] = {
+    {10, 65, sFrogInOneEnKeys30},
+    {8, 40, sFrogInOneEnKeys31},
+    {8, 40, sFrogInOneEnKeys32},
+    {8, 40, sFrogInOneEnKeys34},
+    {8, 40, sFrogInOneEnKeys33},
 };
 
-static CurveChannel sBanner2EnGlyph07[5] = {
-    {9, 65, sBanner2EnKeys35},
-    {7, 40, sBanner2EnKeys36},
-    {7, 40, sBanner2EnKeys37},
-    {7, 40, sBanner2EnKeys39},
-    {7, 40, sBanner2EnKeys38},
+static CurveChannel sFrogInOneEnGlyph07[5] = {
+    {9, 65, sFrogInOneEnKeys35},
+    {7, 40, sFrogInOneEnKeys36},
+    {7, 40, sFrogInOneEnKeys37},
+    {7, 40, sFrogInOneEnKeys39},
+    {7, 40, sFrogInOneEnKeys38},
 };
 
-static CurveChannel sBanner2EnGlyph08[5] = {
-    {9, 65, sBanner2EnKeys40},
-    {7, 40, sBanner2EnKeys41},
-    {7, 40, sBanner2EnKeys42},
-    {7, 40, sBanner2EnKeys44},
-    {7, 40, sBanner2EnKeys43},
+static CurveChannel sFrogInOneEnGlyph08[5] = {
+    {9, 65, sFrogInOneEnKeys40},
+    {7, 40, sFrogInOneEnKeys41},
+    {7, 40, sFrogInOneEnKeys42},
+    {7, 40, sFrogInOneEnKeys44},
+    {7, 40, sFrogInOneEnKeys43},
 };
 
-static CurveChannel sBanner2EnGlyph09[5] = {
-    {9, 65, sBanner2EnKeys45},
-    {7, 40, sBanner2EnKeys46},
-    {7, 40, sBanner2EnKeys47},
-    {7, 40, sBanner2EnKeys49},
-    {7, 40, sBanner2EnKeys48},
+static CurveChannel sFrogInOneEnGlyph09[5] = {
+    {9, 65, sFrogInOneEnKeys45},
+    {7, 40, sFrogInOneEnKeys46},
+    {7, 40, sFrogInOneEnKeys47},
+    {7, 40, sFrogInOneEnKeys49},
+    {7, 40, sFrogInOneEnKeys48},
 };
 
-static CurveChannel sBanner2EnGlyph10[5] = {
-    {9, 65, sBanner2EnKeys50},
-    {7, 40, sBanner2EnKeys51},
-    {7, 40, sBanner2EnKeys52},
-    {7, 40, sBanner2EnKeys54},
-    {7, 40, sBanner2EnKeys53},
+static CurveChannel sFrogInOneEnGlyph10[5] = {
+    {9, 65, sFrogInOneEnKeys50},
+    {7, 40, sFrogInOneEnKeys51},
+    {7, 40, sFrogInOneEnKeys52},
+    {7, 40, sFrogInOneEnKeys54},
+    {7, 40, sFrogInOneEnKeys53},
 };
 
-static CurveChannel sBanner2EnGlyph11[5] = {
-    {9, 65, sBanner2EnKeys55},
-    {7, 40, sBanner2EnKeys56},
-    {7, 40, sBanner2EnKeys57},
-    {7, 40, sBanner2EnKeys59},
-    {7, 40, sBanner2EnKeys58},
+static CurveChannel sFrogInOneEnGlyph11[5] = {
+    {9, 65, sFrogInOneEnKeys55},
+    {7, 40, sFrogInOneEnKeys56},
+    {7, 40, sFrogInOneEnKeys57},
+    {7, 40, sFrogInOneEnKeys59},
+    {7, 40, sFrogInOneEnKeys58},
 };
 
-static CurveKey sBanner2EsKeys00[9] = {
+static CurveKey sFrogInOneEsKeys00[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{4.85f}, 18},
@@ -3582,7 +3582,7 @@ static CurveKey sBanner2EsKeys00[9] = {
     {{2.4f, 9.1f}, 65},
 };
 
-static CurveKey sBanner2EsKeys01[7] = {
+static CurveKey sFrogInOneEsKeys01[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -3592,7 +3592,7 @@ static CurveKey sBanner2EsKeys01[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys02[7] = {
+static CurveKey sFrogInOneEsKeys02[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -3602,7 +3602,7 @@ static CurveKey sBanner2EsKeys02[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys03[7] = {
+static CurveKey sFrogInOneEsKeys03[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -3612,7 +3612,7 @@ static CurveKey sBanner2EsKeys03[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys04[7] = {
+static CurveKey sFrogInOneEsKeys04[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -3622,7 +3622,7 @@ static CurveKey sBanner2EsKeys04[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys05[10] = {
+static CurveKey sFrogInOneEsKeys05[10] = {
     {{0}},
     {{0}, 5},
     {{-0.95f}, 10},
@@ -3635,7 +3635,7 @@ static CurveKey sBanner2EsKeys05[10] = {
     {{-9.5f, 3.5f}, 65},
 };
 
-static CurveKey sBanner2EsKeys06[8] = {
+static CurveKey sFrogInOneEsKeys06[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -3646,7 +3646,7 @@ static CurveKey sBanner2EsKeys06[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys07[8] = {
+static CurveKey sFrogInOneEsKeys07[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -3657,7 +3657,7 @@ static CurveKey sBanner2EsKeys07[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys08[8] = {
+static CurveKey sFrogInOneEsKeys08[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -3668,7 +3668,7 @@ static CurveKey sBanner2EsKeys08[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys09[8] = {
+static CurveKey sFrogInOneEsKeys09[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -3679,7 +3679,7 @@ static CurveKey sBanner2EsKeys09[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys10[10] = {
+static CurveKey sFrogInOneEsKeys10[10] = {
     {{0}},
     {{0}, 5},
     {{0.95f}, 10},
@@ -3692,7 +3692,7 @@ static CurveKey sBanner2EsKeys10[10] = {
     {{-6.9f, 7.4f}, 65},
 };
 
-static CurveKey sBanner2EsKeys11[8] = {
+static CurveKey sFrogInOneEsKeys11[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -3703,7 +3703,7 @@ static CurveKey sBanner2EsKeys11[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys12[8] = {
+static CurveKey sFrogInOneEsKeys12[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -3714,7 +3714,7 @@ static CurveKey sBanner2EsKeys12[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys13[8] = {
+static CurveKey sFrogInOneEsKeys13[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -3725,7 +3725,7 @@ static CurveKey sBanner2EsKeys13[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys14[8] = {
+static CurveKey sFrogInOneEsKeys14[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -3736,7 +3736,7 @@ static CurveKey sBanner2EsKeys14[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys15[10] = {
+static CurveKey sFrogInOneEsKeys15[10] = {
     {{0}},
     {{0}, 5},
     {{-1.9f}, 10},
@@ -3749,7 +3749,7 @@ static CurveKey sBanner2EsKeys15[10] = {
     {{-10.0f, 1.4f}, 65},
 };
 
-static CurveKey sBanner2EsKeys16[8] = {
+static CurveKey sFrogInOneEsKeys16[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -3760,7 +3760,7 @@ static CurveKey sBanner2EsKeys16[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys17[8] = {
+static CurveKey sFrogInOneEsKeys17[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -3771,7 +3771,7 @@ static CurveKey sBanner2EsKeys17[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys18[8] = {
+static CurveKey sFrogInOneEsKeys18[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -3782,7 +3782,7 @@ static CurveKey sBanner2EsKeys18[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys19[8] = {
+static CurveKey sFrogInOneEsKeys19[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -3793,7 +3793,7 @@ static CurveKey sBanner2EsKeys19[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys20[9] = {
+static CurveKey sFrogInOneEsKeys20[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{3.85f}, 18},
@@ -3805,7 +3805,7 @@ static CurveKey sBanner2EsKeys20[9] = {
     {{0, 9.2f}, 65},
 };
 
-static CurveKey sBanner2EsKeys21[7] = {
+static CurveKey sFrogInOneEsKeys21[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -3815,7 +3815,7 @@ static CurveKey sBanner2EsKeys21[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys22[7] = {
+static CurveKey sFrogInOneEsKeys22[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -3825,7 +3825,7 @@ static CurveKey sBanner2EsKeys22[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys23[7] = {
+static CurveKey sFrogInOneEsKeys23[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -3835,7 +3835,7 @@ static CurveKey sBanner2EsKeys23[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys24[7] = {
+static CurveKey sFrogInOneEsKeys24[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -3845,7 +3845,7 @@ static CurveKey sBanner2EsKeys24[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys25[10] = {
+static CurveKey sFrogInOneEsKeys25[10] = {
     {{0}},
     {{0}, 5},
     {{1.85f}, 10},
@@ -3858,7 +3858,7 @@ static CurveKey sBanner2EsKeys25[10] = {
     {{-4.8f, 8.7f}, 65},
 };
 
-static CurveKey sBanner2EsKeys26[8] = {
+static CurveKey sFrogInOneEsKeys26[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -3869,7 +3869,7 @@ static CurveKey sBanner2EsKeys26[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys27[8] = {
+static CurveKey sFrogInOneEsKeys27[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -3880,7 +3880,7 @@ static CurveKey sBanner2EsKeys27[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys28[8] = {
+static CurveKey sFrogInOneEsKeys28[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -3891,7 +3891,7 @@ static CurveKey sBanner2EsKeys28[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys29[8] = {
+static CurveKey sFrogInOneEsKeys29[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -3902,7 +3902,7 @@ static CurveKey sBanner2EsKeys29[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys30[10] = {
+static CurveKey sFrogInOneEsKeys30[10] = {
     {{0}},
     {{0}, 5},
     {{0}, 10},
@@ -3915,7 +3915,7 @@ static CurveKey sBanner2EsKeys30[10] = {
     {{-8.7f, 5.6f}, 65},
 };
 
-static CurveKey sBanner2EsKeys31[8] = {
+static CurveKey sFrogInOneEsKeys31[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -3926,7 +3926,7 @@ static CurveKey sBanner2EsKeys31[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys32[8] = {
+static CurveKey sFrogInOneEsKeys32[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -3937,7 +3937,7 @@ static CurveKey sBanner2EsKeys32[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys33[8] = {
+static CurveKey sFrogInOneEsKeys33[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -3948,7 +3948,7 @@ static CurveKey sBanner2EsKeys33[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys34[8] = {
+static CurveKey sFrogInOneEsKeys34[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -3959,7 +3959,7 @@ static CurveKey sBanner2EsKeys34[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys35[9] = {
+static CurveKey sFrogInOneEsKeys35[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{2.85f}, 18},
@@ -3971,7 +3971,7 @@ static CurveKey sBanner2EsKeys35[9] = {
     {{-2.4f, 9.1f}, 65},
 };
 
-static CurveKey sBanner2EsKeys36[7] = {
+static CurveKey sFrogInOneEsKeys36[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -3981,7 +3981,7 @@ static CurveKey sBanner2EsKeys36[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys37[7] = {
+static CurveKey sFrogInOneEsKeys37[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -3991,7 +3991,7 @@ static CurveKey sBanner2EsKeys37[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys38[7] = {
+static CurveKey sFrogInOneEsKeys38[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4001,7 +4001,7 @@ static CurveKey sBanner2EsKeys38[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys39[7] = {
+static CurveKey sFrogInOneEsKeys39[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4011,7 +4011,7 @@ static CurveKey sBanner2EsKeys39[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys40[9] = {
+static CurveKey sFrogInOneEsKeys40[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{5.85f}, 18},
@@ -4023,7 +4023,7 @@ static CurveKey sBanner2EsKeys40[9] = {
     {{4.8f, 8.7f}, 65},
 };
 
-static CurveKey sBanner2EsKeys41[7] = {
+static CurveKey sFrogInOneEsKeys41[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -4033,7 +4033,7 @@ static CurveKey sBanner2EsKeys41[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys42[7] = {
+static CurveKey sFrogInOneEsKeys42[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -4043,7 +4043,7 @@ static CurveKey sBanner2EsKeys42[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys43[7] = {
+static CurveKey sFrogInOneEsKeys43[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4053,7 +4053,7 @@ static CurveKey sBanner2EsKeys43[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys44[7] = {
+static CurveKey sFrogInOneEsKeys44[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4063,7 +4063,7 @@ static CurveKey sBanner2EsKeys44[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys45[9] = {
+static CurveKey sFrogInOneEsKeys45[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{6.85f}, 18},
@@ -4075,7 +4075,7 @@ static CurveKey sBanner2EsKeys45[9] = {
     {{6.9f, 7.4f}, 65},
 };
 
-static CurveKey sBanner2EsKeys46[7] = {
+static CurveKey sFrogInOneEsKeys46[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -4085,7 +4085,7 @@ static CurveKey sBanner2EsKeys46[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys47[7] = {
+static CurveKey sFrogInOneEsKeys47[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -4095,7 +4095,7 @@ static CurveKey sBanner2EsKeys47[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys48[7] = {
+static CurveKey sFrogInOneEsKeys48[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4105,7 +4105,7 @@ static CurveKey sBanner2EsKeys48[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys49[7] = {
+static CurveKey sFrogInOneEsKeys49[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4115,7 +4115,7 @@ static CurveKey sBanner2EsKeys49[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys50[9] = {
+static CurveKey sFrogInOneEsKeys50[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{7.85f}, 18},
@@ -4127,7 +4127,7 @@ static CurveKey sBanner2EsKeys50[9] = {
     {{8.7f, 5.6f}, 65},
 };
 
-static CurveKey sBanner2EsKeys51[7] = {
+static CurveKey sFrogInOneEsKeys51[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -4137,7 +4137,7 @@ static CurveKey sBanner2EsKeys51[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys52[7] = {
+static CurveKey sFrogInOneEsKeys52[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -4147,7 +4147,7 @@ static CurveKey sBanner2EsKeys52[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys53[7] = {
+static CurveKey sFrogInOneEsKeys53[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4157,7 +4157,7 @@ static CurveKey sBanner2EsKeys53[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys54[7] = {
+static CurveKey sFrogInOneEsKeys54[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4167,7 +4167,7 @@ static CurveKey sBanner2EsKeys54[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys55[9] = {
+static CurveKey sFrogInOneEsKeys55[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{8.85f}, 18},
@@ -4179,7 +4179,7 @@ static CurveKey sBanner2EsKeys55[9] = {
     {{9.5f, 3.5f}, 65},
 };
 
-static CurveKey sBanner2EsKeys56[7] = {
+static CurveKey sFrogInOneEsKeys56[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -4189,7 +4189,7 @@ static CurveKey sBanner2EsKeys56[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys57[7] = {
+static CurveKey sFrogInOneEsKeys57[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -4199,7 +4199,7 @@ static CurveKey sBanner2EsKeys57[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys58[7] = {
+static CurveKey sFrogInOneEsKeys58[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4209,7 +4209,7 @@ static CurveKey sBanner2EsKeys58[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys59[7] = {
+static CurveKey sFrogInOneEsKeys59[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4219,7 +4219,7 @@ static CurveKey sBanner2EsKeys59[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys60[9] = {
+static CurveKey sFrogInOneEsKeys60[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{9.8f}, 18},
@@ -4231,7 +4231,7 @@ static CurveKey sBanner2EsKeys60[9] = {
     {{10.0f, 1.4f}, 65},
 };
 
-static CurveKey sBanner2EsKeys61[7] = {
+static CurveKey sFrogInOneEsKeys61[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -4241,7 +4241,7 @@ static CurveKey sBanner2EsKeys61[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys62[7] = {
+static CurveKey sFrogInOneEsKeys62[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -4251,7 +4251,7 @@ static CurveKey sBanner2EsKeys62[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys63[7] = {
+static CurveKey sFrogInOneEsKeys63[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4261,7 +4261,7 @@ static CurveKey sBanner2EsKeys63[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2EsKeys64[7] = {
+static CurveKey sFrogInOneEsKeys64[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4271,111 +4271,111 @@ static CurveKey sBanner2EsKeys64[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveChannel sBanner2EsGlyph00[5] = {
-    {9, 65, sBanner2EsKeys00},
-    {7, 40, sBanner2EsKeys01},
-    {7, 40, sBanner2EsKeys02},
-    {7, 40, sBanner2EsKeys04},
-    {7, 40, sBanner2EsKeys03},
+static CurveChannel sFrogInOneEsGlyph00[5] = {
+    {9, 65, sFrogInOneEsKeys00},
+    {7, 40, sFrogInOneEsKeys01},
+    {7, 40, sFrogInOneEsKeys02},
+    {7, 40, sFrogInOneEsKeys04},
+    {7, 40, sFrogInOneEsKeys03},
 };
 
-static CurveChannel sBanner2EsGlyph01[5] = {
-    {10, 65, sBanner2EsKeys05},
-    {8, 40, sBanner2EsKeys06},
-    {8, 40, sBanner2EsKeys07},
-    {8, 40, sBanner2EsKeys09},
-    {8, 40, sBanner2EsKeys08},
+static CurveChannel sFrogInOneEsGlyph01[5] = {
+    {10, 65, sFrogInOneEsKeys05},
+    {8, 40, sFrogInOneEsKeys06},
+    {8, 40, sFrogInOneEsKeys07},
+    {8, 40, sFrogInOneEsKeys09},
+    {8, 40, sFrogInOneEsKeys08},
 };
 
-static CurveChannel sBanner2EsGlyph02[5] = {
-    {10, 65, sBanner2EsKeys10},
-    {8, 40, sBanner2EsKeys11},
-    {8, 40, sBanner2EsKeys12},
-    {8, 40, sBanner2EsKeys14},
-    {8, 40, sBanner2EsKeys13},
+static CurveChannel sFrogInOneEsGlyph02[5] = {
+    {10, 65, sFrogInOneEsKeys10},
+    {8, 40, sFrogInOneEsKeys11},
+    {8, 40, sFrogInOneEsKeys12},
+    {8, 40, sFrogInOneEsKeys14},
+    {8, 40, sFrogInOneEsKeys13},
 };
 
-static CurveChannel sBanner2EsGlyph03[5] = {
-    {10, 65, sBanner2EsKeys15},
-    {8, 40, sBanner2EsKeys16},
-    {8, 40, sBanner2EsKeys17},
-    {8, 40, sBanner2EsKeys19},
-    {8, 40, sBanner2EsKeys18},
+static CurveChannel sFrogInOneEsGlyph03[5] = {
+    {10, 65, sFrogInOneEsKeys15},
+    {8, 40, sFrogInOneEsKeys16},
+    {8, 40, sFrogInOneEsKeys17},
+    {8, 40, sFrogInOneEsKeys19},
+    {8, 40, sFrogInOneEsKeys18},
 };
 
-static CurveChannel sBanner2EsGlyph04[5] = {
-    {9, 65, sBanner2EsKeys20},
-    {7, 40, sBanner2EsKeys21},
-    {7, 40, sBanner2EsKeys22},
-    {7, 40, sBanner2EsKeys24},
-    {7, 40, sBanner2EsKeys23},
+static CurveChannel sFrogInOneEsGlyph04[5] = {
+    {9, 65, sFrogInOneEsKeys20},
+    {7, 40, sFrogInOneEsKeys21},
+    {7, 40, sFrogInOneEsKeys22},
+    {7, 40, sFrogInOneEsKeys24},
+    {7, 40, sFrogInOneEsKeys23},
 };
 
-static CurveChannel sBanner2EsGlyph05[5] = {
-    {10, 65, sBanner2EsKeys25},
-    {8, 40, sBanner2EsKeys26},
-    {8, 40, sBanner2EsKeys27},
-    {8, 40, sBanner2EsKeys29},
-    {8, 40, sBanner2EsKeys28},
+static CurveChannel sFrogInOneEsGlyph05[5] = {
+    {10, 65, sFrogInOneEsKeys25},
+    {8, 40, sFrogInOneEsKeys26},
+    {8, 40, sFrogInOneEsKeys27},
+    {8, 40, sFrogInOneEsKeys29},
+    {8, 40, sFrogInOneEsKeys28},
 };
 
-static CurveChannel sBanner2EsGlyph06[5] = {
-    {10, 65, sBanner2EsKeys30},
-    {8, 40, sBanner2EsKeys31},
-    {8, 40, sBanner2EsKeys32},
-    {8, 40, sBanner2EsKeys34},
-    {8, 40, sBanner2EsKeys33},
+static CurveChannel sFrogInOneEsGlyph06[5] = {
+    {10, 65, sFrogInOneEsKeys30},
+    {8, 40, sFrogInOneEsKeys31},
+    {8, 40, sFrogInOneEsKeys32},
+    {8, 40, sFrogInOneEsKeys34},
+    {8, 40, sFrogInOneEsKeys33},
 };
 
-static CurveChannel sBanner2EsGlyph07[5] = {
-    {9, 65, sBanner2EsKeys35},
-    {7, 40, sBanner2EsKeys36},
-    {7, 40, sBanner2EsKeys37},
-    {7, 40, sBanner2EsKeys39},
-    {7, 40, sBanner2EsKeys38},
+static CurveChannel sFrogInOneEsGlyph07[5] = {
+    {9, 65, sFrogInOneEsKeys35},
+    {7, 40, sFrogInOneEsKeys36},
+    {7, 40, sFrogInOneEsKeys37},
+    {7, 40, sFrogInOneEsKeys39},
+    {7, 40, sFrogInOneEsKeys38},
 };
 
-static CurveChannel sBanner2EsGlyph08[5] = {
-    {9, 65, sBanner2EsKeys40},
-    {7, 40, sBanner2EsKeys41},
-    {7, 40, sBanner2EsKeys42},
-    {7, 40, sBanner2EsKeys44},
-    {7, 40, sBanner2EsKeys43},
+static CurveChannel sFrogInOneEsGlyph08[5] = {
+    {9, 65, sFrogInOneEsKeys40},
+    {7, 40, sFrogInOneEsKeys41},
+    {7, 40, sFrogInOneEsKeys42},
+    {7, 40, sFrogInOneEsKeys44},
+    {7, 40, sFrogInOneEsKeys43},
 };
 
-static CurveChannel sBanner2EsGlyph09[5] = {
-    {9, 65, sBanner2EsKeys45},
-    {7, 40, sBanner2EsKeys46},
-    {7, 40, sBanner2EsKeys47},
-    {7, 40, sBanner2EsKeys49},
-    {7, 40, sBanner2EsKeys48},
+static CurveChannel sFrogInOneEsGlyph09[5] = {
+    {9, 65, sFrogInOneEsKeys45},
+    {7, 40, sFrogInOneEsKeys46},
+    {7, 40, sFrogInOneEsKeys47},
+    {7, 40, sFrogInOneEsKeys49},
+    {7, 40, sFrogInOneEsKeys48},
 };
 
-static CurveChannel sBanner2EsGlyph10[5] = {
-    {9, 65, sBanner2EsKeys50},
-    {7, 40, sBanner2EsKeys51},
-    {7, 40, sBanner2EsKeys52},
-    {7, 40, sBanner2EsKeys54},
-    {7, 40, sBanner2EsKeys53},
+static CurveChannel sFrogInOneEsGlyph10[5] = {
+    {9, 65, sFrogInOneEsKeys50},
+    {7, 40, sFrogInOneEsKeys51},
+    {7, 40, sFrogInOneEsKeys52},
+    {7, 40, sFrogInOneEsKeys54},
+    {7, 40, sFrogInOneEsKeys53},
 };
 
-static CurveChannel sBanner2EsGlyph11[5] = {
-    {9, 65, sBanner2EsKeys55},
-    {7, 40, sBanner2EsKeys56},
-    {7, 40, sBanner2EsKeys57},
-    {7, 40, sBanner2EsKeys59},
-    {7, 40, sBanner2EsKeys58},
+static CurveChannel sFrogInOneEsGlyph11[5] = {
+    {9, 65, sFrogInOneEsKeys55},
+    {7, 40, sFrogInOneEsKeys56},
+    {7, 40, sFrogInOneEsKeys57},
+    {7, 40, sFrogInOneEsKeys59},
+    {7, 40, sFrogInOneEsKeys58},
 };
 
-static CurveChannel sBanner2EsGlyph12[5] = {
-    {9, 65, sBanner2EsKeys60},
-    {7, 40, sBanner2EsKeys61},
-    {7, 40, sBanner2EsKeys62},
-    {7, 40, sBanner2EsKeys64},
-    {7, 40, sBanner2EsKeys63},
+static CurveChannel sFrogInOneEsGlyph12[5] = {
+    {9, 65, sFrogInOneEsKeys60},
+    {7, 40, sFrogInOneEsKeys61},
+    {7, 40, sFrogInOneEsKeys62},
+    {7, 40, sFrogInOneEsKeys64},
+    {7, 40, sFrogInOneEsKeys63},
 };
 
-static CurveKey sBanner2FrKeys00[9] = {
+static CurveKey sFrogInOneFrKeys00[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{5.5f}, 18},
@@ -4387,7 +4387,7 @@ static CurveKey sBanner2FrKeys00[9] = {
     {{4.0f, 6.7f}, 65},
 };
 
-static CurveKey sBanner2FrKeys01[7] = {
+static CurveKey sFrogInOneFrKeys01[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -4397,7 +4397,7 @@ static CurveKey sBanner2FrKeys01[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys02[7] = {
+static CurveKey sFrogInOneFrKeys02[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -4407,7 +4407,7 @@ static CurveKey sBanner2FrKeys02[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys03[7] = {
+static CurveKey sFrogInOneFrKeys03[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4417,7 +4417,7 @@ static CurveKey sBanner2FrKeys03[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys04[7] = {
+static CurveKey sFrogInOneFrKeys04[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4427,7 +4427,7 @@ static CurveKey sBanner2FrKeys04[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys05[10] = {
+static CurveKey sFrogInOneFrKeys05[10] = {
     {{0}},
     {{0}, 5},
     {{-0.5f}, 10},
@@ -4440,7 +4440,7 @@ static CurveKey sBanner2FrKeys05[10] = {
     {{-7.3f, 4.0f}, 65},
 };
 
-static CurveKey sBanner2FrKeys06[8] = {
+static CurveKey sFrogInOneFrKeys06[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -4451,7 +4451,7 @@ static CurveKey sBanner2FrKeys06[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys07[8] = {
+static CurveKey sFrogInOneFrKeys07[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -4462,7 +4462,7 @@ static CurveKey sBanner2FrKeys07[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys08[8] = {
+static CurveKey sFrogInOneFrKeys08[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -4473,7 +4473,7 @@ static CurveKey sBanner2FrKeys08[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys09[8] = {
+static CurveKey sFrogInOneFrKeys09[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -4484,7 +4484,7 @@ static CurveKey sBanner2FrKeys09[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys10[10] = {
+static CurveKey sFrogInOneFrKeys10[10] = {
     {{0}},
     {{0}, 5},
     {{1.4f}, 10},
@@ -4497,7 +4497,7 @@ static CurveKey sBanner2FrKeys10[10] = {
     {{-4.0f, 6.7f}, 65},
 };
 
-static CurveKey sBanner2FrKeys11[8] = {
+static CurveKey sFrogInOneFrKeys11[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -4508,7 +4508,7 @@ static CurveKey sBanner2FrKeys11[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys12[8] = {
+static CurveKey sFrogInOneFrKeys12[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -4519,7 +4519,7 @@ static CurveKey sBanner2FrKeys12[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys13[8] = {
+static CurveKey sFrogInOneFrKeys13[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -4530,7 +4530,7 @@ static CurveKey sBanner2FrKeys13[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys14[8] = {
+static CurveKey sFrogInOneFrKeys14[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -4541,7 +4541,7 @@ static CurveKey sBanner2FrKeys14[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys15[10] = {
+static CurveKey sFrogInOneFrKeys15[10] = {
     {{0}},
     {{0}, 5},
     {{-1.4f}, 10},
@@ -4554,7 +4554,7 @@ static CurveKey sBanner2FrKeys15[10] = {
     {{-8.0f, 2.0f}, 65},
 };
 
-static CurveKey sBanner2FrKeys16[8] = {
+static CurveKey sFrogInOneFrKeys16[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -4565,7 +4565,7 @@ static CurveKey sBanner2FrKeys16[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys17[8] = {
+static CurveKey sFrogInOneFrKeys17[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -4576,7 +4576,7 @@ static CurveKey sBanner2FrKeys17[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys18[8] = {
+static CurveKey sFrogInOneFrKeys18[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -4587,7 +4587,7 @@ static CurveKey sBanner2FrKeys18[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys19[8] = {
+static CurveKey sFrogInOneFrKeys19[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -4598,7 +4598,7 @@ static CurveKey sBanner2FrKeys19[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys20[9] = {
+static CurveKey sFrogInOneFrKeys20[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{4.5f}, 18},
@@ -4610,7 +4610,7 @@ static CurveKey sBanner2FrKeys20[9] = {
     {{2.0f, 7.0f}, 65},
 };
 
-static CurveKey sBanner2FrKeys21[7] = {
+static CurveKey sFrogInOneFrKeys21[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -4620,7 +4620,7 @@ static CurveKey sBanner2FrKeys21[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys22[7] = {
+static CurveKey sFrogInOneFrKeys22[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -4630,7 +4630,7 @@ static CurveKey sBanner2FrKeys22[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys23[7] = {
+static CurveKey sFrogInOneFrKeys23[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4640,7 +4640,7 @@ static CurveKey sBanner2FrKeys23[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys24[7] = {
+static CurveKey sFrogInOneFrKeys24[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4650,7 +4650,7 @@ static CurveKey sBanner2FrKeys24[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys25[9] = {
+static CurveKey sFrogInOneFrKeys25[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{2.5f}, 18, 1},
@@ -4662,7 +4662,7 @@ static CurveKey sBanner2FrKeys25[9] = {
     {{-2.0f, 7.0f}, 65},
 };
 
-static CurveKey sBanner2FrKeys26[8] = {
+static CurveKey sFrogInOneFrKeys26[8] = {
     {{-0.5f, 0.5f}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -4673,7 +4673,7 @@ static CurveKey sBanner2FrKeys26[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys27[8] = {
+static CurveKey sFrogInOneFrKeys27[8] = {
     {{0.5f, 0.5f}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -4684,7 +4684,7 @@ static CurveKey sBanner2FrKeys27[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys28[8] = {
+static CurveKey sFrogInOneFrKeys28[8] = {
     {{-0.5f, -0.5f}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -4695,7 +4695,7 @@ static CurveKey sBanner2FrKeys28[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys29[8] = {
+static CurveKey sFrogInOneFrKeys29[8] = {
     {{0.5f, -0.5f}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -4706,7 +4706,7 @@ static CurveKey sBanner2FrKeys29[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys30[10] = {
+static CurveKey sFrogInOneFrKeys30[10] = {
     {{0}},
     {{0}, 5},
     {{0.45f}, 10},
@@ -4719,7 +4719,7 @@ static CurveKey sBanner2FrKeys30[10] = {
     {{-6.0f, 5.6f}, 65},
 };
 
-static CurveKey sBanner2FrKeys31[8] = {
+static CurveKey sFrogInOneFrKeys31[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -4730,7 +4730,7 @@ static CurveKey sBanner2FrKeys31[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys32[8] = {
+static CurveKey sFrogInOneFrKeys32[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -4741,7 +4741,7 @@ static CurveKey sBanner2FrKeys32[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys33[8] = {
+static CurveKey sFrogInOneFrKeys33[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -4752,7 +4752,7 @@ static CurveKey sBanner2FrKeys33[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys34[8] = {
+static CurveKey sFrogInOneFrKeys34[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -4763,7 +4763,7 @@ static CurveKey sBanner2FrKeys34[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys35[9] = {
+static CurveKey sFrogInOneFrKeys35[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{3.5f}, 18},
@@ -4775,7 +4775,7 @@ static CurveKey sBanner2FrKeys35[9] = {
     {{0, 7.2f}, 65},
 };
 
-static CurveKey sBanner2FrKeys36[7] = {
+static CurveKey sFrogInOneFrKeys36[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -4785,7 +4785,7 @@ static CurveKey sBanner2FrKeys36[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys37[7] = {
+static CurveKey sFrogInOneFrKeys37[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -4795,7 +4795,7 @@ static CurveKey sBanner2FrKeys37[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys38[7] = {
+static CurveKey sFrogInOneFrKeys38[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4805,7 +4805,7 @@ static CurveKey sBanner2FrKeys38[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys39[7] = {
+static CurveKey sFrogInOneFrKeys39[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4815,7 +4815,7 @@ static CurveKey sBanner2FrKeys39[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys40[9] = {
+static CurveKey sFrogInOneFrKeys40[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{6.5f}, 18},
@@ -4827,7 +4827,7 @@ static CurveKey sBanner2FrKeys40[9] = {
     {{6.0f, 5.6f}, 65},
 };
 
-static CurveKey sBanner2FrKeys41[7] = {
+static CurveKey sFrogInOneFrKeys41[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -4837,7 +4837,7 @@ static CurveKey sBanner2FrKeys41[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys42[7] = {
+static CurveKey sFrogInOneFrKeys42[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -4847,7 +4847,7 @@ static CurveKey sBanner2FrKeys42[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys43[7] = {
+static CurveKey sFrogInOneFrKeys43[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4857,7 +4857,7 @@ static CurveKey sBanner2FrKeys43[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys44[7] = {
+static CurveKey sFrogInOneFrKeys44[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4867,7 +4867,7 @@ static CurveKey sBanner2FrKeys44[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys45[9] = {
+static CurveKey sFrogInOneFrKeys45[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{7.5f}, 18},
@@ -4879,7 +4879,7 @@ static CurveKey sBanner2FrKeys45[9] = {
     {{7.3f, 4.0f}, 65},
 };
 
-static CurveKey sBanner2FrKeys46[7] = {
+static CurveKey sFrogInOneFrKeys46[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -4889,7 +4889,7 @@ static CurveKey sBanner2FrKeys46[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys47[7] = {
+static CurveKey sFrogInOneFrKeys47[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -4899,7 +4899,7 @@ static CurveKey sBanner2FrKeys47[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys48[7] = {
+static CurveKey sFrogInOneFrKeys48[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4909,7 +4909,7 @@ static CurveKey sBanner2FrKeys48[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys49[7] = {
+static CurveKey sFrogInOneFrKeys49[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4919,7 +4919,7 @@ static CurveKey sBanner2FrKeys49[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys50[9] = {
+static CurveKey sFrogInOneFrKeys50[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{8.5f}, 18},
@@ -4931,7 +4931,7 @@ static CurveKey sBanner2FrKeys50[9] = {
     {{8.0f, 2.0f}, 65},
 };
 
-static CurveKey sBanner2FrKeys51[7] = {
+static CurveKey sFrogInOneFrKeys51[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -4941,7 +4941,7 @@ static CurveKey sBanner2FrKeys51[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys52[7] = {
+static CurveKey sFrogInOneFrKeys52[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -4951,7 +4951,7 @@ static CurveKey sBanner2FrKeys52[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys53[7] = {
+static CurveKey sFrogInOneFrKeys53[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -4961,7 +4961,7 @@ static CurveKey sBanner2FrKeys53[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2FrKeys54[7] = {
+static CurveKey sFrogInOneFrKeys54[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -4971,95 +4971,95 @@ static CurveKey sBanner2FrKeys54[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveChannel sBanner2FrGlyph00[5] = {
-    {9, 65, sBanner2FrKeys00},
-    {7, 40, sBanner2FrKeys01},
-    {7, 40, sBanner2FrKeys02},
-    {7, 40, sBanner2FrKeys04},
-    {7, 40, sBanner2FrKeys03},
+static CurveChannel sFrogInOneFrGlyph00[5] = {
+    {9, 65, sFrogInOneFrKeys00},
+    {7, 40, sFrogInOneFrKeys01},
+    {7, 40, sFrogInOneFrKeys02},
+    {7, 40, sFrogInOneFrKeys04},
+    {7, 40, sFrogInOneFrKeys03},
 };
 
-static CurveChannel sBanner2FrGlyph01[5] = {
-    {10, 65, sBanner2FrKeys05},
-    {8, 40, sBanner2FrKeys06},
-    {8, 40, sBanner2FrKeys07},
-    {8, 40, sBanner2FrKeys09},
-    {8, 40, sBanner2FrKeys08},
+static CurveChannel sFrogInOneFrGlyph01[5] = {
+    {10, 65, sFrogInOneFrKeys05},
+    {8, 40, sFrogInOneFrKeys06},
+    {8, 40, sFrogInOneFrKeys07},
+    {8, 40, sFrogInOneFrKeys09},
+    {8, 40, sFrogInOneFrKeys08},
 };
 
-static CurveChannel sBanner2FrGlyph02[5] = {
-    {10, 65, sBanner2FrKeys10},
-    {8, 40, sBanner2FrKeys11},
-    {8, 40, sBanner2FrKeys12},
-    {8, 40, sBanner2FrKeys14},
-    {8, 40, sBanner2FrKeys13},
+static CurveChannel sFrogInOneFrGlyph02[5] = {
+    {10, 65, sFrogInOneFrKeys10},
+    {8, 40, sFrogInOneFrKeys11},
+    {8, 40, sFrogInOneFrKeys12},
+    {8, 40, sFrogInOneFrKeys14},
+    {8, 40, sFrogInOneFrKeys13},
 };
 
-static CurveChannel sBanner2FrGlyph03[5] = {
-    {10, 65, sBanner2FrKeys15},
-    {8, 40, sBanner2FrKeys16},
-    {8, 40, sBanner2FrKeys17},
-    {8, 40, sBanner2FrKeys19},
-    {8, 40, sBanner2FrKeys18},
+static CurveChannel sFrogInOneFrGlyph03[5] = {
+    {10, 65, sFrogInOneFrKeys15},
+    {8, 40, sFrogInOneFrKeys16},
+    {8, 40, sFrogInOneFrKeys17},
+    {8, 40, sFrogInOneFrKeys19},
+    {8, 40, sFrogInOneFrKeys18},
 };
 
-static CurveChannel sBanner2FrGlyph04[5] = {
-    {9, 65, sBanner2FrKeys20},
-    {7, 40, sBanner2FrKeys21},
-    {7, 40, sBanner2FrKeys22},
-    {7, 40, sBanner2FrKeys24},
-    {7, 40, sBanner2FrKeys23},
+static CurveChannel sFrogInOneFrGlyph04[5] = {
+    {9, 65, sFrogInOneFrKeys20},
+    {7, 40, sFrogInOneFrKeys21},
+    {7, 40, sFrogInOneFrKeys22},
+    {7, 40, sFrogInOneFrKeys24},
+    {7, 40, sFrogInOneFrKeys23},
 };
 
-static CurveChannel sBanner2FrGlyph05[5] = {
-    {9, 65, sBanner2FrKeys25},
-    {8, 40, sBanner2FrKeys26},
-    {8, 40, sBanner2FrKeys27},
-    {8, 40, sBanner2FrKeys29},
-    {8, 40, sBanner2FrKeys28},
+static CurveChannel sFrogInOneFrGlyph05[5] = {
+    {9, 65, sFrogInOneFrKeys25},
+    {8, 40, sFrogInOneFrKeys26},
+    {8, 40, sFrogInOneFrKeys27},
+    {8, 40, sFrogInOneFrKeys29},
+    {8, 40, sFrogInOneFrKeys28},
 };
 
-static CurveChannel sBanner2FrGlyph06[5] = {
-    {10, 65, sBanner2FrKeys30},
-    {8, 40, sBanner2FrKeys31},
-    {8, 40, sBanner2FrKeys32},
-    {8, 40, sBanner2FrKeys34},
-    {8, 40, sBanner2FrKeys33},
+static CurveChannel sFrogInOneFrGlyph06[5] = {
+    {10, 65, sFrogInOneFrKeys30},
+    {8, 40, sFrogInOneFrKeys31},
+    {8, 40, sFrogInOneFrKeys32},
+    {8, 40, sFrogInOneFrKeys34},
+    {8, 40, sFrogInOneFrKeys33},
 };
 
-static CurveChannel sBanner2FrGlyph07[5] = {
-    {9, 65, sBanner2FrKeys35},
-    {7, 40, sBanner2FrKeys36},
-    {7, 40, sBanner2FrKeys37},
-    {7, 40, sBanner2FrKeys39},
-    {7, 40, sBanner2FrKeys38},
+static CurveChannel sFrogInOneFrGlyph07[5] = {
+    {9, 65, sFrogInOneFrKeys35},
+    {7, 40, sFrogInOneFrKeys36},
+    {7, 40, sFrogInOneFrKeys37},
+    {7, 40, sFrogInOneFrKeys39},
+    {7, 40, sFrogInOneFrKeys38},
 };
 
-static CurveChannel sBanner2FrGlyph08[5] = {
-    {9, 65, sBanner2FrKeys40},
-    {7, 40, sBanner2FrKeys41},
-    {7, 40, sBanner2FrKeys42},
-    {7, 40, sBanner2FrKeys44},
-    {7, 40, sBanner2FrKeys43},
+static CurveChannel sFrogInOneFrGlyph08[5] = {
+    {9, 65, sFrogInOneFrKeys40},
+    {7, 40, sFrogInOneFrKeys41},
+    {7, 40, sFrogInOneFrKeys42},
+    {7, 40, sFrogInOneFrKeys44},
+    {7, 40, sFrogInOneFrKeys43},
 };
 
-static CurveChannel sBanner2FrGlyph09[5] = {
-    {9, 65, sBanner2FrKeys45},
-    {7, 40, sBanner2FrKeys46},
-    {7, 40, sBanner2FrKeys47},
-    {7, 40, sBanner2FrKeys49},
-    {7, 40, sBanner2FrKeys48},
+static CurveChannel sFrogInOneFrGlyph09[5] = {
+    {9, 65, sFrogInOneFrKeys45},
+    {7, 40, sFrogInOneFrKeys46},
+    {7, 40, sFrogInOneFrKeys47},
+    {7, 40, sFrogInOneFrKeys49},
+    {7, 40, sFrogInOneFrKeys48},
 };
 
-static CurveChannel sBanner2FrGlyph10[5] = {
-    {9, 65, sBanner2FrKeys50},
-    {7, 40, sBanner2FrKeys51},
-    {7, 40, sBanner2FrKeys52},
-    {7, 40, sBanner2FrKeys54},
-    {7, 40, sBanner2FrKeys53},
+static CurveChannel sFrogInOneFrGlyph10[5] = {
+    {9, 65, sFrogInOneFrKeys50},
+    {7, 40, sFrogInOneFrKeys51},
+    {7, 40, sFrogInOneFrKeys52},
+    {7, 40, sFrogInOneFrKeys54},
+    {7, 40, sFrogInOneFrKeys53},
 };
 
-static CurveKey sBanner2DeKeys00[9] = {
+static CurveKey sFrogInOneDeKeys00[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{4.5f}, 18},
@@ -5071,7 +5071,7 @@ static CurveKey sBanner2DeKeys00[9] = {
     {{-1.1f, 9.5f}, 65},
 };
 
-static CurveKey sBanner2DeKeys01[8] = {
+static CurveKey sFrogInOneDeKeys01[8] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -5082,7 +5082,7 @@ static CurveKey sBanner2DeKeys01[8] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys02[8] = {
+static CurveKey sFrogInOneDeKeys02[8] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -5093,7 +5093,7 @@ static CurveKey sBanner2DeKeys02[8] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys03[8] = {
+static CurveKey sFrogInOneDeKeys03[8] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -5104,7 +5104,7 @@ static CurveKey sBanner2DeKeys03[8] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys04[8] = {
+static CurveKey sFrogInOneDeKeys04[8] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -5115,7 +5115,7 @@ static CurveKey sBanner2DeKeys04[8] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys05[10] = {
+static CurveKey sFrogInOneDeKeys05[10] = {
     {{0}},
     {{0}, 5},
     {{-1.5f}, 10},
@@ -5128,7 +5128,7 @@ static CurveKey sBanner2DeKeys05[10] = {
     {{-9.6f, 2.8f}, 65},
 };
 
-static CurveKey sBanner2DeKeys06[9] = {
+static CurveKey sFrogInOneDeKeys06[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -5140,7 +5140,7 @@ static CurveKey sBanner2DeKeys06[9] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys07[9] = {
+static CurveKey sFrogInOneDeKeys07[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -5152,7 +5152,7 @@ static CurveKey sBanner2DeKeys07[9] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys08[9] = {
+static CurveKey sFrogInOneDeKeys08[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -5164,7 +5164,7 @@ static CurveKey sBanner2DeKeys08[9] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys09[9] = {
+static CurveKey sFrogInOneDeKeys09[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -5176,7 +5176,7 @@ static CurveKey sBanner2DeKeys09[9] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys10[10] = {
+static CurveKey sFrogInOneDeKeys10[10] = {
     {{0}},
     {{0}, 5},
     {{0.5f}, 10},
@@ -5189,7 +5189,7 @@ static CurveKey sBanner2DeKeys10[10] = {
     {{-8.0f, 6.2f}, 65},
 };
 
-static CurveKey sBanner2DeKeys11[9] = {
+static CurveKey sFrogInOneDeKeys11[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -5201,7 +5201,7 @@ static CurveKey sBanner2DeKeys11[9] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys12[9] = {
+static CurveKey sFrogInOneDeKeys12[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -5213,7 +5213,7 @@ static CurveKey sBanner2DeKeys12[9] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys13[9] = {
+static CurveKey sFrogInOneDeKeys13[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -5225,7 +5225,7 @@ static CurveKey sBanner2DeKeys13[9] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys14[9] = {
+static CurveKey sFrogInOneDeKeys14[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -5237,7 +5237,7 @@ static CurveKey sBanner2DeKeys14[9] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys15[10] = {
+static CurveKey sFrogInOneDeKeys15[10] = {
     {{0}},
     {{0}, 5},
     {{-2.5f}, 10},
@@ -5250,7 +5250,7 @@ static CurveKey sBanner2DeKeys15[10] = {
     {{-10.0f, 1.0f}, 65},
 };
 
-static CurveKey sBanner2DeKeys16[9] = {
+static CurveKey sFrogInOneDeKeys16[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -5262,7 +5262,7 @@ static CurveKey sBanner2DeKeys16[9] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys17[9] = {
+static CurveKey sFrogInOneDeKeys17[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -5274,7 +5274,7 @@ static CurveKey sBanner2DeKeys17[9] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys18[9] = {
+static CurveKey sFrogInOneDeKeys18[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -5286,7 +5286,7 @@ static CurveKey sBanner2DeKeys18[9] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys19[9] = {
+static CurveKey sFrogInOneDeKeys19[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -5298,7 +5298,7 @@ static CurveKey sBanner2DeKeys19[9] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys20[9] = {
+static CurveKey sFrogInOneDeKeys20[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{3.5f}, 18},
@@ -5310,7 +5310,7 @@ static CurveKey sBanner2DeKeys20[9] = {
     {{-3.0f, 9.3f}, 65},
 };
 
-static CurveKey sBanner2DeKeys21[8] = {
+static CurveKey sFrogInOneDeKeys21[8] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -5321,7 +5321,7 @@ static CurveKey sBanner2DeKeys21[8] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys22[8] = {
+static CurveKey sFrogInOneDeKeys22[8] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -5332,7 +5332,7 @@ static CurveKey sBanner2DeKeys22[8] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys23[8] = {
+static CurveKey sFrogInOneDeKeys23[8] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -5343,7 +5343,7 @@ static CurveKey sBanner2DeKeys23[8] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys24[8] = {
+static CurveKey sFrogInOneDeKeys24[8] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -5354,7 +5354,7 @@ static CurveKey sBanner2DeKeys24[8] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys25[10] = {
+static CurveKey sFrogInOneDeKeys25[10] = {
     {{0}},
     {{0}, 5},
     {{1.5f}, 10},
@@ -5367,7 +5367,7 @@ static CurveKey sBanner2DeKeys25[10] = {
     {{-6.6f, 7.7f}, 65},
 };
 
-static CurveKey sBanner2DeKeys26[9] = {
+static CurveKey sFrogInOneDeKeys26[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -5379,7 +5379,7 @@ static CurveKey sBanner2DeKeys26[9] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys27[9] = {
+static CurveKey sFrogInOneDeKeys27[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -5391,7 +5391,7 @@ static CurveKey sBanner2DeKeys27[9] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys28[9] = {
+static CurveKey sFrogInOneDeKeys28[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -5403,7 +5403,7 @@ static CurveKey sBanner2DeKeys28[9] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys29[9] = {
+static CurveKey sFrogInOneDeKeys29[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -5415,7 +5415,7 @@ static CurveKey sBanner2DeKeys29[9] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys30[10] = {
+static CurveKey sFrogInOneDeKeys30[10] = {
     {{0}},
     {{0}, 5},
     {{-0.5f}, 10},
@@ -5428,7 +5428,7 @@ static CurveKey sBanner2DeKeys30[10] = {
     {{-9.0f, 4.5f}, 65},
 };
 
-static CurveKey sBanner2DeKeys31[9] = {
+static CurveKey sFrogInOneDeKeys31[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -5440,7 +5440,7 @@ static CurveKey sBanner2DeKeys31[9] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys32[9] = {
+static CurveKey sFrogInOneDeKeys32[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -5452,7 +5452,7 @@ static CurveKey sBanner2DeKeys32[9] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys33[9] = {
+static CurveKey sFrogInOneDeKeys33[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -5464,7 +5464,7 @@ static CurveKey sBanner2DeKeys33[9] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys34[9] = {
+static CurveKey sFrogInOneDeKeys34[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -5476,7 +5476,7 @@ static CurveKey sBanner2DeKeys34[9] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys35[10] = {
+static CurveKey sFrogInOneDeKeys35[10] = {
     {{0}},
     {{0}, 5},
     {{2.5f}, 10},
@@ -5489,7 +5489,7 @@ static CurveKey sBanner2DeKeys35[10] = {
     {{-4.7f, 8.8f}, 65},
 };
 
-static CurveKey sBanner2DeKeys36[9] = {
+static CurveKey sFrogInOneDeKeys36[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -5501,7 +5501,7 @@ static CurveKey sBanner2DeKeys36[9] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys37[9] = {
+static CurveKey sFrogInOneDeKeys37[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -5513,7 +5513,7 @@ static CurveKey sBanner2DeKeys37[9] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys38[9] = {
+static CurveKey sFrogInOneDeKeys38[9] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -5525,7 +5525,7 @@ static CurveKey sBanner2DeKeys38[9] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys39[9] = {
+static CurveKey sFrogInOneDeKeys39[9] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -5537,7 +5537,7 @@ static CurveKey sBanner2DeKeys39[9] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys40[9] = {
+static CurveKey sFrogInOneDeKeys40[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{5.5f}, 18},
@@ -5549,7 +5549,7 @@ static CurveKey sBanner2DeKeys40[9] = {
     {{1.1f, 9.5f}, 65},
 };
 
-static CurveKey sBanner2DeKeys41[8] = {
+static CurveKey sFrogInOneDeKeys41[8] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -5560,7 +5560,7 @@ static CurveKey sBanner2DeKeys41[8] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys42[8] = {
+static CurveKey sFrogInOneDeKeys42[8] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -5571,7 +5571,7 @@ static CurveKey sBanner2DeKeys42[8] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys43[8] = {
+static CurveKey sFrogInOneDeKeys43[8] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -5582,7 +5582,7 @@ static CurveKey sBanner2DeKeys43[8] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys44[8] = {
+static CurveKey sFrogInOneDeKeys44[8] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -5593,7 +5593,7 @@ static CurveKey sBanner2DeKeys44[8] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys45[9] = {
+static CurveKey sFrogInOneDeKeys45[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{6.5f}, 18},
@@ -5605,7 +5605,7 @@ static CurveKey sBanner2DeKeys45[9] = {
     {{3.0f, 9.3f}, 65},
 };
 
-static CurveKey sBanner2DeKeys46[8] = {
+static CurveKey sFrogInOneDeKeys46[8] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -5616,7 +5616,7 @@ static CurveKey sBanner2DeKeys46[8] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys47[8] = {
+static CurveKey sFrogInOneDeKeys47[8] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -5627,7 +5627,7 @@ static CurveKey sBanner2DeKeys47[8] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys48[8] = {
+static CurveKey sFrogInOneDeKeys48[8] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -5638,7 +5638,7 @@ static CurveKey sBanner2DeKeys48[8] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys49[8] = {
+static CurveKey sFrogInOneDeKeys49[8] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -5649,7 +5649,7 @@ static CurveKey sBanner2DeKeys49[8] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys50[9] = {
+static CurveKey sFrogInOneDeKeys50[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{7.5f}, 18},
@@ -5661,7 +5661,7 @@ static CurveKey sBanner2DeKeys50[9] = {
     {{4.7f, 8.8f}, 65},
 };
 
-static CurveKey sBanner2DeKeys51[8] = {
+static CurveKey sFrogInOneDeKeys51[8] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -5672,7 +5672,7 @@ static CurveKey sBanner2DeKeys51[8] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys52[8] = {
+static CurveKey sFrogInOneDeKeys52[8] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -5683,7 +5683,7 @@ static CurveKey sBanner2DeKeys52[8] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys53[8] = {
+static CurveKey sFrogInOneDeKeys53[8] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -5694,7 +5694,7 @@ static CurveKey sBanner2DeKeys53[8] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys54[8] = {
+static CurveKey sFrogInOneDeKeys54[8] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -5705,7 +5705,7 @@ static CurveKey sBanner2DeKeys54[8] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys55[9] = {
+static CurveKey sFrogInOneDeKeys55[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{8.5f}, 18},
@@ -5717,7 +5717,7 @@ static CurveKey sBanner2DeKeys55[9] = {
     {{6.6f, 7.7f}, 65},
 };
 
-static CurveKey sBanner2DeKeys56[8] = {
+static CurveKey sFrogInOneDeKeys56[8] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -5728,7 +5728,7 @@ static CurveKey sBanner2DeKeys56[8] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys57[8] = {
+static CurveKey sFrogInOneDeKeys57[8] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -5739,7 +5739,7 @@ static CurveKey sBanner2DeKeys57[8] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys58[8] = {
+static CurveKey sFrogInOneDeKeys58[8] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -5750,7 +5750,7 @@ static CurveKey sBanner2DeKeys58[8] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys59[8] = {
+static CurveKey sFrogInOneDeKeys59[8] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -5761,7 +5761,7 @@ static CurveKey sBanner2DeKeys59[8] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys60[9] = {
+static CurveKey sFrogInOneDeKeys60[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{9.5f}, 18},
@@ -5773,7 +5773,7 @@ static CurveKey sBanner2DeKeys60[9] = {
     {{8.0f, 6.2f}, 65},
 };
 
-static CurveKey sBanner2DeKeys61[8] = {
+static CurveKey sFrogInOneDeKeys61[8] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -5784,7 +5784,7 @@ static CurveKey sBanner2DeKeys61[8] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys62[8] = {
+static CurveKey sFrogInOneDeKeys62[8] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -5795,7 +5795,7 @@ static CurveKey sBanner2DeKeys62[8] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys63[8] = {
+static CurveKey sFrogInOneDeKeys63[8] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -5806,7 +5806,7 @@ static CurveKey sBanner2DeKeys63[8] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys64[8] = {
+static CurveKey sFrogInOneDeKeys64[8] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -5817,7 +5817,7 @@ static CurveKey sBanner2DeKeys64[8] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys65[9] = {
+static CurveKey sFrogInOneDeKeys65[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{10.5f}, 18},
@@ -5829,7 +5829,7 @@ static CurveKey sBanner2DeKeys65[9] = {
     {{9.0f, 4.5f}, 65},
 };
 
-static CurveKey sBanner2DeKeys66[8] = {
+static CurveKey sFrogInOneDeKeys66[8] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -5840,7 +5840,7 @@ static CurveKey sBanner2DeKeys66[8] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys67[8] = {
+static CurveKey sFrogInOneDeKeys67[8] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -5851,7 +5851,7 @@ static CurveKey sBanner2DeKeys67[8] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys68[8] = {
+static CurveKey sFrogInOneDeKeys68[8] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -5862,7 +5862,7 @@ static CurveKey sBanner2DeKeys68[8] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys69[8] = {
+static CurveKey sFrogInOneDeKeys69[8] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -5873,7 +5873,7 @@ static CurveKey sBanner2DeKeys69[8] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys70[9] = {
+static CurveKey sFrogInOneDeKeys70[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{11.5f}, 18},
@@ -5885,7 +5885,7 @@ static CurveKey sBanner2DeKeys70[9] = {
     {{9.6f, 2.8f}, 65},
 };
 
-static CurveKey sBanner2DeKeys71[8] = {
+static CurveKey sFrogInOneDeKeys71[8] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -5896,7 +5896,7 @@ static CurveKey sBanner2DeKeys71[8] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys72[8] = {
+static CurveKey sFrogInOneDeKeys72[8] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -5907,7 +5907,7 @@ static CurveKey sBanner2DeKeys72[8] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys73[8] = {
+static CurveKey sFrogInOneDeKeys73[8] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -5918,7 +5918,7 @@ static CurveKey sBanner2DeKeys73[8] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys74[8] = {
+static CurveKey sFrogInOneDeKeys74[8] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -5929,7 +5929,7 @@ static CurveKey sBanner2DeKeys74[8] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys75[9] = {
+static CurveKey sFrogInOneDeKeys75[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{12.5f}, 18},
@@ -5941,7 +5941,7 @@ static CurveKey sBanner2DeKeys75[9] = {
     {{10.0f, 1.0f}, 65},
 };
 
-static CurveKey sBanner2DeKeys76[8] = {
+static CurveKey sFrogInOneDeKeys76[8] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -5952,7 +5952,7 @@ static CurveKey sBanner2DeKeys76[8] = {
     {{-0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys77[8] = {
+static CurveKey sFrogInOneDeKeys77[8] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -5963,7 +5963,7 @@ static CurveKey sBanner2DeKeys77[8] = {
     {{0.4f, 0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys78[8] = {
+static CurveKey sFrogInOneDeKeys78[8] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -5974,7 +5974,7 @@ static CurveKey sBanner2DeKeys78[8] = {
     {{-0.4f, -0.5f}, 60, 1},
 };
 
-static CurveKey sBanner2DeKeys79[8] = {
+static CurveKey sFrogInOneDeKeys79[8] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -5985,135 +5985,135 @@ static CurveKey sBanner2DeKeys79[8] = {
     {{0.4f, -0.5f}, 60, 1},
 };
 
-static CurveChannel sBanner2DeGlyph00[5] = {
-    {9, 65, sBanner2DeKeys00},
-    {8, 60, sBanner2DeKeys01},
-    {8, 60, sBanner2DeKeys02},
-    {8, 60, sBanner2DeKeys04},
-    {8, 60, sBanner2DeKeys03},
+static CurveChannel sFrogInOneDeGlyph00[5] = {
+    {9, 65, sFrogInOneDeKeys00},
+    {8, 60, sFrogInOneDeKeys01},
+    {8, 60, sFrogInOneDeKeys02},
+    {8, 60, sFrogInOneDeKeys04},
+    {8, 60, sFrogInOneDeKeys03},
 };
 
-static CurveChannel sBanner2DeGlyph01[5] = {
-    {10, 65, sBanner2DeKeys05},
-    {9, 60, sBanner2DeKeys06},
-    {9, 60, sBanner2DeKeys07},
-    {9, 60, sBanner2DeKeys09},
-    {9, 60, sBanner2DeKeys08},
+static CurveChannel sFrogInOneDeGlyph01[5] = {
+    {10, 65, sFrogInOneDeKeys05},
+    {9, 60, sFrogInOneDeKeys06},
+    {9, 60, sFrogInOneDeKeys07},
+    {9, 60, sFrogInOneDeKeys09},
+    {9, 60, sFrogInOneDeKeys08},
 };
 
-static CurveChannel sBanner2DeGlyph02[5] = {
-    {10, 65, sBanner2DeKeys10},
-    {9, 60, sBanner2DeKeys11},
-    {9, 60, sBanner2DeKeys12},
-    {9, 60, sBanner2DeKeys14},
-    {9, 60, sBanner2DeKeys13},
+static CurveChannel sFrogInOneDeGlyph02[5] = {
+    {10, 65, sFrogInOneDeKeys10},
+    {9, 60, sFrogInOneDeKeys11},
+    {9, 60, sFrogInOneDeKeys12},
+    {9, 60, sFrogInOneDeKeys14},
+    {9, 60, sFrogInOneDeKeys13},
 };
 
-static CurveChannel sBanner2DeGlyph03[5] = {
-    {10, 65, sBanner2DeKeys15},
-    {9, 60, sBanner2DeKeys16},
-    {9, 60, sBanner2DeKeys17},
-    {9, 60, sBanner2DeKeys19},
-    {9, 60, sBanner2DeKeys18},
+static CurveChannel sFrogInOneDeGlyph03[5] = {
+    {10, 65, sFrogInOneDeKeys15},
+    {9, 60, sFrogInOneDeKeys16},
+    {9, 60, sFrogInOneDeKeys17},
+    {9, 60, sFrogInOneDeKeys19},
+    {9, 60, sFrogInOneDeKeys18},
 };
 
-static CurveChannel sBanner2DeGlyph04[5] = {
-    {9, 65, sBanner2DeKeys20},
-    {8, 60, sBanner2DeKeys21},
-    {8, 60, sBanner2DeKeys22},
-    {8, 60, sBanner2DeKeys24},
-    {8, 60, sBanner2DeKeys23},
+static CurveChannel sFrogInOneDeGlyph04[5] = {
+    {9, 65, sFrogInOneDeKeys20},
+    {8, 60, sFrogInOneDeKeys21},
+    {8, 60, sFrogInOneDeKeys22},
+    {8, 60, sFrogInOneDeKeys24},
+    {8, 60, sFrogInOneDeKeys23},
 };
 
-static CurveChannel sBanner2DeGlyph05[5] = {
-    {10, 65, sBanner2DeKeys25},
-    {9, 60, sBanner2DeKeys26},
-    {9, 60, sBanner2DeKeys27},
-    {9, 60, sBanner2DeKeys29},
-    {9, 60, sBanner2DeKeys28},
+static CurveChannel sFrogInOneDeGlyph05[5] = {
+    {10, 65, sFrogInOneDeKeys25},
+    {9, 60, sFrogInOneDeKeys26},
+    {9, 60, sFrogInOneDeKeys27},
+    {9, 60, sFrogInOneDeKeys29},
+    {9, 60, sFrogInOneDeKeys28},
 };
 
-static CurveChannel sBanner2DeGlyph06[5] = {
-    {10, 65, sBanner2DeKeys30},
-    {9, 60, sBanner2DeKeys31},
-    {9, 60, sBanner2DeKeys32},
-    {9, 60, sBanner2DeKeys34},
-    {9, 60, sBanner2DeKeys33},
+static CurveChannel sFrogInOneDeGlyph06[5] = {
+    {10, 65, sFrogInOneDeKeys30},
+    {9, 60, sFrogInOneDeKeys31},
+    {9, 60, sFrogInOneDeKeys32},
+    {9, 60, sFrogInOneDeKeys34},
+    {9, 60, sFrogInOneDeKeys33},
 };
 
-static CurveChannel sBanner2DeGlyph07[5] = {
-    {10, 65, sBanner2DeKeys35},
-    {9, 60, sBanner2DeKeys36},
-    {9, 60, sBanner2DeKeys37},
-    {9, 60, sBanner2DeKeys39},
-    {9, 60, sBanner2DeKeys38},
+static CurveChannel sFrogInOneDeGlyph07[5] = {
+    {10, 65, sFrogInOneDeKeys35},
+    {9, 60, sFrogInOneDeKeys36},
+    {9, 60, sFrogInOneDeKeys37},
+    {9, 60, sFrogInOneDeKeys39},
+    {9, 60, sFrogInOneDeKeys38},
 };
 
-static CurveChannel sBanner2DeGlyph08[5] = {
-    {9, 65, sBanner2DeKeys40},
-    {8, 60, sBanner2DeKeys41},
-    {8, 60, sBanner2DeKeys42},
-    {8, 60, sBanner2DeKeys44},
-    {8, 60, sBanner2DeKeys43},
+static CurveChannel sFrogInOneDeGlyph08[5] = {
+    {9, 65, sFrogInOneDeKeys40},
+    {8, 60, sFrogInOneDeKeys41},
+    {8, 60, sFrogInOneDeKeys42},
+    {8, 60, sFrogInOneDeKeys44},
+    {8, 60, sFrogInOneDeKeys43},
 };
 
-static CurveChannel sBanner2DeGlyph09[5] = {
-    {9, 65, sBanner2DeKeys45},
-    {8, 60, sBanner2DeKeys46},
-    {8, 60, sBanner2DeKeys47},
-    {8, 60, sBanner2DeKeys49},
-    {8, 60, sBanner2DeKeys48},
+static CurveChannel sFrogInOneDeGlyph09[5] = {
+    {9, 65, sFrogInOneDeKeys45},
+    {8, 60, sFrogInOneDeKeys46},
+    {8, 60, sFrogInOneDeKeys47},
+    {8, 60, sFrogInOneDeKeys49},
+    {8, 60, sFrogInOneDeKeys48},
 };
 
-static CurveChannel sBanner2DeGlyph10[5] = {
-    {9, 65, sBanner2DeKeys50},
-    {8, 60, sBanner2DeKeys51},
-    {8, 60, sBanner2DeKeys52},
-    {8, 60, sBanner2DeKeys54},
-    {8, 60, sBanner2DeKeys53},
+static CurveChannel sFrogInOneDeGlyph10[5] = {
+    {9, 65, sFrogInOneDeKeys50},
+    {8, 60, sFrogInOneDeKeys51},
+    {8, 60, sFrogInOneDeKeys52},
+    {8, 60, sFrogInOneDeKeys54},
+    {8, 60, sFrogInOneDeKeys53},
 };
 
-static CurveChannel sBanner2DeGlyph11[5] = {
-    {9, 65, sBanner2DeKeys55},
-    {8, 60, sBanner2DeKeys56},
-    {8, 60, sBanner2DeKeys57},
-    {8, 60, sBanner2DeKeys59},
-    {8, 60, sBanner2DeKeys58},
+static CurveChannel sFrogInOneDeGlyph11[5] = {
+    {9, 65, sFrogInOneDeKeys55},
+    {8, 60, sFrogInOneDeKeys56},
+    {8, 60, sFrogInOneDeKeys57},
+    {8, 60, sFrogInOneDeKeys59},
+    {8, 60, sFrogInOneDeKeys58},
 };
 
-static CurveChannel sBanner2DeGlyph12[5] = {
-    {9, 65, sBanner2DeKeys60},
-    {8, 60, sBanner2DeKeys61},
-    {8, 60, sBanner2DeKeys62},
-    {8, 60, sBanner2DeKeys64},
-    {8, 60, sBanner2DeKeys63},
+static CurveChannel sFrogInOneDeGlyph12[5] = {
+    {9, 65, sFrogInOneDeKeys60},
+    {8, 60, sFrogInOneDeKeys61},
+    {8, 60, sFrogInOneDeKeys62},
+    {8, 60, sFrogInOneDeKeys64},
+    {8, 60, sFrogInOneDeKeys63},
 };
 
-static CurveChannel sBanner2DeGlyph13[5] = {
-    {9, 65, sBanner2DeKeys65},
-    {8, 60, sBanner2DeKeys66},
-    {8, 60, sBanner2DeKeys67},
-    {8, 60, sBanner2DeKeys69},
-    {8, 60, sBanner2DeKeys68},
+static CurveChannel sFrogInOneDeGlyph13[5] = {
+    {9, 65, sFrogInOneDeKeys65},
+    {8, 60, sFrogInOneDeKeys66},
+    {8, 60, sFrogInOneDeKeys67},
+    {8, 60, sFrogInOneDeKeys69},
+    {8, 60, sFrogInOneDeKeys68},
 };
 
-static CurveChannel sBanner2DeGlyph14[5] = {
-    {9, 65, sBanner2DeKeys70},
-    {8, 60, sBanner2DeKeys71},
-    {8, 60, sBanner2DeKeys72},
-    {8, 60, sBanner2DeKeys74},
-    {8, 60, sBanner2DeKeys73},
+static CurveChannel sFrogInOneDeGlyph14[5] = {
+    {9, 65, sFrogInOneDeKeys70},
+    {8, 60, sFrogInOneDeKeys71},
+    {8, 60, sFrogInOneDeKeys72},
+    {8, 60, sFrogInOneDeKeys74},
+    {8, 60, sFrogInOneDeKeys73},
 };
 
-static CurveChannel sBanner2DeGlyph15[5] = {
-    {9, 65, sBanner2DeKeys75},
-    {8, 60, sBanner2DeKeys76},
-    {8, 60, sBanner2DeKeys77},
-    {8, 60, sBanner2DeKeys79},
-    {8, 60, sBanner2DeKeys78},
+static CurveChannel sFrogInOneDeGlyph15[5] = {
+    {9, 65, sFrogInOneDeKeys75},
+    {8, 60, sFrogInOneDeKeys76},
+    {8, 60, sFrogInOneDeKeys77},
+    {8, 60, sFrogInOneDeKeys79},
+    {8, 60, sFrogInOneDeKeys78},
 };
 
-static CurveKey sBanner2ItKeys00[10] = {
+static CurveKey sFrogInOneItKeys00[10] = {
     {{0}},
     {{0}, 5},
     {{-0.465f}, 10},
@@ -6126,7 +6126,7 @@ static CurveKey sBanner2ItKeys00[10] = {
     {{-7.6f, 3.3f}, 65},
 };
 
-static CurveKey sBanner2ItKeys01[8] = {
+static CurveKey sFrogInOneItKeys01[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -6137,7 +6137,7 @@ static CurveKey sBanner2ItKeys01[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys02[8] = {
+static CurveKey sFrogInOneItKeys02[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -6148,7 +6148,7 @@ static CurveKey sBanner2ItKeys02[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys03[8] = {
+static CurveKey sFrogInOneItKeys03[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -6159,7 +6159,7 @@ static CurveKey sBanner2ItKeys03[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys04[8] = {
+static CurveKey sFrogInOneItKeys04[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -6170,7 +6170,7 @@ static CurveKey sBanner2ItKeys04[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys05[10] = {
+static CurveKey sFrogInOneItKeys05[10] = {
     {{0}},
     {{0}, 5},
     {{1.4f}, 10},
@@ -6183,7 +6183,7 @@ static CurveKey sBanner2ItKeys05[10] = {
     {{-5.0f, 6.2f}, 65},
 };
 
-static CurveKey sBanner2ItKeys06[8] = {
+static CurveKey sFrogInOneItKeys06[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -6194,7 +6194,7 @@ static CurveKey sBanner2ItKeys06[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys07[8] = {
+static CurveKey sFrogInOneItKeys07[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -6205,7 +6205,7 @@ static CurveKey sBanner2ItKeys07[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys08[8] = {
+static CurveKey sFrogInOneItKeys08[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -6216,7 +6216,7 @@ static CurveKey sBanner2ItKeys08[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys09[8] = {
+static CurveKey sFrogInOneItKeys09[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -6227,7 +6227,7 @@ static CurveKey sBanner2ItKeys09[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys10[10] = {
+static CurveKey sFrogInOneItKeys10[10] = {
     {{0}},
     {{0}, 5},
     {{-1.4f}, 10},
@@ -6240,7 +6240,7 @@ static CurveKey sBanner2ItKeys10[10] = {
     {{-8.0f, 1.4f}, 65},
 };
 
-static CurveKey sBanner2ItKeys11[8] = {
+static CurveKey sFrogInOneItKeys11[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -6251,7 +6251,7 @@ static CurveKey sBanner2ItKeys11[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys12[8] = {
+static CurveKey sFrogInOneItKeys12[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -6262,7 +6262,7 @@ static CurveKey sBanner2ItKeys12[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys13[8] = {
+static CurveKey sFrogInOneItKeys13[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -6273,7 +6273,7 @@ static CurveKey sBanner2ItKeys13[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys14[8] = {
+static CurveKey sFrogInOneItKeys14[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -6284,7 +6284,7 @@ static CurveKey sBanner2ItKeys14[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys15[9] = {
+static CurveKey sFrogInOneItKeys15[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{4.5f}, 18},
@@ -6296,7 +6296,7 @@ static CurveKey sBanner2ItKeys15[9] = {
     {{1.0f, 7.0f}, 65},
 };
 
-static CurveKey sBanner2ItKeys16[7] = {
+static CurveKey sFrogInOneItKeys16[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -6306,7 +6306,7 @@ static CurveKey sBanner2ItKeys16[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys17[7] = {
+static CurveKey sFrogInOneItKeys17[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -6316,7 +6316,7 @@ static CurveKey sBanner2ItKeys17[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys18[7] = {
+static CurveKey sFrogInOneItKeys18[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -6326,7 +6326,7 @@ static CurveKey sBanner2ItKeys18[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys19[7] = {
+static CurveKey sFrogInOneItKeys19[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -6336,7 +6336,7 @@ static CurveKey sBanner2ItKeys19[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys20[10] = {
+static CurveKey sFrogInOneItKeys20[10] = {
     {{0}},
     {{0}, 5},
     {{0.46f}, 10},
@@ -6349,7 +6349,7 @@ static CurveKey sBanner2ItKeys20[10] = {
     {{-6.8f, 5.2f}, 65},
 };
 
-static CurveKey sBanner2ItKeys21[8] = {
+static CurveKey sFrogInOneItKeys21[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, 0.5f}, 10},
@@ -6360,7 +6360,7 @@ static CurveKey sBanner2ItKeys21[8] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys22[8] = {
+static CurveKey sFrogInOneItKeys22[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, 0.5f}, 10},
@@ -6371,7 +6371,7 @@ static CurveKey sBanner2ItKeys22[8] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys23[8] = {
+static CurveKey sFrogInOneItKeys23[8] = {
     {{0}},
     {{0}, 5},
     {{-0.5f, -0.5f}, 10},
@@ -6382,7 +6382,7 @@ static CurveKey sBanner2ItKeys23[8] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys24[8] = {
+static CurveKey sFrogInOneItKeys24[8] = {
     {{0}},
     {{0}, 5},
     {{0.5f, -0.5f}, 10},
@@ -6393,7 +6393,7 @@ static CurveKey sBanner2ItKeys24[8] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys25[9] = {
+static CurveKey sFrogInOneItKeys25[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{3.5f}, 18},
@@ -6405,7 +6405,7 @@ static CurveKey sBanner2ItKeys25[9] = {
     {{-1.0f, 7.0f}, 65},
 };
 
-static CurveKey sBanner2ItKeys26[7] = {
+static CurveKey sFrogInOneItKeys26[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -6415,7 +6415,7 @@ static CurveKey sBanner2ItKeys26[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys27[7] = {
+static CurveKey sFrogInOneItKeys27[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -6425,7 +6425,7 @@ static CurveKey sBanner2ItKeys27[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys28[7] = {
+static CurveKey sFrogInOneItKeys28[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -6435,7 +6435,7 @@ static CurveKey sBanner2ItKeys28[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys29[7] = {
+static CurveKey sFrogInOneItKeys29[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -6445,7 +6445,7 @@ static CurveKey sBanner2ItKeys29[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys30[9] = {
+static CurveKey sFrogInOneItKeys30[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{6.5f}, 18},
@@ -6457,7 +6457,7 @@ static CurveKey sBanner2ItKeys30[9] = {
     {{5.0f, 6.2f}, 65},
 };
 
-static CurveKey sBanner2ItKeys31[7] = {
+static CurveKey sFrogInOneItKeys31[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -6467,7 +6467,7 @@ static CurveKey sBanner2ItKeys31[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys32[7] = {
+static CurveKey sFrogInOneItKeys32[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -6477,7 +6477,7 @@ static CurveKey sBanner2ItKeys32[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys33[7] = {
+static CurveKey sFrogInOneItKeys33[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -6487,7 +6487,7 @@ static CurveKey sBanner2ItKeys33[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys34[7] = {
+static CurveKey sFrogInOneItKeys34[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -6497,7 +6497,7 @@ static CurveKey sBanner2ItKeys34[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys35[9] = {
+static CurveKey sFrogInOneItKeys35[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{7.5f}, 18},
@@ -6509,7 +6509,7 @@ static CurveKey sBanner2ItKeys35[9] = {
     {{6.8f, 5.2f}, 65},
 };
 
-static CurveKey sBanner2ItKeys36[7] = {
+static CurveKey sFrogInOneItKeys36[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -6519,7 +6519,7 @@ static CurveKey sBanner2ItKeys36[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys37[7] = {
+static CurveKey sFrogInOneItKeys37[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -6529,7 +6529,7 @@ static CurveKey sBanner2ItKeys37[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys38[7] = {
+static CurveKey sFrogInOneItKeys38[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -6539,7 +6539,7 @@ static CurveKey sBanner2ItKeys38[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys39[7] = {
+static CurveKey sFrogInOneItKeys39[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -6549,7 +6549,7 @@ static CurveKey sBanner2ItKeys39[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys40[9] = {
+static CurveKey sFrogInOneItKeys40[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{8.5f}, 18},
@@ -6561,7 +6561,7 @@ static CurveKey sBanner2ItKeys40[9] = {
     {{7.6f, 3.3f}, 65},
 };
 
-static CurveKey sBanner2ItKeys41[7] = {
+static CurveKey sFrogInOneItKeys41[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -6571,7 +6571,7 @@ static CurveKey sBanner2ItKeys41[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys42[7] = {
+static CurveKey sFrogInOneItKeys42[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -6581,7 +6581,7 @@ static CurveKey sBanner2ItKeys42[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys43[7] = {
+static CurveKey sFrogInOneItKeys43[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -6591,7 +6591,7 @@ static CurveKey sBanner2ItKeys43[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys44[7] = {
+static CurveKey sFrogInOneItKeys44[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -6601,7 +6601,7 @@ static CurveKey sBanner2ItKeys44[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys45[9] = {
+static CurveKey sFrogInOneItKeys45[9] = {
     {{17.0f}},
     {{17.0f}, 10},
     {{9.5f}, 18},
@@ -6613,7 +6613,7 @@ static CurveKey sBanner2ItKeys45[9] = {
     {{8.0f, 1.4f}, 65},
 };
 
-static CurveKey sBanner2ItKeys46[7] = {
+static CurveKey sFrogInOneItKeys46[7] = {
     {{-0.5f, 0.5f}},
     {{-0.5f, 0.5f}, 5},
     {{-0.5f, 0.5f}, 18},
@@ -6623,7 +6623,7 @@ static CurveKey sBanner2ItKeys46[7] = {
     {{-0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys47[7] = {
+static CurveKey sFrogInOneItKeys47[7] = {
     {{0.5f, 0.5f}},
     {{0.5f, 0.5f}, 5},
     {{0.5f, 0.5f}, 18},
@@ -6633,7 +6633,7 @@ static CurveKey sBanner2ItKeys47[7] = {
     {{0.5f, 0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys48[7] = {
+static CurveKey sFrogInOneItKeys48[7] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 5},
     {{-0.5f, -0.5f}, 18},
@@ -6643,7 +6643,7 @@ static CurveKey sBanner2ItKeys48[7] = {
     {{-0.5f, -0.5f}, 40},
 };
 
-static CurveKey sBanner2ItKeys49[7] = {
+static CurveKey sFrogInOneItKeys49[7] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 5},
     {{0.5f, -0.5f}, 18},
@@ -6653,87 +6653,87 @@ static CurveKey sBanner2ItKeys49[7] = {
     {{0.5f, -0.5f}, 40},
 };
 
-static CurveChannel sBanner2ItGlyph00[5] = {
-    {10, 65, sBanner2ItKeys00},
-    {8, 40, sBanner2ItKeys01},
-    {8, 40, sBanner2ItKeys02},
-    {8, 40, sBanner2ItKeys04},
-    {8, 40, sBanner2ItKeys03},
+static CurveChannel sFrogInOneItGlyph00[5] = {
+    {10, 65, sFrogInOneItKeys00},
+    {8, 40, sFrogInOneItKeys01},
+    {8, 40, sFrogInOneItKeys02},
+    {8, 40, sFrogInOneItKeys04},
+    {8, 40, sFrogInOneItKeys03},
 };
 
-static CurveChannel sBanner2ItGlyph01[5] = {
-    {10, 65, sBanner2ItKeys05},
-    {8, 40, sBanner2ItKeys06},
-    {8, 40, sBanner2ItKeys07},
-    {8, 40, sBanner2ItKeys09},
-    {8, 40, sBanner2ItKeys08},
+static CurveChannel sFrogInOneItGlyph01[5] = {
+    {10, 65, sFrogInOneItKeys05},
+    {8, 40, sFrogInOneItKeys06},
+    {8, 40, sFrogInOneItKeys07},
+    {8, 40, sFrogInOneItKeys09},
+    {8, 40, sFrogInOneItKeys08},
 };
 
-static CurveChannel sBanner2ItGlyph02[5] = {
-    {10, 65, sBanner2ItKeys10},
-    {8, 40, sBanner2ItKeys11},
-    {8, 40, sBanner2ItKeys12},
-    {8, 40, sBanner2ItKeys14},
-    {8, 40, sBanner2ItKeys13},
+static CurveChannel sFrogInOneItGlyph02[5] = {
+    {10, 65, sFrogInOneItKeys10},
+    {8, 40, sFrogInOneItKeys11},
+    {8, 40, sFrogInOneItKeys12},
+    {8, 40, sFrogInOneItKeys14},
+    {8, 40, sFrogInOneItKeys13},
 };
 
-static CurveChannel sBanner2ItGlyph03[5] = {
-    {9, 65, sBanner2ItKeys15},
-    {7, 40, sBanner2ItKeys16},
-    {7, 40, sBanner2ItKeys17},
-    {7, 40, sBanner2ItKeys19},
-    {7, 40, sBanner2ItKeys18},
+static CurveChannel sFrogInOneItGlyph03[5] = {
+    {9, 65, sFrogInOneItKeys15},
+    {7, 40, sFrogInOneItKeys16},
+    {7, 40, sFrogInOneItKeys17},
+    {7, 40, sFrogInOneItKeys19},
+    {7, 40, sFrogInOneItKeys18},
 };
 
-static CurveChannel sBanner2ItGlyph04[5] = {
-    {10, 65, sBanner2ItKeys20},
-    {8, 40, sBanner2ItKeys21},
-    {8, 40, sBanner2ItKeys22},
-    {8, 40, sBanner2ItKeys24},
-    {8, 40, sBanner2ItKeys23},
+static CurveChannel sFrogInOneItGlyph04[5] = {
+    {10, 65, sFrogInOneItKeys20},
+    {8, 40, sFrogInOneItKeys21},
+    {8, 40, sFrogInOneItKeys22},
+    {8, 40, sFrogInOneItKeys24},
+    {8, 40, sFrogInOneItKeys23},
 };
 
-static CurveChannel sBanner2ItGlyph05[5] = {
-    {9, 65, sBanner2ItKeys25},
-    {7, 40, sBanner2ItKeys26},
-    {7, 40, sBanner2ItKeys27},
-    {7, 40, sBanner2ItKeys29},
-    {7, 40, sBanner2ItKeys28},
+static CurveChannel sFrogInOneItGlyph05[5] = {
+    {9, 65, sFrogInOneItKeys25},
+    {7, 40, sFrogInOneItKeys26},
+    {7, 40, sFrogInOneItKeys27},
+    {7, 40, sFrogInOneItKeys29},
+    {7, 40, sFrogInOneItKeys28},
 };
 
-static CurveChannel sBanner2ItGlyph06[5] = {
-    {9, 65, sBanner2ItKeys30},
-    {7, 40, sBanner2ItKeys31},
-    {7, 40, sBanner2ItKeys32},
-    {7, 40, sBanner2ItKeys34},
-    {7, 40, sBanner2ItKeys33},
+static CurveChannel sFrogInOneItGlyph06[5] = {
+    {9, 65, sFrogInOneItKeys30},
+    {7, 40, sFrogInOneItKeys31},
+    {7, 40, sFrogInOneItKeys32},
+    {7, 40, sFrogInOneItKeys34},
+    {7, 40, sFrogInOneItKeys33},
 };
 
-static CurveChannel sBanner2ItGlyph07[5] = {
-    {9, 65, sBanner2ItKeys35},
-    {7, 40, sBanner2ItKeys36},
-    {7, 40, sBanner2ItKeys37},
-    {7, 40, sBanner2ItKeys39},
-    {7, 40, sBanner2ItKeys38},
+static CurveChannel sFrogInOneItGlyph07[5] = {
+    {9, 65, sFrogInOneItKeys35},
+    {7, 40, sFrogInOneItKeys36},
+    {7, 40, sFrogInOneItKeys37},
+    {7, 40, sFrogInOneItKeys39},
+    {7, 40, sFrogInOneItKeys38},
 };
 
-static CurveChannel sBanner2ItGlyph08[5] = {
-    {9, 65, sBanner2ItKeys40},
-    {7, 40, sBanner2ItKeys41},
-    {7, 40, sBanner2ItKeys42},
-    {7, 40, sBanner2ItKeys44},
-    {7, 40, sBanner2ItKeys43},
+static CurveChannel sFrogInOneItGlyph08[5] = {
+    {9, 65, sFrogInOneItKeys40},
+    {7, 40, sFrogInOneItKeys41},
+    {7, 40, sFrogInOneItKeys42},
+    {7, 40, sFrogInOneItKeys44},
+    {7, 40, sFrogInOneItKeys43},
 };
 
-static CurveChannel sBanner2ItGlyph09[5] = {
-    {9, 65, sBanner2ItKeys45},
-    {7, 40, sBanner2ItKeys46},
-    {7, 40, sBanner2ItKeys47},
-    {7, 40, sBanner2ItKeys49},
-    {7, 40, sBanner2ItKeys48},
+static CurveChannel sFrogInOneItGlyph09[5] = {
+    {9, 65, sFrogInOneItKeys45},
+    {7, 40, sFrogInOneItKeys46},
+    {7, 40, sFrogInOneItKeys47},
+    {7, 40, sFrogInOneItKeys49},
+    {7, 40, sFrogInOneItKeys48},
 };
 
-static CurveKey sBanner4JpKeys00[11] = {
+static CurveKey sGiveUpJpKeys00[11] = {
     {{-2.0f, 5.4f}},
     {{-1.7f, 4.397f}, 6},
     {{-2.3f, 3.387f}, 12},
@@ -6747,7 +6747,7 @@ static CurveKey sBanner4JpKeys00[11] = {
     {{-2.0f}, 55},
 };
 
-static CurveKey sBanner4JpKeys01[12] = {
+static CurveKey sGiveUpJpKeys01[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -6762,7 +6762,7 @@ static CurveKey sBanner4JpKeys01[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys02[12] = {
+static CurveKey sGiveUpJpKeys02[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -6777,7 +6777,7 @@ static CurveKey sBanner4JpKeys02[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys03[12] = {
+static CurveKey sGiveUpJpKeys03[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -6792,7 +6792,7 @@ static CurveKey sBanner4JpKeys03[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys04[12] = {
+static CurveKey sGiveUpJpKeys04[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -6807,7 +6807,7 @@ static CurveKey sBanner4JpKeys04[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys05[11] = {
+static CurveKey sGiveUpJpKeys05[11] = {
     {{-1.0f, 5.4f}},
     {{-0.7f, 4.397f}, 6},
     {{-1.3f, 3.387f}, 12},
@@ -6821,7 +6821,7 @@ static CurveKey sBanner4JpKeys05[11] = {
     {{-1.0f}, 55},
 };
 
-static CurveKey sBanner4JpKeys06[12] = {
+static CurveKey sGiveUpJpKeys06[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -6836,7 +6836,7 @@ static CurveKey sBanner4JpKeys06[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys07[12] = {
+static CurveKey sGiveUpJpKeys07[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -6851,7 +6851,7 @@ static CurveKey sBanner4JpKeys07[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys08[12] = {
+static CurveKey sGiveUpJpKeys08[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -6866,7 +6866,7 @@ static CurveKey sBanner4JpKeys08[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys09[6] = {
+static CurveKey sGiveUpJpKeys09[6] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 39},
     {{0.5f, -0.5f}, 42},
@@ -6875,7 +6875,7 @@ static CurveKey sBanner4JpKeys09[6] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys10[11] = {
+static CurveKey sGiveUpJpKeys10[11] = {
     {{0, 5.4f}},
     {{0.3f, 4.397f}, 6},
     {{-0.3f, 3.387f}, 12},
@@ -6889,7 +6889,7 @@ static CurveKey sBanner4JpKeys10[11] = {
     {{0}, 55},
 };
 
-static CurveKey sBanner4JpKeys11[12] = {
+static CurveKey sGiveUpJpKeys11[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -6904,7 +6904,7 @@ static CurveKey sBanner4JpKeys11[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys12[12] = {
+static CurveKey sGiveUpJpKeys12[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -6919,7 +6919,7 @@ static CurveKey sBanner4JpKeys12[12] = {
     {{0.504f, 0.504f, 0.004f, 0.004f, 0.004f, 0.004f}, 55},
 };
 
-static CurveKey sBanner4JpKeys13[12] = {
+static CurveKey sGiveUpJpKeys13[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -6934,7 +6934,7 @@ static CurveKey sBanner4JpKeys13[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys14[12] = {
+static CurveKey sGiveUpJpKeys14[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -6949,7 +6949,7 @@ static CurveKey sBanner4JpKeys14[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys15[11] = {
+static CurveKey sGiveUpJpKeys15[11] = {
     {{1.0f, 5.4f}},
     {{1.3f, 4.397f}, 6},
     {{0.7f, 3.387f}, 12},
@@ -6963,7 +6963,7 @@ static CurveKey sBanner4JpKeys15[11] = {
     {{1.0f}, 55},
 };
 
-static CurveKey sBanner4JpKeys16[12] = {
+static CurveKey sGiveUpJpKeys16[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -6978,7 +6978,7 @@ static CurveKey sBanner4JpKeys16[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys17[12] = {
+static CurveKey sGiveUpJpKeys17[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -6993,7 +6993,7 @@ static CurveKey sBanner4JpKeys17[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys18[12] = {
+static CurveKey sGiveUpJpKeys18[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7008,7 +7008,7 @@ static CurveKey sBanner4JpKeys18[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys19[12] = {
+static CurveKey sGiveUpJpKeys19[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -7023,7 +7023,7 @@ static CurveKey sBanner4JpKeys19[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys20[11] = {
+static CurveKey sGiveUpJpKeys20[11] = {
     {{2.0f, 5.4f}},
     {{2.3f, 4.397f}, 6},
     {{1.7f, 3.387f}, 12},
@@ -7037,7 +7037,7 @@ static CurveKey sBanner4JpKeys20[11] = {
     {{2.0f}, 55},
 };
 
-static CurveKey sBanner4JpKeys21[12] = {
+static CurveKey sGiveUpJpKeys21[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7052,7 +7052,7 @@ static CurveKey sBanner4JpKeys21[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys22[12] = {
+static CurveKey sGiveUpJpKeys22[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7067,7 +7067,7 @@ static CurveKey sBanner4JpKeys22[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys23[12] = {
+static CurveKey sGiveUpJpKeys23[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7082,7 +7082,7 @@ static CurveKey sBanner4JpKeys23[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4JpKeys24[12] = {
+static CurveKey sGiveUpJpKeys24[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -7097,47 +7097,47 @@ static CurveKey sBanner4JpKeys24[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveChannel sBanner4JpGlyph00[5] = {
-    {11, 55, sBanner4JpKeys00},
-    {12, 55, sBanner4JpKeys01},
-    {12, 55, sBanner4JpKeys02},
-    {12, 55, sBanner4JpKeys04},
-    {12, 55, sBanner4JpKeys03},
+static CurveChannel sGiveUpJpGlyph00[5] = {
+    {11, 55, sGiveUpJpKeys00},
+    {12, 55, sGiveUpJpKeys01},
+    {12, 55, sGiveUpJpKeys02},
+    {12, 55, sGiveUpJpKeys04},
+    {12, 55, sGiveUpJpKeys03},
 };
 
-static CurveChannel sBanner4JpGlyph01[5] = {
-    {11, 55, sBanner4JpKeys05},
-    {12, 55, sBanner4JpKeys06},
-    {12, 55, sBanner4JpKeys07},
-    {6, 55, sBanner4JpKeys09},
-    {12, 55, sBanner4JpKeys08},
+static CurveChannel sGiveUpJpGlyph01[5] = {
+    {11, 55, sGiveUpJpKeys05},
+    {12, 55, sGiveUpJpKeys06},
+    {12, 55, sGiveUpJpKeys07},
+    {6, 55, sGiveUpJpKeys09},
+    {12, 55, sGiveUpJpKeys08},
 };
 
-static CurveChannel sBanner4JpGlyph02[5] = {
-    {11, 55, sBanner4JpKeys10},
-    {12, 55, sBanner4JpKeys11},
-    {12, 55, sBanner4JpKeys12},
-    {12, 55, sBanner4JpKeys14},
-    {12, 55, sBanner4JpKeys13},
+static CurveChannel sGiveUpJpGlyph02[5] = {
+    {11, 55, sGiveUpJpKeys10},
+    {12, 55, sGiveUpJpKeys11},
+    {12, 55, sGiveUpJpKeys12},
+    {12, 55, sGiveUpJpKeys14},
+    {12, 55, sGiveUpJpKeys13},
 };
 
-static CurveChannel sBanner4JpGlyph03[5] = {
-    {11, 55, sBanner4JpKeys15},
-    {12, 55, sBanner4JpKeys16},
-    {12, 55, sBanner4JpKeys17},
-    {12, 55, sBanner4JpKeys19},
-    {12, 55, sBanner4JpKeys18},
+static CurveChannel sGiveUpJpGlyph03[5] = {
+    {11, 55, sGiveUpJpKeys15},
+    {12, 55, sGiveUpJpKeys16},
+    {12, 55, sGiveUpJpKeys17},
+    {12, 55, sGiveUpJpKeys19},
+    {12, 55, sGiveUpJpKeys18},
 };
 
-static CurveChannel sBanner4JpGlyph04[5] = {
-    {11, 55, sBanner4JpKeys20},
-    {12, 55, sBanner4JpKeys21},
-    {12, 55, sBanner4JpKeys22},
-    {12, 55, sBanner4JpKeys24},
-    {12, 55, sBanner4JpKeys23},
+static CurveChannel sGiveUpJpGlyph04[5] = {
+    {11, 55, sGiveUpJpKeys20},
+    {12, 55, sGiveUpJpKeys21},
+    {12, 55, sGiveUpJpKeys22},
+    {12, 55, sGiveUpJpKeys24},
+    {12, 55, sGiveUpJpKeys23},
 };
 
-static CurveKey sBanner4EnKeys00[11] = {
+static CurveKey sGiveUpEnKeys00[11] = {
     {{-2.35f, 5.4f}},
     {{-2.05f, 4.397f}, 6},
     {{-2.65f, 3.387f}, 12},
@@ -7151,7 +7151,7 @@ static CurveKey sBanner4EnKeys00[11] = {
     {{-2.35f}, 55},
 };
 
-static CurveKey sBanner4EnKeys01[12] = {
+static CurveKey sGiveUpEnKeys01[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7166,7 +7166,7 @@ static CurveKey sBanner4EnKeys01[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys02[12] = {
+static CurveKey sGiveUpEnKeys02[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7181,7 +7181,7 @@ static CurveKey sBanner4EnKeys02[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys03[12] = {
+static CurveKey sGiveUpEnKeys03[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7196,7 +7196,7 @@ static CurveKey sBanner4EnKeys03[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys04[12] = {
+static CurveKey sGiveUpEnKeys04[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -7211,7 +7211,7 @@ static CurveKey sBanner4EnKeys04[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys05[11] = {
+static CurveKey sGiveUpEnKeys05[11] = {
     {{-1.606f, 5.4f}},
     {{-1.306f, 4.397f}, 6},
     {{-1.906f, 3.387f}, 12},
@@ -7225,7 +7225,7 @@ static CurveKey sBanner4EnKeys05[11] = {
     {{-1.606f}, 55},
 };
 
-static CurveKey sBanner4EnKeys06[12] = {
+static CurveKey sGiveUpEnKeys06[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7240,7 +7240,7 @@ static CurveKey sBanner4EnKeys06[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys07[12] = {
+static CurveKey sGiveUpEnKeys07[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7255,7 +7255,7 @@ static CurveKey sBanner4EnKeys07[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys08[12] = {
+static CurveKey sGiveUpEnKeys08[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7270,7 +7270,7 @@ static CurveKey sBanner4EnKeys08[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys09[6] = {
+static CurveKey sGiveUpEnKeys09[6] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 39},
     {{0.5f, -0.5f}, 42},
@@ -7279,7 +7279,7 @@ static CurveKey sBanner4EnKeys09[6] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys10[11] = {
+static CurveKey sGiveUpEnKeys10[11] = {
     {{-0.863f, 5.4f}},
     {{-0.563f, 4.397f}, 6},
     {{-1.163f, 3.387f}, 12},
@@ -7293,7 +7293,7 @@ static CurveKey sBanner4EnKeys10[11] = {
     {{-0.863f}, 55},
 };
 
-static CurveKey sBanner4EnKeys11[12] = {
+static CurveKey sGiveUpEnKeys11[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7308,7 +7308,7 @@ static CurveKey sBanner4EnKeys11[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys12[12] = {
+static CurveKey sGiveUpEnKeys12[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7323,7 +7323,7 @@ static CurveKey sBanner4EnKeys12[12] = {
     {{0.504f, 0.504f, 0.004f, 0.004f, 0.004f, 0.004f}, 55},
 };
 
-static CurveKey sBanner4EnKeys13[12] = {
+static CurveKey sGiveUpEnKeys13[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7338,7 +7338,7 @@ static CurveKey sBanner4EnKeys13[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys14[12] = {
+static CurveKey sGiveUpEnKeys14[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -7353,7 +7353,7 @@ static CurveKey sBanner4EnKeys14[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys15[11] = {
+static CurveKey sGiveUpEnKeys15[11] = {
     {{0.042f, 5.4f}},
     {{0.342f, 4.397f}, 6},
     {{-0.258f, 3.387f}, 12},
@@ -7367,7 +7367,7 @@ static CurveKey sBanner4EnKeys15[11] = {
     {{0.042f}, 55},
 };
 
-static CurveKey sBanner4EnKeys16[12] = {
+static CurveKey sGiveUpEnKeys16[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7382,7 +7382,7 @@ static CurveKey sBanner4EnKeys16[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys17[12] = {
+static CurveKey sGiveUpEnKeys17[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7397,7 +7397,7 @@ static CurveKey sBanner4EnKeys17[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys18[12] = {
+static CurveKey sGiveUpEnKeys18[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7412,7 +7412,7 @@ static CurveKey sBanner4EnKeys18[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys19[12] = {
+static CurveKey sGiveUpEnKeys19[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -7427,7 +7427,7 @@ static CurveKey sBanner4EnKeys19[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys20[11] = {
+static CurveKey sGiveUpEnKeys20[11] = {
     {{1.455f, 5.4f}},
     {{1.755f, 4.397f}, 6},
     {{1.155f, 3.387f}, 12},
@@ -7441,7 +7441,7 @@ static CurveKey sBanner4EnKeys20[11] = {
     {{1.455f}, 55},
 };
 
-static CurveKey sBanner4EnKeys21[12] = {
+static CurveKey sGiveUpEnKeys21[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7456,7 +7456,7 @@ static CurveKey sBanner4EnKeys21[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys22[12] = {
+static CurveKey sGiveUpEnKeys22[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7471,7 +7471,7 @@ static CurveKey sBanner4EnKeys22[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys23[12] = {
+static CurveKey sGiveUpEnKeys23[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7486,7 +7486,7 @@ static CurveKey sBanner4EnKeys23[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys24[12] = {
+static CurveKey sGiveUpEnKeys24[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -7501,7 +7501,7 @@ static CurveKey sBanner4EnKeys24[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys25[11] = {
+static CurveKey sGiveUpEnKeys25[11] = {
     {{2.35f, 5.4f}},
     {{2.65f, 4.397f}, 6},
     {{2.05f, 3.387f}, 12},
@@ -7515,7 +7515,7 @@ static CurveKey sBanner4EnKeys25[11] = {
     {{2.35f}, 55},
 };
 
-static CurveKey sBanner4EnKeys26[12] = {
+static CurveKey sGiveUpEnKeys26[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7530,7 +7530,7 @@ static CurveKey sBanner4EnKeys26[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys27[12] = {
+static CurveKey sGiveUpEnKeys27[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7545,7 +7545,7 @@ static CurveKey sBanner4EnKeys27[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys28[12] = {
+static CurveKey sGiveUpEnKeys28[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7560,7 +7560,7 @@ static CurveKey sBanner4EnKeys28[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EnKeys29[12] = {
+static CurveKey sGiveUpEnKeys29[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -7575,55 +7575,55 @@ static CurveKey sBanner4EnKeys29[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveChannel sBanner4EnGlyph00[5] = {
-    {11, 55, sBanner4EnKeys00},
-    {12, 55, sBanner4EnKeys01},
-    {12, 55, sBanner4EnKeys02},
-    {12, 55, sBanner4EnKeys04},
-    {12, 55, sBanner4EnKeys03},
+static CurveChannel sGiveUpEnGlyph00[5] = {
+    {11, 55, sGiveUpEnKeys00},
+    {12, 55, sGiveUpEnKeys01},
+    {12, 55, sGiveUpEnKeys02},
+    {12, 55, sGiveUpEnKeys04},
+    {12, 55, sGiveUpEnKeys03},
 };
 
-static CurveChannel sBanner4EnGlyph01[5] = {
-    {11, 55, sBanner4EnKeys05},
-    {12, 55, sBanner4EnKeys06},
-    {12, 55, sBanner4EnKeys07},
-    {6, 55, sBanner4EnKeys09},
-    {12, 55, sBanner4EnKeys08},
+static CurveChannel sGiveUpEnGlyph01[5] = {
+    {11, 55, sGiveUpEnKeys05},
+    {12, 55, sGiveUpEnKeys06},
+    {12, 55, sGiveUpEnKeys07},
+    {6, 55, sGiveUpEnKeys09},
+    {12, 55, sGiveUpEnKeys08},
 };
 
-static CurveChannel sBanner4EnGlyph02[5] = {
-    {11, 55, sBanner4EnKeys10},
-    {12, 55, sBanner4EnKeys11},
-    {12, 55, sBanner4EnKeys12},
-    {12, 55, sBanner4EnKeys14},
-    {12, 55, sBanner4EnKeys13},
+static CurveChannel sGiveUpEnGlyph02[5] = {
+    {11, 55, sGiveUpEnKeys10},
+    {12, 55, sGiveUpEnKeys11},
+    {12, 55, sGiveUpEnKeys12},
+    {12, 55, sGiveUpEnKeys14},
+    {12, 55, sGiveUpEnKeys13},
 };
 
-static CurveChannel sBanner4EnGlyph03[5] = {
-    {11, 55, sBanner4EnKeys15},
-    {12, 55, sBanner4EnKeys16},
-    {12, 55, sBanner4EnKeys17},
-    {12, 55, sBanner4EnKeys19},
-    {12, 55, sBanner4EnKeys18},
+static CurveChannel sGiveUpEnGlyph03[5] = {
+    {11, 55, sGiveUpEnKeys15},
+    {12, 55, sGiveUpEnKeys16},
+    {12, 55, sGiveUpEnKeys17},
+    {12, 55, sGiveUpEnKeys19},
+    {12, 55, sGiveUpEnKeys18},
 };
 
-static CurveChannel sBanner4EnGlyph04[5] = {
-    {11, 55, sBanner4EnKeys20},
-    {12, 55, sBanner4EnKeys21},
-    {12, 55, sBanner4EnKeys22},
-    {12, 55, sBanner4EnKeys24},
-    {12, 55, sBanner4EnKeys23},
+static CurveChannel sGiveUpEnGlyph04[5] = {
+    {11, 55, sGiveUpEnKeys20},
+    {12, 55, sGiveUpEnKeys21},
+    {12, 55, sGiveUpEnKeys22},
+    {12, 55, sGiveUpEnKeys24},
+    {12, 55, sGiveUpEnKeys23},
 };
 
-static CurveChannel sBanner4EnGlyph05[5] = {
-    {11, 55, sBanner4EnKeys25},
-    {12, 55, sBanner4EnKeys26},
-    {12, 55, sBanner4EnKeys27},
-    {12, 55, sBanner4EnKeys29},
-    {12, 55, sBanner4EnKeys28},
+static CurveChannel sGiveUpEnGlyph05[5] = {
+    {11, 55, sGiveUpEnKeys25},
+    {12, 55, sGiveUpEnKeys26},
+    {12, 55, sGiveUpEnKeys27},
+    {12, 55, sGiveUpEnKeys29},
+    {12, 55, sGiveUpEnKeys28},
 };
 
-static CurveKey sBanner4EsKeys00[11] = {
+static CurveKey sGiveUpEsKeys00[11] = {
     {{-2.8f, 5.4f}},
     {{-2.5f, 4.397f}, 6},
     {{-3.1f, 3.387f}, 12},
@@ -7637,7 +7637,7 @@ static CurveKey sBanner4EsKeys00[11] = {
     {{-2.8f}, 55},
 };
 
-static CurveKey sBanner4EsKeys01[12] = {
+static CurveKey sGiveUpEsKeys01[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7652,7 +7652,7 @@ static CurveKey sBanner4EsKeys01[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys02[12] = {
+static CurveKey sGiveUpEsKeys02[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7667,7 +7667,7 @@ static CurveKey sBanner4EsKeys02[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys03[12] = {
+static CurveKey sGiveUpEsKeys03[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7682,7 +7682,7 @@ static CurveKey sBanner4EsKeys03[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys04[12] = {
+static CurveKey sGiveUpEsKeys04[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -7697,7 +7697,7 @@ static CurveKey sBanner4EsKeys04[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys05[11] = {
+static CurveKey sGiveUpEsKeys05[11] = {
     {{-1.94f, 5.4f}},
     {{-1.64f, 4.397f}, 6},
     {{-2.24f, 3.387f}, 12},
@@ -7711,7 +7711,7 @@ static CurveKey sBanner4EsKeys05[11] = {
     {{-1.94f}, 55},
 };
 
-static CurveKey sBanner4EsKeys06[12] = {
+static CurveKey sGiveUpEsKeys06[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7726,7 +7726,7 @@ static CurveKey sBanner4EsKeys06[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys07[12] = {
+static CurveKey sGiveUpEsKeys07[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7741,7 +7741,7 @@ static CurveKey sBanner4EsKeys07[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys08[12] = {
+static CurveKey sGiveUpEsKeys08[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7756,7 +7756,7 @@ static CurveKey sBanner4EsKeys08[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys09[6] = {
+static CurveKey sGiveUpEsKeys09[6] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 39},
     {{0.5f, -0.5f}, 42},
@@ -7765,7 +7765,7 @@ static CurveKey sBanner4EsKeys09[6] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys10[11] = {
+static CurveKey sGiveUpEsKeys10[11] = {
     {{-1.06f, 5.4f}},
     {{-0.76f, 4.397f}, 6},
     {{-1.36f, 3.387f}, 12},
@@ -7779,7 +7779,7 @@ static CurveKey sBanner4EsKeys10[11] = {
     {{-1.06f}, 55},
 };
 
-static CurveKey sBanner4EsKeys11[12] = {
+static CurveKey sGiveUpEsKeys11[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7794,7 +7794,7 @@ static CurveKey sBanner4EsKeys11[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys12[12] = {
+static CurveKey sGiveUpEsKeys12[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7809,7 +7809,7 @@ static CurveKey sBanner4EsKeys12[12] = {
     {{0.504f, 0.504f, 0.004f, 0.004f, 0.004f, 0.004f}, 55},
 };
 
-static CurveKey sBanner4EsKeys13[12] = {
+static CurveKey sGiveUpEsKeys13[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7824,7 +7824,7 @@ static CurveKey sBanner4EsKeys13[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys14[12] = {
+static CurveKey sGiveUpEsKeys14[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -7839,7 +7839,7 @@ static CurveKey sBanner4EsKeys14[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys15[11] = {
+static CurveKey sGiveUpEsKeys15[11] = {
     {{-0.16f, 5.4f}},
     {{0.14f, 4.397f}, 6},
     {{-0.46f, 3.387f}, 12},
@@ -7853,7 +7853,7 @@ static CurveKey sBanner4EsKeys15[11] = {
     {{-0.16f}, 55},
 };
 
-static CurveKey sBanner4EsKeys16[12] = {
+static CurveKey sGiveUpEsKeys16[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7868,7 +7868,7 @@ static CurveKey sBanner4EsKeys16[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys17[12] = {
+static CurveKey sGiveUpEsKeys17[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7883,7 +7883,7 @@ static CurveKey sBanner4EsKeys17[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys18[12] = {
+static CurveKey sGiveUpEsKeys18[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7898,7 +7898,7 @@ static CurveKey sBanner4EsKeys18[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys19[12] = {
+static CurveKey sGiveUpEsKeys19[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -7913,7 +7913,7 @@ static CurveKey sBanner4EsKeys19[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys20[11] = {
+static CurveKey sGiveUpEsKeys20[11] = {
     {{0.52f, 5.4f}},
     {{0.82f, 4.397f}, 6},
     {{0.22f, 3.387f}, 12},
@@ -7927,7 +7927,7 @@ static CurveKey sBanner4EsKeys20[11] = {
     {{0.52f}, 55},
 };
 
-static CurveKey sBanner4EsKeys21[12] = {
+static CurveKey sGiveUpEsKeys21[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -7942,7 +7942,7 @@ static CurveKey sBanner4EsKeys21[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys22[12] = {
+static CurveKey sGiveUpEsKeys22[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -7957,7 +7957,7 @@ static CurveKey sBanner4EsKeys22[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys23[12] = {
+static CurveKey sGiveUpEsKeys23[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -7972,7 +7972,7 @@ static CurveKey sBanner4EsKeys23[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys24[12] = {
+static CurveKey sGiveUpEsKeys24[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -7987,7 +7987,7 @@ static CurveKey sBanner4EsKeys24[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys25[11] = {
+static CurveKey sGiveUpEsKeys25[11] = {
     {{1.18f, 5.4f}},
     {{1.48f, 4.397f}, 6},
     {{0.88f, 3.387f}, 12},
@@ -8001,7 +8001,7 @@ static CurveKey sBanner4EsKeys25[11] = {
     {{1.18f}, 55},
 };
 
-static CurveKey sBanner4EsKeys26[12] = {
+static CurveKey sGiveUpEsKeys26[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8016,7 +8016,7 @@ static CurveKey sBanner4EsKeys26[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys27[12] = {
+static CurveKey sGiveUpEsKeys27[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8031,7 +8031,7 @@ static CurveKey sBanner4EsKeys27[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys28[12] = {
+static CurveKey sGiveUpEsKeys28[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8046,7 +8046,7 @@ static CurveKey sBanner4EsKeys28[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys29[12] = {
+static CurveKey sGiveUpEsKeys29[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -8061,7 +8061,7 @@ static CurveKey sBanner4EsKeys29[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys30[11] = {
+static CurveKey sGiveUpEsKeys30[11] = {
     {{2.04f, 5.4f}},
     {{2.34f, 4.397f}, 6},
     {{1.74f, 3.387f}, 12},
@@ -8075,7 +8075,7 @@ static CurveKey sBanner4EsKeys30[11] = {
     {{2.04f}, 55},
 };
 
-static CurveKey sBanner4EsKeys31[12] = {
+static CurveKey sGiveUpEsKeys31[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8090,7 +8090,7 @@ static CurveKey sBanner4EsKeys31[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys32[12] = {
+static CurveKey sGiveUpEsKeys32[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8105,7 +8105,7 @@ static CurveKey sBanner4EsKeys32[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys33[12] = {
+static CurveKey sGiveUpEsKeys33[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8120,7 +8120,7 @@ static CurveKey sBanner4EsKeys33[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys34[12] = {
+static CurveKey sGiveUpEsKeys34[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -8135,7 +8135,7 @@ static CurveKey sBanner4EsKeys34[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys35[11] = {
+static CurveKey sGiveUpEsKeys35[11] = {
     {{2.8f, 5.4f}},
     {{3.1f, 4.397f}, 6},
     {{2.5f, 3.387f}, 12},
@@ -8149,7 +8149,7 @@ static CurveKey sBanner4EsKeys35[11] = {
     {{2.8f}, 55},
 };
 
-static CurveKey sBanner4EsKeys36[12] = {
+static CurveKey sGiveUpEsKeys36[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8164,7 +8164,7 @@ static CurveKey sBanner4EsKeys36[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys37[12] = {
+static CurveKey sGiveUpEsKeys37[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8179,7 +8179,7 @@ static CurveKey sBanner4EsKeys37[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys38[12] = {
+static CurveKey sGiveUpEsKeys38[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8194,7 +8194,7 @@ static CurveKey sBanner4EsKeys38[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4EsKeys39[12] = {
+static CurveKey sGiveUpEsKeys39[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -8209,71 +8209,71 @@ static CurveKey sBanner4EsKeys39[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveChannel sBanner4EsGlyph00[5] = {
-    {11, 55, sBanner4EsKeys00},
-    {12, 55, sBanner4EsKeys01},
-    {12, 55, sBanner4EsKeys02},
-    {12, 55, sBanner4EsKeys04},
-    {12, 55, sBanner4EsKeys03},
+static CurveChannel sGiveUpEsGlyph00[5] = {
+    {11, 55, sGiveUpEsKeys00},
+    {12, 55, sGiveUpEsKeys01},
+    {12, 55, sGiveUpEsKeys02},
+    {12, 55, sGiveUpEsKeys04},
+    {12, 55, sGiveUpEsKeys03},
 };
 
-static CurveChannel sBanner4EsGlyph01[5] = {
-    {11, 55, sBanner4EsKeys05},
-    {12, 55, sBanner4EsKeys06},
-    {12, 55, sBanner4EsKeys07},
-    {6, 55, sBanner4EsKeys09},
-    {12, 55, sBanner4EsKeys08},
+static CurveChannel sGiveUpEsGlyph01[5] = {
+    {11, 55, sGiveUpEsKeys05},
+    {12, 55, sGiveUpEsKeys06},
+    {12, 55, sGiveUpEsKeys07},
+    {6, 55, sGiveUpEsKeys09},
+    {12, 55, sGiveUpEsKeys08},
 };
 
-static CurveChannel sBanner4EsGlyph02[5] = {
-    {11, 55, sBanner4EsKeys10},
-    {12, 55, sBanner4EsKeys11},
-    {12, 55, sBanner4EsKeys12},
-    {12, 55, sBanner4EsKeys14},
-    {12, 55, sBanner4EsKeys13},
+static CurveChannel sGiveUpEsGlyph02[5] = {
+    {11, 55, sGiveUpEsKeys10},
+    {12, 55, sGiveUpEsKeys11},
+    {12, 55, sGiveUpEsKeys12},
+    {12, 55, sGiveUpEsKeys14},
+    {12, 55, sGiveUpEsKeys13},
 };
 
-static CurveChannel sBanner4EsGlyph03[5] = {
-    {11, 55, sBanner4EsKeys15},
-    {12, 55, sBanner4EsKeys16},
-    {12, 55, sBanner4EsKeys17},
-    {12, 55, sBanner4EsKeys19},
-    {12, 55, sBanner4EsKeys18},
+static CurveChannel sGiveUpEsGlyph03[5] = {
+    {11, 55, sGiveUpEsKeys15},
+    {12, 55, sGiveUpEsKeys16},
+    {12, 55, sGiveUpEsKeys17},
+    {12, 55, sGiveUpEsKeys19},
+    {12, 55, sGiveUpEsKeys18},
 };
 
-static CurveChannel sBanner4EsGlyph04[5] = {
-    {11, 55, sBanner4EsKeys20},
-    {12, 55, sBanner4EsKeys21},
-    {12, 55, sBanner4EsKeys22},
-    {12, 55, sBanner4EsKeys24},
-    {12, 55, sBanner4EsKeys23},
+static CurveChannel sGiveUpEsGlyph04[5] = {
+    {11, 55, sGiveUpEsKeys20},
+    {12, 55, sGiveUpEsKeys21},
+    {12, 55, sGiveUpEsKeys22},
+    {12, 55, sGiveUpEsKeys24},
+    {12, 55, sGiveUpEsKeys23},
 };
 
-static CurveChannel sBanner4EsGlyph05[5] = {
-    {11, 55, sBanner4EsKeys25},
-    {12, 55, sBanner4EsKeys26},
-    {12, 55, sBanner4EsKeys27},
-    {12, 55, sBanner4EsKeys29},
-    {12, 55, sBanner4EsKeys28},
+static CurveChannel sGiveUpEsGlyph05[5] = {
+    {11, 55, sGiveUpEsKeys25},
+    {12, 55, sGiveUpEsKeys26},
+    {12, 55, sGiveUpEsKeys27},
+    {12, 55, sGiveUpEsKeys29},
+    {12, 55, sGiveUpEsKeys28},
 };
 
-static CurveChannel sBanner4EsGlyph06[5] = {
-    {11, 55, sBanner4EsKeys30},
-    {12, 55, sBanner4EsKeys31},
-    {12, 55, sBanner4EsKeys32},
-    {12, 55, sBanner4EsKeys34},
-    {12, 55, sBanner4EsKeys33},
+static CurveChannel sGiveUpEsGlyph06[5] = {
+    {11, 55, sGiveUpEsKeys30},
+    {12, 55, sGiveUpEsKeys31},
+    {12, 55, sGiveUpEsKeys32},
+    {12, 55, sGiveUpEsKeys34},
+    {12, 55, sGiveUpEsKeys33},
 };
 
-static CurveChannel sBanner4EsGlyph07[5] = {
-    {11, 55, sBanner4EsKeys35},
-    {12, 55, sBanner4EsKeys36},
-    {12, 55, sBanner4EsKeys37},
-    {12, 55, sBanner4EsKeys39},
-    {12, 55, sBanner4EsKeys38},
+static CurveChannel sGiveUpEsGlyph07[5] = {
+    {11, 55, sGiveUpEsKeys35},
+    {12, 55, sGiveUpEsKeys36},
+    {12, 55, sGiveUpEsKeys37},
+    {12, 55, sGiveUpEsKeys39},
+    {12, 55, sGiveUpEsKeys38},
 };
 
-static CurveKey sBanner4FrKeys00[11] = {
+static CurveKey sGiveUpFrKeys00[11] = {
     {{-4.0f, 5.4f}},
     {{-3.7f, 4.397f}, 6},
     {{-4.3f, 3.387f}, 12},
@@ -8287,7 +8287,7 @@ static CurveKey sBanner4FrKeys00[11] = {
     {{-4.0f}, 55},
 };
 
-static CurveKey sBanner4FrKeys01[12] = {
+static CurveKey sGiveUpFrKeys01[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8302,7 +8302,7 @@ static CurveKey sBanner4FrKeys01[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys02[12] = {
+static CurveKey sGiveUpFrKeys02[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8317,7 +8317,7 @@ static CurveKey sBanner4FrKeys02[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys03[12] = {
+static CurveKey sGiveUpFrKeys03[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8332,7 +8332,7 @@ static CurveKey sBanner4FrKeys03[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys04[12] = {
+static CurveKey sGiveUpFrKeys04[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -8347,7 +8347,7 @@ static CurveKey sBanner4FrKeys04[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys05[11] = {
+static CurveKey sGiveUpFrKeys05[11] = {
     {{-3.18f, 5.4f}},
     {{-2.88f, 4.397f}, 6},
     {{-3.48f, 3.387f}, 12},
@@ -8361,7 +8361,7 @@ static CurveKey sBanner4FrKeys05[11] = {
     {{-3.18f}, 55},
 };
 
-static CurveKey sBanner4FrKeys06[12] = {
+static CurveKey sGiveUpFrKeys06[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8376,7 +8376,7 @@ static CurveKey sBanner4FrKeys06[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys07[12] = {
+static CurveKey sGiveUpFrKeys07[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8391,7 +8391,7 @@ static CurveKey sBanner4FrKeys07[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys08[12] = {
+static CurveKey sGiveUpFrKeys08[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8406,7 +8406,7 @@ static CurveKey sBanner4FrKeys08[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys09[6] = {
+static CurveKey sGiveUpFrKeys09[6] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 39},
     {{0.5f, -0.5f}, 42},
@@ -8415,7 +8415,7 @@ static CurveKey sBanner4FrKeys09[6] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys10[11] = {
+static CurveKey sGiveUpFrKeys10[11] = {
     {{-2.3f, 5.4f}},
     {{-2.0f, 4.397f}, 6},
     {{-2.6f, 3.387f}, 12},
@@ -8429,7 +8429,7 @@ static CurveKey sBanner4FrKeys10[11] = {
     {{-2.3f}, 55},
 };
 
-static CurveKey sBanner4FrKeys11[12] = {
+static CurveKey sGiveUpFrKeys11[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8444,7 +8444,7 @@ static CurveKey sBanner4FrKeys11[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys12[12] = {
+static CurveKey sGiveUpFrKeys12[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8459,7 +8459,7 @@ static CurveKey sBanner4FrKeys12[12] = {
     {{0.504f, 0.504f, 0.004f, 0.004f, 0.004f, 0.004f}, 55},
 };
 
-static CurveKey sBanner4FrKeys13[12] = {
+static CurveKey sGiveUpFrKeys13[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8474,7 +8474,7 @@ static CurveKey sBanner4FrKeys13[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys14[12] = {
+static CurveKey sGiveUpFrKeys14[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -8489,7 +8489,7 @@ static CurveKey sBanner4FrKeys14[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys15[11] = {
+static CurveKey sGiveUpFrKeys15[11] = {
     {{-1.36f, 5.4f}},
     {{-1.06f, 4.397f}, 6},
     {{-1.66f, 3.387f}, 12},
@@ -8503,7 +8503,7 @@ static CurveKey sBanner4FrKeys15[11] = {
     {{-1.36f}, 55},
 };
 
-static CurveKey sBanner4FrKeys16[12] = {
+static CurveKey sGiveUpFrKeys16[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8518,7 +8518,7 @@ static CurveKey sBanner4FrKeys16[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys17[12] = {
+static CurveKey sGiveUpFrKeys17[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8533,7 +8533,7 @@ static CurveKey sBanner4FrKeys17[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys18[12] = {
+static CurveKey sGiveUpFrKeys18[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8548,7 +8548,7 @@ static CurveKey sBanner4FrKeys18[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys19[12] = {
+static CurveKey sGiveUpFrKeys19[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -8563,7 +8563,7 @@ static CurveKey sBanner4FrKeys19[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys20[11] = {
+static CurveKey sGiveUpFrKeys20[11] = {
     {{-0.45f, 5.4f}},
     {{-0.15f, 4.397f}, 6},
     {{-0.75f, 3.387f}, 12},
@@ -8577,7 +8577,7 @@ static CurveKey sBanner4FrKeys20[11] = {
     {{-0.45f}, 55},
 };
 
-static CurveKey sBanner4FrKeys21[12] = {
+static CurveKey sGiveUpFrKeys21[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8592,7 +8592,7 @@ static CurveKey sBanner4FrKeys21[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys22[12] = {
+static CurveKey sGiveUpFrKeys22[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8607,7 +8607,7 @@ static CurveKey sBanner4FrKeys22[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys23[12] = {
+static CurveKey sGiveUpFrKeys23[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8622,7 +8622,7 @@ static CurveKey sBanner4FrKeys23[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys24[12] = {
+static CurveKey sGiveUpFrKeys24[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -8637,7 +8637,7 @@ static CurveKey sBanner4FrKeys24[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys25[11] = {
+static CurveKey sGiveUpFrKeys25[11] = {
     {{0.51f, 5.4f}},
     {{0.81f, 4.397f}, 6},
     {{0.21f, 3.387f}, 12},
@@ -8651,7 +8651,7 @@ static CurveKey sBanner4FrKeys25[11] = {
     {{0.51f}, 55},
 };
 
-static CurveKey sBanner4FrKeys26[12] = {
+static CurveKey sGiveUpFrKeys26[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8666,7 +8666,7 @@ static CurveKey sBanner4FrKeys26[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys27[12] = {
+static CurveKey sGiveUpFrKeys27[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8681,7 +8681,7 @@ static CurveKey sBanner4FrKeys27[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys28[12] = {
+static CurveKey sGiveUpFrKeys28[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8696,7 +8696,7 @@ static CurveKey sBanner4FrKeys28[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys29[12] = {
+static CurveKey sGiveUpFrKeys29[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -8711,7 +8711,7 @@ static CurveKey sBanner4FrKeys29[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys30[11] = {
+static CurveKey sGiveUpFrKeys30[11] = {
     {{1.42f, 5.4f}},
     {{1.72f, 4.397f}, 6},
     {{1.12f, 3.387f}, 12},
@@ -8725,7 +8725,7 @@ static CurveKey sBanner4FrKeys30[11] = {
     {{1.42f}, 55},
 };
 
-static CurveKey sBanner4FrKeys31[12] = {
+static CurveKey sGiveUpFrKeys31[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8740,7 +8740,7 @@ static CurveKey sBanner4FrKeys31[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys32[12] = {
+static CurveKey sGiveUpFrKeys32[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8755,7 +8755,7 @@ static CurveKey sBanner4FrKeys32[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys33[12] = {
+static CurveKey sGiveUpFrKeys33[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8770,7 +8770,7 @@ static CurveKey sBanner4FrKeys33[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys34[12] = {
+static CurveKey sGiveUpFrKeys34[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -8785,7 +8785,7 @@ static CurveKey sBanner4FrKeys34[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys35[11] = {
+static CurveKey sGiveUpFrKeys35[11] = {
     {{2.32f, 5.4f}},
     {{2.62f, 4.397f}, 6},
     {{2.02f, 3.387f}, 12},
@@ -8799,7 +8799,7 @@ static CurveKey sBanner4FrKeys35[11] = {
     {{2.32f}, 55},
 };
 
-static CurveKey sBanner4FrKeys36[12] = {
+static CurveKey sGiveUpFrKeys36[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8814,7 +8814,7 @@ static CurveKey sBanner4FrKeys36[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys37[12] = {
+static CurveKey sGiveUpFrKeys37[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8829,7 +8829,7 @@ static CurveKey sBanner4FrKeys37[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys38[12] = {
+static CurveKey sGiveUpFrKeys38[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8844,7 +8844,7 @@ static CurveKey sBanner4FrKeys38[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys39[12] = {
+static CurveKey sGiveUpFrKeys39[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -8859,7 +8859,7 @@ static CurveKey sBanner4FrKeys39[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys40[11] = {
+static CurveKey sGiveUpFrKeys40[11] = {
     {{3.15f, 5.4f}},
     {{3.45f, 4.397f}, 6},
     {{2.85f, 3.387f}, 12},
@@ -8873,7 +8873,7 @@ static CurveKey sBanner4FrKeys40[11] = {
     {{3.15f}, 55},
 };
 
-static CurveKey sBanner4FrKeys41[12] = {
+static CurveKey sGiveUpFrKeys41[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8888,7 +8888,7 @@ static CurveKey sBanner4FrKeys41[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys42[12] = {
+static CurveKey sGiveUpFrKeys42[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8903,7 +8903,7 @@ static CurveKey sBanner4FrKeys42[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys43[12] = {
+static CurveKey sGiveUpFrKeys43[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8918,7 +8918,7 @@ static CurveKey sBanner4FrKeys43[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys44[12] = {
+static CurveKey sGiveUpFrKeys44[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -8933,7 +8933,7 @@ static CurveKey sBanner4FrKeys44[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys45[11] = {
+static CurveKey sGiveUpFrKeys45[11] = {
     {{4.0f, 5.4f}},
     {{4.3f, 4.397f}, 6},
     {{3.7f, 3.387f}, 12},
@@ -8947,7 +8947,7 @@ static CurveKey sBanner4FrKeys45[11] = {
     {{4.0f}, 55},
 };
 
-static CurveKey sBanner4FrKeys46[12] = {
+static CurveKey sGiveUpFrKeys46[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -8962,7 +8962,7 @@ static CurveKey sBanner4FrKeys46[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys47[12] = {
+static CurveKey sGiveUpFrKeys47[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -8977,7 +8977,7 @@ static CurveKey sBanner4FrKeys47[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys48[12] = {
+static CurveKey sGiveUpFrKeys48[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -8992,7 +8992,7 @@ static CurveKey sBanner4FrKeys48[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4FrKeys49[12] = {
+static CurveKey sGiveUpFrKeys49[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -9007,87 +9007,87 @@ static CurveKey sBanner4FrKeys49[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveChannel sBanner4FrGlyph00[5] = {
-    {11, 55, sBanner4FrKeys00},
-    {12, 55, sBanner4FrKeys01},
-    {12, 55, sBanner4FrKeys02},
-    {12, 55, sBanner4FrKeys04},
-    {12, 55, sBanner4FrKeys03},
+static CurveChannel sGiveUpFrGlyph00[5] = {
+    {11, 55, sGiveUpFrKeys00},
+    {12, 55, sGiveUpFrKeys01},
+    {12, 55, sGiveUpFrKeys02},
+    {12, 55, sGiveUpFrKeys04},
+    {12, 55, sGiveUpFrKeys03},
 };
 
-static CurveChannel sBanner4FrGlyph01[5] = {
-    {11, 55, sBanner4FrKeys05},
-    {12, 55, sBanner4FrKeys06},
-    {12, 55, sBanner4FrKeys07},
-    {6, 55, sBanner4FrKeys09},
-    {12, 55, sBanner4FrKeys08},
+static CurveChannel sGiveUpFrGlyph01[5] = {
+    {11, 55, sGiveUpFrKeys05},
+    {12, 55, sGiveUpFrKeys06},
+    {12, 55, sGiveUpFrKeys07},
+    {6, 55, sGiveUpFrKeys09},
+    {12, 55, sGiveUpFrKeys08},
 };
 
-static CurveChannel sBanner4FrGlyph02[5] = {
-    {11, 55, sBanner4FrKeys10},
-    {12, 55, sBanner4FrKeys11},
-    {12, 55, sBanner4FrKeys12},
-    {12, 55, sBanner4FrKeys14},
-    {12, 55, sBanner4FrKeys13},
+static CurveChannel sGiveUpFrGlyph02[5] = {
+    {11, 55, sGiveUpFrKeys10},
+    {12, 55, sGiveUpFrKeys11},
+    {12, 55, sGiveUpFrKeys12},
+    {12, 55, sGiveUpFrKeys14},
+    {12, 55, sGiveUpFrKeys13},
 };
 
-static CurveChannel sBanner4FrGlyph03[5] = {
-    {11, 55, sBanner4FrKeys15},
-    {12, 55, sBanner4FrKeys16},
-    {12, 55, sBanner4FrKeys17},
-    {12, 55, sBanner4FrKeys19},
-    {12, 55, sBanner4FrKeys18},
+static CurveChannel sGiveUpFrGlyph03[5] = {
+    {11, 55, sGiveUpFrKeys15},
+    {12, 55, sGiveUpFrKeys16},
+    {12, 55, sGiveUpFrKeys17},
+    {12, 55, sGiveUpFrKeys19},
+    {12, 55, sGiveUpFrKeys18},
 };
 
-static CurveChannel sBanner4FrGlyph04[5] = {
-    {11, 55, sBanner4FrKeys20},
-    {12, 55, sBanner4FrKeys21},
-    {12, 55, sBanner4FrKeys22},
-    {12, 55, sBanner4FrKeys24},
-    {12, 55, sBanner4FrKeys23},
+static CurveChannel sGiveUpFrGlyph04[5] = {
+    {11, 55, sGiveUpFrKeys20},
+    {12, 55, sGiveUpFrKeys21},
+    {12, 55, sGiveUpFrKeys22},
+    {12, 55, sGiveUpFrKeys24},
+    {12, 55, sGiveUpFrKeys23},
 };
 
-static CurveChannel sBanner4FrGlyph05[5] = {
-    {11, 55, sBanner4FrKeys25},
-    {12, 55, sBanner4FrKeys26},
-    {12, 55, sBanner4FrKeys27},
-    {12, 55, sBanner4FrKeys29},
-    {12, 55, sBanner4FrKeys28},
+static CurveChannel sGiveUpFrGlyph05[5] = {
+    {11, 55, sGiveUpFrKeys25},
+    {12, 55, sGiveUpFrKeys26},
+    {12, 55, sGiveUpFrKeys27},
+    {12, 55, sGiveUpFrKeys29},
+    {12, 55, sGiveUpFrKeys28},
 };
 
-static CurveChannel sBanner4FrGlyph06[5] = {
-    {11, 55, sBanner4FrKeys30},
-    {12, 55, sBanner4FrKeys31},
-    {12, 55, sBanner4FrKeys32},
-    {12, 55, sBanner4FrKeys34},
-    {12, 55, sBanner4FrKeys33},
+static CurveChannel sGiveUpFrGlyph06[5] = {
+    {11, 55, sGiveUpFrKeys30},
+    {12, 55, sGiveUpFrKeys31},
+    {12, 55, sGiveUpFrKeys32},
+    {12, 55, sGiveUpFrKeys34},
+    {12, 55, sGiveUpFrKeys33},
 };
 
-static CurveChannel sBanner4FrGlyph07[5] = {
-    {11, 55, sBanner4FrKeys35},
-    {12, 55, sBanner4FrKeys36},
-    {12, 55, sBanner4FrKeys37},
-    {12, 55, sBanner4FrKeys39},
-    {12, 55, sBanner4FrKeys38},
+static CurveChannel sGiveUpFrGlyph07[5] = {
+    {11, 55, sGiveUpFrKeys35},
+    {12, 55, sGiveUpFrKeys36},
+    {12, 55, sGiveUpFrKeys37},
+    {12, 55, sGiveUpFrKeys39},
+    {12, 55, sGiveUpFrKeys38},
 };
 
-static CurveChannel sBanner4FrGlyph08[5] = {
-    {11, 55, sBanner4FrKeys40},
-    {12, 55, sBanner4FrKeys41},
-    {12, 55, sBanner4FrKeys42},
-    {12, 55, sBanner4FrKeys44},
-    {12, 55, sBanner4FrKeys43},
+static CurveChannel sGiveUpFrGlyph08[5] = {
+    {11, 55, sGiveUpFrKeys40},
+    {12, 55, sGiveUpFrKeys41},
+    {12, 55, sGiveUpFrKeys42},
+    {12, 55, sGiveUpFrKeys44},
+    {12, 55, sGiveUpFrKeys43},
 };
 
-static CurveChannel sBanner4FrGlyph09[5] = {
-    {11, 55, sBanner4FrKeys45},
-    {12, 55, sBanner4FrKeys46},
-    {12, 55, sBanner4FrKeys47},
-    {12, 55, sBanner4FrKeys49},
-    {12, 55, sBanner4FrKeys48},
+static CurveChannel sGiveUpFrGlyph09[5] = {
+    {11, 55, sGiveUpFrKeys45},
+    {12, 55, sGiveUpFrKeys46},
+    {12, 55, sGiveUpFrKeys47},
+    {12, 55, sGiveUpFrKeys49},
+    {12, 55, sGiveUpFrKeys48},
 };
 
-static CurveKey sBanner4DeKeys00[11] = {
+static CurveKey sGiveUpDeKeys00[11] = {
     {{-3.0f, 5.4f}},
     {{-2.7f, 4.397f}, 6},
     {{-3.3f, 3.387f}, 12},
@@ -9101,7 +9101,7 @@ static CurveKey sBanner4DeKeys00[11] = {
     {{-3.0f}, 55},
 };
 
-static CurveKey sBanner4DeKeys01[12] = {
+static CurveKey sGiveUpDeKeys01[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9116,7 +9116,7 @@ static CurveKey sBanner4DeKeys01[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys02[12] = {
+static CurveKey sGiveUpDeKeys02[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9131,7 +9131,7 @@ static CurveKey sBanner4DeKeys02[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys03[12] = {
+static CurveKey sGiveUpDeKeys03[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -9146,7 +9146,7 @@ static CurveKey sBanner4DeKeys03[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys04[12] = {
+static CurveKey sGiveUpDeKeys04[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -9161,7 +9161,7 @@ static CurveKey sBanner4DeKeys04[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys05[11] = {
+static CurveKey sGiveUpDeKeys05[11] = {
     {{-2.07f, 5.4f}},
     {{-1.77f, 4.397f}, 6},
     {{-2.37f, 3.387f}, 12},
@@ -9175,7 +9175,7 @@ static CurveKey sBanner4DeKeys05[11] = {
     {{-2.07f}, 55},
 };
 
-static CurveKey sBanner4DeKeys06[12] = {
+static CurveKey sGiveUpDeKeys06[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9190,7 +9190,7 @@ static CurveKey sBanner4DeKeys06[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys07[12] = {
+static CurveKey sGiveUpDeKeys07[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9205,7 +9205,7 @@ static CurveKey sBanner4DeKeys07[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys08[12] = {
+static CurveKey sGiveUpDeKeys08[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -9220,7 +9220,7 @@ static CurveKey sBanner4DeKeys08[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys09[6] = {
+static CurveKey sGiveUpDeKeys09[6] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 39},
     {{0.5f, -0.5f}, 42},
@@ -9229,7 +9229,7 @@ static CurveKey sBanner4DeKeys09[6] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys10[11] = {
+static CurveKey sGiveUpDeKeys10[11] = {
     {{-1.23f, 5.4f}},
     {{-0.93f, 4.397f}, 6},
     {{-1.53f, 3.387f}, 12},
@@ -9243,7 +9243,7 @@ static CurveKey sBanner4DeKeys10[11] = {
     {{-1.23f}, 55},
 };
 
-static CurveKey sBanner4DeKeys11[12] = {
+static CurveKey sGiveUpDeKeys11[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9258,7 +9258,7 @@ static CurveKey sBanner4DeKeys11[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys12[12] = {
+static CurveKey sGiveUpDeKeys12[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9273,7 +9273,7 @@ static CurveKey sBanner4DeKeys12[12] = {
     {{0.504f, 0.504f, 0.004f, 0.004f, 0.004f, 0.004f}, 55},
 };
 
-static CurveKey sBanner4DeKeys13[12] = {
+static CurveKey sGiveUpDeKeys13[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -9288,7 +9288,7 @@ static CurveKey sBanner4DeKeys13[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys14[12] = {
+static CurveKey sGiveUpDeKeys14[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -9303,7 +9303,7 @@ static CurveKey sBanner4DeKeys14[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys15[11] = {
+static CurveKey sGiveUpDeKeys15[11] = {
     {{-0.39f, 5.4f}},
     {{-0.09f, 4.397f}, 6},
     {{-0.69f, 3.387f}, 12},
@@ -9317,7 +9317,7 @@ static CurveKey sBanner4DeKeys15[11] = {
     {{-0.39f}, 55},
 };
 
-static CurveKey sBanner4DeKeys16[12] = {
+static CurveKey sGiveUpDeKeys16[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9332,7 +9332,7 @@ static CurveKey sBanner4DeKeys16[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys17[12] = {
+static CurveKey sGiveUpDeKeys17[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9347,7 +9347,7 @@ static CurveKey sBanner4DeKeys17[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys18[12] = {
+static CurveKey sGiveUpDeKeys18[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -9362,7 +9362,7 @@ static CurveKey sBanner4DeKeys18[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys19[12] = {
+static CurveKey sGiveUpDeKeys19[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -9377,7 +9377,7 @@ static CurveKey sBanner4DeKeys19[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys20[11] = {
+static CurveKey sGiveUpDeKeys20[11] = {
     {{0.47f, 5.4f}},
     {{0.77f, 4.397f}, 6},
     {{0.17f, 3.387f}, 12},
@@ -9391,7 +9391,7 @@ static CurveKey sBanner4DeKeys20[11] = {
     {{0.47f}, 55},
 };
 
-static CurveKey sBanner4DeKeys21[12] = {
+static CurveKey sGiveUpDeKeys21[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9406,7 +9406,7 @@ static CurveKey sBanner4DeKeys21[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys22[12] = {
+static CurveKey sGiveUpDeKeys22[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9421,7 +9421,7 @@ static CurveKey sBanner4DeKeys22[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys23[12] = {
+static CurveKey sGiveUpDeKeys23[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -9436,7 +9436,7 @@ static CurveKey sBanner4DeKeys23[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys24[12] = {
+static CurveKey sGiveUpDeKeys24[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -9451,7 +9451,7 @@ static CurveKey sBanner4DeKeys24[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys25[11] = {
+static CurveKey sGiveUpDeKeys25[11] = {
     {{1.28f, 5.4f}},
     {{1.58f, 4.397f}, 6},
     {{0.98f, 3.387f}, 12},
@@ -9465,7 +9465,7 @@ static CurveKey sBanner4DeKeys25[11] = {
     {{1.28f}, 55},
 };
 
-static CurveKey sBanner4DeKeys26[12] = {
+static CurveKey sGiveUpDeKeys26[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9480,7 +9480,7 @@ static CurveKey sBanner4DeKeys26[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys27[12] = {
+static CurveKey sGiveUpDeKeys27[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9495,7 +9495,7 @@ static CurveKey sBanner4DeKeys27[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys28[12] = {
+static CurveKey sGiveUpDeKeys28[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -9510,7 +9510,7 @@ static CurveKey sBanner4DeKeys28[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys29[12] = {
+static CurveKey sGiveUpDeKeys29[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -9525,7 +9525,7 @@ static CurveKey sBanner4DeKeys29[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys30[11] = {
+static CurveKey sGiveUpDeKeys30[11] = {
     {{2.12f, 5.4f}},
     {{2.42f, 4.397f}, 6},
     {{1.82f, 3.387f}, 12},
@@ -9539,7 +9539,7 @@ static CurveKey sBanner4DeKeys30[11] = {
     {{2.12f}, 55},
 };
 
-static CurveKey sBanner4DeKeys31[12] = {
+static CurveKey sGiveUpDeKeys31[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9554,7 +9554,7 @@ static CurveKey sBanner4DeKeys31[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys32[12] = {
+static CurveKey sGiveUpDeKeys32[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9569,7 +9569,7 @@ static CurveKey sBanner4DeKeys32[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys33[12] = {
+static CurveKey sGiveUpDeKeys33[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -9584,7 +9584,7 @@ static CurveKey sBanner4DeKeys33[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys34[12] = {
+static CurveKey sGiveUpDeKeys34[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -9599,7 +9599,7 @@ static CurveKey sBanner4DeKeys34[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys35[11] = {
+static CurveKey sGiveUpDeKeys35[11] = {
     {{3.0f, 5.4f}},
     {{3.3f, 4.397f}, 6},
     {{2.7f, 3.387f}, 12},
@@ -9613,7 +9613,7 @@ static CurveKey sBanner4DeKeys35[11] = {
     {{3.0f}, 55},
 };
 
-static CurveKey sBanner4DeKeys36[12] = {
+static CurveKey sGiveUpDeKeys36[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9628,7 +9628,7 @@ static CurveKey sBanner4DeKeys36[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys37[12] = {
+static CurveKey sGiveUpDeKeys37[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9643,7 +9643,7 @@ static CurveKey sBanner4DeKeys37[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys38[12] = {
+static CurveKey sGiveUpDeKeys38[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -9658,7 +9658,7 @@ static CurveKey sBanner4DeKeys38[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4DeKeys39[12] = {
+static CurveKey sGiveUpDeKeys39[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -9673,71 +9673,71 @@ static CurveKey sBanner4DeKeys39[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveChannel sBanner4DeGlyph00[5] = {
-    {11, 55, sBanner4DeKeys00},
-    {12, 55, sBanner4DeKeys01},
-    {12, 55, sBanner4DeKeys02},
-    {12, 55, sBanner4DeKeys04},
-    {12, 55, sBanner4DeKeys03},
+static CurveChannel sGiveUpDeGlyph00[5] = {
+    {11, 55, sGiveUpDeKeys00},
+    {12, 55, sGiveUpDeKeys01},
+    {12, 55, sGiveUpDeKeys02},
+    {12, 55, sGiveUpDeKeys04},
+    {12, 55, sGiveUpDeKeys03},
 };
 
-static CurveChannel sBanner4DeGlyph01[5] = {
-    {11, 55, sBanner4DeKeys05},
-    {12, 55, sBanner4DeKeys06},
-    {12, 55, sBanner4DeKeys07},
-    {6, 55, sBanner4DeKeys09},
-    {12, 55, sBanner4DeKeys08},
+static CurveChannel sGiveUpDeGlyph01[5] = {
+    {11, 55, sGiveUpDeKeys05},
+    {12, 55, sGiveUpDeKeys06},
+    {12, 55, sGiveUpDeKeys07},
+    {6, 55, sGiveUpDeKeys09},
+    {12, 55, sGiveUpDeKeys08},
 };
 
-static CurveChannel sBanner4DeGlyph02[5] = {
-    {11, 55, sBanner4DeKeys10},
-    {12, 55, sBanner4DeKeys11},
-    {12, 55, sBanner4DeKeys12},
-    {12, 55, sBanner4DeKeys14},
-    {12, 55, sBanner4DeKeys13},
+static CurveChannel sGiveUpDeGlyph02[5] = {
+    {11, 55, sGiveUpDeKeys10},
+    {12, 55, sGiveUpDeKeys11},
+    {12, 55, sGiveUpDeKeys12},
+    {12, 55, sGiveUpDeKeys14},
+    {12, 55, sGiveUpDeKeys13},
 };
 
-static CurveChannel sBanner4DeGlyph03[5] = {
-    {11, 55, sBanner4DeKeys15},
-    {12, 55, sBanner4DeKeys16},
-    {12, 55, sBanner4DeKeys17},
-    {12, 55, sBanner4DeKeys19},
-    {12, 55, sBanner4DeKeys18},
+static CurveChannel sGiveUpDeGlyph03[5] = {
+    {11, 55, sGiveUpDeKeys15},
+    {12, 55, sGiveUpDeKeys16},
+    {12, 55, sGiveUpDeKeys17},
+    {12, 55, sGiveUpDeKeys19},
+    {12, 55, sGiveUpDeKeys18},
 };
 
-static CurveChannel sBanner4DeGlyph04[5] = {
-    {11, 55, sBanner4DeKeys20},
-    {12, 55, sBanner4DeKeys21},
-    {12, 55, sBanner4DeKeys22},
-    {12, 55, sBanner4DeKeys24},
-    {12, 55, sBanner4DeKeys23},
+static CurveChannel sGiveUpDeGlyph04[5] = {
+    {11, 55, sGiveUpDeKeys20},
+    {12, 55, sGiveUpDeKeys21},
+    {12, 55, sGiveUpDeKeys22},
+    {12, 55, sGiveUpDeKeys24},
+    {12, 55, sGiveUpDeKeys23},
 };
 
-static CurveChannel sBanner4DeGlyph05[5] = {
-    {11, 55, sBanner4DeKeys25},
-    {12, 55, sBanner4DeKeys26},
-    {12, 55, sBanner4DeKeys27},
-    {12, 55, sBanner4DeKeys29},
-    {12, 55, sBanner4DeKeys28},
+static CurveChannel sGiveUpDeGlyph05[5] = {
+    {11, 55, sGiveUpDeKeys25},
+    {12, 55, sGiveUpDeKeys26},
+    {12, 55, sGiveUpDeKeys27},
+    {12, 55, sGiveUpDeKeys29},
+    {12, 55, sGiveUpDeKeys28},
 };
 
-static CurveChannel sBanner4DeGlyph06[5] = {
-    {11, 55, sBanner4DeKeys30},
-    {12, 55, sBanner4DeKeys31},
-    {12, 55, sBanner4DeKeys32},
-    {12, 55, sBanner4DeKeys34},
-    {12, 55, sBanner4DeKeys33},
+static CurveChannel sGiveUpDeGlyph06[5] = {
+    {11, 55, sGiveUpDeKeys30},
+    {12, 55, sGiveUpDeKeys31},
+    {12, 55, sGiveUpDeKeys32},
+    {12, 55, sGiveUpDeKeys34},
+    {12, 55, sGiveUpDeKeys33},
 };
 
-static CurveChannel sBanner4DeGlyph07[5] = {
-    {11, 55, sBanner4DeKeys35},
-    {12, 55, sBanner4DeKeys36},
-    {12, 55, sBanner4DeKeys37},
-    {12, 55, sBanner4DeKeys39},
-    {12, 55, sBanner4DeKeys38},
+static CurveChannel sGiveUpDeGlyph07[5] = {
+    {11, 55, sGiveUpDeKeys35},
+    {12, 55, sGiveUpDeKeys36},
+    {12, 55, sGiveUpDeKeys37},
+    {12, 55, sGiveUpDeKeys39},
+    {12, 55, sGiveUpDeKeys38},
 };
 
-static CurveKey sBanner4ItKeys00[11] = {
+static CurveKey sGiveUpItKeys00[11] = {
     {{-2.6f, 5.4f}},
     {{-2.3f, 4.397f}, 6},
     {{-2.9f, 3.387f}, 12},
@@ -9751,7 +9751,7 @@ static CurveKey sBanner4ItKeys00[11] = {
     {{-2.6f}, 55},
 };
 
-static CurveKey sBanner4ItKeys01[12] = {
+static CurveKey sGiveUpItKeys01[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9766,7 +9766,7 @@ static CurveKey sBanner4ItKeys01[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys02[12] = {
+static CurveKey sGiveUpItKeys02[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9781,7 +9781,7 @@ static CurveKey sBanner4ItKeys02[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys03[12] = {
+static CurveKey sGiveUpItKeys03[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -9796,7 +9796,7 @@ static CurveKey sBanner4ItKeys03[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys04[12] = {
+static CurveKey sGiveUpItKeys04[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -9811,7 +9811,7 @@ static CurveKey sBanner4ItKeys04[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys05[11] = {
+static CurveKey sGiveUpItKeys05[11] = {
     {{-1.94f, 5.4f}},
     {{-1.64f, 4.397f}, 6},
     {{-2.24f, 3.387f}, 12},
@@ -9825,7 +9825,7 @@ static CurveKey sBanner4ItKeys05[11] = {
     {{-1.94f}, 55},
 };
 
-static CurveKey sBanner4ItKeys06[12] = {
+static CurveKey sGiveUpItKeys06[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9840,7 +9840,7 @@ static CurveKey sBanner4ItKeys06[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys07[12] = {
+static CurveKey sGiveUpItKeys07[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9855,7 +9855,7 @@ static CurveKey sBanner4ItKeys07[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys08[12] = {
+static CurveKey sGiveUpItKeys08[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -9870,7 +9870,7 @@ static CurveKey sBanner4ItKeys08[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys09[6] = {
+static CurveKey sGiveUpItKeys09[6] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 39},
     {{0.5f, -0.5f}, 42},
@@ -9879,7 +9879,7 @@ static CurveKey sBanner4ItKeys09[6] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys10[11] = {
+static CurveKey sGiveUpItKeys10[11] = {
     {{-1.295f, 5.4f}},
     {{-0.995f, 4.397f}, 6},
     {{-1.595f, 3.387f}, 12},
@@ -9893,7 +9893,7 @@ static CurveKey sBanner4ItKeys10[11] = {
     {{-1.295f}, 55},
 };
 
-static CurveKey sBanner4ItKeys11[12] = {
+static CurveKey sGiveUpItKeys11[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9908,7 +9908,7 @@ static CurveKey sBanner4ItKeys11[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys12[12] = {
+static CurveKey sGiveUpItKeys12[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9923,7 +9923,7 @@ static CurveKey sBanner4ItKeys12[12] = {
     {{0.504f, 0.504f, 0.004f, 0.004f, 0.004f, 0.004f}, 55},
 };
 
-static CurveKey sBanner4ItKeys13[12] = {
+static CurveKey sGiveUpItKeys13[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -9938,7 +9938,7 @@ static CurveKey sBanner4ItKeys13[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys14[12] = {
+static CurveKey sGiveUpItKeys14[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -9953,7 +9953,7 @@ static CurveKey sBanner4ItKeys14[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys15[11] = {
+static CurveKey sGiveUpItKeys15[11] = {
     {{-0.42f, 5.4f}},
     {{-0.12f, 4.397f}, 6},
     {{-0.72f, 3.387f}, 12},
@@ -9967,7 +9967,7 @@ static CurveKey sBanner4ItKeys15[11] = {
     {{-0.42f}, 55},
 };
 
-static CurveKey sBanner4ItKeys16[12] = {
+static CurveKey sGiveUpItKeys16[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -9982,7 +9982,7 @@ static CurveKey sBanner4ItKeys16[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys17[12] = {
+static CurveKey sGiveUpItKeys17[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -9997,7 +9997,7 @@ static CurveKey sBanner4ItKeys17[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys18[12] = {
+static CurveKey sGiveUpItKeys18[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -10012,7 +10012,7 @@ static CurveKey sBanner4ItKeys18[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys19[12] = {
+static CurveKey sGiveUpItKeys19[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -10027,7 +10027,7 @@ static CurveKey sBanner4ItKeys19[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys20[11] = {
+static CurveKey sGiveUpItKeys20[11] = {
     {{0.436f, 5.4f}},
     {{0.736f, 4.397f}, 6},
     {{0.136f, 3.387f}, 12},
@@ -10041,7 +10041,7 @@ static CurveKey sBanner4ItKeys20[11] = {
     {{0.436f}, 55},
 };
 
-static CurveKey sBanner4ItKeys21[12] = {
+static CurveKey sGiveUpItKeys21[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -10056,7 +10056,7 @@ static CurveKey sBanner4ItKeys21[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys22[12] = {
+static CurveKey sGiveUpItKeys22[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -10071,7 +10071,7 @@ static CurveKey sBanner4ItKeys22[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys23[12] = {
+static CurveKey sGiveUpItKeys23[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -10086,7 +10086,7 @@ static CurveKey sBanner4ItKeys23[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys24[12] = {
+static CurveKey sGiveUpItKeys24[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -10101,7 +10101,7 @@ static CurveKey sBanner4ItKeys24[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys25[11] = {
+static CurveKey sGiveUpItKeys25[11] = {
     {{1.3f, 5.4f}},
     {{1.6f, 4.397f}, 6},
     {{1.0f, 3.387f}, 12},
@@ -10115,7 +10115,7 @@ static CurveKey sBanner4ItKeys25[11] = {
     {{1.3f}, 55},
 };
 
-static CurveKey sBanner4ItKeys26[12] = {
+static CurveKey sGiveUpItKeys26[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -10130,7 +10130,7 @@ static CurveKey sBanner4ItKeys26[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys27[12] = {
+static CurveKey sGiveUpItKeys27[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -10145,7 +10145,7 @@ static CurveKey sBanner4ItKeys27[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys28[12] = {
+static CurveKey sGiveUpItKeys28[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -10160,7 +10160,7 @@ static CurveKey sBanner4ItKeys28[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys29[12] = {
+static CurveKey sGiveUpItKeys29[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -10175,7 +10175,7 @@ static CurveKey sBanner4ItKeys29[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys30[11] = {
+static CurveKey sGiveUpItKeys30[11] = {
     {{1.93f, 5.4f}},
     {{2.23f, 4.397f}, 6},
     {{1.63f, 3.387f}, 12},
@@ -10189,7 +10189,7 @@ static CurveKey sBanner4ItKeys30[11] = {
     {{1.93f}, 55},
 };
 
-static CurveKey sBanner4ItKeys31[12] = {
+static CurveKey sGiveUpItKeys31[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -10204,7 +10204,7 @@ static CurveKey sBanner4ItKeys31[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys32[12] = {
+static CurveKey sGiveUpItKeys32[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -10219,7 +10219,7 @@ static CurveKey sBanner4ItKeys32[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys33[12] = {
+static CurveKey sGiveUpItKeys33[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -10234,7 +10234,7 @@ static CurveKey sBanner4ItKeys33[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys34[12] = {
+static CurveKey sGiveUpItKeys34[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -10249,7 +10249,7 @@ static CurveKey sBanner4ItKeys34[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys35[11] = {
+static CurveKey sGiveUpItKeys35[11] = {
     {{2.6f, 5.4f}},
     {{2.9f, 4.397f}, 6},
     {{2.3f, 3.387f}, 12},
@@ -10263,7 +10263,7 @@ static CurveKey sBanner4ItKeys35[11] = {
     {{2.6f}, 55},
 };
 
-static CurveKey sBanner4ItKeys36[12] = {
+static CurveKey sGiveUpItKeys36[12] = {
     {{-0.5f, 0.5f}},
     {{-0.6f, 0.6f}, 6},
     {{-0.4f, 0.6f}, 12},
@@ -10278,7 +10278,7 @@ static CurveKey sBanner4ItKeys36[12] = {
     {{-0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys37[12] = {
+static CurveKey sGiveUpItKeys37[12] = {
     {{0.5f, 0.5f}},
     {{0.4f, 0.6f}, 6},
     {{0.6f, 0.6f}, 12},
@@ -10293,7 +10293,7 @@ static CurveKey sBanner4ItKeys37[12] = {
     {{0.5f, 0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys38[12] = {
+static CurveKey sGiveUpItKeys38[12] = {
     {{-0.5f, -0.5f}},
     {{-0.5f, -0.5f}, 6},
     {{-0.5f, -0.5f}, 12},
@@ -10308,7 +10308,7 @@ static CurveKey sBanner4ItKeys38[12] = {
     {{-0.5f, -0.5f}, 55},
 };
 
-static CurveKey sBanner4ItKeys39[12] = {
+static CurveKey sGiveUpItKeys39[12] = {
     {{0.5f, -0.5f}},
     {{0.5f, -0.5f}, 6},
     {{0.5f, -0.5f}, 12},
@@ -10323,68 +10323,68 @@ static CurveKey sBanner4ItKeys39[12] = {
     {{0.5f, -0.5f}, 55},
 };
 
-static CurveChannel sBanner4ItGlyph00[5] = {
-    {11, 55, sBanner4ItKeys00},
-    {12, 55, sBanner4ItKeys01},
-    {12, 55, sBanner4ItKeys02},
-    {12, 55, sBanner4ItKeys04},
-    {12, 55, sBanner4ItKeys03},
+static CurveChannel sGiveUpItGlyph00[5] = {
+    {11, 55, sGiveUpItKeys00},
+    {12, 55, sGiveUpItKeys01},
+    {12, 55, sGiveUpItKeys02},
+    {12, 55, sGiveUpItKeys04},
+    {12, 55, sGiveUpItKeys03},
 };
 
-static CurveChannel sBanner4ItGlyph01[5] = {
-    {11, 55, sBanner4ItKeys05},
-    {12, 55, sBanner4ItKeys06},
-    {12, 55, sBanner4ItKeys07},
-    {6, 55, sBanner4ItKeys09},
-    {12, 55, sBanner4ItKeys08},
+static CurveChannel sGiveUpItGlyph01[5] = {
+    {11, 55, sGiveUpItKeys05},
+    {12, 55, sGiveUpItKeys06},
+    {12, 55, sGiveUpItKeys07},
+    {6, 55, sGiveUpItKeys09},
+    {12, 55, sGiveUpItKeys08},
 };
 
-static CurveChannel sBanner4ItGlyph02[5] = {
-    {11, 55, sBanner4ItKeys10},
-    {12, 55, sBanner4ItKeys11},
-    {12, 55, sBanner4ItKeys12},
-    {12, 55, sBanner4ItKeys14},
-    {12, 55, sBanner4ItKeys13},
+static CurveChannel sGiveUpItGlyph02[5] = {
+    {11, 55, sGiveUpItKeys10},
+    {12, 55, sGiveUpItKeys11},
+    {12, 55, sGiveUpItKeys12},
+    {12, 55, sGiveUpItKeys14},
+    {12, 55, sGiveUpItKeys13},
 };
 
-static CurveChannel sBanner4ItGlyph03[5] = {
-    {11, 55, sBanner4ItKeys15},
-    {12, 55, sBanner4ItKeys16},
-    {12, 55, sBanner4ItKeys17},
-    {12, 55, sBanner4ItKeys19},
-    {12, 55, sBanner4ItKeys18},
+static CurveChannel sGiveUpItGlyph03[5] = {
+    {11, 55, sGiveUpItKeys15},
+    {12, 55, sGiveUpItKeys16},
+    {12, 55, sGiveUpItKeys17},
+    {12, 55, sGiveUpItKeys19},
+    {12, 55, sGiveUpItKeys18},
 };
 
-static CurveChannel sBanner4ItGlyph04[5] = {
-    {11, 55, sBanner4ItKeys20},
-    {12, 55, sBanner4ItKeys21},
-    {12, 55, sBanner4ItKeys22},
-    {12, 55, sBanner4ItKeys24},
-    {12, 55, sBanner4ItKeys23},
+static CurveChannel sGiveUpItGlyph04[5] = {
+    {11, 55, sGiveUpItKeys20},
+    {12, 55, sGiveUpItKeys21},
+    {12, 55, sGiveUpItKeys22},
+    {12, 55, sGiveUpItKeys24},
+    {12, 55, sGiveUpItKeys23},
 };
 
-static CurveChannel sBanner4ItGlyph05[5] = {
-    {11, 55, sBanner4ItKeys25},
-    {12, 55, sBanner4ItKeys26},
-    {12, 55, sBanner4ItKeys27},
-    {12, 55, sBanner4ItKeys29},
-    {12, 55, sBanner4ItKeys28},
+static CurveChannel sGiveUpItGlyph05[5] = {
+    {11, 55, sGiveUpItKeys25},
+    {12, 55, sGiveUpItKeys26},
+    {12, 55, sGiveUpItKeys27},
+    {12, 55, sGiveUpItKeys29},
+    {12, 55, sGiveUpItKeys28},
 };
 
-static CurveChannel sBanner4ItGlyph06[5] = {
-    {11, 55, sBanner4ItKeys30},
-    {12, 55, sBanner4ItKeys31},
-    {12, 55, sBanner4ItKeys32},
-    {12, 55, sBanner4ItKeys34},
-    {12, 55, sBanner4ItKeys33},
+static CurveChannel sGiveUpItGlyph06[5] = {
+    {11, 55, sGiveUpItKeys30},
+    {12, 55, sGiveUpItKeys31},
+    {12, 55, sGiveUpItKeys32},
+    {12, 55, sGiveUpItKeys34},
+    {12, 55, sGiveUpItKeys33},
 };
 
-static CurveChannel sBanner4ItGlyph07[5] = {
-    {11, 55, sBanner4ItKeys35},
-    {12, 55, sBanner4ItKeys36},
-    {12, 55, sBanner4ItKeys37},
-    {12, 55, sBanner4ItKeys39},
-    {12, 55, sBanner4ItKeys38},
+static CurveChannel sGiveUpItGlyph07[5] = {
+    {11, 55, sGiveUpItKeys35},
+    {12, 55, sGiveUpItKeys36},
+    {12, 55, sGiveUpItKeys37},
+    {12, 55, sGiveUpItKeys39},
+    {12, 55, sGiveUpItKeys38},
 };
 
 static CurveKey sCourse1JpKeys00[7] = {
@@ -34378,239 +34378,239 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
 
     language = GetLanguage();
     switch (anim) {
-    case 1:
+    case TEXT_BANNER_FROG_IN:
         ResetTextBanner(banner);
         switch (language) {
         case 0:
-            AddTextBannerGlyph(banner, sBanner1JpGlyph03);
-            AddTextBannerGlyph(banner, sBanner1JpGlyph01);
-            AddTextBannerGlyph(banner, sBanner1JpGlyph05);
-            AddTextBannerGlyph(banner, sBanner1JpGlyph02);
-            AddTextBannerGlyph(banner, sBanner1JpGlyph00);
-            AddTextBannerGlyph(banner, sBanner1JpGlyph04);
+            AddTextBannerGlyph(banner, sFrogInJpGlyph03);
+            AddTextBannerGlyph(banner, sFrogInJpGlyph01);
+            AddTextBannerGlyph(banner, sFrogInJpGlyph05);
+            AddTextBannerGlyph(banner, sFrogInJpGlyph02);
+            AddTextBannerGlyph(banner, sFrogInJpGlyph00);
+            AddTextBannerGlyph(banner, sFrogInJpGlyph04);
             break;
         case 1:
-            AddTextBannerGlyph(banner, sBanner1EnGlyph03);
-            AddTextBannerGlyph(banner, sBanner1EnGlyph01);
-            AddTextBannerGlyph(banner, sBanner1EnGlyph05);
-            AddTextBannerGlyph(banner, sBanner1EnGlyph02);
-            AddTextBannerGlyph(banner, sBanner1EnGlyph00);
-            AddTextBannerGlyph(banner, sBanner1EnGlyph04);
-            AddTextBannerGlyph(banner, sBanner1EnGlyph06);
-            AddTextBannerGlyph(banner, sBanner1EnGlyph07);
+            AddTextBannerGlyph(banner, sFrogInEnGlyph03);
+            AddTextBannerGlyph(banner, sFrogInEnGlyph01);
+            AddTextBannerGlyph(banner, sFrogInEnGlyph05);
+            AddTextBannerGlyph(banner, sFrogInEnGlyph02);
+            AddTextBannerGlyph(banner, sFrogInEnGlyph00);
+            AddTextBannerGlyph(banner, sFrogInEnGlyph04);
+            AddTextBannerGlyph(banner, sFrogInEnGlyph06);
+            AddTextBannerGlyph(banner, sFrogInEnGlyph07);
             break;
         case 2:
-            AddTextBannerGlyph(banner, sBanner1EsGlyph07);
-            AddTextBannerGlyph(banner, sBanner1EsGlyph03);
-            AddTextBannerGlyph(banner, sBanner1EsGlyph01);
-            AddTextBannerGlyph(banner, sBanner1EsGlyph05);
-            AddTextBannerGlyph(banner, sBanner1EsGlyph02);
-            AddTextBannerGlyph(banner, sBanner1EsGlyph00);
-            AddTextBannerGlyph(banner, sBanner1EsGlyph04);
-            AddTextBannerGlyph(banner, sBanner1EsGlyph06);
-            AddTextBannerGlyph(banner, sBanner1EsGlyph08);
-            AddTextBannerGlyph(banner, sBanner1EsGlyph09);
-            AddTextBannerGlyph(banner, sBanner1EsGlyph10);
+            AddTextBannerGlyph(banner, sFrogInEsGlyph07);
+            AddTextBannerGlyph(banner, sFrogInEsGlyph03);
+            AddTextBannerGlyph(banner, sFrogInEsGlyph01);
+            AddTextBannerGlyph(banner, sFrogInEsGlyph05);
+            AddTextBannerGlyph(banner, sFrogInEsGlyph02);
+            AddTextBannerGlyph(banner, sFrogInEsGlyph00);
+            AddTextBannerGlyph(banner, sFrogInEsGlyph04);
+            AddTextBannerGlyph(banner, sFrogInEsGlyph06);
+            AddTextBannerGlyph(banner, sFrogInEsGlyph08);
+            AddTextBannerGlyph(banner, sFrogInEsGlyph09);
+            AddTextBannerGlyph(banner, sFrogInEsGlyph10);
             break;
         case 3:
-            AddTextBannerGlyph(banner, sBanner1FrGlyph01);
-            AddTextBannerGlyph(banner, sBanner1FrGlyph03);
-            AddTextBannerGlyph(banner, sBanner1FrGlyph02);
-            AddTextBannerGlyph(banner, sBanner1FrGlyph00);
+            AddTextBannerGlyph(banner, sFrogInFrGlyph01);
+            AddTextBannerGlyph(banner, sFrogInFrGlyph03);
+            AddTextBannerGlyph(banner, sFrogInFrGlyph02);
+            AddTextBannerGlyph(banner, sFrogInFrGlyph00);
             break;
         case 4:
-            AddTextBannerGlyph(banner, sBanner1DeGlyph03);
-            AddTextBannerGlyph(banner, sBanner1DeGlyph01);
-            AddTextBannerGlyph(banner, sBanner1DeGlyph05);
-            AddTextBannerGlyph(banner, sBanner1DeGlyph02);
-            AddTextBannerGlyph(banner, sBanner1DeGlyph00);
-            AddTextBannerGlyph(banner, sBanner1DeGlyph04);
-            AddTextBannerGlyph(banner, sBanner1DeGlyph06);
-            AddTextBannerGlyph(banner, sBanner1DeGlyph07);
-            AddTextBannerGlyph(banner, sBanner1DeGlyph08);
+            AddTextBannerGlyph(banner, sFrogInDeGlyph03);
+            AddTextBannerGlyph(banner, sFrogInDeGlyph01);
+            AddTextBannerGlyph(banner, sFrogInDeGlyph05);
+            AddTextBannerGlyph(banner, sFrogInDeGlyph02);
+            AddTextBannerGlyph(banner, sFrogInDeGlyph00);
+            AddTextBannerGlyph(banner, sFrogInDeGlyph04);
+            AddTextBannerGlyph(banner, sFrogInDeGlyph06);
+            AddTextBannerGlyph(banner, sFrogInDeGlyph07);
+            AddTextBannerGlyph(banner, sFrogInDeGlyph08);
             break;
         case 5:
-            AddTextBannerGlyph(banner, sBanner1ItGlyph01);
-            AddTextBannerGlyph(banner, sBanner1ItGlyph03);
-            AddTextBannerGlyph(banner, sBanner1ItGlyph02);
-            AddTextBannerGlyph(banner, sBanner1ItGlyph00);
+            AddTextBannerGlyph(banner, sFrogInItGlyph01);
+            AddTextBannerGlyph(banner, sFrogInItGlyph03);
+            AddTextBannerGlyph(banner, sFrogInItGlyph02);
+            AddTextBannerGlyph(banner, sFrogInItGlyph00);
             break;
         }
         SetTextBannerScales(banner, scales[language].x, scales[language].y);
         banner->x = 320.0f;
         banner->y = 240.0f;
         break;
-    case 2:
+    case TEXT_BANNER_FROG_IN_ONE:
         ResetTextBanner(banner);
         switch (language) {
         case 0:
-            AddTextBannerGlyph(banner, sBanner2JpGlyph03);
-            AddTextBannerGlyph(banner, sBanner2JpGlyph01);
-            AddTextBannerGlyph(banner, sBanner2JpGlyph06);
-            AddTextBannerGlyph(banner, sBanner2JpGlyph02);
-            AddTextBannerGlyph(banner, sBanner2JpGlyph05);
-            AddTextBannerGlyph(banner, sBanner2JpGlyph00);
-            AddTextBannerGlyph(banner, sBanner2JpGlyph07);
-            AddTextBannerGlyph(banner, sBanner2JpGlyph04);
+            AddTextBannerGlyph(banner, sFrogInOneJpGlyph03);
+            AddTextBannerGlyph(banner, sFrogInOneJpGlyph01);
+            AddTextBannerGlyph(banner, sFrogInOneJpGlyph06);
+            AddTextBannerGlyph(banner, sFrogInOneJpGlyph02);
+            AddTextBannerGlyph(banner, sFrogInOneJpGlyph05);
+            AddTextBannerGlyph(banner, sFrogInOneJpGlyph00);
+            AddTextBannerGlyph(banner, sFrogInOneJpGlyph07);
+            AddTextBannerGlyph(banner, sFrogInOneJpGlyph04);
             break;
         case 1:
-            AddTextBannerGlyph(banner, sBanner2EnGlyph03);
-            AddTextBannerGlyph(banner, sBanner2EnGlyph01);
-            AddTextBannerGlyph(banner, sBanner2EnGlyph06);
-            AddTextBannerGlyph(banner, sBanner2EnGlyph02);
-            AddTextBannerGlyph(banner, sBanner2EnGlyph05);
-            AddTextBannerGlyph(banner, sBanner2EnGlyph07);
-            AddTextBannerGlyph(banner, sBanner2EnGlyph04);
-            AddTextBannerGlyph(banner, sBanner2EnGlyph00);
-            AddTextBannerGlyph(banner, sBanner2EnGlyph08);
-            AddTextBannerGlyph(banner, sBanner2EnGlyph09);
-            AddTextBannerGlyph(banner, sBanner2EnGlyph10);
-            AddTextBannerGlyph(banner, sBanner2EnGlyph11);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph03);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph01);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph06);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph02);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph05);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph07);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph04);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph00);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph08);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph09);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph10);
+            AddTextBannerGlyph(banner, sFrogInOneEnGlyph11);
             break;
         case 2:
-            AddTextBannerGlyph(banner, sBanner2EsGlyph12);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph01);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph06);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph02);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph05);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph07);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph04);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph00);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph08);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph09);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph10);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph11);
-            AddTextBannerGlyph(banner, sBanner2EsGlyph03);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph12);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph01);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph06);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph02);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph05);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph07);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph04);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph00);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph08);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph09);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph10);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph11);
+            AddTextBannerGlyph(banner, sFrogInOneEsGlyph03);
             break;
         case 3:
-            AddTextBannerGlyph(banner, sBanner2FrGlyph03);
-            AddTextBannerGlyph(banner, sBanner2FrGlyph01);
-            AddTextBannerGlyph(banner, sBanner2FrGlyph06);
-            AddTextBannerGlyph(banner, sBanner2FrGlyph02);
-            AddTextBannerGlyph(banner, sBanner2FrGlyph05);
-            AddTextBannerGlyph(banner, sBanner2FrGlyph07);
-            AddTextBannerGlyph(banner, sBanner2FrGlyph04);
-            AddTextBannerGlyph(banner, sBanner2FrGlyph00);
-            AddTextBannerGlyph(banner, sBanner2FrGlyph08);
-            AddTextBannerGlyph(banner, sBanner2FrGlyph09);
-            AddTextBannerGlyph(banner, sBanner2FrGlyph10);
+            AddTextBannerGlyph(banner, sFrogInOneFrGlyph03);
+            AddTextBannerGlyph(banner, sFrogInOneFrGlyph01);
+            AddTextBannerGlyph(banner, sFrogInOneFrGlyph06);
+            AddTextBannerGlyph(banner, sFrogInOneFrGlyph02);
+            AddTextBannerGlyph(banner, sFrogInOneFrGlyph05);
+            AddTextBannerGlyph(banner, sFrogInOneFrGlyph07);
+            AddTextBannerGlyph(banner, sFrogInOneFrGlyph04);
+            AddTextBannerGlyph(banner, sFrogInOneFrGlyph00);
+            AddTextBannerGlyph(banner, sFrogInOneFrGlyph08);
+            AddTextBannerGlyph(banner, sFrogInOneFrGlyph09);
+            AddTextBannerGlyph(banner, sFrogInOneFrGlyph10);
             break;
         case 4:
-            AddTextBannerGlyph(banner, sBanner2DeGlyph03);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph01);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph06);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph02);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph05);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph07);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph04);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph00);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph08);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph09);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph10);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph11);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph12);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph13);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph14);
-            AddTextBannerGlyph(banner, sBanner2DeGlyph15);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph03);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph01);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph06);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph02);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph05);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph07);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph04);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph00);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph08);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph09);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph10);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph11);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph12);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph13);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph14);
+            AddTextBannerGlyph(banner, sFrogInOneDeGlyph15);
             break;
         case 5:
-            AddTextBannerGlyph(banner, sBanner2ItGlyph02);
-            AddTextBannerGlyph(banner, sBanner2ItGlyph00);
-            AddTextBannerGlyph(banner, sBanner2ItGlyph04);
-            AddTextBannerGlyph(banner, sBanner2ItGlyph01);
-            AddTextBannerGlyph(banner, sBanner2ItGlyph05);
-            AddTextBannerGlyph(banner, sBanner2ItGlyph03);
-            AddTextBannerGlyph(banner, sBanner2ItGlyph06);
-            AddTextBannerGlyph(banner, sBanner2ItGlyph07);
-            AddTextBannerGlyph(banner, sBanner2ItGlyph08);
-            AddTextBannerGlyph(banner, sBanner2ItGlyph09);
+            AddTextBannerGlyph(banner, sFrogInOneItGlyph02);
+            AddTextBannerGlyph(banner, sFrogInOneItGlyph00);
+            AddTextBannerGlyph(banner, sFrogInOneItGlyph04);
+            AddTextBannerGlyph(banner, sFrogInOneItGlyph01);
+            AddTextBannerGlyph(banner, sFrogInOneItGlyph05);
+            AddTextBannerGlyph(banner, sFrogInOneItGlyph03);
+            AddTextBannerGlyph(banner, sFrogInOneItGlyph06);
+            AddTextBannerGlyph(banner, sFrogInOneItGlyph07);
+            AddTextBannerGlyph(banner, sFrogInOneItGlyph08);
+            AddTextBannerGlyph(banner, sFrogInOneItGlyph09);
             break;
         }
         SetTextBannerScales(banner, scales[language].x, scales[language].y);
         banner->x = 320.0f;
         banner->y = 240.0f;
         break;
-    case 4:
+    case TEXT_BANNER_GIVE_UP:
         ResetTextBanner(banner);
         switch (language) {
         case 0:
-            AddTextBannerGlyph(banner, sBanner4JpGlyph00);
-            AddTextBannerGlyph(banner, sBanner4JpGlyph01);
-            AddTextBannerGlyph(banner, sBanner4JpGlyph02);
-            AddTextBannerGlyph(banner, sBanner4JpGlyph03);
-            AddTextBannerGlyph(banner, sBanner4JpGlyph04);
+            AddTextBannerGlyph(banner, sGiveUpJpGlyph00);
+            AddTextBannerGlyph(banner, sGiveUpJpGlyph01);
+            AddTextBannerGlyph(banner, sGiveUpJpGlyph02);
+            AddTextBannerGlyph(banner, sGiveUpJpGlyph03);
+            AddTextBannerGlyph(banner, sGiveUpJpGlyph04);
             SetTextBannerScales(banner, 72.0f, 72.0f);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
         case 1:
-            AddTextBannerGlyph(banner, sBanner4EnGlyph00);
-            AddTextBannerGlyph(banner, sBanner4EnGlyph01);
-            AddTextBannerGlyph(banner, sBanner4EnGlyph02);
-            AddTextBannerGlyph(banner, sBanner4EnGlyph03);
-            AddTextBannerGlyph(banner, sBanner4EnGlyph04);
-            AddTextBannerGlyph(banner, sBanner4EnGlyph05);
+            AddTextBannerGlyph(banner, sGiveUpEnGlyph00);
+            AddTextBannerGlyph(banner, sGiveUpEnGlyph01);
+            AddTextBannerGlyph(banner, sGiveUpEnGlyph02);
+            AddTextBannerGlyph(banner, sGiveUpEnGlyph03);
+            AddTextBannerGlyph(banner, sGiveUpEnGlyph04);
+            AddTextBannerGlyph(banner, sGiveUpEnGlyph05);
             SetTextBannerScales(banner, 72.0f, 72.0f);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
         case 2:
-            AddTextBannerGlyph(banner, sBanner4EsGlyph00);
-            AddTextBannerGlyph(banner, sBanner4EsGlyph01);
-            AddTextBannerGlyph(banner, sBanner4EsGlyph02);
-            AddTextBannerGlyph(banner, sBanner4EsGlyph03);
-            AddTextBannerGlyph(banner, sBanner4EsGlyph04);
-            AddTextBannerGlyph(banner, sBanner4EsGlyph05);
-            AddTextBannerGlyph(banner, sBanner4EsGlyph06);
-            AddTextBannerGlyph(banner, sBanner4EsGlyph07);
+            AddTextBannerGlyph(banner, sGiveUpEsGlyph00);
+            AddTextBannerGlyph(banner, sGiveUpEsGlyph01);
+            AddTextBannerGlyph(banner, sGiveUpEsGlyph02);
+            AddTextBannerGlyph(banner, sGiveUpEsGlyph03);
+            AddTextBannerGlyph(banner, sGiveUpEsGlyph04);
+            AddTextBannerGlyph(banner, sGiveUpEsGlyph05);
+            AddTextBannerGlyph(banner, sGiveUpEsGlyph06);
+            AddTextBannerGlyph(banner, sGiveUpEsGlyph07);
             SetTextBannerScales(banner, 72.0f, 72.0f);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
         case 3:
-            AddTextBannerGlyph(banner, sBanner4FrGlyph00);
-            AddTextBannerGlyph(banner, sBanner4FrGlyph01);
-            AddTextBannerGlyph(banner, sBanner4FrGlyph02);
-            AddTextBannerGlyph(banner, sBanner4FrGlyph03);
-            AddTextBannerGlyph(banner, sBanner4FrGlyph04);
-            AddTextBannerGlyph(banner, sBanner4FrGlyph05);
-            AddTextBannerGlyph(banner, sBanner4FrGlyph06);
-            AddTextBannerGlyph(banner, sBanner4FrGlyph07);
-            AddTextBannerGlyph(banner, sBanner4FrGlyph08);
-            AddTextBannerGlyph(banner, sBanner4FrGlyph09);
+            AddTextBannerGlyph(banner, sGiveUpFrGlyph00);
+            AddTextBannerGlyph(banner, sGiveUpFrGlyph01);
+            AddTextBannerGlyph(banner, sGiveUpFrGlyph02);
+            AddTextBannerGlyph(banner, sGiveUpFrGlyph03);
+            AddTextBannerGlyph(banner, sGiveUpFrGlyph04);
+            AddTextBannerGlyph(banner, sGiveUpFrGlyph05);
+            AddTextBannerGlyph(banner, sGiveUpFrGlyph06);
+            AddTextBannerGlyph(banner, sGiveUpFrGlyph07);
+            AddTextBannerGlyph(banner, sGiveUpFrGlyph08);
+            AddTextBannerGlyph(banner, sGiveUpFrGlyph09);
             SetTextBannerScales(banner, scales[language].x, scales[language].y);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
         case 4:
-            AddTextBannerGlyph(banner, sBanner4DeGlyph00);
-            AddTextBannerGlyph(banner, sBanner4DeGlyph01);
-            AddTextBannerGlyph(banner, sBanner4DeGlyph02);
-            AddTextBannerGlyph(banner, sBanner4DeGlyph03);
-            AddTextBannerGlyph(banner, sBanner4DeGlyph04);
-            AddTextBannerGlyph(banner, sBanner4DeGlyph05);
-            AddTextBannerGlyph(banner, sBanner4DeGlyph06);
-            AddTextBannerGlyph(banner, sBanner4DeGlyph07);
+            AddTextBannerGlyph(banner, sGiveUpDeGlyph00);
+            AddTextBannerGlyph(banner, sGiveUpDeGlyph01);
+            AddTextBannerGlyph(banner, sGiveUpDeGlyph02);
+            AddTextBannerGlyph(banner, sGiveUpDeGlyph03);
+            AddTextBannerGlyph(banner, sGiveUpDeGlyph04);
+            AddTextBannerGlyph(banner, sGiveUpDeGlyph05);
+            AddTextBannerGlyph(banner, sGiveUpDeGlyph06);
+            AddTextBannerGlyph(banner, sGiveUpDeGlyph07);
             SetTextBannerScales(banner, scales[language].x, scales[language].y);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
         case 5:
-            AddTextBannerGlyph(banner, sBanner4ItGlyph00);
-            AddTextBannerGlyph(banner, sBanner4ItGlyph01);
-            AddTextBannerGlyph(banner, sBanner4ItGlyph02);
-            AddTextBannerGlyph(banner, sBanner4ItGlyph03);
-            AddTextBannerGlyph(banner, sBanner4ItGlyph04);
-            AddTextBannerGlyph(banner, sBanner4ItGlyph05);
-            AddTextBannerGlyph(banner, sBanner4ItGlyph06);
-            AddTextBannerGlyph(banner, sBanner4ItGlyph07);
+            AddTextBannerGlyph(banner, sGiveUpItGlyph00);
+            AddTextBannerGlyph(banner, sGiveUpItGlyph01);
+            AddTextBannerGlyph(banner, sGiveUpItGlyph02);
+            AddTextBannerGlyph(banner, sGiveUpItGlyph03);
+            AddTextBannerGlyph(banner, sGiveUpItGlyph04);
+            AddTextBannerGlyph(banner, sGiveUpItGlyph05);
+            AddTextBannerGlyph(banner, sGiveUpItGlyph06);
+            AddTextBannerGlyph(banner, sGiveUpItGlyph07);
             SetTextBannerScales(banner, scales[language].x, scales[language].y);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
         }
         break;
-    case 3:
+    case TEXT_BANNER_OB:
         switch (language) {
         case 0:
         case 1:
@@ -34618,15 +34618,15 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
         case 4:
         case 5:
             ResetTextBanner(banner);
-            AddTextBannerGlyph(banner, sBanner3Glyph00);
-            AddTextBannerGlyph(banner, sBanner3Glyph01);
+            AddTextBannerGlyph(banner, sObGlyph00);
+            AddTextBannerGlyph(banner, sObGlyph01);
             SetTextBannerScales(banner, 128.0f, 112.0f);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
         case 2:
             ResetTextBanner(banner);
-            AddTextBannerGlyph(banner, sBanner3EsGlyph00);
+            AddTextBannerGlyph(banner, sObEsGlyph00);
             SetTextBannerScales(banner, 128.0f, 112.0f);
             banner->x = 320.0f;
             banner->y = 290.0f;
