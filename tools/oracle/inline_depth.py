@@ -11,7 +11,7 @@ depth at which a helper's body is expanded decides where its locals and
 parameter objects fall among the other inlines'. Two matches came from this
 alone: UpdateJumpToFlyMovementState called AdvanceTrackCursorAtVia directly
 instead of through a one-line NextTrackNodeVia (0adf07b), and
-UpdateTrajectoryFallbackSearchMovementState went through a
+UpdateFlightMovementState went through a
 StandUprightInPose wrapper at two sites (7a0557b).
 
 For each call in FUNC of a helper the compiler can inline (a header's inline,

@@ -13,7 +13,7 @@
 #include "game/PsVec.h"
 #include "game/ModelExtraData.h"
 #include "game/Scene.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/UnitAxes.h"
 #include "game/AlignedMtx44.h"
 #include "game/CameraMatrices.h"
@@ -377,7 +377,7 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * angle falls from g_bubbleTowerParams[1] to 0 over 0.2f seconds (then the
  * state ends and the ring goes to state 8). Once it is down to 0.3f
  * the held actor is let go: its drop point is set to where it is
- * relative to the centre (flat), normalised, and ResetWalkerForLaunch
+ * relative to the centre (flat), normalised, and LaunchFrog
  * launches it. Then the ring and the held actor are turned as in
  * StepBubbleTowerSpin. Returns 1 when the state is over.
  */
@@ -409,7 +409,7 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
 
             SubVecXZ(drop, &held->pos, &extra->center->pos);
             NormalizeVec3(drop);
-            ResetWalkerForLaunch(held, 0, 4.2000003f, -1.0471976f);
+            LaunchFrog(held, 0, 4.2000003f, -1.0471976f);
             extra->held = NULL;
         }
     }

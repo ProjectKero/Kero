@@ -20,7 +20,7 @@
 #include "game/Mtx44.h"
 #include "game/DinoBirdExtraData.h"
 #include "game/KeroVM.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/fabsf.h"
 #include "game/EasingAndBasis.h"
 #include "game/ModelExtraData.h"
@@ -560,7 +560,7 @@ s32 UpdateDinoBirdState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, Mod
 
         ctx->flags &= ~DINO_BIRD_FLAG_LIFTED;
         speed += 0.5f * MTRandomFloat() * RandomSign();
-        StartWalkerLaunch(ctx->rider, &ctx->carrier->rot[2], speed, -1.0f);
+        LaunchFrogAlong(ctx->rider, &ctx->carrier->rot[2], speed, -1.0f);
         if (ctx->voice != SND_ID_ERROR) {
             KeyOffSfxVoice(ctx->voice);
         }

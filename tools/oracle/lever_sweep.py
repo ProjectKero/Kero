@@ -1248,7 +1248,7 @@ def jumps_ok(lines, code, a, b):
 def block_helper_levers(fn, lines):
     """Move a contiguous run of 1..BLOCK_MAX statements of one compound
     statement (a bare `{ }` block's contents, a branch, part of a loop body)
-    into a static inline helper (DrawRollingDigit, LaunchSwingSweep). The
+    into a static inline helper (DrawRollingDigit, LaunchHopOutSweep). The
     helper's locals and parameters are numbered as temporaries after the
     caller's own variables. Free variables the run only reads are passed by
     value (structs by pointer); ones it assigns or takes the address of are
@@ -1324,7 +1324,7 @@ def block_helper_levers(fn, lines):
                 done.add((a, b))
                 nxt = st[s1 + 1] if s1 + 1 < len(st) and st[s1 + 1][2] == 'compound' else None
                 # the run's leading declarations can also stay in the caller (moved
-                # first, passed in): LaunchSwingSweep's radius
+                # first, passed in): LaunchHopOutSweep's radius
                 lead = [j for j in range(a, b + 1) if st[s0][2] == 'decl' and j - a < sum(
                     1 for x in st[s0:s1 + 1] if x[2] == 'decl') and is_decl(code[j])]
                 if len(lead) > 3:

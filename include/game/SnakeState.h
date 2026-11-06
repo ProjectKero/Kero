@@ -54,7 +54,7 @@ typedef struct SnakeState {
     s32 burstValue;   /* 0x14: handed to the burst it spawns */
     f32 launchAimX;   /* 0x18: the XZ point the released player is launched toward */
     f32 launchAimZ;   /* 0x1C */
-    f32 launchSpeed;  /* 0x20: ResetWalkerForLaunch's arguments for the release */
+    f32 launchSpeed;  /* 0x20: LaunchFrog's arguments for the release */
     f32 launchLift;   /* 0x24 */
     Vec home;         /* 0x28: where the target is put back */
     f32 timer;        /* 0x34: seconds left in SNAKE_PHASE_AMBIENT_WAIT */

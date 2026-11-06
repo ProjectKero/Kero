@@ -8,7 +8,7 @@
 #include "game/SoundPlayback.h"
 #include "game/ModelNodeDraw.h"
 #include "game/Mtx44.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/ProjectileSweep.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/Vec3Math.h"
@@ -309,7 +309,7 @@ static inline void LaunchFrogAtAim(Actor *frog, ModelExtraData *anim, FrogLaunch
 
     SubVecXZ(&xz, &mark->aimPoint, &mark->landing->pos);
     speed = CalcProjectileSpeed(ComputeXZDistance(&xz.x), -(PI_F / 4.0f), anim->scale);
-    ResetWalkerForLaunch(frog, 0, Fmodf(MTRandomFloat(), 0.2f) * RandomSign() + speed, -(PI_F / 4.0f));
+    LaunchFrog(frog, 0, Fmodf(MTRandomFloat(), 0.2f) * RandomSign() + speed, -(PI_F / 4.0f));
 }
 
 static void BuildAimTrails(FrogLauncherExtraData *mark);

@@ -13,7 +13,7 @@
 #include "game/KeroVM.h"
 #include "game/ShapeSkinning.h"
 #include "game/SoundPlayback.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/FastSqrt.h"
 #include "game/SfxIds.h"
 
@@ -124,7 +124,7 @@ static inline void LaunchPlayerFromMammoth(Actor *target, MammothEventExtraData 
     MotionSweep *ctx = targetExtra->sweep;
 
     AimMammothLaunch(sub, target, owner, ctx);
-    ResetWalkerForLaunch(target, 0, 4.5f, -1.3f);
+    LaunchFrog(target, 0, 4.5f, -1.3f);
 }
 
 /* TickMammothEvent, MAMMOTH_EVENT_STATE_WAITING. */
@@ -306,7 +306,7 @@ static inline void TickMammothEventRecover(Scene *scene, Actor *actor, MammothEv
  * advances to state 8 and dispatches event 8.
  * State 8: moves on to state 9, aims the player's sweep (its
  * ModelExtraData.sweep anchor) along the source-to-player direction
- * on the ground plane, relaunches the player (ResetWalkerForLaunch),
+ * on the ground plane, relaunches the player (LaunchFrog),
  * clears recoverTime and holdPlayer and makes the source non-solid.
  * State 9: no-ops if a target is already active; otherwise clears an
  * owner extraData flag, switches its anim channel to 0, integrates

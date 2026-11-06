@@ -17,7 +17,7 @@
 #include "game/Scene.h"
 #include "game/ShapeSkinning.h"
 #include "game/Vec3Math.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/SoundPlayback.h"
 #include "game/PsVec.h"
 #include "game/AlignedMtx44.h"
@@ -230,7 +230,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
  * state has run 3.0f seconds with an object held, the object is let
  * go: its drop point is the dest actor's facing turned around, its basis is
  * the dest actor's with the first and third rows turned around, and it is
- * launched by ResetWalkerForLaunch at `launchSpeed` plus a random fraction
+ * launched by LaunchFrog at `launchSpeed` plus a random fraction
  * (Fmodf by 0.5f). The events 3 and 5 of the dest actor run, the
  * effect actor is released, a sound plays and the gadget goes to state 6.
  * Otherwise the dest actor turns about its own facing and its basis is
@@ -261,7 +261,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
         object->rot[2].x = -object->rot[2].x;
         object->rot[2].y = -object->rot[2].y;
         object->rot[2].z = -object->rot[2].z;
-        ResetWalkerForLaunch(object, 0, speed, -0.5235988f);
+        LaunchFrog(object, 0, speed, -0.5235988f);
         ctx->object = NULL;
         StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_LAUNCH);
         StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_BURST);

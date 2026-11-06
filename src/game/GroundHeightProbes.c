@@ -162,15 +162,15 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
                                 AddVecInPlace(&hitPt, &node->pos);
                             }
 
-                            if (node->flags & ACTOR_FLAG_PLATFORM) {
+                            if (node->flags & ACTOR_FLAG_LIQUID) {
                                 if (hitPt.y <= probe->pos.y) {
                                     if (platformBelowY < hitPt.y) {
                                         platformBelowY = hitPt.y;
-                                        probe->platformNode = node;
+                                        probe->liquidNode = node;
                                     }
                                 } else if (platformAboveY > hitPt.y) {
                                     platformAboveY = hitPt.y;
-                                    probe->platformNode = node;
+                                    probe->liquidNode = node;
                                 }
                             } else if (node->flags & ACTOR_FLAG_CEILING_ONLY) {
                                 if (hitPt.y > probe->pos.y) {
@@ -229,14 +229,14 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
         bits |= GROUND_PROBE_CEILING;
     }
     if (platformAboveY < FLT_MAX) {
-        probe->platformY = platformAboveY;
-        return bits | GROUND_PROBE_PLATFORM;
+        probe->liquidY = platformAboveY;
+        return bits | GROUND_PROBE_LIQUID;
     }
     if (platformBelowY > -FLT_MAX) {
-        probe->platformY = platformBelowY;
-        return bits | GROUND_PROBE_PLATFORM;
+        probe->liquidY = platformBelowY;
+        return bits | GROUND_PROBE_LIQUID;
     }
-    probe->platformY = -FLT_MAX;
+    probe->liquidY = -FLT_MAX;
     return bits;
 }
 
@@ -248,7 +248,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
  * The one-hit variant of FindSurfacesAboveAndBelow over g_scene's detachedPlatforms list only:
  * the first face hit under or over `pos` ends the search. Its height goes
  * to the probe's floor (bit 0 of the result) when at or below `pos`, else
- * to its ceiling (bit 1), and the node to `platformNode`.
+ * to its ceiling (bit 1), and the node to `liquidNode`.
  */
 s32 FindFirstGroundHit(GroundProbe *probe) {
     f32 hitY;
@@ -310,7 +310,7 @@ s32 FindFirstGroundHit(GroundProbe *probe) {
                             ceilY = hitPt.y;
                         }
 
-                        probe->platformNode = node;
+                        probe->liquidNode = node;
                         goto found;
                     }
                 }

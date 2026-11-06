@@ -20,7 +20,7 @@
 #include "game/CarryExtraData.h"
 #include "game/SoundPlayback.h"
 #include "game/ActorPool.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/EasingAndBasis.h"
 #include "game/GameState.h"
 #include "game/JitteredWaves.h"
@@ -367,7 +367,7 @@ static inline void TickUfoLaunch(Scene *scene, Actor *actor, UfoExtraData *extra
                 RotYToMtx44(rot, 3.1415927f * extra->launchYaw / 180.0f);
                 RotatePoint(&walkerMtx->anchor, &g_unitAxes[2], rot);
             }
-            ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
+            LaunchFrog(held, 0, extra->launchSpeed, -0.7853982f);
             extra->held = NULL;
             extra->timer = 0.0f;
             extra->state = UFO_STATE_RESPAWN_WAIT;
@@ -411,7 +411,7 @@ static inline void TickUfoBlownUp(Scene *scene, Actor *actor, UfoExtraData *extr
 
         extra->dome->flags &= ~ACTOR_FLAG_SOLID;
         extra->saucer->flags &= ~ACTOR_FLAG_SOLID;
-        ResetWalkerForLaunch(extra->held, 0, speed, -0.7853982f);
+        LaunchFrog(extra->held, 0, speed, -0.7853982f);
         extra->held = NULL;
     }
 }
@@ -450,7 +450,7 @@ static inline void TickUfoReset(Scene *scene, Actor *actor, UfoExtraData *extra)
  * (event 0) and starts its model's animation 1. When that has played (event 1) the
  * state steps on through 1-11 as animations end or `timer` runs out: it
  * pulls the held player to `target` (4), launches it at a random angle by
- * ResetWalkerForLaunch (6), and goes back to waiting (10, 11). States 7-9
+ * LaunchFrog (6), and goes back to waiting (10, 11). States 7-9
  * leave the swing as it is. Every frame PoseUfoSwing poses the two
  * swing nodes, and the creature's animation advances.
  */

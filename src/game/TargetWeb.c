@@ -8,7 +8,7 @@
 #include "game/MotionSweep.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/KeroVM.h"
 #include "game/SoundPlayback.h"
 #include "game/TrigPoly.h"
@@ -69,7 +69,7 @@ void InitTargetWeb(Actor *actor, f32 radius, f32 launchPower) {
  * (`CalcProjectileSpeed`) from the angle and a second,
  * always-computed shot.power-scaled variant, takes the
  * larger of the two (the angle-based one is computed twice), forwards it
- * and the angle to `ResetWalkerForLaunch`, clears the
+ * and the angle to `LaunchFrog`, clears the
  * attached-actor field, plays SFX 0x107, and dispatches event 4 or 5
  * depending on `sub->0x2c`'s own near/far flags (gated on `actor->flags` bit
  * 0x800000) before clearing those flags.
@@ -142,7 +142,7 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
                 speed2 = speed1;
             }
 
-            ResetWalkerForLaunch(attached, 0, speed2, angle);
+            LaunchFrog(attached, 0, speed2, angle);
             sub->holder = NULL;
             PlaySfxAtPositionB(SFX_SPIDER_WEB_LAUNCH, &actor->pos, 60.0f);
 

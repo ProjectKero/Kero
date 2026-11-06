@@ -15,7 +15,7 @@
 #include "game/GameState.h"
 #include "game/PsVec.h"
 #include "game/ModelExtraData.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/ActorTreeOps.h"
 #include "game/SoundPlayback.h"
 #include "game/Vec3Math.h"

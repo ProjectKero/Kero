@@ -17496,7 +17496,7 @@ entry_8:
   06A26  0x0032  OpPushLocal 2
   06A28  0x0019  OpPushImmediate16 33
   06A2A  0x0019  OpPushImmediate16 2
-  06A2C  0x02f6  native OpFireActorMovementEvent
+  06A2C  0x02f6  native OpSetActorPose
   06A2D  0x001d  OpDrop 2
   06A2F  0x001c  OpPop
 L06A30:

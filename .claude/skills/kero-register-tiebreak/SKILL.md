@@ -119,7 +119,7 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   order looks wrong, change the helper itself and rebuild every caller
   before reaching for a second copy: CrossVec declared `axy, bxy, az, bz,
   byx` matched BuildBasisFromDirection, StepRailRide,
-  AimLevelPlayerAlongDirection and CommitSwingHitReaction with no
+  AimLevelPlayerAlongDirection and EnterLiquid with no
   regressions, where a per-call-site copy (CrossVecUseOrder) had fixed
   only the first. `helper_sweep.py` tries every order of every shared
   PsVec.h/FastSqrt.h helper this way (results in handoffs/sweeps/helpers.md),
@@ -314,7 +314,7 @@ kero-mwcc-register-numbering, "First: look at the real PCode").
   - Make the value an inline's local: DrawPrimitiveStream's counts
     (DrawShapePrimitive), AddItemToInventory's `state` (OpGivePlayerItem),
     DrawRollingDigit's `slide`/`half` (DrawResultsScreen 28 -> 6),
-    LaunchSwingSweep's sweep pointer (UpdateSwingTrajectoryMovementState).
+    LaunchHopOutSweep's sweep pointer (UpdateHopOutMovementState).
   - The reverse: a scalarized struct's fields number as temporaries, so a
     struct pair moves two named locals into the temporary range and plain
     locals move them out. DrawResultsScreen needed both: its tally's
@@ -603,7 +603,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   frame sizes stay put). UpdateTrajectoryLandingSearchMovementState 32 -> 19.
   The same reading works in reverse for a 4-byte local: when retail puts a
   block's out-parameter (`void *hitOut`) below a later block's scalar, the
-  first block was an inline helper. DispatchActorMovementState went from
+  first block was an inline helper. DispatchFrogMovementState went from
   non-equivalent to equivalent once case 16's ground check and case 33's
   wall push-out became helpers; TickSalamander 202 -> 189 the same way.
 - **Pool order tells a separate helper from code written in place.** A
@@ -652,7 +652,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
 - **The opposite works too: hoist a block-scoped local to function scope**
   (bare declaration at the top, the assignment left in place). Hoists stack:
   re-run after each one that helps. Matched ScatterTreeTextureOffsets and,
-  with a second hoist, UpdateTexturedSurfaceRollMovementState.
+  with a second hoist, UpdateRestingMovementState.
 - **Split initializers off the top declarations** (`T *a; U *b;` then
   `a = ...; b = ...;` in the original order) and permute the bare
   declarations: a different axis from reordering `T *a = ...;` lines.
@@ -711,7 +711,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
 
 ## Statement and expression order
 
-- **Spelling levers that matched ActorMovement functions (Oct 2026):**
+- **Spelling levers that matched FrogMovement functions (Oct 2026):**
   - `x / 128.0f` and `x * 0.0078125f` compile to the same multiply but
     with the operands in the other order (division puts the value first).
     `tools`-style sweep: try every `* 2^-n` <-> `/ 2^n` one at a time.
@@ -737,7 +737,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   jump past it, the checks and the helper body were one inline function in
   retail. Nesting an inline inside another gives each its own `return 0`
   block. Copy the inner body into a single helper that ends in one
-  `return 0` (UpdateGroundLedgeProbeMovementState: leaf search plus
+  `return 0` (UpdateSkidMovementState: leaf search plus
   LaunchLedgeMarker's body, 5 -> 0).
 - **A variable reused across switch cases may be two variables in
   retail.** A function-scope local that one case uses as its own (e.g. a
@@ -752,7 +752,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   retail's `addi rX, r1, off` for each local, sort by offset, and declare
   in that order (hoisting block-scoped Vecs/GroundProbes to the top when
   retail's layout needs it). Brute-force the permutations of up to 5
-  struct locals with a variant script; UpdateYBlendMovementState's five
+  struct locals with a variant script; UpdateSplashDownMovementState's five
   GroundProbes went 59 -> 30 raw that way.
 - **A ternary whose arms are enum constants stays a branch.** MWCC folds
   `x == 0 ? 1 : 2` into arithmetic (`cntlzw`/`extrwi`/`neg`), and
@@ -935,7 +935,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   order); closed UpdateSceneViewDuel. Try it whenever a `* 0.5f` product
   has its two loads swapped. It also fixes the operands of the `fmuls`
   itself: `dot / 2.0f` gives `fmuls fD, dot, half` where `dot * 0.5f` gives
-  `fmuls fD, half, dot` (UpdateTrajectoryGroundNormalMovementState became
+  `fmuls fD, half, dot` (UpdateLandingMovementState became
   equivalent once both of its copies were spelled this way; one alone
   changed nothing).
 - **`a += expr` vs `a = expr + a`** changes which register holds the reload
@@ -1033,7 +1033,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
 - **Gotos are usually an inline or an if/else in disguise.** A `goto` out of
   a nested search loop is a `static inline` helper that `return`s the hit; a
   `goto` that skips a block is an `if/else`. Restoring the structure raised
-  UpdateTrajectoryFallbackSearchMovementState 94.59 -> 94.99% and also exposed
+  UpdateFlightMovementState 94.59 -> 94.99% and also exposed
   a real logic divergence the gotos had hidden (a branch retail returns from
   fell into the search). Check the retail branch targets of each path while
   restructuring: the label layout often shows which blocks were siblings.

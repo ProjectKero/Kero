@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/GameState.h"
 #include "game/ChampionLevel.h"
 #include "game/ShapeSkinning.h"

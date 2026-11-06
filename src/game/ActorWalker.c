@@ -9,7 +9,7 @@
 #include "game/PsVec.h"
 #include "game/fabsf.h"
 #include "game/ActorWalker.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/ModelAnimMarkerTimes.h"

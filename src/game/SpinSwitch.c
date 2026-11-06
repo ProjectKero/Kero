@@ -11,7 +11,7 @@
 #include "game/SpinSwitchExtraData.h"
 #include "game/AnimationNodeState.h"
 #include "game/AnimationNodeOps.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -153,7 +153,7 @@ static inline void TickSpinSwitchRise(Scene *scene, Actor *actor, SpinSwitchExtr
         sweep->anchor.y = 0.0f;
         sweep->anchor.z = hitter->rot[2].z;
         NormalizeVec3(&sweep->anchor);
-        ResetWalkerForLaunch(hitter, 0, extra->launchSpeed, -1.2217306f);
+        LaunchFrog(hitter, 0, extra->launchSpeed, -1.2217306f);
     }
     if (t >= 1.0f) {
         StartActorEvent(actor, SPIN_SWITCH_EVENT_RISEN);

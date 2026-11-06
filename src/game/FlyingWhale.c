@@ -10,7 +10,7 @@
 #include "game/KeroVM.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
@@ -443,7 +443,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
             SwitchAnimChannel(player, 0x10);
             ComputeNormalizedDelta(&toward, &ownerExtra->prevPos, &extra->owner->pos);
             distance = DistanceBetween(&extra->owner->pos, &ownerExtra->prevPos);
-            StartWalkerLaunch(player, &extra->owner->rot[2], 0.5f * MTRandomFloat() + distance, -1.0f);
+            LaunchFrogAlong(player, &extra->owner->rot[2], 0.5f * MTRandomFloat() + distance, -1.0f);
             if (extra->sfx != -1U) {
                 KeyOffSfxVoice(extra->sfx);
             }

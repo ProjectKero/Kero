@@ -68,8 +68,8 @@ typedef struct BlizzardMonsterBody {
     u8 pad4C[8];
     f32 launchDirX;         /* 0x54: the direction the swirl starts from (x); it ends a whole number of turns later, so the fling leaves along its tangent */
     f32 launchDirZ;         /* 0x58: (z) */
-    f32 launchSpeed;        /* 0x5C: StartWalkerLaunch speed of the fling */
-    f32 launchAngle;        /* 0x60: StartWalkerLaunch angle of the fling, radians */
+    f32 launchSpeed;        /* 0x5C: LaunchFrogAlong speed of the fling */
+    f32 launchAngle;        /* 0x60: LaunchFrogAlong angle of the fling, radians */
     f32 aimSpread;          /* 0x64: random spread of the launch direction, radians */
     f32 speedSpread;        /* 0x68 */
     f32 angleSpread;        /* 0x6C: radians */

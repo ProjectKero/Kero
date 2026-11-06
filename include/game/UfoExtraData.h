@@ -61,7 +61,7 @@ typedef struct UfoExtraData {
     Vec home;                /* 0x3C */
     Vec pos;                 /* 0x48: the swing's centre */
     Vec target;              /* 0x54: where the held player is pulled to */
-    f32 launchSpeed;         /* 0x60: handed to ResetWalkerForLaunch; 2.5 after InitUfo */
+    f32 launchSpeed;         /* 0x60: handed to LaunchFrog; 2.5 after InitUfo */
     f32 tiltX;               /* 0x64: the swing's tilt, kept for the states that do not move it */
     f32 tiltZ;               /* 0x68 */
     struct Actor *idleSfx;   /* 0x6C: its sound emitter, released when it blows up */

@@ -16,7 +16,7 @@ struct Actor;
 struct MotionSweep;
 
 /* ModelExtraData.pose of a frog (the player's model, set by SetMovementPose): the movement state
- * it is in. The handler for each pose is DispatchActorMovementState's switch. */
+ * it is in. The handler for each pose is DispatchFrogMovementState's switch. */
 typedef enum MovementPose {
     MOVEMENT_POSE_IDLE = 0,             /* standing at its spot, idle animation */
     MOVEMENT_POSE_CATAPULT_READY = 1,   /* aiming at the catapult, ready to swing */
@@ -35,11 +35,11 @@ typedef enum MovementPose {
     MOVEMENT_POSE_LAND_PROBED = 14,     /* has landed where the probe found ground */
     MOVEMENT_POSE_LAND_PATH_END = 15,   /* has landed at the end of its track */
     MOVEMENT_POSE_DESCEND_PROBING = 16, /* walks its track down, probing the ground ahead */
-    MOVEMENT_POSE_DESCEND_BLEND = 17,   /* touching down: blends its height onto the ground */
-    MOVEMENT_POSE_DESCEND_WINDOW = 18,  /* touching down within a height window */
-    MOVEMENT_POSE_SWING_ROTATE = 19,    /* rotates through its swing after a slide or a hit */
-    MOVEMENT_POSE_SWING_HOP = 20,       /* hops along the ground with ground within reach */
-    MOVEMENT_POSE_SWING_HOP_RISE = 21,  /* the rise of that hop */
+    MOVEMENT_POSE_SPLASH_DOWN = 17,   /* touching down: blends its height onto the ground */
+    MOVEMENT_POSE_LAVA_DROP = 18,  /* touching down within a height window */
+    MOVEMENT_POSE_SWIM = 19,    /* rotates through its swing after a slide or a hit */
+    MOVEMENT_POSE_HOP_OUT = 20,       /* hops along the ground with ground within reach */
+    MOVEMENT_POSE_HOP_OUT_RISE = 21,  /* the rise of that hop */
     MOVEMENT_POSE_LANDING_SEARCH = 22,  /* walks its track looking for a surface to land on (script) */
     MOVEMENT_POSE_WALL_SPLAT = 23,       /* splats against a wall or steep face and drops; against the hole's own edge it counts as success (frog in) */
     MOVEMENT_POSE_CONVEYOR = 24,        /* carried along by a conveyor belt */
@@ -82,7 +82,7 @@ typedef struct ModelExtraData {
         u8 bounceCount; /* 0x44: a shot: landing bounces so far, counted up to bounceLimit (TryLandingBounce) */
     };
     u8 bounceLimit;  /* 0x45: landing bounces the shot gets (the preset's bounces plus a random bit) */
-    u8 swingStage;   /* 0x46: the swing poses' sub-stage, advanced at fixed animation times */
+    u8 swimStage;   /* 0x46: the swing poses' sub-stage, advanced at fixed animation times */
     u8 sparkFrames;  /* 0x47: frames left of sparks under the actor (SparkUnderShapeMidpoint) */
     u8 pad48[0x60 - 0x48];
     Vec wallNormal;  /* 0x60: the normal of the steep face that stopped the actor (pose 0x17) */
@@ -125,10 +125,10 @@ typedef struct ModelExtraData {
     u16 padE4;
     s16 playerIndex; /* 0xE6: the player a spawned model belongs to (ChampionLevel) */
     f32 forceDepthSort; /* 0xE8: while positive, every primitive is drawn depth-sorted */
-    Vec prevPos;     /* 0xEC: position at the start of this frame's movement step (DispatchActorMovementState) */
+    Vec prevPos;     /* 0xEC: position at the start of this frame's movement step (DispatchFrogMovementState) */
     Vec moveDir;     /* 0xF8: the direction the actor is moving; launches aim along it */
     Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
-    struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartWalkerSweep, StartJumpToFly) */
+    struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartWhiffShot, StartJumpToFly) */
     union {
         u16 markerSfx; /* 0x114: the sound played when the animation reaches markerTime, 0xFFFF once it has */
         u16 surface;   /* the ground state under the actor: SURFACE_* in the upper byte, a signed blend selector in the low byte */

@@ -13,7 +13,7 @@
 #include "game/Vec3Math.h"
 #include "game/TrigPoly.h"
 #include "game/FastSqrt.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/PsVec.h"
@@ -341,7 +341,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
         } else {
             PlaySfxAtPositionB(SFX_TRAMPOLINE_LAUNCH, &actor->pos, 20.0f);
         }
-        ResetWalkerForLaunch(holder, 0, speed, angle);
+        LaunchFrog(holder, 0, speed, angle);
         web->holder = NULL;
         StartActorEvent(actor, SPIDERWEB_EVENT_LAUNCHED);
     }

@@ -15,7 +15,7 @@
 #include "game/Scene.h"
 #include "game/TrigPoly.h"
 #include "game/SoundPlayback.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/KeroVM.h"
 #include "game/AnimationNodeState.h"
 #include "game/ActorTreeOps.h"
@@ -811,7 +811,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
         body->mode = BLIZZARD_MODE_BLOW;
         spreadA = RANDOM_SPREAD(body->speedSpread);
         spreadB = RANDOM_SPREAD(body->angleSpread);
-        StartWalkerLaunch(player, &launchDir, body->launchSpeed + spreadA, body->launchAngle + spreadB);
+        LaunchFrogAlong(player, &launchDir, body->launchSpeed + spreadA, body->launchAngle + spreadB);
         StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, BLIZZARD_EVENT_BLOW);
         body->holdingPlayer = 0;
     }

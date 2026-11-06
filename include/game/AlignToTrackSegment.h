@@ -6,7 +6,6 @@
 #include "game/Actor.h"
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
-#include "game/DispatchActorMovementState.h"
 #include "game/TrigPoly.h"
 #include "game/PsVec.h"
 #include "game/Mtx44.h"
@@ -14,6 +13,8 @@
 #include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 
+/* The pair of attach points {3, 4} that mark the track segment an actor follows. */
+extern u16 g_trackSegmentPoints[2];
 
 /* The two skeleton points GetAttachPointPositions reports for
  * g_trackSegmentPoints, and `dir`, the normalized direction between them.

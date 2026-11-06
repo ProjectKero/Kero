@@ -28,7 +28,7 @@
 #include "game/FollowAnimation.h"
 #include "game/SoundPlayback.h"
 #include "game/ShapeSkinning.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/KeroVM.h"
 #include "game/LevelTransitionParams.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
@@ -225,7 +225,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     part->anchor.z = dz * cosine + dx * sine;
     speedExtra = RANDOM_SPREAD(state->speedSpread);
     angleExtra = RANDOM_SPREAD(state->angleSpread);
-    ResetWalkerForLaunch(player, 0, state->launchSpeed + speedExtra, state->launchAngle + angleExtra);
+    LaunchFrog(player, 0, state->launchSpeed + speedExtra, state->launchAngle + angleExtra);
     state->launched = 0;
     switch (state->courseGroup) {
     case 1:

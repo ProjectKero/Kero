@@ -16251,7 +16251,7 @@ entry_4:
   0626D  0x0032  OpPushLocal 2
   0626F  0x0019  OpPushImmediate16 33
   06271  0x0019  OpPushImmediate16 2
-  06273  0x02f6  native OpFireActorMovementEvent
+  06273  0x02f6  native OpSetActorPose
   06274  0x001d  OpDrop 2
   06276  0x001c  OpPop
 L06277:

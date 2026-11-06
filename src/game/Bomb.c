@@ -3,7 +3,7 @@
 
 #include "game/Scene.h"
 #include "game/Bomb.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/KeroVM.h"
 #include "game/Actor.h"
 #include "game/BombExtraData.h"
@@ -205,7 +205,7 @@ static inline void TickBombLaunch(Scene *scene, Actor *actor, BombExtraData *ext
 
     SubVecXZ(&part->anchor, &extra->target->pos, &actor->pos);
     NormalizeVec3(&part->anchor);
-    ResetWalkerForLaunch(extra->target, 0, extra->launchSpeed, -0.7853982f);
+    LaunchFrog(extra->target, 0, extra->launchSpeed, -0.7853982f);
     extra->target = NULL;
     actor->flags |= ACTOR_FLAG_DISABLED;
     extra->flags &= ~GRABBER_FLAG_HOLDING;

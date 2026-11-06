@@ -376,7 +376,7 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
             }
             break;
         case ACTOR_TYPE_SHAPE:
-            if (node->flags & ACTOR_FLAG_PLATFORM) {
+            if (node->flags & ACTOR_FLAG_LIQUID) {
                 Actor *next = node->next;
 
                 UnpoolActor(node);

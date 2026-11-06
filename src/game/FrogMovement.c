@@ -6,7 +6,7 @@
 #include "game/Planet.h"
 #include "game/SnapToAttachPoints.h"
 #include "game/ActorCode.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
@@ -180,7 +180,7 @@ static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, ModelExtraData *o
 }
 /* Points the movement texture's cache entry at the frame the record's
  * current texture offset (obj->0xE0) puts the owner's base frame on. */
-static inline void ApplyMovementTextureFrame(ModelExtraData *obj, PlayerKindPreset *owner) {
+static inline void ApplyEnergyTexture(ModelExtraData *obj, PlayerKindPreset *owner) {
     DrawItemList *tex = GetTextureCacheSlot(g_renderState.texBindingCache, obj->link->recordTable[2]->firstPrimitive.textureId);
 
     if (tex != NULL && tex->itemCount != 0) {
@@ -189,7 +189,7 @@ static inline void ApplyMovementTextureFrame(ModelExtraData *obj, PlayerKindPres
 }
 
 /* Whether the course launches swings at the steeper angle. */
-static inline BOOL IsSteepSwingCourse(void) {
+static inline BOOL IsSteepHopOutCourse(void) {
     u8 courseIndex = g_levelData->courseIndex;
     BOOL steep = courseIndex >= COURSE_HYPNOTRON_1;
 
@@ -391,7 +391,7 @@ static inline void SettleOnGround(Actor *actor, ModelExtraData *obj, f32 dt) {
         obj->surface = 0;
     }
     if (r & 4) {
-        CommitSwingHitReaction(actor, obj, dt);
+        EnterLiquid(actor, obj, dt);
     } else {
         SeatOnGround(actor, obj);
     }
@@ -524,23 +524,23 @@ void SetMovementPose(Actor *actor, s32 pose) {
     case MOVEMENT_POSE_DESCEND_PROBING:
         flags |= MODEL_ANIM_HOLD | MODEL_FALLING;
         break;
-    case MOVEMENT_POSE_DESCEND_BLEND:
+    case MOVEMENT_POSE_SPLASH_DOWN:
         flags |= MODEL_ANIM_HOLD;
         newPhase = 0xD;
         sub->stateTime = 0.0f;
         break;
-    case MOVEMENT_POSE_DESCEND_WINDOW:
+    case MOVEMENT_POSE_LAVA_DROP:
         flags |= 1;
         break;
-    case MOVEMENT_POSE_SWING_ROTATE:
+    case MOVEMENT_POSE_SWIM:
         flags |= MODEL_ANIM_HOLD;
         newPhase = 0xE;
         break;
-    case MOVEMENT_POSE_SWING_HOP:
+    case MOVEMENT_POSE_HOP_OUT:
         newPhase = 0xF;
         flags |= MODEL_ANIM_HOLD | MODEL_RISING;
         break;
-    case MOVEMENT_POSE_SWING_HOP_RISE:
+    case MOVEMENT_POSE_HOP_OUT_RISE:
         flags |= MODEL_ANIM_HOLD | MODEL_RISING;
         SeekAnimChannel(actor, 0xF, 0x1F4);
         break;
@@ -633,10 +633,10 @@ static inline void SimulateSweepPath(MotionSweep *sweep, s32 useExtraAccel) {
  * @note Size: 0xF8
  * @note Match: 100%
  *
- * StartWalkerSweep without the final speed scaling, and with +0x45 set to the
+ * StartWhiffShot without the final speed scaling, and with +0x45 set to the
  * preset's bounces plus a random bit.
  */
-void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
+void StartFrogShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     ModelExtraData *extra = actor->extraData;
 
     extra->bounceCount = 0;
@@ -659,7 +659,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
  * path array on first use, has SimulateProjectileLanding and CollectSweepHits
  * collect the contacts, clears +0x7E, and finally scales the speed by 0.1.
  */
-void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
+void StartWhiffShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     ModelExtraData *extra = actor->extraData;
 
     extra->bounceCount = 0;
@@ -687,7 +687,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * level event 9 and clears bit 0 of g_levelData's flags word (+0x4). Every
  * caller passes 0 for `flag`.
  */
-void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 speed, f32 angle) {
+void LaunchFrog(Actor *actor, s32 flag, f32 speed, f32 angle) {
     ModelExtraData *extra = actor->extraData;
     MotionSweep *sweep = extra->sweep;
 
@@ -715,7 +715,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 speed, f32 angle) {
  * axis by up to 22.5 degrees either way into extraData+0xF8, its angle is set
  * to a random one between 70 and 80 degrees down and its speed follows from a
  * random range of 1.5 to 2.5 through CalcProjectileSpeed (divisor
- * extraData+0x18). Then, as in ResetWalkerForLaunch, the path array is
+ * extraData+0x18). Then, as in LaunchFrog, the path array is
  * created on first use, SimulateProjectileLanding and CollectSweepHits
  * collect the contacts and +0x7E is cleared.
  */
@@ -838,7 +838,7 @@ void StartJumpToFly(Actor *actor, Actor *target) {
  * collects the contacts, rewinds pathCursor, fires event 13 on the actor
  * and returns 1; otherwise returns 0.
  */
-s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
+s32 LaunchFrogAlong(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     ModelExtraData *extra = actor->extraData;
     MotionSweep *sweep = extra->sweep;
 
@@ -997,7 +997,7 @@ s32 TryLandingBounce(Actor *actor, ModelExtraData *obj, u16 surface) {
                 s32 i;
 
                 for (i = 0; i < track->contactCount; i++) {
-                    if (!(track->contacts[i].node->flags & ACTOR_FLAG_PLATFORM)) {
+                    if (!(track->contacts[i].node->flags & ACTOR_FLAG_LIQUID)) {
                         Vec contactDelta;
 
                         SubVecXZ(&contactDelta, path + track->contacts[i].key - 1, path);
@@ -1192,7 +1192,7 @@ static inline void LoseShot(Actor *actor, s32 pose) {
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
  * 0x800114F4-0x80021000 span (siblings include
- * UpdateYBlendMovementState, UpdateYWindowMovementState, UpdateSwingRotationMovementState, UpdateLaunchTrajectoryMovementState, etc - all share
+ * UpdateSplashDownMovementState, UpdateLavaDropMovementState, UpdateSwimMovementState, UpdateLaunchTrajectoryMovementState, etc - all share
  * the same FindFirstGroundHit "classify against a movement band" call, the
  * same `obj->probeOffset` BuildNodeLocalToWorldMtx+RotatePoint dance, and the
  * same FindNodeHitBySweep/PushSweepEndOutOfNode collision-dispatch tail). `actor` is the
@@ -1206,7 +1206,7 @@ static inline void LoseShot(Actor *actor, s32 pose) {
  * current movement band; if either call rejects it (return 0, or the
  * band record's own node doesn't have flag bit 0x1000 set) or the
  * classified boundary is below the actor's cached Y, forwards entirely
- * to UpdateTrajectoryFallbackSearchMovementState instead. Otherwise walks `obj`'s own trajectory-node
+ * to UpdateFlightMovementState instead. Otherwise walks `obj`'s own trajectory-node
  * array (via its `+0x78` track descriptor's count/array fields) one
  * step per call, using its own `+0x7e` cursor: at the last node, spawns
  * a fade-out "trail marker" record (SimulateProjectileLanding/CollectSweepHits, same
@@ -1230,7 +1230,7 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 
 
     probe.pos = actor->pos;
     band = FindFirstGroundHit(&probe);
-    if (band != 0 && (probe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
+    if (band != 0 && (probe.liquidNode->flags & ACTOR_FLAG_LAVA)) {
         bound = FloorBoundAt(&floorProbe, &actor->pos);
 
         if (bound >= actor->pos.y) {
@@ -1297,7 +1297,7 @@ steered:
         }
     }
 
-    UpdateTrajectoryFallbackSearchMovementState(actor, obj, dt);
+    UpdateFlightMovementState(actor, obj, dt);
 }
 /**
  * @note Address: 0x8001FA6C
@@ -1560,7 +1560,7 @@ static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
  * @note Match: 100%
  *
  * Third and largest of this cluster's ground/ledge-probe state
- * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
+ * handlers. Shares the trajectory-node walk with UpdateLandingMovementState (same
  * `+0x110` track descriptor), but on reaching the LAST node instead
  * commits the position directly, re-derives the actor's own lean/normal
  * fields via CrossVec blended against `g_unitAxes`'s own row 1, and
@@ -1575,7 +1575,7 @@ static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
  * TestVerticalProbeVsActor) and finally the ground/ledge search
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
  */
-void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
+void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 atEnd;
     Vec *node;
     Vec trajectoryPos;
@@ -1615,14 +1615,14 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
         case GROUND_HEIGHT_FLOOR:
         case GROUND_HEIGHT_STEPPABLE_NODE:
             SetMovementPose(actor, MOVEMENT_POSE_LAND_PATH_END); return;
-        case GROUND_HEIGHT_BOUNDED_PLATFORM:
+        case GROUND_HEIGHT_LAVA:
             if (obj->animIndex == 0x14) {
-                SetMovementPose(actor, MOVEMENT_POSE_DESCEND_WINDOW);
+                SetMovementPose(actor, MOVEMENT_POSE_LAVA_DROP);
                 return;
             }
             /* fallthrough */
-        case GROUND_HEIGHT_PLATFORM:
-            SetMovementPose(actor, MOVEMENT_POSE_DESCEND_BLEND); return;
+        case GROUND_HEIGHT_LIQUID:
+            SetMovementPose(actor, MOVEMENT_POSE_SPLASH_DOWN); return;
         default:
         case GROUND_HEIGHT_NONE: {
             Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
@@ -1670,7 +1670,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
                         }
 
                         switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
-                        case PATH_GROUND_PLATFORM:
+                        case PATH_GROUND_LIQUID:
                             SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                             break;
                         }
@@ -1682,7 +1682,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
                         case PATH_GROUND_SOLID:
                             SetMovementPose(actor, MOVEMENT_POSE_LAND_PROBED);
                             break;
-                        case PATH_GROUND_PLATFORM:
+                        case PATH_GROUND_LIQUID:
                             SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                             break;
                         }
@@ -1692,7 +1692,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
             }
 
             switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
-            case PATH_GROUND_PLATFORM:
+            case PATH_GROUND_LIQUID:
             descend_probing:
                 SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                 return;
@@ -1765,7 +1765,7 @@ static inline void MoveAlongFacingInPose(Actor *actor, ModelExtraData *extra, f3
 /* Sends `actor` along its facing at half the stored velocity's component
  * along the facing, then switches to movement pose `pose`.
  * Artificial: the extra inline level is kept for register allocation; the
- * other caller in UpdateTrajectoryGroundNormalMovementState calls
+ * other caller in UpdateLandingMovementState calls
  * MoveAlongFacingInPose directly. */
 static inline void MoveAlongHalfFacingVelocity(Actor *actor, ModelExtraData *extra, s32 pose) {
     MoveAlongFacingInPose(actor, extra, DotVec(&actor->rot[2], &extra->velocity) / 2.0f, pose);
@@ -1871,7 +1871,7 @@ static inline void PlayLandingSfx(Actor *actor, u16 surface) {
  * @note Match: 100%
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
- * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
+ * the same per-actor movement record as UpdateSkidMovementState. Unlike that
  * sibling, this one drives its own trajectory-node walk directly (the same
  * `+0x110`-owned track descriptor as UpdateBounceTrajectoryMovementState's own trajectory
  * cluster) while `+0xB8` stays below 0x4A7, advancing the cursor each
@@ -1882,11 +1882,11 @@ static inline void PlayLandingSfx(Actor *actor, u16 surface) {
  * At `+0xB8` >= 0x443 it also
  * clamps `+0x3c` to the trajectory node's own Y and runs the same
  * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep collision-probe
- * dance as UpdateGroundLedgeProbeMovementState's own tail before
+ * dance as UpdateSkidMovementState's own tail before
  * finally dispatching a `+0x114`-state-keyed marker/sound event and a
  * second state-transition event switch.
  */
-void UpdateTrajectoryGroundNormalMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     Vec probePos;
     Vec spos;
     Vec normal; /* FindGroundUnderActor's surface normal */
@@ -2003,7 +2003,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, ModelExtraData *ext
 
                     MoveAlongHalfFacingVelocity(actor, extra, surface == SURFACE_SLIDE_300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : surface == SURFACE_SLIDE_700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : surface == SURFACE_SLIDE_400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
                 } else {
-                    AbandonGroundMovement(actor, extra);
+                    ChooseGroundPose(actor, extra);
                 }
 
                 if (surface == SURFACE_ROUGH_200 || surface == SURFACE_ROUGH_800) {
@@ -2034,7 +2034,7 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *
             obj->moveDir.z = ledge->normal.z;
             NormalizeVec3(&obj->moveDir);
 
-            if (LaunchSwingSweep(actor, obj, 0.5f * MTRandomFloat() + 0.5f, 0.0f)) {
+            if (LaunchHopOutSweep(actor, obj, 0.5f * MTRandomFloat() + 0.5f, 0.0f)) {
                 SetMovementPose(actor, MOVEMENT_POSE_LAUNCH);
                 return 1;
             }
@@ -2092,7 +2092,7 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *
  * directly when the found node is too steep; the "no ground found" 0x8000
  * assignment is the else of the found test.
  */
-void UpdateGroundLedgeProbeMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+void UpdateSkidMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     f32 scale;
     Vec boxMax;
     Vec boxMin;
@@ -2153,7 +2153,7 @@ void UpdateGroundLedgeProbeMovementState(Actor *actor, ModelExtraData *extra, f3
 
             if (extra->groundNode != NULL) {
                 actor->pos = spProbe;
-                AbandonGroundMovement(actor, extra);
+                ChooseGroundPose(actor, extra);
                 goto collision_tail;
             }
 
@@ -2172,7 +2172,7 @@ ledge_search:
                     JitterHeading(extra, 0.0f);
 
                     if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 0.5f, 0.5f)) {
-                        AbandonGroundMovement(actor, extra);
+                        ChooseGroundPose(actor, extra);
                     }
                     return;
                 }
@@ -2180,7 +2180,7 @@ ledge_search:
 
             actor->pos = spProbe;
 
-            if ((band & 4) && CommitSwingHitReaction(actor, extra, dt) > 0) {
+            if ((band & 4) && EnterLiquid(actor, extra, dt) > 0) {
                 return;
             }
 
@@ -2244,7 +2244,7 @@ ledge_search:
             f32 velSq = DotVec(&extra->moveAccel, &extra->moveAccel);
 
             if ((velSq < 1e-07f && dirSq < 0.001f) || SURFACE_GRIP(extra->surface) == SURFACE_GRIP_MAX) {
-                AbandonGroundMovement(actor, extra);
+                ChooseGroundPose(actor, extra);
             }
             if (IsDustCloudActive() != 0) {
                 s32 sel2 = extra->surface & SURFACE_TYPE_MASK;
@@ -2416,8 +2416,8 @@ static inline void SparkUnderShapeMidpoint(Actor *actor, ModelExtraData *obj) {
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
- * UpdateSwingRotationMovementState/UpdateYWindowMovementState). Shares UpdateSwingRotationMovementState's own entry dispatch
- * shape (bit 0x80000000 forwards to UpdateSwingTrajectoryMovementState or UpdateSwingRotationMovementState; bit
+ * UpdateSwimMovementState/UpdateLavaDropMovementState). Shares UpdateSwimMovementState's own entry dispatch
+ * shape (bit 0x80000000 forwards to UpdateHopOutMovementState or UpdateSwimMovementState; bit
  * 0x800 clears and re-derives a fixed local frame from `actor->rot[2]` via
  * a cross-product against `g_unitAxes`'s row, then tries
  * FindGroundReachFraction/FindSteppableNodeAhead against the shared `g_frogKindMovementParams` per-segment
@@ -2434,9 +2434,9 @@ static inline void SparkUnderShapeMidpoint(Actor *actor, ModelExtraData *obj) {
  * blended Y toward one of 3 band-boundary candidates before committing
  * it and calling StepRootMotionOnGround), then runs the same normalized-delta /
  * negate-if-wrong-way mirroring and swing-counter position-nudge blocks
- * as UpdateSwingRotationMovementState.
+ * as UpdateSwimMovementState.
  */
-void UpdateYBlendMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+void UpdateSplashDownMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     GroundProbe hitProbe;
     GroundProbe probe;
     GroundProbe bandProbe;
@@ -2447,12 +2447,12 @@ void UpdateYBlendMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
         g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
         StopSmokePuffs();
         if (extra->flags & MODEL_GROUND_AHEAD) {
-            SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
-            UpdateSwingTrajectoryMovementState(actor, extra, dt);
+            SetMovementPose(actor, MOVEMENT_POSE_HOP_OUT);
+            UpdateHopOutMovementState(actor, extra, dt);
             return;
         }
-        SetMovementPose(actor, MOVEMENT_POSE_SWING_ROTATE);
-        UpdateSwingRotationMovementState(actor, extra, dt);
+        SetMovementPose(actor, MOVEMENT_POSE_SWIM);
+        UpdateSwimMovementState(actor, extra, dt);
         return;
     }
 
@@ -2463,8 +2463,8 @@ void UpdateYBlendMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
         CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
         actor->rot[1] = g_unitAxes[1];
 
-        if (FindGroundReachFraction(actor, extra, &extra->poseParam, g_frogKindMovementParams[extra->modelKind].pose17Reach) != 0 ||
-            FindSteppableNodeAhead(actor, g_frogKindMovementParams[extra->modelKind].pose17Reach) != 0) {
+        if (FindGroundReachFraction(actor, extra, &extra->poseParam, g_frogKindMovementParams[extra->modelKind].splashDownReach) != 0 ||
+            FindSteppableNodeAhead(actor, g_frogKindMovementParams[extra->modelKind].splashDownReach) != 0) {
             extra->flags |= MODEL_GROUND_AHEAD;
         }
 
@@ -2508,7 +2508,7 @@ void UpdateYBlendMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                         hitProbe.pos = actor->pos;
                         band2 = FindFirstGroundHit(&hitProbe);
 
-                        if (band2 != 0 && (hitProbe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
+                        if (band2 != 0 && (hitProbe.liquidNode->flags & ACTOR_FLAG_LAVA)) {
                             /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
                              * earlier ones play the bounce sounds, start the sparkle trail and
                              * steer along the stick. Without a stick direction (and always after
@@ -2634,7 +2634,7 @@ steered:
 
             if (extra->animTime >= 0x3E7U) {
                 if (extra->flags & MODEL_GROUND_AHEAD) {
-                    SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP_RISE);
+                    SetMovementPose(actor, MOVEMENT_POSE_HOP_OUT_RISE);
                 } else {
                     extra->animSpeed = 1.5f;
                 }
@@ -2649,8 +2649,8 @@ steered:
  * @note Size: 0x808
  * @note Match: 100%
  *
- * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
- * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
+ * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwimMovementState (same actor movement/
+ * collision cluster) - shares UpdateSwimMovementState's own delta-normalize/dot/
  * cross-product/tail-dispatch block verbatim (the `else` branch below),
  * and UpdateBounceTrajectoryMovementState's own trail-marker-spawn block verbatim (the `if`
  * branch), but gates between them on the ACTOR'S OWN cached Y position
@@ -2668,10 +2668,10 @@ steered:
  * record (same shape as UpdateBounceTrajectoryMovementState's own); otherwise
  * normalizes the self-to-obj delta, mirrors it (negated if pointing
  * the "wrong way") into `obj->0xf8...`, and runs the same fixed-axis
- * cross-product/rotation step as UpdateSwingRotationMovementState before falling into the
+ * cross-product/rotation step as UpdateSwimMovementState before falling into the
  * shared collision-dispatch tail (FindNodeHitBySweep/PushSweepEndOutOfNode).
  */
-void UpdateYWindowMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
+void UpdateLavaDropMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
     if (obj->flags & MODEL_POSE_SET) {
         obj->flags &= ~MODEL_POSE_SET;
@@ -2765,20 +2765,20 @@ steered:
  *
  * Unlike the trajectory-follower siblings, this variant doesn't walk a
  * waypoint array: on entry, if `obj->flags` bit 0x80000000 is set,
- * forwards to UpdateSwingTrajectoryMovementState (bit 0x1000 also set) or fires a
- * PlaySfxAtPositionB event (SFX_WAYPOINT_EVENT/SFX_WAYPOINT_EVENT_DIPSY based on
+ * forwards to UpdateHopOutMovementState (bit 0x1000 also set) or fires a
+ * PlaySfxAtPositionB event (SFX_FROG_SWIM/SFX_FROG_SWIM_DIPSY based on
  * `obj->modelKind==4`) and falls through. If bit 0x800 is set, clears it and
  * tries FindGroundReachFraction then FindSteppableNodeAhead (both passed a per-segment
  * threshold from the shared `g_frogKindMovementParams` table, indexed by
- * `obj->modelKind`), forwarding to UpdateSwingTrajectoryMovementState on success; otherwise resets
- * `obj->swingStage` (a sub-phase byte) and `obj->animSpeed` (from one of 2 level-
+ * `obj->modelKind`), forwarding to UpdateHopOutMovementState on success; otherwise resets
+ * `obj->swimStage` (a sub-phase byte) and `obj->animSpeed` (from one of 2 level-
  * state-gated constants). Then ticks the anim clock and calls
  * StepRootMotionOnGround (its return latched for later), normalizes the
  * self-to-obj delta and mirrors it into `obj->0xf8.../0x100...`
  * (negated if it and `obj->rootDelta.y` both point the "wrong way" against
- * `self->0x5c...`, a fixed heading vector). Runs `obj->swingStage`'s own
+ * `self->0x5c...`, a fixed heading vector). Runs `obj->swimStage`'s own
  * 2-stage swing-duration state machine (gated by
- * `g_frogKindMovementParams[obj->modelKind].pose19SparkFrame/pose19SparkFrame2`), and while `obj->sparkFrames`'s swing
+ * `g_frogKindMovementParams[obj->modelKind].swimSparkFrame/swimSparkFrame2`), and while `obj->sparkFrames`'s swing
  * counter is running, applies a scaled position nudge (segment
  * midpoint blended via FindFirstGroundHit's band classification) then
  * SpawnSpark. If StepRootMotionOnGround returned 0, computes a fixed-axis
@@ -2786,37 +2786,37 @@ steered:
  * to UpdateLaunchTrajectoryMovementState's own GetAttachPointPositions-derived one, applied to `actor->rot`
  * when the dot product clears `0.9961947f`.
  */
-void UpdateSwingRotationMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
+void UpdateSwimMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 stepped;
 
     if (obj->flags & MODEL_ANIM_DONE) {
         if (obj->flags & MODEL_GROUND_AHEAD) {
-            SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
-            UpdateSwingTrajectoryMovementState(actor, obj, dt);
+            SetMovementPose(actor, MOVEMENT_POSE_HOP_OUT);
+            UpdateHopOutMovementState(actor, obj, dt);
             return;
         }
-        SetMovementPose(actor, MOVEMENT_POSE_SWING_ROTATE);
-        PlaySfxAtPositionB((obj->modelKind == 4) + SFX_WAYPOINT_EVENT, &actor->pos, 100.0f);
+        SetMovementPose(actor, MOVEMENT_POSE_SWIM);
+        PlaySfxAtPositionB((obj->modelKind == 4) + SFX_FROG_SWIM, &actor->pos, 100.0f);
     }
 
     if (obj->flags & MODEL_POSE_SET) {
         obj->flags &= ~MODEL_POSE_SET;
 
-        if (FindGroundReachFraction(actor, obj, &obj->poseParam, g_frogKindMovementParams[obj->modelKind].pose19Reach) != 0) {
+        if (FindGroundReachFraction(actor, obj, &obj->poseParam, g_frogKindMovementParams[obj->modelKind].swimReach) != 0) {
             obj->flags |= MODEL_GROUND_AHEAD;
             if (obj->poseParam < 0.5f) {
-                SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
-                UpdateSwingTrajectoryMovementState(actor, obj, dt);
+                SetMovementPose(actor, MOVEMENT_POSE_HOP_OUT);
+                UpdateHopOutMovementState(actor, obj, dt);
                 return;
             }
-        } else if (FindSteppableNodeAhead(actor, g_frogKindMovementParams[obj->modelKind].pose19Reach) != 0) {
+        } else if (FindSteppableNodeAhead(actor, g_frogKindMovementParams[obj->modelKind].swimReach) != 0) {
             obj->flags |= MODEL_GROUND_AHEAD;
-            SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
-            UpdateSwingTrajectoryMovementState(actor, obj, dt);
+            SetMovementPose(actor, MOVEMENT_POSE_HOP_OUT);
+            UpdateHopOutMovementState(actor, obj, dt);
             return;
         }
 
-        obj->swingStage = 0;
+        obj->swimStage = 0;
         if (g_levelData->courseIndex == COURSE_TECHTRON_4) {
             obj->animSpeed = 0.8f;
         } else {
@@ -2844,18 +2844,18 @@ void UpdateSwingRotationMovementState(Actor *actor, ModelExtraData *obj, f32 dt)
     }
 
     {
-        u8 stage = obj->swingStage;
+        u8 stage = obj->swimStage;
 
         switch (stage) {
         case 0:
-            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].pose19SparkFrame) {
-                obj->swingStage = stage + 1;
+            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].swimSparkFrame) {
+                obj->swimStage = stage + 1;
                 obj->sparkFrames = ((MTRandomSmall() & 7) + 4);
             }
             break;
         case 1:
-            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].pose19SparkFrame2) {
-                obj->swingStage = stage + 1;
+            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].swimSparkFrame2) {
+                obj->swimStage = stage + 1;
                 obj->sparkFrames += (MTRandomSmall() & 7) + 4;
             }
             break;
@@ -2881,8 +2881,8 @@ void UpdateSwingRotationMovementState(Actor *actor, ModelExtraData *obj, f32 dt)
  * @note Match: 100%
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
- * swing itself: it runs the swing-duration sub-state machine (swingStage/sparkFrames,
- * as UpdateSwingRotationMovementState does), spawns sparks at the segment
+ * swing itself: it runs the swing-duration sub-state machine (swimStage/sparkFrames,
+ * as UpdateSwimMovementState does), spawns sparks at the segment
  * midpoint while the counter runs, and at the end either launches the
  * walker along a new motion sweep or steps it by its root motion. Anim 5
  * follows the track cursor and, at the track's end, seats the walker on
@@ -2898,7 +2898,7 @@ void UpdateSwingRotationMovementState(Actor *actor, ModelExtraData *obj, f32 dt)
  * The spark comes from SparkUnderShapeMidpoint, as in the two swing
  * siblings.
  */
-void UpdateSwingTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
+void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Vec pos;
     f32 along;
     f32 candidate;
@@ -2906,7 +2906,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 d
     if (obj->flags & MODEL_POSE_SET) {
         obj->flags &= ~(MODEL_POSE_SET | MODEL_MARKER4_DONE | MODEL_ABOVE_GROUND);
         obj->bounceLimit = 0;
-        obj->swingStage = 0;
+        obj->swimStage = 0;
     }
 
     switch (obj->animIndex) {
@@ -2914,11 +2914,11 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 d
         AdvanceAnimTimerAndEvaluate(actor, dt);
 
         {
-            u8 stage = obj->swingStage;
+            u8 stage = obj->swimStage;
 
             if (stage == 0) {
-                if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].pose20SparkFrame) {
-                    obj->swingStage = stage + 1;
+                if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].hopOutSparkFrame) {
+                    obj->swimStage = stage + 1;
                     obj->sparkFrames = 3;
                 }
             }
@@ -2929,7 +2929,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 d
             SparkUnderShapeMidpoint(actor, obj);
         }
 
-        if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].pose20LaunchFrame) {
+        if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].hopOutLaunchFrame) {
             f32 dur;
 
             if (obj->flags & MODEL_GROUND_AHEAD) {
@@ -2937,12 +2937,12 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 d
             }
             obj->flags |= MODEL_ANIM_HOLD;
 
-            dur = IsSteepSwingCourse() ? -1.0471976f : -0.7853982f;
+            dur = IsSteepHopOutCourse() ? -1.0471976f : -0.7853982f;
 
             {
-                f32 launchRadius = 1.5f * g_frogKindMovementParams[obj->modelKind].pose19Reach;
+                f32 launchRadius = 1.5f * g_frogKindMovementParams[obj->modelKind].swimReach;
 
-                if (!LaunchSwingSweep(actor, obj, launchRadius, dur)) {
+                if (!LaunchHopOutSweep(actor, obj, launchRadius, dur)) {
                     SwitchAnimChannel(actor, 4);
                 } else {
                     SeekAnimChannel(actor, 5, 0x64);
@@ -2995,7 +2995,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 d
             }
         } else {
             if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y < candidate) {
-                CommitSwingHitReaction(actor, obj, dt);
+                EnterLiquid(actor, obj, dt);
                 return;
             }
         }
@@ -3021,7 +3021,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 d
                     MoveAlongFacingInPose(actor, obj, along, hi == SURFACE_SLIDE_300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : hi == SURFACE_SLIDE_700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : hi == SURFACE_SLIDE_400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
                     return;
                 } else {
-                    AbandonGroundMovement(actor, obj);
+                    ChooseGroundPose(actor, obj);
                     return;
                 }
             }
@@ -3045,7 +3045,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 d
                         if (pos.y >= span - 0.25f && pos.y < 0.25f + span) {
                             obj->contact = hitNode;
                             SeatOnGround(actor, obj);
-                            AbandonGroundMovement(actor, obj);
+                            ChooseGroundPose(actor, obj);
                             return;
                         }
                     }
@@ -3080,7 +3080,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 d
  * actor's own record (event 0xD), and after the state timer (extra->poseParam)
  * passes 1.0f it hands off to event 4.
  */
-void UpdateTexturedSurfaceRollMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+void UpdateRestingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     MotionSweep *marker;
     u32 flags = extra->flags;
 
@@ -3115,7 +3115,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, ModelExtraData *extra,
             slot->nextEnergy = FROG_ENERGY_NORMAL;
             owner = extra->preset;
             if (owner != NULL) {
-                ApplyMovementTextureFrame(extra, owner);
+                ApplyEnergyTexture(extra, owner);
             }
         } else if (slot->nextEnergy != slot->preset.energy) {
             PlayerKindPreset *owner;
@@ -3124,7 +3124,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, ModelExtraData *extra,
             PlaySfxAtPositionB((slot->nextEnergy <= FROG_ENERGY_NORMAL ? (s32) SFX_FROG_EAT_LOW_COLOR : (s32) SFX_FROG_EAT_HIGH_COLOR), &actor->pos, 100.0f);
             owner = extra->preset;
             if (owner != NULL) {
-                ApplyMovementTextureFrame(extra, owner);
+                ApplyEnergyTexture(extra, owner);
             }
         }
     }
@@ -3190,7 +3190,7 @@ static inline void LandIfProbeHits(Actor *actor, ModelExtraData *obj, Actor *fou
  * that lands, the node becomes the contact and the actor's basis is turned
  * onto the world up axis (event 0xE); otherwise any node that is neither
  * kind 0xC nor kind 4 ends the state with event 0x17. With no node found at
- * all, a cursor that has run off the end falls back to AbandonGroundMovement.
+ * all, a cursor that has run off the end falls back to ChooseGroundPose.
  */
 void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     u32 flags = obj->flags;
@@ -3248,7 +3248,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *ob
     }
 
     if (atEnd) {
-        AbandonGroundMovement(actor, obj);
+        ChooseGroundPose(actor, obj);
     }
 }
 /**
@@ -3257,10 +3257,10 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *ob
  * @note Match: 100%
  *
  * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
- * swing-trail marker or hand off to UpdateSwingRotationMovementState"
- * helper (UpdateGroundLedgeProbeMovementState/
+ * swing-trail marker or hand off to UpdateSwimMovementState"
+ * helper (UpdateSkidMovementState/
  * UpdateWallSplatMovementState/
- * UpdateSwingTrajectoryMovementState's caller). Runs
+ * UpdateHopOutMovementState's caller). Runs
  * FindFirstGroundHit against `self`'s own
  * position to classify it against the level's lean-node graph; if bit
  * 0x2 isn't set in the result, does nothing further and returns 0.
@@ -3280,16 +3280,16 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *ob
  * `RotYToMtx44`/`RotatePoint` re-aim when that fails) before
  * re-deriving a swing-duration bound (FindFirstGroundHit's 2nd, differently-
  * shaped call, same case-1/2/3/default bound select as
- * UpdateYWindowMovementState's own sibling block) and spawning
+ * UpdateLavaDropMovementState's own sibling block) and spawning
  * a splash/impact hit-reaction node into `obj->sweep` (CalcProjectileSpeed
  * duration, SimulateProjectileLanding probe, CollectSweepHits spawn, SetMovementPose event
  * 0xB, InitRumbleChannelPattern) - same shared shape as
- * UpdateGroundProbeMovementState's own sibling block. Returns 2.
+ * UpdateSlide400MovementState's own sibling block. Returns 2.
  *
  * If that whole condition is false, instead fires event 0x13 and hands
- * off entirely to UpdateSwingRotationMovementState, returning 1.
+ * off entirely to UpdateSwimMovementState, returning 1.
  */
-s32 CommitSwingHitReaction(Actor *actor, ModelExtraData *obj, f32 dt) {
+s32 EnterLiquid(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 flags;
     f32 markerAngle;
     GroundProbe probe;
@@ -3321,7 +3321,7 @@ s32 CommitSwingHitReaction(Actor *actor, ModelExtraData *obj, f32 dt) {
             }
         }
 
-        if ((probe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED) && !(obj->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF)) {
+        if ((probe.liquidNode->flags & ACTOR_FLAG_LAVA) && !(obj->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF)) {
             if (GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE) {
                 /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
                  * earlier ones play the bounce sounds, start the sparkle trail and
@@ -3378,8 +3378,8 @@ steered:
             }
         }
 
-        SetMovementPose(actor, MOVEMENT_POSE_SWING_ROTATE);
-        UpdateSwingRotationMovementState(actor, obj, dt);
+        SetMovementPose(actor, MOVEMENT_POSE_SWIM);
+        UpdateSwimMovementState(actor, obj, dt);
         return 1;
     }
     return 0;
@@ -3454,7 +3454,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         case 2:
             break;
         }
-        AbandonGroundMovement(actor, obj);
+        ChooseGroundPose(actor, obj);
         return;
     }
 
@@ -3549,7 +3549,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                 }
 
                 if (!LaunchSweepFromActor(actor, obj, &nudge)) {
-                    AbandonGroundMovement(actor, obj);
+                    ChooseGroundPose(actor, obj);
                     return;
                 }
             }
@@ -3618,8 +3618,8 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
             obj->contact = hitOut;
             /* fallthrough */
         case GROUND_HEIGHT_FLOOR:
-        case GROUND_HEIGHT_PLATFORM:
-        case GROUND_HEIGHT_BOUNDED_PLATFORM:
+        case GROUND_HEIGHT_LIQUID:
+        case GROUND_HEIGHT_LAVA:
             obj->flags |= MODEL_LANDED;
             break;
         default:
@@ -3808,7 +3808,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
     obj->groundNode = NULL;
     JitterHeading(obj, 0.0f);
     if (!LaunchLedgeMarker(actor, obj, -1.0471976f, 1.0f, 2.0f)) {
-        AbandonGroundMovement(actor, obj);
+        ChooseGroundPose(actor, obj);
         if (obj->sfxEmitter != NULL) {
             ReleaseActor(actor->poolBackLink, obj->sfxEmitter);
             obj->sfxEmitter = NULL;
@@ -3821,7 +3821,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
  * @note Match: 100%
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
- * UpdateGroundSlideMovementState: advance and damp the velocity, find the
+ * UpdateSlopeSlideMovementState: advance and damp the velocity, find the
  * plane under the next position, re-seat the frame on it (or hand over to the
  * swing rotation state on a floor hit, or mark the kind 0x8000 without
  * ground) and recompute the slope acceleration. What differs is the ending.
@@ -3829,7 +3829,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
  * already 0x300; kind 29, unless it is already 0x700, fires event 0x1C on a
  * 0x400 surface and otherwise launches the marker with a spread scaled by how
  * fast the actor is moving (capped at 1). Otherwise a rest check falls back to
- * AbandonGroundMovement. The probe sweep closes the frame, except for a kind-0x13 level
+ * ChooseGroundPose. The probe sweep closes the frame, except for a kind-0x13 level
  * while the record's byte at +0x7B is 0x17.
  */
 void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
@@ -3879,8 +3879,8 @@ void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt
                     CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                     NormalizeVec3(&actor->rot[0]);
                 }
-                SetMovementPose(actor, MOVEMENT_POSE_SWING_ROTATE);
-                UpdateSwingRotationMovementState(actor, extra, dt);
+                SetMovementPose(actor, MOVEMENT_POSE_SWIM);
+                UpdateSwimMovementState(actor, extra, dt);
                 return;
             }
         }
@@ -3913,14 +3913,14 @@ void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt
     if (kind == MOVEMENT_POSE_SLIDE_GROUND_300 && surface != SURFACE_SLIDE_300) {
         JitterHeading(extra, 0.0f);
         if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
-            AbandonGroundMovement(actor, extra);
+            ChooseGroundPose(actor, extra);
         }
     } else if (kind == MOVEMENT_POSE_SLIDE_GROUND_700 && surface != SURFACE_SLIDE_700) {
         if (surface == SURFACE_SLIDE_400) {
             SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_400);
         } else {
             if (!HopOffGround(actor, extra)) {
-                AbandonGroundMovement(actor, extra);
+                ChooseGroundPose(actor, extra);
             }
         }
     } else {
@@ -3928,7 +3928,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt
         f32 accelSq = DotVec(&extra->moveAccel, &extra->moveAccel);
 
         if ((accelSq < 1e-07f && speedSq < 0.01f) || SURFACE_GRIP(extra->surface) == SURFACE_GRIP_MAX) {
-            AbandonGroundMovement(actor, extra);
+            ChooseGroundPose(actor, extra);
         }
     }
 
@@ -3942,7 +3942,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt
  * @note Match: 100%
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
- * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
+ * sibling of UpdateSkidMovementState. Each frame it advances the
  * velocity by the slope acceleration, damps it by a factor read from the low
  * byte of the ground kind (obj + 0x114), and finds the ground plane under the
  * next position. On a plane it solves the height there (RefineActorGroundY); a
@@ -3952,9 +3952,9 @@ void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt
  * along the normal) and the heading. Without ground it marks the kind
  * 0x8000. A rest check (small acceleration and speed, or a stop kind) or
  * leaving the 0x500 ground kind then launches the trail marker (event 0xA)
- * or falls back to AbandonGroundMovement, and the shared probe sweep closes the frame.
+ * or falls back to ChooseGroundPose, and the shared probe sweep closes the frame.
  */
-void UpdateGroundSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     Vec proj;
     Vec pos;
     f32 step;
@@ -4000,8 +4000,8 @@ void UpdateGroundSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt)
                     CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                     NormalizeVec3(&actor->rot[0]);
                 }
-                SetMovementPose(actor, MOVEMENT_POSE_SWING_ROTATE);
-                UpdateSwingRotationMovementState(actor, extra, dt);
+                SetMovementPose(actor, MOVEMENT_POSE_SWIM);
+                UpdateSwimMovementState(actor, extra, dt);
                 return;
             }
         }
@@ -4029,14 +4029,14 @@ void UpdateGroundSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt)
     if ((extra->surface & SURFACE_TYPE_MASK) != SURFACE_SLIDE_SLOPE) {
         JitterHeading(extra, 0.5235988f);
         if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
-            AbandonGroundMovement(actor, extra);
+            ChooseGroundPose(actor, extra);
         }
     } else {
         f32 velSq = DotVec(&extra->moveVelocity, &extra->moveVelocity);
         f32 accelSq = DotVec(&extra->moveAccel, &extra->moveAccel);
 
         if ((accelSq < 1e-07f && velSq < 0.001f) || SURFACE_GRIP(extra->surface) == SURFACE_GRIP_MAX) {
-            AbandonGroundMovement(actor, extra);
+            ChooseGroundPose(actor, extra);
         }
     }
 
@@ -4047,7 +4047,7 @@ void UpdateGroundSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt)
  * @note Size: 0xAE4
  * @note Match: 100%
  *
- * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
+ * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwimMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
  * shares their exact collision-dispatch tail verbatim.
  *
@@ -4093,7 +4093,7 @@ void UpdateGroundSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt)
  * at obj+0xf8, flipped when it runs against the tangent. The plane
  * intersection height is written into posAccum.y before RefineActorGroundY sees it.
  */
-void UpdateGroundProbeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
+void UpdateSlide400MovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Vec velAccum;
     f32 scale;
 
@@ -4229,7 +4229,7 @@ void UpdateGroundProbeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         if ((obj->surface & SURFACE_TYPE_MASK) != SURFACE_SLIDE_400) {
             if (obj->flags & MODEL_GROUND_DAMPED) {
                 if (!HopOffGround(actor, obj)) {
-                    AbandonGroundMovement(actor, obj);
+                    ChooseGroundPose(actor, obj);
                 }
             }
         } else {
@@ -4241,7 +4241,7 @@ void UpdateGroundProbeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
             ax += az * az;
             if ((ax < 1e-07f && velSq < 0.01f) ||
                 (SURFACE_GRIP(obj->surface) == SURFACE_GRIP_MAX)) {
-                AbandonGroundMovement(actor, obj);
+                ChooseGroundPose(actor, obj);
             }
         }
     }
@@ -4279,7 +4279,7 @@ static inline void PushOutOfWallAhead(Actor *actor, ModelExtraData *obj) {
  * The PS2 build calls its one out-of-line AlignActorToMotion there, as from
  * every other state. Flattening the shared helper instead matches here but
  * breaks UpdateJumpToFlyMovementState and
- * UpdateTrajectoryFallbackSearchMovementState. */
+ * UpdateFlightMovementState. */
 static inline void AlignActorToMotionDirect(Actor *actor, ModelExtraData *obj) {
     AttachPointSpan span;
     Mtx44 rotMtx;
@@ -4306,19 +4306,19 @@ static inline void SnapToItemIcon(Actor *actor) {
     }
 }
 
-/* DispatchActorMovementState, MOVEMENT_POSE_IDLE / MOVEMENT_POSE_RESTED. */
+/* DispatchFrogMovementState, MOVEMENT_POSE_IDLE / MOVEMENT_POSE_RESTED. */
 static inline void UpdateIdleMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     AdvanceAnimTimerAndEvaluate(actor, dt);
     RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
 }
 
-/* DispatchActorMovementState, MOVEMENT_POSE_CATAPULT_READY. */
+/* DispatchFrogMovementState, MOVEMENT_POSE_CATAPULT_READY. */
 static inline void UpdateCatapultReadyMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     extra->lavaBounces = 0;
     RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
 }
 
-/* DispatchActorMovementState, MOVEMENT_POSE_DESCEND_PROBING: steps along the
+/* DispatchFrogMovementState, MOVEMENT_POSE_DESCEND_PROBING: steps along the
  * track, turns toward the motion and probes the ground ahead. */
 static inline void UpdateDescendProbingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     Vec *node;
@@ -4336,14 +4336,14 @@ static inline void UpdateDescendProbingMovementState(Actor *actor, ModelExtraDat
 
     kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
     switch (kind) {
-    case PATH_GROUND_PLATFORM:
-        if (!(extra->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF) && GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
-            SetMovementPose(actor, MOVEMENT_POSE_DESCEND_WINDOW);
+    case PATH_GROUND_LIQUID:
+        if (!(extra->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF) && GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_LAVA)) {
+            SetMovementPose(actor, MOVEMENT_POSE_LAVA_DROP);
             goto turn;
         }
         /* fallthrough */
     case PATH_GROUND_PAST_PATH_END:
-        SetMovementPose(actor, MOVEMENT_POSE_DESCEND_BLEND);
+        SetMovementPose(actor, MOVEMENT_POSE_SPLASH_DOWN);
     turn:
         NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
         CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
@@ -4352,7 +4352,7 @@ static inline void UpdateDescendProbingMovementState(Actor *actor, ModelExtraDat
     }
 }
 
-/* DispatchActorMovementState, MOVEMENT_POSE_PATH_REPLAY. */
+/* DispatchFrogMovementState, MOVEMENT_POSE_PATH_REPLAY. */
 static inline void UpdatePathReplayMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     MotionSweep *track = extra->sweep;
     u16 cursor = track->pathCursor;
@@ -4370,7 +4370,7 @@ static inline void UpdatePathReplayMovementState(Actor *actor, ModelExtraData *e
     AlignActorToTrackSegment(actor, extra);
 }
 
-/* DispatchActorMovementState, MOVEMENT_POSE_ACTION_ANIM. */
+/* DispatchFrogMovementState, MOVEMENT_POSE_ACTION_ANIM. */
 static inline void UpdateActionAnimMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     Vec moved;
 
@@ -4394,7 +4394,7 @@ static inline void UpdateActionAnimMovementState(Actor *actor, ModelExtraData *e
 static inline void AddDistanceMoved(ModelExtraData *extra, f32 dist) {
     if (dist > kFloatEpsilon) {
         AddPlayerSlotFloatDelta(0, dist);
-        if (extra->pose == MOVEMENT_POSE_SWING_ROTATE) {
+        if (extra->pose == MOVEMENT_POSE_SWIM) {
             AddPlayerSlotFloatDelta(1, dist);
         }
     }
@@ -4416,8 +4416,8 @@ static inline void TallyDistanceMoved(Actor *actor, ModelExtraData *extra) {
  * Top-level per-state dispatcher for actor movement: switches on
  * `extra->pose` to one of ~30 movement-state
  * handlers, including the siblings UpdateBounceTrajectoryMovementState/
- * UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingTrajectoryMovementState/
- * UpdateGroundProbeMovementState/UpdateWallSplatMovementState.
+ * UpdateLaunchTrajectoryMovementState/UpdateLavaDropMovementState/UpdateSplashDownMovementState/UpdateSwimMovementState/UpdateHopOutMovementState/
+ * UpdateSlide400MovementState/UpdateWallSplatMovementState.
  *
  * On entry, if the actor is being rewound (MODEL_REWOUND), restores it
  * with RestoreActorSnapshot (from `AllocSnapshotRingSlot()`'s slot, or
@@ -4433,7 +4433,7 @@ static inline void TallyDistanceMoved(Actor *actor, ModelExtraData *extra) {
  * then dispatch on ProbePathGroundAhead's own classification" shape. Case 33 blends `self`'s
  * position toward a fixed target using `self->0x50/0x58`/`self->0x5C/
  * 0x64` weights, then runs the exact same collision-dispatch tail as
- * UpdateSwingRotationMovementState's own ending. After the switch, if the level has a
+ * UpdateSwimMovementState's own ending. After the switch, if the level has a
  * course event (`g_resolvedCourseHandle.courseEventId`) and the state is one of
  * 0x11/0x13/0x18/0x1E, accumulates dt into `extra->stateTime` and fires
  * `StartKeroEvent` once it crosses a threshold; if `extra->pose>=7`, checks
@@ -4444,7 +4444,7 @@ static inline void TallyDistanceMoved(Actor *actor, ModelExtraData *extra) {
  * to flag a sticky-error counter; finally releases `extra->sfxEmitter`'s pool
  * node once the state leaves 0x18/0x19.
  */
-void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+void DispatchFrogMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     s32 rewound;
     f32 whole;
 
@@ -4489,39 +4489,39 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
         break;
     case MOVEMENT_POSE_FLY_RISING:
     case MOVEMENT_POSE_FLY_FALLING:
-        UpdateTrajectoryFallbackSearchMovementState(actor, extra, dt);
+        UpdateFlightMovementState(actor, extra, dt);
         break;
     case MOVEMENT_POSE_LAND_PROBED:
     case MOVEMENT_POSE_LAND_PATH_END:
-        UpdateTrajectoryGroundNormalMovementState(actor, extra, dt);
+        UpdateLandingMovementState(actor, extra, dt);
         break;
     case MOVEMENT_POSE_RESTING:
     case MOVEMENT_POSE_LAVA_SINK:
-        UpdateTexturedSurfaceRollMovementState(actor, extra, dt);
+        UpdateRestingMovementState(actor, extra, dt);
         break;
     case MOVEMENT_POSE_JUMP_TO_FLY:
         UpdateJumpToFlyMovementState(actor, extra, dt);
         break;
     case MOVEMENT_POSE_SKID:
-        UpdateGroundLedgeProbeMovementState(actor, extra, dt);
+        UpdateSkidMovementState(actor, extra, dt);
         break;
 
     case MOVEMENT_POSE_DESCEND_PROBING:
         UpdateDescendProbingMovementState(actor, extra, dt);
         break;
 
-    case MOVEMENT_POSE_DESCEND_BLEND:
-        UpdateYBlendMovementState(actor, extra, dt);
+    case MOVEMENT_POSE_SPLASH_DOWN:
+        UpdateSplashDownMovementState(actor, extra, dt);
         break;
-    case MOVEMENT_POSE_DESCEND_WINDOW:
-        UpdateYWindowMovementState(actor, extra, dt);
+    case MOVEMENT_POSE_LAVA_DROP:
+        UpdateLavaDropMovementState(actor, extra, dt);
         break;
-    case MOVEMENT_POSE_SWING_ROTATE:
-        UpdateSwingRotationMovementState(actor, extra, dt);
+    case MOVEMENT_POSE_SWIM:
+        UpdateSwimMovementState(actor, extra, dt);
         break;
-    case MOVEMENT_POSE_SWING_HOP:
-    case MOVEMENT_POSE_SWING_HOP_RISE:
-        UpdateSwingTrajectoryMovementState(actor, extra, dt);
+    case MOVEMENT_POSE_HOP_OUT:
+    case MOVEMENT_POSE_HOP_OUT_RISE:
+        UpdateHopOutMovementState(actor, extra, dt);
         break;
     case MOVEMENT_POSE_LANDING_SEARCH:
         UpdateTrajectoryLandingSearchMovementState(actor, extra, dt);
@@ -4553,10 +4553,10 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
         AdvanceAnimTimerAndEvaluate(actor, dt);
         break;
     case MOVEMENT_POSE_SLIDE_SLOPE:
-        UpdateGroundSlideMovementState(actor, extra, dt);
+        UpdateSlopeSlideMovementState(actor, extra, dt);
         break;
     case MOVEMENT_POSE_SLIDE_GROUND_400:
-        UpdateGroundProbeMovementState(actor, extra, dt);
+        UpdateSlide400MovementState(actor, extra, dt);
         break;
 
     case MOVEMENT_POSE_ACTION_ANIM:
@@ -4566,7 +4566,7 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
 
     if (g_resolvedCourseHandle.courseEventId != 0) {
         u8 state = extra->pose;
-        if (state == MOVEMENT_POSE_DESCEND_BLEND || state == MOVEMENT_POSE_SWING_ROTATE || state == MOVEMENT_POSE_CONVEYOR || state == MOVEMENT_POSE_TUBE) {
+        if (state == MOVEMENT_POSE_SPLASH_DOWN || state == MOVEMENT_POSE_SWIM || state == MOVEMENT_POSE_CONVEYOR || state == MOVEMENT_POSE_TUBE) {
             f32 accum = extra->stateTime + dt;
 
             SplitFloatToFloat(&whole, accum);
@@ -4576,7 +4576,7 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                 if (extra->pose == MOVEMENT_POSE_CONVEYOR) {
                     idx = COURSE_EVENT_CONVEYOR_SECOND;
                 } else {
-                    idx = COURSE_EVENT_RIDE_SECOND;
+                    idx = COURSE_EVENT_SWIM_SECOND;
                     if (extra->pose == MOVEMENT_POSE_TUBE) {
                         idx = COURSE_EVENT_TUBE_POSE_SECOND;
                     }
@@ -4695,8 +4695,8 @@ static void TiltTowardUpright(Actor *actor) {
  *
  * Ground-probe "adopt/refine the actor's real Y position at `pos`"
  * helper shared by this whole ground/ledge-probe + swing-trajectory
- * cluster (UpdateGroundLedgeProbeMovementState, DispatchActorMovementState/
- * UpdateWallSplatMovementState, UpdateSwingTrajectoryMovementState all call it as
+ * cluster (UpdateSkidMovementState, DispatchFrogMovementState/
+ * UpdateWallSplatMovementState, UpdateHopOutMovementState all call it as
  * `RefineActorGroundY(actor, obj, pos, weight)`).
  *
  * If `obj->contact` (a cached collision-node pointer) is set, runs
@@ -4899,7 +4899,7 @@ void *FindGroundUnderActor(Actor *actor, ModelExtraData *obj, Vec *pos, Vec *out
  *    gravity (-9.81 * scale on Y) plus its projection on the up axis
  *    (AddProjectionVec), clears moveVelocity and fires event 0x19.
  */
-void AbandonGroundMovement(Actor *actor, ModelExtraData *obj) {
+void ChooseGroundPose(Actor *actor, ModelExtraData *obj) {
 
     g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
     StopSmokePuffs();
@@ -5030,14 +5030,14 @@ sel2_unrecognized: {
  * Otherwise fetches path point `pathCursor + kind` into `*pos`, lazily
  * builds a per-node local-to-world transform the first time this object is
  * touched (`obj->0 & 0x2000` guard, same `average 4 corners via kHalf then
- * BuildNodeLocalToWorldMtx/RotatePoint` idiom as DispatchActorMovementState's
- * own case 33/UpdateTrajectoryFallbackSearchMovementState's sibling copies, reading the
+ * BuildNodeLocalToWorldMtx/RotatePoint` idiom as DispatchFrogMovementState's
+ * own case 33/UpdateFlightMovementState's sibling copies, reading the
  * model's first shape record, `link->recordTable[0]`), combines `obj->probeOffset` (the just-built
  * transformed Vec3) with `*pos` into a local Vec3, then probes each
  * of the sweep's contacts' nodes at that point
  * with `ProbeNodeGroundHeight`. A floor or ceiling hit moves `*pos` onto the
  * hit height less `obj->collisionRadius` and returns PATH_GROUND_SOLID or
- * PATH_GROUND_PLATFORM from the hit node's flags; anything else continues the loop; falling off the end
+ * PATH_GROUND_LIQUID from the hit node's flags; anything else continues the loop; falling off the end
  * returns PATH_GROUND_NO_HIT.
  */
 PathGroundKind ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
@@ -5084,7 +5084,7 @@ PathGroundKind ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind,
                         continue;
                     }
 
-                    return (probe.node->flags & ACTOR_FLAG_PLATFORM) ? (s32) PATH_GROUND_PLATFORM : (s32) PATH_GROUND_SOLID;
+                    return (probe.node->flags & ACTOR_FLAG_LIQUID) ? (s32) PATH_GROUND_LIQUID : (s32) PATH_GROUND_SOLID;
                 }
                 case GROUND_PROBE_CEILING: {
                     if (hitOut != NULL) {
@@ -5095,9 +5095,9 @@ PathGroundKind ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind,
                     pos->y = probe.ceilY - obj->collisionRadius;
                     pos->z = probe.pos.z;
 
-                    if (probe.node->flags & ACTOR_FLAG_PLATFORM) {
+                    if (probe.node->flags & ACTOR_FLAG_LIQUID) {
                         if (probe.ceilY - vec.y <= 0.75f) {
-                            return PATH_GROUND_PLATFORM;
+                            return PATH_GROUND_LIQUID;
                         }
                     } else {
                         if (probe.ceilY - vec.y <= 0.5f) {
@@ -5251,7 +5251,7 @@ s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 r
     }
     result = FindSurfacesAboveAndBelow(&probe);
     if (result & 4) {
-        if (probe.platformY < nearest) {
+        if (probe.liquidY < nearest) {
             step = 0.5f;
             fraction = step;
             for (i = 0; i < 4; i++) {
@@ -5293,7 +5293,7 @@ s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 r
                     result = 1;
                     break;
                 }
-                if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0 || !(nearest < probe.platformY)) {
+                if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0 || !(nearest < probe.liquidY)) {
                     fraction -= 0.25f;
                 } else {
                     break;
@@ -5410,9 +5410,9 @@ s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
     }
 
     if (bits & 4) {
-        if (best < probe.platformY) {
-            best = probe.platformY;
-            if (probe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED) {
+        if (best < probe.liquidY) {
+            best = probe.liquidY;
+            if (probe.liquidNode->flags & ACTOR_FLAG_LAVA) {
                 code = 4;
             } else {
                 code = 2;
@@ -5498,8 +5498,8 @@ s32 FindGroundHeightWithOctree(Actor *actor, ModelExtraData *obj, f32 *heightOut
         code = 1;
         hit = probe.ceilNode;
     }
-    if ((bits & 4) && probe.platformY < obj->prevPos.y && best < probe.platformY) {
-        best = probe.platformY;
+    if ((bits & 4) && probe.liquidY < obj->prevPos.y && best < probe.liquidY) {
+        best = probe.liquidY;
         code = 2;
     }
     if (((Actor *) actor)->pos.y <= best && 0.25f + ((Actor *) actor)->pos.y > best) {
@@ -5560,8 +5560,8 @@ s32 FindGroundHeightFromActorPos(Actor *actor, ModelExtraData *obj, f32 *heightO
         code = 1;
         hit = probe.ceilNode;
     }
-    if ((bits & 4) && probe.platformY < obj->prevPos.y && best < probe.platformY) {
-        best = probe.platformY;
+    if ((bits & 4) && probe.liquidY < obj->prevPos.y && best < probe.liquidY) {
+        best = probe.liquidY;
         code = 2;
     }
     if (hitOut != NULL) {
@@ -5732,7 +5732,7 @@ s32 PickRewindRank(Actor *actor, s32 rank) {
  * the model's texture for its preset's throw kind (the model's first
  * texture plus the kind), when it has a preset. `actor` is unused.
  */
-void SetThrowKindTexture(Actor *actor, ModelExtraData *obj) {
+void SetFrogEnergyTexture(Actor *actor, ModelExtraData *obj) {
     PlayerKindPreset *preset = obj->preset;
 
     if (preset != NULL) {

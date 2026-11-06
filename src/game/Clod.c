@@ -8,7 +8,7 @@
 #include "game/PsVec.h"
 #include "game/ShapeSkinning.h"
 #include "game/Scene.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/fabsf.h"
 #include "game/Clod.h"
 #include "game/KeroVM.h"
@@ -252,7 +252,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
  * to 4. 4 waits for the carried actor to finish (flag 0x80000000), then hands
  * it back (state -1) and moves to 6. 5 restarts at 0. 6 waits for the trigger
  * (or for its `event` to reach a condition), runs event 0xC, lets the
- * carried actor go (AbandonGroundMovement) and moves to 7.
+ * carried actor go (ChooseGroundPose) and moves to 7.
  */
 void TickClod(Scene *scene, Actor *actor) {
     ClodExtraData *extra = actor->extraData;
@@ -304,7 +304,7 @@ void TickClod(Scene *scene, Actor *actor) {
         if (!(trigger->flags & ACTOR_FLAG_HAS_EVENT) || (((Actor *) extra->event)->shapeIndex & 0x80)) {
             StartActorEventFiber(trigger, CLOD_EVENT_LET_GO, &extra->event);
             actor->flags |= ACTOR_FLAG_SOLID;
-            AbandonGroundMovement(extra->carried, extra->carried->extraData);
+            ChooseGroundPose(extra->carried, extra->carried->extraData);
             extra->carried = NULL;
             extra->flags |= CLOD_FLAG_LET_GO;
             extra->state = CLOD_STATE_DONE;

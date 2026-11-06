@@ -15,7 +15,7 @@
 #include "game/LevelPlayerProximity.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ModelExtraData.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/Scene.h"
 #include "game/ChampionLevel.h"
 #include "game/TrigPoly.h"
@@ -151,7 +151,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     speedKick = RANDOM_SPREAD(sub->spreadSpeed);
     angleKick = RANDOM_SPREAD(sub->spreadAngle);
     GrantActivePlayerLaunchBoost();
-    ResetWalkerForLaunch(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
+    LaunchFrog(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
     sub->grabbed = 0;
     StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, SMUSHY_EVENT_THROWN);
 }

@@ -17,7 +17,7 @@
 #include "game/SoundPlayback.h"
 #include "game/StickWiggle.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/OctreeCollision.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/KeroVM.h"
@@ -355,7 +355,7 @@ static inline void LaunchSnakeCaptive(Actor **rec, SnakeState *st, u16 *idx, Vec
         dst->anchor.x = dx;
         dst->anchor.y = 0.0f;
         dst->anchor.z = dz;
-        ResetWalkerForLaunch(player, 0, st->launchSpeed, st->launchLift);
+        LaunchFrog(player, 0, st->launchSpeed, st->launchLift);
         st->playerHeld = 0U;
         {
             u16 count = g_currentSaveSlot->snakeEscapes;

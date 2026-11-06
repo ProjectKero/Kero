@@ -43,7 +43,7 @@ typedef struct TinyTeeBody {
     f32 unused28;                 /* 0x28: set to a random 0-120 by InitTinyTee, never read */
     f32 dirX;                     /* 0x2C */
     f32 dirZ;                     /* 0x30 */
-    f32 launchSpeed;              /* 0x34: ResetWalkerForLaunch's speed for the throw */
+    f32 launchSpeed;              /* 0x34: LaunchFrog's speed for the throw */
     f32 launchAngle;              /* 0x38: and its angle */
     f32 aimSpread;                /* 0x3C: random spread of the throw direction, radians */
     f32 speedSpread;              /* 0x40 */

@@ -12,7 +12,7 @@
 #include "game/ModelExtraData.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/EasingAndBasis.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/KeroVM.h"
@@ -290,7 +290,7 @@ static inline void TickTargetLetGo(Scene *scene, Actor *actor, TargetExtraData *
     if (extra->flags & TARGET_FLAG_ARMED) {
         HitBonusBubble(g_currentActor, extra->caught, &extra->caught->pos);
     }
-    AbandonGroundMovement(caught, caughtExtra);
+    ChooseGroundPose(caught, caughtExtra);
     extra->caught = NULL;
     StartActorEventFiber(actor, TARGET_EVENT_CATCH_OR_RELEASE, &extra->event);
     extra->timer = 0.0f;

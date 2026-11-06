@@ -16758,7 +16758,7 @@ entry_3:
   065D8  0x0032  OpPushLocal 2
   065DA  0x0019  OpPushImmediate16 33
   065DC  0x0019  OpPushImmediate16 2
-  065DE  0x02f6  native OpFireActorMovementEvent
+  065DE  0x02f6  native OpSetActorPose
   065DF  0x001d  OpDrop 2
   065E1  0x001c  OpPop
 L065E2:

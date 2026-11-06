@@ -12,7 +12,7 @@
 #include "game/CameraMatrices.h"
 #include "game/CarryExtraData.h"
 #include "game/ProjectileSweep.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
@@ -168,7 +168,7 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  * running the state machine again. SPIT waits the third duration, then runs
  * event 3, plays the fourth log and goes to REST; before that, at
  * 0.73333335f seconds with the player held, the player is shot out at a
- * random speed and yaw (its launch direction is set, ResetWalkerForLaunch)
+ * random speed and yaw (its launch direction is set, LaunchFrog)
  * and event 2 runs. REST rests 1.0f seconds. RESET plays the fourth log,
  * puts the actor back at its home and goes to WAITING.
  */
@@ -278,7 +278,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
                 RotatePoint(&launchDir, &launchDir, yawMtx.m);
                 part->anchor = launchDir;
-                ResetWalkerForLaunch(extra->carried, 0, speed, -0.7853982f);
+                LaunchFrog(extra->carried, 0, speed, -0.7853982f);
                 extra->carried = NULL;
                 extra->flags &= ~GRABBER_FLAG_HOLDING;
                 PlaySfxAtPositionB(SFX_CHOMP_THROW, &actor->pos, 100.0f);

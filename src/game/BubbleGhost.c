@@ -17,7 +17,7 @@
 #include "game/ActorAlloc.h"
 #include "game/AnimationNodeOps.h"
 #include "game/EasingAndBasis.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/GadgetPlayerRange.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
@@ -310,7 +310,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
             RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
             RotatePoint(&launchDir, &launchDir, yawMtx.m);
             part->anchor = launchDir;
-            ResetWalkerForLaunch(extra->carried, 0, speed, -0.87266463f);
+            LaunchFrog(extra->carried, 0, speed, -0.87266463f);
             extra->carried = NULL;
             StartActorEvent(actor, BUBBLE_GHOST_EVENT_LAUNCHED);
             id = GetTimedEventLogId(&g_timedEventLog, GetTrackerStep(&g_timedEventLog));

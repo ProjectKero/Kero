@@ -3613,7 +3613,7 @@ event_2(arg0, arg1) {
     if (arg1 < 0) {
         local_2 = ActiveFrog();
         StartScriptCameraBeside(local_2, arg0);
-        FireActorMovementEvent(local_2, 33);
+        SetActorPose(local_2, 33);
         do {
             Wait(1);
         } while (GetActorPose(local_2) == MOVEMENT_POSE_ACTION_ANIM);

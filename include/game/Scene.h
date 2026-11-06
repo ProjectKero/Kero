@@ -231,7 +231,7 @@ typedef struct Scene {
      * via SetActorPool, and PoolActor(g_scene->poolNodeListHead, actor)
      * links actors onto it (e.g. AllocActorFromKey). */
     struct Actor *poolNodeListHead;
-    /* +0x14: the ACTOR_FLAG_PLATFORM nodes DetachFlaggedSceneNodes took out of
+    /* +0x14: the ACTOR_FLAG_LIQUID nodes DetachFlaggedSceneNodes took out of
      * the tree - walked by FindSurfacesAboveAndBelow (after detachedTableNodes)
      * and FindFirstGroundHit. LoadStateScene zeroes it alongside
      * detachedTableNodes/spawnQueueBHead/spawnQueueAHead at load time. */
@@ -261,7 +261,7 @@ typedef struct Scene {
     Actor *focusNode;
     /* +0x2C: an inline pointer array stored in the struct itself, not a
      * separate allocation: OpSetSceneCollisionActor stores an actor into slot `slot`. Slot [0] is read back by
-     * UpdateGroundProbeMovementState, which reads a float at +0x8 of the
+     * UpdateSlide400MovementState, which reads a float at +0x8 of the
      * pointee. The element count is unknown. */
     void *collisionActors[1];
     u8 pad30[0xC]; /* unknown; possibly the rest of collisionActors */

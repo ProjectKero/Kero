@@ -13,7 +13,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
         ModelExtraData *extra = actor->extraData;
 
         result = 0;
-        if ((s32) extra->pose >= MOVEMENT_POSE_LAUNCH_LOCKED && (s32) extra->pose <= MOVEMENT_POSE_SWING_HOP_RISE) {
+        if ((s32) extra->pose >= MOVEMENT_POSE_LAUNCH_LOCKED && (s32) extra->pose <= MOVEMENT_POSE_HOP_OUT_RISE) {
             result = 1;
         }
     } else {

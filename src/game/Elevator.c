@@ -12,7 +12,7 @@
 #include "game/PsVec.h"
 #include "game/ModelExtraData.h"
 #include "game/Scene.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/UnitAxes.h"
 #include "game/CameraMatrices.h"
 #include "game/SoundPlayback.h"
@@ -148,7 +148,7 @@ static inline void TickElevatorUnloadWait(Scene *scene, Actor *actor, ElevatorEx
 
         RotYToMtx44(launch.m, 3.1415927f * extra->launchAngle / 180.0f);
         RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
-        ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
+        LaunchFrog(held, 0, extra->launchSpeed, -0.7853982f);
         extra->held = NULL;
         StartElevatorStep(actor, ELEVATOR_EVENT_THROWN, extra, ELEVATOR_STATE_UNLOADED);
     }
@@ -198,7 +198,7 @@ static inline void TickElevatorNextWaypoint(Scene *scene, Actor *actor, Elevator
  * ARRIVED runs event 1, keys the voice off and plays a sound (UNLOAD_WAIT).
  * UNLOAD_WAIT waits 1.0f seconds and then lets go of the held actor with a
  * launch whose direction is turned by `launchAngle` degrees about the up axis
- * (ResetWalkerForLaunch at `launchSpeed`), runs event 2 and goes to UNLOADED;
+ * (LaunchFrog at `launchSpeed`), runs event 2 and goes to UNLOADED;
  * UNLOADED runs event 3 (WAIT_PLAYER_GONE); WAIT_PLAYER_GONE waits for the level
  * player to be gone, then sets the waypoint back before the first
  * (NEXT_WAYPOINT); NEXT_WAYPOINT steps `cur` and `next` along

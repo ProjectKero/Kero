@@ -155,8 +155,8 @@ enum SfxId {
     SFX_LAND_ROUGH_GROUND = 0x14E,           /* landing on ground kinds 0x200, 0x800 and 0xA00; Lavatron teleporter entry */
     SFX_MOVEMENT_LOOP = 0x14F,
     SFX_SPARKLE_FLASH = 0x150,
-    SFX_WAYPOINT_EVENT = 0x152,              /* Dipsy's is 0x153 */
-    SFX_WAYPOINT_EVENT_DIPSY = 0x153,
+    SFX_FROG_SWIM = 0x152,              /* Dipsy's is 0x153 */
+    SFX_FROG_SWIM_DIPSY = 0x153,
     SFX_FROG_LET_GO_BIRD_WHALE = 0x154,      /* Dino Bird and Flying Whale let the frog go */
     SFX_ITEM_USE_GUARD_GROUP = 0x155,        /* items: Frog-Guard, Super-Spring, Frocket, Scuba-Frog, Rock */
     SFX_ITEM_USE_WING_GROUP = 0x156,         /* items: Wing, Insta-Ice, Fly-Bye, De-Bouncer, Lucky Plaque */

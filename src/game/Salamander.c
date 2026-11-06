@@ -16,7 +16,7 @@
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"
 #include "game/GroundHeightProbes.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
 #include "game/ShapeSkinning.h"
@@ -264,7 +264,7 @@ static s32 StepSalamanderPutDown(Scene *scene, Actor *actor, SalamanderExtraData
     {
       pair.itemIcon->flags &= ~ACTOR_FLAG_HIDDEN;
     }
-    ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
+    LaunchFrog(child, 0, 3.0f, -0.43633232f);
     state->rider = 0;
     ((ModelExtraData *) child->extraData)->sweep->angle = -1.0471976f;
     state->flags &= ~SALAMANDER_FLAG_CARRYING;
@@ -281,14 +281,14 @@ static inline Actor *GetSalamanderBody(SalamanderExtraData *state) {
     return state->owner;
 }
 
-/* Whether `player` is rolling (MOVEMENT_POSE_DESCEND_BLEND or SWING_ROTATE) within reach of the point
+/* Whether `player` is rolling (MOVEMENT_POSE_SPLASH_DOWN or SWING_ROTATE) within reach of the point
  * just ahead of the creature's mouth. */
 static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
     Vec ahead;
     u8 pose;
 
     ScaleAddVec(&ahead, &GetSalamanderBody(state)->rot[2], 1.2f, &GetSalamanderBody(state)->pos);
-    if (SquareDistXZ(&player->pos, &ahead) < 1.44f && ((pose = ((ModelExtraData *) player->extraData)->pose) == MOVEMENT_POSE_SWING_ROTATE || pose == MOVEMENT_POSE_DESCEND_BLEND)) {
+    if (SquareDistXZ(&player->pos, &ahead) < 1.44f && ((pose = ((ModelExtraData *) player->extraData)->pose) == MOVEMENT_POSE_SWIM || pose == MOVEMENT_POSE_SPLASH_DOWN)) {
         return TRUE;
     }
     return FALSE;
@@ -434,7 +434,7 @@ static inline f32 XZDistanceBetween(Vec *a, Vec *b) {
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. WAITING waits for the player to come within 1.2 units in front
- * of it in the pose of a fall (MOVEMENT_POSE_DESCEND_BLEND or SWING_ROTATE) and takes it: the creature goes
+ * of it in the pose of a fall (MOVEMENT_POSE_SPLASH_DOWN or SWING_ROTATE) and takes it: the creature goes
  * to TURN when the player is facing the way it faces, and otherwise straight
  * to CARRY (StepSalamanderCarry). TURN turns to the player for 0.4 seconds,
  * then CARRY. WALK walks the carried player to `target` and, when it is

@@ -24,7 +24,7 @@
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/ProjectileSweep.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/PoolNodeList.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/AlignedMtx44.h"
@@ -1286,7 +1286,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             CollectSweepHits(&level->sweep);
         }
 
-        SetThrowKindTexture(channel, channel->extraData);
+        SetFrogEnergyTexture(channel, channel->extraData);
         CopySceneSlotView(scene, 1, 0);
 
         level->aimCharge = 0.0f;
@@ -1568,7 +1568,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if (level->flags & LEVEL_FLAG_WHIFF) {
             SetCharacterReaction(rec, 5);
             kind = 6;
-            StartWalkerSweep(frog, &level->sweep, &level->shot);
+            StartWhiffShot(frog, &level->sweep, &level->shot);
             soundEvent = SFX_LAUNCH;
         } else if (level->shot.power < 0.25f) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
@@ -1599,7 +1599,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 kind = 2;
                 soundEvent = SFX_LAUNCH;
             }
-            StartWalkerSweepUnscaled(frog, &level->sweep, &level->shot);
+            StartFrogShot(frog, &level->sweep, &level->shot);
         }
 
         {
@@ -3507,7 +3507,7 @@ s32 UseStockedItem(s32 kind) {
             level->sweep.maxSpeed = level->sweep.speed;
             {
                 Actor *channel = rec->frog;
-                SetThrowKindTexture(channel, channel->extraData);
+                SetFrogEnergyTexture(channel, channel->extraData);
             }
             return 1;
         }
@@ -3532,7 +3532,7 @@ s32 UseStockedItem(s32 kind) {
             level->sweep.maxSpeed = level->sweep.speed;
             {
                 Actor *channel = rec->frog;
-                SetThrowKindTexture(channel, channel->extraData);
+                SetFrogEnergyTexture(channel, channel->extraData);
             }
             return 1;
         }
@@ -3548,7 +3548,7 @@ s32 UseStockedItem(s32 kind) {
             level->sweep.maxSpeed = level->sweep.speed;
             {
                 Actor *channel = rec->frog;
-                SetThrowKindTexture(channel, channel->extraData);
+                SetFrogEnergyTexture(channel, channel->extraData);
             }
             return 1;
         }
@@ -3609,7 +3609,7 @@ s32 UseStockedItem(s32 kind) {
  *
  * Ends stocked item `id` if it is the active one (g_levelData->activeItem,
  * set by UseStockedItem): sets it to -1 and returns 1; otherwise returns 0.
- * ResetWalkerForLaunch ends Super-Spring (9) this way.
+ * LaunchFrog ends Super-Spring (9) this way.
  */
 s32 CancelActiveItem(s32 id) {
     if (g_levelData->activeItem == id) {
@@ -3750,7 +3750,7 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
  * @note Match: 100%
  *
  * Counts a frame the player's frog spends below the course's out-of-bounds
- * height (DispatchActorMovementState checks it per course); on the third,
+ * height (DispatchFrogMovementState checks it per course); on the third,
  * the shot is lost (LEVEL_FLAG_SHOT_LOST). Does nothing while a round is
  * ending (LEVEL_FLAGS_ROUND_ENDING). The turn setup resets the count.
  */

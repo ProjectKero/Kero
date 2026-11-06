@@ -516,7 +516,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
  * If the level's sparkNode exists, starts its flash task (particleTasks[1])
  * at `actor`'s position: timer 0.75f, emitAccum 0, bit 0x4 of its flags
  * cleared; returns 1. Otherwise returns 0. Called by
- * UpdateYBlendMovementState.
+ * UpdateSplashDownMovementState.
  */
 s32 StartSparkleFlash(Actor *actor) {
     Actor *outer = g_levelData->sparkNode;

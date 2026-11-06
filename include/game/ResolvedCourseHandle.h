@@ -71,7 +71,7 @@ typedef Vec CourseZoneRecord;
  *    `b` argument by the aim/turn dispatch handlers, Attract Mode, Stroke
  *    Play and the world hub menus - the same event/
  *    hit-reaction id EatFly and CheckObjectTrigger pass.
- *    DispatchActorMovementState gates a timed event accumulator on it
+ *    DispatchFrogMovementState gates a timed event accumulator on it
  *    being set.
  *  - sceneRenderParam: an `s32`, copied into `scene->0x8` by LoadStateScene only -
  *    pointer/handle-shaped, meaning unknown.
@@ -176,7 +176,7 @@ extern ResolvedCourseHandle g_resolvedCourseHandle;
  * COURSE_EVENT_TUBE_RIDE_SECOND). */
 typedef enum CourseEventMessage {
     COURSE_EVENT_START = 0,                /* a turn starts (value: turns taken); in the world hub, a menu popup closed (value: its result) */
-    COURSE_EVENT_RIDE_SECOND = 1,          /* each second in MOVEMENT_POSE_DESCEND_BLEND or MOVEMENT_POSE_SWING_ROTATE */
+    COURSE_EVENT_SWIM_SECOND = 1,          /* each second in MOVEMENT_POSE_SPLASH_DOWN or MOVEMENT_POSE_SWIM */
     COURSE_EVENT_FROG_IN = 2,              /* the frog is in the hole */
     COURSE_EVENT_CONVEYOR_SECOND = 3,      /* each second on a conveyor belt */
     COURSE_EVENT_DINO_BIRD_RIDE = 4,       /* every two seconds riding a dino bird */

@@ -9,7 +9,7 @@
 #include "game/CarryExtraData.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/KeroVM.h"
 #include "game/SwitchExtraData.h"
 #include "game/SwitchList.h"
@@ -173,7 +173,7 @@ static inline void TickSwitchWaitEvent(Scene *scene, Actor *actor, SwitchExtraDa
         NormalizeVec3(&rod->rot[2]);
         CrossVec(&rod->rot[1], &rod->rot[2], &rod->rot[0]);
         NormalizeVec3(&rod->rot[0]);
-        AbandonGroundMovement(extra->rod, extra->rod->extraData);
+        ChooseGroundPose(extra->rod, extra->rod->extraData);
         extra->rod = NULL;
         extra->state = SWITCH_STATE_WAIT_PLAYER_GONE;
     }
@@ -199,7 +199,7 @@ static inline void TickSwitchWaitPlayerGone(Scene *scene, Actor *actor, SwitchEx
  * goes to 2. State 2 raises it back the same way; at the end the rod sits
  * 0.02f above and event 7 runs (kept in `event`), state 3. State 3
  * waits for that event, then runs event 2, gives the rod its value, turns
- * the rod to face along the ground and lets go of it (AbandonGroundMovement), state 4.
+ * the rod to face along the ground and lets go of it (ChooseGroundPose), state 4.
  * State 4 waits for the level player to be gone and resets to 0.
  */
 void TickSwitch(Scene *scene, Actor *actor) {

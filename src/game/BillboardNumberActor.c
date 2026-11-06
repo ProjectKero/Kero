@@ -244,7 +244,7 @@ BOOL IsBonusBubbleUnpopped(Actor *actor) {
  * the actor has ACTOR_FLAG_FLICKER a flicker runs, and in each even half of
  * it a new random angle is picked. An event bubble
  * (ACTOR_CODE_EVENT_BONUS_BUBBLE) also fires its event (-1) once the level
- * player, in MOVEMENT_POSE_SWING_ROTATE, comes within its radius (on the
+ * player, in MOVEMENT_POSE_SWIM, comes within its radius (on the
  * ground plane), but only if the active player can dive (ABILITY_FLAG_DIVE)
  * or is using ITEM_SCUBA_FROG. BONUS_BUBBLE_POPPING counts `timer` to 1 and
  * then hides it (BONUS_BUBBLE_GONE): the pop takes a second.
@@ -281,7 +281,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             extra->bits &= ~BONUS_BUBBLE_BITS_FLICKER_ODD;
             extra->flickerTime = 0.0f;
         }
-        if (actor->subtype == ACTOR_CODE_EVENT_BONUS_BUBBLE && player != NULL && ((ModelExtraData *) player->extraData)->pose == MOVEMENT_POSE_SWING_ROTATE) {
+        if (actor->subtype == ACTOR_CODE_EVENT_BONUS_BUBBLE && player != NULL && ((ModelExtraData *) player->extraData)->pose == MOVEMENT_POSE_SWIM) {
             LevelData *level = g_levelData;
             s32 event;
 

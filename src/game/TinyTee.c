@@ -36,7 +36,7 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "game/MotionSweep.h"
 #include "game/ActorPool.h"
 #include "game/ShapeSkinning.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/Scene.h"
 #include "game/TrigPoly.h"
 #include "game/KeroVM.h"
@@ -291,7 +291,7 @@ static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *b
     }
     spreadA = RANDOM_SPREAD(body->speedSpread);
     spreadB = RANDOM_SPREAD(body->angleSpread);
-    ResetWalkerForLaunch(player, 0, body->launchSpeed + spreadA, body->launchAngle + spreadB);
+    LaunchFrog(player, 0, body->launchSpeed + spreadA, body->launchAngle + spreadB);
     body->state = TINY_TEE_STATE_REST;
     body->restTimer = 1.0f;
     actor->flags &= ~ACTOR_FLAG_SOLID;

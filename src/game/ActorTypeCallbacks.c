@@ -22,7 +22,7 @@
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/ParticleTask.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/ShapeSkinning.h"
 #include "game/ModelExtraData.h"
 #include "game/ModelPose.h"
@@ -79,7 +79,7 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
         UpdateFollowerActor(actor, extra, scene->frameDt);
         break;
     case MODEL_MODE_MOVER:
-        DispatchActorMovementState(actor, extra, scene->frameDt);
+        DispatchFrogMovementState(actor, extra, scene->frameDt);
         break;
     case MODEL_MODE_SNAP_ANIM_3:
     case MODEL_MODE_SNAP_ANIM_5:

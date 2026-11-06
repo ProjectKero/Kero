@@ -12,7 +12,7 @@
 #include "game/ModelExtraData.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Scene.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/KeroVM.h"
 #include "game/SquareTarget.h"
 #include "game/ActorCode.h"
@@ -95,7 +95,7 @@ static inline void TickSquareTargetWaiting(Scene *scene, Actor *actor, SquareTar
 /* TickSquareTarget, SQUARE_TARGET_STATE_WAIT_EVENT. */
 static inline void TickSquareTargetWaitEvent(Scene *scene, Actor *actor, SquareTargetExtraData *extra) {
     if (extra->event == NULL) {
-        AbandonGroundMovement(extra->held, extra->held->extraData);
+        ChooseGroundPose(extra->held, extra->held->extraData);
         extra->held = NULL;
         extra->state = SQUARE_TARGET_STATE_WAIT_PLAYER_GONE;
         return;
@@ -114,7 +114,7 @@ static inline void TickSquareTargetWaitEvent(Scene *scene, Actor *actor, SquareT
             extra->state = SQUARE_TARGET_STATE_RAISE_BUBBLE;
             return;
         }
-        AbandonGroundMovement(extra->held, extra->held->extraData);
+        ChooseGroundPose(extra->held, extra->held->extraData);
         extra->state = SQUARE_TARGET_STATE_WAIT_PLAYER_GONE;
         return;
     }
@@ -131,7 +131,7 @@ static inline void TickSquareTargetRaiseBubble(Scene *scene, Actor *actor, Squar
     held = extra->held;
     if (finished) {
         HitBonusBubble(extra->bubble, held, &held->pos);
-        AbandonGroundMovement(held, held->extraData);
+        ChooseGroundPose(held, held->extraData);
         extra->state = SQUARE_TARGET_STATE_WAIT_PLAYER_GONE;
         return;
     }

@@ -9,7 +9,7 @@
 #include "game/GameState.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3Math.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/AllocAnimationNode.h"
 #include "game/KeroVM.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -139,7 +139,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  *
  * Once the wave's angle passes pi while the rider is still held (`flags`
  * bit 0), fires event 3, sets the rider's sweep anchor to its facing on the
- * ground plane, launches it (ResetWalkerForLaunch, at -pi/4) and lets it go.
+ * ground plane, launches it (LaunchFrog, at -pi/4) and lets it go.
  *
  * Every frame it rocks the actor about `axis` by a fading oscillation
  * (two nested SinPoly calls) scaled by `swingAngle`, turning the basis it
@@ -172,7 +172,7 @@ s32 TickLilyPadWobble(Scene *scene, Actor *actor, LilyPadExtraData *rec) {
             sub->anchor.x = linked->rot[2].x;
             sub->anchor.y = 0.0f;
             sub->anchor.z = linked->rot[2].z;
-            ResetWalkerForLaunch(linked, 0, rec->launchSpeed, -0.7853982f);
+            LaunchFrog(linked, 0, rec->launchSpeed, -0.7853982f);
             rec->flags &= ~LILY_PAD_FLAG_RIDER_ATTACHED;
             rec->rider = NULL;
         }
@@ -284,7 +284,7 @@ static inline void TickLilyPadRelease(Scene *scene, Actor *actor, LilyPadExtraDa
         riderRecord->anchor.x = rider->rot[2].x;
         riderRecord->anchor.y = 0.0f;
         riderRecord->anchor.z = rider->rot[2].z;
-        ResetWalkerForLaunch(rider, 0, extra->launchSpeed, -0.7853982f);
+        LaunchFrog(rider, 0, extra->launchSpeed, -0.7853982f);
         extra->flags &= 0xFFFE;
         extra->rider = NULL;
     }
@@ -341,7 +341,7 @@ static inline void TickLilyPadSettle(Scene *scene, Actor *actor, LilyPadExtraDat
  * frog and flings it, by the state in its extra data, one helper per state
  * (as in the PS2 build). SWING_BACK swings the rider back
  * the other way until the settle time is up, then fires event 2 and goes to
- * RELEASE. RELEASE lets the rider go (event 3, ResetWalkerForLaunch), then rocks the
+ * RELEASE. RELEASE lets the rider go (event 3, LaunchFrog), then rocks the
  * actor with a fading oscillation until its time is up and goes to SETTLE.
  * SETTLE turns the actor back to the basis it started with, fires event 4
  * and goes to IDLE.
@@ -382,7 +382,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
  * `SetMovementPose(mover, MOVEMENT_POSE_CARRIED)`, computes a normalized rotation axis (a real
  * Gekko paired-single cross-product shuffle between `mover`'s and
  * `target`'s own position deltas and `g_unitAxes[1]`, same idiom as
- * game/ActorMovement.c's own documented cross-product
+ * game/FrogMovement.c's own documented cross-product
  * block) into `target`'s own `+0x28/+0x2c/+0x30`, then picks a base
  * angle (+-pi/2, via a dot-product-style sign test against `target`'s
  * own `+0x44/+0x48/+0x4c` and the cross-product's own pre-normalize

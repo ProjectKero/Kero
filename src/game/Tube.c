@@ -7,7 +7,7 @@
 #include "game/Actor.h"
 #include "game/Vec3Math.h"
 #include "game/CatmullRomSpline.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
@@ -157,7 +157,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
             offset.y = 0.0f;
             offset.z = direction.z;
             NormalizeVec3(&offset);
-            StartWalkerLaunch(player, &offset, 0.5f * (path->speed * DotVec(&offset, &direction)),
+            LaunchFrogAlong(player, &offset, 0.5f * (path->speed * DotVec(&offset, &direction)),
                               0.5f * (path->speed * DotVec(&g_unitAxes[1], &direction)));
             path->flags &= ~PATH_FLAG_RIDER_ON;
             path->cooldown = 1.0f;

@@ -11,7 +11,7 @@
  * the shot record at ctx+0x300 of the golf-style modes (0x160 bytes): a
  * launch (speed, elevation, heading, from `origin`), the arc it makes
  * (`path`, `landing`) and what that touches (`touchedNodes`, `contacts`).
- * ResetWalkerForLaunch sets one up, CollectSweepHits collects what it hits. Only the
+ * LaunchFrog sets one up, CollectSweepHits collects what it hits. Only the
  * fields those touch are named. */
 typedef struct MotionSweep {
     f32 speed;                 /* +0x00 */

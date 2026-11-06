@@ -159,7 +159,7 @@ Lowest to highest:
   inside an expanded body wait for the next pass. So a wrapper helper puts
   its callee's objects one pass later, after every other first-level
   expansion. Choosing which call sites go through a wrapper reorders inline
-  objects between sites (UpdateTrajectoryFallbackSearchMovementState:
+  objects between sites (UpdateFlightMovementState:
   AdvanceTrackCursorAtVia called directly, StandUpright via a
   StandUprightInPose helper at two sites, 53 -> 0).
 - **Inline argument substitution** (`CInline_IsTrivialExpression`): a
@@ -336,8 +336,8 @@ Lowest to highest:
   `node_positions.py` (single moves, `--inline-groups`) and a joint move of
   two blocks narrow it to a window. "Number X between A and B" usually
   means one call one inline pass earlier or later: write a helper's body out
-  at the call site, or add a one-line wrapper (DispatchActorMovementState,
-  UpdateTrajectoryGroundNormalMovementState).
+  at the call site, or add a one-line wrapper (DispatchFrogMovementState,
+  UpdateLandingMovementState).
 - Three rules that matched TestCapsuleNodeVsCorners (read from the source):
   IroCSE drops an available direct load of a local only on a def of it or a
   store/call/asm, while a load through a loop-hoisted pointer dies on any
@@ -395,7 +395,7 @@ Lowest to highest:
   newest first; an inline helper's locals are newer than every declared
   local. So moving code out of a helper moves its locals' slots: keep a
   local in a helper, or declare a competing local earlier (a top-of-function
-  `f32 whole;` fixed DispatchActorMovementState's last 4 words).
+  `f32 whole;` fixed DispatchFrogMovementState's last 4 words).
 
 ## Open cases
 

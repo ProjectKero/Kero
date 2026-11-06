@@ -74,7 +74,7 @@ typedef struct SlimyBody {
     u8 randomizeLaunch;      /* 0x1F: set by SetSlimyLaunchParams: the launch gets random spreads */
     f32 launchDirX;         /* 0x20: the heading the player is launched along */
     f32 launchDirZ;         /* 0x24 */
-    f32 launchSpeed;          /* 0x28: ResetWalkerForLaunch's speed argument */
+    f32 launchSpeed;          /* 0x28: LaunchFrog's speed argument */
     f32 launchAngle;          /* 0x2C: its angle argument, radians */
     f32 directionSpread;      /* 0x30: random turn of the launch heading, +/- radians */
     f32 speedSpread;          /* 0x34: random +/- added to launchSpeed */
@@ -94,7 +94,7 @@ typedef struct SlimyBody {
     u8 pad50[4];
     f32 holdDirX;           /* 0x70: unit direction from the player to the actor when held; never read */
     f32 holdDirZ;           /* 0x74 */
-    f32 bounceSpeed;        /* 0x78: ResetWalkerForLaunch speed of the bounce off its top (SetSlimyBounceSpeed) */
+    f32 bounceSpeed;        /* 0x78: LaunchFrog speed of the bounce off its top (SetSlimyBounceSpeed) */
     f32 pullLimit;          /* 0x7C: the most `pull` gets; 0.2 once the player is on top */
     struct Actor *copy;     /* 0x80: the duplicate actor made from the owner */
     struct Actor *child;    /* 0x84: its AllocShapeFramesAnimation child */

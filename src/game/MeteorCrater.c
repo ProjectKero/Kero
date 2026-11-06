@@ -29,7 +29,7 @@
 #include "game/EasingAndBasis.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/KeroVM.h"
 #include "game/UnitAxes.h"
 #include "dolphin/gx/GXStruct.h"
@@ -188,14 +188,14 @@ static inline void TickMeteorCraterLaunch(Scene *scene, Actor *actor, MeteorCrat
             return;
         }
         if (extra->launchAngle == -1) {
-            ResetWalkerForLaunch(held, 0, 3.0f, -1.0471976f);
+            LaunchFrog(held, 0, 3.0f, -1.0471976f);
         } else {
             Mtx44 rot;
 
             sweep = ((ModelExtraData *) held->extraData)->sweep;
             RotYToMtx44(rot, 3.1415927f * extra->launchAngle / 180.0f);
             RotatePoint(&sweep->anchor, &g_unitAxes[2], rot);
-            ResetWalkerForLaunch(held, 0, extra->launchSpeed, -1.0471976f);
+            LaunchFrog(held, 0, extra->launchSpeed, -1.0471976f);
         }
         extra->held = NULL;
         extra->state = METEOR_CRATER_STATE_EVENT_6;
@@ -228,7 +228,7 @@ static inline void TickMeteorCraterReset(Scene *scene, Actor *actor, MeteorCrate
  * 4.0f seconds event 4 runs, a sound plays and the state goes to 2.
  * State 2 shows the marker again with event 5 and then, once that event is
  * over, launches the held player (at `launchAngle` degrees when that is not
- * -1) by ResetWalkerForLaunch and goes to 3; 3 runs event 6 and 4 resets.
+ * -1) by LaunchFrog and goes to 3; 3 runs event 6 and 4 resets.
  */
 void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;

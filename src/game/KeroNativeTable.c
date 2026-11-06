@@ -512,7 +512,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpGetPrevGameStateIndex, /* 0x2F3 */
     OpSetActorShapeHidden, /* 0x2F4 */
     OpStartScriptCameraBeside, /* 0x2F5 */
-    OpFireActorMovementEvent, /* 0x2F6 */
+    OpSetActorPose, /* 0x2F6 */
     OpGetActorPose, /* 0x2F7 */
     OpTryPickUpItem, /* 0x2F8 */
     OpPlayStreamTrackAndShowLocalizedMessage, /* 0x2F9 */

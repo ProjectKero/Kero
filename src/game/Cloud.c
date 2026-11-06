@@ -26,7 +26,7 @@
 #include "game/ShapeSkinning.h"
 #include "game/ModelExtraData.h"
 #include "game/Scene.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/KeroVM.h"
 #include "game/ActorCode.h"
 #include "game/ActorAlloc.h"
@@ -148,7 +148,7 @@ static inline f32 SegmentLengthSq(Vec *segment) {
  * 0x40000000; script event 1), the far one to LAUNCH (animation 0x10, a
  * sound by the kind, event 3). LAUNCH launches the player along the track
  * segment its walker is on, at 20.0f times the segment length
- * (StartWalkerLaunch), and lets go of it (LAUNCHED). LAUNCHED returns to
+ * (LaunchFrogAlong), and lets go of it (LAUNCHED). LAUNCHED returns to
  * WAITING when no round is ending and the player is gone, or repeats the
  * near grab. GRAB_EVENTS runs events 2 and 4 and goes to RELEASE; RELEASE
  * puts the player back in pose 6 and lets go (WAIT_PLAYER_GONE), which waits
@@ -206,7 +206,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
             dir.z = -player->rot[2].z;
             segment = &((Vec *) walker->path->data)[walker->pathCursor];
             length = FastSqrt(SegmentLengthSq(segment));
-            StartWalkerLaunch(player, &dir, 20.0f * length, -0.1f);
+            LaunchFrogAlong(player, &dir, 20.0f * length, -0.1f);
             extra->phase = CLOUD_PHASE_LAUNCHED;
             extra->held = 0;
             break;

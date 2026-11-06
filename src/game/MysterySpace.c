@@ -28,7 +28,7 @@
 #include "game/CarryExtraData.h"
 #include "game/GameState.h"
 #include "game/PlainMtx44.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/ParticleEffectPresets.h"
 #include "perlin/noise.h"
 #include "dolphin/gx/GXEnum.h"
@@ -367,7 +367,7 @@ static inline void TickMysterySpaceSettle(Scene *scene, Actor *actor, MysterySpa
 /* TickMysterySpace, MYSTERY_SPACE_STATE_RELEASE. */
 static inline void TickMysterySpaceRelease(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
     StartActorEvent(actor, MYSTERY_SPACE_EVENT_RELEASE);
-    AbandonGroundMovement(extra->target, extra->target->extraData);
+    ChooseGroundPose(extra->target, extra->target->extraData);
     extra->target = NULL;
     actor->flags |= ACTOR_FLAG_DISABLED;
 }
@@ -405,7 +405,7 @@ static inline void TickMysterySpaceReset(Scene *scene, Actor *actor, MysterySpac
  * balloon towards the camera. 4: the model turns about the vertical for
  * 4.0f seconds, a sound playing partway. 5-7 step on (the model is
  * hidden again at 6, with event 3). 8: event 4, lets the player go
- * (AbandonGroundMovement) and stops ticking (flag 0x20000000). 9 un-hides the balloon
+ * (ChooseGroundPose) and stops ticking (flag 0x20000000). 9 un-hides the balloon
  * once the level has no player; 10 puts it back to its start. Except while
  * popped, in modes 1 and 2 the balloon bobs about its home on perlin noise
  * during states 0-2.

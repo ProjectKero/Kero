@@ -514,7 +514,7 @@
 499 OpGetPrevGameStateIndex
 500 OpSetActorShapeHidden
 501 OpStartScriptCameraBeside
-502 OpFireActorMovementEvent
+502 OpSetActorPose
 503 OpGetActorPose
 504 OpTryPickUpItem
 505 OpPlayStreamTrackAndShowLocalizedMessage

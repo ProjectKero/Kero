@@ -7,7 +7,7 @@
 typedef enum ModelActorMode {
     MODEL_MODE_INERT = 0,               /* does nothing each frame */
     MODEL_MODE_WALKER = 1,              /* a character walking and idling (UpdateActorWalker) */
-    MODEL_MODE_MOVER = 2,               /* the frog's movement state machine (DispatchActorMovementState) */
+    MODEL_MODE_MOVER = 2,               /* the frog's movement state machine (DispatchFrogMovementState) */
     MODEL_MODE_SNAP_ANIM_3 = 3,         /* goes back to animation 0 if another is playing */
     MODEL_MODE_INERT_4 = 4,             /* does nothing each frame */
     MODEL_MODE_SNAP_ANIM_5 = 5,         /* as SNAP_ANIM_3 */

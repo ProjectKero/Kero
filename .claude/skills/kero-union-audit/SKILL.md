@@ -66,7 +66,7 @@ FloatUvRect's unused word/float views, and PlayerState's
   `caughtPos`/`origin`: check whether the two names belong to different
   actors (the owner and its path) before collapsing.
 - Casts back to a variable's own type, e.g. `((Actor *) hitNode)` in
-  `src/game/ActorMovement.c`. Find them with `grep -rnE '\(\(Actor \*\)
+  `src/game/FrogMovement.c`. Find them with `grep -rnE '\(\(Actor \*\)
   [a-z]\w*\)'` and check each variable's declared type.
 - `Scene.h`'s camera unions (0x35C on) overlay per-camera-status fields.
   These are likely real; confirm per status before touching them.

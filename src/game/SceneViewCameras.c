@@ -14,7 +14,7 @@
 #include "game/OctreeCollision.h"
 #include "game/Mtx44.h"
 #include "game/SceneCamera.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/ActorTreeOps.h"
 #include "game/ModelNodeDraw.h"
 #include "game/fabsf.h"

@@ -10,7 +10,7 @@
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/Mtx44.h"
@@ -238,7 +238,7 @@ static inline void AimLaunchPadHeld(LaunchPadExtraData *ctx, f32 *scale, PlainMt
  * is moved along `aim`; while it still has range to go the aim is turned (an
  * eased fraction of the yaw and the pitch, as a rotation about X then Y)
  * and the held actor basis follows it. When the range is covered the
- * held actor is launched along `aim` by StartWalkerLaunch with a speed and
+ * held actor is launched along `aim` by LaunchFrogAlong with a speed and
  * angle worked out from the aim, its bubbles' launch angle is set from the
  * pitch, event 7 runs and the launch pad goes to state 5. Each bubble that is level
  * with the held actor and has a zero counter byte hits it (HitBonusBubble).
@@ -271,7 +271,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             fire.z = ctx->aim.z;
             length = factor * ComputeDistance3D(&fire.x);
             NormalizeVec3(&fire);
-            StartWalkerLaunch(held, &fire, 1.5f * length, -(factor * dot));
+            LaunchFrogAlong(held, &fire, 1.5f * length, -(factor * dot));
             ((ModelExtraData *) held->extraData)->sweep->angle = 3.1415927f * -ctx->pitch / 180.0f;
             StartLaunchPadStep(actor, LAUNCH_PAD_EVENT_FIRE, ctx, LAUNCH_PAD_STATE_LET_GO);
             return 0;

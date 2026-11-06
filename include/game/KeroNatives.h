@@ -8,7 +8,7 @@
 
 void OpGetActorPose(KeroFiber *dest, s32 *stack);
 
-void OpFireActorMovementEvent(KeroFiber *dest, s32 *stack);
+void OpSetActorPose(KeroFiber *dest, s32 *stack);
 
 void OpStartScriptCameraBeside(KeroFiber *record, s32 *stack);
 void OpSetActorShapeHidden(KeroFiber *record, s32 *stack);

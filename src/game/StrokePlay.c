@@ -41,7 +41,7 @@
 #include "game/SetActorRotFromMtxColumns.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/PadRumble.h"
 #include "game/ActorWalker.h"
 #include "game/TextBanner.h"
@@ -1664,7 +1664,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         if (lv->flags & LEVEL_FLAG_WHIFF) {
             SetCharacterReaction(rec, 5);
             kind = 6;
-            StartWalkerSweep(anim, &level->sweep, &level->shot);
+            StartWhiffShot(anim, &level->sweep, &level->shot);
             soundEvent = SFX_LAUNCH;
         } else if (level->shot.power < 0.25f) {
             lv->flags |= LEVEL_FLAG_WEAK_LAUNCH;
@@ -1689,7 +1689,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 kind = 2;
                 soundEvent = SFX_LAUNCH;
             }
-            StartWalkerSweepUnscaled(anim, &level->sweep, &level->shot);
+            StartFrogShot(anim, &level->sweep, &level->shot);
         }
 
         {
@@ -1830,7 +1830,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
             break;
 
-        case MOVEMENT_POSE_SWING_ROTATE:
+        case MOVEMENT_POSE_SWIM:
         case MOVEMENT_POSE_CONVEYOR:
             if (actor->status != 0x11) {
                 StartSceneViewCloseOrbit(actor, anim);
@@ -1839,8 +1839,8 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
         case MOVEMENT_POSE_CARRIED:
         case MOVEMENT_POSE_LAUNCH:
-        case MOVEMENT_POSE_SWING_HOP:
-        case MOVEMENT_POSE_SWING_HOP_RISE:
+        case MOVEMENT_POSE_HOP_OUT:
+        case MOVEMENT_POSE_HOP_OUT_RISE:
         case MOVEMENT_POSE_SKID:
             if (!(lv->flags & LEVEL_FLAG_FOLLOW_CAMERA)) {
                 lv->flags |= LEVEL_FLAG_FOLLOW_CAMERA;
@@ -1865,7 +1865,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         case MOVEMENT_POSE_LAND_PROBED:
         case MOVEMENT_POSE_LAND_PATH_END:
         case MOVEMENT_POSE_DESCEND_PROBING:
-        case MOVEMENT_POSE_DESCEND_BLEND:
+        case MOVEMENT_POSE_SPLASH_DOWN:
             if (!(lv->flags & LEVEL_FLAG_REBOUND_CAMERA)) {
                 lv->flags = (lv->flags & ~LEVEL_FLAG_FOLLOW_CAMERA) | LEVEL_FLAG_REBOUND_CAMERA;
                 StartSceneViewRebound(actor, anim);

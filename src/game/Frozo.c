@@ -11,7 +11,7 @@
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"
 #include "game/ProjectileSweep.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/ShapeSkinning.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/SoundPlayback.h"
@@ -98,7 +98,7 @@ void AddFrozoBonusBubble(Actor *actor, Actor *bubble) {
  * anchor of the target's own sweep (its extra data's +0x110), normalizes
  * it (`NormalizeVec3`), computes a launch speed from that sweep's gravity
  * scale (`CalcProjectileSpeed(15.0f, -0.96f, sweep->0x10)`), fires
- * `ResetWalkerForLaunch(target, 0, speed, -0.96f)`, clears `extra->0x1c`,
+ * `LaunchFrog(target, 0, speed, -0.96f)`, clears `extra->0x1c`,
  * forwards event 7 to the owner (flags bit `0x800000` gate), clears owner
  * flags bit `0x4`, advances to FROZO_STATE_WAIT_PLAYER_GONE, clears 2 bits
  * (`0x8`/`0x4`) of `g_levelData->0x4`, and returns.
@@ -132,7 +132,7 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
         SubVecXZ(&sweep->anchor, &target->pos, &rec->model->pos);
         NormalizeVec3(&sweep->anchor);
         speed = CalcProjectileSpeed(15.0f, -DEG_TO_RAD(55.0f), sweep->gravityScale);
-        ResetWalkerForLaunch(target, 0, speed, -DEG_TO_RAD(55.0f));
+        LaunchFrog(target, 0, speed, -DEG_TO_RAD(55.0f));
 
         rec->target = NULL;
         StartActorEvent(rec->model, FROZO_EVENT_THROWN);

@@ -33,7 +33,7 @@
 #include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/FastSqrt.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "game/OctreeCollision.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/KeroVM.h"
@@ -625,7 +625,7 @@ static inline void LaunchPlayerFromSlimy(Actor **player, SlimyBody *body, Actor 
         savedSpeed += RANDOM_SPREAD(body->speedSpread);
         savedAngle += RANDOM_SPREAD(body->angleSpread);
     }
-    ResetWalkerForLaunch(*player, 0, savedSpeed, savedAngle);
+    LaunchFrog(*player, 0, savedSpeed, savedAngle);
 }
 
 /* SLIMY_STATE_HELD: holds the player while it stays on the Slimy; lets go (WAIT_ON_TOP_RESTING)
@@ -725,7 +725,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 if (FindNearestNodeAndStoreResult(g_scene->octree, &player->pos, &height) != 0) {
                     player->pos.y = height;
                 }
-                ResetWalkerForLaunch(player, 0, 2.0f, -1.0f);
+                LaunchFrog(player, 0, 2.0f, -1.0f);
                 child3 = body->child;
                 copy2 = body->copy;
                 body->state = SLIMY_STATE_UNUSED_21;
@@ -770,7 +770,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 if (FindNearestNodeAndStoreResult(g_scene->octree, &player->pos, &pullStep) != 0) {
                     player->pos.y = pullStep;
                 }
-                ResetWalkerForLaunch(player, 0, body->bounceSpeed, -1.0f);
+                LaunchFrog(player, 0, body->bounceSpeed, -1.0f);
                 body->holdingPlayer = 0U;
                 body->stateTimer = 1.0f;
                 body->state = SLIMY_STATE_SETTLING;
@@ -848,7 +848,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->stateTimer = 0.0f;
                 playerSweep->anchor.x = -playerSweep->anchor.x;
                 playerSweep->anchor.z = -playerSweep->anchor.z;
-                ResetWalkerForLaunch(player, 0, 2.0f, -0.7f);
+                LaunchFrog(player, 0, 2.0f, -0.7f);
                 body->state = SLIMY_STATE_PULLED;
                 body->holdingPlayer = 0U;
                 PlaySfxAtPositionB(SFX_SLIMY_APPEAR, &actor->pos, 20.0f);

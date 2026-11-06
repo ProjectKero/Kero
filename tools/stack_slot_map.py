@@ -1,6 +1,6 @@
 """Pair retail's and our stack offsets for one function.
 
-    python tools/stack_slot_map.py game/ActorMovement UpdateJumpToFlyMovementState
+    python tools/stack_slot_map.py game/FrogMovement UpdateJumpToFlyMovementState
 
 For every instruction that differs only in an `N(r1)` / `r1, N` offset,
 prints `retail X ours Y xCOUNT`, sorted by retail offset. A block of rows

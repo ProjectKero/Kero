@@ -11,7 +11,7 @@
 
 /* Launches the walker's motion sweep at `angle` over `radius`; nonzero when
  * the sweep found a landing. */
-static inline s32 LaunchSwingSweep(Actor *actor, ModelExtraData *obj, f32 radius, f32 angle) {
+static inline s32 LaunchHopOutSweep(Actor *actor, ModelExtraData *obj, f32 radius, f32 angle) {
     MotionSweep *marker = obj->sweep;
 
     marker->angle = angle;
@@ -27,7 +27,7 @@ static inline s32 LaunchSwingSweep(Actor *actor, ModelExtraData *obj, f32 radius
  * and its lifetime `range`; returns whether the marker was accepted and the
  * event fired. */
 static inline s32 LaunchLedgeMarker(Actor *actor, ModelExtraData *obj, f32 range, f32 spread, f32 base) {
-    if (LaunchSwingSweep(actor, obj, spread * MTRandomFloat() + base, range)) {
+    if (LaunchHopOutSweep(actor, obj, spread * MTRandomFloat() + base, range)) {
         SetMovementPose(actor, 0xA);
         return 1;
     }

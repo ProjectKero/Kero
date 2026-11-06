@@ -40,7 +40,7 @@ typedef struct LilyPadExtraData {
     Vec axis;              /* 0x28: the swing axis */
     u16 state;             /* 0x34: a LilyPadState */
     u16 flags;             /* 0x36: LILY_PAD_FLAG_* */
-    f32 launchSpeed;       /* 0x38: the fling's ResetWalkerForLaunch speed when the rider is let go (InitLilyPad's first float) */
+    f32 launchSpeed;       /* 0x38: the fling's LaunchFrog speed when the rider is let go (InitLilyPad's first float) */
     f32 duration;          /* 0x3C: seconds the swing lasts */
     f32 settleDuration;    /* 0x40: seconds the swing back lasts */
     f32 swingAngle;        /* 0x44: total turn about the axis */

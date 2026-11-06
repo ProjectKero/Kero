@@ -78,7 +78,7 @@
 #include "game/ChampionIntro.h"
 #include "game/PsVec.h"
 #include "game/MathConstants.h"
-#include "game/ActorMovement.h"
+#include "game/FrogMovement.h"
 #include "dolphin/gx/GXStruct.h"
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/DrawItemList.h"
@@ -4262,7 +4262,7 @@ void OpStartScriptCameraBeside(KeroFiber *record, s32 *stack) {
  *
  * Calls SetMovementPose(stack[-2], stack[-1]).
  */
-void OpFireActorMovementEvent(KeroFiber *dest, s32 *stack) {
+void OpSetActorPose(KeroFiber *dest, s32 *stack) {
     SetMovementPose((Actor *) stack[-2], stack[-1]);
 }
 
