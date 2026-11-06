@@ -1865,7 +1865,7 @@ static inline f32 SweepContactTime(f32 nX, f32 nZ, f32 refOffX, f32 refOffZ, f32
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 99.19% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
+ * @note Match: 99.64% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
  * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
@@ -1889,9 +1889,9 @@ s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f
     f32 radiusSq;
     f32 edgeZ;
     f32 side;
-    f32 dZ;
-    f32 distSq;
     f32 dX;
+    f32 distSq;
+    f32 dZ;
     f32 proj;
 
     BuildNodeWorldAabbCorners(quad, node, scratch.m);
