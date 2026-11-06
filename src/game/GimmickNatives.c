@@ -610,7 +610,7 @@ void OpFindNthChildOfType(KeroFiber *dest, s32 *stack) {
  * angles converted from degrees to radians), and marks every particle free
  * (age -1).
  */
-void InitTaskFromSpawnTemplate(void *task, EmitterTemplate *tmpl) {
+void InitTaskFromSpawnTemplate(ParticleEmitter *task, EmitterTemplate *tmpl) {
     ParticleEmitter *t = task;
     s32 i;
 
@@ -661,7 +661,7 @@ void InitTaskFromSpawnTemplate(void *task, EmitterTemplate *tmpl) {
     t->colorBEnd[3] = tmpl->colorBEnd[3];
 
     for (i = 0; i < t->header.count; i++) {
-        ((ParticleEmitter *) task)->channelParticles[i].age = -1.0f;
+        task->channelParticles[i].age = -1.0f;
     }
 }
 

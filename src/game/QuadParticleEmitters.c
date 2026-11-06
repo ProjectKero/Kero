@@ -175,6 +175,7 @@ s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
  * channel-param calls (channels 0 and 2) instead of 1.
  */
 s32 SetParticleQuadBlendState(void *ctx) {
+    ParticleEmitter *emitter = ctx;
     s32 tmp;
 
     GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &tmp);
@@ -183,17 +184,17 @@ s32 SetParticleQuadBlendState(void *ctx) {
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
 
-    if (((ParticleEmitter *) ctx)->header.vertexArray == 0) {
-        BindTexture(((ParticleEmitter *) ctx)->header.textureName);
+    if (emitter->header.vertexArray == 0) {
+        BindTexture(emitter->header.textureName);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
     } else {
         BindTexture(NO_TEXTURE);
 
-        if ((((ParticleEmitter *) ctx)->header.texture + 0x10000) == 0xFFFF) {
-            ResolveParticleTaskManagerTexture(ctx, ((ParticleEmitter *) ctx)->header.textureName);
+        if ((emitter->header.texture + 0x10000) == 0xFFFF) {
+            ResolveParticleTaskManagerTexture(ctx, emitter->header.textureName);
         }
 
-        SetTexObjByIndex(0, ((ParticleEmitter *) ctx)->header.texture);
+        SetTexObjByIndex(0, emitter->header.texture);
         SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -212,7 +213,7 @@ s32 SetParticleQuadBlendState(void *ctx) {
     }
 
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleEmitter *) ctx)->header.flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (emitter->header.flags >> 0xD) & 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -233,6 +234,7 @@ s32 SetParticleQuadBlendState(void *ctx) {
  * had switched it off.
  */
 void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
+    ParticleEmitter *emitter = item;
     AlignedMtx44 cameraMtx;
     AlignedMtx44 worldMtx;
     f32 in[4][3];
@@ -244,10 +246,10 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
     s32 i;
     TaskParticle *p;
 
-    if (((ParticleEmitter *) item)->liveCount > 0) {
+    if (emitter->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetParticleQuadBlendState(item);
-        if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (emitter->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -255,13 +257,13 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        if (((ParticleEmitter *) item)->header.vertexArray == 0) {
+        if (emitter->header.vertexArray == 0) {
             GXSetArray(GX_VA_TEX0, g_quadParticleFullUvs, 4);
         } else {
-            GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleEmitter *) item)->header.vertexArray], 4);
+            GXSetArray(GX_VA_TEX0, g_ringUvRows[emitter->header.vertexArray], 4);
         }
-        p = ((ParticleEmitter *) item)->particles;
-        for (i = 0; i < ((ParticleEmitter *) item)->header.count; i++, p++) {
+        p = emitter->particles;
+        for (i = 0; i < emitter->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 packed = QuantizedColor(p->color);
                 if (p->roll) {
@@ -277,7 +279,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(in, s, s);
                 }
-                if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
+                if (emitter->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;

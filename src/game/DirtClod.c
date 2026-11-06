@@ -236,6 +236,7 @@ static inline s32 SetBillboardBlendState(ParticleEmitter *task, DirtClodExtraDat
  * alpha one while it draws; Z is written when the task is PARTICLE_TASK_Z_WRITE.
  */
 void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
+    ParticleEmitter *emitter = item;
     s32 fogWasOn;
     AlignedMtx44 cameraMtx;
     AlignedMtx44 worldMtx;
@@ -247,10 +248,10 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
 
     owner = **(Actor ***) node;
 
-    if (((ParticleEmitter *) item)->liveCount > 0) {
+    if (emitter->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetBillboardBlendState(item, owner->extraData);
-        if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (emitter->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -258,8 +259,8 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
         FlushChannelState();
-        p = ((ParticleEmitter *) item)->particles;
-        for (i = 0; i < ((ParticleEmitter *) item)->header.count; i++, p++) {
+        p = emitter->particles;
+        for (i = 0; i < emitter->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 PackedColor color;
 
@@ -280,7 +281,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(in, s, s);
                 }
-                if (((ParticleEmitter *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
+                if (emitter->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;

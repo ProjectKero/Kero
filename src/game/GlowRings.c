@@ -226,18 +226,19 @@ void DrawFadingTube(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
  * a four-sided tube (DrawFadingTube).
  */
 void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
+    ParticleEmitter *emitter = rawItem;
     AlignedMtx44 mtx;
     f32 age;
     f32 fade;
     f32 blend;
     s32 fog;
 
-    if (((ParticleEmitter *) rawItem)->timer > 0.0f) {
-        age = 0.5f * (2.0f - ((ParticleEmitter *) rawItem)->timer);
+    if (emitter->timer > 0.0f) {
+        age = 0.5f * (2.0f - emitter->timer);
         Mtx44Identity(mtx.m);
-        mtx.m[3][0] = ((ParticleEmitter *) rawItem)->pos.x;
-        mtx.m[3][1] = ((ParticleEmitter *) rawItem)->pos.y;
-        mtx.m[3][2] = ((ParticleEmitter *) rawItem)->pos.z;
+        mtx.m[3][0] = emitter->pos.x;
+        mtx.m[3][1] = emitter->pos.y;
+        mtx.m[3][2] = emitter->pos.z;
         SetChannelMtx(RS_MTX_MODEL, mtx.m);
         fog = BeginAdditiveParticleDraw(rawItem);
         fade = EvaluatePackedCurve(g_glowRing0Fade, 4, age);

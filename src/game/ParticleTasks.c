@@ -178,6 +178,7 @@ done:
  * BeginAdditiveParticleDraw and SetParticleQuadBlendState before binding.
  */
 void ResolveParticleTaskManagerTexture(void *ctx, s32 slot) {
+    ParticleEmitter *emitter = ctx;
     ParticleTaskManager *manager = g_particleTaskManager;
     TextureCacheEntry *texture;
     s32 result;
@@ -191,7 +192,7 @@ void ResolveParticleTaskManagerTexture(void *ctx, s32 slot) {
         result = -1;
     }
 
-    ((ParticleEmitter *) ctx)->header.texture = result;
+    emitter->header.texture = result;
 }
 
 /**

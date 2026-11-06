@@ -616,7 +616,8 @@ void ConfigurePlayerChaseEffect(void *task) {
  * the emitter's node on the level's player first.
  */
 s32 TickPlayerChasePreset(void *task, f32 dt) {
-    ((ParticleEmitter *) task)->header.bounds->pos = (g_levelData->player)->pos;
+    ParticleEmitter *emitter = task;
+    emitter->header.bounds->pos = (g_levelData->player)->pos;
     return TickPresetEmitter(task, dt, InitPlayerChasePreset);
 }
 

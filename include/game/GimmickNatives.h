@@ -293,7 +293,7 @@ void OpStartElectricBall(KeroFiber *dest, s32 *stack);
 void OpInitElectricBall(KeroFiber *dest, s32 *stack);
 void OpEmpty471(KeroFiber *record, s32 *stack);
 void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, s32 *stack);
-void InitTaskFromSpawnTemplate(void *task, struct EmitterTemplate *tmpl);
+void InitTaskFromSpawnTemplate(struct ParticleEmitter *task, struct EmitterTemplate *tmpl);
 void OpFindNthChildOfType(KeroFiber *dest, s32 *stack);
 
 /* The `n`th (from 0) child of `parent` whose type is `type`, or NULL. */

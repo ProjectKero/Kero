@@ -232,6 +232,7 @@ BOOL SpawnRipple(f32 *v) {
  * adds to what is there while it draws.
  */
 void DrawRippleQuads(SceneView *view, Actor *node, void *item) {
+    RipplePool *pool = item;
     AlignedMtx44 channelMtx;
     s32 fogWasOn;
     GXColor packed;
@@ -241,7 +242,7 @@ void DrawRippleQuads(SceneView *view, Actor *node, void *item) {
     s32 i;
     RippleParticle *p;
 
-    if (((RipplePool *) item)->liveCount > 0) {
+    if (pool->liveCount > 0) {
         Mtx44Identity(channelMtx.m);
         SetChannelMtx(RS_MTX_MODEL, channelMtx.m);
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
@@ -250,8 +251,8 @@ void DrawRippleQuads(SceneView *view, Actor *node, void *item) {
         }
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
         BindTexture(NO_TEXTURE);
-        if (((RipplePool *) item)->header.texture == -1U) {
-            ResolveParticleTaskManagerTexture(item, ((RipplePool *) item)->header.textureName);
+        if (pool->header.texture == -1U) {
+            ResolveParticleTaskManagerTexture(item, pool->header.textureName);
         }
         SetSlotOption(0, 1, 2);
         SetSlotOption(0, 2, 2);
@@ -271,8 +272,8 @@ void DrawRippleQuads(SceneView *view, Actor *node, void *item) {
         SetSlotOption(2, 6, 0);
         SetSlotOption(3, 1, 1);
         SetSlotOption(3, 4, 1);
-        SetTexObjByIndex(0, ((RipplePool *) item)->header.texture);
-        SetTexObjByIndex(1, ((RipplePool *) item)->header.texture);
+        SetTexObjByIndex(0, pool->header.texture);
+        SetTexObjByIndex(1, pool->header.texture);
         SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -294,8 +295,8 @@ void DrawRippleQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX1, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        p = ((RipplePool *) item)->particles;
-        for (i = 0; i < ((RipplePool *) item)->header.count; i++, p++) {
+        p = pool->particles;
+        for (i = 0; i < pool->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 f32 b;
                 f32 a;
