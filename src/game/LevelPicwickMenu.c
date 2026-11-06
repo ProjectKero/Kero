@@ -1080,35 +1080,35 @@ static inline void BeginMarkerBoardQuads(void) {
     FlushChannelState();
 }
 
-/* The level's texture cache entry `index`. */
-static inline TextureCacheEntry *GetLevelTexture(s32 index) {
-    return &g_levelData->textures[index];
+/* Draws stocked item `item`'s icon in slot `i` of the stocked-items row at `board`. */
+static inline void DrawStockedItemIcon(void *screen, f32 *board, s32 i, s32 item, f32 boardW, f32 boardH, f32 depth) {
+    s32 x = (s32) board[0] + i * 0x43;
+    s32 y = (s32) board[4] + 0x28;
+
+    SetTexturedQuadState(1);
+    DrawQuadAtCorners(&g_picwickMenuIcons[item], 1, x + 0x17, y - 0x18, x + 0x47, y + 0x18);
 }
 
-/* The x position of party slot `slot`'s frog marker. */
-static inline s32 GetFrogMarkerX(LevelPicwickMenuState *screen, s32 slot) {
-    return (s32) screen->pairs[4][0].current + slot * 0x43;
-}
-
-/* Draws the frog marker of party slot `slot` over its frame. */
-static inline void DrawFrogMarker(LevelPicwickMenuState *screen, s32 slot, s32 frogKind) {
+/* Draws frog `frog`'s marker in party slot `slot` of the frog row at `board`. */
+static inline void DrawFrogMarker(void *screen, f32 *board, s32 slot, s32 frog, f32 boardW, f32 boardH, f32 depth) {
+    TextureCacheEntry *texSlot;
     s32 x;
     s32 y;
-    TextureCacheEntry *texSlot;
 
-    x = GetFrogMarkerX(screen, slot);
-    y = screen->pairs[4][1].current;
-    texSlot = GetLevelTexture(frogKind + 0xC);
+    x = (s32) board[0] + slot * 0x43;
+    y = (s32) board[4] + 0x25;
+    texSlot = &g_levelData->textures[frog + 0xD];
+
     EnableBlendingA();
     BindTexture(texSlot->boundIndex);
     SetTexturedQuadState(1);
-    DrawQuadAtCorners(&g_picwickMenuCornerRectA, 1, x - 0x31, y + 9, x + 7, y + 0x41);
+    DrawQuadAtCorners(&g_picwickMenuCornerRectA, 1, x - 0x31, y - 0x1C, x + 7, y + 0x1C);
 }
 
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 99.94% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The in-level Picwick menu, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateLevelPicwickMenu takes
@@ -1134,7 +1134,6 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
     f32 boardH = actor->viewportHeight;
     TextureCacheEntry *entry;
     s32 i;
-    s32 x, y;
 
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
@@ -1162,14 +1161,12 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
-    {
-        TextureCacheEntry *slot4 = GetResourceSlot(4);
-        if (slot4->handle == -1) {
-            LoadTextureCacheEntry(slot4, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
-        }
-        EnableBlendingA();
-        BindTexture(slot4->boundIndex);
+    entry = GetResourceSlot(4);
+    if (entry->handle == -1) {
+        LoadTextureCacheEntry(entry, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
     }
+    EnableBlendingA();
+    BindTexture(entry->boundIndex);
     BeginMarkerBoardQuads();
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
@@ -1183,14 +1180,12 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
         }
     }
 
-    {
-        TextureCacheEntry *slot3 = GetResourceSlot(3);
-        if (slot3->handle == -1) {
-            LoadTextureCacheEntry(slot3, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
-        }
-        EnableBlendingA();
-        BindTexture(slot3->boundIndex);
+    entry = GetResourceSlot(3);
+    if (entry->handle == -1) {
+        LoadTextureCacheEntry(entry, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
     }
+    EnableBlendingA();
+    BindTexture(entry->boundIndex);
     BeginMarkerBoardQuads();
 
     for (i = 0; i < 8; i++) {
@@ -1200,45 +1195,38 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
         }
     }
 
+    entry = GetResourceSlot(6);
+    if (entry->handle == -1) {
+        LoadTextureCacheEntry(entry, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
+    }
+
+    /* The active player's stocked items. */
     {
-        TextureCacheEntry *slot6 = GetResourceSlot(6);
-        PlayerState *player;
+        PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
 
-        if (slot6->handle == -1) {
-            LoadTextureCacheEntry(slot6, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
-        }
-
-        /* The active player's stocked items. */
-        player = &g_levelData->playerStates[g_levelData->activePlayer];
         for (i = 0; i < 5; i++) {
             s32 code = player->stockedItems[i];
             if (code != 0) {
                 EnableBlendingA();
-                BindTexture(slot6->boundIndex);
-                x = (s32) screen->pairs[3][0].current + i * 0x43;
-                y = screen->pairs[3][1].current;
-                SetTexturedQuadState(1);
-                DrawQuadAtCorners(&g_picwickMenuIcons[code - 1], 1,
-                    x + 0x17, y + 0x10, x + 0x47, y + 0x40);
+                BindTexture(entry->boundIndex);
+                DrawStockedItemIcon(screen, &screen->pairs[3][0].current, i, code - 1, boardW, boardH, 9999.0f);
             }
         }
     }
 
+    entry = &g_levelData->textures[2];
+    BeginMarkerBoardQuads();
+
+    /* The active player's frogs, each over a frame. */
     {
-        LevelData *level = GetLevelData();
+        PlayerState *activeState = &g_levelData->playerStates[g_levelData->activePlayer];
 
-        BeginMarkerBoardQuads();
-
-        /* The active player's frogs, each over a frame. */
-        {
-            PlayerState *activeState = &g_levelData->playerStates[g_levelData->activePlayer];
-            for (i = 5; i < 8; i++) {
-                s32 frogKind = activeState->frogIds[i - 5];
-                if (frogKind != 0) {
-                    EnableBlendingA();
-                    BindTexture(level->textures[2].boundIndex);
-                    DrawFrogMarker(screen, i - 4, frogKind);
-                }
+        for (i = 5; i < 8; i++) {
+            s32 frogKind = activeState->frogIds[i - 5];
+            if (frogKind != 0) {
+                EnableBlendingA();
+                BindTexture(entry->boundIndex);
+                DrawFrogMarker(screen, &screen->pairs[4][0].current, i - 4, frogKind - 1, boardW, boardH, 9999.0f);
             }
         }
     }
