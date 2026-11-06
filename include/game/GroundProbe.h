@@ -11,7 +11,9 @@
  * the single-node probe); the probe fills in the surfaces it finds above
  * and below that point.
  */
-/* What FindSurfacesAboveAndBelow returns: which of the probe's surfaces it found. */
+/* What FindSurfacesAboveAndBelow and FindFirstGroundHit return: which of the
+ * probe's surfaces they found. ProbeNodeGroundHeight returns just one of
+ * GROUND_PROBE_FLOOR or GROUND_PROBE_CEILING (0 for no hit). */
 #define GROUND_PROBE_FLOOR 0x1    /* floorY, floorNode */
 #define GROUND_PROBE_CEILING 0x2  /* ceilY, ceilNode */
 #define GROUND_PROBE_PLATFORM 0x4 /* platformY, platformNode */

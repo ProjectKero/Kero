@@ -1670,7 +1670,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
                         }
 
                         switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
-                        case 2:
+                        case PATH_GROUND_PLATFORM:
                             SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                             break;
                         }
@@ -1679,10 +1679,10 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
 
                     if (ACTOR_IS_PROBED_SOLID(((Actor *) hitNode)->flags)) {
                         switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
-                        case 1:
+                        case PATH_GROUND_SOLID:
                             SetMovementPose(actor, MOVEMENT_POSE_LAND_PROBED);
                             break;
-                        case 2:
+                        case PATH_GROUND_PLATFORM:
                             SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                             break;
                         }
@@ -1692,11 +1692,11 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
             }
 
             switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
-            case 2:
+            case PATH_GROUND_PLATFORM:
             event_10:
                 SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                 return;
-            case 3: {
+            case PATH_GROUND_PATH_END: {
                 OctreeNode *list;
                 Plane *found;
                 OctreeRoot *actorNode;
@@ -4325,7 +4325,7 @@ static inline void UpdateDescendProbingMovementState(Actor *actor, ModelExtraDat
     s32 atEnd;
     Vec pos;
     void *hitOut;
-    s32 kind;
+    PathGroundKind kind;
 
     node = AdvanceTrackCursor(actor, extra, dt, &atEnd);
 
@@ -4336,13 +4336,13 @@ static inline void UpdateDescendProbingMovementState(Actor *actor, ModelExtraDat
 
     kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
     switch (kind) {
-    case 2:
+    case PATH_GROUND_PLATFORM:
         if (!(extra->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF) && GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
             SetMovementPose(actor, MOVEMENT_POSE_DESCEND_WINDOW);
             goto turn;
         }
         /* fallthrough */
-    case 3:
+    case PATH_GROUND_PATH_END:
         SetMovementPose(actor, MOVEMENT_POSE_DESCEND_BLEND);
     turn:
         NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
@@ -4846,7 +4846,7 @@ void *FindGroundUnderActor(Actor *actor, ModelExtraData *obj, Vec *pos, Vec *out
         probe.node = sweep->contacts[i].node;
         probe.pos = *pos;
         switch (ProbeNodeGroundHeight(&probe)) {
-        case 1:
+        case GROUND_PROBE_FLOOR:
             distance = pos->y - probe.floorY;
             if (distance < fabsf(best - pos->y)) {
                 best = probe.floorY;
@@ -4854,7 +4854,7 @@ void *FindGroundUnderActor(Actor *actor, ModelExtraData *obj, Vec *pos, Vec *out
                 found = probe.node;
             }
             break;
-        case 2:
+        case GROUND_PROBE_CEILING:
             if (probe.ceilY <= obj->prevPos.y || probe.ceilY - pos->y < fabsf(best - pos->y)) {
                 best = probe.ceilY;
                 *outNormal = probe.normal;
@@ -5024,8 +5024,8 @@ sel2_unrecognized: {
  * a 2nd, distinct loop-iteration count).
  *
  * 2 early-out paths, both ending in the same "fetch a track Vec3 and copy
- * it into `*pos` (a Vec copy), return 3" shape: one when the next
- * cursor position (`pathCursor + kind`) would run past `pathCount` (fetches the LAST element instead), one when there are no contacts (returns 0 with no fetch at all).
+ * it into `*pos` (a Vec copy), return PATH_GROUND_PATH_END" shape: one when the next
+ * cursor position (`pathCursor + kind`) would run past `pathCount` (fetches the LAST element instead), one when there are no contacts (returns PATH_GROUND_NONE with no fetch at all).
  *
  * Otherwise fetches path point `pathCursor + kind` into `*pos`, lazily
  * builds a per-node local-to-world transform the first time this object is
@@ -5035,12 +5035,12 @@ sel2_unrecognized: {
  * model's first shape record, `link->recordTable[0]`), combines `obj->probeOffset` (the just-built
  * transformed Vec3) with `*pos` into a local Vec3, then probes each
  * of the sweep's contacts' nodes at that point
- * with `ProbeNodeGroundHeight`. A floor (1) or ceiling (2) hit moves `*pos` onto the
- * hit height less `obj->collisionRadius` and returns a classification from the hit
- * node's flags; anything else continues the loop; falling off the end
- * returns 0.
+ * with `ProbeNodeGroundHeight`. A floor or ceiling hit moves `*pos` onto the
+ * hit height less `obj->collisionRadius` and returns PATH_GROUND_SOLID or
+ * PATH_GROUND_PLATFORM from the hit node's flags; anything else continues the loop; falling off the end
+ * returns PATH_GROUND_NONE.
  */
-s32 ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
+PathGroundKind ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
     MotionSweep *track = obj->sweep;
     u16 cursor = track->pathCursor;
     u16 count = track->pathCount;
@@ -5049,7 +5049,7 @@ s32 ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, 
     if (nextIdx >= (s32) count) {
         void *ctx = track->path;
         *pos = *(Vec *) GetIndexedElement(ctx, (count - 1));
-        return 3;
+        return PATH_GROUND_PATH_END;
     }
 
     if (track->contactCount > 0) {
@@ -5071,7 +5071,7 @@ s32 ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, 
                 probe.pos = vec;
 
                 switch (ProbeNodeGroundHeight(&probe)) {
-                case 1: {
+                case GROUND_PROBE_FLOOR: {
                     if (hitOut != NULL) {
                         *hitOut = probe.node;
                     }
@@ -5084,9 +5084,9 @@ s32 ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, 
                         continue;
                     }
 
-                    return ((probe.node->flags & ACTOR_FLAG_PLATFORM) != 0) + 1;
+                    return (probe.node->flags & ACTOR_FLAG_PLATFORM) ? (s32) PATH_GROUND_PLATFORM : (s32) PATH_GROUND_SOLID;
                 }
-                case 2: {
+                case GROUND_PROBE_CEILING: {
                     if (hitOut != NULL) {
                         *hitOut = probe.node;
                     }
@@ -5097,11 +5097,11 @@ s32 ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, 
 
                     if (probe.node->flags & ACTOR_FLAG_PLATFORM) {
                         if (probe.ceilY - vec.y <= 0.75f) {
-                            return 2;
+                            return PATH_GROUND_PLATFORM;
                         }
                     } else {
                         if (probe.ceilY - vec.y <= 0.5f) {
-                            return 1;
+                            return PATH_GROUND_SOLID;
                         }
                     }
                     continue;
@@ -5115,7 +5115,7 @@ s32 ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, 
 
     }
 
-    return 0;
+    return PATH_GROUND_NONE;
 }
 
 /**

@@ -301,11 +301,11 @@ static inline f32 GroundHitHeight(GroundProbe *probe) {
 
     if (hit != 0) {
         switch (hit) {
-        case 1:
+        case GROUND_PROBE_FLOOR:
             return probe->floorY;
-        case 2:
+        case GROUND_PROBE_CEILING:
             return probe->ceilY;
-        case 3:
+        case GROUND_PROBE_FLOOR_AND_CEILING:
             return probe->ceilY;
         }
     }

@@ -89,10 +89,18 @@ s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 r
  * whether there is one. */
 s32 FindSteppableNodeAhead(Actor *actor, f32 reach);
 
+/* What ProbePathGroundAhead found at the path point it looked ahead to. */
+typedef enum PathGroundKind {
+    PATH_GROUND_NONE = 0,     /* no contact node has ground within reach of the point (or there are no contacts) */
+    PATH_GROUND_SOLID = 1,    /* ground on a node that is not an ACTOR_FLAG_PLATFORM node */
+    PATH_GROUND_PLATFORM = 2, /* ground on an ACTOR_FLAG_PLATFORM node */
+    PATH_GROUND_PATH_END = 3  /* the look-ahead runs past the path's end; `*pos` is its last point */
+} PathGroundKind;
+
 /* Writes a pointer through `hitOut`: DispatchActorMovementState reads it
  * back (and its +0x10) after the call;
  * UpdateTrajectoryFallbackSearchMovementState passes NULL. */
-s32 ProbePathGroundAhead(struct Actor *actor, struct ModelExtraData *obj, s32 kind, Vec *pos, void **hitOut);
+PathGroundKind ProbePathGroundAhead(struct Actor *actor, struct ModelExtraData *obj, s32 kind, Vec *pos, void **hitOut);
 
 /* Called from 5 sites across the ground/ledge-probe movement states. */
 void AbandonGroundMovement(Actor *actor, struct ModelExtraData *obj);

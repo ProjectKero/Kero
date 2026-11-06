@@ -52,16 +52,16 @@ static inline void WalkAlongFacing(Actor *actor, ModelExtraData *extra) {
         ResolveCircleOverlapXZ(hub->modelCount, hub->models, extra->collisionRadius, extra->height, actor,
                                &probe.pos);
         ResolveActorSweepCollision(actor, &probe.pos, 0, extra->collisionRadius, extra->height);
-        switch (FindSurfacesAboveAndBelow(&probe) & 3) {
+        switch (FindSurfacesAboveAndBelow(&probe) & GROUND_PROBE_FLOOR_AND_CEILING) {
         case 0:
             break;
-        case 1:
+        case GROUND_PROBE_FLOOR:
             actor->pos.y = probe.floorY;
             break;
-        case 2:
+        case GROUND_PROBE_CEILING:
             actor->pos.y = probe.ceilY;
             break;
-        case 3:
+        case GROUND_PROBE_FLOOR_AND_CEILING:
             if (probe.ceilY - actor->pos.y < 0.6f) {
                 actor->pos.y = probe.ceilY;
             } else {

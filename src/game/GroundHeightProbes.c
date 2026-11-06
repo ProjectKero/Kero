@@ -222,19 +222,19 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
     bits = 0;
     probe->floorY = floorY;
     if (floorY > -FLT_MAX) {
-        bits |= 1;
+        bits |= GROUND_PROBE_FLOOR;
     }
     probe->ceilY = ceilY;
     if (ceilY < FLT_MAX) {
-        bits |= 2;
+        bits |= GROUND_PROBE_CEILING;
     }
     if (platformAboveY < FLT_MAX) {
         probe->platformY = platformAboveY;
-        return bits | 4;
+        return bits | GROUND_PROBE_PLATFORM;
     }
     if (platformBelowY > -FLT_MAX) {
         probe->platformY = platformBelowY;
-        return bits | 4;
+        return bits | GROUND_PROBE_PLATFORM;
     }
     probe->platformY = -FLT_MAX;
     return bits;
@@ -322,11 +322,11 @@ found:
     bits = 0;
     probe->floorY = floorY;
     if (floorY > -FLT_MAX) {
-        bits |= 1;
+        bits |= GROUND_PROBE_FLOOR;
     }
     probe->ceilY = ceilY;
     if (ceilY < FLT_MAX) {
-        bits |= 2;
+        bits |= GROUND_PROBE_CEILING;
     }
     return bits;
 }
@@ -341,8 +341,8 @@ found:
  * rejects it outside the node's XZ footprint, then tests it against each
  * face of the node's collision mesh. The first face hit stores its normal
  * and index; its height, back in world space, goes to `probe->floorY` and
- * returns 1 when at or below the point, else to `probe->ceilY` and
- * returns 2. Returns 0 when nothing is hit.
+ * returns GROUND_PROBE_FLOOR when at or below the point, else to `probe->ceilY`
+ * and returns GROUND_PROBE_CEILING. Returns 0 when nothing is hit.
  */
 s32 ProbeNodeGroundHeight(GroundProbe *probe) {
     Actor *node = probe->node;
@@ -393,10 +393,10 @@ s32 ProbeNodeGroundHeight(GroundProbe *probe) {
 
                 if (hitPt.y <= probe->pos.y) {
                     probe->floorY = hitPt.y;
-                    return 1;
+                    return GROUND_PROBE_FLOOR;
                 }
                 probe->ceilY = hitPt.y;
-                return 2;
+                return GROUND_PROBE_CEILING;
             }
         }
     }
