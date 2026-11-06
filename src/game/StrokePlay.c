@@ -1006,36 +1006,8 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             StartCourseEvent(COURSE_EVENT_START, level->turnsTaken);
         }
 
-        {
-            PlayerState *cur = lv->playerStates;
-            s32 active;
-            s32 i;
-
-            lv->playerStates[lv->activePlayer].nextEnergy = FROG_ENERGY_NORMAL;
-            active = lv->activePlayer;
-            for (i = 0; i < lv->playerCount; i++, cur++) {
-                if (i == active) {
-                    cur->parts[0]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                    if (cur->parts[1] != NULL) {
-                        cur->parts[1]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                    }
-                    if (cur->parts[2] != NULL) {
-                        cur->parts[2]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                    }
-                    cur->frog->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                } else {
-                    cur->parts[0]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                    if (cur->parts[1] != NULL) {
-                        cur->parts[1]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                    }
-                    if (cur->parts[2] != NULL) {
-                        cur->parts[2]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                    }
-                    cur->frog->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                }
-                cur->catapult->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-            }
-        }
+        lv->playerStates[lv->activePlayer].nextEnergy = FROG_ENERGY_NORMAL;
+        ShowOnlyActivePlayer(lv, lv->activePlayer);
 
         {
             Actor *child1;

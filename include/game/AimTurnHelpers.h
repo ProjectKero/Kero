@@ -12,6 +12,36 @@
 /* The pieces of the aim phase that stroke play's SetupStrokePlayAimTurnState
  * and attract mode's SetupAimTurnState both repeat. */
 
+/* Shows the active player's frog and parts and hides everyone else's;
+ * every catapult is hidden. */
+static inline void ShowOnlyActivePlayer(LevelData *level, s32 active) {
+    s32 i;
+    PlayerState *cur = level->playerStates;
+
+    for (i = 0; i < level->playerCount; i++, cur++) {
+        if (i == active) {
+            cur->parts[0]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+            if (cur->parts[1] != NULL) {
+                cur->parts[1]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+            }
+            if (cur->parts[2] != NULL) {
+                cur->parts[2]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+            }
+            cur->frog->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+        } else {
+            cur->parts[0]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+            if (cur->parts[1] != NULL) {
+                cur->parts[1]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+            }
+            if (cur->parts[2] != NULL) {
+                cur->parts[2]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+            }
+            cur->frog->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+        }
+        cur->catapult->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+    }
+}
+
 /* Shows or hides the active player's aim reticle (its marker part) and
  * restarts the aim animation, by whether the throw target is locked
  * (`flags` bit 0). */
