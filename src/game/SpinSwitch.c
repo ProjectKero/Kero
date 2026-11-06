@@ -132,7 +132,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         extra->timer += scene->frameDt;
         t = extra->timer / g_spinSwitchConfig.turnDuration;
         if (t >= 1.0f) {
-            StartActorEvent(actor, 2);
+            StartActorEvent(actor, SPIN_SWITCH_EVENT_TURNED);
             extra->timer = 0.0f;
             extra->state = SPIN_SWITCH_STATE_PAUSE;
             return;
@@ -178,7 +178,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
             ResetWalkerForLaunch(hitter, 0, extra->launchSpeed, -1.2217306f);
         }
         if (t >= 1.0f) {
-            StartActorEvent(actor, 3);
+            StartActorEvent(actor, SPIN_SWITCH_EVENT_RISEN);
             actor->pos.y = extra->homeY;
             extra->timer = 0.0f;
             extra->state = SPIN_SWITCH_STATE_TURN_BACK;
@@ -195,7 +195,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         extra->timer += scene->frameDt;
         t = extra->timer / g_spinSwitchConfig.turnBackDuration;
         if (t >= 1.0f) {
-            StartActorEvent(actor, 4);
+            StartActorEvent(actor, SPIN_SWITCH_EVENT_TURNED_BACK);
             SetTextureKeyframeFlags(extra->markerB, 1);
             SetTextureKeyframeFlags(extra->markerC, 1);
             actor->rot[0] = extra->basis[0];
@@ -287,14 +287,14 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
                 extra->flags |= SPIN_SWITCH_FLAG_HIT_FROM_B;
                 extra->swing = -g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
             }
-            StartActorEvent(target, 1);
+            StartActorEvent(target, SPIN_SWITCH_EVENT_HIT);
             extra->state = SPIN_SWITCH_STATE_TURN_OUT;
             ((AnimationNodeState *) extra->markerB->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
             ((AnimationNodeState *) extra->markerC->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
             extra->hitPos.x = mover->pos.x;
             extra->hitPos.y = mover->pos.y;
             extra->hitPos.z = mover->pos.z;
-            StartActorEvent(target, 1);
+            StartActorEvent(target, SPIN_SWITCH_EVENT_HIT);
             PlaySfxAtPositionB(SFX_SPIN_SWITCH_HIT, &target->pos, 40.0f);
             extra->hitBasis[0] = mover->rot[0];
             extra->hitBasis[1] = mover->rot[1];
@@ -350,14 +350,14 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
                     extra->flags |= SPIN_SWITCH_FLAG_HIT_FROM_B;
                     extra->swing = -g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
                 }
-                StartActorEvent(owner, 1);
+                StartActorEvent(owner, SPIN_SWITCH_EVENT_HIT);
                 extra->state = SPIN_SWITCH_STATE_TURN_OUT;
                 ((AnimationNodeState *) extra->markerB->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
                 ((AnimationNodeState *) extra->markerC->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
                 extra->hitPos.x = mover->pos.x;
                 extra->hitPos.y = mover->pos.y;
                 extra->hitPos.z = mover->pos.z;
-                StartActorEvent(owner, 1);
+                StartActorEvent(owner, SPIN_SWITCH_EVENT_HIT);
                 PlaySfxAtPositionB(SFX_SPIN_SWITCH_HIT, &owner->pos, 40.0f);
                 extra->hitBasis[0] = mover->rot[0];
                 extra->hitBasis[1] = mover->rot[1];

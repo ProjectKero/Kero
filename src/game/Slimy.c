@@ -396,7 +396,7 @@ void LiftFrogOntoSlimy(AnimationFrames *seq, void *arg) {
     player->pos.y = 4.0f + actor->pos.y;
     extra->body.state = SLIMY_STATE_DIGEST_3;
     extra->body.stateTimer = 3.0f;
-    StartKeroFiberAt(g_scene->vm, extra->body.eventIndex, (s32) actor, 0xD);
+    StartKeroFiberAt(g_scene->vm, extra->body.eventIndex, (s32) actor, SLIMY_EVENT_DIGEST);
     first = extra->body.copy;
     second = extra->body.child;
     secondExtra = second->extraData;
@@ -453,7 +453,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
                 body->state = SLIMY_STATE_PRESSED;
                 body->holdingPlayer = 1;
                 PlaySfxAtPositionB(SFX_SLIMY_GRAB, &actor->pos, 20.0f);
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 4);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_PRESS);
                 return;
             }
             if (body->pull < 0.0f) {
@@ -468,7 +468,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
             body->unused4C = 1.5f;
             body->state = SLIMY_STATE_SINKING;
             body->stateTimer = 0.5f;
-            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 1);
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_SINK);
         }
     }
 }
@@ -496,7 +496,7 @@ void TickSlimyTryGrabResting(Scene *scene, Actor *actor, SlimyBody *body) {
     s32 near;
 
     if (player == NULL) {
-        EnterSlimyState(body, SLIMY_STATE_WAIT_ON_TOP, actor, 0x12);
+        EnterSlimyState(body, SLIMY_STATE_WAIT_ON_TOP, actor, SLIMY_EVENT_RESET);
         return;
     }
     near = IsPlayerOnSlimy(player, actor);
@@ -531,7 +531,7 @@ void TickSlimyTryGrabResting(Scene *scene, Actor *actor, SlimyBody *body) {
             body->unused4C = 1.5f;
             body->state = SLIMY_STATE_SINKING;
             body->stateTimer = 0.5f;
-            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 1);
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_SINK);
         }
     }
 }
@@ -561,7 +561,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             body->stateTimer = 0.5f;
             body->holdingPlayer = 1;
             PlaySfxAtPositionB(SFX_SLIMY_GRAB, &actor->pos, 20.0f);
-            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xA);
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_PULL_IN);
             return;
         }
         near = IsPlayerInHoldReach(player, actor);
@@ -595,7 +595,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             body->pullHeight = player->pos.y - actor->pos.y;
             ShowSlimyBody(actor, body);
             PlaySfxAtPositionB(SFX_SLIMY_PULL, &actor->pos, 20.0f);
-            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 7);
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_SWALLOW);
         }
     }
 }
@@ -637,7 +637,7 @@ static inline void TickSlimyHeld(Scene *scene, Actor *actor, SlimyBody *body) {
 
     player = g_levelData->player;
     if (player == NULL) {
-        EnterSlimyState(body, SLIMY_STATE_WAIT_ON_TOP, actor, 0x12);
+        EnterSlimyState(body, SLIMY_STATE_WAIT_ON_TOP, actor, SLIMY_EVENT_RESET);
     } else {
         body->stateTimer -= dt;
         inRange = IsPlayerOnSlimy(player, actor);
@@ -647,7 +647,7 @@ static inline void TickSlimyHeld(Scene *scene, Actor *actor, SlimyBody *body) {
             body->state = SLIMY_STATE_WAIT_ON_TOP_RESTING;
             ShowSlimyBody(actor, body);
             PlaySfxAtPositionB(SFX_SLIMY_APPEAR, &actor->pos, 20.0f);
-            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 3);
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_RESTING_ON_TOP);
         } else {
             body->pull -= 0.2f * body->pull;
         }
@@ -663,12 +663,12 @@ static inline void TickSlimyPulled(Actor *actor, SlimyBody *body) {
     player = g_levelData->player;
     if (player == NULL) {
         body->state = SLIMY_STATE_WAIT_REACH;
-        StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x15);
+        StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_RESET_AFTER_PULL);
     } else {
         inRange = IsPlayerInPullReach(player, actor);
         if (inRange == 0) {
             body->state = SLIMY_STATE_WAIT_REACH_AGAIN;
-            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xC);
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_OUT_OF_PULL_REACH);
         }
     }
 }
@@ -739,7 +739,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 SetAnimationFramesRepeats(child3, 1);
                 body->state = SLIMY_STATE_HELD;
                 body->holdingPlayer = 0U;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 2);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_LET_OUT);
             } else {
                 height = body->pull;
                 body->pull = 2.0f * (body->pullLimit * body->stateTimer);
@@ -775,18 +775,18 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->stateTimer = 1.0f;
                 body->state = SLIMY_STATE_SETTLING;
                 PlaySfxAtPositionB(SFX_SLIMY_APPEAR, &actor->pos, 20.0f);
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 5);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_BOUNCE_OFF);
             }
             break;
         case SLIMY_STATE_SETTLING:
             body->pull -= 0.3f * body->pull;
             if (body->pull < 0.01f) {
-                EnterSlimyState(body, SLIMY_STATE_WAIT_ON_TOP_AGAIN, actor, 6);
+                EnterSlimyState(body, SLIMY_STATE_WAIT_ON_TOP_AGAIN, actor, SLIMY_EVENT_SETTLED);
             }
             break;
         case SLIMY_STATE_WAIT_ON_TOP_AGAIN:
             if (g_levelData->player == NULL) {
-                EnterSlimyState(body, SLIMY_STATE_WAIT_ON_TOP, actor, 0x13);
+                EnterSlimyState(body, SLIMY_STATE_WAIT_ON_TOP, actor, SLIMY_EVENT_RESET_AFTER_SETTLE);
             } else {
                 TickSlimyTryGrab(scene, actor, body);
             }
@@ -817,7 +817,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             player = g_levelData->player;
             if (player == NULL) {
                 body->state = SLIMY_STATE_WAIT_REACH;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x14);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_RESET_AFTER_BOUNCE);
             } else {
                 body->bounce = DecayRelease(body->bounce, dt);
                 body->pull = ((player->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->bounce * CosPoly(PI_F * (10.0f * (1.0f - body->bounce)))))));
@@ -826,7 +826,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                     inRange3 = IsPlayerInHoldReach(player, actor);
                     if (inRange3 == 0) {
                         body->state = SLIMY_STATE_WAIT_REACH_BOUNCED;
-                        StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 9);
+                        StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_OUT_OF_HOLD_REACH);
                     }
                 }
             }
@@ -835,7 +835,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
         case SLIMY_STATE_WAIT_REACH_BOUNCED:
             if (g_levelData->player == NULL) {
                 body->state = SLIMY_STATE_WAIT_REACH;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x14);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_RESET_AFTER_BOUNCE);
             } else {
                 TickSlimyTryPull(scene, actor, body);
             }
@@ -852,7 +852,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->state = SLIMY_STATE_PULLED;
                 body->holdingPlayer = 0U;
                 PlaySfxAtPositionB(SFX_SLIMY_APPEAR, &actor->pos, 20.0f);
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xB);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_PULLED_BACK);
             }
             pull6 = body->pull;
             body->pull = (2.0f * (body->pullLimit * body->stateTimer));
@@ -864,7 +864,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
         case SLIMY_STATE_WAIT_REACH_AGAIN:
             if (g_levelData->player == NULL) {
                 body->state = SLIMY_STATE_WAIT_REACH;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x15);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_RESET_AFTER_PULL);
             } else {
                 TickSlimyTryPull(scene, actor, body);
             }
@@ -873,21 +873,21 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             body->stateTimer = (body->stateTimer - scene->frameDt);
             if (body->stateTimer <= 2.0f) {
                 body->state = SLIMY_STATE_DIGEST_2;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xE);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_DIGEST_2S);
             }
             break;
         case SLIMY_STATE_DIGEST_2:
             body->stateTimer = (body->stateTimer - scene->frameDt);
             if (body->stateTimer <= 1.0f) {
                 body->state = SLIMY_STATE_DIGEST_1;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xF);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_DIGEST_1S);
             }
             break;
         case SLIMY_STATE_DIGEST_1:
             body->stateTimer = (body->stateTimer - scene->frameDt);
             if (body->stateTimer <= 0.0f) {
                 body->state = SLIMY_STATE_SPIT;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x10);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_SPIT);
             }
             break;
         case SLIMY_STATE_SPIT:
@@ -897,7 +897,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
         case SLIMY_STATE_SPIT_WAIT:
             if (g_levelData->player == NULL) {
                 body->state = SLIMY_STATE_WAIT_REACH;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x11);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, SLIMY_EVENT_SPIT_DONE);
             }
             break;
         case SLIMY_STATE_UNUSED_11:

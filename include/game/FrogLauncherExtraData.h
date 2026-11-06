@@ -15,12 +15,25 @@ typedef enum AimCurvePhase {
     AIM_CURVE_PHASE_SHOW = 1,             /* the curve is shown; its trail waits for its first timing */
     AIM_CURVE_PHASE_DRAW_TRAIL = 2,       /* the trail eases out to the landing spot */
     AIM_CURVE_PHASE_PULL_FROG = 3,        /* the frog is eased along the curve to the landing spot */
-    AIM_CURVE_PHASE_HOVER = 4,            /* timed events 6, 7 and 8 at one, two and three seconds */
+    AIM_CURVE_PHASE_HOVER = 4,            /* FROG_LAUNCHER_EVENT_HOVER_1S/2S/3S at one, two and three seconds */
     AIM_CURVE_PHASE_PAUSE = 5,            /* a last short wait */
     AIM_CURVE_PHASE_LAUNCH = 6,           /* turns the frog toward the aim point and throws it */
     AIM_CURVE_PHASE_REBUILD_TRAIL = 7,    /* no player: rebuilds the idle trail from the aim arc buffer (also the phase after Init) */
     AIM_CURVE_PHASE_IDLE_TRAIL = 8        /* the idle trail plays while there is no player; when one appears, back to WAIT */
 } AimCurvePhase;
+
+/* The message a frog launcher passes its curve actor's event script (StartKeroEvent's last argument). */
+typedef enum FrogLauncherEvent {
+    FROG_LAUNCHER_EVENT_AIM_SHOWN = 1, /* the player stepped on the pad and the aim curve is shown */
+    FROG_LAUNCHER_EVENT_PULL_FROG = 2, /* the trail has reached the landing spot; the frog is pulled along */
+    FROG_LAUNCHER_EVENT_HOVER = 3,     /* the frog is at the landing spot */
+    FROG_LAUNCHER_EVENT_THROWN = 4,    /* the frog is thrown */
+    FROG_LAUNCHER_EVENT_DONE = 5,      /* the throw is over; the idle trail is rebuilt */
+    FROG_LAUNCHER_EVENT_HOVER_1S = 6,  /* one second into the hover */
+    FROG_LAUNCHER_EVENT_HOVER_2S = 7,  /* two seconds into the hover */
+    FROG_LAUNCHER_EVENT_HOVER_3S = 8,  /* three seconds into the hover */
+    FROG_LAUNCHER_EVENT_HOVER_END = 9  /* the hover is over (with the aim step sound) */
+} FrogLauncherEvent;
 
 /* Actor.extraData of the aiming curve (ACTOR_CODE_FROG_LAUNCHER, 0x60 bytes), built
  * by InitFrogLauncher and driven by TickFrogLauncher: the spline drawn in rainbow

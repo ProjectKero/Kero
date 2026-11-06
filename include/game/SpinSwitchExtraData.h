@@ -20,6 +20,14 @@ typedef enum SpinSwitchState {
     SPIN_SWITCH_STATE_TURN_BACK = 4  /* turns back to its starting basis */
 } SpinSwitchState;
 
+/* The message a spin switch passes its event script (StartKeroEvent's last argument). */
+typedef enum SpinSwitchEvent {
+    SPIN_SWITCH_EVENT_HIT = 1,         /* it is hit and starts turning (sent twice per hit) */
+    SPIN_SWITCH_EVENT_TURNED = 2,      /* the turn out is over */
+    SPIN_SWITCH_EVENT_RISEN = 3,       /* it has risen back and launched the player */
+    SPIN_SWITCH_EVENT_TURNED_BACK = 4  /* it is back at its starting basis */
+} SpinSwitchEvent;
+
 /* The extra data of a code 0x11 actor (made by InitSpinSwitch, which also makes
  * its code 0x16 partner). Only the fields the pair's code touches are named. */
 typedef struct SpinSwitchExtraData {

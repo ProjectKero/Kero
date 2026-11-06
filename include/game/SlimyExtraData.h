@@ -29,16 +29,40 @@ typedef enum SlimyState {
     SLIMY_STATE_WAIT_REACH_AGAIN = 10, /* like WAIT_REACH */
     SLIMY_STATE_UNUSED_11 = 11, /* handled, never entered */
     SLIMY_STATE_SWALLOW = 12, /* a player in hold reach is taken: hidden, the swallow animation starts */
-    SLIMY_STATE_BOUNCE = 13, /* the pull bounces and decays; when the player is out of hold reach, event 9 */
+    SLIMY_STATE_BOUNCE = 13, /* the pull bounces and decays; when the player is out of hold reach, SLIMY_EVENT_OUT_OF_HOLD_REACH */
     SLIMY_STATE_WAIT_REACH_BOUNCED = 14, /* like WAIT_REACH */
     SLIMY_STATE_SWALLOW_ANIM = 15, /* handled, nothing to do */
-    SLIMY_STATE_DIGEST_3 = 16, /* 3 seconds on the timer: event 0xE at 2 */
-    SLIMY_STATE_DIGEST_2 = 17, /* event 0xF at 1 */
-    SLIMY_STATE_DIGEST_1 = 18, /* event 0x10 at 0 */
+    SLIMY_STATE_DIGEST_3 = 16, /* 3 seconds on the timer: SLIMY_EVENT_DIGEST_2S at 2 */
+    SLIMY_STATE_DIGEST_2 = 17, /* SLIMY_EVENT_DIGEST_1S at 1 */
+    SLIMY_STATE_DIGEST_1 = 18, /* SLIMY_EVENT_SPIT at 0 */
     SLIMY_STATE_SPIT = 19, /* puts the player above the slimy and launches it */
     SLIMY_STATE_SPIT_WAIT = 20, /* waits for the player to be gone, back to WAIT_REACH */
     SLIMY_STATE_UNUSED_21 = 21 /* handled, never entered */
 } SlimyState;
+
+/* The message a slimy passes its event script (StartKeroFiberAt's last argument). */
+typedef enum SlimyEvent {
+    SLIMY_EVENT_SINK = 1,                  /* a player on top starts sinking into it */
+    SLIMY_EVENT_LET_OUT = 2,               /* the sunk player is launched back out */
+    SLIMY_EVENT_RESTING_ON_TOP = 3,        /* it settles under a resting player (with the appear sound) */
+    SLIMY_EVENT_PRESS = 4,                 /* it grabs the player and presses it down */
+    SLIMY_EVENT_BOUNCE_OFF = 5,            /* the pressed player is bounced off */
+    SLIMY_EVENT_SETTLED = 6,               /* the pull has decayed */
+    SLIMY_EVENT_SWALLOW = 7,               /* a player in hold reach is swallowed (with the pull sound) */
+    SLIMY_EVENT_OUT_OF_HOLD_REACH = 9,     /* after the bounce the player is out of hold reach */
+    SLIMY_EVENT_PULL_IN = 0xA,             /* a player in pull reach is grabbed and pulled in */
+    SLIMY_EVENT_PULLED_BACK = 0xB,         /* the pulled player is launched back */
+    SLIMY_EVENT_OUT_OF_PULL_REACH = 0xC,   /* the player is out of pull reach */
+    SLIMY_EVENT_DIGEST = 0xD,              /* the swallowed frog is lifted onto it: three seconds of digesting */
+    SLIMY_EVENT_DIGEST_2S = 0xE,           /* two seconds of digesting left */
+    SLIMY_EVENT_DIGEST_1S = 0xF,           /* one second left */
+    SLIMY_EVENT_SPIT = 0x10,               /* it spits the player out */
+    SLIMY_EVENT_SPIT_DONE = 0x11,          /* the spat player is gone */
+    SLIMY_EVENT_RESET = 0x12,              /* no player: back to WAIT_ON_TOP */
+    SLIMY_EVENT_RESET_AFTER_SETTLE = 0x13, /* no player after the settle: back to WAIT_ON_TOP */
+    SLIMY_EVENT_RESET_AFTER_BOUNCE = 0x14, /* no player after the bounce: back to WAIT_REACH */
+    SLIMY_EVENT_RESET_AFTER_PULL = 0x15    /* no player after the pull: back to WAIT_REACH */
+} SlimyEvent;
 
 /* The part of the extra data of code 6 (made by InitSlimy) from +0x1C, which
  * the code also reaches through a pointer of its own. Only the fields it sets

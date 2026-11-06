@@ -351,7 +351,7 @@ static inline void StartAim(Actor *actor, FrogLauncherExtraData *mark, Actor *pl
     actorLink->u.colorKeys.flags &= ~1;
     actorLink2 = mark->targetDecal->extraData;
     actorLink2->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
-    StartActorEvent(mark->curve, 1);
+    StartActorEvent(mark->curve, FROG_LAUNCHER_EVENT_AIM_SHOWN);
     PlaySfxAtPositionB(SFX_FROG_LAUNCHER_AIM_SHOWN, &actor->pos, 100.0f);
 }
 
@@ -449,7 +449,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         if (t > g_aimCurveTimings[2]) {
             mark->flags = (mark->flags | FROG_LAUNCHER_FLAG_RELEASED);
             mark->phase = AIM_CURVE_PHASE_PULL_FROG;
-            StartActorEvent(mark->curve, 2);
+            StartActorEvent(mark->curve, FROG_LAUNCHER_EVENT_PULL_FROG);
         } else {
             result = EvaluateEasingCurve(1, (t - g_aimCurveTimings[1]) / (g_aimCurveTimings[2] - g_aimCurveTimings[1]), 1.0f);
             *hold = result * mark->flightTime;
@@ -463,7 +463,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         if (t > g_aimCurveTimings[3]) {
             *hold = 0.0f;
             ResetAnimationPlayback(mark->trailB);
-            StartActorEvent(mark->curve, 3);
+            StartActorEvent(mark->curve, FROG_LAUNCHER_EVENT_HOVER);
             mark->phase = AIM_CURVE_PHASE_HOVER;
         } else {
             f32 ease;
@@ -486,16 +486,16 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             mark->target->pos.z = mark->landing->pos.z;
             mark->phase = AIM_CURVE_PHASE_PAUSE;
             PlaySfxAtPositionB(SFX_FROG_LAUNCHER_AIM_STEP, &mark->curve->pos, 100.0f);
-            StartActorEvent(mark->curve, 9);
+            StartActorEvent(mark->curve, FROG_LAUNCHER_EVENT_HOVER_END);
         } else if (!(mark->flags & FROG_LAUNCHER_FLAG_EVENT_6_RAN) && t >= 1.0f) {
             mark->flags |= FROG_LAUNCHER_FLAG_EVENT_6_RAN;
-            StartActorEvent(mark->curve, 6);
+            StartActorEvent(mark->curve, FROG_LAUNCHER_EVENT_HOVER_1S);
         } else if (!(mark->flags & FROG_LAUNCHER_FLAG_EVENT_7_RAN) && t >= 2.0f) {
             mark->flags |= FROG_LAUNCHER_FLAG_EVENT_7_RAN;
-            StartActorEvent(mark->curve, 7);
+            StartActorEvent(mark->curve, FROG_LAUNCHER_EVENT_HOVER_2S);
         } else if (!(mark->flags & FROG_LAUNCHER_FLAG_EVENT_8_RAN) && t >= 3.0f) {
             mark->flags |= FROG_LAUNCHER_FLAG_EVENT_8_RAN;
-            StartActorEvent(mark->curve, 8);
+            StartActorEvent(mark->curve, FROG_LAUNCHER_EVENT_HOVER_3S);
         }
         break;
     }
@@ -514,14 +514,14 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
 
             ThrowFrog(actor, frog, mark, &dir, basis);
             mark->target = NULL;
-            StartActorEvent(mark->curve, 4);
+            StartActorEvent(mark->curve, FROG_LAUNCHER_EVENT_THROWN);
             mark->flags = (mark->flags & ~FROG_LAUNCHER_FLAG_RELEASED);
         }
 
         if (mark->timer > g_aimCurveTimings[6]) {
             SetColorKeyframeFlags(mark->rainbow, 1);
             SetTextureKeyframeFlags(mark->targetDecal, 1);
-            StartActorEvent(mark->curve, 5);
+            StartActorEvent(mark->curve, FROG_LAUNCHER_EVENT_DONE);
             mark->phase = AIM_CURVE_PHASE_REBUILD_TRAIL;
         }
         break;
