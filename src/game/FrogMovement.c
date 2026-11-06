@@ -2294,7 +2294,7 @@ void UpdateSplashDownMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
     GroundProbe landingProbe;
 
     if (extra->flags & MODEL_ANIM_DONE) {
-        extra->flags = (extra->flags & ~(MODEL_CATAPULT_HIT | MODEL_UNUSED_200 | MODEL_MARKER1_DONE)) | MODEL_MARKER4_DONE;
+        extra->flags = (extra->flags & ~(MODEL_CATAPULT_HIT | MODEL_UNUSED_200 | MODEL_GROUND_TOUCHED)) | MODEL_MARKER4_DONE;
         g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
         StopSmokePuffs();
         if (extra->flags & MODEL_GROUND_AHEAD) {
@@ -3191,7 +3191,7 @@ steered:
  */
 void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     if (obj->flags & MODEL_POSE_SET) {
-        obj->flags &= ~(MODEL_CATAPULT_HIT | MODEL_POSE_SET | MODEL_MARKER1_DONE | MODEL_ABOVE_GROUND | MODEL_LANDED);
+        obj->flags &= ~(MODEL_CATAPULT_HIT | MODEL_POSE_SET | MODEL_GROUND_TOUCHED | MODEL_ABOVE_GROUND | MODEL_LANDED);
         ClearMoveInputToGravity(obj);
         obj->moveVelocity.x = 0.0f;
         obj->moveVelocity.y = 0.0f;
@@ -3836,7 +3836,7 @@ void UpdateHalfpipeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     f32 scale;
 
     if (obj->flags & MODEL_POSE_SET) {
-        obj->flags &= ~(MODEL_CATAPULT_HIT | MODEL_POSE_SET | MODEL_MARKER1_DONE);
+        obj->flags &= ~(MODEL_CATAPULT_HIT | MODEL_POSE_SET | MODEL_GROUND_TOUCHED);
         StartSceneViewFollow(g_scene->activeView, actor, 0);
     }
 
