@@ -14,8 +14,16 @@ typedef enum LilyPadState {
     LILY_PAD_STATE_SWING_BACK = 2, /* swings the rider back the other way until the settle time is up */
     LILY_PAD_STATE_RELEASE = 3,   /* lets the rider go with a launch, then rocks with a fading oscillation */
     LILY_PAD_STATE_WOBBLE = 4,    /* the swing is done: wobbles (TickLilyPadWobble) */
-    LILY_PAD_STATE_SETTLE = 5     /* turns back to the starting basis, runs event 4, then IDLE */
+    LILY_PAD_STATE_SETTLE = 5     /* turns back to the starting basis, runs LILY_PAD_EVENT_SETTLED, then IDLE */
 } LilyPadState;
+
+/* The message a lily pad passes its event script (StartKeroEvent's last argument). */
+typedef enum LilyPadEvent {
+    LILY_PAD_EVENT_LANDED = 1,     /* a frog landed on it; the swing starts */
+    LILY_PAD_EVENT_SWING_TURN = 2, /* a swing (out or back) reached its end */
+    LILY_PAD_EVENT_RELEASE = 3,    /* it lets the rider go with a launch */
+    LILY_PAD_EVENT_SETTLED = 4     /* it is back at its starting basis and idle */
+} LilyPadEvent;
 
 /* Actor.extraData of a Lily Pad (code 0x04): it dips and swings under the
  * frog that lands on it and flings it (TickLilyPad; TickLilyPadSwingOut and

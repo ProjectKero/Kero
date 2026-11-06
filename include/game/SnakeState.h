@@ -12,7 +12,7 @@
 typedef enum SnakePhase {
     SNAKE_PHASE_DORMANT = 0,         /* hidden; ambient wandering starts when there is no player, an ambush when one is near */
     SNAKE_PHASE_AMBUSH_WAIT = 1,     /* waits for the player to rest, then holds it */
-    SNAKE_PHASE_EMERGE_ANIM = 2,     /* the pop-up animation plays; at its end event 2 */
+    SNAKE_PHASE_EMERGE_ANIM = 2,     /* the pop-up animation plays; at its end SNAKE_EVENT_CHASE */
     SNAKE_PHASE_CHASE = 3,           /* moves toward the player until within one unit */
     SNAKE_PHASE_BITE = 4,            /* the bite animation; at tick 0x258 the player is turned and bitten */
     SNAKE_PHASE_GRAB = 5,            /* carries the player at its attach point until the animation ends */
@@ -27,6 +27,17 @@ typedef enum SnakePhase {
     SNAKE_PHASE_AMBIENT_RETREAT = 16,/* goes back down */
     SNAKE_PHASE_POP_UP = 17          /* throws up the grass burst (StartSnakePopUp) */
 } SnakePhase;
+
+/* The message a snake passes its event script (StartKeroFiberAt's last argument). */
+typedef enum SnakeEvent {
+    SNAKE_EVENT_POP_UP = 1,  /* it pops up (at the resting player, or for no one) */
+    SNAKE_EVENT_CHASE = 2,   /* the pop-up animation is over; it heads for the player */
+    SNAKE_EVENT_BITE = 3,    /* within one unit: the bite animation starts */
+    SNAKE_EVENT_BITTEN = 4,  /* the bite lands and it has hold of the player */
+    SNAKE_EVENT_HOLD = 5,    /* the stick-shaking rounds start */
+    SNAKE_EVENT_LAUNCH = 8,  /* the player shook free or five rounds passed: it throws the player */
+    SNAKE_EVENT_RETREAT = 9  /* the throw animation is over; it waits to hide */
+} SnakeEvent;
 
 /* The state block at Actor.extraData+0x1C of ACTOR_CODE_SNAKE. Only the fields
  * StartSnakePopUp and TickSnakeAmbientWait touch are named. */

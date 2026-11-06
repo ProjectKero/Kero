@@ -87,7 +87,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
     extra->timer += scene->frameDt;
     if (extra->timer >= extra->duration) {
         extra->timer = 0.0f;
-        StartActorEvent(actor, 2);
+        StartActorEvent(actor, LILY_PAD_EVENT_SWING_TURN);
         RotYToMtx44(turn.m, extra->turn);
         RotateVectors(turn.m, extra->riderStartRot, extra->baseRot, 3);
         extra->riderRot[0].x = rider->rot[0].x;
@@ -166,7 +166,7 @@ s32 TickLilyPadWobble(Scene *scene, Actor *actor, LilyPadExtraData *rec) {
         if (angle > 3.1415927f && (rec->flags & LILY_PAD_FLAG_RIDER_ATTACHED) != 0) {
             MotionSweep *sub;
 
-            StartActorEvent(actor, 3);
+            StartActorEvent(actor, LILY_PAD_EVENT_RELEASE);
 
             sub = ((ModelExtraData *) rec->rider->extraData)->sweep;
             sub->anchor.x = linked->rot[2].x;
@@ -235,7 +235,7 @@ static inline void TickLilyPadSwingBack(Scene *scene, Actor *actor, LilyPadExtra
     rider = extra->rider;
     extra->timer += scene->frameDt;
     if (extra->timer >= extra->settleDuration) {
-        StartActorEvent(actor, 2);
+        StartActorEvent(actor, LILY_PAD_EVENT_SWING_TURN);
         extra->riderStartRot[0].x = actor->rot[0].x;
         extra->riderStartRot[0].y = actor->rot[0].y;
         extra->riderStartRot[0].z = actor->rot[0].z;
@@ -279,7 +279,7 @@ static inline void TickLilyPadRelease(Scene *scene, Actor *actor, LilyPadExtraDa
     if (extra->flags & LILY_PAD_FLAG_RIDER_ATTACHED) {
         MotionSweep *riderRecord;
 
-        StartActorEvent(actor, 3);
+        StartActorEvent(actor, LILY_PAD_EVENT_RELEASE);
         riderRecord = ((ModelExtraData *) extra->rider->extraData)->sweep;
         riderRecord->anchor.x = rider->rot[2].x;
         riderRecord->anchor.y = 0.0f;
@@ -321,7 +321,7 @@ static inline void TickLilyPadSettle(Scene *scene, Actor *actor, LilyPadExtraDat
         extra->timer = 0.0f;
         extra->state = LILY_PAD_STATE_IDLE;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, LILY_PAD_EVENT_SETTLED);
             return;
         }
     } else {
@@ -450,7 +450,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
             targetExtra->turn = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;
         }
 
-        StartActorEvent(target, 1);
+        StartActorEvent(target, LILY_PAD_EVENT_LANDED);
 
         targetExtra->riderStartRot[0] = targetExtra->baseRot[0];
         targetExtra->riderStartRot[1] = targetExtra->baseRot[1];

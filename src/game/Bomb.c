@@ -111,9 +111,9 @@ void DisableBombHold(Actor *actor) {
     extra->flags &= ~BOMB_FLAG_CAN_GRAB;
 }
 
-/* Starts event 1 and takes hold of `player`. */
+/* Starts BOMB_EVENT_GRAB and takes hold of `player`. */
 static inline void GrabBombTarget(Actor *actor, BombExtraData *extra, Actor *player) {
-    StartActorEventFiber(actor, 1, &extra->event);
+    StartActorEventFiber(actor, BOMB_EVENT_GRAB, &extra->event);
     extra->target = player;
     GrabFrog(player, -1, 1);
     extra->flags |= GRABBER_FLAG_HOLDING;
@@ -158,7 +158,7 @@ void TickBomb(Scene *scene, Actor *actor) {
                 extra->event = NULL;
             }
         } else {
-            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 2);
+            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_HELD);
             extra->flags &= ~BOMB_FLAG_UNUSED_4;
             extra->state = BOMB_STATE_SWELL;
             extra->timer = 0.0f;
@@ -174,7 +174,7 @@ void TickBomb(Scene *scene, Actor *actor) {
             if (extra->timer >= 3.0f) {
                 extra->state = BOMB_STATE_WAIT_HOLD;
                 extra->timer = 0.0f;
-                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_DONE);
                 PlaySfxAtPositionB(SFX_HIT_BOMB_LAUNCH_PAD_UFO, &actor->pos, 50.0f);
             } else {
                 f32 swell = EvaluateEasingCurve(0, extra->timer, 4.0f);
@@ -187,15 +187,15 @@ void TickBomb(Scene *scene, Actor *actor) {
                 actor->scale.z = extra->baseScale.z + grow;
                 actor->flags |= ACTOR_FLAG_SCALED;
                 if (!(extra->flags & BOMB_FLAG_SWELL_BEGUN)) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 3);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_BEGIN);
                     extra->flags |= BOMB_FLAG_SWELL_BEGUN;
                 }
                 if (extra->timer >= 1.0f && !(extra->flags & BOMB_FLAG_SWELL_MID)) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_MID);
                     extra->flags |= BOMB_FLAG_SWELL_MID;
                 }
                 if (extra->timer >= 2.0f && !(extra->flags & BOMB_FLAG_SWELL_END)) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 5);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_END);
                     extra->flags |= BOMB_FLAG_SWELL_END;
                 }
             }
@@ -203,7 +203,7 @@ void TickBomb(Scene *scene, Actor *actor) {
         break;
     case BOMB_STATE_WAIT_HOLD:
         if (extra->flags & GRABBER_FLAG_HOLDING) {
-            StartActorEvent(actor, 7);
+            StartActorEvent(actor, BOMB_EVENT_LAUNCH);
             actor->flags |= ACTOR_FLAG_HIDDEN;
             extra->state = BOMB_STATE_LAUNCH;
             extra->timer = 0.0f;

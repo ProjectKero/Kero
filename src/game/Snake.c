@@ -187,7 +187,7 @@ void StartSnakePopUp(Scene *scene, Actor *actor, SnakeState *state) {
     target->rot[2].x = dx;
     target->rot[2].y = 0.0f;
     target->rot[2].z = dz;
-    StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) actor, 1);
+    StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) actor, SNAKE_EVENT_POP_UP);
 }
 
 /* Turns `turned` flat to face away from the camera of `scene`'s view. */
@@ -328,7 +328,7 @@ static inline void ReleaseSnakeCaptive(Actor **rec, SnakeState *st, Actor *playe
         st->sfxEmitter = NULL;
         st->escaped = 0U;
         st->state = SNAKE_PHASE_GRAB;
-        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 4);
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_BITTEN);
     }
 }
 
@@ -402,7 +402,7 @@ static inline void TickSnakeEmergeAnim(Scene *scene, Actor *actor, SnakeState *s
         SwitchAnimChannel(rec, 0);
         obj->flags &= ~MODEL_ANIM_HOLD;
         st->state = SNAKE_PHASE_CHASE;
-        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 2);
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_CHASE);
     }
 }
 
@@ -421,7 +421,7 @@ static inline void TickSnakeRetreatAnim(Scene *scene, Actor *actor, SnakeState *
     if (((ModelExtraData *) rec->extraData)->flags & MODEL_ANIM_DONE) {
         SwitchAnimChannel(rec, 6);
         st->state = SNAKE_PHASE_RETREAT_WAIT;
-        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 9);
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_RETREAT);
     }
 }
 
@@ -492,7 +492,7 @@ static inline void TickSnakeAmbushWait(Scene *scene, Actor *actor, SnakeState *s
             rec->pos.y = st->home.y;
             rec->pos.z = st->home.z;
             FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-            StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 1);
+            StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_POP_UP);
         }
     }
 }
@@ -530,7 +530,7 @@ static inline void TickSnakeChase(Scene *scene, Actor *actor, SnakeState *st) {
         flags = rec->extraData;
         *flags |= MODEL_ANIM_HOLD;
         st->state = SNAKE_PHASE_BITE;
-        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 3);
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_BITE);
     }
 }
 
@@ -632,7 +632,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                 st->counter = 0U;
                 SwitchAnimChannel(rec, 4);
                 st->state = SNAKE_PHASE_HOLD;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 5);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_HOLD);
             }
             break;
         }
@@ -666,7 +666,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                     }
                     SwitchAnimChannel(rec, 5);
                     st->state = SNAKE_PHASE_LAUNCH;
-                    StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 8);
+                    StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_LAUNCH);
                 } else {
                     SwitchAnimChannel(rec, 4);
                 }
