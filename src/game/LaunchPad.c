@@ -153,7 +153,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
                     s16 yawDeg;
                     s16 pitchDeg;
 
-                    StartActorEventFiber(actor, 0, &ctx->event);
+                    StartActorEventFiber(actor, LAUNCH_PAD_EVENT_CATCH, &ctx->event);
                     for (i = 0; i < ctx->bubbleCount; i++) {
                         ((BonusBubbleExtraData *) ctx->bubbles[i]->extraData)->points = ctx->bubbleValues[i];
                     }
@@ -258,7 +258,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
     held = ctx->held;
     if (ctx->flags & LAUNCH_PAD_FLAG_AIM_DONE) {
         if (ctx->timer >= 0.3f && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, LAUNCH_PAD_EVENT_AIMED);
         }
     } else {
         AimLaunchPadHeld(ctx, &scale, &pitch, &yaw, &turn, held);
@@ -274,7 +274,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             NormalizeVec3(&fire);
             StartWalkerLaunch(held, &fire, 1.5f * length, -(factor * dot));
             ((ModelExtraData *) held->extraData)->sweep->angle = 3.1415927f * -ctx->pitch / 180.0f;
-            StartLaunchPadStep(actor, 7, ctx, LAUNCH_PAD_STATE_LET_GO);
+            StartLaunchPadStep(actor, LAUNCH_PAD_EVENT_FIRE, ctx, LAUNCH_PAD_STATE_LET_GO);
             return 0;
         }
     }
@@ -317,16 +317,16 @@ static inline void TickLaunchPadClosing(Scene *scene, Actor *actor, LaunchPadExt
 static inline void TickLaunchPadSequence(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     ctx->timer += scene->frameDt;
     if (1.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_1_RAN)) {
-        StartActorEvent(actor, 1);
+        StartActorEvent(actor, LAUNCH_PAD_EVENT_SEQUENCE_1S);
         ctx->flags |= LAUNCH_PAD_FLAG_EVENT_1_RAN;
     } else if (2.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_2_RAN)) {
-        StartActorEvent(actor, 2);
+        StartActorEvent(actor, LAUNCH_PAD_EVENT_SEQUENCE_2S);
         ctx->flags |= LAUNCH_PAD_FLAG_EVENT_2_RAN;
     } else if (3.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_3_RAN)) {
-        StartActorEvent(actor, 3);
+        StartActorEvent(actor, LAUNCH_PAD_EVENT_SEQUENCE_3S);
         ctx->flags |= LAUNCH_PAD_FLAG_EVENT_3_RAN;
     } else if (4.0f < ctx->timer) {
-        StartActorEvent(actor, 4);
+        StartActorEvent(actor, LAUNCH_PAD_EVENT_SEQUENCE_END);
         PlaySfxAtPositionB(SFX_LAUNCH_PAD_FINISH, &actor->pos, 20.0f);
         ctx->timer = 0.0f;
         ctx->state = LAUNCH_PAD_STATE_LOAD;
@@ -337,7 +337,7 @@ static inline void TickLaunchPadSequence(Scene *scene, Actor *actor, LaunchPadEx
 static inline void TickLaunchPadLoad(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     Actor *held = ctx->held;
 
-    StartActorEvent(actor, 5);
+    StartActorEvent(actor, LAUNCH_PAD_EVENT_LOAD);
     ctx->dist = 0.0f;
     PlaySfxAtPositionB(SFX_HIT_BOMB_LAUNCH_PAD_UFO, &actor->pos, 40.0f);
     held->pos = actor->pos;
@@ -358,7 +358,7 @@ static inline void TickLaunchPadLetGo(Scene *scene, Actor *actor, LaunchPadExtra
 /* TickLaunchPad, LAUNCH_PAD_STATE_WAIT_PLAYER_GONE. */
 static inline void TickLaunchPadWaitPlayerGone(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     if (g_levelData->player == NULL) {
-        StartLaunchPadStep(actor, 8, ctx, LAUNCH_PAD_STATE_RESET);
+        StartLaunchPadStep(actor, LAUNCH_PAD_EVENT_RESET, ctx, LAUNCH_PAD_STATE_RESET);
     }
 }
 

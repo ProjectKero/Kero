@@ -258,7 +258,7 @@ void TickUfo(Scene *scene, Actor *actor) {
                     dx *= dx;
                     dx += dz * dz;
                     if (dx < 4.0f) {
-                        StartActorEvent(actor, 0);
+                        StartActorEvent(actor, UFO_EVENT_GRAB);
                         GrabFrog(player, -1, 1);
                         extra->held = player;
                         creature->pendingAnim = 1;
@@ -266,7 +266,7 @@ void TickUfo(Scene *scene, Actor *actor) {
                 }
             }
             if (extra->held != NULL && creature->animIndex == 1) {
-                StartActorEvent(actor, 1);
+                StartActorEvent(actor, UFO_EVENT_GRABBED);
                 creature->flags |= MODEL_ANIM_HOLD;
                 extra->target = player->pos;
                 extra->timer = 0.0f;
@@ -325,7 +325,7 @@ void TickUfo(Scene *scene, Actor *actor) {
         if (extra->timer >= 3.0f) {
             Actor *markerActor;
 
-            StartActorEvent(actor, 2);
+            StartActorEvent(actor, UFO_EVENT_PULLED);
             if (extra->holdSfx != NULL) {
                 ReleaseActor(g_scene->actorPool, extra->holdSfx);
             }
@@ -380,8 +380,8 @@ void TickUfo(Scene *scene, Actor *actor) {
                 extra->held = NULL;
                 extra->timer = 0.0f;
                 extra->state = UFO_STATE_RESPAWN_WAIT;
-                StartActorEvent(actor, 3);
-                StartActorEvent(actor, 4);
+                StartActorEvent(actor, UFO_EVENT_LAUNCH);
+                StartActorEvent(actor, UFO_EVENT_LAUNCH_2);
             }
         }
         break;
@@ -403,7 +403,7 @@ void TickUfo(Scene *scene, Actor *actor) {
             creature->flags &= ~MODEL_ANIM_HOLD;
             creature->pendingAnim = 5;
             extra->state = UFO_STATE_BLOWN_UP;
-            StartActorEvent(actor, 7);
+            StartActorEvent(actor, UFO_EVENT_BLOWUP_DONE);
         }
         break;
     }
@@ -449,9 +449,9 @@ void TickUfo(Scene *scene, Actor *actor) {
  *
  * A frog touches the UFO (the dome, code 0x28, or the saucer, code 0x2C,
  * which points at the dome). The first touch rewinds the frog (snapshot 10)
- * and runs the UFO's event 5. After that, a frog that may land on it, while
+ * and runs the UFO's UFO_EVENT_FIRST_TOUCH. After that, a frog that may land on it, while
  * the UFO is idle, blows it up: the UFO's model plays anim 4, both parts are
- * hidden, the frog takes pose 8, the UFO's event 6 runs, its sound emitter
+ * hidden, the frog takes pose 8, the UFO's UFO_EVENT_BLOWN_UP runs, its sound emitter
  * and front effect are released and a sound plays. Returns whether it blew
  * up. For any other subtype the UFO is read from an unset local.
  */
@@ -474,7 +474,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
     } else {
         RewindActorSnapshot(mover, 10);
         extra->flags |= UFO_FLAG_PLAYER_REWOUND;
-        StartActorEvent(owner, 5);
+        StartActorEvent(owner, UFO_EVENT_FIRST_TOUCH);
         return FALSE;
     }
     if (extra->state == UFO_STATE_WAITING && !(flags & 1)) {
@@ -492,7 +492,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
         SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
         extra->held = mover;
         part = extra->dome;
-        StartActorEvent(part, 6);
+        StartActorEvent(part, UFO_EVENT_BLOWN_UP);
         if (extra->idleSfx != NULL) {
             ReleaseActor(g_scene->actorPool, extra->idleSfx);
             extra->idleSfx = NULL;

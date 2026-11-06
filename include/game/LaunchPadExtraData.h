@@ -18,13 +18,26 @@
 typedef enum LaunchPadState {
     LAUNCH_PAD_STATE_WAITING = 0,      /* waits for the player (LaunchPadCatchPlayer) */
     LAUNCH_PAD_STATE_CLOSING = 1,      /* closes the bubbles one after another, 0.1 seconds apart */
-    LAUNCH_PAD_STATE_SEQUENCE = 2,     /* events 1 to 3 at one, two and three seconds, then event 4 */
-    LAUNCH_PAD_STATE_LOAD = 3,         /* runs event 5 and puts the held player on the pad */
+    LAUNCH_PAD_STATE_SEQUENCE = 2,     /* LAUNCH_PAD_EVENT_SEQUENCE_1S to _3S at one, two and three seconds, then _END */
+    LAUNCH_PAD_STATE_LOAD = 3,         /* runs LAUNCH_PAD_EVENT_LOAD and puts the held player on the pad */
     LAUNCH_PAD_STATE_AIM_AND_FIRE = 4, /* LaunchPadAimAndFire */
     LAUNCH_PAD_STATE_LET_GO = 5,       /* waits 0.3 seconds, then drops the player */
     LAUNCH_PAD_STATE_WAIT_PLAYER_GONE = 6,
     LAUNCH_PAD_STATE_RESET = 7         /* resets the pad and hides its bubbles (also the state after Init) */
 } LaunchPadState;
+
+/* The message a launch pad passes its event script (StartKeroEvent's last argument). */
+typedef enum LaunchPadEvent {
+    LAUNCH_PAD_EVENT_CATCH = 0,        /* it catches the airborne player and closes its bubbles */
+    LAUNCH_PAD_EVENT_SEQUENCE_1S = 1,  /* one second into the sequence */
+    LAUNCH_PAD_EVENT_SEQUENCE_2S = 2,  /* two seconds in */
+    LAUNCH_PAD_EVENT_SEQUENCE_3S = 3,  /* three seconds in */
+    LAUNCH_PAD_EVENT_SEQUENCE_END = 4, /* four seconds: the sequence is over (with the finish sound) */
+    LAUNCH_PAD_EVENT_LOAD = 5,         /* the held player is put on the pad */
+    LAUNCH_PAD_EVENT_AIMED = 6,        /* 0.3 seconds after the aim is done (every frame from then on) */
+    LAUNCH_PAD_EVENT_FIRE = 7,         /* the player is fired */
+    LAUNCH_PAD_EVENT_RESET = 8         /* the player is gone: the pad resets */
+} LaunchPadEvent;
 
 /* The extra data of a Launch Pad (code 0x3B): it takes hold of the frog,
  * aims it and fires it. Only the fields TickLaunchPad and its helpers

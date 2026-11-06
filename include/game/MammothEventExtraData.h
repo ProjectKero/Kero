@@ -11,7 +11,7 @@ struct Actor;
 typedef enum MammothEventState {
     MAMMOTH_EVENT_STATE_WAITING = 0,       /* waits for a resting player to come near */
     MAMMOTH_EVENT_STATE_WAITING_AGAIN = 1, /* like WAITING, but a player that leaves sends it back to WAITING */
-    MAMMOTH_EVENT_STATE_GRABBED = 2,       /* the player is held; sound and event 2 */
+    MAMMOTH_EVENT_STATE_GRABBED = 2,       /* the player is held; sound and MAMMOTH_EVENT_MSG_ANIM_START */
     MAMMOTH_EVENT_STATE_ANIM_START = 3,    /* switches the owner to animation 1 */
     MAMMOTH_EVENT_STATE_ANIM_1 = 4,        /* until tick 0x3E8 (a sound at 0x14A) */
     MAMMOTH_EVENT_STATE_ANIM_2 = 5,        /* until tick 0x7D0 */
@@ -20,6 +20,18 @@ typedef enum MammothEventState {
     MAMMOTH_EVENT_STATE_LAUNCH = 8,        /* launches the player away from the owner */
     MAMMOTH_EVENT_STATE_RECOVER = 9        /* after the launch: waits for the player to be gone and the owner to recover */
 } MammothEventState;
+
+/* The message a mammoth passes its event script (StartKeroFiberAt's last argument). */
+typedef enum MammothEventMessage {
+    MAMMOTH_EVENT_MSG_GRAB = 1,       /* it grabs the player */
+    MAMMOTH_EVENT_MSG_ANIM_START = 2, /* its animation sequence starts */
+    MAMMOTH_EVENT_MSG_ANIM_1 = 3,     /* the first animation starts */
+    MAMMOTH_EVENT_MSG_ANIM_2 = 4,     /* animation frame 0x3E8 */
+    MAMMOTH_EVENT_MSG_ANIM_3 = 5,     /* animation frame 0x7D0 */
+    MAMMOTH_EVENT_MSG_RELEASE = 6,    /* animation frame 0xBB8: it lets go (with the release sound) */
+    MAMMOTH_EVENT_MSG_RECOVERED = 7,  /* it is idle and solid again, waiting */
+    MAMMOTH_EVENT_MSG_LAUNCH = 8      /* half a second after the release: the player is launched */
+} MammothEventMessage;
 
 /* Actor.extraData of the type set up by SpawnMammothEvent (InitCtxSubtypeAndAllocExtraData
  * code 0xA): a copy of another actor, ticked by TickMammothEvent. */

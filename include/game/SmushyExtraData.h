@@ -19,6 +19,17 @@ typedef enum SmushyPhase {
     SMUSHY_PHASE_GONE_WAIT = 9     /* waits for the player to be gone */
 } SmushyPhase;
 
+/* The message a smushy passes its event script (StartKeroFiberAt's last argument). */
+typedef enum SmushyEvent {
+    SMUSHY_EVENT_GRAB = 1,        /* it grabs the player */
+    SMUSHY_EVENT_SQUISH = 2,      /* the squish sequence starts (with its sound) */
+    SMUSHY_EVENT_SQUISH_2 = 3,    /* two seconds left */
+    SMUSHY_EVENT_SQUISH_3 = 4,    /* one second left */
+    SMUSHY_EVENT_THROW = 5,       /* the sequence is over: it throws the player */
+    SMUSHY_EVENT_THROWN = 6,      /* the player has been launched */
+    SMUSHY_EVENT_PLAYER_GONE = 7  /* the player is gone or has moved away */
+} SmushyEvent;
+
 /* The part of a code 8 actor's extra data its state machine runs on (it
  * starts at +0x1C of the extra data): a gadget that grabs the level player,
  * plays a scripted sequence and throws it. Only the fields TickSmushy
