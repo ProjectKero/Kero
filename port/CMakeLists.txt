@@ -22,6 +22,7 @@ endforeach()
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(ZLIB_BUILD_SHARED OFF CACHE BOOL "" FORCE)
 set(AURORA_ENABLE_DVD OFF CACHE BOOL "" FORCE)
+set(AURORA_ENABLE_THP ON CACHE BOOL "" FORCE) # its decoder stands in for the SDK's asm one
 set(AURORA_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
 set(AURORA_CACHE_USE_ZSTD OFF CACHE BOOL "" FORCE)
 set(AURORA_SDL3_PROVIDER vendor CACHE STRING "" FORCE)
@@ -73,4 +74,46 @@ target_link_libraries(aurora_simple PRIVATE aurora::core aurora::gx aurora::main
 if (EMSCRIPTEN)
   set_target_properties(aurora_simple PROPERTIES SUFFIX ".html")
   target_link_options(aurora_simple PRIVATE ${KERO_WEB_LINK_OPTIONS})
+endif ()
+
+# ---------------------------------------------------------------------------
+# Kero itself: the decompiled game, MusyX, THP, zlib and the Doom zone heap.
+file(GLOB KERO_GAME_SOURCES CONFIGURE_DEPENDS "${KERO_ROOT}/src/game/*.c")
+file(GLOB_RECURSE KERO_MUSYX_SOURCES CONFIGURE_DEPENDS "${KERO_ROOT}/src/musyx/*.c")
+file(GLOB KERO_LIB_SOURCES CONFIGURE_DEPENDS
+     "${KERO_ROOT}/src/thp/*.c" "${KERO_ROOT}/src/zlib/*.c"
+     "${KERO_ROOT}/src/doom/*.c" "${KERO_ROOT}/src/perlin/*.c")
+file(GLOB KERO_PORT_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+
+add_executable(kero ${KERO_GAME_SOURCES} ${KERO_MUSYX_SOURCES} ${KERO_LIB_SOURCES} ${KERO_PORT_SOURCES})
+target_include_directories(kero BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+# Kero's own include/ holds MSL's libc headers too; search it after the
+# system and Aurora headers so libc wins and only Kero's own headers come from it.
+target_compile_options(kero PRIVATE
+    "SHELL:-idirafter ${KERO_ROOT}/include"
+    "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/include/kero_port.h"
+    $<$<COMPILE_LANGUAGE:C>:-std=gnu11>
+    -fdeclspec -fno-strict-aliasing -w
+    -Wno-error=incompatible-pointer-types
+    -Wno-error=incompatible-function-pointer-types
+    -Wno-error=int-conversion)
+target_compile_definitions(kero PRIVATE KERO_PORT MUSY_TARGET=0
+    # Kero carries its own zlib; keep its symbols apart from the one libpng uses.
+    Z_PREFIX MY_ZCALLOC inflate_copyright=kero_inflate_copyright zcalloc=kero_zcalloc zcfree=kero_zcfree
+    zError=kero_zError z_errmsg=kero_z_errmsg zlibVersion=kero_zlibVersion)
+target_link_libraries(kero PRIVATE aurora::core aurora::gx aurora::main aurora::vi aurora::pad aurora::os
+                                   aurora::card aurora::mtx aurora::thp)
+# The game's main() becomes kero_main(); port_main.c's aurora_main() calls it.
+set_source_files_properties("${KERO_ROOT}/src/game/main.c" PROPERTIES COMPILE_DEFINITIONS "main=kero_main")
+
+# For local testing only: bundle a directory of disc files (orig/GKREB2/files)
+# into the build as /disc/files. Never set this for a build you publish.
+set(KERO_PRELOAD_DISC_DIR "" CACHE PATH "Local disc files to bundle for testing (never publish)")
+if (EMSCRIPTEN)
+  set_target_properties(kero PROPERTIES SUFFIX ".html")
+  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0")
+  if (KERO_PRELOAD_DISC_DIR)
+    target_link_options(kero PRIVATE "SHELL:--preload-file ${KERO_PRELOAD_DISC_DIR}@/disc/files")
+  endif ()
 endif ()

@@ -1,0 +1,22 @@
+/* Shared declarations for the port's SDK layer (port/src). */
+#ifndef KERO_PORT_INTERNAL_H
+#define KERO_PORT_INTERNAL_H
+
+#include <dolphin/types.h>
+
+/* port_os.c: the fiber scheduler. */
+void PortInitThreads(void);
+BOOL PortOnMainThread(void);
+void PortBlockOn(const void *obj);
+void PortWakeAll(const void *obj);
+void PortYield(void);
+
+/* port_vi.c: lets one frame go by (the browser presents and time passes). */
+void PortIdleTick(void);
+
+/* port_dvd.c: completes DVD reads queued as asynchronous. */
+void PortRunPendingCallbacks(void);
+
+void PortLog(const char *fmt, ...);
+
+#endif
