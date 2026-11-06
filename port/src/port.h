@@ -10,6 +10,9 @@ BOOL PortOnMainThread(void);
 void PortBlockOn(const void *obj);
 void PortWakeAll(const void *obj);
 void PortYield(void);
+/* A busy-poll in a background thread: waits for the next frame. */
+void PortPollPoint(void);
+void PortWakePollers(void);
 
 /* port_vi.c: lets one frame go by (the browser presents and time passes). */
 void PortIdleTick(void);

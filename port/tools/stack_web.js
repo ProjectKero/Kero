@@ -8,7 +8,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(p, (err, data) => { if (err) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream' }); res.end(data); });
 }).listen(0, async () => {
-  const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan',
+  const browser = await chromium.launch({ args: ['--js-flags=--no-wasm-trap-handler', '--enable-unsafe-webgpu', '--enable-features=Vulkan',
     '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader'] });
   const tab = await browser.newPage();
   tab.on('console', m => console.log(`[${m.type()}] ${m.text()}`));

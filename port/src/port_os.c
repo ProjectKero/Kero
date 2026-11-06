@@ -41,6 +41,12 @@ typedef struct PortThread {
     void *result;
 } PortThread;
 
+#ifdef PORT_TRACE_THREADS
+#define PORT_TRACE(...) PortLog(__VA_ARGS__)
+#else
+#define PORT_TRACE(...) ((void) 0)
+#endif
+
 static PortThread sThreads[PORT_MAX_THREADS];
 static s32 sThreadCount;
 static PortThread *sMain;
@@ -102,6 +108,7 @@ static void SwitchTo(PortThread *next) {
     if (next->state == PT_READY) {
         next->state = PT_RUNNING;
     }
+    PORT_TRACE("switch %d -> %d", (int) (prev - sThreads), (int) (next - sThreads));
     sCurrent = next;
     emscripten_fiber_swap(&prev->fiber, &next->fiber);
 }
@@ -165,6 +172,19 @@ void PortWakeAll(const void *obj) { WakeAll(obj); }
 void PortBlockOn(const void *obj) { BlockOn(obj); }
 void PortYield(void) { Preempt(); }
 
+/* Background threads that busy-poll hardware (the drive status thread)
+ * get preempted on the console. Here each poll gives up the rest of the
+ * frame instead. */
+static u8 sPollTime;
+
+void PortPollPoint(void) {
+    if (sCurrent != sMain) {
+        BlockOn(&sPollTime);
+    }
+}
+
+void PortWakePollers(void) { WakeAll(&sPollTime); }
+
 static void ThreadEntry(void *arg) {
     PortThread *self = arg;
 
@@ -206,6 +226,7 @@ BOOL OSCreateThread(OSThread *thread, void *(*func)(void *), void *param, void *
     t->state = PT_READY;
     t->waitObj = NULL;
     t->result = NULL;
+    PORT_TRACE("create thread %d func %p prio %d", (int) (t - sThreads), (void *) func, (int) priority);
     emscripten_fiber_init(&t->fiber, ThreadEntry, t, t->cStack, PORT_C_STACK_SIZE, t->asyncifyStack,
                           PORT_ASYNCIFY_STACK_SIZE);
     memset(thread, 0, sizeof(*thread));

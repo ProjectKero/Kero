@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "doom/z_zone.h"
+#include "game/ByteSwap.h"
 #include "game/TextWindow.h"
 #include "game/Font.h"
 #include <stddef.h>
@@ -7769,6 +7770,7 @@ void InitFontAndBootImages(void) {
     if (g_fontAtlasData == NULL) {
         buf = DecompressLzBuffer(g_fontAtlasBlob, g_fontAtlasBlobSize, &size);
         g_fontAtlasData = buf;
+        KERO_BYTESWAP(TexturePair, buf);
 
         InitFontAtlas(&g_fontAtlas0, TexturePairFirst(buf), TexturePairFirstSize(buf), 0xa, 0x18, 0x8f);
         InitFontAtlas(&g_fontAtlas1, TexturePairSecond(buf), TexturePairSecondSize(buf), 0x14, 0x20, 0x9f);
@@ -7779,5 +7781,6 @@ void InitFontAndBootImages(void) {
 
     if (g_bootImages == NULL) {
         g_bootImages = DecompressLzBuffer(&g_bootImagesBlob, g_bootImagesBlobSize, &size);
+        KERO_BYTESWAP(TexturePair, g_bootImages);
     }
 }

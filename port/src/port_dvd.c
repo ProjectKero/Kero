@@ -106,7 +106,10 @@ s32 DVDGetCommandBlockStatus(const DVDCommandBlock *block) {
     return block->state;
 }
 
-s32 DVDGetDriveStatus(void) { return sPendingCount ? DVD_STATE_BUSY : DVD_STATE_END; }
+s32 DVDGetDriveStatus(void) {
+    PortPollPoint();
+    return sPendingCount ? DVD_STATE_BUSY : DVD_STATE_END;
+}
 
 s32 DVDCancel(volatile DVDCommandBlock *block) {
     block->state = DVD_STATE_CANCELED;

@@ -18,7 +18,7 @@ const server = http.createServer((req, res) => {
   });
 }).listen(0, async () => {
   const port = server.address().port;
-  const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan',
+  const browser = await chromium.launch({ args: ['--js-flags=--no-wasm-trap-handler', '--enable-unsafe-webgpu', '--enable-features=Vulkan',
     '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader'] });
   const tab = await browser.newPage({ viewport: { width: 800, height: 600 } });
   tab.on('console', m => console.log(`[${m.type()}] ${m.text()}`));

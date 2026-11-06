@@ -25,6 +25,9 @@ int aurora_main(int argc, char *argv[]) {
     const AuroraConfig config = {
         .appName = "Kero",
         .logCallback = LogCallback,
+        /* The GameCube's 24MB of main memory and 16MB of ARAM. */
+        .mem1Size = 0x1800000,
+        .mem2Size = 0x1000000,
     };
 
     aurora_initialize(argc, argv, &config);

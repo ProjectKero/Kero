@@ -18,4 +18,11 @@
 #define VI_DISPLAY_PIX_SZ 2
 void GXClearGPMetric(void);
 
+/* The game's data files are big-endian and parsed in place. These convert
+ * a freshly loaded buffer to native byte order (port/src/port_swap.c). */
+struct TexturePair;
+struct TexImageDesc;
+void PortSwapTexturePair(struct TexturePair *pair);
+void PortSwapTexImageDesc(struct TexImageDesc *image);
+
 #endif

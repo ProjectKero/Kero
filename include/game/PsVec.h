@@ -984,14 +984,15 @@ PSVEC_INLINE PsPair UnpackColor4f(register f32 *dst, register void *src, f32 *sc
     }
     return k;
 #else // clang-format on
+    const u8 *rgba = src;
     PsPair k;
 
     k.ps0 = scale[0];
     k.ps1 = scale[1];
-    dst[0] = ((u8 *) src)[0] * scale[0];
-    dst[1] = ((u8 *) src)[1] * scale[1];
-    dst[2] = ((u8 *) src)[2] * scale[0];
-    dst[3] = ((u8 *) src)[3] * scale[1];
+    dst[0] = rgba[0] * scale[0];
+    dst[1] = rgba[1] * scale[1];
+    dst[2] = rgba[2] * scale[0];
+    dst[3] = rgba[3] * scale[1];
     return k;
 #endif
 }
@@ -1012,10 +1013,12 @@ PSVEC_INLINE void UnpackColor4fK(register f32 *dst, register void *src, register
         psq_st   ba, 8(dst), 0, 0
     }
 #else // clang-format on
-    dst[0] = ((u8 *) src)[0] * k.ps0;
-    dst[1] = ((u8 *) src)[1] * k.ps1;
-    dst[2] = ((u8 *) src)[2] * k.ps0;
-    dst[3] = ((u8 *) src)[3] * k.ps1;
+    const u8 *rgba = src;
+
+    dst[0] = rgba[0] * k.ps0;
+    dst[1] = rgba[1] * k.ps1;
+    dst[2] = rgba[2] * k.ps0;
+    dst[3] = rgba[3] * k.ps1;
 #endif
 }
 
@@ -1038,12 +1041,13 @@ PSVEC_INLINE void QuantizeColor4f(register void *dst, register f32 *color) {
         psq_st ba, 2(dst), 0, 2
     }
 #else // clang-format on
+    u8 *rgba = dst;
     s32 i;
 
     for (i = 0; i < 4; i++) {
         f32 v = color[i] * g_colorQuantizeScale255[0];
 
-        ((u8 *) dst)[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
+        rgba[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
     }
 #endif
 }
@@ -1072,12 +1076,13 @@ PSVEC_INLINE void QuantizeColor4fK(register void *dst, register f32 *color, regi
         psq_st ba, 2(dst), 0, 2
     }
 #else // clang-format on
+    u8 *rgba = dst;
     s32 i;
 
     for (i = 0; i < 4; i++) {
         f32 v = color[i] * (i & 1 ? scale.ps1 : scale.ps0);
 
-        ((u8 *) dst)[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
+        rgba[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
     }
 #endif
 }
