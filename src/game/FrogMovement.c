@@ -1474,7 +1474,7 @@ static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
  * lands it where the probe found it (LAND_PROBED), a liquid ahead sends it
  * down its track probing (DESCEND_PROBING), and past the track's end a face
  * steeper than 75 degrees drops it into the hole (HOLE_IN; not off
- * SURFACE_STEEP_NOT_HOLE ground).
+ * SURFACE_TEE ground).
  */
 void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 atEnd;
@@ -1617,7 +1617,7 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                 }
 
                 if (found != NULL) {
-                    if ((actorNode->cachedKind & SURFACE_TYPE_MASK) == SURFACE_STEEP_NOT_HOLE) {
+                    if ((actorNode->cachedKind & SURFACE_TYPE_MASK) == SURFACE_TEE) {
                         return;
                     }
                     if (found->normal.y < 0.25881904f) {
@@ -1945,7 +1945,7 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *
  * it on, damped by the surface's grip (harder on rough ground), and the
  * octree face under the point ahead sets its height and surface. Reaching
  * ground on a node ends the skid (ChooseGroundPose). A face steeper than 80
- * degrees (except on SURFACE_STEEP_NOT_HOLE) or a drop of more than half a unit hops it
+ * degrees (except on SURFACE_TEE) or a drop of more than half a unit hops it
  * off the edge (LaunchOffNearbyLedge, else LaunchRandomHop, else
  * ChooseGroundPose). A liquid under it takes it in (EnterLiquid). Otherwise
  * it leans onto the face, is pulled downhill on slopes past about 26.6
@@ -1993,7 +1993,7 @@ void UpdateSkidMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     ClearMoveInput(extra);
 
     if (found != NULL) {
-        if (((extra->surface & SURFACE_TYPE_MASK) != SURFACE_STEEP_NOT_HOLE) && (found->normal.y < 0.17364818f)) {
+        if (((extra->surface & SURFACE_TYPE_MASK) != SURFACE_TEE) && (found->normal.y < 0.17364818f)) {
             goto ledge_search;
         }
 
