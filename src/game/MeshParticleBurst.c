@@ -32,16 +32,13 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
     } else {
         result = speed - amount;
     }
+    speed = result;
     if (negative) {
-        result = -result;
+        speed = -speed;
     }
-    return result;
+    return speed;
 }
 
-/* Artificial: identity, kept for register allocation. */
-static inline f32 DragStep(f32 speed, f32 amount) {
-    return ApproachZero(speed, amount);
-}
 #define MESH_BURST_JITTER() (6.1035157e-06f * ((s32) (MTRandom() & 0x7FFF) - 0x4000) + 1.0f)
 
 /* Launches `p` along the average of its corners' normals at `speed`, each
@@ -353,8 +350,8 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
                 f32 y = particle->velocity.y;
                 f32 z = particle->velocity.z;
 
-                vx = DragStep(x, dragStep);
-                vy = DragStep(y, dragStep);
+                vx = ApproachZero(x, dragStep);
+                vy = ApproachZero(y, dragStep);
                 vz = ApproachZero(z, dragStep);
                 vy -= gravityStep;
                 particle->velocity.x = vx;
