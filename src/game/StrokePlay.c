@@ -148,11 +148,10 @@ GXColor g_strokePlaySlotColors[8] = {
 };
 
 
-/* The turn-setup helpers below are plain statics that MWCC inlines into
- * their big callers (the PS2 build keeps TurnPlayerTowardTarget and
- * FitShotToTarget out of line, 0x147418/0x1470a4); the deferred inliner
- * applies the size limit in force at the end of the file, so raise it for
- * the whole file. */
+/* The turn-setup helpers below are plain statics (the PS2 build keeps
+ * TurnPlayerTowardTarget and FitShotToTarget out of line, 0x147418 and
+ * 0x1470a4) that retail inlines into their big callers; MWCC only does so
+ * with a raised size limit in force where they are declared. */
 #pragma inline_max_size(10000)
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex);
