@@ -984,6 +984,14 @@ class Decompiler:
             funcs = self.functions()
             texts = [self.render(f) for f in funcs]
             found = {int(m) for t in texts for m in re.findall(r'StartScript\((\d+),', t)}
+            # Gadget inits whose code-index argument the game later starts with
+            # StartKeroFiberAt (the gadget's event messages land there).
+            for t in texts:
+                for name, pos in CODE_INDEX_ARGS.items():
+                    for m in re.finditer(r'\b%s\(' % name, t):
+                        args = split_call_args(t, m.end())
+                        if len(args) > pos and re.fullmatch(r'\d+', args[pos].strip()):
+                            found.add(int(args[pos]))
             starts = {f.start for f in funcs}
             new = {r for r in found if 0 < r < len(self.codes) and r not in starts and r not in self.script_roots}
             if not new:
@@ -994,7 +1002,59 @@ class Decompiler:
                      sum(f.kind == 'sub' for f in funcs)))
         for f, text in zip(funcs, texts):
             text = re.sub(r'StartScript\((\d+),', lambda m: ('StartScript(script_%05X,' % int(m.group(1))) if int(m.group(1)) in self.script_roots else m.group(0), text)
+            for name, pos in CODE_INDEX_ARGS.items():
+                text = rename_code_index_args(text, name, pos, self.script_roots)
             out.write('\n' + text + '\n')
+
+
+
+# Natives that take a code index (a script entry the game starts later with
+# StartKeroFiberAt), by the 0-based position of that argument.
+CODE_INDEX_ARGS = {
+    'InitCloud': 1,
+    'InitBlizzardMonster': 2,
+    'InitFrogTeleporter': 2,
+    'InitSlimy': 2,
+    'InitSmushy': 2,
+    'InitSnake': 2,
+    'InitTinyTee': 2,
+}
+
+
+def split_call_args(text, start):
+    """The top-level arguments of the call whose '(' ends just before `start`."""
+    args, depth, cur = [], 0, ''
+    for ch in text[start:]:
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            if depth == 0:
+                args.append(cur)
+                return args
+            depth -= 1
+        elif ch == ',' and depth == 0:
+            args.append(cur)
+            cur = ''
+            continue
+        cur += ch
+    return args
+
+
+def rename_code_index_args(text, name, pos, roots):
+    """Writes a known script root passed to `name` as script_XXXXX."""
+    out, i = [], 0
+    for m in re.finditer(r'\b%s\(' % name, text):
+        args = split_call_args(text, m.end())
+        if len(args) <= pos or not re.fullmatch(r'\s*\d+\s*', args[pos]) or int(args[pos]) not in roots:
+            continue
+        off = m.end() + sum(len(a) + 1 for a in args[:pos])
+        a = args[pos]
+        lead = len(a) - len(a.lstrip())
+        out.append(text[i:off + lead])
+        out.append('script_%05X' % int(a))
+        i = off + lead + len(a.strip())
+    out.append(text[i:])
+    return ''.join(out)
 
 
 def main():
