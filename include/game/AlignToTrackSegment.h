@@ -27,22 +27,12 @@ typedef struct AttachPointSpan {
 } AttachPointSpan;
 
 /* Turns the actor's orientation basis (actor->rot) by the rotation that
- * takes the direction between its two track-segment attach points onto
- * `span->to` (already filled in by the caller), built in the caller's
- * `rotMtx`. Nothing is turned when that direction is degenerate. */
-static inline void TurnActorAttachPointsToward(Actor *actor, Vec *dir, AttachPointSpan *span, Mtx44 rotMtx) {
-    if (!(NormalizeVec3(&span->to) < 1e-07f)) {
-        CrossVec(dir, &span->to, &span->from);
-        NormalizeVec3(&span->from);
-        AxisAngleToMtx44(rotMtx, &span->from, ArcCosPoly(DotVec(dir, &span->to)));
-        TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
-    }
-}
-
-/* Turns the actor toward the direction of the track segment the cursor
- * (track + 0x7E) is on: from the previous node to the cursor's node, the
- * first segment while the cursor is still at the start. */
-static inline void AlignActorToTrackSegment(Actor *actor, ModelExtraData *obj) {
+ * takes the direction between its two track-segment attach points onto the
+ * direction of the track segment the cursor (track + 0x7E) is on: from the
+ * previous node to the cursor's node, the first segment while the cursor is
+ * still at the start. Returns 0, turning nothing, when that segment is
+ * degenerate, else 1. */
+static inline s32 AlignActorToTrackSegment(Actor *actor, ModelExtraData *obj) {
     MotionSweep *track = obj->sweep;
     Vec *nodes = (Vec *) track->path->data;
     AttachPointSpan span;
@@ -60,12 +50,20 @@ static inline void AlignActorToTrackSegment(Actor *actor, ModelExtraData *obj) {
 
         SubVec(&span.to, &nodes[cursor], prev);
     }
-    TurnActorAttachPointsToward(actor, &span.dir, &span, rotMtx);
+    if (NormalizeVec3(&span.to) < 1e-07f) {
+        return 0;
+    }
+    CrossVec(&span.dir, &span.to, &span.from);
+    NormalizeVec3(&span.from);
+    AxisAngleToMtx44(rotMtx, &span.from, ArcCosPoly(DotVec(&span.dir, &span.to)));
+    TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
+    return 1;
 }
 
 /* The same turn, but toward the direction the actor has just moved: from
- * where the actor was at the start of this frame (prevPos) to where it is now. */
-static inline void AlignActorToMotion(Actor *actor, ModelExtraData *obj) {
+ * where the actor was at the start of this frame (prevPos) to where it is now.
+ * Returns 0, turning nothing, when the actor has not moved, else 1. */
+static inline s32 AlignActorToMotion(Actor *actor, ModelExtraData *obj) {
     AttachPointSpan span;
     Mtx44 rotMtx;
 
@@ -73,7 +71,14 @@ static inline void AlignActorToMotion(Actor *actor, ModelExtraData *obj) {
     ComputeNormalizedDelta(&span.dir, &span.from, &span.to);
 
     SubVec(&span.to, &actor->pos, &obj->prevPos);
-    TurnActorAttachPointsToward(actor, &span.dir, &span, rotMtx);
+    if (NormalizeVec3(&span.to) < 1e-07f) {
+        return 0;
+    }
+    CrossVec(&span.dir, &span.to, &span.from);
+    NormalizeVec3(&span.from);
+    AxisAngleToMtx44(rotMtx, &span.from, ArcCosPoly(DotVec(&span.dir, &span.to)));
+    TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
+    return 1;
 }
 
 #endif

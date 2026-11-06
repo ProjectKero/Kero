@@ -1283,27 +1283,6 @@ static inline s32 ProbeDownOnto(Actor *node, Actor *actor, ModelExtraData *obj, 
     return TestVerticalProbeVsActor(node, actor, &probePos, &probeOut, 1.0f) != 0;
 }
 
-/* Probes the point 0x18 steps ahead on the track's path (clamped to its end) and, if the actor
- * can stand on what is below it, stands it upright in pose 0xE. */
-static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Actor *hitNode, Actor *actor, ModelExtraData *obj) {
-    IndexedElementArray *path = track->path;
-    s32 idx = cursor + 0x18;
-    Vec *candidate;
-    s32 probeResult;
-
-    if (idx >= (s32) count) {
-        idx = count - 1;
-    }
-    candidate = GetIndexedElement(path, idx);
-
-    probeResult = ProbeDownOnto(hitNode, actor, obj, candidate);
-
-    if (probeResult != 0) {
-        StandUpright(actor);
-        SetMovementPose(actor, MOVEMENT_POSE_LAND_PROBED);
-    }
-}
-
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
@@ -1410,7 +1389,22 @@ finish_hit_reaction:
                         MotionSweep *track = obj->sweep;
                         u16 cursor = track->pathCursor;
                         u16 count = track->pathCount;
-                        LandJumpOnPath(track, cursor, count, hitNode, actor, obj);
+                        IndexedElementArray *path = track->path;
+                        s32 idx = cursor + 0x18;
+                        Vec *candidate;
+                        s32 probeResult;
+
+                        if (idx >= (s32) count) {
+                            idx = count - 1;
+                        }
+                        candidate = GetIndexedElement(path, idx);
+
+                        probeResult = ProbeDownOnto(hitNode, actor, obj, candidate);
+
+                        if (probeResult != 0) {
+                            StandUpright(actor);
+                            SetMovementPose(actor, MOVEMENT_POSE_LAND_PROBED);
+                        }
                     }
                 } else {
                     AlignActorToMotion(actor, obj);
@@ -1455,12 +1449,6 @@ static inline void StandUprightInPose(Actor *actor, s32 pose) {
     SetMovementPose(actor, pose);
 }
 
-/* Puts the actor on the trajectory's point and stands it upright. */
-static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
-    actor->pos = *trajectoryPos;
-    StandUpright(actor);
-}
-
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
@@ -1490,7 +1478,8 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     trajectoryPos = *node;
 
     if (atEnd) {
-        SnapActorToTrajectory(actor, &trajectoryPos);
+        actor->pos = trajectoryPos;
+        StandUpright(actor);
         SetMovementPose(actor, MOVEMENT_POSE_LAND_PATH_END);
         return;
     }
@@ -4006,25 +3995,6 @@ static inline void PushOutOfWallAhead(Actor *actor, ModelExtraData *obj) {
     }
 }
 
-/* AlignActorToMotion with TurnActorAttachPointsToward written out.
- * Artificial: the turn is one inline level shallower than in the shared
- * helper, kept for register allocation (UpdateDescendProbingMovementState). */
-static inline void AlignActorToMotionDirect(Actor *actor, ModelExtraData *obj) {
-    AttachPointSpan span;
-    Mtx44 rotMtx;
-
-    GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &span.from, 0);
-    ComputeNormalizedDelta(&span.dir, &span.from, &span.to);
-
-    SubVec(&span.to, &actor->pos, &obj->prevPos);
-    if (!(NormalizeVec3(&span.to) < 1e-07f)) {
-        CrossVec(&span.dir, &span.to, &span.from);
-        NormalizeVec3(&span.from);
-        AxisAngleToMtx44(rotMtx, &span.from, ArcCosPoly(DotVec(&span.dir, &span.to)));
-        TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
-    }
-}
-
 /* Snaps the actor onto the item icon's attach points unless the icon is
  * disabled. */
 static inline void SnapToItemIcon(Actor *actor) {
@@ -4061,7 +4031,7 @@ static inline void UpdateDescendProbingMovementState(Actor *actor, ModelExtraDat
     pos = *node;
     actor->pos = pos;
 
-    AlignActorToMotionDirect(actor, extra);
+    AlignActorToMotion(actor, extra);
 
     kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
     switch (kind) {
