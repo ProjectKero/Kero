@@ -2478,7 +2478,9 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * Stroke play's LEVEL_PHASE_COURSE_INTRO slot, which skips the intro: on
  * its first call (`phaseStep` 0) makes player 0 active and moves on to
  * LEVEL_PHASE_FLYOVER, one past the end of stroke play's table; otherwise
- * stays (-1).
+ * stays (-1). Unreachable, like the fly-over in slot 9: the init starts at
+ * LEVEL_PHASE_TURN_SETUP and no stroke play handler returns 8 or 9, so
+ * the out-of-range 10 never reaches the table.
  */
 s32 SkipStrokePlayCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
 

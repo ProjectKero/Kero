@@ -156,10 +156,11 @@ f32 g_attractShakeX = 1.0f;
  *
  * Slot 4 (UpdateAttractModeNextCoursePhase), in place of the next-turn
  * phase, moves the demo on to its next course (AdvanceAttractModeCourse)
- * and goes back to the front end once all four have played. Slot 8
- * (SkipAttractModeCourseIntro) returns LEVEL_PHASE_FLYOVER (10), one past
- * the end of this table; the fly-over itself is slot 9
- * (UpdateAttractModeFlyoverPhase).
+ * and goes back to the front end once all four have played. Slots 8
+ * (SkipAttractModeCourseIntro) and 9 (UpdateAttractModeFlyoverPhase) are
+ * never entered: the init starts at 0 and no handler returns 8 or 9. If
+ * slot 8 ran, it would return LEVEL_PHASE_FLYOVER (10), Champion mode's
+ * fly-over slot, which is one past the end of this table.
  *
  * `AttractSubstate` names the slots after their handlers. Storage stays a
  * plain `u8` in `g_levelData`; the enum names the slot values compared. */
@@ -2117,8 +2118,8 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * The same code as stroke play's SkipStrokePlayCourseIntro: on its first
  * call makes player 0 active and moves on to phase 0xA (Champion mode's
  * LEVEL_PHASE_FLYOVER, one past the end of attract mode's table, whose
- * fly-over is slot 9);
- * otherwise stays (-1).
+ * fly-over is slot 9); otherwise stays (-1). Unreachable: nothing moves
+ * attract mode into slot 8.
  */
 s32 SkipAttractModeCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
 
