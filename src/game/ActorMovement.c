@@ -5244,9 +5244,7 @@ s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 r
     GroundProbe probe;
 
     limit = g_frogKindMovementParams[extra->modelKind].minBounceDist;
-    span = reach + limit;
-    /* Artificial: no-op cast, kept for register allocation. */
-    ScaleAddVec(&probe.pos, &actor->rot[2], (f32) span, &actor->pos);
+    ScaleAddVec(&probe.pos, &actor->rot[2], span = reach + limit, &actor->pos);
     root = g_scene->octree;
     if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0) {
         nearest = -FLT_MAX;
