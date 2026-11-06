@@ -9,6 +9,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Scene.h"
 #include "game/MysterySpace.h"
+#include "game/DistSqXZ.h"
 #include <stddef.h>
 #include "dolphin/mtx.h"
 #include "game/AlignedMtx44.h"
@@ -252,6 +253,144 @@ s16 kBalloonStringUv[8] = {
     0x300, 0x000, 0x400, 0x000, 0x400, 0x400, 0x300, 0x400,
 };
 
+/* TickMysterySpace, MYSTERY_SPACE_STATE_WAITING. */
+static inline void TickMysterySpaceWaiting(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
+    Actor *player = g_levelData->player;
+
+    if ((extra->flags & MYSTERY_SPACE_FLAG_ARMED) && player != NULL) {
+        CarriedExtraData *playerExtra = player->extraData;
+
+        if (!(((CarriedExtraData *) player->extraData)->flags & CARRIED_FLAG_NO_PICKUP) && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && playerExtra->kind == 6) {
+            Vec probe;
+            f32 radiusSq;
+
+            probe.x = extra->home.x;
+            probe.y = extra->groundY;
+            probe.z = extra->home.z;
+            radiusSq = extra->radius * extra->radius;
+            if (SquareDistVec(&player->pos, &probe) <= 2.0f * radiusSq
+                && DistSqXZ(&player->pos, &actor->pos) <= radiusSq) {
+                StartActorEventFiber(actor, MYSTERY_SPACE_EVENT_GRAB, &extra->event);
+                PlaySfxAtPositionB(SFX_MYSTERY_SPACE_GRAB, &actor->pos, 40.0f);
+                GrabFrog(player, -1, 1);
+                extra->target = player;
+                extra->state = MYSTERY_SPACE_STATE_WAIT_GRAB_EVENT;
+            }
+        }
+    }
+}
+
+/* TickMysterySpace, MYSTERY_SPACE_STATE_WAIT_GRAB_EVENT. */
+static inline void TickMysterySpaceWaitGrabEvent(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
+    if (extra->event != NULL) {
+        if (extra->event->waitFlags & KERO_WAIT_ENDED) {
+            extra->event = NULL;
+        }
+    } else {
+        StartActorEvent(actor, MYSTERY_SPACE_EVENT_GRABBED);
+        extra->state = MYSTERY_SPACE_STATE_PAUSE;
+    }
+}
+
+/* TickMysterySpace, MYSTERY_SPACE_STATE_PAUSE. */
+static inline void TickMysterySpacePause(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 0.5f) {
+        extra->timer = 0.0f;
+        extra->state = MYSTERY_SPACE_STATE_POP;
+    }
+}
+
+/* TickMysterySpace, MYSTERY_SPACE_STATE_POP. */
+static inline void TickMysterySpacePop(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
+    Actor *burst;
+
+    StartActorEvent(actor, MYSTERY_SPACE_EVENT_POP);
+    PlaySfxAtPositionB(SFX_MYSTERY_SPACE_EVENT, &actor->pos, 20.0f);
+    actor->flags |= ACTOR_FLAG_HIDDEN;
+    extra->model->flags &= ~ACTOR_FLAG_HIDDEN;
+    AddVec(&extra->model->pos, &actor->pos, &kGimmickModelOffsets[extra->kind - 1]);
+    burst = GetLevelEffectActor(0);
+    if (burst != NULL) {
+        Vec delta;
+        Vec offset;
+
+        offset.x = 0.0f;
+        offset.y = 0.2f;
+        offset.z = 0.0f;
+        ComputeNormalizedDelta(&delta, &g_scene->activeView->camera.eye, &actor->pos);
+        ScaleAddVec(&offset, &delta, -0.2f, &offset);
+        AddVec(&burst->pos, &actor->pos, &offset);
+        burst->flags |= ACTOR_FLAG_ROTATED;
+    }
+    extra->timer = 0.0f;
+    extra->state = MYSTERY_SPACE_STATE_SPIN;
+}
+
+/* TickMysterySpace, MYSTERY_SPACE_STATE_SPIN. */
+static inline void TickMysterySpaceSpin(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 4.0f) {
+        extra->timer = 0.0f;
+        extra->state = MYSTERY_SPACE_STATE_SPIN_DONE;
+    } else {
+        PlainMtx44 turn;
+
+        if (extra->timer >= 1.3333334f && !(extra->flags & MYSTERY_SPACE_FLAG_POP_SOUND_PLAYED)) {
+            PlaySfxAtPositionB(SFX_MYSTERY_SPACE_TURN, &actor->pos, 20.0f);
+            extra->flags |= MYSTERY_SPACE_FLAG_POP_SOUND_PLAYED;
+        }
+        RotYToMtx44(turn.m, 1.0471976f * scene->frameDt);
+        RotateVectors(turn.m, &extra->model->rot[0], &extra->model->rot[0], 3);
+    }
+}
+
+/* TickMysterySpace, MYSTERY_SPACE_STATE_SPIN_DONE. */
+static inline void TickMysterySpaceSpinDone(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
+    extra->timer = 0.0f;
+    extra->state = MYSTERY_SPACE_STATE_HIDE_MODEL;
+}
+
+/* TickMysterySpace, MYSTERY_SPACE_STATE_HIDE_MODEL. */
+static inline void TickMysterySpaceHideModel(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
+    StartActorEvent(actor, MYSTERY_SPACE_EVENT_HIDE_MODEL);
+    extra->timer = 0.0f;
+    extra->model->flags |= ACTOR_FLAG_HIDDEN;
+    extra->state = MYSTERY_SPACE_STATE_SETTLE;
+}
+
+/* TickMysterySpace, MYSTERY_SPACE_STATE_SETTLE. */
+static inline void TickMysterySpaceSettle(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
+    extra->timer = 0.0f;
+    extra->state = MYSTERY_SPACE_STATE_RELEASE;
+}
+
+/* TickMysterySpace, MYSTERY_SPACE_STATE_RELEASE. */
+static inline void TickMysterySpaceRelease(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
+    StartActorEvent(actor, MYSTERY_SPACE_EVENT_RELEASE);
+    AbandonGroundMovement(extra->target, extra->target->extraData);
+    extra->target = NULL;
+    actor->flags |= ACTOR_FLAG_DISABLED;
+}
+
+/* TickMysterySpace, MYSTERY_SPACE_STATE_SHOW_BALLOON. */
+static inline void TickMysterySpaceShowBalloon(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
+    if (g_levelData->player == NULL) {
+        actor->flags &= ~ACTOR_FLAG_HIDDEN;
+    }
+}
+
+/* TickMysterySpace, MYSTERY_SPACE_STATE_RESET. */
+static inline void TickMysterySpaceReset(Scene *scene, Actor *actor, MysterySpaceExtraData *extra) {
+    if (g_levelData->player == NULL) {
+        extra->timer = 0.0f;
+        extra->model = NULL;
+        extra->kind = -1;
+        extra->unused30 = 0.0f;
+        extra->state = MYSTERY_SPACE_STATE_WAITING;
+    }
+}
+
 /**
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
@@ -274,131 +413,40 @@ s16 kBalloonStringUv[8] = {
  */
 void TickMysterySpace(Scene *scene, Actor *actor) {
     MysterySpaceExtraData *extra = actor->extraData;
-    Actor *player;
-    Actor *burst;
-    f32 *radiusRef = &extra->radius;
 
     switch (extra->state) {
     case MYSTERY_SPACE_STATE_WAITING:
-        player = g_levelData->player;
-        if ((extra->flags & MYSTERY_SPACE_FLAG_ARMED) && player != NULL) {
-            CarriedExtraData *playerExtra = player->extraData;
-
-            if (!(((CarriedExtraData *) player->extraData)->flags & CARRIED_FLAG_NO_PICKUP) && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && playerExtra->kind == 6) {
-                Vec probe;
-                f32 radiusSq;
-
-                probe.x = extra->home.x;
-                probe.y = extra->groundY;
-                probe.z = extra->home.z;
-                radiusSq = extra->radius * *radiusRef;
-                if (SquareDistVec(&player->pos, &probe) <= 2.0f * radiusSq) {
-                    f32 dz = player->pos.z;
-                    f32 dx = player->pos.x;
-
-                    dx -= actor->pos.x;
-                    dz -= actor->pos.z;
-                    dx *= dx;
-                    dx += dz * dz;
-                    if (dx <= radiusSq) {
-                        StartActorEventFiber(actor, MYSTERY_SPACE_EVENT_GRAB, &extra->event);
-                        PlaySfxAtPositionB(SFX_MYSTERY_SPACE_GRAB, &actor->pos, 40.0f);
-                        GrabFrog(player, -1, 1);
-                        extra->target = player;
-                        extra->state = MYSTERY_SPACE_STATE_WAIT_GRAB_EVENT;
-                    }
-                }
-            }
-        }
+        TickMysterySpaceWaiting(scene, actor, extra);
         break;
     case MYSTERY_SPACE_STATE_WAIT_GRAB_EVENT:
-        if (extra->event != NULL) {
-            if (extra->event->waitFlags & KERO_WAIT_ENDED) {
-                extra->event = NULL;
-            }
-        } else {
-            StartActorEvent(actor, MYSTERY_SPACE_EVENT_GRABBED);
-            extra->state = MYSTERY_SPACE_STATE_PAUSE;
-        }
+        TickMysterySpaceWaitGrabEvent(scene, actor, extra);
         break;
     case MYSTERY_SPACE_STATE_PAUSE:
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 0.5f) {
-            extra->timer = 0.0f;
-            extra->state = MYSTERY_SPACE_STATE_POP;
-        }
+        TickMysterySpacePause(scene, actor, extra);
         break;
     case MYSTERY_SPACE_STATE_POP:
-        StartActorEvent(actor, MYSTERY_SPACE_EVENT_POP);
-        PlaySfxAtPositionB(SFX_MYSTERY_SPACE_EVENT, &actor->pos, 20.0f);
-        actor->flags |= ACTOR_FLAG_HIDDEN;
-        extra->model->flags &= ~ACTOR_FLAG_HIDDEN;
-        AddVec(&extra->model->pos, &actor->pos, &kGimmickModelOffsets[extra->kind - 1]);
-        burst = GetLevelEffectActor(0);
-        if (burst != NULL) {
-            Vec offset;
-            Vec delta;
-
-            offset.x = 0.0f;
-            offset.y = 0.2f;
-            offset.z = 0.0f;
-            ComputeNormalizedDelta(&delta, &g_scene->activeView->camera.eye, &actor->pos);
-            ScaleAddVec(&offset, &delta, -0.2f, &offset);
-            AddVec(&burst->pos, &actor->pos, &offset);
-            burst->flags |= ACTOR_FLAG_ROTATED;
-        }
-        extra->timer = 0.0f;
-        extra->state = MYSTERY_SPACE_STATE_SPIN;
+        TickMysterySpacePop(scene, actor, extra);
         break;
     case MYSTERY_SPACE_STATE_SPIN:
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 4.0f) {
-            extra->timer = 0.0f;
-            extra->state = MYSTERY_SPACE_STATE_SPIN_DONE;
-        } else {
-            PlainMtx44 turn;
-
-            if (extra->timer >= 1.3333334f && !(extra->flags & MYSTERY_SPACE_FLAG_POP_SOUND_PLAYED)) {
-                PlaySfxAtPositionB(SFX_MYSTERY_SPACE_TURN, &actor->pos, 20.0f);
-                extra->flags |= MYSTERY_SPACE_FLAG_POP_SOUND_PLAYED;
-            }
-            RotYToMtx44(turn.m, 1.0471976f * scene->frameDt);
-            RotateVectors(turn.m, &extra->model->rot[0], &extra->model->rot[0], 3);
-        }
+        TickMysterySpaceSpin(scene, actor, extra);
         break;
     case MYSTERY_SPACE_STATE_SPIN_DONE:
-        extra->timer = 0.0f;
-        extra->state = MYSTERY_SPACE_STATE_HIDE_MODEL;
+        TickMysterySpaceSpinDone(scene, actor, extra);
         break;
     case MYSTERY_SPACE_STATE_HIDE_MODEL:
-        StartActorEvent(actor, MYSTERY_SPACE_EVENT_HIDE_MODEL);
-        extra->timer = 0.0f;
-        extra->model->flags |= ACTOR_FLAG_HIDDEN;
-        extra->state = MYSTERY_SPACE_STATE_SETTLE;
+        TickMysterySpaceHideModel(scene, actor, extra);
         break;
     case MYSTERY_SPACE_STATE_SETTLE:
-        extra->timer = 0.0f;
-        extra->state = MYSTERY_SPACE_STATE_RELEASE;
+        TickMysterySpaceSettle(scene, actor, extra);
         break;
     case MYSTERY_SPACE_STATE_RELEASE:
-        StartActorEvent(actor, MYSTERY_SPACE_EVENT_RELEASE);
-        AbandonGroundMovement(extra->target, extra->target->extraData);
-        extra->target = NULL;
-        actor->flags |= ACTOR_FLAG_DISABLED;
+        TickMysterySpaceRelease(scene, actor, extra);
         break;
     case MYSTERY_SPACE_STATE_SHOW_BALLOON:
-        if (g_levelData->player == NULL) {
-            actor->flags &= ~ACTOR_FLAG_HIDDEN;
-        }
+        TickMysterySpaceShowBalloon(scene, actor, extra);
         break;
     case MYSTERY_SPACE_STATE_RESET:
-        if (g_levelData->player == NULL) {
-            extra->timer = 0.0f;
-            extra->model = NULL;
-            extra->kind = -1;
-            extra->unused30 = 0.0f;
-            extra->state = MYSTERY_SPACE_STATE_WAITING;
-        }
+        TickMysterySpaceReset(scene, actor, extra);
         break;
     }
     if (!(actor->flags & ACTOR_FLAG_DISABLED) && !(actor->flags & ACTOR_FLAG_HIDDEN) && (extra->mode == 1 || extra->mode == 2)
