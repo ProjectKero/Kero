@@ -110,8 +110,8 @@ static inline s32 GetCpuAimPoint(LevelData *level, s32 index) {
 }
 
 /* Stores `task` in particle node `owner`'s task slot `index`. */
-static inline void SetParticleTask(Actor *owner, s32 index, ParticleEmitter *task) {
-    ParticleEmitter **slot = &owner->particleTasks[index];
+static inline void SetParticleTask(Actor *owner, s32 index, ParticleHeader *task) {
+    void **slot = &owner->particleTasks[index];
     *slot = task;
 }
 
@@ -2200,7 +2200,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
     Actor *owner = (Actor *) stack[-4];
     s32 slotIdx = stack[-3];
     ParticleEmitter *task = AllocParticleTask(stack[-2], &owner->pos, NULL, 0, 0x70);
-    SetParticleTask(owner, slotIdx, task);
+    SetParticleTask(owner, slotIdx, &task->header);
 
     if (task != NULL) {
         ParticleTemplate *tmpl = GetKeroResource(record->vm, stack[-1]);
@@ -2225,7 +2225,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *st
     Actor *owner = (Actor *) stack[-5];
     s32 slotIdx = stack[-4];
     ParticleEmitter *task = AllocParticleTask(stack[-3], &owner->pos, NULL, 0, 0x70);
-    SetParticleTask(owner, slotIdx, task);
+    SetParticleTask(owner, slotIdx, &task->header);
 
     if (task != NULL) {
         PackedParticleTemplate *tmpl = GetKeroResource(record->vm, stack[-2]);

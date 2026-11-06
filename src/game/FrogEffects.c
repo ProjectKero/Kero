@@ -64,7 +64,7 @@ Actor *SpawnFrogEffectsNode(void) {
         if (light != NULL) {
             InitRipplePool(light, node);
         }
-        node->particleTasks[0] = (ParticleEmitter *) light;
+        node->particleTasks[0] = light;
 
         task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickSplash, 0, 0x70);
         if (task != NULL) {
@@ -197,7 +197,7 @@ BOOL SpawnRipple(f32 *v) {
     s32 i;
 
     if (node != NULL) {
-        pool = (RipplePool *) node->particleTasks[0];
+        pool = node->particleTasks[0];
         p = pool->particles;
         for (i = pool->header.count; i > 0; i--, p++) {
             if (p->age >= 0.0f) {
@@ -669,9 +669,10 @@ s32 StartDustCloudAt(void *pos, void *actor, f32 duration) {
  */
 s32 IsDustCloudActive(void) {
     Actor *node;
+    ParticleEmitter *dust;
 
     node = g_levelData->effectsNode;
-    if ((node != NULL) && !(node->particleTasks[2]->header.flags & PARTICLE_TASK_PAUSED)) {
+    if ((node != NULL) && (dust = node->particleTasks[2], !(dust->header.flags & PARTICLE_TASK_PAUSED))) {
         return 1;
     }
     return 0;
