@@ -103,6 +103,11 @@ typedef struct {
 } PackedField1A;
 
 
+/* Player `index`'s CPU aim point. */
+static inline s32 GetCpuAimPoint(void *level, s32 index) {
+    return ((LevelData *) level)->playerStates[index].cpuAimPoint;
+}
+
 /* Stores `task` in particle node `owner`'s task slot `index`. */
 static inline void SetParticleTask(void *owner, s32 index, void *task) {
     ((Actor *) owner)->particleTasks[index] = task;
@@ -4009,9 +4014,7 @@ void OpQueryShot(KeroFiber *record, s32 *stack) {
         player->cpuAimPoint = stack[-1];
         return;
     case 25:
-        /* Artificial: playerStates[stack[-1]].cpuAimPoint, addressed by byte offset. */
-        record->result = *(s32 *) ((u8 *) level + stack[-1] * sizeof(PlayerState) +
-                                   offsetof(LevelData, playerStates) + offsetof(PlayerState, cpuAimPoint));
+        record->result = GetCpuAimPoint(level, stack[-1]);
         return;
     case 26:
         record->result = player->cpuAimPoint;
