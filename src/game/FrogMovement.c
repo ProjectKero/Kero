@@ -3182,10 +3182,11 @@ steered:
  * sweep.
  *
  * Below frame 0x425 it moves along the root motion and sweeps the probe box.
- * Later, until it has landed, it launches a short hop away from its heading
- * once (the state abandons ground movement when the hop finds no landing),
- * follows that path with the same sweep and push-out, and at the end of the
- * path settles on the ground. Finally, until it has landed, FindGroundHeight
+ * Later, until it has landed, it peels off the wall and drops: a slow (speed
+ * 1) falling path nudged horizontally back the way it came (the state abandons
+ * ground movement when the fall finds no landing). It follows that path with
+ * the same sweep and push-out, and at the end of the path settles on the
+ * ground. Finally, until it has landed, FindGroundHeight
  * decides whether it rests on the ground (flag 2).
  */
 void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
