@@ -1,5 +1,6 @@
 #include "game/ActorTypeCallbacks.h"
 #include "game/fabsf.h"
+#include "game/KeroAssert.h"
 #include "game/ModelActorMode.h"
 #include "game/ActorCode.h"
 
@@ -108,8 +109,7 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
     }
     if (advanceTimer) {
         AdvanceAnimTimerAndEvaluate(actor, scene->frameDt);
-        /* The result is not used. */
-        fabsf(extra->stateTime);
+        KERO_ASSERT(fabsf(extra->stateTime) < FLT_MAX);
     }
     return 0;
 }
