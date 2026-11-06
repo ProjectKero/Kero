@@ -104,8 +104,9 @@ typedef struct {
 
 
 /* Player `index`'s CPU aim point. */
-static inline s32 GetCpuAimPoint(void *level, s32 index) {
-    return ((LevelData *) level)->playerStates[index].cpuAimPoint;
+static inline s32 GetCpuAimPoint(LevelData *level, s32 index) {
+    PlayerState *state = &level->playerStates[index];
+    return state->cpuAimPoint;
 }
 
 /* Stores `task` in particle node `owner`'s task slot `index`. */
