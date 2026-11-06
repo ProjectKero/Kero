@@ -598,11 +598,6 @@ void DrawVsArenaPromptBar(VsArenaSetupState *unused, s32 itemShop, s32 *color, u
     DrawMultilineText(0xF7, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->selectOkReturnPrompt, textAlpha | 0x1E610000 | 0x7300);
 }
 
-/* Artificial: a multiply as an inline, kept for instruction scheduling. */
-static inline f32 Scale(f32 value, f32 scale) {
-    return value * scale;
-}
-
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
@@ -630,6 +625,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     void *slotActor;
     s32 i;
     f32 tabValue;
+    s32 x0, y0, x1, y1;
 
     tabValue = glow->level;
     leftColor = (u8) (s32) (255.0f * (tabValue * (1.0f - state->doneMenuFade.level))) | 0xFFFFFF00;
@@ -645,12 +641,16 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_SHOP_TITLE], 1, panelColor, 0xC7, 0x1F);
     DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_SHOP_PANEL], 1, panelColor, 0xE7, 0x56);
     DrawColoredQuad(&g_vsArenaRects[VS_RECT_SHOP_BOTTOM_BAR], 1, panelColor);
-    DrawColoredQuadAtCorners(&g_vsArenaRects[VS_RECT_DONE_BUTTON], 1, panelColor,
-                              (s32) Scale(-100.0f, state->widgets[12].current) + 0x81, (s32) (-28.0f * state->widgets[12].current) + 0x90,
-                              (s32) (100.0f * state->widgets[12].current) + 0x81, (s32) (28.0f * state->widgets[12].current) + 0x90);
-    DrawColoredQuadAtCorners(&g_vsArenaRects[state->doneMenuCursor[playerIndex] + VS_RECT_DONE_OPTIONS], 1, panelColor,
-                              (s32) (56.0f * state->widgets[12].current) + 0x81, (s32) (-15.0f * state->widgets[12].current) + 0x90,
-                              (s32) (88.0f * state->widgets[12].current) + 0x81, (s32) (17.0f * state->widgets[12].current) + 0x90);
+    x0 = (s32) (-100.0f * state->widgets[12].current) + 0x81;
+    y0 = (s32) (-28.0f * state->widgets[12].current) + 0x90;
+    x1 = (s32) (100.0f * state->widgets[12].current) + 0x81;
+    y1 = (s32) (28.0f * state->widgets[12].current) + 0x90;
+    DrawColoredQuadAtCorners(&g_vsArenaRects[VS_RECT_DONE_BUTTON], 1, panelColor, x0, y0, x1, y1);
+    x0 = (s32) (56.0f * state->widgets[12].current) + 0x81;
+    y0 = (s32) (-15.0f * state->widgets[12].current) + 0x90;
+    x1 = (s32) (88.0f * state->widgets[12].current) + 0x81;
+    y1 = (s32) (17.0f * state->widgets[12].current) + 0x90;
+    DrawColoredQuadAtCorners(&g_vsArenaRects[state->doneMenuCursor[playerIndex] + VS_RECT_DONE_OPTIONS], 1, panelColor, x0, y0, x1, y1);
 
     if (state->doneMenuFade.alpha < 0xFF) {
         DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_STOCK_SIDE_PANEL], 1, leftColor, 0x21D, 0xAD);
