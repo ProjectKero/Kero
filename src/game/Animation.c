@@ -517,7 +517,7 @@ static inline void ScaleTangentPair(Vec *uOut, Vec *vOut, Vec *uTan, Vec *vTan, 
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 99.47% (fuzzy) 60 (objcmp) 60 (rawdiff) equivalent
+ * @note Match: 99.52% (fuzzy) 56 (objcmp) 56 (rawdiff) equivalent
  *
  * How fast a conveyor belt carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -564,6 +564,10 @@ s32 GetConveyorBeltVelocity(Actor *node, AnimationNodeState *link, Vec *pos, s32
     f32 px;
     f32 ax;
     f32 bz;
+    f32 x1;
+    f32 z1;
+    f32 x3;
+    f32 z3;
     f32 z0;
     f32 det;
     s16 *uv0;
@@ -591,17 +595,21 @@ s32 GetConveyorBeltVelocity(Actor *node, AnimationNodeState *link, Vec *pos, s32
             x0 = p0->x;
             z0 = p0->z;
             p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
+            x1 = p1->x;
+            z1 = p1->z;
             p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
+            x3 = p3->x;
+            z3 = p3->z;
             uv0 = uvs[quad->uv0];
             uv1 = uvs[quad->uv1];
             p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
             uv2 = uvs[quad->uv2];
             uv3 = uvs[quad->uv3];
 
-            ax = p1->x - x0;
-            az = p1->z - z0;
-            bx = p3->x - x0;
-            bz = p3->z - z0;
+            ax = x1 - x0;
+            az = z1 - z0;
+            bx = x3 - x0;
+            bz = z3 - z0;
             det = az * bx - ax * bz;
             if (!(det < 1e-05f)) {
                 inv = 1.0f / det;
@@ -615,10 +623,10 @@ s32 GetConveyorBeltVelocity(Actor *node, AnimationNodeState *link, Vec *pos, s32
                 }
             }
             /* else it must be inside (p2, p1, p3), the quad's other half */
-            ax = p3->x - p2->x;
-            az = p3->z - p2->z;
-            bx = p1->x - p2->x;
-            bz = p1->z - p2->z;
+            ax = x3 - p2->x;
+            az = z3 - p2->z;
+            bx = x1 - p2->x;
+            bz = z1 - p2->z;
             det = az * bx - ax * bz;
             if (det < 1e-05f) {
                 return 0;
