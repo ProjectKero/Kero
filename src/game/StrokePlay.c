@@ -921,9 +921,6 @@ s32 AutoAdvanceStrokePlayPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
  *
- * Artificial: the locals' declaration order (here and in TintSlotMarker) and
- * the slot colour read through byte pointers, kept for register allocation.
- *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
  * (`g_strokePlayThrowKind` 0). On its first call it ends the previous turn
