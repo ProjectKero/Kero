@@ -40,7 +40,7 @@ s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos,
  *    same number (SLIDE_SLOPE: the slope pose), and none of them bounces. The Rock item ("makes
  *    frogs so heavy they don't slip") makes the SLIPPERY kinds bounce like ordinary ground. The Ice planet's
  *    flat ice and the City planet's floors and ramps are SLIPPERY_300/700, their grip byte saying how
- *    slippery (city4's ground is frictionless). A slip that runs off 0x300 hops; off 0x700 it
+ *    slippery (city4's chutes, grip -128, do not damp the slide at all). A slip that runs off 0x300 hops; off 0x700 it
  *    carries on into the halfpipe or hops off;
  *  - ROUGH (rough grass and sand), ROUGH_800 and SNOW (Ice planet snow) play the rough-ground
  *    landing sound, damp the frog's slide more and raise dust; ROUGH_800 and SNOW bounce once,
