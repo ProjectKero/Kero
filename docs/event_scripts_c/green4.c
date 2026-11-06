@@ -1,4 +1,4 @@
-// green4.db: 52 events, 102 subroutines (tools/kerovm_decompile.py)
+// green4.db: 52 events, 112 subroutines (tools/kerovm_decompile.py)
 
 sub_00292(arg0) {
     var local_2, local_3, local_4;
@@ -167,6 +167,11 @@ sub_016E0(arg0, arg1, arg2, arg3, arg4, arg5) {
     return;
 }
 
+sub_016FA(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+    StartSceneViewDuel(arg1, arg0, arg2, arg3, arg4 + 0.5f, arg5, arg6, 0);
+    return;
+}
+
 sub_018A5(arg0) {
     var local_2;
     local_2 = PlayMode();
@@ -186,6 +191,23 @@ sub_01B54(arg0) {
         SetGimmickSeenBits(10, 1 << arg0);
         if (GetGimmickSeenBits(10) == 3) {
             UnlockBottleCap(21);
+        }
+    }
+    return;
+}
+
+sub_01D00(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        if (arg0 < 15) {
+            SetGimmickSeenBits(16, 1 << arg0);
+        } else if (arg0 >= 15) {
+            arg0 = arg0 - 6;
+            SetGimmickSeenBits(1, 1 << arg0);
+        }
+        if (GetGimmickSeenBits(16) == 32767 && GetGimmickSeenBits(1) & 1 << 15 && GetGimmickSeenBits(1) & 1 << 14 && GetGimmickSeenBits(1) & 1 << 13 && GetGimmickSeenBits(1) & 1 << 12 && GetGimmickSeenBits(1) & 1 << 11 && GetGimmickSeenBits(1) & 1 << 10 && GetGimmickSeenBits(1) & 1 << 9) {
+            UnlockBottleCap(35);
         }
     }
     return;
@@ -217,6 +239,26 @@ sub_01EBC(arg0, arg1) {
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
     SetActorPos(local_3, 0, 1.5f, 0);
+    AddToScore(local_2);
+    return;
+}
+
+sub_01F07(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = ScoreComboEvent(11, arg1);
+    local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
+    SetNumberPopupMode(local_3, 1, 3.0f, 0);
+    SetActorPos(local_3, 0, 0.5f, 0);
+    AddToScore(local_2);
+    return;
+}
+
+sub_01F52(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = ScoreComboEvent(16, arg1);
+    local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
+    SetNumberPopupMode(local_3, 1, 3.0f, 0);
+    SetActorPos(local_3, 0, 1.0f, 0);
     AddToScore(local_2);
     return;
 }
@@ -261,6 +303,17 @@ sub_024D4(arg0, arg1) {
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+sub_028A9(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(35, arg1);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, arg0);
+    SetNumberPopupMode(local_4, 1, 2.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, -1.0f);
     AddToScore(local_3);
     return;
 }
@@ -385,7 +438,7 @@ sub_02F47() {
     if (local_2 > 0) {
         local_4 = GetActor(7);
         RelinkActorPoolNode(local_4, 0);
-        AddStatePositionOffsetToTarget(local_4, 0, 1.0f, 0);
+        PlaceActorAtAimTarget(local_4, 0, 1.0f, 0);
         local_5 = AllocActor(5, local_4, -1);
         if (local_5) {
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_5, 0, 64, 59, 9);
@@ -401,13 +454,13 @@ sub_02F47() {
         local_5 = AllocAnimationNode(local_4, 20, 0);
         SetYawSpinRate(local_5, 30.0f);
         local_4 = AllocActor(5, 0, -1);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.1f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.1f, 0);
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         SetActorFlags(local_4, ACTOR_FLAG_DEFER_DRAW);
         StepTrailPool(local_4, 0, 0, 57);
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.2f, 0);
         QueueLateTimedShapeNode(local_4, 60);
     }
     return;
@@ -872,9 +925,9 @@ script_03B90(arg0, arg1) {
 script_03BC9(arg0, arg1) {
     PlayUISound(arg1 + 157);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(50);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -912,9 +965,9 @@ script_03C76(arg0, arg1) {
 script_03CB2(arg0, arg1) {
     StartSfx(arg1 + 148, 90);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -948,9 +1001,9 @@ script_03D48(arg0, arg1) {
 
 script_03D77(arg0, arg1) {
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -1194,8 +1247,8 @@ sub_05374() {
     SetCameraMode(4);
     switch (local_15) {
     case 1:
-        AxisAngleToSceneRotation(0.031f, 0.994f, -0.103f, 3.568f);
-        SetVecXYZ(14.64f, 1.91f, 64.17f);
+        SetCameraAxisAngle(0.031f, 0.994f, -0.103f, 3.568f);
+        SetCameraEye(14.64f, 1.91f, 64.17f);
         FaceToward(local_7, 14.64f, 1.91f, 64.17f);
         if (local_11) {
             FaceToward(local_11, 14.64f, 1.91f, 64.17f);
@@ -1205,8 +1258,8 @@ sub_05374() {
         }
         break;
     case 2:
-        AxisAngleToSceneRotation(-0.666f, 0.739f, -0.096f, 0.307f);
-        SetVecXYZ(66.2f, 0.63f, 19.81f);
+        SetCameraAxisAngle(-0.666f, 0.739f, -0.096f, 0.307f);
+        SetCameraEye(66.2f, 0.63f, 19.81f);
         FaceToward(local_7, 66.2f, 0.63f, 19.81f);
         if (local_11) {
             FaceToward(local_11, 66.2f, 0.63f, 19.81f);
@@ -1216,8 +1269,8 @@ sub_05374() {
         }
         break;
     case 3:
-        AxisAngleToSceneRotation(-0.027f, 0.992f, -0.122f, 2.61f);
-        SetVecXYZ(75.69f, 13.7f, 86.53f);
+        SetCameraAxisAngle(-0.027f, 0.992f, -0.122f, 2.61f);
+        SetCameraEye(75.69f, 13.7f, 86.53f);
         FaceToward(local_7, 75.69f, 13.7f, 86.53f);
         if (local_11) {
             FaceToward(local_11, 75.69f, 13.7f, 86.53f);
@@ -1238,9 +1291,9 @@ sub_05374() {
         SwitchAnimAndHold(local_12, local_14);
     }
     if (local_16 == 18) {
-        SetActorAnimChannelNodeFlag(local_7, 5, 0);
+        SetActorShapeHidden(local_7, 5, 0);
     } else if (local_16 == 19) {
-        SetActorAnimChannelNodeFlag(local_7, 6, 0);
+        SetActorShapeHidden(local_7, 6, 0);
     }
     local_6 = 0;
     if (local_14 == 8) {
@@ -1647,7 +1700,7 @@ event_4(arg0, arg1) {
         local_2 = ActiveFrog();
         SetCameraMode(0);
         SetCameraFollowTarget(local_2, 0);
-        SetVecXYZ(35.0f, 5.0f, 32.0f);
+        SetCameraEye(35.0f, 5.0f, 32.0f);
         RefreshCameraLookAt();
         break;
     case 2:
@@ -1697,8 +1750,8 @@ event_5(arg0, arg1) {
         sub_01B54(1);
         StartSceneView(arg0, 1, 1);
         SetCameraMode(0);
-        AxisAngleToSceneRotation(-0.81f, -0.59f, 0.01f, 0.43f);
-        SetVecXYZ(78.91f, 6.29f, 42.32f);
+        SetCameraAxisAngle(-0.81f, -0.59f, 0.01f, 0.43f);
+        SetCameraEye(78.91f, 6.29f, 42.32f);
         break;
     case 2:
         break;
@@ -1743,6 +1796,59 @@ event_5(arg0, arg1) {
 event_6(arg0, arg1) {
     HitSnake(GetActor(109));
     end;
+}
+
+script_06304(arg0, arg1) {
+    var local_2, local_6;
+    local_6 = GetActivePlayer();
+    PauseSnake(arg0);
+    switch (arg1) {
+    case 1:
+        StartSceneView(arg0, 1, 0);
+        sub_016FA(ActiveFrog(), GetSnakeTarget(arg0), 2.0f, 80.0f, 0.3f, 0.65f, 0.3f);
+        SetCameraMode(18);
+        Wait(30);
+        break;
+    case 4:
+        HandOverSceneView(arg0, 0, 1);
+        RefreshCameraLookAt();
+        break;
+    case 3:
+        break;
+    case 5:
+        StartStickWiggle(0, 4500);
+        break;
+    case 8:
+        StopStickWiggle(0);
+        local_2 = GetStickWiggleStage(0);
+        if (GetLastUsedItem(local_6) == ITEM_POWER_STAR) {
+            sub_01F52(arg0, 4);
+        } else if (local_2 < 4) {
+            sub_01F52(arg0, 4);
+        } else if (local_2 < 7) {
+            sub_01F52(arg0, 3);
+        } else if (local_2 < 8) {
+            sub_01F52(arg0, 2);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_TIRED);
+            }
+        } else if (local_2 < 9) {
+            sub_01F52(arg0, 1);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_TIRED);
+            }
+        } else {
+            sub_01F52(arg0, 0);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
+            }
+        }
+        break;
+    case 9:
+        break;
+    }
+    ResumeSnake(arg0);
+    return;
 }
 
 event_7(arg0, arg1) {
@@ -1814,12 +1920,12 @@ event_20(arg0, arg1) {
     var local_2;
     if (arg1 < 0) {
         local_2 = ActiveFrog();
-        SpawnActorFromDirectionVector(local_2, arg0);
+        StartScriptCameraBeside(local_2, arg0);
         FireActorMovementEvent(local_2, 33);
         do {
             Wait(1);
         } while (GetActorPose(local_2) == MOVEMENT_POSE_ACTION_ANIM);
-        SpawnActorFromDirectionVector(0, 0);
+        StartScriptCameraBeside(0, 0);
     } else {
         AddToScore(arg1);
     }
@@ -1989,6 +2095,191 @@ event_26(arg0, arg1) {
     end;
 }
 
+script_06E9D(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = GetActor(265);
+    PauseFrogTeleporter(arg0);
+    switch (arg1) {
+    case 1:
+        CopySceneSlotView(1, 0);
+        ActivateView(1);
+        SetCameraMode(0);
+        SetCameraAxisAngle(-0.569f, -0.74f, 0.355f, 1.521f);
+        SetCameraEye(27.13f, 3.54f, 64.74f);
+        sub_01F07(arg0, 0);
+        break;
+    case 2:
+        StartCameraTransition(1.0f, 27.13f, 3.54f, 64.74f, 48.13f, 3.35f, 33.15f);
+        Wait(45);
+        CopySceneSlotView(0, 2);
+        ActivateView(0);
+        SetCameraMode(0);
+        SetCameraFollowTarget(local_2, 0);
+        PlaceFollowViewEye(0, -40.0f, 6.0f);
+        RefreshCameraLookAt();
+        Wait(30);
+        break;
+    case 3:
+        local_3 = ActiveFrogKind();
+        if (local_3 == FROG_KIND_BINKY) {
+            SetFrogEnergy(FROG_ENERGY_HIGH);
+        } else if (local_3 == FROG_KIND_SHAKEY || local_3 == FROG_KIND_ATOM || local_3 == FROG_KIND_FLY_GUY || local_3 == FROG_KIND_SCRAPPY) {
+            SetFrogEnergy(FROG_ENERGY_NORMAL);
+        } else if (local_3 == FROG_KIND_SLUGGER || local_3 == FROG_KIND_LIL_LUNK || local_3 == FROG_KIND_WADSWORTH) {
+            SetFrogEnergy(FROG_ENERGY_TIRED);
+        } else {
+            SetFrogEnergy(FROG_ENERGY_GOOD);
+        }
+        ActivateView(0);
+        RefreshCameraLookAt();
+        break;
+    }
+    ResumeFrogTeleporter(arg0);
+    return;
+}
+
+script_06FEA(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = GetActor(262);
+    PauseFrogTeleporter(arg0);
+    switch (arg1) {
+    case 1:
+        CopySceneSlotView(1, 0);
+        ActivateView(1);
+        SetCameraMode(0);
+        SetCameraAxisAngle(-0.984f, -0.158f, 0.078f, 0.984f);
+        SetCameraEye(48.13f, 3.35f, 33.15f);
+        sub_01F07(arg0, 0);
+        break;
+    case 2:
+        StartCameraTransition(1.0f, 48.13f, 3.35f, 33.15f, 27.13f, 3.54f, 64.74f);
+        Wait(45);
+        CopySceneSlotView(0, 2);
+        ActivateView(0);
+        SetCameraMode(0);
+        SetCameraFollowTarget(local_2, 1.0f);
+        PlaceFollowViewEye(-120.0f, -5.0f, 5.0f);
+        RefreshCameraLookAt();
+        Wait(30);
+        break;
+    case 3:
+        local_3 = ActiveFrogKind();
+        if (local_3 == FROG_KIND_BINKY) {
+            SetFrogEnergy(FROG_ENERGY_HIGH);
+        } else if (local_3 == FROG_KIND_SHAKEY || local_3 == FROG_KIND_ATOM || local_3 == FROG_KIND_FLY_GUY || local_3 == FROG_KIND_SCRAPPY) {
+            SetFrogEnergy(FROG_ENERGY_NORMAL);
+        } else if (local_3 == FROG_KIND_SLUGGER || local_3 == FROG_KIND_LIL_LUNK || local_3 == FROG_KIND_WADSWORTH) {
+            SetFrogEnergy(FROG_ENERGY_TIRED);
+        } else {
+            SetFrogEnergy(FROG_ENERGY_GOOD);
+        }
+        ActivateView(0);
+        RefreshCameraLookAt();
+        break;
+    }
+    ResumeFrogTeleporter(arg0);
+    return;
+}
+
+script_0713A(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = GetActor(265);
+    PauseFrogTeleporter(arg0);
+    switch (arg1) {
+    case 1:
+        CopySceneSlotView(1, 0);
+        ActivateView(1);
+        SetCameraMode(0);
+        SetCameraAxisAngle(-0.583f, 0.687f, -0.432f, 1.622f);
+        SetCameraEye(87.76f, 3.7f, 95.39f);
+        sub_01F07(arg0, 0);
+        break;
+    case 2:
+        StartCameraTransition(1.0f, 87.76f, 3.7f, 95.39f, 48.13f, 3.35f, 33.15f);
+        Wait(45);
+        CopySceneSlotView(0, 2);
+        ActivateView(0);
+        SetCameraMode(0);
+        SetCameraFollowTarget(local_2, 0);
+        PlaceFollowViewEye(0, -40.0f, 6.0f);
+        RefreshCameraLookAt();
+        Wait(30);
+        break;
+    case 3:
+        local_3 = ActiveFrogKind();
+        if (local_3 == FROG_KIND_BINKY) {
+            SetFrogEnergy(FROG_ENERGY_HIGH);
+        } else if (local_3 == FROG_KIND_SHAKEY || local_3 == FROG_KIND_ATOM || local_3 == FROG_KIND_FLY_GUY || local_3 == FROG_KIND_SCRAPPY) {
+            SetFrogEnergy(FROG_ENERGY_NORMAL);
+        } else if (local_3 == FROG_KIND_SLUGGER || local_3 == FROG_KIND_LIL_LUNK || local_3 == FROG_KIND_WADSWORTH) {
+            SetFrogEnergy(FROG_ENERGY_TIRED);
+        } else {
+            SetFrogEnergy(FROG_ENERGY_GOOD);
+        }
+        ActivateView(0);
+        RefreshCameraLookAt();
+        break;
+    }
+    ResumeFrogTeleporter(arg0);
+    return;
+}
+
+script_07287(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = 0;
+    PauseCloud(arg0);
+    switch (arg1) {
+    case 1:
+        StartSceneView(arg0, 1, 1);
+        SetCameraMode(0);
+        SetCameraFollowTarget(arg0, 0);
+        PlaceFollowViewEye(150.0f, -20.0f, 3.5f);
+        RefreshCameraLookAt();
+        Wait(60);
+        StartSceneView(arg0, 2, 0);
+        SetCameraMode(0);
+        SetCameraFollowTarget(ActiveFrog(), 0);
+        PlaceFollowViewEye(45.0f, -45.0f, 3.5f);
+        RefreshCameraLookAt();
+        Wait(15);
+        local_3 = ActiveFrogKind();
+        if (local_3 == FROG_KIND_BINKY) {
+            SetFrogEnergy(FROG_ENERGY_HIGH);
+        } else if (local_3 == FROG_KIND_SHAKEY || local_3 == FROG_KIND_ATOM || local_3 == FROG_KIND_FLY_GUY || local_3 == FROG_KIND_SCRAPPY) {
+            SetFrogEnergy(FROG_ENERGY_NORMAL);
+        } else if (local_3 == FROG_KIND_SLUGGER || local_3 == FROG_KIND_LIL_LUNK || local_3 == FROG_KIND_WADSWORTH) {
+            SetFrogEnergy(FROG_ENERGY_TIRED);
+        } else {
+            SetFrogEnergy(FROG_ENERGY_GOOD);
+        }
+        do {
+            sub_023C9(arg0, 0);
+            local_2 = local_2 + 1;
+            Wait(15);
+        } while (local_2 < 5);
+        sub_01D00(18);
+        break;
+    case 2:
+        HandOverSceneView(arg0, 0, 1);
+        RefreshCameraLookAt();
+        break;
+    case 3:
+        StartSceneView(arg0, 1, 1);
+        SetCameraMode(1);
+        SetCameraFollowTarget(ActiveFrog(), 0);
+        PlaceFollowViewEye(140.0f, 0, 5.0f);
+        RefreshCameraLookAt();
+        sub_028A9(arg0, 0);
+        Wait(60);
+        HandOverSceneView(arg0, 0, 1);
+        RefreshCameraLookAt();
+        sub_01D00(18);
+        break;
+    }
+    ResumeCloud(arg0);
+    return;
+}
+
 event_27(arg0, arg1) {
     var local_2, local_3, local_5, local_6, local_10, local_11, local_12, local_13, local_14, local_15;
     if (CheckMusicEnabled()) {
@@ -1998,9 +2289,9 @@ event_27(arg0, arg1) {
     sub_02F47();
     SetSkyDomePosition(51.0f, -10.0f, 51.0f);
     sub_0B789();
-    FlagsToChain(GetActor(600), GetActor(601));
-    FlagsToChain(GetActor(602), GetActor(603));
-    FlagsToChain(GetActor(604), GetActor(605));
+    LinkChildShapesToChain(GetActor(600), GetActor(601));
+    LinkChildShapesToChain(GetActor(602), GetActor(603));
+    LinkChildShapesToChain(GetActor(604), GetActor(605));
     ClearEventFlag(0);
     QueueLateTimedShapeNode(GetActor(10), 69);
     QueueLateTimedShapeNode(GetActor(11), 69);
@@ -2209,20 +2500,20 @@ event_27(arg0, arg1) {
     SetActorFlags(GetActor(354), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(362), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(363), ACTOR_FLAG_TRIGGER_STANDING);
-    InitSnake(GetActor(127), GetActor(109), 25348, 17.0f, 59.0f);
-    InitSnake(GetActor(128), GetActor(110), 25348, 17.0f, 59.0f);
-    InitSnake(GetActor(129), GetActor(111), 25348, 17.0f, 59.0f);
-    InitSnake(GetActor(130), GetActor(112), 25348, 25.0f, 79.0f);
-    InitSnake(GetActor(131), GetActor(113), 25348, 38.0f, 60.0f);
-    InitSnake(GetActor(132), GetActor(114), 25348, 46.5f, 61.0f);
-    InitSnake(GetActor(133), GetActor(115), 25348, 68.5f, 61.4f);
-    InitSnake(GetActor(134), GetActor(116), 25348, 62.2f, 78.7f);
-    InitSnake(GetActor(135), GetActor(117), 25348, 63.0f, 82.0f);
-    InitSnake(GetActor(237), GetActor(239), 25348, 46.0f, 79.0f);
-    InitSnake(GetActor(356), GetActor(353), 25348, 46.5f, 62.5f);
-    InitSnake(GetActor(357), GetActor(355), 25348, 69.0f, 47.0f);
-    InitSnake(GetActor(358), GetActor(360), 25348, 29.5f, 44.0f);
-    InitSnake(GetActor(359), GetActor(361), 25348, 42.0f, 9.0f);
+    InitSnake(GetActor(127), GetActor(109), script_06304, 17.0f, 59.0f);
+    InitSnake(GetActor(128), GetActor(110), script_06304, 17.0f, 59.0f);
+    InitSnake(GetActor(129), GetActor(111), script_06304, 17.0f, 59.0f);
+    InitSnake(GetActor(130), GetActor(112), script_06304, 25.0f, 79.0f);
+    InitSnake(GetActor(131), GetActor(113), script_06304, 38.0f, 60.0f);
+    InitSnake(GetActor(132), GetActor(114), script_06304, 46.5f, 61.0f);
+    InitSnake(GetActor(133), GetActor(115), script_06304, 68.5f, 61.4f);
+    InitSnake(GetActor(134), GetActor(116), script_06304, 62.2f, 78.7f);
+    InitSnake(GetActor(135), GetActor(117), script_06304, 63.0f, 82.0f);
+    InitSnake(GetActor(237), GetActor(239), script_06304, 46.0f, 79.0f);
+    InitSnake(GetActor(356), GetActor(353), script_06304, 46.5f, 62.5f);
+    InitSnake(GetActor(357), GetActor(355), script_06304, 69.0f, 47.0f);
+    InitSnake(GetActor(358), GetActor(360), script_06304, 29.5f, 44.0f);
+    InitSnake(GetActor(359), GetActor(361), script_06304, 42.0f, 9.0f);
     InitLilyPad(252, 4.0f, 15.0f, 0.5f, 0.2f);
     InitLilyPad(253, 4.0f, 15.0f, 0.5f, 0.2f);
     InitLilyPad(254, 5.2f, 15.0f, 0.5f, 0.2f);
@@ -2232,9 +2523,9 @@ event_27(arg0, arg1) {
     InitLilyPad(258, 5.2f, 15.0f, 0.5f, 0.2f);
     InitLilyPad(259, 6.0f, 15.0f, 0.5f, 0.2f);
     InitLilyPad(261, 5.0f, 15.0f, 0.5f, 0.2f);
-    local_14 = SpawnActorCopy(GetActor(105), GetActor(93), 25941);
+    local_14 = SpawnMammothEvent(GetActor(105), GetActor(93), 25941);
     sub_0035F(local_14);
-    local_15 = SpawnActorCopy(GetActor(92), GetActor(94), 26552);
+    local_15 = SpawnMammothEvent(GetActor(92), GetActor(94), 26552);
     sub_0035F(local_15);
     InitBonusBubble(GetActor(347), 100);
     InitBonusBubble(GetActor(348), 100);
@@ -2256,14 +2547,14 @@ event_27(arg0, arg1) {
         ClearActorFlags(GetActor(62), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
     local_5 = SpawnSalamanderController(GetActor(102));
-    SlotGroundPosition(local_5, 1, 44.0f, 14.5f);
-    SlotGroundPosition(local_5, 2, 44.0f, 14.5f);
+    SetSalamanderPoint(local_5, 1, 44.0f, 14.5f);
+    SetSalamanderPoint(local_5, 2, 44.0f, 14.5f);
     AddSalamanderBonusBubble(local_5, GetActor(69));
     AddSalamanderBonusBubble(local_5, GetActor(72));
     AddSalamanderBonusBubble(local_5, GetActor(77));
     local_6 = SpawnSalamanderController(GetActor(95));
-    SlotGroundPosition(local_6, 1, 31.2f, 30.9f);
-    SlotGroundPosition(local_6, 2, 31.2f, 30.9f);
+    SetSalamanderPoint(local_6, 1, 31.2f, 30.9f);
+    SetSalamanderPoint(local_6, 2, 31.2f, 30.9f);
     AddSalamanderBonusBubble(local_6, GetActor(65));
     AddSalamanderBonusBubble(local_6, GetActor(72));
     local_11 = InitWaterSplash(GetActor(370));
@@ -2314,25 +2605,25 @@ event_27(arg0, arg1) {
     sub_011D4(350);
     sub_011D4(351);
     sub_011D4(366);
-    InitFrogTeleporter(GetActor(262), GetActor(265), 28317, 44.0f, 38.0f);
+    InitFrogTeleporter(GetActor(262), GetActor(265), script_06E9D, 44.0f, 38.0f);
     SetFrogTeleporterOrbitRadius(GetActor(262), 0.7f);
     SetFrogTeleporterLaunch(GetActor(262), 3.0f, 74.0f);
     SetFrogTeleporterLaunchSpread(GetActor(262), 10.0f, 1.0f, 4.5f);
     AttachMatrixSpinAnimation(GetActor(263), 1);
     SetFrogTeleporterTextures(GetActor(262), GetActor(263), 271, 272, 273, 274);
-    InitFrogTeleporter(GetActor(265), GetActor(262), 28650, 32.0f, 67.5f);
+    InitFrogTeleporter(GetActor(265), GetActor(262), script_06FEA, 32.0f, 67.5f);
     SetFrogTeleporterOrbitRadius(GetActor(265), 0.7f);
     SetFrogTeleporterLaunch(GetActor(265), 3.0f, 74.0f);
     SetFrogTeleporterLaunchSpread(GetActor(265), 10.0f, 1.0f, 2.0f);
     AttachMatrixSpinAnimation(GetActor(266), 1);
     SetFrogTeleporterTextures(GetActor(265), GetActor(266), 271, 272, 273, 274);
-    InitFrogTeleporter(GetActor(268), GetActor(265), 28986, 44.0f, 38.0f);
+    InitFrogTeleporter(GetActor(268), GetActor(265), script_0713A, 44.0f, 38.0f);
     SetFrogTeleporterOrbitRadius(GetActor(268), 0.7f);
     SetFrogTeleporterLaunch(GetActor(268), 3.0f, 74.0f);
     SetFrogTeleporterLaunchSpread(GetActor(268), 10.0f, 1.0f, 4.5f);
     AttachMatrixSpinAnimation(GetActor(269), 1);
     SetFrogTeleporterTextures(GetActor(268), GetActor(269), 271, 272, 273, 274);
-    InitCloud(GetActor(367), 29319, 1, GetActor(367), GetActor(368), GetActor(369));
+    InitCloud(GetActor(367), script_07287, 1, GetActor(367), GetActor(368), GetActor(369));
     sub_00292(GetActor(367));
     end;
 }

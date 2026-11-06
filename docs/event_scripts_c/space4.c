@@ -114,7 +114,7 @@ sub_02185() {
     if (local_2 > 0) {
         local_4 = GetActor(7);
         RelinkActorPoolNode(local_4, 0);
-        AddStatePositionOffsetToTarget(local_4, 0, 1.0f, 0);
+        PlaceActorAtAimTarget(local_4, 0, 1.0f, 0);
         local_5 = AllocActor(5, local_4, -1);
         if (local_5) {
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_5, 0, 64, 59, 9);
@@ -130,13 +130,13 @@ sub_02185() {
         local_5 = AllocAnimationNode(local_4, 20, 0);
         SetYawSpinRate(local_5, 30.0f);
         local_4 = AllocActor(5, 0, -1);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.1f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.1f, 0);
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         SetActorFlags(local_4, ACTOR_FLAG_DEFER_DRAW);
         StepTrailPool(local_4, 0, 0, 57);
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.2f, 0);
         QueueLateTimedShapeNode(local_4, 60);
     }
     return;
@@ -667,9 +667,9 @@ script_03B90(arg0, arg1) {
 script_03BC9(arg0, arg1) {
     PlayUISound(arg1 + 157);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(50);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -707,9 +707,9 @@ script_03C76(arg0, arg1) {
 script_03CB2(arg0, arg1) {
     StartSfx(arg1 + 148, 90);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -743,9 +743,9 @@ script_03D48(arg0, arg1) {
 
 script_03D77(arg0, arg1) {
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -990,8 +990,8 @@ sub_05377() {
     SetCameraMode(4);
     switch (local_16) {
     case 1:
-        AxisAngleToSceneRotation(-0.308f, -0.944f, 0.108f, 0.913f);
-        SetVecXYZ(30.34f, 11.3f, 16.1f);
+        SetCameraAxisAngle(-0.308f, -0.944f, 0.108f, 0.913f);
+        SetCameraEye(30.34f, 11.3f, 16.1f);
         FaceToward(local_7, 30.34f, 11.3f, 16.1f);
         if (local_11) {
             FaceToward(local_11, 30.34f, 11.3f, 16.1f);
@@ -1001,8 +1001,8 @@ sub_05377() {
         }
         break;
     case 2:
-        AxisAngleToSceneRotation(-0.113f, 0.984f, -0.13f, 1.59f);
-        SetVecXYZ(86.34f, 21.09f, 45.01f);
+        SetCameraAxisAngle(-0.113f, 0.984f, -0.13f, 1.59f);
+        SetCameraEye(86.34f, 21.09f, 45.01f);
         FaceToward(local_7, 86.34f, 21.09f, 45.01f);
         if (local_11) {
             FaceToward(local_11, 86.34f, 21.09f, 45.01f);
@@ -1012,8 +1012,8 @@ sub_05377() {
         }
         break;
     case 3:
-        AxisAngleToSceneRotation(0.061f, 0.989f, -0.133f, 3.875f);
-        SetVecXYZ(15.84f, 28.24f, 69.56f);
+        SetCameraAxisAngle(0.061f, 0.989f, -0.133f, 3.875f);
+        SetCameraEye(15.84f, 28.24f, 69.56f);
         FaceToward(local_7, 15.84f, 28.24f, 69.56f);
         if (local_11) {
             FaceToward(local_11, 15.84f, 28.24f, 69.56f);
@@ -1034,9 +1034,9 @@ sub_05377() {
         SwitchAnimAndHold(local_12, local_14);
     }
     if (local_17 == 18) {
-        SetActorAnimChannelNodeFlag(local_7, 5, 0);
+        SetActorShapeHidden(local_7, 5, 0);
     } else if (local_17 == 19) {
-        SetActorAnimChannelNodeFlag(local_7, 6, 0);
+        SetActorShapeHidden(local_7, 6, 0);
     }
     local_6 = 0;
     if (local_14 == 8) {
@@ -1399,7 +1399,7 @@ event_2(arg0, arg1) {
         CopySceneSlotView(1, 0);
         ActivateView(1);
         SetCameraMode(4);
-        SetScenePositionFromRotatedOffset(ActiveFrog(), 0, 10.0f, 5.0f);
+        SetViewEyeAroundActor(ActiveFrog(), 0, 10.0f, 5.0f);
         break;
     case 1:
         break;
@@ -1669,9 +1669,9 @@ event_10(arg0, arg1) {
     sub_02185();
     SetSkyDomePosition(45.0f, -5.0f, 45.0f);
     sub_095CB();
-    ConfigureActorFromCtx(GetActor(60), 1.2f, 4.0f, 0.5f);
-    ConfigureActorFromCtx(GetActor(61), 1.2f, 4.0f, 0.5f);
-    ConfigureActorFromCtx(GetActor(62), 1.2f, 4.0f, 0.5f);
+    InitTubePath(GetActor(60), 1.2f, 4.0f, 0.5f);
+    InitTubePath(GetActor(61), 1.2f, 4.0f, 0.5f);
+    InitTubePath(GetActor(62), 1.2f, 4.0f, 0.5f);
     InitBonusBubble(GetActor(53), 100);
     InitBonusBubble(GetActor(54), 100);
     InitBonusBubble(GetActor(55), 100);

@@ -5,7 +5,7 @@ event_0(arg0, arg1) {
         Wait(1);
     }
     SetEventFlag(22);
-    RequestGameStateTransition(7);
+    LoadStage(7);
     end_event();
     end;
 }

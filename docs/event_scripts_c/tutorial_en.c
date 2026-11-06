@@ -1,4 +1,4 @@
-// tutorial_en.db: 19 events, 112 subroutines (tools/kerovm_decompile.py)
+// tutorial_en.db: 19 events, 115 subroutines (tools/kerovm_decompile.py)
 
 sub_0073E() {
     var local_2, local_3;
@@ -22,7 +22,7 @@ sub_007C5(arg0, arg1, arg2) {
         local_2 = AllocActor(5, arg0, -1);
         if (local_2) {
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            PlaceActorOnMysterySpace(arg0, local_2, 0);
+            SetActorPosFromExtraData(arg0, local_2, 0);
             if (arg1 == 1) {
                 StepTrailPool(local_2, 0, 4, 21);
             } else {
@@ -135,6 +135,11 @@ sub_016E0(arg0, arg1, arg2, arg3, arg4, arg5) {
     return;
 }
 
+sub_016FA(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+    StartSceneViewDuel(arg1, arg0, arg2, arg3, arg4 + 0.5f, arg5, arg6, 0);
+    return;
+}
+
 sub_01DCE(arg0) {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12;
     SetActorFlags(arg0, ACTOR_FLAG_DISABLED);
@@ -244,7 +249,7 @@ sub_02185() {
     if (local_2 > 0) {
         local_4 = GetActor(7);
         RelinkActorPoolNode(local_4, 0);
-        AddStatePositionOffsetToTarget(local_4, 0, 1.0f, 0);
+        PlaceActorAtAimTarget(local_4, 0, 1.0f, 0);
         local_5 = AllocActor(5, local_4, -1);
         if (local_5) {
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_5, 0, 64, 59, 9);
@@ -260,13 +265,13 @@ sub_02185() {
         local_5 = AllocAnimationNode(local_4, 20, 0);
         SetYawSpinRate(local_5, 30.0f);
         local_4 = AllocActor(5, 0, -1);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.1f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.1f, 0);
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         SetActorFlags(local_4, ACTOR_FLAG_DEFER_DRAW);
         StepTrailPool(local_4, 0, 0, 57);
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.2f, 0);
         QueueLateTimedShapeNode(local_4, 60);
     }
     return;
@@ -298,6 +303,16 @@ sub_023CF(arg0, arg1) {
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
     SetActorPos(local_3, 0, 1.5f, 0);
+    AddToScore(local_2);
+    return;
+}
+
+sub_02465(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = ScoreComboEvent(16, arg1);
+    local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
+    SetNumberPopupMode(local_3, 1, 3.0f, 0);
+    SetActorPos(local_3, 0, 1.0f, 0);
     AddToScore(local_2);
     return;
 }
@@ -833,9 +848,9 @@ script_03C71(arg0, arg1) {
 script_03CAA(arg0, arg1) {
     PlayUISound(arg1 + 157);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(50);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -873,9 +888,9 @@ script_03D57(arg0, arg1) {
 script_03D93(arg0, arg1) {
     StartSfx(arg1 + 148, 90);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -909,9 +924,9 @@ script_03E29(arg0, arg1) {
 
 script_03E58(arg0, arg1) {
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -1079,8 +1094,8 @@ sub_0544F() {
     SetCameraMode(4);
     switch (local_15) {
     case 1:
-        AxisAngleToSceneRotation(-0.262f, -0.957f, 0.117f, 0.883f);
-        SetVecXYZ(4.21f, 0.81f, 4.68f);
+        SetCameraAxisAngle(-0.262f, -0.957f, 0.117f, 0.883f);
+        SetCameraEye(4.21f, 0.81f, 4.68f);
         FaceToward(local_7, 4.21f, 0.81f, 4.68f);
         if (local_11) {
             FaceToward(local_11, 4.21f, 0.81f, 4.68f);
@@ -1090,8 +1105,8 @@ sub_0544F() {
         }
         break;
     case 2:
-        AxisAngleToSceneRotation(0.017f, 0.996f, -0.082f, 3.567f);
-        SetVecXYZ(20.02f, 0.67f, 28.42f);
+        SetCameraAxisAngle(0.017f, 0.996f, -0.082f, 3.567f);
+        SetCameraEye(20.02f, 0.67f, 28.42f);
         FaceToward(local_7, 20.02f, 0.67f, 28.42f);
         if (local_11) {
             FaceToward(local_11, 20.02f, 0.67f, 28.42f);
@@ -1101,8 +1116,8 @@ sub_0544F() {
         }
         break;
     case 3:
-        AxisAngleToSceneRotation(-0.054f, 0.995f, -0.073f, 1.528f);
-        SetVecXYZ(38.7f, 0.74f, 35.78f);
+        SetCameraAxisAngle(-0.054f, 0.995f, -0.073f, 1.528f);
+        SetCameraEye(38.7f, 0.74f, 35.78f);
         FaceToward(local_7, 38.7f, 0.74f, 35.78f);
         if (local_11) {
             FaceToward(local_11, 38.7f, 0.74f, 35.78f);
@@ -1123,9 +1138,9 @@ sub_0544F() {
         SwitchAnimAndHold(local_12, local_14);
     }
     if (local_16 == 18) {
-        SetActorAnimChannelNodeFlag(local_7, 5, 0);
+        SetActorShapeHidden(local_7, 5, 0);
     } else if (local_16 == 19) {
-        SetActorAnimChannelNodeFlag(local_7, 6, 0);
+        SetActorShapeHidden(local_7, 6, 0);
     }
     local_6 = 0;
     if (local_14 == 8) {
@@ -1505,6 +1520,75 @@ event_7(arg0, arg1) {
     end;
 }
 
+script_06063(arg0, arg1) {
+    var local_2, local_6;
+    local_6 = GetActivePlayer();
+    PauseSnake(arg0);
+    switch (arg1) {
+    case 1:
+        StartSceneView(arg0, 1, 0);
+        sub_016FA(ActiveFrog(), GetSnakeTarget(arg0), 2.0f, 80.0f, 0.3f, 0.65f, 0.3f);
+        SetCameraMode(18);
+        Wait(30);
+        break;
+    case 4:
+        HandOverSceneView(arg0, 0, 1);
+        RefreshCameraLookAt();
+        break;
+    case 3:
+        break;
+    case 5:
+        StartStickWiggle(0, 4500);
+        if (GetStrokePlaySelected() == 7) {
+            ResumeSnake(arg0);
+            Wait(15);
+            SetUseEventTick(1);
+            ShowMessage(77);
+            CloseEventMessageWidget();
+            SetUseEventTick(0);
+            Wait(30);
+            SetUseEventTick(1);
+            ShowMessage(78);
+            CloseEventMessageWidget();
+            ShowMessage(79);
+            CloseEventMessageWidget();
+            SetUseEventTick(0);
+            Wait(180);
+            PauseSnake(arg0);
+            CompleteStickWiggle(0);
+        }
+        break;
+    case 8:
+        StopStickWiggle(0);
+        local_2 = GetStickWiggleStage(0);
+        if (GetLastUsedItem(local_6) == ITEM_POWER_STAR) {
+            sub_02465(arg0, 3);
+        } else if (local_2 < 4) {
+            sub_02465(arg0, 3);
+        } else if (local_2 < 7) {
+            sub_02465(arg0, 2);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_TIRED);
+            }
+        } else if (local_2 < 9) {
+            sub_02465(arg0, 1);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_TIRED);
+            }
+        } else {
+            sub_02465(arg0, 0);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
+            }
+        }
+        break;
+    case 9:
+        break;
+    }
+    ResumeSnake(arg0);
+    return;
+}
+
 event_8(arg0, arg1) {
     AddToScore(arg1);
     end;
@@ -1613,9 +1697,9 @@ event_11(arg0, arg1) {
     QueueLateTimedShapeNode(GetActor(11), 88);
     QueueLateTimedShapeNode(GetActor(12), 88);
     QueueLateTimedShapeNode(GetActor(13), 88);
-    FlagsToChain(GetActor(600), GetActor(601));
-    FlagsToChain(GetActor(602), GetActor(603));
-    FlagsToChain(GetActor(604), GetActor(605));
+    LinkChildShapesToChain(GetActor(600), GetActor(601));
+    LinkChildShapesToChain(GetActor(602), GetActor(603));
+    LinkChildShapesToChain(GetActor(604), GetActor(605));
     InitTrampoline(51, 2.0f + 0.05f, 2.8f);
     InitTrampoline(52, 2.0f + 0.05f, 5.0f);
     InitLilyPad(53, 4.0f, 15.0f, 0.4f, 0.1f);
@@ -1623,10 +1707,10 @@ event_11(arg0, arg1) {
     SetActorFlags(GetActor(55), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(56), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(57), ACTOR_FLAG_TRIGGER_STANDING);
-    InitSnake(GetActor(62), GetActor(58), 24675, 26.0f, 13.5f);
-    InitSnake(GetActor(63), GetActor(59), 24675, 16.0f, 11.0f);
-    InitSnake(GetActor(64), GetActor(60), 24675, 21.0f, 6.0f);
-    InitSnake(GetActor(65), GetActor(61), 24675, 27.0f, 10.0f);
+    InitSnake(GetActor(62), GetActor(58), script_06063, 26.0f, 13.5f);
+    InitSnake(GetActor(63), GetActor(59), script_06063, 16.0f, 11.0f);
+    InitSnake(GetActor(64), GetActor(60), script_06063, 21.0f, 6.0f);
+    InitSnake(GetActor(65), GetActor(61), script_06063, 27.0f, 10.0f);
     InitBonusBubble(GetActor(66), 50);
     InitBonusBubble(GetActor(67), 50);
     InitBonusBubble(GetActor(68), 50);
@@ -1742,17 +1826,17 @@ sub_06B20() {
         local_2 = sub_06B90();
         if (local_2) {
             SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-            while (!GetGrowStateProgressComplete()) {
+            while (!IsFadeDone()) {
                 Wait(1);
             }
-            StartChampionOrStrokePlayPreset(local_2);
+            StartTutorialPreset(local_2);
             end_event();
         } else if (sub_0712D() == 0) {
             SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-            while (!GetGrowStateProgressComplete()) {
+            while (!IsFadeDone()) {
                 Wait(1);
             }
-            StartChampionOrStrokePlayPreset(0);
+            StartTutorialPreset(0);
             end_event();
         }
     }
@@ -1762,7 +1846,7 @@ sub_06B20() {
 sub_06B90() {
     var local_2, local_3;
     ConfigurePadRepeatOrClear(1);
-    local_3 = BuildCenteredResolvedArrayDisplayObject(0, 61);
+    local_3 = OpenChoicePopup(0, 61);
     if (local_3 == 0) {
         ConfigurePadRepeatOrClear(0);
         local_2 = sub_06BD4();
@@ -1776,7 +1860,7 @@ sub_06B90() {
 sub_06BD4() {
     var local_2, local_3;
     ConfigurePadRepeatOrClear(1);
-    local_3 = BuildCenteredResolvedArrayDisplayObject(0, 64);
+    local_3 = OpenChoicePopup(0, 64);
     switch (local_3) {
     case 0:
         local_2 = 2;
@@ -1925,10 +2009,10 @@ sub_06CC9() {
         Wait(1);
     }
     SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-    while (!GetGrowStateProgressComplete()) {
+    while (!IsFadeDone()) {
         Wait(1);
     }
-    StartChampionOrStrokePlayPreset(8);
+    StartTutorialPreset(8);
     return;
 }
 
@@ -1986,10 +2070,10 @@ sub_06E72() {
         Wait(1);
     }
     SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-    while (!GetGrowStateProgressComplete()) {
+    while (!IsFadeDone()) {
         Wait(1);
     }
-    StartChampionOrStrokePlayPreset(9);
+    StartTutorialPreset(9);
     return;
 }
 
@@ -2021,7 +2105,7 @@ sub_06FF0() {
     CopySceneSlotView(1, 0);
     ActivateView(1);
     SetCameraMode(4);
-    SetVecXYZ(8.3f, 5.46f, 16.56f);
+    SetCameraEye(8.3f, 5.46f, 16.56f);
     SetCameraFollowTarget(GetActor(52), 0.25f);
     RefreshCameraLookAt();
     ShowMessage(141);
@@ -2035,10 +2119,10 @@ sub_06FF0() {
         Wait(1);
     }
     SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-    while (!GetGrowStateProgressComplete()) {
+    while (!IsFadeDone()) {
         Wait(1);
     }
-    StartChampionOrStrokePlayPreset(7);
+    StartTutorialPreset(7);
     return;
 }
 
@@ -2073,10 +2157,10 @@ sub_07091() {
     ShowMessage(154);
     CloseEventMessageWidget();
     SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-    while (!GetGrowStateProgressComplete()) {
+    while (!IsFadeDone()) {
         Wait(1);
     }
-    StartChampionOrStrokePlayPreset(10);
+    StartTutorialPreset(10);
     return;
 }
 
@@ -2087,7 +2171,7 @@ sub_0712D() {
     ShowMessage("Win or lose, no hard feelings!");
     CloseEventMessageWidget();
     ConfigurePadRepeatOrClear(1);
-    local_3 = BuildCenteredResolvedArrayDisplayObject(0, 73);
+    local_3 = OpenChoicePopup(0, 73);
     ConfigurePadRepeatOrClear(0);
     local_2 = local_3;
     return local_2;
@@ -2187,7 +2271,7 @@ sub_0733A() {
     ShowMessage("Do you want to try another shot?");
     ConfigurePadRepeatOrClear(1);
     CloseEventMessageWidget();
-    local_3 = BuildCenteredResolvedArrayDisplayObject(0, 70);
+    local_3 = OpenChoicePopup(0, 70);
     ConfigurePadRepeatOrClear(0);
     local_2 = local_3;
     return local_2;
@@ -2206,16 +2290,16 @@ sub_0736C(arg0) {
         sub_071F1();
         if (sub_0733A() == 0) {
             SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-            while (!GetGrowStateProgressComplete()) {
+            while (!IsFadeDone()) {
                 Wait(1);
             }
-            StartChampionOrStrokePlayPreset(8);
+            StartTutorialPreset(8);
         } else {
             SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-            while (!GetGrowStateProgressComplete()) {
+            while (!IsFadeDone()) {
                 Wait(1);
             }
-            StartChampionOrStrokePlayPreset(4);
+            StartTutorialPreset(4);
         }
         break;
     case 1:
@@ -2235,10 +2319,10 @@ sub_0736C(arg0) {
         sub_07250();
         if (sub_0733A() == 0) {
             SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-            while (!GetGrowStateProgressComplete()) {
+            while (!IsFadeDone()) {
                 Wait(1);
             }
-            StartChampionOrStrokePlayPreset(9);
+            StartTutorialPreset(9);
         } else {
             sub_06B20();
         }
@@ -2254,10 +2338,10 @@ sub_0736C(arg0) {
         sub_072C5();
         if (sub_0733A() == 0) {
             SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-            while (!GetGrowStateProgressComplete()) {
+            while (!IsFadeDone()) {
                 Wait(1);
             }
-            StartChampionOrStrokePlayPreset(10);
+            StartTutorialPreset(10);
         } else {
             sub_06B20();
         }

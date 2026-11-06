@@ -56,15 +56,15 @@ sub_0071C() {
 
 event_0(arg0, arg1) {
     var local_2;
-    if (OpGetGameStateIndex() != 3) {
+    if (GetGameStateIndex() != 3) {
         end_event();
     }
     sub_0071C();
     sub_006DF();
     local_2 = GetSaveSlotValue(1);
-    SetModelShapeHidden(1, 0, 0);
-    SetModelShapeHidden(2, 6, 0);
-    if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(OpGetUnlockMask() & UNLOCK_MASK_MOVIE_20)) {
+    SetWorldHubShapeHidden(1, 0, 0);
+    SetWorldHubShapeHidden(2, 6, 0);
+    if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(GetUnlockMask() & 1 << 1)) {
         SetActorFlags(GetActor(502), ACTOR_FLAG_DISABLED);
     }
     if (local_2 & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO) {
@@ -76,7 +76,7 @@ event_0(arg0, arg1) {
         g[36] = GetActor(500);
         sub_005DD();
     }
-    if (GetSaveSlotValue(0) == 0 && !(OpGetUnlockMask() & UNLOCK_MASK_INTRO_MOVIE)) {
+    if (GetSaveSlotValue(0) == 0 && !(GetUnlockMask() & 1 << 0)) {
         ApplyUnlockMask(UNLOCK_MASK_INTRO_MOVIE);
         PlayWorldHubMovie(2);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -87,7 +87,7 @@ event_0(arg0, arg1) {
         RequestWorldHubTransitionOut(3, 0);
         Wait(1);
         end_event();
-    } else if (local_2 & 1 << HUB_COURSE_FROSTICLE_WADDLELOT_2 && !(OpGetUnlockMask() & UNLOCK_MASK_MOVIE_21)) {
+    } else if (local_2 & 1 << HUB_COURSE_FROSTICLE_WADDLELOT_2 && !(GetUnlockMask() & 1 << 2)) {
         ApplyUnlockMask(UNLOCK_MASK_MOVIE_21);
         PlayWorldHubMovie(21);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -98,7 +98,7 @@ event_0(arg0, arg1) {
         RequestWorldHubTransitionOut(3, 0);
         Wait(1);
         end_event();
-    } else if (local_2 & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO && !(OpGetUnlockMask() & UNLOCK_MASK_SECRET_1)) {
+    } else if (local_2 & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO && !(GetUnlockMask() & 1 << 4)) {
         ApplyUnlockMask(UNLOCK_MASK_SECRET_1);
         PlayWorldHubMovie(1);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -111,9 +111,9 @@ event_0(arg0, arg1) {
         }
         SetScreenFadeOverlayColors(2, 255, 255, 0.1f);
         SetEventFlag(21);
-        RequestGameStateTransition(7);
+        LoadStage(7);
         end_event();
-    } else if (local_2 & 1 << HUB_COURSE_RIBBETOPIA_SPARKY_WHOOSH_2 && !(OpGetUnlockMask() & UNLOCK_MASK_KING)) {
+    } else if (local_2 & 1 << HUB_COURSE_RIBBETOPIA_SPARKY_WHOOSH_2 && !(GetUnlockMask() & 1 << 5)) {
         ApplyUnlockMask(UNLOCK_MASK_KING);
         PlayWorldHubMovie(19);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -125,22 +125,22 @@ event_0(arg0, arg1) {
         }
         SetScreenFadeOverlayColors(2, 255, 255, 0.1f);
         SetEventFlag(22);
-        RequestGameStateTransition(7);
+        LoadStage(7);
         end_event();
-    } else if (OpGetPrevGameStateIndex() == 7) {
+    } else if (GetPrevGameStateIndex() == 7) {
         SetEventFlag(20);
         RequestWorldHubTransitionOut(3, 0);
         end_event();
     }
-    if (GetSaveSlotValue(0) == 14 && !(OpGetUnlockMask() & UNLOCK_MASK_ALL_RIVALS)) {
+    if (GetSaveSlotValue(0) == 14 && !(GetUnlockMask() & 1 << 3)) {
         ApplyUnlockMask(UNLOCK_MASK_ALL_RIVALS);
         PlayWorldHubMovie(17);
         while (IsWorldHubMoviePlaying() == 1) {
             Wait(1);
         }
         SetScreenFadeOverlayColors(2, 255, 255, 0.1f);
-        InitSecondGrowState(1);
-        while (!GetGrowStateProgressComplete()) {
+        StartWipeFade(1);
+        while (!IsFadeDone()) {
             Wait(1);
         }
     }
@@ -153,15 +153,15 @@ event_0(arg0, arg1) {
 event_1(arg0, arg1) {
     var local_2;
     local_2 = GetSaveSlotValue(1);
-    if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(OpGetUnlockMask() & UNLOCK_MASK_MOVIE_20)) {
+    if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(GetUnlockMask() & 1 << 1)) {
         ApplyUnlockMask(UNLOCK_MASK_MOVIE_20);
         PlayWorldHubMovie(20);
         while (IsWorldHubMoviePlaying() == 1) {
             Wait(1);
         }
         ClearActorFlags(GetActor(502), ACTOR_FLAG_DISABLED);
-        InitSecondGrowState(1);
-        while (!GetGrowStateProgressComplete()) {
+        StartWipeFade(1);
+        while (!IsFadeDone()) {
             Wait(1);
         }
         if (CheckMusicEnabled()) {
@@ -182,7 +182,7 @@ event_2(arg0, arg1) {
 event_3(arg0, arg1) {
     BeginBlockingEvent();
     g[0] = -1;
-    OpenWorldHubHintMenu();
+    OpenWorldHubMenu();
     while (g[0] == -1) {
         Wait(1);
     }
@@ -194,8 +194,8 @@ event_3(arg0, arg1) {
         while (GetActorAnimIndex(g[36]) != 6) {
             Wait(1);
         }
-        InitSecondGrowState(2);
-        while (!GetGrowStateProgressComplete()) {
+        StartWipeFade(2);
+        while (!IsFadeDone()) {
             Wait(1);
         }
         RequestPicwickTransition();
@@ -228,7 +228,7 @@ event_6(arg0, arg1) {
     var local_3;
     SetSfxVolume(0, 200);
     local_3 = 0;
-    AdvanceCourseSelectPhase(1, local_3);
+    TiltWorldHubPlanet(1, local_3);
     while (GetSelectScreenPhase() != 7 && GetSelectScreenPhase() != 8) {
         Wait(1);
     }

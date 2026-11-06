@@ -1,4 +1,4 @@
-// ice1.db: 33 events, 102 subroutines (tools/kerovm_decompile.py)
+// ice1.db: 33 events, 105 subroutines (tools/kerovm_decompile.py)
 
 sub_0073E() {
     var local_2, local_3;
@@ -22,7 +22,7 @@ sub_007C5(arg0, arg1, arg2) {
         local_2 = AllocActor(5, arg0, -1);
         if (local_2) {
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            PlaceActorOnMysterySpace(arg0, local_2, 0);
+            SetActorPosFromExtraData(arg0, local_2, 0);
             if (arg1 == 1) {
                 StepTrailPool(local_2, 0, 4, 21);
             } else {
@@ -132,6 +132,11 @@ sub_0167D(arg0) {
 
 sub_016E0(arg0, arg1, arg2, arg3, arg4, arg5) {
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, 0, arg5, 1);
+    return;
+}
+
+sub_016FA(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+    StartSceneViewDuel(arg1, arg0, arg2, arg3, arg4 + 0.5f, arg5, arg6, 0);
     return;
 }
 
@@ -249,7 +254,7 @@ sub_02284() {
     if (local_2 > 0) {
         local_4 = GetActor(7);
         RelinkActorPoolNode(local_4, 0);
-        AddStatePositionOffsetToTarget(local_4, 0, 1.0f, 0);
+        PlaceActorAtAimTarget(local_4, 0, 1.0f, 0);
         local_5 = AllocActor(5, local_4, -1);
         if (local_5) {
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_5, 0, 64, 59, 9);
@@ -265,13 +270,13 @@ sub_02284() {
         local_5 = AllocAnimationNode(local_4, 20, 0);
         SetYawSpinRate(local_5, 30.0f);
         local_4 = AllocActor(5, 0, -1);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.1f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.1f, 0);
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         SetActorFlags(local_4, ACTOR_FLAG_DEFER_DRAW);
         StepTrailPool(local_4, 0, 0, 57);
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.2f, 0);
         QueueLateTimedShapeNode(local_4, 60);
     }
     return;
@@ -293,6 +298,16 @@ sub_0241C(arg0, arg1) {
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, local_4);
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
     SetActorPos(local_3, 0, 0.5f, 0);
+    AddToScore(local_2);
+    return;
+}
+
+sub_02564(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = ScoreComboEvent(16, arg1);
+    local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
+    SetNumberPopupMode(local_3, 1, 3.0f, 0);
+    SetActorPos(local_3, 0, 1.0f, 0);
     AddToScore(local_2);
     return;
 }
@@ -828,9 +843,9 @@ script_03D70(arg0, arg1) {
 script_03DA9(arg0, arg1) {
     PlayUISound(arg1 + 157);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(50);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -868,9 +883,9 @@ script_03E56(arg0, arg1) {
 script_03E92(arg0, arg1) {
     StartSfx(arg1 + 148, 90);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -904,9 +919,9 @@ script_03F28(arg0, arg1) {
 
 script_03F57(arg0, arg1) {
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -1152,8 +1167,8 @@ sub_05557() {
     SetCameraMode(4);
     switch (local_3) {
     case 1:
-        AxisAngleToSceneRotation(0.652f, -0.748f, -0.117f, 0.259f);
-        SetVecXYZ(10.42f, 3.15f, 2.39f);
+        SetCameraAxisAngle(0.652f, -0.748f, -0.117f, 0.259f);
+        SetCameraEye(10.42f, 3.15f, 2.39f);
         FaceToward(local_10, 10.42f, 3.15f, 2.39f);
         if (local_14) {
             FaceToward(local_14, 10.42f, 3.15f, 2.39f);
@@ -1163,8 +1178,8 @@ sub_05557() {
         }
         break;
     case 2:
-        AxisAngleToSceneRotation(0.022f, 0.999f, 0.017f, 1.307f);
-        SetVecXYZ(62.55f, 1.91f, 11.39f);
+        SetCameraAxisAngle(0.022f, 0.999f, 0.017f, 1.307f);
+        SetCameraEye(62.55f, 1.91f, 11.39f);
         FaceToward(local_10, 62.55f, 1.91f, 11.39f);
         if (local_14) {
             FaceToward(local_14, 62.55f, 1.91f, 11.39f);
@@ -1174,8 +1189,8 @@ sub_05557() {
         }
         break;
     case 3:
-        AxisAngleToSceneRotation(0.034f, 0.997f, -0.067f, 3.718f);
-        SetVecXYZ(5.08f, 3.77f, 45.47f);
+        SetCameraAxisAngle(0.034f, 0.997f, -0.067f, 3.718f);
+        SetCameraEye(5.08f, 3.77f, 45.47f);
         FaceToward(local_10, 5.08f, 3.77f, 45.47f);
         if (local_14) {
             FaceToward(local_14, 5.08f, 3.77f, 45.47f);
@@ -1196,9 +1211,9 @@ sub_05557() {
         SwitchAnimAndHold(local_15, local_17);
     }
     if (local_18 == 18) {
-        SetActorAnimChannelNodeFlag(local_10, 5, 0);
+        SetActorShapeHidden(local_10, 5, 0);
     } else if (local_18 == 19) {
-        SetActorAnimChannelNodeFlag(local_10, 6, 0);
+        SetActorShapeHidden(local_10, 6, 0);
     }
     local_9 = 0;
     if (local_17 == 8) {
@@ -1748,6 +1763,59 @@ event_11(arg0, arg1) {
     end;
 }
 
+script_06665(arg0, arg1) {
+    var local_2, local_6;
+    local_6 = GetActivePlayer();
+    PauseSnake(arg0);
+    switch (arg1) {
+    case 1:
+        StartSceneView(arg0, 1, 0);
+        sub_016FA(ActiveFrog(), GetSnakeTarget(arg0), 2.0f, 80.0f, 0.3f, 0.65f, 0.3f);
+        SetCameraMode(18);
+        Wait(30);
+        break;
+    case 4:
+        HandOverSceneView(arg0, 0, 1);
+        RefreshCameraLookAt();
+        break;
+    case 3:
+        break;
+    case 5:
+        StartStickWiggle(0, 4500);
+        break;
+    case 8:
+        StopStickWiggle(0);
+        local_2 = GetStickWiggleStage(0);
+        if (GetLastUsedItem(local_6) == ITEM_POWER_STAR) {
+            sub_02564(arg0, 4);
+        } else if (local_2 < 4) {
+            sub_02564(arg0, 4);
+        } else if (local_2 < 7) {
+            sub_02564(arg0, 3);
+        } else if (local_2 < 8) {
+            sub_02564(arg0, 2);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_TIRED);
+            }
+        } else if (local_2 < 9) {
+            sub_02564(arg0, 1);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_TIRED);
+            }
+        } else {
+            sub_02564(arg0, 0);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
+            }
+        }
+        break;
+    case 9:
+        break;
+    }
+    ResumeSnake(arg0);
+    return;
+}
+
 event_12(arg0, arg1) {
     var local_4, local_5;
     if (CheckMusicEnabled()) {
@@ -1901,11 +1969,11 @@ event_12(arg0, arg1) {
     SetActorFlags(GetActor(145), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(146), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(148), ACTOR_FLAG_TRIGGER_STANDING);
-    InitSnake(GetActor(156), GetActor(149), 26213, 8.7f, 10.2f);
-    InitSnake(GetActor(157), GetActor(150), 26213, 19.0f, 26.5f);
-    InitSnake(GetActor(158), GetActor(151), 26213, 8.0f, 41.0f);
-    InitSnake(GetActor(159), GetActor(152), 26213, 34.0f, 31.5f);
-    InitSnake(GetActor(161), GetActor(154), 26213, 57.0f, 13.0f);
+    InitSnake(GetActor(156), GetActor(149), script_06665, 8.7f, 10.2f);
+    InitSnake(GetActor(157), GetActor(150), script_06665, 19.0f, 26.5f);
+    InitSnake(GetActor(158), GetActor(151), script_06665, 8.0f, 41.0f);
+    InitSnake(GetActor(159), GetActor(152), script_06665, 34.0f, 31.5f);
+    InitSnake(GetActor(161), GetActor(154), script_06665, 57.0f, 13.0f);
     end;
 }
 

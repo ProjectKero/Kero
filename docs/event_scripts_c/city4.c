@@ -336,7 +336,7 @@ sub_03046() {
     if (local_2 > 0) {
         local_4 = GetActor(7);
         RelinkActorPoolNode(local_4, 0);
-        AddStatePositionOffsetToTarget(local_4, 0, 1.0f, 0);
+        PlaceActorAtAimTarget(local_4, 0, 1.0f, 0);
         local_5 = AllocActor(5, local_4, -1);
         if (local_5) {
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_5, 0, 64, 59, 9);
@@ -352,13 +352,13 @@ sub_03046() {
         local_5 = AllocAnimationNode(local_4, 20, 0);
         SetYawSpinRate(local_5, 30.0f);
         local_4 = AllocActor(5, 0, -1);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.1f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.1f, 0);
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         SetActorFlags(local_4, ACTOR_FLAG_DEFER_DRAW);
         StepTrailPool(local_4, 0, 0, 57);
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.2f, 0);
         QueueLateTimedShapeNode(local_4, 60);
     }
     return;
@@ -823,9 +823,9 @@ script_03C8F(arg0, arg1) {
 script_03CC8(arg0, arg1) {
     PlayUISound(arg1 + 157);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(50);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -863,9 +863,9 @@ script_03D75(arg0, arg1) {
 script_03DB1(arg0, arg1) {
     StartSfx(arg1 + 148, 90);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -899,9 +899,9 @@ script_03E47(arg0, arg1) {
 
 script_03E76(arg0, arg1) {
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -1145,8 +1145,8 @@ sub_054F8() {
     SetCameraMode(4);
     switch (local_15) {
     case 1:
-        AxisAngleToSceneRotation(-0.426f, -0.904f, 0.005f, 0.546f);
-        SetVecXYZ(24.14f, 4.85f, 9.79f);
+        SetCameraAxisAngle(-0.426f, -0.904f, 0.005f, 0.546f);
+        SetCameraEye(24.14f, 4.85f, 9.79f);
         FaceToward(local_7, 24.14f, 4.85f, 9.79f);
         if (local_11) {
             FaceToward(local_11, 24.14f, 4.85f, 9.79f);
@@ -1156,8 +1156,8 @@ sub_054F8() {
         }
         break;
     case 2:
-        AxisAngleToSceneRotation(-0.102f, 0.985f, -0.133f, 1.577f);
-        SetVecXYZ(80.89f, 7.92f, 32.93f);
+        SetCameraAxisAngle(-0.102f, 0.985f, -0.133f, 1.577f);
+        SetCameraEye(80.89f, 7.92f, 32.93f);
         FaceToward(local_7, 80.89f, 7.92f, 32.93f);
         if (local_11) {
             FaceToward(local_11, 80.89f, 7.92f, 32.93f);
@@ -1167,8 +1167,8 @@ sub_054F8() {
         }
         break;
     case 3:
-        AxisAngleToSceneRotation(0.082f, 0.99f, -0.112f, 3.931f);
-        SetVecXYZ(15.24f, 10.85f, 62.72f);
+        SetCameraAxisAngle(0.082f, 0.99f, -0.112f, 3.931f);
+        SetCameraEye(15.24f, 10.85f, 62.72f);
         FaceToward(local_7, 15.24f, 10.85f, 62.72f);
         if (local_11) {
             FaceToward(local_11, 15.24f, 10.85f, 62.72f);
@@ -1189,9 +1189,9 @@ sub_054F8() {
         SwitchAnimAndHold(local_12, local_14);
     }
     if (local_16 == 18) {
-        SetActorAnimChannelNodeFlag(local_7, 5, 0);
+        SetActorShapeHidden(local_7, 5, 0);
     } else if (local_16 == 19) {
-        SetActorAnimChannelNodeFlag(local_7, 6, 0);
+        SetActorShapeHidden(local_7, 6, 0);
     }
     local_6 = 0;
     if (local_14 == 8) {
@@ -1555,7 +1555,7 @@ event_2(arg0, arg1) {
         SetCameraMode(4);
         local_2 = ActiveFrog();
         SetCameraFollowTarget(local_2, 0);
-        SetScenePositionFromRotatedOffset(local_2, 0, 4.0f, 7.0f);
+        SetViewEyeAroundActor(local_2, 0, 4.0f, 7.0f);
         RefreshCameraLookAt();
         break;
     case 2:
@@ -1939,7 +1939,7 @@ event_29(arg0, arg1) {
     sub_03046();
     SetSkyDomePosition(40.0f, 0, 38.0f);
     sub_0AA2A();
-    FlagsToChain(GetActor(606), GetActor(607));
+    LinkChildShapesToChain(GetActor(606), GetActor(607));
     sub_07E24();
     InitBonusBubble(GetActor(415), 50);
     InitBonusBubble(GetActor(416), 50);

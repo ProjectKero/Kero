@@ -48,7 +48,7 @@ sub_007C5(arg0, arg1, arg2) {
         local_2 = AllocActor(5, arg0, -1);
         if (local_2) {
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            PlaceActorOnMysterySpace(arg0, local_2, 0);
+            SetActorPosFromExtraData(arg0, local_2, 0);
             if (arg1 == 1) {
                 StepTrailPool(local_2, 0, 4, 21);
             } else {
@@ -152,41 +152,41 @@ sub_0121C(arg0) {
 }
 
 sub_01261(arg0, arg1) {
-    ResetTrailBufferAndComputeScale();
-    AppendTrailBufferEntry(arg0 + 0, 3);
-    AppendTrailBufferEntry(arg0 + 1, 3);
-    AppendTrailBufferEntry(arg0 + 1, 3);
-    AppendTrailBufferEntry(arg0 + 2, 6);
-    AppendTrailBufferEntry(arg0 + 2, 3);
-    AppendTrailBufferEntry(arg0 + 1, 3);
-    AppendTrailBufferEntry(arg0 + 1, 4);
-    AppendTrailBufferEntry(arg0 + 0, 3);
-    AppendTrailBufferEntry(arg0 + 3, 3);
-    AppendTrailBufferEntry(arg0 + 0, 79);
-    AppendTrailBufferEntry(arg0 + 4, 10);
-    AppendTrailBufferEntry(arg0 + 4, 2);
-    AppendTrailBufferEntry(arg0 + 5, 10);
-    AppendTrailBufferEntry(arg0 + 4, 8);
-    AppendTrailBufferEntry(arg0 + 0, 0);
-    SetTrailBufferPairKindsAndMode(arg1 + 0, arg1 + 1);
-    AppendMotionTrailHistoryEntries(158, 123, 161, 15, arg0 + 0, 31);
-    AppendMotionTrailHistoryEntries(158, 123, 161, 120, arg0 + 1, 60);
-    AppendMotionTrailHistoryEntries(232, 34, 122, 130, arg0 + 2, 90);
-    AppendMotionTrailHistoryEntries(158, 123, 161, 15, arg0 + 3, 134);
-    AppendMotionTrailHistoryEntries(158, 123, 161, 147, arg0 + 0, 135);
+    ResetAimArcBuffer();
+    AppendAimArcEntry(arg0 + 0, 3);
+    AppendAimArcEntry(arg0 + 1, 3);
+    AppendAimArcEntry(arg0 + 1, 3);
+    AppendAimArcEntry(arg0 + 2, 6);
+    AppendAimArcEntry(arg0 + 2, 3);
+    AppendAimArcEntry(arg0 + 1, 3);
+    AppendAimArcEntry(arg0 + 1, 4);
+    AppendAimArcEntry(arg0 + 0, 3);
+    AppendAimArcEntry(arg0 + 3, 3);
+    AppendAimArcEntry(arg0 + 0, 79);
+    AppendAimArcEntry(arg0 + 4, 10);
+    AppendAimArcEntry(arg0 + 4, 2);
+    AppendAimArcEntry(arg0 + 5, 10);
+    AppendAimArcEntry(arg0 + 4, 8);
+    AppendAimArcEntry(arg0 + 0, 0);
+    SetAimArcPairKinds(arg1 + 0, arg1 + 1);
+    AppendAimArcColorAndDecalKeys(158, 123, 161, 15, arg0 + 0, 31);
+    AppendAimArcColorAndDecalKeys(158, 123, 161, 120, arg0 + 1, 60);
+    AppendAimArcColorAndDecalKeys(232, 34, 122, 130, arg0 + 2, 90);
+    AppendAimArcColorAndDecalKeys(158, 123, 161, 15, arg0 + 3, 134);
+    AppendAimArcColorAndDecalKeys(158, 123, 161, 147, arg0 + 0, 135);
     return;
 }
 
 sub_013A5(arg0, arg1) {
-    AppendMotionTrailActor(arg0, 9);
-    AppendMotionTrailActor(arg1 + 0, 11);
-    AppendMotionTrailActor(arg1 + 2, 15);
-    AppendMotionTrailActor(arg0, 21);
-    AppendMotionTrailActor(arg0, 10);
-    AppendMotionTrailActor(arg1 + 1, 14);
-    AppendMotionTrailActor(arg1 + 2, 16);
-    AppendMotionTrailActor(arg0, 24);
-    AppendMotionTrailActor(arg0, 1);
+    AppendAimArcActor(arg0, 9);
+    AppendAimArcActor(arg1 + 0, 11);
+    AppendAimArcActor(arg1 + 2, 15);
+    AppendAimArcActor(arg0, 21);
+    AppendAimArcActor(arg0, 10);
+    AppendAimArcActor(arg1 + 1, 14);
+    AppendAimArcActor(arg1 + 2, 16);
+    AppendAimArcActor(arg0, 24);
+    AppendAimArcActor(arg0, 1);
     return;
 }
 
@@ -316,7 +316,7 @@ sub_02185() {
     if (local_2 > 0) {
         local_4 = GetActor(7);
         RelinkActorPoolNode(local_4, 0);
-        AddStatePositionOffsetToTarget(local_4, 0, 1.0f, 0);
+        PlaceActorAtAimTarget(local_4, 0, 1.0f, 0);
         local_5 = AllocActor(5, local_4, -1);
         if (local_5) {
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_5, 0, 64, 59, 9);
@@ -332,13 +332,13 @@ sub_02185() {
         local_5 = AllocAnimationNode(local_4, 20, 0);
         SetYawSpinRate(local_5, 30.0f);
         local_4 = AllocActor(5, 0, -1);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.1f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.1f, 0);
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         SetActorFlags(local_4, ACTOR_FLAG_DEFER_DRAW);
         StepTrailPool(local_4, 0, 0, 57);
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
-        AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
+        PlaceActorAtAimTarget(local_4, 0, -0.2f, 0);
         QueueLateTimedShapeNode(local_4, 60);
     }
     return;
@@ -928,9 +928,9 @@ script_03C71(arg0, arg1) {
 script_03CAA(arg0, arg1) {
     PlayUISound(arg1 + 157);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(50);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -968,9 +968,9 @@ script_03D57(arg0, arg1) {
 script_03D93(arg0, arg1) {
     StartSfx(arg1 + 148, 90);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -1004,9 +1004,9 @@ script_03E29(arg0, arg1) {
 
 script_03E58(arg0, arg1) {
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -1250,8 +1250,8 @@ sub_05458() {
     SetCameraMode(4);
     switch (local_15) {
     case 1:
-        AxisAngleToSceneRotation(0.049f, 0.992f, -0.117f, 3.764f);
-        SetVecXYZ(8.67f, 4.87f, 80.59f);
+        SetCameraAxisAngle(0.049f, 0.992f, -0.117f, 3.764f);
+        SetCameraEye(8.67f, 4.87f, 80.59f);
         FaceToward(local_7, 8.67f, 4.87f, 80.59f);
         if (local_11) {
             FaceToward(local_11, 8.67f, 4.87f, 80.59f);
@@ -1261,8 +1261,8 @@ sub_05458() {
         }
         break;
     case 2:
-        AxisAngleToSceneRotation(-0.062f, 0.991f, -0.111f, 1.931f);
-        SetVecXYZ(74.12f, 3.66f, 51.87f);
+        SetCameraAxisAngle(-0.062f, 0.991f, -0.111f, 1.931f);
+        SetCameraEye(74.12f, 3.66f, 51.87f);
         FaceToward(local_7, 74.12f, 3.66f, 51.87f);
         if (local_11) {
             FaceToward(local_11, 74.12f, 3.66f, 51.87f);
@@ -1272,8 +1272,8 @@ sub_05458() {
         }
         break;
     case 3:
-        AxisAngleToSceneRotation(-0.795f, -0.605f, -0.023f, 0.275f);
-        SetVecXYZ(34.03f, 1.25f, 10.4f);
+        SetCameraAxisAngle(-0.795f, -0.605f, -0.023f, 0.275f);
+        SetCameraEye(34.03f, 1.25f, 10.4f);
         FaceToward(local_7, 34.03f, 1.25f, 10.4f);
         if (local_11) {
             FaceToward(local_11, 34.03f, 1.25f, 10.4f);
@@ -1294,9 +1294,9 @@ sub_05458() {
         SwitchAnimAndHold(local_12, local_14);
     }
     if (local_16 == 18) {
-        SetActorAnimChannelNodeFlag(local_7, 5, 0);
+        SetActorShapeHidden(local_7, 5, 0);
     } else if (local_16 == 19) {
-        SetActorAnimChannelNodeFlag(local_7, 6, 0);
+        SetActorShapeHidden(local_7, 6, 0);
     }
     local_6 = 0;
     if (local_14 == 8) {
@@ -1848,17 +1848,17 @@ event_6(arg0, arg1) {
             ActivateView(1);
             SetCameraMode(0);
             if (local_2 == 95 || local_2 == 136 || local_2 == 141 || local_2 == 416) {
-                AxisAngleToSceneRotation(-0.19891f, -0.96053f, 0.19448f, 1.60154f);
-                SetVecXYZ(12.02f, 16.46f, 83.37f);
+                SetCameraAxisAngle(-0.19891f, -0.96053f, 0.19448f, 1.60154f);
+                SetCameraEye(12.02f, 16.46f, 83.37f);
             } else if (local_2 == 129 || local_2 == 130 || local_2 == 131 || local_2 == 132) {
-                AxisAngleToSceneRotation(-0.54622f, 0.79416f, -0.26639f, 0.92569f);
-                SetVecXYZ(31.43f, 19.54f, 55.32f);
+                SetCameraAxisAngle(-0.54622f, 0.79416f, -0.26639f, 0.92569f);
+                SetCameraEye(31.43f, 19.54f, 55.32f);
             } else if (local_2 == 147 || local_2 == 219 || local_2 == 247 || local_2 == 413) {
-                AxisAngleToSceneRotation(-0.98726f, -0.15796f, -0.01931f, 0.63189f);
-                SetVecXYZ(60.16f, 27.73f, 11.78f);
+                SetCameraAxisAngle(-0.98726f, -0.15796f, -0.01931f, 0.63189f);
+                SetCameraEye(60.16f, 27.73f, 11.78f);
             } else if (local_2 == 223 || local_2 == 224 || local_2 == 225 || local_2 == 411) {
-                AxisAngleToSceneRotation(0.1205f, 0.95159f, -0.28276f, 3.94629f);
-                SetVecXYZ(22.45f, 31.2f, 46.86f);
+                SetCameraAxisAngle(0.1205f, 0.95159f, -0.28276f, 3.94629f);
+                SetCameraEye(22.45f, 31.2f, 46.86f);
             } else {
                 CopySceneSlotView(2, 1);
                 ActivateView(2);
@@ -2087,12 +2087,12 @@ event_8(arg0, arg1) {
     var local_2;
     if (arg1 < 0) {
         local_2 = ActiveFrog();
-        SpawnActorFromDirectionVector(local_2, arg0);
+        StartScriptCameraBeside(local_2, arg0);
         FireActorMovementEvent(local_2, 33);
         do {
             Wait(1);
         } while (GetActorPose(local_2) == MOVEMENT_POSE_ACTION_ANIM);
-        SpawnActorFromDirectionVector(0, 0);
+        StartScriptCameraBeside(0, 0);
     } else {
         AddToScore(arg1);
     }
@@ -2295,8 +2295,8 @@ event_41(arg0, arg1) {
     sub_02185();
     SetSkyDomePosition(36.0f, -10.0f, 45.0f);
     sub_0B5D1();
-    FlagsToChain(GetActor(606), GetActor(607));
-    FlagsToChain(GetActor(610), GetActor(611));
+    LinkChildShapesToChain(GetActor(606), GetActor(607));
+    LinkChildShapesToChain(GetActor(610), GetActor(611));
     ClearEventFlag(0);
     sub_08D0F();
     QueueLateTimedShapeNode(GetActor(10), 62);

@@ -355,9 +355,9 @@ script_02105(arg0, arg1) {
 script_02177(arg0, arg1) {
     PlayUISound(arg1 + 157);
     Wait(25);
-    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    SetActorShapeHidden(arg0, 6, 0);
     end_event();
     return;
 }
@@ -405,13 +405,13 @@ script_0237D(arg0, arg1) {
     local_4 = GetResultsCharacterPart(arg0, 2);
     PlayUISound(arg1 + 148);
     Wait(25);
-    SetActorAnimChannelNodeFlag(local_2, 6, 1);
-    SetActorAnimChannelNodeFlag(local_3, 6, 1);
-    SetActorAnimChannelNodeFlag(local_4, 6, 1);
+    SetActorShapeHidden(local_2, 6, 1);
+    SetActorShapeHidden(local_3, 6, 1);
+    SetActorShapeHidden(local_4, 6, 1);
     Wait(45);
-    SetActorAnimChannelNodeFlag(local_2, 6, 0);
-    SetActorAnimChannelNodeFlag(local_3, 6, 0);
-    SetActorAnimChannelNodeFlag(local_4, 6, 0);
+    SetActorShapeHidden(local_2, 6, 0);
+    SetActorShapeHidden(local_3, 6, 0);
+    SetActorShapeHidden(local_4, 6, 0);
     end_event();
     return;
 }
@@ -501,7 +501,7 @@ event_0(arg0, arg1) {
         AmbientSoundChannelIfEnabled(9);
     }
     SetCameraFov(35.0f);
-    SetVecXYZ(0, 1.2f, -16.5f);
+    SetCameraEye(0, 1.2f, -16.5f);
     local_4 = GetResultsCharacterPart(0, 0);
     SwitchAnimAndLoop(local_4, 5);
     local_3 = 1;
@@ -511,10 +511,10 @@ event_0(arg0, arg1) {
         if (local_14 != 0) {
             local_12 = GetModelKind(local_14);
             if (local_12 == 9 || local_12 == 10) {
-                SetActorAnimChannelNodeFlag(local_14, 6, 0);
+                SetActorShapeHidden(local_14, 6, 0);
             }
             if (local_12 == 2 && GetResultsValue(0) >= 3) {
-                SetActorAnimChannelNodeFlag(local_14, 6, 1);
+                SetActorShapeHidden(local_14, 6, 1);
             }
             if (local_12 == 19) {
                 SetShapePrimitiveTexture(local_14, 0, 0, 2);
@@ -526,7 +526,7 @@ event_0(arg0, arg1) {
     if (GetResultsValue(0) >= 3) {
         SetActorFlags(local_4, ACTOR_FLAG_HIDDEN);
     }
-    while (!GetGrowStateProgressComplete()) {
+    while (!IsFadeDone()) {
         Wait(1);
     }
     if (GetResultsValue(0) == 1) {
@@ -547,7 +547,7 @@ event_0(arg0, arg1) {
         PlayUISoundAndShowLocalizedMessage(39, 60, 61, 62, 63, 64);
         Wait(60);
         SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-        while (!GetGrowStateProgressComplete()) {
+        while (!IsFadeDone()) {
             Wait(1);
         }
     } else if (GetResultsValue(6) == 4 || GetResultsValue(6) == 5) {
@@ -785,7 +785,7 @@ event_0(arg0, arg1) {
         PlayUISound(39);
         Wait(60);
         SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-        while (!GetGrowStateProgressComplete()) {
+        while (!IsFadeDone()) {
             Wait(1);
         }
     } else if (GetResultsValue(0) > 1) {
@@ -820,7 +820,7 @@ event_0(arg0, arg1) {
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
         SwitchAnimAndLoop(local_4, 6);
         SetModelPendingAnim(local_4, 7);
-        SetResultsWidgetText(1, 0, GetResolvedOffsetArrayElementPlusOne(1, local_3 + OpGetLanguage() * 5));
+        SetResultsWidgetText(1, 0, GetScriptResourceEntry(1, local_3 + GetLanguage() * 5));
         Wait(60);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         sub_027BC(local_4, 8);
@@ -830,22 +830,22 @@ event_0(arg0, arg1) {
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         SwitchAnimAndLoop(local_4, 9);
         SetModelPendingAnim(local_4, 10);
-        local_15 = OpGetLanguage();
+        local_15 = GetLanguage();
         switch (local_15) {
         case 1:
-            SetResultsWidgetText(3, 1, GetResolvedOffsetArrayElementPlusOne(31, local_3));
+            SetResultsWidgetText(3, 1, GetScriptResourceEntry(31, local_3));
             break;
         case 2:
-            SetResultsWidgetText(3, 1, GetResolvedOffsetArrayElementPlusOne(36, local_3));
+            SetResultsWidgetText(3, 1, GetScriptResourceEntry(36, local_3));
             break;
         case 4:
-            SetResultsWidgetText(3, 1, GetResolvedOffsetArrayElementPlusOne(38, local_3));
+            SetResultsWidgetText(3, 1, GetScriptResourceEntry(38, local_3));
             break;
         case 5:
-            SetResultsWidgetText(3, 1, GetResolvedOffsetArrayElementPlusOne(39, local_3));
+            SetResultsWidgetText(3, 1, GetScriptResourceEntry(39, local_3));
             break;
         case 3:
-            SetResultsWidgetText(3, 1, GetResolvedOffsetArrayElementPlusOne(37, local_3));
+            SetResultsWidgetText(3, 1, GetScriptResourceEntry(37, local_3));
             break;
         }
         Wait(60);
@@ -1196,7 +1196,7 @@ event_0(arg0, arg1) {
             }
             Wait(60);
             SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-            while (!GetGrowStateProgressComplete()) {
+            while (!IsFadeDone()) {
                 Wait(1);
             }
             if (local_11 == 1 && local_9 == 1) {
@@ -1207,24 +1207,24 @@ event_0(arg0, arg1) {
                     break;
                 case 11:
                     UnlockBottleCap(8);
-                    if (!(OpGetUnlockMask() & UNLOCK_MASK_EGG_WADSWORTH)) {
+                    if (!(GetUnlockMask() & 1 << 7)) {
                         sub_03FCF();
                     }
                     break;
                 case 6:
                     UnlockBottleCap(5);
-                    if (!(OpGetUnlockMask() & UNLOCK_MASK_EGG_DIPSY)) {
+                    if (!(GetUnlockMask() & 1 << 10)) {
                         sub_0425A();
                     }
                     break;
                 case 16:
                     UnlockBottleCap(7);
-                    if (!(OpGetUnlockMask() & UNLOCK_MASK_EGG_ATOM)) {
+                    if (!(GetUnlockMask() & 1 << 13)) {
                         sub_04540();
                     }
                     break;
                 case 17:
-                    if (!(OpGetUnlockMask() & UNLOCK_MASK_EGG_FLIPPY)) {
+                    if (!(GetUnlockMask() & 1 << 15)) {
                         sub_047F1();
                     }
                     break;
@@ -1234,7 +1234,7 @@ event_0(arg0, arg1) {
             PlayUISound(39);
             Wait(60);
             SetScreenFadeOverlayColors(2, 0, 255, 1.0f);
-            while (!GetGrowStateProgressComplete()) {
+            while (!IsFadeDone()) {
                 Wait(1);
             }
         }
@@ -1264,8 +1264,8 @@ sub_03FCF() {
     local_5 = GetResultsCharacterPart(5, 0);
     ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetCameraMode(0);
-    SetVecXYZ(-5.5232f, 0.8905f, -14.014f);
-    AxisAngleToSceneRotation(0, 0, 0, 0);
+    SetCameraEye(-5.5232f, 0.8905f, -14.014f);
+    SetCameraAxisAngle(0, 0, 0, 0);
     SetCameraFov(15.5f);
     SwitchAnimAndLoop(local_3, 32768);
     SetModelPendingAnim(local_3, 32769);
@@ -1274,7 +1274,7 @@ sub_03FCF() {
     SetModelPendingAnim(local_4, 32769);
     SwitchAnimAndLoop(local_5, 0);
     SetModelPendingAnim(local_5, 1);
-    InitSecondGrowState(1);
+    StartWipeFade(1);
     Wait(30);
     PlayStreamTrackAndShowLocalizedMessage(61, 137, 138, 139, 140, 141);
     Wait(90);
@@ -1334,8 +1334,8 @@ sub_0425A() {
     local_5 = GetResultsCharacterPart(5, 0);
     ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetCameraMode(0);
-    SetVecXYZ(-5.5232f, 0.8905f, -14.514f);
-    AxisAngleToSceneRotation(0, 0, 0, 0);
+    SetCameraEye(-5.5232f, 0.8905f, -14.514f);
+    SetCameraAxisAngle(0, 0, 0, 0);
     SetCameraFov(15.5f);
     SwitchAnimAndLoop(local_3, 32768);
     SetModelPendingAnim(local_3, 32769);
@@ -1345,15 +1345,15 @@ sub_0425A() {
     SwitchAnimAndLoop(local_5, 0);
     SetModelPendingAnim(local_5, 1);
     PreloadMusicTrack(63);
-    InitSecondGrowState(1);
+    StartWipeFade(1);
     Wait(10);
     PlayStreamTrackAndShowLocalizedMessage(63, 172, 173, 174, 175, 176);
     Wait(90);
-    if (OpGetLanguage() != 1) {
+    if (GetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 177, 178, 179, 180, 181);
     }
     Wait(120);
-    if (OpGetLanguage() != 1) {
+    if (GetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 182, 183, 184, 185, 186);
     }
     Wait(80);
@@ -1418,8 +1418,8 @@ sub_04540() {
     local_5 = GetResultsCharacterPart(5, 0);
     ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetCameraMode(0);
-    SetVecXYZ(-5.5232f, 0.8905f, -14.014f);
-    AxisAngleToSceneRotation(0, 0, 0, 0);
+    SetCameraEye(-5.5232f, 0.8905f, -14.014f);
+    SetCameraAxisAngle(0, 0, 0, 0);
     SetCameraFov(15.5f);
     SwitchAnimAndLoop(local_3, 32768);
     SetModelPendingAnim(local_3, 32769);
@@ -1429,7 +1429,7 @@ sub_04540() {
     SwitchAnimAndLoop(local_5, 0);
     SetModelPendingAnim(local_5, 1);
     PreloadMusicTrack(46);
-    InitSecondGrowState(1);
+    StartWipeFade(1);
     Wait(60);
     PlayStreamTrackAndShowLocalizedMessage(0, 209, 210, 211, 212, 213);
     Wait(90);
@@ -1490,8 +1490,8 @@ sub_047F1() {
     local_5 = GetResultsCharacterPart(5, 0);
     ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetCameraMode(0);
-    SetVecXYZ(-5.5232f, 0.8905f, -14.014f);
-    AxisAngleToSceneRotation(-1.0f, 0, 0, 0.015f);
+    SetCameraEye(-5.5232f, 0.8905f, -14.014f);
+    SetCameraAxisAngle(-1.0f, 0, 0, 0.015f);
     SetCameraFov(15.5f);
     SwitchAnimAndLoop(local_3, 32768);
     SetModelPendingAnim(local_3, 32769);
@@ -1501,18 +1501,18 @@ sub_047F1() {
     SwitchAnimAndLoop(local_5, 0);
     SetModelPendingAnim(local_5, 1);
     PreloadMusicTrack(65);
-    InitSecondGrowState(1);
+    StartWipeFade(1);
     Wait(50);
     PlayStreamTrackAndShowLocalizedMessage(65, 235, 236, 237, 238, 239);
     Wait(90);
-    if (OpGetLanguage() != 1) {
+    if (GetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 240, 241, 242, 243, 244);
     }
     Wait(90);
     PlayUISound(18);
     Wait(30);
     PlayUISound(19);
-    if (OpGetLanguage() != 1) {
+    if (GetLanguage() != 1) {
         PlayStreamTrackAndShowLocalizedMessage(0, 245, 246, 247, 248, 249);
     }
     Wait(80);
