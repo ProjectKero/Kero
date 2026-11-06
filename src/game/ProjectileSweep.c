@@ -28,7 +28,7 @@
 #include "game/GameState.h"
 #include "game/IndexedElementArray.h"
 #include "game/NormalizeVec2InPlace.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/TrigPoly.h"
 #include "game/FastSqrt.h"
 #include "dolphin/gx/GXEnum.h"
@@ -36,7 +36,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "game/MathConstants.h"
 #include "game/MotionSweep.h"
-#include "game/OctreeNode.h"
+#include "game/CourseMeshNode.h"
 #include "game/PlaneOutcode.h"
 #include "game/RenderPipelineState.h"
 #include "game/ItemId.h"
@@ -292,8 +292,8 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
     Vec side;
     f32 floorHeight;
     AlignedMtx44 mtx;
-    OctreeRoot *world;
-    OctreeNode *leaf;
+    CourseMesh *world;
+    CourseMeshNode *leaf;
     s32 stored;
     s32 step;
     s32 hits;
@@ -318,7 +318,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
     accel.x = side.x;
     accel.y = -9.81f * sweep->gravityScale;
     accel.z = side.z;
-    world = g_scene->octree;
+    world = g_scene->courseMesh;
     floorHeight = FindLowestNodeBottom();
     height = floorHeight;
     if (world->node.min.y > height) {
@@ -401,11 +401,11 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     f32 dist;
     f32 floorHeight;
     AlignedMtx44 mtx;
-    OctreeRoot *world;
+    CourseMesh *world;
     Plane *plane;
     u32 planeBits;
     Plane *ground;
-    OctreeNode *leaf;
+    CourseMeshNode *leaf;
     s32 step;
     f32 zero;
     f32 minFall;
@@ -441,7 +441,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
             ScaleAddVec(&accel, &sweep->extraAccel, sweep->gravityScale * sweep->windScale, &accel);
         }
     }
-    world = g_scene->octree;
+    world = g_scene->courseMesh;
     floorHeight = FindLowestNodeBottom();
     height = floorHeight;
     if (world->node.min.y > height) {

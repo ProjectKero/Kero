@@ -5,7 +5,7 @@
 #include "game/Target.h"
 #include "game/Actor.h"
 #include "game/TargetExtraData.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include <string.h>
 #include "game/BillboardNumberActor.h"
 #include <stddef.h>
@@ -26,7 +26,7 @@
  *
  * Makes `ctx` an ACTOR_CODE_TARGET actor (InitCtxSubtypeAndAllocExtraData),
  * sets its extra data's `state` to 4 and `table` to 0, then projects its
- * decal onto the scene's octree at `ctx`'s X scale (ProjectActorDecal).
+ * decal onto the course mesh at `ctx`'s X scale (ProjectActorDecal).
  * Sole caller: the script native OpInitTarget.
  */
 void InitTarget(Actor *ctx) {
@@ -35,7 +35,7 @@ void InitTarget(Actor *ctx) {
     extraData = ctx->extraData;
     extraData->state = TARGET_STATE_RESET;
     extraData->table = 0;
-    ProjectActorDecal(g_scene->octree, ctx, ctx->scale.x);
+    ProjectActorDecal(g_scene->courseMesh, ctx, ctx->scale.x);
 }
 
 /**

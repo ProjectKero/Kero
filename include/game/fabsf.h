@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* |x| as a single ps_abs. Inlined everywhere except the deepest recursion
- * level of FindNearestOctreeNode (game/OctreeCollision.c), which calls an
+ * level of FindNearestCourseMeshNode (game/CourseMeshCollision.c), which calls an
  * out-of-line copy in that file.
  */
 inline f32 fabsf(register f32 x) {

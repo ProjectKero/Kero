@@ -82,7 +82,7 @@ comment for any one reason is the cue to check it against every item.
   `-inline auto,deferred` a unit emits functions in reverse definition order
   and places out-of-line copies of `inline` functions by its own rule, so a
   unit whose every function is IDENTICAL can still shift the DOL (z_zone.c's
-  reversed definitions, OctreeCollision's ClassifyBoxVsPlanes copy). Compare
+  reversed definitions, CourseMeshCollision's ClassifyBoxVsPlanes copy). Compare
   `readelf -sW` FUNC order of `obj/` and `src/` too. If `ok` fails,
   `tools/dol_first_diff.py` names the first shifted object, and `git bisect
   run` on `ninja build/GKREB2/ok` names the commit.

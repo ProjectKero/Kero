@@ -19,7 +19,7 @@
 #include "game/GlowRings.h"
 #include "game/SweepCollision.h"
 #include "game/GroundProbe.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/GroundHeightProbes.h"
 #include "game/AlignedMtx44.h"
 #include "game/TrigPoly.h"
@@ -182,15 +182,15 @@ void SetModelMarker(Actor *actor, s16 markerSfx, s16 markerTime) {
  *
  * Settles `pos->y` (the actor's own position, or where it wants to go) onto
  * the ground under it. It looks for the ground height under `pos` in the
- * scene's octree and for a steppable node under the actor; a candidate
+ * scene's course mesh and for a steppable node under the actor; a candidate
  * counts when it is within 1.0 of the current height, and the steppable
- * one wins unless the octree ground is clearly closer (and the step is not
+ * one wins unless the course mesh ground is clearly closer (and the step is not
  * above the current height by about a unit). Then a GroundProbe of the two
  * collision-node lists gives a floor and a ceiling; a floor above the
- * octree height, or a ceiling below it, replaces it and drops out of the
- * probe result. With any candidate found, pos->y takes the probe's octree
+ * course mesh height, or a ceiling below it, replaces it and drops out of the
+ * probe result. With any candidate found, pos->y takes the probe's course mesh
  * height when it is within 1.0 and closer than the candidate, otherwise the
- * candidate; with none, it takes the octree height when within 1.0.
+ * candidate; with none, it takes the course mesh height when within 1.0.
  */
 void SettleYOnGround(Actor *actor, Vec *pos) {
     GroundProbe probe;
@@ -211,7 +211,7 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
     probe.pos = *pos;
     probe.node = actor;
     posY = pos->y;
-    if (g_scene->octree != NULL && FindNearestNodeAndStoreResult(g_scene->octree, &probe.pos, &groundY) != 0 &&
+    if (g_scene->courseMesh != NULL && FindNearestNodeAndStoreResult(g_scene->courseMesh, &probe.pos, &groundY) != 0 &&
         fabsf(posY - groundY) < 1.0f) {
         best = groundY;
         hasGround = 1;

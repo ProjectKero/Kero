@@ -18,7 +18,7 @@
 #include "game/StickWiggle.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/FrogMovement.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/KeroVM.h"
 #include "game/SaveSlotState.h"
@@ -243,7 +243,7 @@ void TickSnakeAmbientWait(Scene *scene, Actor *actor, SnakeState *state) {
     }
     if (MTRandomFloat() < 0.7f) {
         state->state = SNAKE_PHASE_AMBIENT_POP;
-        FindNearestNodeAndStoreResult(g_scene->octree, &target->pos, &target->pos.y);
+        FindNearestNodeAndStoreResult(g_scene->courseMesh, &target->pos, &target->pos.y);
         FaceAwayFromCamera(scene, state->target);
         target->flags &= ~ACTOR_FLAG_HIDDEN;
         targetExtra->flags |= MODEL_ANIM_HOLD;
@@ -275,7 +275,7 @@ void TickSnakeAmbientWait(Scene *scene, Actor *actor, SnakeState *state) {
     target->flags &= ~ACTOR_FLAG_HIDDEN;
     targetExtra->flags |= MODEL_ANIM_HOLD;
     SwitchAnimChannel(target, 2);
-    FindNearestNodeAndStoreResult(g_scene->octree, &target->pos, &target->pos.y);
+    FindNearestNodeAndStoreResult(g_scene->courseMesh, &target->pos, &target->pos.y);
     state->state = SNAKE_PHASE_AMBIENT_EMERGE;
     SpawnGrassBurst(target, state->burstValue);
     PlaySfxAtPositionB(SFX_PIECE_BURST, &target->pos, 20.0f);
@@ -287,7 +287,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
     rec->pos.x = st->home.x;
     rec->pos.y = st->home.y;
     rec->pos.z = st->home.z;
-    FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
+    FindNearestNodeAndStoreResult(g_scene->courseMesh, &rec->pos, &rec->pos.y);
     rec->flags |= ACTOR_FLAG_HIDDEN;
     st->state = SNAKE_PHASE_DORMANT;
 }
@@ -374,7 +374,7 @@ static inline void TickSnakeDormant(Scene *scene, Actor *actor, SnakeState *st) 
         rec->pos = actor->pos;
         {
             f32 adjusted;
-            if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
+            if (FindNearestNodeAndStoreResult(g_scene->courseMesh, &rec->pos, &adjusted) != 0) {
                 rec->pos.y = adjusted;
             }
         }
@@ -452,7 +452,7 @@ static inline void TickSnakeAmbientWalk(Scene *scene, Actor *actor, SnakeState *
     } else {
         rec->pos.x = 0.5f * rec->rot[2].x * dt + rec->pos.x;
         rec->pos.z = 0.5f * rec->rot[2].z * dt + rec->pos.z;
-        FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
+        FindNearestNodeAndStoreResult(g_scene->courseMesh, &rec->pos, &rec->pos.y);
         if (*flags & MODEL_ANIM_DONE) {
             u8 count;
             *flags &= ~MODEL_ANIM_DONE;
@@ -485,7 +485,7 @@ static inline void TickSnakeAmbushWait(Scene *scene, Actor *actor, SnakeState *s
             rec->pos.x = st->home.x;
             rec->pos.y = st->home.y;
             rec->pos.z = st->home.z;
-            FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
+            FindNearestNodeAndStoreResult(g_scene->courseMesh, &rec->pos, &rec->pos.y);
             StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_POP_UP);
         }
     }
@@ -508,7 +508,7 @@ static inline void TickSnakeChase(Scene *scene, Actor *actor, SnakeState *st) {
         rec->pos.z = ((vz * dt) + rec->pos.z);
         {
             f32 adjusted;
-            if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
+            if (FindNearestNodeAndStoreResult(g_scene->courseMesh, &rec->pos, &adjusted) != 0) {
                 rec->pos.y = adjusted;
             }
         }

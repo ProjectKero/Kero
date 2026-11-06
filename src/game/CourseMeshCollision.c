@@ -3,8 +3,8 @@
 #include <float.h>
 #include <stddef.h>
 
-#include "game/OctreeCollision.h"
-#include "game/OctreeNode.h"
+#include "game/CourseMeshCollision.h"
+#include "game/CourseMeshNode.h"
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 #include "game/IndexedElementArray.h"
@@ -14,7 +14,7 @@
 #include "game/Actor.h"
 #include "game/AsmQualifier.h"
 
-Plane g_octreeHitPlane;
+Plane g_courseMeshHitPlane;
 
 /* The two axes a face is projected onto when its normal's largest
  * component is along axis i: sAxisPairs[i]. A face whose normal points
@@ -45,7 +45,7 @@ static inline void GetBarycentric(Vec *p, Vec *e1, Vec *e2, f32 *u, f32 *v) {
 }
 
 /* Copies `src`'s position and normal into the clip vertex `dst`. */
-static inline void SetClipVertex(ClipVertex *dst, OctreeVertex *src) {
+static inline void SetClipVertex(ClipVertex *dst, CourseMeshVertex *src) {
     dst->pos = src->pos;
     dst->normal = src->normal;
 }
@@ -118,16 +118,16 @@ static inline f32 EdgeCrossXZ(Vec *pt, Vec *a, Vec *b) {
  * @note Address: 0x800CB8D8
  * @note Size: 0x98
  *
- * Finds the ground plane under `point` (FindNearestOctreeNode). On
+ * Finds the ground plane under `point` (FindNearestCourseMeshNode). On
  * success, stores its height at `point` in `*outDist`, caches the plane
  * and kind in `root` and returns 1; returns 0 on failure.
  */
-s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist) {
+s32 FindNearestNodeAndStoreResult(CourseMesh *root, void *point, f32 *outDist) {
     FoundNodeResult out;
 
     out.dist = -FLT_MAX;
 
-    if (FindNearestOctreeNode(&root->node, point, &out) != 0) {
+    if (FindNearestCourseMeshNode(&root->node, point, &out) != 0) {
         *outDist = out.dist;
         root->cachedPlane.normal.x = out.found->normal.x;
         root->cachedPlane.normal.y = out.found->normal.y;
@@ -143,24 +143,24 @@ s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist) {
  * @note Address: 0x800CB860
  * @note Size: 0x78
  *
- * Finds the ground plane under `point` (FindNearestOctreeNode). On
- * success, copies it into the shared `g_octreeHitPlane` plane, caches its kind
+ * Finds the ground plane under `point` (FindNearestCourseMeshNode). On
+ * success, copies it into the shared `g_courseMeshHitPlane` plane, caches its kind
  * in `root` and returns that plane; returns NULL on failure.
  */
-Plane *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
+Plane *FindNearestNodeAndCacheResult(CourseMesh *root, void *point) {
     FoundNodeResult out;
 
     out.dist = -FLT_MAX;
 
-    if (FindNearestOctreeNode(&root->node, point, &out) != 0) {
+    if (FindNearestCourseMeshNode(&root->node, point, &out) != 0) {
         Plane *found = out.found;
 
-        g_octreeHitPlane.normal.x = found->normal.x;
-        g_octreeHitPlane.normal.y = found->normal.y;
-        g_octreeHitPlane.normal.z = found->normal.z;
-        g_octreeHitPlane.d = found->d;
+        g_courseMeshHitPlane.normal.x = found->normal.x;
+        g_courseMeshHitPlane.normal.y = found->normal.y;
+        g_courseMeshHitPlane.normal.z = found->normal.z;
+        g_courseMeshHitPlane.d = found->d;
         root->cachedKind = out.kind;
-        return &g_octreeHitPlane;
+        return &g_courseMeshHitPlane;
     }
     return NULL;
 }
@@ -174,8 +174,8 @@ Plane *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
  * success, stores that height in `*outVal`, caches the plane and kind in
  * `root` and returns 1; otherwise returns 0.
  */
-s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *outVal) {
-    OctreeNode *node = leaves;
+s32 FindClosestGroundPlane(CourseMesh *root, CourseMeshNode *leaves, Vec *ptA, f32 *outVal) {
+    CourseMeshNode *node = leaves;
     FoundNodeResult winner;
     s32 found = 0;
 
@@ -218,9 +218,9 @@ s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *
  * height uses the flat sub-triangle on the point's side of its v1-v3
  * diagonal (ComputeTriangleNormal), not the quad's averaged normal.
  */
-s32 FindLeafGroundHeight(OctreeNode *leaf, Vec *point, FoundNodeResult *out) {
-    OctreeVertex *vertices;
-    OctreeFace *rec;
+s32 FindLeafGroundHeight(CourseMeshNode *leaf, Vec *point, FoundNodeResult *out) {
+    CourseMeshVertex *vertices;
+    CourseMeshFace *rec;
     s32 i, count;
 
     count = leaf->triCount;
@@ -308,22 +308,22 @@ s32 FindLeafGroundHeight(OctreeNode *leaf, Vec *point, FoundNodeResult *out) {
  * closest in height to `point`, testing only children whose XZ extent
  * contains `point`. Returns whether one was found; `out` holds it.
  */
-s32 FindNearestOctreeNode(OctreeNode *node, Vec *point, FoundNodeResult *out) {
+s32 FindNearestCourseMeshNode(CourseMeshNode *node, Vec *point, FoundNodeResult *out) {
     FoundNodeResult tmp;
     s32 found;
     s32 i;
 
-    if (OCTREE_IS_LEAF(node)) {
+    if (COURSE_MESH_IS_LEAF(node)) {
         return FindLeafGroundHeight(node, point, out);
     }
     found = 0;
     tmp.dist = out->dist;
     for (i = 0; i < 8; i++) {
-        OctreeNode *child = node->children[i];
+        CourseMeshNode *child = node->children[i];
 
         if (child != NULL && point->x >= child->min.x && point->x <= child->max.x &&
             point->z >= child->min.z && point->z <= child->max.z &&
-            FindNearestOctreeNode(child, point, &tmp) && fabsf(tmp.dist - point->y) < fabsf(out->dist - point->y)) {
+            FindNearestCourseMeshNode(child, point, &tmp) && fabsf(tmp.dist - point->y) < fabsf(out->dist - point->y)) {
             found = 1;
             *out = tmp;
         }
@@ -340,14 +340,14 @@ s32 FindNearestOctreeNode(OctreeNode *node, Vec *point, FoundNodeResult *out) {
  * plane and kind in `root` and storing the hit point in `*outHit`;
  * otherwise 0.
  */
-s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *ptB, Vec *outHit) {
-    OctreeNode *node = leaves;
+s32 SegmentHitsLeafFaces(CourseMesh *root, CourseMeshNode *leaves, Vec *ptA, Vec *ptB, Vec *outHit) {
+    CourseMeshNode *node = leaves;
     Vec delta;
 
     SubVec(&delta, ptB, ptA);
 
     while (node != NULL) {
-        OctreeFace *found = FindSegmentFaceHitInLeaf(node, ptA, &delta, outHit);
+        CourseMeshFace *found = FindSegmentFaceHitInLeaf(node, ptA, &delta, outHit);
 
         if (found != NULL) {
             root->cachedPlane.normal.x = found->plane.normal.x;
@@ -365,7 +365,7 @@ s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *pt
 }
 
 /* Points `verts` at the positions of `face`'s three vertices. */
-static inline void GetFaceVertexPositions(Vec * *verts, OctreeVertex *vertices, OctreeFace *face) {
+static inline void GetFaceVertexPositions(Vec * *verts, CourseMeshVertex *vertices, CourseMeshFace *face) {
     verts[0] = &vertices[face->vtxIndex[0]].pos;
     verts[1] = &vertices[face->vtxIndex[1]].pos;
     verts[2] = &vertices[face->vtxIndex[2]].pos;
@@ -383,9 +383,9 @@ static inline void GetFaceVertexPositions(Vec * *verts, OctreeVertex *vertices, 
  * fails the quad test retries as its sub-triangles (v1,v2,v3) and
  * (v3,v0,v1), each against its own ComputeTriangleNormal plane.
  */
-OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
-    OctreeFace *face;
-    OctreeVertex *vertices;
+CourseMeshFace *FindSegmentFaceHitInLeaf(CourseMeshNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
+    CourseMeshFace *face;
+    CourseMeshVertex *vertices;
     Vec *verts[4];
     Vec hit;
     s32 i;
@@ -444,7 +444,7 @@ OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec
             return face;
         }
 
-        if (face->quadFallbackFlags & OCTREE_FACE_QUAD_FALLBACK) {
+        if (face->quadFallbackFlags & COURSE_MESH_FACE_QUAD_FALLBACK) {
             Vec normal;
             Vec **firstTri = &verts[1];
 
@@ -487,11 +487,11 @@ OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec
  * Returns the list of leaves below `root` overlapping the box spanned by
  * the two points `ptA` and `ptB`, in either order.
  */
-OctreeNode *CollectLeavesInBox(OctreeRoot *root, Vec *ptA, Vec *ptB) {
+CourseMeshNode *CollectLeavesInBox(CourseMesh *root, Vec *ptA, Vec *ptB) {
     Vec box[2];
     Vec *min = &box[0];
     Vec *max = &box[1];
-    OctreeNode *list = NULL;
+    CourseMeshNode *list = NULL;
 
     *min = *ptA;
     *max = *ptB;
@@ -518,8 +518,8 @@ OctreeNode *CollectLeavesInBox(OctreeRoot *root, Vec *ptA, Vec *ptB) {
  * Pushes every leaf below `node` whose box overlaps `box` onto `*listHead`
  * (linked through `next`).
  */
-void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **listHead) {
-    OctreeNode *child;
+void CollectGroundProbeLeavesInBox(CourseMeshNode *node, Vec *box, CourseMeshNode **listHead) {
+    CourseMeshNode *child;
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -544,20 +544,20 @@ void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **list
  * onto its plane lies inside it, storing that signed distance in
  * `*outDist`. Returns NULL if none does.
  */
-OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
+CourseMeshFace *FindNearestFaceInLeaf(CourseMeshNode *leaf, Vec *point, f32 *outDist) {
     f32 best = fabsf(*outDist);
-    OctreeFace *found = NULL;
+    CourseMeshFace *found = NULL;
     Vec *verts[4];
     Vec proj;
     s32 i;
-    OctreeFace *face;
+    CourseMeshFace *face;
 
     face = leaf->tris;
     for (i = 0; i < leaf->triCount; i++, face++) {
         f32 dist = face->plane.d + DotVec(&face->plane.normal, point);
 
         if (fabsf(dist) < best) {
-            OctreeVertex *vertices = leaf->vertices;
+            CourseMeshVertex *vertices = leaf->vertices;
 
             ScaleAddVec(&proj, &face->plane.normal, -dist, point);
             GetFaceVertexPositions(verts, vertices, face);
@@ -574,7 +574,7 @@ OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
         f32 dist = face->plane.d + DotVec(&face->plane.normal, point);
 
         if (fabsf(dist) < best) {
-            OctreeVertex *vertices = leaf->vertices;
+            CourseMeshVertex *vertices = leaf->vertices;
 
             ScaleAddVec(&proj, &face->plane.normal, -dist, point);
             GetFaceVertexPositions(verts, vertices, face);
@@ -599,13 +599,13 @@ OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
  * plane and kind in `root` and returns the cached plane, or NULL if no
  * face qualified; `*outDist`, if given, receives the signed distance.
  */
-Plane *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDist) {
-    OctreeNode *node = leaves;
+Plane *FindNearestFaceInLeaves(CourseMesh *root, CourseMeshNode *leaves, void *point, f32 *outDist) {
+    CourseMeshNode *node = leaves;
     f32 best = FLT_MAX;
 
     while (node != NULL) {
         f32 dist = best;
-        OctreeFace *found = FindNearestFaceInLeaf(node, point, &dist);
+        CourseMeshFace *found = FindNearestFaceInLeaf(node, point, &dist);
 
         if (found != NULL && fabsf(best) > fabsf(dist)) {
             best = dist;
@@ -632,12 +632,12 @@ Plane *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point
  * @note Address: 0x800C98C0
  * @note Size: 0x2C
  *
- * Sets GQR6, then culls the octree.
+ * Sets GQR6, then culls the course mesh.
  *
  * Asm: it writes a GQR (GQR6), a special-purpose register that C cannot
  * reach.
  */
-void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElementArray *out) {
+void SetGqr6AndCullCourseMesh(CourseMesh *root, s32 planeCount, Plane *planes, IndexedElementArray *out) {
 #ifdef __MWERKS__ // clang-format off
     asm {
         lis r7, 0x0e07
@@ -648,11 +648,11 @@ void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, Index
     /* No quantization registers here: the C versions of the GQR6 loads and
      * stores (s16, scale 2^14) apply the scale themselves. */
 #endif
-    CullOctreeMeshFaces(&root->node, planeCount, planes, out);
+    CullCourseMeshFaces(&root->node, planeCount, planes, out);
 }
 
 /* The 8 corners of `node`'s box: the top face (max y) then the bottom face. */
-static inline void GetNodeBoxCorners(OctreeNode *node, f32 corners[8][3]) {
+static inline void GetNodeBoxCorners(CourseMeshNode *node, f32 corners[8][3]) {
     corners[0][0] = node->min.x;
     corners[0][1] = node->max.y;
     corners[0][2] = node->max.z;
@@ -687,9 +687,9 @@ static inline void GetNodeBoxCorners(OctreeNode *node, f32 corners[8][3]) {
  * testing its 8 corners: 1 if every corner is inside every plane, -1 if
  * all corners are outside a common plane, 0 if the box straddles. The
  * "outside" fold is seeded with 0xF, so only planes 0-3 can produce -1.
- * Used by CullOctreeMeshFaces.
+ * Used by CullCourseMeshFaces.
  */
-s32 ClassifyBoxVsPlanes(OctreeNode *node, s32 planeCount, Plane *planes) {
+s32 ClassifyBoxVsPlanes(CourseMeshNode *node, s32 planeCount, Plane *planes) {
     f32 corners[8][3];
     s32 i;
     s32 anyOutside;
@@ -761,7 +761,7 @@ static inline void LerpClipVertex(register ClipVertex *dst, register ClipVertex 
  * Sutherland-Hodgman clip of the `count`-vertex polygon `in` against one
  * plane, keeping the side where dot(pos, normal) + d >= 0. Crossing edges
  * emit a vertex lerped in position and in its s16 normal (quantized
- * through GQR6, which SetGqr6AndCullOctree sets up). Returns the vertex count
+ * through GQR6, which SetGqr6AndCullCourseMesh sets up). Returns the vertex count
  * written to `out`.
  */
 s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
@@ -816,7 +816,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
  * first; otherwise a face must face up. A face clipped below 3 vertices
  * goes straight to the next face.
  */
-void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
+void AppendVisibleMeshFaces(CourseMeshNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     ClipVertex bufB[16];
     ClipVertex bufA[16];
     MeshFaceRecord *rec;
@@ -825,11 +825,11 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
         Plane *plane;
         ClipVertex *backBuffer;
         ClipVertex *tmp;
-        OctreeVertex *v0, *v1, *v2;
+        CourseMeshVertex *v0, *v1, *v2;
         s32 i, n, p;
         s32 count;
-        OctreeVertex *vertices;
-        OctreeFace *face;
+        CourseMeshVertex *vertices;
+        CourseMeshFace *face;
         ClipVertex *cur, *next;
 
         count = node->triCount;
@@ -887,11 +887,11 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
         ClipVertex *tmp;
         s32 count;
         s32 i;
-        OctreeVertex *v0, *v1, *v2;
+        CourseMeshVertex *v0, *v1, *v2;
         s32 n, p;
-        OctreeVertex *v3;
-        OctreeVertex *vertices;
-        OctreeFace *face;
+        CourseMeshVertex *v3;
+        CourseMeshVertex *vertices;
+        CourseMeshFace *face;
         ClipVertex *cur, *next;
 
         count = node->quadCount;
@@ -954,36 +954,36 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
  * Appends the visible faces of every leaf below `node` whose box is not
  * fully outside the planes.
  */
-void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
-    OctreeNode *child;
+void CullCourseMeshFaces(CourseMeshNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
+    CourseMeshNode *child;
 
-    if (OCTREE_IS_LEAF(node)) {
+    if (COURSE_MESH_IS_LEAF(node)) {
         AppendVisibleMeshFaces(node, planeCount, planes, out);
         return;
     }
     if ((child = node->children[0]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
+        CullCourseMeshFaces(child, planeCount, planes, out);
     }
     if ((child = node->children[1]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
+        CullCourseMeshFaces(child, planeCount, planes, out);
     }
     if ((child = node->children[2]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
+        CullCourseMeshFaces(child, planeCount, planes, out);
     }
     if ((child = node->children[3]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
+        CullCourseMeshFaces(child, planeCount, planes, out);
     }
     if ((child = node->children[4]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
+        CullCourseMeshFaces(child, planeCount, planes, out);
     }
     if ((child = node->children[5]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
+        CullCourseMeshFaces(child, planeCount, planes, out);
     }
     if ((child = node->children[6]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
+        CullCourseMeshFaces(child, planeCount, planes, out);
     }
     if ((child = node->children[7]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
+        CullCourseMeshFaces(child, planeCount, planes, out);
     }
 }
 
@@ -995,7 +995,7 @@ void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Indexe
  * `root`. If it ends up penetrating any faces, stores the summed push out
  * of them in `push` and returns TRUE.
  */
-BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32 radius) {
+BOOL PushSphereOutOfCourseMesh(CourseMesh *root, Vec *pos, Vec *move, Vec *push, f32 radius) {
     SphereSweep query;
 
     query.start = *pos;
@@ -1003,7 +1003,7 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
     AddVec(&query.end, pos, move);
     query.push.x = query.push.y = query.push.z = 0.0f;
     query.radius = radius;
-    if (PushSphereOutOfOctreeNode(&root->node, &query)) {
+    if (PushSphereOutOfCourseMeshNode(&root->node, &query)) {
         *push = query.push;
         return TRUE;
     }
@@ -1028,13 +1028,13 @@ static inline void RebaseQuadFrame(Vec *p, Vec *e1, Vec *e2, Vec *v0, Vec *v1, V
  * normal to `query->push`. A quad is tested as triangles (v0,v1,v3) and
  * (v2,v1,v3). Returns the number of faces hit.
  */
-s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
-    OctreeFace *tri;
+s32 PushSphereOutOfLeafFaces(CourseMeshNode *node, SphereSweep *query) {
+    CourseMeshFace *tri;
     Vec *v0, *v1, *v2, *v3;
     s32 hits = 0;
     s32 count;
     s32 i;
-    OctreeFace *quad;
+    CourseMeshFace *quad;
 
     count = node->triCount;
     if (count > 0) {
@@ -1131,7 +1131,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
  * Returns the OR of PushSphereOutOfLeafFaces over every leaf below `node`
  * whose box overlaps the sphere at the query's end point.
  */
-s32 PushSphereOutOfOctreeNode(OctreeNode *node, SphereSweep *query) {
+s32 PushSphereOutOfCourseMeshNode(CourseMeshNode *node, SphereSweep *query) {
     s32 result;
     s32 i;
     f32 radius;
@@ -1142,7 +1142,7 @@ s32 PushSphereOutOfOctreeNode(OctreeNode *node, SphereSweep *query) {
     radius = query->radius;
     result = 0;
     for (i = 0; i < 8; i++) {
-        OctreeNode *child = node->children[i];
+        CourseMeshNode *child = node->children[i];
 
         if (child != NULL && query->end.x + radius >= child->min.x &&
             query->end.x - radius <= child->max.x &&
@@ -1150,7 +1150,7 @@ s32 PushSphereOutOfOctreeNode(OctreeNode *node, SphereSweep *query) {
             query->end.y - radius <= child->max.y &&
             query->end.z + radius >= child->min.z &&
             query->end.z - radius <= child->max.z) {
-            result |= PushSphereOutOfOctreeNode(child, query);
+            result |= PushSphereOutOfCourseMeshNode(child, query);
         }
     }
     return result;
@@ -1169,7 +1169,7 @@ f32 g_markerDecalCorners[20] = {
  * @note Address: 0x800C6F68
  * @note Size: 0x1B4
  *
- * Appends a new decal to the octree root `octree`'s fixed-capacity (64)
+ * Appends a new decal to the course mesh `mesh`'s fixed-capacity (64)
  * `decals` array - a NO-OP if already full. Looks up the actor `actor`'s
  * `shapeIndex` in the root's shapeTable, and the shape's first primitive's
  * textureId seeds the new decal's textureId. Allocates an
@@ -1180,7 +1180,7 @@ f32 g_markerDecalCorners[20] = {
  * If that allocation succeeds, fills in the decal's 5 clip planes in
  * the shared `g_markerDecalCorners` buffer: for each fixed plane normal
  * (four sides and the floor), dots the normal against the actor's `pos`
- * and stores `radius - dot` as the plane's distance. Hands that buffer to SetGqr6AndCullOctree (4 arguments) along
+ * and stores `radius - dot` as the plane's distance. Hands that buffer to SetGqr6AndCullCourseMesh (4 arguments) along
  * with the slot's own vertex-record list
  * (`vertices`, freshly allocated above).
  *
@@ -1195,14 +1195,14 @@ f32 g_markerDecalCorners[20] = {
  * The paired-single dot-product math (ps_mul/ps_madd/ps_sum0) is a
  * straight-line, branch-free asm block.
  */
-s32 ProjectActorDecal(OctreeRoot *octree, Actor *actor, f32 radius) {
-    s32 count = octree->decalCount;
+s32 ProjectActorDecal(CourseMesh *mesh, Actor *actor, f32 radius) {
+    s32 count = mesh->decalCount;
 
     if (count < 0x40) {
-        ShapeTable *table = octree->shapeTable;
+        ShapeTable *table = mesh->shapeTable;
         u16 idx = actor->shapeIndex;
         ShapeRecord *entry = table->entries[idx].shape;
-        OctreeDecal *ctx = &octree->decals[count];
+        CourseMeshDecal *ctx = &mesh->decals[count];
 
         ctx->textureId = entry->firstPrimitive.textureId;
         ctx->vertices = CreateIndexedElementArray(4, 0x200, 0x100);
@@ -1264,7 +1264,7 @@ s32 ProjectActorDecal(OctreeRoot *octree, Actor *actor, f32 radius) {
             g_markerDecalCorners[15] = radius - dot3;
             g_markerDecalCorners[19] = radius - dot4;
 
-            SetGqr6AndCullOctree(octree, 5, (Plane *) g_markerDecalCorners, ctx->vertices);
+            SetGqr6AndCullCourseMesh(mesh, 5, (Plane *) g_markerDecalCorners, ctx->vertices);
 
             if ((s32) ctx->vertices->count > 0) {
                 SealIndexedElementArray(ctx->vertices, TRUE);
@@ -1274,7 +1274,7 @@ s32 ProjectActorDecal(OctreeRoot *octree, Actor *actor, f32 radius) {
                 ctx->node = actor;
                 ctx->radius = radius;
                 actor->flags |= ACTOR_FLAG_HIDDEN;
-                octree->decalCount++;
+                mesh->decalCount++;
                 return 1;
             }
 

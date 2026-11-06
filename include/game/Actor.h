@@ -17,11 +17,11 @@
 /*
  * Collision-tree view of the same record:
  *
- * Seen as a node in the level's spatial collision tree (BSP/octree-style),
+ * Seen as a node in the level's spatial collision tree (the scene's actor tree),
  * shared by every point-vs-node / sweep-vs-node collision test of the
  * terrain/landing collision system. One struct serves two roles:
  *
- *  (a) tree-traversal node - walked by the octree range query
+ *  (a) tree-traversal node - walked by the collision tree range query
  *      (QueryCollisionTreeRange) and the AABB-merge walk
  *      (MergeAabbTreeRecursive) via `next`/`child`/`type`.
  *  (b) leaf "shape" descriptor - tested by every point/sweep-vs-node
@@ -47,11 +47,11 @@ enum ActorType {
     ACTOR_TYPE_PARTICLE_POOL = 6,   /* allocated like type 5 (position floats zeroed) */
     ACTOR_TYPE_COURSE_MESH = 7,     /* the course's static geometry, baked into one mesh: one per course
                                      * load, the course's first static node repurposed to carry the mesh
-                                     * (an OctreeRoot in extraData, also scene->octree - every static
-                                     * shape merged into one octree by LoadStateScene). Drawn via
-                                     * DrawCourseMesh, collision via the Octree find/push probes; the
+                                     * (a CourseMesh in extraData, also scene->courseMesh - every static
+                                     * shape merged into one mesh by LoadStateScene). Drawn via
+                                     * DrawCourseMesh, collision via the CourseMesh find/push probes; the
                                      * other merged statics keep type 3 and are freed, their geometry
-                                     * living on in the mesh. Released via FreeOctreeRoot */
+                                     * living on in the mesh. Released via FreeCourseMesh */
     ACTOR_TYPE_ANIMATION = 8,          /* an animation node (AnimationNodeState) */
     ACTOR_TYPE_COLLISION_STOP = 9,  /* tree traversal does not descend below it */
     ACTOR_TYPE_CALLBACK_DRAW = 10,  /* drawn through a callback (DrawNumberPopup) */
@@ -62,7 +62,7 @@ enum ActorType {
 
 typedef struct Actor {
     struct Actor *parent;     /* 0x00 - owning node, NULL at the root (LoadPoolNodeTree); a child's position is offset by it (QueueCallbackNodeDraw) */
-    struct Actor *next;       /* 0x04 - sibling/walk-next link: CollectAabbNodesAlongClippedSegment walks it, QueryCollisionTreeRange follows the octree sibling chain */
+    struct Actor *next;       /* 0x04 - sibling/walk-next link: CollectAabbNodesAlongClippedSegment walks it, QueryCollisionTreeRange follows the tree's sibling chain */
     struct Actor *child;      /* 0x08 - first-child link of a "branch" tree node (QueryCollisionTreeRange, type == 2) */
     void *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot (game/ActorPool.c)) - NOT the free-list link, see listNext at +0x1C */
     u32 flags;                /* 0x10 - flag bits, see ACTOR_FLAG_*; low 2 bits identify shape-kind (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) */
@@ -118,7 +118,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_SHAPE_KIND_MASK 0x00000003 /* 0/1=box, 2=sphere, 3=capsule (TestVerticalProbeVsActor etc.) */
 #define ACTOR_FLAG_SOLID 0x00000004 /* walkers collide with it: TestPointVsActor candidates, pushed out of by
                                      * PushSweepEndOutOfNode; gadgets clear it while they hold or launch the player */
-#define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* taken out of the octree onto Scene.detachedTableNodes (DetachFlaggedSceneNodes); the sweep queries skip it */
+#define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* taken out of the collision tree onto Scene.detachedTableNodes (DetachFlaggedSceneNodes); the sweep queries skip it */
 #define ACTOR_FLAG_NO_FADE 0x00000020 /* never faded when it blocks the camera's view of the focus (DrawShapeNode); set on the gadgets */
 #define ACTOR_FLAG_HIDDEN 0x00000040 /* not drawn: every draw path of DrawRenderTree/DrawTransformedSubtree skips it */
 #define ACTOR_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsActor) */
@@ -138,7 +138,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_NOT_WALL 0x00200000 /* only set from level data: a solid node the walker's
                                         * wall handling skips - no push-out, no side probe */
 #define ACTOR_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (ResolveActorSweepCollision);
-                                        * cleared as a "visited" mark during an octree collect (QueryCollisionTreeRange) */
+                                        * cleared as a "visited" mark during a collision tree collect (QueryCollisionTreeRange) */
 #define ACTOR_FLAG_HAS_EVENT 0x00800000 /* eventIndex is valid (LoadPoolNodeTree); gates the event dispatch in EatFly */
 #define ACTOR_FLAG_BOUNDS_DIRTY 0x01000000 /* on a branch: a child moved, so TickCollisionTreeSiblings rebuilds its
                                             * bounds (FlagParentGroup sets it) */
@@ -146,7 +146,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_ANIM_BLEND 0x04000000 /* drawn with DrawAnimBlendShapeNode instead of DrawShapeNode */
 #define ACTOR_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
 #define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - BuildNodeWorldToLocalMtx (applies 1/scale)/BuildNodeLocalToWorldMtx (game/ModelNodeDraw.c) (applies scale directly)/BuildNodeWorldAabbCorners (game/ActorPool.c) */
-#define ACTOR_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */
+#define ACTOR_FLAG_DISABLED 0x20000000 /* skip during collision tree traversal (QueryCollisionTreeRange) */
 #define ACTOR_FLAG_HIDDEN_TREE 0x40000000 /* DrawRenderTree skips the node and everything under it */
 #define ACTOR_FLAG_EXTRA_BORROWED 0x80000000 /* extraData points into memory the node doesn't own: releasing the node or reallocating its extra data doesn't free it */
 

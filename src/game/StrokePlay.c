@@ -52,7 +52,7 @@
 #include "game/AimTurnHelpers.h"
 #include "game/FastSqrt.h"
 #include "game/TexCacheEntries.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/PickNextUnfinishedPlayer.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawItemList.h"
@@ -178,7 +178,7 @@ static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 
     level->sweep.landing.x = teeX;
     level->sweep.landing.z = teeZ;
     level->sweep.landing.y = 1.0f;
-    FindNearestNodeAndStoreResult(g_scene->octree, &level->sweep.landing, height);
+    FindNearestNodeAndStoreResult(g_scene->courseMesh, &level->sweep.landing, height);
     level->sweep.landing.y = *height;
     level->sweep.angle = -0.785398f;
     level->sweep.sideAccel = 0.0f;

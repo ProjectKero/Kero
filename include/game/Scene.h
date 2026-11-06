@@ -240,11 +240,11 @@ typedef struct Scene {
      * of the tree. Read by FindLowestNodeBottom and FindSurfacesAboveAndBelow;
      * zeroed by LoadStateScene at course load. */
     Actor *detachedTableNodes;
-    /* +0x1C: the course's collision mesh octree, passed to
-     * FindNearestNodeAndStoreResult/PushSphereOutOfOctree/FindNearestNodeAndCacheResult/SetGqr6AndCullOctree.
-     * Built by LoadStateScene (AllocOctreeRoot) from every type-3 pool node
+    /* +0x1C: the course's collision mesh, passed to
+     * FindNearestNodeAndStoreResult/PushSphereOutOfCourseMesh/FindNearestNodeAndCacheResult/SetGqr6AndCullCourseMesh.
+     * Built by LoadStateScene (AllocCourseMesh) from every type-3 pool node
      * of the root Actor list, or NULL if the course has none / `arg2` was 0. */
-    struct OctreeRoot *octree;
+    struct CourseMesh *courseMesh;
     /* +0x20: singly-linked spawn-queue list head ("B") - nodes pushed via
      * `node->4 = head; head = node` after UnpoolActor (see
      * OpQueueLateTimedShapeNode). Distinct from spawnQueueAHead below

@@ -623,9 +623,9 @@ s32 FindNodeHitBySweep(Actor *actor, Actor **hitNode, Vec *from, Vec *to, f32 ra
  *
  * Builds an axis-aligned query box from `actor`'s own `pos +/- extentMin/
  * extentMax`, padded by `threshold * kSweepTwo` on every axis, and
- * range-queries the world octree (`g_scene->poolNodeListHead`) via
+ * range-queries the collision tree (`g_scene->poolNodeListHead`) via
  * the `QueryCollisionTreeRange` (mask `0x104`). Walks the
- * returned candidate chain (NOT the octree's own sibling `next` - the
+ * returned candidate chain (NOT the tree's own sibling `next` - the
  * `listNext` field QueryCollisionTreeRange already spliced), skipping
  * `actor`'s own node (pointer-identity self-exclusion) and any node with
  * `ACTOR_FLAG_TABLE_ENTRY` set.
@@ -1625,7 +1625,7 @@ static inline s32 ResolveSweepPasses(f32 yPad, f32 threshold, Vec *dest, s32 can
  * @note Size: 0x40C
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
- * octree ONCE for every node overlapping `actor`'s own AABB (`actor`'s position
+ * collision tree ONCE for every node overlapping `actor`'s own AABB (`actor`'s position
  * @0x38/0x3c/0x40 expanded by its own per-axis extents @0x20/0x24/0x28
  * (min) and @0x2c/0x30/0x34 (max), padded outward by `kCollisionQueryPad`,
  * mask 4), then walks the returned node list against a single shared "sweep"
@@ -1635,7 +1635,7 @@ static inline s32 ResolveSweepPasses(f32 yPad, f32 threshold, Vec *dest, s32 can
  * `+0x08` "winner" field during a pass, the driver re-walks the SAME cached
  * node list again (re-reading `*other`'s now-possibly-moved position to
  * reseed `+0x34.../+0x10...`), and only returns once a full pass touches zero
- * nodes. The one-time-only setup (octree query, dead
+ * nodes. The one-time-only setup (collision tree query, dead
  * `BuildNodeWorldAabbCorners` scratch call, `actor`'s own position cache) sits
  * outside this retry loop; only the "other" position/delta reseed and the
  * `+0x08`/`+0x0c` reset are per-retry:

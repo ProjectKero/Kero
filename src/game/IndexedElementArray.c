@@ -4,7 +4,7 @@
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/IndexedElementArray.h"
-#include "game/OctreeNode.h"
+#include "game/CourseMeshNode.h"
 #include "dolphin/os/OSCache.h"
 
 /* Replaces `data` with room for exactly `initialCapacity` elements. */
@@ -187,7 +187,7 @@ s32 ShrinkIndexedElementArray(IndexedElementArray *array) {
  * Returns the index of `element` in `array`, or -1 if it isn't one of its
  * elements.
  */
-s32 GetIndexedElementIndex(IndexedElementArray *array, OctreeNode *element) {
+s32 GetIndexedElementIndex(IndexedElementArray *array, CourseMeshNode *element) {
     u32 stride = array->stride;
     u32 base = (u32) array->data;
     s32 index = ((u32) element - base) / stride;

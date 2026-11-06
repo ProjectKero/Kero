@@ -4,7 +4,7 @@
 #include "game/MysterySpaceExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/DispatchActorHit.h"
 #include "game/Scene.h"
 #include "game/MysterySpace.h"
@@ -60,7 +60,7 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 radius) {
     extra->model = g_gimmickModelActors[0];
     extra->home = ctx->pos;
 
-    FindNearestNodeAndStoreResult(g_scene->octree, &ctx->pos.x, &extra->groundY);
+    FindNearestNodeAndStoreResult(g_scene->courseMesh, &ctx->pos.x, &extra->groundY);
 
     ctx->extentMin.y = -(ctx->pos.y - extra->groundY);
 }
@@ -92,13 +92,13 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 radius) {
     extra->model = g_gimmickModelActors[0];
     extra->home = ctx->pos;
 
-    FindNearestNodeAndStoreResult(g_scene->octree, &ctx->pos.x, &extra->groundY);
+    FindNearestNodeAndStoreResult(g_scene->courseMesh, &ctx->pos.x, &extra->groundY);
 
     outDist = extra->groundY;
     ctx->extentMin.y = -(ctx->pos.y - outDist);
     ((MysterySpaceExtraData *) ctx->extraData)->link = link;
 
-    ProjectActorDecal(g_scene->octree, link, 1.05f * radius);
+    ProjectActorDecal(g_scene->courseMesh, link, 1.05f * radius);
 }
 
 /**

@@ -9,7 +9,7 @@
 #include "game/ShapeEffect.h"
 #include "game/ShapeEffectExtraData.h"
 #include "game/ActorTreeOps.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/DispatchActorHit.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AlignedMtx44.h"
@@ -30,7 +30,7 @@ AlignedMtx44 g_shapeEffectSpinMtx = {{
  * position of `pos` and the other fields, flags 0x18000000 and shape of
  * `source`, and `scale` for its scale. Kind 0 flags it 0x10000000 and drops
  * its scale to zero, kind 1 flags it 0x08000000, and kind 2 puts it
- * at the ground below it (found in the level octree), remembers how far it
+ * at the ground below it (found in the course mesh), remembers how far it
  * stood above that and fills `curve` with a random walk.
  */
 Actor *SpawnShapeEffect(s32 kind, Actor *pos, Actor *source, f32 scale) {
@@ -74,7 +74,7 @@ Actor *SpawnShapeEffect(s32 kind, Actor *pos, Actor *source, f32 scale) {
 
         body->lifeTimer = 0.2f;
         actor->drawKindByte = 8;
-        FindNearestNodeAndStoreResult(g_scene->octree, &actor->pos, &ground);
+        FindNearestNodeAndStoreResult(g_scene->courseMesh, &actor->pos, &ground);
         actor->extentMin.y = ground - pos->pos.y - 0.5f;
         FlagParentGroup(actor);
         body->gap = actor->pos.y - ground;

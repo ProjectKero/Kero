@@ -82,7 +82,7 @@ change inside the function:
              propagation, strength reduction, dead assignments, lifetimes, loop
              unrolling): a value the front end would have hoisted or merged is
              left for the backend, which keeps its own register number
-             (DrawOctreeNodeSlot uses opt_loop_invariants off)
+             (DrawCourseMeshNodeSlot uses opt_loop_invariants off)
   twostep, inplace, earlyret, expand
              re-assignment levers (reassign_levers.py): a value built in two
              steps in one local, normalized in place, returned from each branch,

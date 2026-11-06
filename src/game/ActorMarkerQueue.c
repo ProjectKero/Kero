@@ -9,8 +9,8 @@
 #include "game/Vec3Math.h"
 #include "game/RenderPipeline.h"
 #include "game/Mtx44.h"
-#include "game/OctreeCollision.h"
-#include "game/OctreeNode.h"
+#include "game/CourseMeshCollision.h"
+#include "game/CourseMeshNode.h"
 #include "game/AlignedMtx44.h"
 #include "game/fabsf.h"
 #include "game/PsVec.h"
@@ -215,14 +215,14 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
  * @note Address: 0x800ADB64
  * @note Size: 0x460
  *
- * Draws `node`'s ground marker: the octree mesh faces within `scale` of
+ * Draws `node`'s ground marker: the course mesh faces within `scale` of
  * the node, clipped and textured as a decal. Does nothing without a scene
- * octree (g_scene->octree).
+ * course mesh (g_scene->courseMesh).
  *
  * The decal's two horizontal axes are `node`'s rot[0] and whichever of
  * rot[1]/rot[2] is closer to horizontal, flattened and normalized. The
  * five clip planes keep what lies within `scale` of the node along both
- * axes and no more than `scale` above it; SetGqr6AndCullOctree appends the faces inside them
+ * axes and no more than `scale` above it; SetGqr6AndCullCourseMesh appends the faces inside them
  * to `faces` as a vertex count (3 or 4) followed by that many
  * ClipVertex records. Those are streamed to GX in vertex format 7
  * (f32 position, s16 normal, f32 texture coordinates) under an identity
@@ -241,7 +241,7 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
     s32 kind;
     f32 step;
 
-    if (g_scene->octree == NULL) {
+    if (g_scene->courseMesh == NULL) {
         return;
     }
 
@@ -285,7 +285,7 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
     planes[4].d = scale - DotVec(&planes[4].normal, &node->pos);
 
     faces->count = 0;
-    SetGqr6AndCullOctree(g_scene->octree, 5, planes, faces);
+    SetGqr6AndCullCourseMesh(g_scene->courseMesh, 5, planes, faces);
     count = faces->count;
     if (count <= 0) {
         return;

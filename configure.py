@@ -806,8 +806,8 @@ config.libs = [
             Object(Matching, "game/HelpPopup.c"),
             Object(Matching, "game/DrawNineSliceFrame.c"),
             Object(Matching, "game/VsArena.c"),
-            Object(Matching, "game/SoundTest.c"),  # projects a marker decal onto the octree
-            Object(Matching, "game/OctreeCollision.c"),
+            Object(Matching, "game/SoundTest.c"),  # projects a marker decal onto the course mesh
+            Object(Matching, "game/CourseMeshCollision.c"),
             Object(Matching, "game/SoundPlayback.c"),
             Object(Matching, "game/SoundSystem.c"),
             Object(Matching, "game/SetUnlockFlag.c"),
@@ -922,9 +922,9 @@ config.libs = [
             Object(Matching, "game/EvaluatePackedCurve.c"),
             Object(Matching, "game/DrawMultilineText.c"),
             Object(Matching, "game/SceneLight.c"),
-            Object(Matching, "game/DrawOctreeNodeSlot.c"),
+            Object(Matching, "game/DrawCourseMeshNodeSlot.c"),
             Object(Matching, "game/CollectLeafNodesRecursive.c"),
-            Object(Matching, "game/Octree.c"),
+            Object(Matching, "game/CourseMesh.c"),
         ],
     },
     {

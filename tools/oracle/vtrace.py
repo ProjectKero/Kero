@@ -3,7 +3,7 @@
 retail (trace.target), and when some do, the renumberings that would fix
 them (trace.search: single changes, and EXACT orders).
 
-    MWCC_ORACLE_ROOT=... python tools/oracle/vtrace.py main/game/Octree BuildOctreeNode variants.py [GPR] [FPR]
+    MWCC_ORACLE_ROOT=... python tools/oracle/vtrace.py main/game/CourseMesh BuildCourseMeshNode variants.py [GPR] [FPR]
 """
 import sys
 

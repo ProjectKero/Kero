@@ -15,9 +15,9 @@
 #include "game/Scene.h"
 #include "game/Mtx44.h"
 #include "game/GroundHeightProbes.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "doom/z_zone.h"
-#include "game/Octree.h"
+#include "game/CourseMesh.h"
 #include "game/ParticleTasks.h"
 #include "game/AnimSkeleton.h"
 #include "game/ModelExtraData.h"
@@ -252,7 +252,7 @@ void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
  * The scene pool's release hook (InitScene registers it): frees what a
  * released actor owns, by type. Anim-blend actors free their motion vertex
  * buffer, render slots their model's second skeleton and the vertex buffer,
- * the course mesh its octree, sound emitters their emitter, particles their
+ * the course mesh its CourseMesh, sound emitters their emitter, particles their
  * four tasks, and animation nodes of the frames or sequence kind their vertex
  * buffer (the pointer is left dangling).
  */
@@ -282,7 +282,7 @@ void PoolNodeReleaseHook(Actor *actor) {
         break;
     }
     case ACTOR_TYPE_COURSE_MESH:
-        FreeOctreeRoot(actor->extraData);
+        FreeCourseMesh(actor->extraData);
         actor->extraData = NULL;
         break;
     case ACTOR_TYPE_SOUND_EMITTER:
@@ -323,7 +323,7 @@ void PoolNodeReleaseHook(Actor *actor) {
  * and, if it clears a sentinel floor, writes it into `actor`'s own
  * position Y (`entity+0x3c`).
  *
- * Source 1: `g_scene->octree` (a collision/ground-probe context,
+ * Source 1: `g_scene->courseMesh` (a collision/ground-probe context,
  * see that field's own struct comment) is queried via
  * `FindNearestNodeAndStoreResult(ctx, entity+0x38, &candidate)` using the
  * actor's own XYZ position as the query point. On failure (no context, or
@@ -350,7 +350,7 @@ void PoolNodeReleaseHook(Actor *actor) {
  * Always returns TRUE - every known caller discards the result.
  */
 BOOL SnapActorToGroundHeight(Actor *actor) {
-    void *ctx = g_scene->octree;
+    void *ctx = g_scene->courseMesh;
     f32 candidate;
     GroundProbe probe;
     s32 bits;

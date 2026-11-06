@@ -2,7 +2,7 @@
 #include <stddef.h>
 
 #include "game/CollectLeafNodesRecursive.h"
-#include "game/OctreeNode.h"
+#include "game/CourseMeshNode.h"
 
 /**
  * @note Address: 0x800A6F08
@@ -12,7 +12,7 @@
  * their masks. A leaf `node` returns its full mask; below that only the low
  * word is accumulated.
  */
-u64 CollectLeafNodesRecursive(OctreeNode *node, OctreeNode **listHead) {
+u64 CollectLeafNodesRecursive(CourseMeshNode *node, CourseMeshNode **listHead) {
     u32 mask;
 
     if (node->isRenderLeaf != 0) {

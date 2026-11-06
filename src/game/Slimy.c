@@ -34,7 +34,7 @@
 #include "game/MotionSweep.h"
 #include "game/FastSqrt.h"
 #include "game/FrogMovement.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/KeroVM.h"
 #include "game/ActorCode.h"
@@ -712,7 +712,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             body->stateTimer = (body->stateTimer - scene->frameDt);
             if (body->stateTimer < 0.0f) {
                 body->stateTimer = 1.0f;
-                if (FindNearestNodeAndStoreResult(g_scene->octree, &player->pos, &height) != 0) {
+                if (FindNearestNodeAndStoreResult(g_scene->courseMesh, &player->pos, &height) != 0) {
                     player->pos.y = height;
                 }
                 LaunchFrog(player, 0, 2.0f, -1.0f);
@@ -757,7 +757,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             body->pull = (body->pull + pullStep);
             player->pos.y = (player->pos.y - pullStep);
             if (inRange2 != 0) {
-                if (FindNearestNodeAndStoreResult(g_scene->octree, &player->pos, &pullStep) != 0) {
+                if (FindNearestNodeAndStoreResult(g_scene->courseMesh, &player->pos, &pullStep) != 0) {
                     player->pos.y = pullStep;
                 }
                 LaunchFrog(player, 0, body->bounceSpeed, -1.0f);

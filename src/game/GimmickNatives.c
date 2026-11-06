@@ -37,7 +37,7 @@
 #include "game/SceneViewCameras.h"
 #include "game/AlignedMtx44.h"
 #include "game/BlizzardMonster.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/BubblePost.h"
 #include "game/MeteorCrater.h"
 #include "game/WeightedRollTable.h"
@@ -2240,11 +2240,11 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, s32 *stack) {
  * @note Address: 0x8002C5FC
  * @note Size: 0x34
  *
- * Calls ProjectActorDecal with the scene's octree, stack[-2] and the float
+ * Calls ProjectActorDecal with the course mesh, stack[-2] and the float
  * stack[-1].
  */
 void OpProjectActorDecal(KeroFiber *dest, s32 *stack) {
-    ProjectActorDecal(g_scene->octree, (Actor *) stack[-2], *(f32 *) &stack[-1]);
+    ProjectActorDecal(g_scene->courseMesh, (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

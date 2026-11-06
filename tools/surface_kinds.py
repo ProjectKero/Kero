@@ -1,9 +1,9 @@
 """Count each course's ground kinds (ModelExtraData.surface's upper byte).
 
-A course's static shapes are merged into its collision octree
-(AddShapeToOctreeMesh). A primitive flagged SHAPE_PRIMITIVE_FACE_KINDS
+A course's static shapes are merged into its collision mesh
+(AddShapeToCourseMesh). A primitive flagged SHAPE_PRIMITIVE_FACE_KINDS
 (0x200) follows each face's vertex indices with a u16 kind, and that kind
-becomes OctreeFace.kind, which the frog reads as its `surface`. Faces with
+becomes CourseMeshFace.kind, which the frog reads as its `surface`. Faces with
 no kind are kind 0.
 
 For every .db.bin under build/assets (run tools/extract_assets.py first),

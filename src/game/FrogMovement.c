@@ -16,7 +16,7 @@
 #include "game/IndexedElementArray.h"
 #include "game/Actor.h"
 #include "game/GroundProbe.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/Scene.h"
 #include "game/SweepCollision.h"
 #include "game/GroundHeightProbes.h"
@@ -66,7 +66,7 @@
 #include "game/DrawItemList.h"
 #include "game/MathConstants.h"
 #include "game/AnimationNodeState.h"
-#include "game/OctreeNode.h"
+#include "game/CourseMeshNode.h"
 #include "game/ModelKeyLookup.h"
 #include "game/PlaneOutcode.h"
 #include "game/ShapeRecord.h"
@@ -366,7 +366,7 @@ static inline s32 SeatOnGround(Actor *actor, ModelExtraData *obj) {
     Actor *hit = obj->contact;
 
     if (hit == NULL) {
-        Plane *fresh = FindNearestNodeAndCacheResult(g_scene->octree, &actor->pos);
+        Plane *fresh = FindNearestNodeAndCacheResult(g_scene->courseMesh, &actor->pos);
 
         if (fresh != NULL) {
             SeatActorOnGroundNode(actor, &fresh->normal);
@@ -386,7 +386,7 @@ static inline void SettleOnGround(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 r = RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
 
     if (r == REFINE_GROUND_NODE_FOUND) {
-        obj->surface = g_scene->octree->cachedKind;
+        obj->surface = g_scene->courseMesh->cachedKind;
     } else {
         obj->surface = 0;
     }
@@ -711,7 +711,7 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
  * ground (`frame` is then partly unset). */
 static inline s32 GroundFrameUnder(Actor *actor, ModelExtraData *extra, Vec *frame) {
     if (extra->contact == NULL) {
-        Plane *node = FindNearestNodeAndCacheResult(g_scene->octree, &actor->pos);
+        Plane *node = FindNearestNodeAndCacheResult(g_scene->courseMesh, &actor->pos);
 
         if (node != NULL) {
             CrossVec(&node->normal, &actor->rot[2], &frame[0]);
@@ -1000,7 +1000,7 @@ static inline void StepAlongPath(Actor *actor, s32 axis, f32 dist, ModelExtraDat
  * UpdateStrikeTrajectoryMovementState without the entry sound. From animation
  * time 0xD8 it puts the track cursor level with the frog on the first frame,
  * walks the track one step, turns the heading onto the motion, is in flight
- * (FLY_RISING) from 0x14D on, and FindGroundHeightWithOctree decides: a
+ * (FLY_RISING) from 0x14D on, and FindGroundHeightWithCourseMesh decides: a
  * downward-leaning face splats it (WALL_SPLAT), any other ground lifts it to
  * that height. Before 0xD8 it moves along its basis and creeps the cursor
  * forward while the next node is closer. Both end in the wall probe.
@@ -1028,7 +1028,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *ext
 
         {
             f32 height;
-            s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
+            s32 result = FindGroundHeightWithCourseMesh(actor, extra, &height, NULL);
 
             if (result == GROUND_HEIGHT_WALL) {
                 extra->wallNormal = g_groundHitPlane->normal;
@@ -1054,7 +1054,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *ext
  * then on it follows the track: on the first frame the cursor is put at the
  * node level with the frog (SeekTrackCursorToActorHeight), each frame it
  * steps along and turns onto the segment, and from 0x580 it is in flight
- * (FLY_RISING). FindGroundHeightWithOctree under it keeps it above the
+ * (FLY_RISING). FindGroundHeightWithCourseMesh under it keeps it above the
  * ground; a downward-leaning face splats it (WALL_SPLAT). Walls are probed
  * last (ProbeForWall).
  */
@@ -1085,7 +1085,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 
             if (obj->animTime >= 0x580U) {
                 SetMovementPose(actor, MOVEMENT_POSE_FLY_RISING);
             }
-            result = FindGroundHeightWithOctree(actor, obj, &height, NULL);
+            result = FindGroundHeightWithCourseMesh(actor, obj, &height, NULL);
 
             if (result == GROUND_HEIGHT_WALL) {
                 obj->wallNormal = g_groundHitPlane->normal;
@@ -1249,7 +1249,7 @@ void UpdateWhiffTrajectoryMovementState(Actor *actor, ModelExtraData *extra, f32
 
         {
             f32 height;
-            s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
+            s32 result = FindGroundHeightWithCourseMesh(actor, extra, &height, NULL);
 
             if (result == GROUND_HEIGHT_WALL) {
                 extra->wallNormal = g_groundHitPlane->normal;
@@ -1599,9 +1599,9 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                 SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                 return;
             case PATH_GROUND_PAST_PATH_END: {
-                OctreeNode *list;
+                CourseMeshNode *list;
                 Plane *found;
-                OctreeRoot *actorNode;
+                CourseMesh *actorNode;
                 f32 best;
 
                 Vec *probe = &trajectoryPos;
@@ -1610,7 +1610,7 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     goto descend_probing;
                 }
 
-                actorNode = g_scene->octree;
+                actorNode = g_scene->courseMesh;
                 found = NULL;
                 list = CollectLeavesInBox(actorNode, &actor->pos, &trajectoryPos);
                 if (list != NULL) {
@@ -1774,7 +1774,7 @@ static inline void PlayLandingSfx(Actor *actor, u16 surface) {
  * bounce run that has not used up its bounces. Until animation time 0x4A7 it
  * keeps following its track (taking a steppable node within 0.25 of its top
  * as its contact, splatting on a wall), stays on the ground under it, seats
- * itself from 0x443 on, and on octree ground starts sliding on the slide
+ * itself from 0x443 on, and on course mesh ground starts sliding on the slide
  * surfaces and plays the touch-down sound once (Wadsworth has his own). From
  * 0x4A7 it aligns to the ground and picks what comes next: LAVA_SINK after
  * more than four lava bounces, else another bounce (TryLandingBounce, pose
@@ -1850,7 +1850,7 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
         if (FindGroundHeight(actor, extra, 0) == GROUND_HEIGHT_COURSE_MESH) {
             s32 sel;
 
-            extra->surface = g_scene->octree->cachedKind;
+            extra->surface = g_scene->courseMesh->cachedKind;
             sel = extra->surface & SURFACE_TYPE_MASK;
             if (sel == SURFACE_SLIPPERY_300 || sel == SURFACE_SLIPPERY_700 || sel == SURFACE_HALFPIPE) {
                 /* keep half the stored velocity's component along the facing (the s32 casts keep the ?: an int: enum operands compile differently) */
@@ -1891,7 +1891,7 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                 s32 surface = surfaceState & 0xFF00;
 
                 if (surface == SURFACE_SLIDE_SLOPE) {
-                    ProjectToPlaneVec(&extra->moveVelocity, &extra->velocity, &g_scene->octree->cachedPlane.normal);
+                    ProjectToPlaneVec(&extra->moveVelocity, &extra->velocity, &g_scene->courseMesh->cachedPlane.normal);
                     ClearMoveInput(extra);
                     SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
                 } else if (surface == SURFACE_SLIPPERY_300 || surface == SURFACE_SLIPPERY_700 || surface == SURFACE_HALFPIPE || SURFACE_GRIP(surfaceState) < 0) {
@@ -1915,7 +1915,7 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
 /* Launches `actor` off the nearest steep face within half a unit of it, as
  * LaunchRandomHop does with no angle. Returns 1 once launched. */
 static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *actorNode, Vec *boxMin, Vec *boxMax) {
-    OctreeNode *boxList = CollectLeavesInBox(actorNode, boxMin, boxMax);
+    CourseMeshNode *boxList = CollectLeavesInBox(actorNode, boxMin, boxMax);
     if (boxList != NULL) {
         f32 ledgeDist;
         Plane *ledge = FindNearestFaceInLeaves(actorNode, boxList, &actor->pos, &ledgeDist);
@@ -1944,7 +1944,7 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *
  *
  * The frog skids to a stop (MOVEMENT_POSE_SKID). Its slide velocity carries
  * it on, damped by the surface's grip (harder on rough ground), and the
- * octree face under the point ahead sets its height and surface. Reaching
+ * course mesh face under the point ahead sets its height and surface. Reaching
  * ground on a node ends the skid (ChooseGroundPose). A face steeper than 80
  * degrees (except a cup wall, SURFACE_CUP_WALL) or a drop of more than half a unit hops it
  * off the edge (LaunchOffNearbyLedge, else LaunchRandomHop, else
@@ -1990,7 +1990,7 @@ void UpdateSkidMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     }
     ScaleVec(&extra->moveVelocity, &extra->moveVelocity, scale);
 
-    found = FindNearestNodeAndCacheResult(g_scene->octree, &spProbe);
+    found = FindNearestNodeAndCacheResult(g_scene->courseMesh, &spProbe);
     ClearMoveInput(extra);
 
     if (found != NULL) {
@@ -2009,7 +2009,7 @@ void UpdateSkidMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
             band = RefineActorGroundY(actor, extra, &spProbe, extra->rootPos.z);
 
             if (band == REFINE_GROUND_NODE_FOUND) {
-                extra->surface = g_scene->octree->cachedKind;
+                extra->surface = g_scene->courseMesh->cachedKind;
             } else {
                 extra->surface = 0;
             }
@@ -2023,7 +2023,7 @@ void UpdateSkidMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
             if ((actor->pos.y - spProbe.y) > 0.5f) {
 ledge_search:
                 {
-                    void *actorNode = g_scene->octree;
+                    void *actorNode = g_scene->courseMesh;
 
                     AddVec(&boxMin, &actor->pos, &actor->extentMin);
                     AddVec(&boxMax, &actor->pos, &actor->extentMax);
@@ -2808,13 +2808,13 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
         if (atEnd) {
             if (SeatOnGround(actor, obj) == 1) {
-                obj->surface = g_scene->octree->cachedKind;
+                obj->surface = g_scene->courseMesh->cachedKind;
             }
 
             {
                 s32 hi = obj->surface & SURFACE_TYPE_MASK;
                 if (hi == SURFACE_SLIDE_SLOPE) {
-                    Vec *groundNormal = &g_scene->octree->cachedPlane.normal;
+                    Vec *groundNormal = &g_scene->courseMesh->cachedPlane.normal;
 
                     /* slide the stored velocity along the ground plane */
                     ProjectToPlaneVec(&obj->moveVelocity, &obj->velocity, groundNormal);
@@ -3216,7 +3216,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
         switch (SeatOnGround(actor, obj)) {
         case 1:
-            obj->surface = g_scene->octree->cachedKind;
+            obj->surface = g_scene->courseMesh->cachedKind;
             if (obj->surface != SURFACE_OUT_OF_BOUNDS) {
                 break;
             }
@@ -3247,8 +3247,8 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         nodePos = *node;
 
         if (!atEnd) {
-            void *tree = g_scene->octree;
-            OctreeNode *list = CollectLeavesInBox(tree, &actor->pos, &nodePos);
+            void *tree = g_scene->courseMesh;
+            CourseMeshNode *list = CollectLeavesInBox(tree, &actor->pos, &nodePos);
             if (list != NULL) {
                 f32 planeY;
                 Plane *plane = FindNearestFaceInLeaves(tree, list, &nodePos, &planeY);
@@ -3386,7 +3386,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         s32 kind = FindGroundHeight(actor, obj, &hitOut);
         switch (kind) {
         case GROUND_HEIGHT_COURSE_MESH:
-            if (g_scene->octree->cachedPlane.normal.y >= 0.25881904f) {
+            if (g_scene->courseMesh->cachedPlane.normal.y >= 0.25881904f) {
                 obj->flags |= MODEL_LANDED;
                 return;
             }
@@ -3597,7 +3597,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
  * The frog slips along SURFACE_SLIPPERY_300 or SURFACE_SLIPPERY_700
  * (SLIP_300, SLIP_700), the same ground follow as
  * UpdateSlopeSlideMovementState: the velocity advances and is damped by the
- * surface's grip, the octree face under the next position sets its height,
+ * surface's grip, the course mesh face under the next position sets its height,
  * and the frog leans onto it and is pulled downhill on slopes past about 26.6
  * degrees; a liquid over it makes it swim (SWIM); with no face it is
  * SURFACE_OUT_OF_BOUNDS. Leaving its slide surface ends the slide: off 0x300 it
@@ -3625,7 +3625,7 @@ void UpdateSlipMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     step = 0.1f * ((-SURFACE_GRIP(extra->surface)) / 128.0f) + 0.9f;
     ScaleVec(&extra->moveVelocity, &extra->moveVelocity, step);
 
-    found = FindNearestNodeAndCacheResult(g_scene->octree, &pos);
+    found = FindNearestNodeAndCacheResult(g_scene->courseMesh, &pos);
     ClearMoveInput(extra);
 
     plane = found;
@@ -3636,7 +3636,7 @@ void UpdateSlipMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
         band = RefineActorGroundY(actor, extra, &pos, extra->rootPos.z);
 
         if (band == REFINE_GROUND_NODE_FOUND) {
-            extra->surface = g_scene->octree->cachedKind;
+            extra->surface = g_scene->courseMesh->cachedKind;
         } else {
             extra->surface = 0;
         }
@@ -3717,7 +3717,7 @@ void UpdateSlipMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
  *
  * The frog slides down a slope (MOVEMENT_POSE_SLIDE_SLOPE, on
  * SURFACE_SLIDE_SLOPE), as UpdateSkidMovementState: the velocity advances by
- * the slope's pull and is damped by the surface's grip, and the octree face
+ * the slope's pull and is damped by the surface's grip, and the course mesh face
  * under the next position sets its height. A liquid over it makes it swim
  * (SWIM); otherwise it leans onto the face and the pull becomes gravity less
  * its part along the normal. With no face it is SURFACE_OUT_OF_BOUNDS. Leaving the
@@ -3742,7 +3742,7 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
     damp = 0.1f * ((-SURFACE_GRIP(extra->surface)) / 128.0f) + 0.9f;
     ScaleVec(&extra->moveVelocity, &extra->moveVelocity, damp);
 
-    found = FindNearestNodeAndCacheResult(g_scene->octree, &pos);
+    found = FindNearestNodeAndCacheResult(g_scene->courseMesh, &pos);
     ClearMoveInput(extra);
 
     plane = found;
@@ -3753,7 +3753,7 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
         band = RefineActorGroundY(actor, extra, &pos, extra->rootPos.z);
 
         if (band == REFINE_GROUND_NODE_FOUND) {
-            extra->surface = g_scene->octree->cachedKind;
+            extra->surface = g_scene->courseMesh->cachedKind;
         } else {
             extra->surface = 0;
         }
@@ -3819,9 +3819,9 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
  *
  * The frog rides the halfpipe slide on the Ice planet's mountain (HALFPIPE), the slide that
  * collides with the course: on entry the camera follows it. Each frame it
- * moves by its velocity, pushed out of the octree walls (PushSphereOutOfOctree
+ * moves by its velocity, pushed out of the course mesh walls (PushSphereOutOfCourseMesh
  * at its probe height, then its collision radius) and out of the collision
- * actors' faces (AccumulateSweepAgainstFaceRecordList), and the octree face
+ * actors' faces (AccumulateSweepAgainstFaceRecordList), and the course mesh face
  * under it sets its height. Climbing onto a face, it leans onto it and the
  * pull becomes gravity along the face (halved when it points up) with the
  * velocity damped (g_groundMoveDamping) next frame; otherwise it falls under
@@ -3853,12 +3853,12 @@ void UpdateHalfpipeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
         AddVec(&posAccum, &obj->probeOffset, &actor->pos);
 
-        if (PushSphereOutOfOctree(g_scene->octree, &posAccum, &velAccum, &push, obj->probeOffset.y) != 0) {
+        if (PushSphereOutOfCourseMesh(g_scene->courseMesh, &posAccum, &velAccum, &push, obj->probeOffset.y) != 0) {
             AddVec(&velAccum, &velAccum, &push);
             velAccum.y -= obj->probeOffset.y;
         }
 
-        if (PushSphereOutOfOctree(g_scene->octree, &posAccum, &velAccum, &push, obj->collisionRadius) != 0) {
+        if (PushSphereOutOfCourseMesh(g_scene->courseMesh, &posAccum, &velAccum, &push, obj->collisionRadius) != 0) {
             AddVec(&velAccum, &velAccum, &push);
             velAccum.y -= obj->collisionRadius;
         }
@@ -3903,7 +3903,7 @@ void UpdateHalfpipeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         }
 
         {
-            Plane *hit = FindNearestNodeAndCacheResult(g_scene->octree, &posAccum);
+            Plane *hit = FindNearestNodeAndCacheResult(g_scene->courseMesh, &posAccum);
 
             obj->flags &= ~MODEL_GROUND_DAMPED;
             ClearMoveInput(obj);
@@ -3914,7 +3914,7 @@ void UpdateHalfpipeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                 posAccum.y = -(hit->d + ((hit->normal.x * posAccum.x) + (hit->normal.z * posAccum.z))) / hit->normal.y;
 
                 if (RefineActorGroundY(actor, obj, &posAccum, obj->rootPos.z) == REFINE_GROUND_NODE_FOUND) {
-                    obj->surface = g_scene->octree->cachedKind;
+                    obj->surface = g_scene->courseMesh->cachedKind;
                 } else {
                     obj->surface = 0;
                 }
@@ -4339,7 +4339,7 @@ void DispatchFrogMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                 }
                 break;
             default:
-                if (actor->pos.y < g_scene->octree->node.min.y - 5.0f) {
+                if (actor->pos.y < g_scene->courseMesh->node.min.y - 5.0f) {
                     nudge = 1;
                 }
                 break;
@@ -4421,7 +4421,7 @@ static void TiltTowardUpright(Actor *actor) {
  * block used when no cached node exists at all.
  *
  * The re-search block calls FindNearestNodeAndStoreResult against
- * `g_scene->octree`'s own collision tree, defaulting the found
+ * `g_scene->courseMesh`'s own collision tree, defaulting the found
  * distance to `-3.402823e+38f` on a miss and OR-ing flag bit 0x10 in on a
  * hit. It copies `pos`'s own 3 words into a local scratch struct and
  * runs FindSurfacesAboveAndBelow against it, OR-ing its own low 2 result bits into the
@@ -4461,7 +4461,7 @@ s32 RefineActorGroundY(Actor *actor, ModelExtraData *obj, Vec *pos, f32 weight) 
         s32 code;
         s32 found;
 
-        found = FindNearestNodeAndStoreResult(g_scene->octree, pos, &outDist);
+        found = FindNearestNodeAndStoreResult(g_scene->courseMesh, pos, &outDist);
         if (found == 0) {
             outDist = -FLT_MAX;
         }
@@ -4523,13 +4523,13 @@ s32 RefineActorGroundY(Actor *actor, ModelExtraData *obj, Vec *pos, f32 weight) 
  * The ground lookup of the trajectory movement states. If the state (`obj`)
  * still tracks a node (obj+8) and it holds, uses it: `outNormal` is the
  * actor's second basis row, pos->y the probe height plus obj+0x9C, and the
- * node is returned. Otherwise forgets it and takes the octree's nearest
- * surface (marking the octree "no ground" with 0x8000 when there is none),
+ * node is returned. Otherwise forgets it and takes the course mesh's nearest
+ * surface (marking the course mesh "no ground" with 0x8000 when there is none),
  * then tries the single-node ground probe of each entry under obj+0x110
  * (count at +0x94, nodes from +0xA8, 0x14 bytes apart): a floor surface wins
  * when it is closer to `pos` than the current best, a ceiling one when it is
  * within the state's reach (obj+0xF0) or closer too. The winner's normal goes
- * to `outNormal`. Stores the octree's mark in obj+0x114 (0 when a node won),
+ * to `outNormal`. Stores the course mesh's mark in obj+0x114 (0 when a node won),
  * moves pos->y to the best height plus obj+0x9C and returns the winning node.
  */
 void *FindGroundUnderActor(Actor *actor, ModelExtraData *obj, Vec *pos, Vec *outNormal) {
@@ -4551,8 +4551,8 @@ void *FindGroundUnderActor(Actor *actor, ModelExtraData *obj, Vec *pos, Vec *out
         obj->contact = NULL;
     }
     found = NULL;
-    if (FindNearestNodeAndStoreResult(g_scene->octree, pos, &best) == 0) {
-        g_scene->octree->cachedKind = 0x8000;
+    if (FindNearestNodeAndStoreResult(g_scene->courseMesh, pos, &best) == 0) {
+        g_scene->courseMesh->cachedKind = 0x8000;
         best = -FLT_MAX;
     }
     for (i = 0; i < sweep->contactCount; i++) {
@@ -4581,7 +4581,7 @@ void *FindGroundUnderActor(Actor *actor, ModelExtraData *obj, Vec *pos, Vec *out
     if (found != NULL) {
         obj->surface = 0;
     } else {
-        obj->surface = g_scene->octree->cachedKind;
+        obj->surface = g_scene->courseMesh->cachedKind;
     }
     if (best > -FLT_MAX) {
         pos->y = best + obj->rootPos.z;
@@ -4917,7 +4917,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
  * fraction of `reach`: the distance runs from its movement kind's distance
  * limit to that limit plus `reach`. Probes the point at the far end, then
  * bisects (four halvings, or three quarter steps when the far end is blocked
- * by a liquid) toward the edge of the ground, a nearest octree surface or
+ * by a liquid) toward the edge of the ground, a nearest course mesh surface or
  * an overhead surface deciding which side each probe falls on. Stores the
  * fraction in `dst` (0 when it comes out negative) and returns whether a
  * bisection ran.
@@ -4926,7 +4926,7 @@ s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 r
     f32 distance;
     f32 step;
     f32 nearest;
-    OctreeRoot *root;
+    CourseMesh *root;
     f32 span;
     f32 limit;
     s32 i;
@@ -4936,7 +4936,7 @@ s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 r
 
     limit = g_frogKindMovementParams[extra->modelKind].minBounceDist;
     ScaleAddVec(&probe.pos, &actor->rot[2], span = reach + limit, &actor->pos);
-    root = g_scene->octree;
+    root = g_scene->courseMesh;
     if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0) {
         nearest = -FLT_MAX;
     }
@@ -5023,7 +5023,7 @@ s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 r
  * @note Size: 0x228
  *
  * What the frog is touching down on, as a GroundHeightKind: the highest of
- * the octree face under it, the steppable nodes along its sweep
+ * the course mesh face under it, the steppable nodes along its sweep
  * (CollectActorsAlongSweep, TestVerticalProbeVsActor) and the probed floor,
  * ceiling and liquid surfaces (FindSurfacesAboveAndBelow). The kind is only
  * returned when the frog's height is within [best, best + 0.25) of that
@@ -5041,7 +5041,7 @@ s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
 
     probe.pos = self->pos;
     best = -FLT_MAX;
-    ctx = g_scene->octree;
+    ctx = g_scene->courseMesh;
 
     candidate = CollectLeavesInBox(ctx, &obj->prevPos, &self->pos);
     if (candidate != NULL) {
@@ -5049,7 +5049,7 @@ s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
         if (hit != NULL && hit->normal.y < 0.0f) {
             code = 5;
         } else {
-            /* FindSegmentFaceHitInLeaf (game/OctreeCollision.c) writes the
+            /* FindSegmentFaceHitInLeaf (game/CourseMeshCollision.c) writes the
              * segment hit point here; only its Y is used. */
             Vec tmp;
             if (SegmentHitsLeafFaces(ctx, candidate, &obj->prevPos, &self->pos, &tmp) != 0) {
@@ -5115,8 +5115,8 @@ s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
  * @note Address: 0x80011944
  * @note Size: 0x264
  *
- * Ground lookup for `actor` that also reports a hit on the octree's own
- * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
+ * Ground lookup for `actor` that also reports a hit on the course mesh's own
+ * surface (code 5) and stays inside the state `obj`'s reach: the course mesh gives
  * the starting height (or -1 when it holds nothing there), and the surface
  * face under `actor` is recorded in g_groundHitPlane when it is within
  * obj->collisionRadius and its normal's y is below 0.087155744f. Steppable nodes near `actor` (code 3), then the
@@ -5126,10 +5126,10 @@ s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
  * otherwise stores the height in `heightOut`, the node it came from in
  * `hitOut` (if not NULL) and returns the code.
  */
-s32 FindGroundHeightWithOctree(Actor *actor, ModelExtraData *obj, f32 *heightOut, Actor **hitOut) {
+s32 FindGroundHeightWithCourseMesh(Actor *actor, ModelExtraData *obj, f32 *heightOut, Actor **hitOut) {
     s32 code;
-    OctreeRoot *root;
-    OctreeNode *leaves;
+    CourseMesh *root;
+    CourseMeshNode *leaves;
     Actor *node[1];
     Actor *hit;
     Plane *surface;
@@ -5143,7 +5143,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, ModelExtraData *obj, f32 *heightOut
     probe.pos = actor->pos;
     hit = NULL;
     code = 0;
-    root = g_scene->octree;
+    root = g_scene->courseMesh;
     leaves = CollectLeavesInBox(root, &obj->prevPos, &probe.pos);
     if (leaves != NULL) {
         surface = FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
@@ -5217,7 +5217,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, ModelExtraData *obj, f32 *heightO
     hit = NULL;
     code = 0;
     probe.pos = actor->pos;
-    if (FindNearestNodeAndStoreResult(g_scene->octree, &probe.pos, &best) == 0) {
+    if (FindNearestNodeAndStoreResult(g_scene->courseMesh, &probe.pos, &best) == 0) {
         code = -1;
         best = -FLT_MAX;
     }
@@ -5259,7 +5259,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, ModelExtraData *obj, f32 *heightO
  *
  * Sibling of FindGroundHeight: the height of the ground under `pos` for `actor`
  * (`obj` holds its reach: +0x80 for the node search, +0xF0 as the highest a
- * steppable surface may be). Starts from the octree's nearest surface
+ * steppable surface may be). Starts from the course mesh's nearest surface
  * (-1 when there is none), then takes the highest steppable node below that
  * reach, then the floor and the ceiling of the ground probe when they are
  * within half a unit of the current height. Stores the height back in
@@ -5278,7 +5278,7 @@ s32 FindGroundHeightForActor(Actor *actor, ModelExtraData *obj, Vec *pos, Actor 
     hit = NULL;
     code = 0;
     probe.pos = *pos;
-    if (FindNearestNodeAndStoreResult(g_scene->octree, &probe.pos, &best) == 0) {
+    if (FindNearestNodeAndStoreResult(g_scene->courseMesh, &probe.pos, &best) == 0) {
         code = -1;
         best = -FLT_MAX;
     }

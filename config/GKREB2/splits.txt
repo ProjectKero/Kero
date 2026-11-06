@@ -697,13 +697,13 @@ game/SceneLight.c:
 	.text       start:0x800A60A8 end:0x800A63DC
 	.sdata2     start:0x8029ECA8 end:0x8029ECB0
 
-game/DrawOctreeNodeSlot.c:
+game/DrawCourseMeshNodeSlot.c:
 	.text       start:0x800A63DC end:0x800A6F08
 
 game/CollectLeafNodesRecursive.c:
 	.text       start:0x800A6F08 end:0x800A76FC
 
-game/Octree.c:
+game/CourseMesh.c:
 	.text       start:0x800A76FC end:0x800AA830
 	.data       start:0x8024F9C0 end:0x8024FAA0
 	.sdata2     start:0x8029ECB0 end:0x8029ECC0
@@ -826,7 +826,7 @@ game/SoundTest.c:
 	.sbss       start:0x8029C1A8 end:0x8029C1B0
 	.sdata2     start:0x8029EFA0 end:0x8029F120
 
-game/OctreeCollision.c:
+game/CourseMeshCollision.c:
 	.text       start:0x800C6F68 end:0x800CB970
 	.data       start:0x802510C0 end:0x80251110
 	.bss        start:0x80269940 end:0x80269950

@@ -4,9 +4,9 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/IndexedElementArray.h"
-#include "game/OctreeNode.h"
+#include "game/CourseMeshNode.h"
 
-void DrawOctreeDecal(OctreeDecal *decal);
+void DrawCourseMeshDecal(CourseMeshDecal *decal);
 void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *landing, Vec *normal, s32 packed, f32 scale);
 
 #endif

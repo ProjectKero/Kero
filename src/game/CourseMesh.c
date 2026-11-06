@@ -2,12 +2,12 @@
 #include <string.h>
 #include <float.h>
 
-#include "game/Octree.h"
+#include "game/CourseMesh.h"
 #include "game/ActorPool.h"
 #include "game/CollectLeafNodesRecursive.h"
 #include "game/RenderPipeline.h"
 #include "game/DecalDraws.h"
-#include "game/DrawOctreeNodeSlot.h"
+#include "game/DrawCourseMeshNodeSlot.h"
 #include "game/IndexedElementArray.h"
 #include "game/SceneCamera.h"
 #include "game/PsVec.h"
@@ -20,14 +20,14 @@
 #include "dolphin/mtx.h"
 #include "game/Actor.h"
 #include "game/DrawItemList.h"
-#include "game/OctreeNode.h"
+#include "game/CourseMeshNode.h"
 #include "game/SplatVec.h"
 
 /* Classifies the 8 box corners against the view's 6 planes: 1 if all are
  * inside, -1 if all are outside one plane, else 0. */
-/* The vertex decoders AddShapeToOctreeMesh reads shape primitives with. */
-OctreeVertexDecoder g_octreeVertexDecoders[8] = {
-    DecodeOctreeVertexUv0, DecodeOctreeVertexUv1, DecodeOctreeVertexUv2, DecodeOctreeVertexUv3, DecodeOctreeVertexColorUv0, DecodeOctreeVertexColorUv1, DecodeOctreeVertexColorUv2, DecodeOctreeVertexColorUv3,
+/* The vertex decoders AddShapeToCourseMesh reads shape primitives with. */
+CourseMeshVertexDecoder g_courseMeshVertexDecoders[8] = {
+    DecodeCourseMeshVertexUv0, DecodeCourseMeshVertexUv1, DecodeCourseMeshVertexUv2, DecodeCourseMeshVertexUv3, DecodeCourseMeshVertexColorUv0, DecodeCourseMeshVertexColorUv1, DecodeCourseMeshVertexColorUv2, DecodeCourseMeshVertexColorUv3,
 };
 
 OctantBounds g_octantBounds[8] = {
@@ -63,7 +63,7 @@ static inline s32 ClassifyCornersInFrustum(SceneView *view, Vec *corners) {
 }
 
 /* The plane through `v0` with the face's normal. */
-static inline void SetFacePlaneDistance(OctreeFace *face, OctreeVertex *v0) {
+static inline void SetFacePlaneDistance(CourseMeshFace *face, CourseMeshVertex *v0) {
     face->plane.d = -DotVec(&face->plane.normal, &v0->pos);
 }
 
@@ -71,15 +71,15 @@ static inline void SetFacePlaneDistance(OctreeFace *face, OctreeVertex *v0) {
  * @note Address: 0x800AA7CC
  * @note Size: 0x64
  *
- * Allocates an empty mesh octree root: zeroed, with an inside-out box
+ * Allocates an empty course mesh: zeroed, with an inside-out box
  * (min at FLT_MAX, max at -FLT_MAX) for the mesh to grow it. Returns NULL
  * when the heap is out of memory.
  */
-OctreeRoot *AllocOctreeRoot(void) {
-    OctreeRoot *root = Z_Malloc(sizeof(OctreeRoot));
+CourseMesh *AllocCourseMesh(void) {
+    CourseMesh *root = Z_Malloc(sizeof(CourseMesh));
 
     if (root != NULL) {
-        memset(root, 0, sizeof(OctreeRoot));
+        memset(root, 0, sizeof(CourseMesh));
         SplatVec(&root->node.min, FLT_MAX);
         SplatVec(&root->node.max, -FLT_MAX);
     }
@@ -87,7 +87,7 @@ OctreeRoot *AllocOctreeRoot(void) {
 }
 
 /* Frees the vertex arrays of the root's decals. */
-static inline void FreeOctreeDecals(OctreeRoot *root) {
+static inline void FreeCourseMeshDecals(CourseMesh *root) {
     s32 i;
 
     for (i = 0; i < root->decalCount; i++) {
@@ -101,11 +101,11 @@ static inline void FreeOctreeDecals(OctreeRoot *root) {
  * @note Address: 0x800AA6A8
  * @note Size: 0x124
  *
- * Frees a mesh octree root (a type 7 scene node's extra data) with every
+ * Frees a course mesh (a type 7 scene node's extra data) with every
  * pool it owns, including the decals' vertex arrays. The root is cleared
- * back to AllocOctreeRoot's empty state before it is freed.
+ * back to AllocCourseMesh's empty state before it is freed.
  */
-void FreeOctreeRoot(OctreeRoot *root) {
+void FreeCourseMesh(CourseMesh *root) {
 
     if (root != NULL) {
         if (root->nodePool != NULL) {
@@ -133,9 +133,9 @@ void FreeOctreeRoot(OctreeRoot *root) {
             FreeIndexedElementArray(root->facePool);
         }
 
-        FreeOctreeDecals(root);
+        FreeCourseMeshDecals(root);
 
-        memset(root, 0, sizeof(OctreeRoot));
+        memset(root, 0, sizeof(CourseMesh));
         {
             f32 negMax = -FLT_MAX;
             f32 max = FLT_MAX;
@@ -152,7 +152,7 @@ void FreeOctreeRoot(OctreeRoot *root) {
 }
 
 /* A vertex with one set of texture coordinates: the other two are zero. */
-static inline void ClearExtraTexCoords(OctreeVertex *d) {
+static inline void ClearExtraTexCoords(CourseMeshVertex *d) {
     d->texCoords[2].v = 0;
     d->texCoords[2].u = 0;
     d->texCoords[1].v = 0;
@@ -163,18 +163,18 @@ static inline void ClearExtraTexCoords(OctreeVertex *d) {
  * @note Address: 0x800AA65C
  * @note Size: 0x4C
  *
- * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
+ * Sibling of DecodeCourseMeshVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 5 leading words (+0x0..+0x10) - `src`
  * is never read past +0x10, so `dest`'s own +0x14 stays unwritten same
- * as DecodeOctreeVertexUv3/DecodeOctreeVertexUv2/DecodeOctreeVertexUv1 above, just without the shift
+ * as DecodeCourseMeshVertexUv3/DecodeCourseMeshVertexUv2/DecodeCourseMeshVertexUv1 above, just without the shift
  * since there's no trailing field left to shift down. Zero-fills
  * `dest`'s own trailing +0x18..+0x22 halfwords, and returns `src`
  * advanced past the consumed bytes.
  */
-void *DecodeOctreeVertexUv0(void *dest, void *src) {
-    OctreeVertex *d = dest;
-    OctreePackedVertex *s = src;
+void *DecodeCourseMeshVertexUv0(void *dest, void *src) {
+    CourseMeshVertex *d = dest;
+    CourseMeshPackedVertex *s = src;
 
     d->pos = s->pos;
     d->normal = s->normal;
@@ -189,18 +189,18 @@ void *DecodeOctreeVertexUv0(void *dest, void *src) {
  * @note Address: 0x800AA610
  * @note Size: 0x4C
  *
- * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
+ * Sibling of DecodeCourseMeshVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 5 leading words straight through
  * (+0x0..+0x10), then 1 more word shifted 4 bytes forward in `dest`
  * (`src`'s own +0x14 lands at `dest`'s own +0x18, leaving `dest`'s own
- * +0x14 unwritten like DecodeOctreeVertexUv3 above), zero-fills `dest`'s own
+ * +0x14 unwritten like DecodeCourseMeshVertexUv3 above), zero-fills `dest`'s own
  * trailing +0x1c..+0x22 halfwords, and returns `src` advanced past the
  * consumed bytes.
  */
-void *DecodeOctreeVertexUv1(void *dest, void *src) {
-    OctreeVertex *d = dest;
-    OctreePackedVertex *s = src;
+void *DecodeCourseMeshVertexUv1(void *dest, void *src) {
+    CourseMeshVertex *d = dest;
+    CourseMeshPackedVertex *s = src;
 
     d->pos = s->pos;
     d->normal = s->normal;
@@ -214,18 +214,18 @@ void *DecodeOctreeVertexUv1(void *dest, void *src) {
  * @note Address: 0x800AA5C4
  * @note Size: 0x4C
  *
- * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
+ * Sibling of DecodeCourseMeshVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 5 leading words straight through
  * (+0x0..+0x10), then 2 more words shifted 4 bytes forward in `dest`
  * (`src`'s own +0x14/+0x18 land at `dest`'s own +0x18/+0x1c, leaving
- * `dest`'s own +0x14 unwritten like DecodeOctreeVertexUv3 above), zero-fills
+ * `dest`'s own +0x14 unwritten like DecodeCourseMeshVertexUv3 above), zero-fills
  * `dest`'s own trailing +0x20/+0x22 halfwords, and returns `src`
  * advanced past the consumed bytes.
  */
-void *DecodeOctreeVertexUv2(void *dest, void *src) {
-    OctreeVertex *d = dest;
-    OctreePackedVertex *s = src;
+void *DecodeCourseMeshVertexUv2(void *dest, void *src) {
+    CourseMeshVertex *d = dest;
+    CourseMeshPackedVertex *s = src;
 
     d->pos = s->pos;
     d->normal = s->normal;
@@ -241,7 +241,7 @@ void *DecodeOctreeVertexUv2(void *dest, void *src) {
  * @note Address: 0x800AA57C
  * @note Size: 0x48
  *
- * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
+ * Sibling of DecodeCourseMeshVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 5 leading words straight through
  * (+0x0..+0x10), then 3 more words shifted 4 bytes forward in `dest`
@@ -249,9 +249,9 @@ void *DecodeOctreeVertexUv2(void *dest, void *src) {
  * - `dest`'s own +0x14 is a genuine gap, never written by this handler.
  * Returns `src` advanced past the consumed bytes.
  */
-void *DecodeOctreeVertexUv3(void *dest, void *src) {
-    OctreeVertex *d = dest;
-    OctreePackedVertex *s = src;
+void *DecodeCourseMeshVertexUv3(void *dest, void *src) {
+    CourseMeshVertex *d = dest;
+    CourseMeshPackedVertex *s = src;
 
     d->pos = s->pos;
     d->normal = s->normal;
@@ -266,15 +266,15 @@ void *DecodeOctreeVertexUv3(void *dest, void *src) {
  * @note Address: 0x800AA528
  * @note Size: 0x54
  *
- * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
+ * Sibling of DecodeCourseMeshVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 6 leading words (0x18 bytes) from `src` into `dest`, zero-fills
  * `dest`'s own trailing +0x18..+0x22 halfwords, and returns `src`
  * advanced past the consumed bytes.
  */
-void *DecodeOctreeVertexColorUv0(void *dest, void *src) {
-    OctreeVertex *d = dest;
-    OctreePackedColorVertex *s = src;
+void *DecodeCourseMeshVertexColorUv0(void *dest, void *src) {
+    CourseMeshVertex *d = dest;
+    CourseMeshPackedColorVertex *s = src;
 
     d->pos = s->pos;
     d->normal = s->normal;
@@ -290,15 +290,15 @@ void *DecodeOctreeVertexColorUv0(void *dest, void *src) {
  * @note Address: 0x800AA4D4
  * @note Size: 0x54
  *
- * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
+ * Sibling of DecodeCourseMeshVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 7 leading words (0x1c bytes) from `src` into `dest`, zero-fills
  * `dest`'s own trailing +0x1c/+0x1e/+0x20/+0x22 halfwords, and returns
  * `src` advanced past the consumed bytes.
  */
-void *DecodeOctreeVertexColorUv1(void *dest, void *src) {
-    OctreeVertex *d = dest;
-    OctreePackedColorVertex *s = src;
+void *DecodeCourseMeshVertexColorUv1(void *dest, void *src) {
+    CourseMeshVertex *d = dest;
+    CourseMeshPackedColorVertex *s = src;
 
     d->pos = s->pos;
     d->normal = s->normal;
@@ -313,15 +313,15 @@ void *DecodeOctreeVertexColorUv1(void *dest, void *src) {
  * @note Address: 0x800AA480
  * @note Size: 0x54
  *
- * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
+ * Sibling of DecodeCourseMeshVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 8 leading words (0x20 bytes) from `src` into `dest`, zero-fills
  * `dest`'s own trailing +0x20/+0x22 halfwords, and returns `src`
  * advanced past the consumed bytes.
  */
-void *DecodeOctreeVertexColorUv2(void *dest, void *src) {
-    OctreeVertex *d = dest;
-    OctreePackedColorVertex *s = src;
+void *DecodeCourseMeshVertexColorUv2(void *dest, void *src) {
+    CourseMeshVertex *d = dest;
+    CourseMeshPackedColorVertex *s = src;
 
     d->pos = s->pos;
     d->normal = s->normal;
@@ -339,12 +339,12 @@ void *DecodeOctreeVertexColorUv2(void *dest, void *src) {
  * @note Size: 0x50
  *
  * One of the 8 per-record-shape vertex decoders in the
- * `g_octreeVertexDecoders` table. Copies 9 leading words (0x24 bytes) from
+ * `g_courseMeshVertexDecoders` table. Copies 9 leading words (0x24 bytes) from
  * `src` into `dest`, then returns `src` advanced past them.
  */
-void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
-    OctreeVertex *d = dest;
-    OctreePackedColorVertex *s = src;
+void *DecodeCourseMeshVertexColorUv3(void *dest, void *src) {
+    CourseMeshVertex *d = dest;
+    CourseMeshPackedColorVertex *s = src;
 
     d->pos = s->pos;
     d->normal = s->normal;
@@ -358,11 +358,11 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
 
 /* Appends the triangle (i0, i1, i2) of the primitive whose vertices start at
  * `firstVertex` to the root's buildTris, with its slot, kind and center. */
-static inline void AddBuildTri(OctreeRoot *root, s32 slot, u32 firstVertex, u16 i0, u16 i1, u16 i2, u16 kind) {
-    OctreeBuildTri *tri = PushIndexedElement(root->buildTris);
-    OctreeVertex *v0;
-    OctreeVertex *v1;
-    OctreeVertex *v2;
+static inline void AddBuildTri(CourseMesh *root, s32 slot, u32 firstVertex, u16 i0, u16 i1, u16 i2, u16 kind) {
+    CourseMeshBuildTri *tri = PushIndexedElement(root->buildTris);
+    CourseMeshVertex *v0;
+    CourseMeshVertex *v1;
+    CourseMeshVertex *v2;
 
     tri->slot = slot;
     tri->vtxIndex[0] = i0 + firstVertex;
@@ -378,12 +378,12 @@ static inline void AddBuildTri(OctreeRoot *root, s32 slot, u32 firstVertex, u16 
 }
 
 /* AddBuildTri for the quad (i0, i1, i2, i3), into buildQuads. */
-static inline void AddBuildQuad(OctreeRoot *root, s32 slot, u32 firstVertex, u16 i0, u16 i1, u16 i2, u16 i3, u16 kind) {
-    OctreeBuildQuad *quad = PushIndexedElement(root->buildQuads);
-    OctreeVertex *v0;
-    OctreeVertex *v1;
-    OctreeVertex *v2;
-    OctreeVertex *v3;
+static inline void AddBuildQuad(CourseMesh *root, s32 slot, u32 firstVertex, u16 i0, u16 i1, u16 i2, u16 i3, u16 kind) {
+    CourseMeshBuildQuad *quad = PushIndexedElement(root->buildQuads);
+    CourseMeshVertex *v0;
+    CourseMeshVertex *v1;
+    CourseMeshVertex *v2;
+    CourseMeshVertex *v3;
 
     quad->slot = slot;
     quad->vtxIndex[0] = i0 + firstVertex;
@@ -416,13 +416,13 @@ static inline u16 FaceListQuadCount(u16 *faces) {
  * @note Size: 0x614
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
- * BuildOctree, creating the build pools on first use. Each primitive's
+ * BuildCourseMesh, creating the build pools on first use. Each primitive's
  * texture gets a draw slot (a new one the first time it is seen), its
  * vertices are decoded into buildVertices (growing the root's box), and
  * its triangles and quads are appended with their slot, kind and center.
  * Returns TRUE.
  */
-BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
+BOOL AddShapeToCourseMesh(CourseMesh *root, Actor *node) {
     ShapeRecord *shape = root->shapeTable->entries[node->shapeIndex].shape;
     ShapePrimitive *prim;
     s32 i;
@@ -433,20 +433,20 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
     s32 slot;
     s32 j;
     s32 k;
-    OctreeVertexDecoder decode;
-    OctreeVertex *vertex;
+    CourseMeshVertexDecoder decode;
+    CourseMeshVertex *vertex;
 
     if (root->nodePool == NULL) {
-        root->nodePool = CreateIndexedElementArray(sizeof(OctreeNode), 0x1000, 0x100);
+        root->nodePool = CreateIndexedElementArray(sizeof(CourseMeshNode), 0x1000, 0x100);
     }
     if (root->buildVertices == NULL) {
-        root->buildVertices = CreateIndexedElementArray(sizeof(OctreeVertex), 0x1000, 0x400);
+        root->buildVertices = CreateIndexedElementArray(sizeof(CourseMeshVertex), 0x1000, 0x400);
     }
     if (root->buildTris == NULL) {
-        root->buildTris = CreateIndexedElementArray(sizeof(OctreeBuildTri), 0x1000, 0x400);
+        root->buildTris = CreateIndexedElementArray(sizeof(CourseMeshBuildTri), 0x1000, 0x400);
     }
     if (root->buildQuads == NULL) {
-        root->buildQuads = CreateIndexedElementArray(sizeof(OctreeBuildQuad), 0x1000, 0x400);
+        root->buildQuads = CreateIndexedElementArray(sizeof(CourseMeshBuildQuad), 0x1000, 0x400);
     }
 
     for (i = 0, prim = &shape->firstPrimitive; i < shape->primitiveCount; i++, prim = NextShapePrimitive(prim)) {
@@ -466,7 +466,7 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
 
         firstVertex = root->buildVertices->count;
         GrowIndexedElementArray(root->buildVertices, root->buildVertices->count + prim->vertexCount);
-        decode = g_octreeVertexDecoders[prim->uvSetCount + ((prim->flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 4 : 0)];
+        decode = g_courseMeshVertexDecoders[prim->uvSetCount + ((prim->flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 4 : 0)];
         vertex = GetIndexedElement(root->buildVertices, firstVertex);
         for (k = 0; k < prim->vertexCount; k++) {
             src = decode(vertex, src);
@@ -509,16 +509,16 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
  * per-slot face lists, then hands the pool to its children. Child indices
  * are 1-based, 0 meaning none.
  */
-void LinkOctreeNode(OctreeRoot *root, OctreeNode *node, OctreeVertex *vertices) {
+void LinkCourseMeshNode(CourseMesh *root, CourseMeshNode *node, CourseMeshVertex *vertices) {
     s32 i;
-    OctreeFace *face;
+    CourseMeshFace *face;
 
     if (node->isLeaf) {
         node->vertices = vertices;
         if (node->triCount != 0) {
             node->tris = GetIndexedElement(root->facePool, (u32) node->tris);
             for (i = 0, face = node->tris; i < node->triCount; i++, face++) {
-                OctreeVertex *v0;
+                CourseMeshVertex *v0;
 
                 ComputeTriangleNormal(&face->plane.normal, &(v0 = &vertices[face->vtxIndex[0]])->pos,
                                       &vertices[face->vtxIndex[1]].pos, &vertices[face->vtxIndex[2]].pos);
@@ -531,10 +531,10 @@ void LinkOctreeNode(OctreeRoot *root, OctreeNode *node, OctreeVertex *vertices) 
             node->quads = GetIndexedElement(root->facePool, (u32) node->quads);
             minLength = 0.9961947f;
             for (i = 0, face = node->quads; i < node->quadCount; i++, face++) {
-                OctreeVertex *v0 = &vertices[face->vtxIndex[0]];
-                OctreeVertex *v1 = &vertices[face->vtxIndex[1]];
-                OctreeVertex *v2 = &vertices[face->vtxIndex[2]];
-                OctreeVertex *v3 = &vertices[face->vtxIndex[3]];
+                CourseMeshVertex *v0 = &vertices[face->vtxIndex[0]];
+                CourseMeshVertex *v1 = &vertices[face->vtxIndex[1]];
+                CourseMeshVertex *v2 = &vertices[face->vtxIndex[2]];
+                CourseMeshVertex *v3 = &vertices[face->vtxIndex[3]];
                 Vec normal0;
                 Vec normal1;
 
@@ -542,7 +542,7 @@ void LinkOctreeNode(OctreeRoot *root, OctreeNode *node, OctreeVertex *vertices) 
                 ComputeTriangleNormal(&normal1, &v1->pos, &v2->pos, &v3->pos);
                 MidpointVec(&face->plane.normal, &normal0, &normal1);
                 if (NormalizeVec3(&face->plane.normal) < minLength) {
-                    face->quadFallbackFlags = OCTREE_FACE_QUAD_FALLBACK;
+                    face->quadFallbackFlags = COURSE_MESH_FACE_QUAD_FALLBACK;
                 }
                 SetFacePlaneDistance(face, v1);
             }
@@ -575,7 +575,7 @@ void LinkOctreeNode(OctreeRoot *root, OctreeNode *node, OctreeVertex *vertices) 
     for (i = 0; i < 8; i++) {
         if ((s32) node->children[i] > 0) {
             node->children[i] = GetIndexedElement(root->nodePool, (s32) node->children[i] - 1);
-            LinkOctreeNode(root, node->children[i], vertices);
+            LinkCourseMeshNode(root, node->children[i], vertices);
         }
     }
 }
@@ -584,18 +584,18 @@ void LinkOctreeNode(OctreeRoot *root, OctreeNode *node, OctreeVertex *vertices) 
  * @note Address: 0x800A9A04
  * @note Size: 0x144
  *
- * Builds the octree under `root` from the mesh AddShapeToOctreeMesh
+ * Builds the octree under `root` from the mesh AddShapeToCourseMesh
  * gathered, frees that mesh, shrinks the pools to fit and links the nodes.
  * Returns TRUE.
  */
-BOOL BuildOctree(OctreeRoot *root) {
+BOOL BuildCourseMesh(CourseMesh *root) {
     root->vertexRemapCount = root->buildVertices->count;
     root->vertexRemap = Z_Malloc(root->vertexRemapCount * 4);
     root->slotTriPool = CreateIndexedElementArray(4, 0x1000, 0x400);
     root->slotQuadPool = CreateIndexedElementArray(4, 0x1000, 0x400);
-    root->vertexPool = CreateIndexedElementArray(sizeof(OctreeVertex), 0x1000, 0x400);
-    root->facePool = CreateIndexedElementArray(sizeof(OctreeFace), 0x1000, 0x400);
-    BuildOctreeNode(root, &root->node, root->buildTris->count, GetIndexedElementData(root->buildTris),
+    root->vertexPool = CreateIndexedElementArray(sizeof(CourseMeshVertex), 0x1000, 0x400);
+    root->facePool = CreateIndexedElementArray(sizeof(CourseMeshFace), 0x1000, 0x400);
+    BuildCourseMeshNode(root, &root->node, root->buildTris->count, GetIndexedElementData(root->buildTris),
                     root->buildQuads->count, GetIndexedElementData(root->buildQuads));
     Z_Free(root->vertexRemap);
     if (root->buildVertices != NULL) {
@@ -615,7 +615,7 @@ BOOL BuildOctree(OctreeRoot *root) {
     ShrinkIndexedElementArray(root->slotQuadPool);
     ShrinkIndexedElementArray(root->vertexPool);
     ShrinkIndexedElementArray(root->facePool);
-    LinkOctreeNode(root, &root->node, NULL);
+    LinkCourseMeshNode(root, &root->node, NULL);
     return TRUE;
 }
 
@@ -623,19 +623,19 @@ BOOL BuildOctree(OctreeRoot *root) {
  * @note Address: 0x800A94BC
  * @note Size: 0x548
  *
- * Makes `node` a collision leaf over the given faces: appends an OctreeFace
+ * Makes `node` a collision leaf over the given faces: appends a CourseMeshFace
  * per face to the root's facePool (vertex indices remapped into the render
- * node's vertex pool, kind copied, plane left for LinkOctreeNode) and fits
+ * node's vertex pool, kind copied, plane left for LinkCourseMeshNode) and fits
  * the node's box to the faces' vertices. The face lists hold facePool
- * indices until LinkOctreeNode resolves them.
+ * indices until LinkCourseMeshNode resolves them.
  */
-void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
-                              OctreeBuildQuad *quads, OctreeVertex *vertices) {
-    OctreeFace *face;
-    OctreeBuildQuad *quad;
+void BuildCourseMeshCollisionLeaf(CourseMesh *root, CourseMeshNode *node, s32 triCount, CourseMeshBuildTri *tris, s32 quadCount,
+                              CourseMeshBuildQuad *quads, CourseMeshVertex *vertices) {
+    CourseMeshFace *face;
+    CourseMeshBuildQuad *quad;
     s32 j;
     s32 i;
-    OctreeBuildTri *tri;
+    CourseMeshBuildTri *tri;
     u32 *remap = root->vertexRemap;
 
     node->isLeaf = triCount + quadCount;
@@ -646,7 +646,7 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     node->max.y = -FLT_MAX;
     node->max.z = -FLT_MAX;
     if (triCount > 0) {
-        node->tris = (OctreeFace *) root->facePool->count;
+        node->tris = (CourseMeshFace *) root->facePool->count;
         for (tri = tris, i = 0; i < triCount; tri++, i++) {
             face = PushIndexedElement(root->facePool);
             face->vtxIndex[0] = (u8) remap[tri->vtxIndex[0]] - 1;
@@ -662,7 +662,7 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
         node->triCount = triCount;
     }
     if (quadCount > 0) {
-        node->quads = (OctreeFace *) root->facePool->count;
+        node->quads = (CourseMeshFace *) root->facePool->count;
         for (quad = quads, j = 0; j < quadCount; quad++, j++) {
             face = PushIndexedElement(root->facePool);
             face->vtxIndex[0] = (u8) remap[quad->vtxIndex[0]] - 1;
@@ -703,10 +703,10 @@ static inline s32 OctantOf(Vec *p, Vec *center) {
 
 /* Reorders `tris` so the triangles of each octant are together, in octant
  * order, given how many fall in each (`triCounts`). */
-static inline void SortTrisByOctant(OctreeBuildTri *tris, s32 triCount, u32 *triCounts) {
-    OctreeBuildTri *tri = tris;
-    OctreeBuildTri *search;
-    OctreeBuildTri *end = tris + triCount;
+static inline void SortTrisByOctant(CourseMeshBuildTri *tris, s32 triCount, u32 *triCounts) {
+    CourseMeshBuildTri *tri = tris;
+    CourseMeshBuildTri *search;
+    CourseMeshBuildTri *end = tris + triCount;
     s32 octant;
     u32 j;
 
@@ -716,7 +716,7 @@ static inline void SortTrisByOctant(OctreeBuildTri *tris, s32 triCount, u32 *tri
             if (tri->octant != octant) {
                 for (; search < end; search++) {
                     if (search->octant == octant) {
-                        OctreeBuildTri swap;
+                        CourseMeshBuildTri swap;
 
                         swap = *tri;
                         *tri = *search;
@@ -730,10 +730,10 @@ static inline void SortTrisByOctant(OctreeBuildTri *tris, s32 triCount, u32 *tri
 }
 
 /* SortTrisByOctant for quads. */
-static inline void SortQuadsByOctant(OctreeBuildQuad *quads, s32 quadCount, u32 *quadCounts) {
-    OctreeBuildQuad *quad = quads;
-    OctreeBuildQuad *search;
-    OctreeBuildQuad *end = quads + quadCount;
+static inline void SortQuadsByOctant(CourseMeshBuildQuad *quads, s32 quadCount, u32 *quadCounts) {
+    CourseMeshBuildQuad *quad = quads;
+    CourseMeshBuildQuad *search;
+    CourseMeshBuildQuad *end = quads + quadCount;
     s32 octant;
     u32 j;
 
@@ -743,7 +743,7 @@ static inline void SortQuadsByOctant(OctreeBuildQuad *quads, s32 quadCount, u32 
             if (quad->octant != octant) {
                 for (; search < end; search++) {
                     if (search->octant == octant) {
-                        OctreeBuildQuad swap;
+                        CourseMeshBuildQuad swap;
 
                         swap = *quad;
                         *quad = *search;
@@ -768,21 +768,21 @@ static inline void SortQuadsByOctant(OctreeBuildQuad *quads, s32 quadCount, u32 
  * recursively, and the node's box shrinks to its children's. Returns FALSE
  * when the pool runs out.
  */
-BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
-                              OctreeBuildQuad *quads, OctreeVertex *vertices) {
+BOOL BuildCourseMeshCollisionNode(CourseMesh *root, CourseMeshNode *node, s32 triCount, CourseMeshBuildTri *tris, s32 quadCount,
+                              CourseMeshBuildQuad *quads, CourseMeshVertex *vertices) {
     u32 triCounts[8];
     u32 quadCounts[8];
     Vec center;
     Vec min;
     Vec max;
-    OctreeBuildTri *tri;
-    OctreeBuildQuad *quad;
+    CourseMeshBuildTri *tri;
+    CourseMeshBuildQuad *quad;
     s32 octant;
     s32 i;
 
     MidpointVec(&center, &node->max, &node->min);
     if (node->isRenderLeaf == 0 && triCount + quadCount < 16) {
-        BuildOctreeCollisionLeaf(root, node, triCount, tris, quadCount, quads, vertices);
+        BuildCourseMeshCollisionLeaf(root, node, triCount, tris, quadCount, quads, vertices);
         return TRUE;
     }
 
@@ -816,20 +816,20 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     quad = quads;
     for (i = 0; i < 8; i++) {
         if (triCounts[i] != 0 || quadCounts[i] != 0) {
-            OctreeNode *child;
+            CourseMeshNode *child;
             child = PushIndexedElement(root->nodePool);
             if (child == NULL) {
                 return FALSE;
             }
-            memset(child, 0, sizeof(OctreeNode));
-            node->children[i] = (OctreeNode *) (GetIndexedElementIndex(root->nodePool, child) + 1);
+            memset(child, 0, sizeof(CourseMeshNode));
+            node->children[i] = (CourseMeshNode *) (GetIndexedElementIndex(root->nodePool, child) + 1);
             child->min.x = LerpF32(node->min.x, node->max.x, g_octantBounds[i].minX);
             child->min.y = LerpF32(node->min.y, node->max.y, g_octantBounds[i].minY);
             child->min.z = LerpF32(node->min.z, node->max.z, g_octantBounds[i].minZ);
             child->max.x = LerpF32(node->min.x, node->max.x, g_octantBounds[i].maxX);
             child->max.y = LerpF32(node->min.y, node->max.y, g_octantBounds[i].maxY);
             child->max.z = LerpF32(node->min.z, node->max.z, g_octantBounds[i].maxZ);
-            if (!BuildOctreeCollisionNode(root, child, triCounts[i], tri, quadCounts[i], quad, vertices)) {
+            if (!BuildCourseMeshCollisionNode(root, child, triCounts[i], tri, quadCounts[i], quad, vertices)) {
                 return FALSE;
             }
             if (min.x > child->min.x) {
@@ -860,14 +860,14 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 }
 
 /* The root's vertex remap table. */
-static inline u32 *OctreeVertexRemap(OctreeRoot *root) {
+static inline u32 *CourseMeshVertexRemap(CourseMesh *root) {
     return root->vertexRemap;
 }
 
 /* Clears `remap` and counts each build vertex's uses by the faces into `remap` and returns
  * the mask of the draw slots the faces use. */
-static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount, OctreeBuildTri *tri,
-                                      s32 quadCount, OctreeBuildQuad *quad) {
+static inline u64 CountFaceVertexUses(CourseMesh *root, u32 *remap, s32 triCount, CourseMeshBuildTri *tri,
+                                      s32 quadCount, CourseMeshBuildQuad *quad) {
     u64 slotMask;
     s32 i;
 
@@ -900,17 +900,17 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
  * 1-based indices through vertexRemap), its box fits those vertices, and
  * each draw slot the faces use gets a face list (in slotTriPool and
  * slotQuadPool) of pool-local vertex indices. The collision level below it
- * is then built by BuildOctreeCollisionNode. Returns FALSE, leaving `node`
+ * is then built by BuildCourseMeshCollisionNode. Returns FALSE, leaving `node`
  * for its caller to split, when more than 255 vertices are used.
  *
  * Every face index is zero-extended before the 1 is subtracted
  * (`(u8) vertexRemap[...] - 1`).
  */
-BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
-                                OctreeBuildQuad *quads) {
+BOOL BuildCourseMeshRenderNode(CourseMesh *root, CourseMeshNode *node, s32 triCount, CourseMeshBuildTri *tris, s32 quadCount,
+                                CourseMeshBuildQuad *quads) {
     s32 faceCount;
-    u32 *remap = OctreeVertexRemap(root);
-    OctreeVertex *vertices;
+    u32 *remap = CourseMeshVertexRemap(root);
+    CourseMeshVertex *vertices;
     u64 slotMask;
     s32 vertexCount;
     s32 j;
@@ -935,12 +935,12 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     node->max.x = -FLT_MAX;
     node->max.y = -FLT_MAX;
     node->max.z = -FLT_MAX;
-    node->vertices = (OctreeVertex *) root->vertexPool->count;
+    node->vertices = (CourseMeshVertex *) root->vertexPool->count;
     vertices = GetIndexedElementData(root->buildVertices);
     /* Artificial: dead count, kept for register allocation. */
     for (k = j = 0; k < root->vertexRemapCount; k++) {
         if (root->vertexRemap[k] != 0) {
-            OctreeVertex *dst = PushIndexedElement(root->vertexPool);
+            CourseMeshVertex *dst = PushIndexedElement(root->vertexPool);
 
             *dst = vertices[k];
             GrowBoxToPoint(&node->min, &node->max, &dst->pos);
@@ -950,7 +950,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 
     for (i = 0; i < 64; i++) {
         if (node->slotMask & ((u64) 1 << i)) {
-            node->slotTris[i] = (OctreeFace *) root->slotTriPool->count;
+            node->slotTris[i] = (CourseMeshFace *) root->slotTriPool->count;
             for (faceCount = j = 0; j < triCount; j++) {
                 if (i == tris[j].slot) {
                     u8 *face = PushIndexedElement(root->slotTriPool);
@@ -963,7 +963,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
             }
             node->slotTriCount[i] = faceCount;
 
-            node->slotQuads[i] = (OctreeFace *) root->slotQuadPool->count;
+            node->slotQuads[i] = (CourseMeshFace *) root->slotQuadPool->count;
             for (faceCount = j = 0; j < quadCount; j++) {
                 if (i == quads[j].slot) {
                     u8 *face = PushIndexedElement(root->slotQuadPool);
@@ -982,7 +982,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     node->isRenderLeaf = vertexCount;
     node->triCount = triCount;
     node->quadCount = quadCount;
-    return BuildOctreeCollisionNode(root, node, triCount, tris, quadCount, quads, vertices);
+    return BuildCourseMeshCollisionNode(root, node, triCount, tris, quadCount, quads, vertices);
 }
 
 /**
@@ -991,23 +991,23 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer
- * than 256 faces becomes a render node if BuildOctreeRenderNode can
+ * than 256 faces becomes a render node if BuildCourseMeshRenderNode can
  * fit its vertices. Otherwise the faces are sorted by the octant their
  * center falls in, each non-empty octant gets a child node from the root's
  * nodePool built recursively, and the node's box shrinks to its children's
  * and its slotMask gathers theirs. Returns FALSE when the pool runs out.
  */
-BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
-                     OctreeBuildQuad *quads) {
+BOOL BuildCourseMeshNode(CourseMesh *root, CourseMeshNode *node, s32 triCount, CourseMeshBuildTri *tris, s32 quadCount,
+                     CourseMeshBuildQuad *quads) {
     u32 triCounts[8];
     u32 quadCounts[8];
     Vec center;
     Vec min;
     Vec max;
-    OctreeBuildTri *tri;
+    CourseMeshBuildTri *tri;
     s32 octant;
-    OctreeBuildQuad *quad;
-    OctreeNode *child;
+    CourseMeshBuildQuad *quad;
+    CourseMeshNode *child;
     s32 i;
 
     MidpointVec(&center, &node->max, &node->min);
@@ -1016,7 +1016,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
         if (&root->node == node) {
             return TRUE;
         }
-        if (BuildOctreeRenderNode(root, node, triCount, tris, quadCount, quads)) {
+        if (BuildCourseMeshRenderNode(root, node, triCount, tris, quadCount, quads)) {
             return TRUE;
         }
     }
@@ -1055,15 +1055,15 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
             if (child == NULL) {
                 return FALSE;
             }
-            memset(child, 0, sizeof(OctreeNode));
-            node->children[i] = (OctreeNode *) (GetIndexedElementIndex(root->nodePool, child) + 1);
+            memset(child, 0, sizeof(CourseMeshNode));
+            node->children[i] = (CourseMeshNode *) (GetIndexedElementIndex(root->nodePool, child) + 1);
             child->min.x = LerpF32(node->min.x, node->max.x, g_octantBounds[i].minX);
             child->min.y = LerpF32(node->min.y, node->max.y, g_octantBounds[i].minY);
             child->min.z = LerpF32(node->min.z, node->max.z, g_octantBounds[i].minZ);
             child->max.x = LerpF32(node->min.x, node->max.x, g_octantBounds[i].maxX);
             child->max.y = LerpF32(node->min.y, node->max.y, g_octantBounds[i].maxY);
             child->max.z = LerpF32(node->min.z, node->max.z, g_octantBounds[i].maxZ);
-            if (!BuildOctreeNode(root, child, triCounts[i], tri, quadCounts[i], quad)) {
+            if (!BuildCourseMeshNode(root, child, triCounts[i], tri, quadCounts[i], quad)) {
                 return FALSE;
             }
             node->slotMask |= child->slotMask;
@@ -1104,8 +1104,8 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
  * them, one texture coordinate set per texgen) and draws every collected
  * node's faces of that slot. Then draws the decals whose node is in view.
  */
-void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
-    OctreeNode *leaves;
+void DrawCourseMesh(CourseMesh *root, SceneView *view) {
+    CourseMeshNode *leaves;
     s32 slot;
     s32 texGenCount;
     BOOL needFlush;
@@ -1118,28 +1118,28 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
         leaves = NULL;
         slotMask = 0;
         if (root->node.children[0] != NULL) {
-            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[0], &leaves);
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[0], &leaves);
         }
         if (root->node.children[1] != NULL) {
-            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[1], &leaves);
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[1], &leaves);
         }
         if (root->node.children[2] != NULL) {
-            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[2], &leaves);
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[2], &leaves);
         }
         if (root->node.children[3] != NULL) {
-            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[3], &leaves);
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[3], &leaves);
         }
         if (root->node.children[4] != NULL) {
-            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[4], &leaves);
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[4], &leaves);
         }
         if (root->node.children[5] != NULL) {
-            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[5], &leaves);
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[5], &leaves);
         }
         if (root->node.children[6] != NULL) {
-            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[6], &leaves);
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[6], &leaves);
         }
         if (root->node.children[7] != NULL) {
-            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[7], &leaves);
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[7], &leaves);
         }
         if (leaves != NULL) {
             ClearVtxDesc(GX_VTXFMT0);
@@ -1149,7 +1149,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
             for (bit = 1, slot = 0; slot < 64 && slotMask != 0; slot++, bit <<= 1) {
                 if (slotMask & bit) {
                     s32 hasColor;
-                    OctreeNode *leaf;
+                    CourseMeshNode *leaf;
 
                     BindTexture(root->slotTextureIds[slot]);
                     needFlush = TRUE;
@@ -1175,7 +1175,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
                                 FlushChannelState();
                                 needFlush = FALSE;
                             }
-                            DrawOctreeNodeSlot(leaf, slot, texGenCount, hasColor);
+                            DrawCourseMeshNodeSlot(leaf, slot, texGenCount, hasColor);
                         }
                     }
                     slotMask &= ~bit;
@@ -1183,7 +1183,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
             }
             for (i = 0; i < root->decalCount; i++) {
                 if (ClassifyNodeWorldAabbCorners(view, root->decals[i].node, 6, view->planes) != -1) {
-                    DrawOctreeDecal(&root->decals[i]);
+                    DrawCourseMeshDecal(&root->decals[i]);
                 }
             }
         }
@@ -1199,7 +1199,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
  * recurses into its children. Outside: nothing. Returns the OR of the
  * collected leaves' masks.
  */
-u64 CollectOctreeLeavesInFrustum(SceneView *view, OctreeNode *node, OctreeNode **listHead) {
+u64 CollectCourseMeshLeavesInFrustum(SceneView *view, CourseMeshNode *node, CourseMeshNode **listHead) {
     Vec corners[8];
     u64 mask;
 
@@ -1231,35 +1231,35 @@ u64 CollectOctreeLeavesInFrustum(SceneView *view, OctreeNode *node, OctreeNode *
     case 1:
         return CollectLeafNodesRecursive(node, listHead);
     case 0:
-        if (OCTREE_IS_RENDER_LEAF(node)) {
+        if (COURSE_MESH_IS_RENDER_LEAF(node)) {
             node->next = *listHead;
             *listHead = node;
             return node->slotMask;
         }
         mask = 0;
         if (node->children[0] != NULL) {
-            mask |= CollectOctreeLeavesInFrustum(view, node->children[0], listHead);
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[0], listHead);
         }
         if (node->children[1] != NULL) {
-            mask |= CollectOctreeLeavesInFrustum(view, node->children[1], listHead);
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[1], listHead);
         }
         if (node->children[2] != NULL) {
-            mask |= CollectOctreeLeavesInFrustum(view, node->children[2], listHead);
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[2], listHead);
         }
         if (node->children[3] != NULL) {
-            mask |= CollectOctreeLeavesInFrustum(view, node->children[3], listHead);
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[3], listHead);
         }
         if (node->children[4] != NULL) {
-            mask |= CollectOctreeLeavesInFrustum(view, node->children[4], listHead);
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[4], listHead);
         }
         if (node->children[5] != NULL) {
-            mask |= CollectOctreeLeavesInFrustum(view, node->children[5], listHead);
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[5], listHead);
         }
         if (node->children[6] != NULL) {
-            mask |= CollectOctreeLeavesInFrustum(view, node->children[6], listHead);
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[6], listHead);
         }
         if (node->children[7] != NULL) {
-            mask |= CollectOctreeLeavesInFrustum(view, node->children[7], listHead);
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[7], listHead);
         }
         return mask;
     default:

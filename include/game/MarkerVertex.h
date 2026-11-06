@@ -4,10 +4,10 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
-#include "game/OctreeNode.h"
+#include "game/CourseMeshNode.h"
 #include "game/PsVec.h"
 
-/* Sends one clipped octree vertex of a ground decal (vertex format 7):
+/* Sends one clipped course mesh vertex of a ground decal (vertex format 7):
  * position, normal, and as its texture coordinate the offset from `center`
  * along `side` and `across`, mapped from [-scale, scale] to [1, 0] (`step`
  * is 0.5 / scale). Used by DrawActorMarkerGeometry and

@@ -11,7 +11,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/Vec3Math.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/Mtx44.h"
 #include "game/SceneCamera.h"
 #include "game/FrogMovement.h"
@@ -141,7 +141,7 @@ void UpdateSceneViewIdle(SceneView *view, f32 dt) {
  *    orbit at the current heading, tilted by the pitch;
  *  - while bit 1 of orbitFlags is set, also closes a quarter of the way to
  *    eyeGoal (clearing the bit once it is within 0.1);
- *  - pushes the step out of the octree, moves the eye, eases the look
+ *  - pushes the step out of the course mesh, moves the eye, eases the look
  *    target toward the actor and re-aims the camera, Y axis up.
  */
 void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
@@ -212,8 +212,8 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
             goalScale = 0.25f;
             ScaleAddVec(&step, &w, goalScale, &step);
         }
-        if (g_scene->octree != NULL) {
-            if (PushSphereOutOfOctree(g_scene->octree, &view->camera.eye, &step, &w, 0.5f)) {
+        if (g_scene->courseMesh != NULL) {
+            if (PushSphereOutOfCourseMesh(g_scene->courseMesh, &view->camera.eye, &step, &w, 0.5f)) {
                 view->orbitFlags |= SCENE_VIEW_ORBIT_PUSHED_OUT;
                 AddVecInPlace(&step, &w);
             } else {
@@ -249,7 +249,7 @@ void UpdateSceneViewOverhead(SceneView *view, f32 dt) {
  * `(springStiffness * (distance - distance) + springDamping * (approach speed / distance)) * dt`
  * of that line's unit vector, where the approach speed is the goal's own
  * movement since last step (lookTargetStart is the previous goal) projected
- * on the line, times dt. The step is pushed out of the level's octree (a
+ * on the line, times dt. The step is pushed out of the course mesh (a
  * push sets bit 0 of orbitFlags, no push clears it) before it is applied.
  * lookTargetStart then takes the goal, and the look target eases toward
  * lookGoal like mode 4 and the camera is re-aimed at it, Y axis up.
@@ -274,8 +274,8 @@ void UpdateSceneViewSpringFollow(SceneView *view, f32 dt) {
             spring = view->springStiffness * (view->distance - dist) + view->springDamping * DotVec(&dir, &step) / dist;
             stepScale = spring * dt;
             ScaleVec(&step, &dir, stepScale);
-            if (g_scene->octree != NULL) {
-                if (PushSphereOutOfOctree(g_scene->octree, &view->camera.eye, &step, &dir, 0.5f)) {
+            if (g_scene->courseMesh != NULL) {
+                if (PushSphereOutOfCourseMesh(g_scene->courseMesh, &view->camera.eye, &step, &dir, 0.5f)) {
                     view->orbitFlags |= SCENE_VIEW_ORBIT_PUSHED_OUT;
                     AddVecInPlace(&step, &dir);
                 } else {
@@ -899,7 +899,7 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
     RotYToMtx44(turn.m, (MTRandomSmall() & 1) ? 0.5235988f : -0.5235988f);
     RotatePoint(&away, &away, turn.m);
     ScaleAddVec(&view->camera.eye, &away, 1.5f, &target->pos);
-    if (FindNearestNodeAndStoreResult(g_scene->octree, view, &dist) != 0) {
+    if (FindNearestNodeAndStoreResult(g_scene->courseMesh, view, &dist) != 0) {
         if (view->camera.eye.y < 1.0f + dist) {
             view->camera.eye.y = 1.0f + dist;
         }

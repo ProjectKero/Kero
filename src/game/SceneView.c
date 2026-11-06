@@ -121,7 +121,7 @@ void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f3
  *
  * Camera mode 15 (entry 15 of the status table): for `blendDuration`
  * seconds, an orbit camera like UpdateSceneViewOrbitFollow (with the pitch
- * goalPitch used as is, and no octree push) around a point that moves from
+ * goalPitch used as is, and no course mesh push) around a point that moves from
  * `blendTo` to `blendFrom` along a quarter cosine. The look target eases
  * toward the midpoint of the followed actor and the partner at half the
  * usual catch-up rate.

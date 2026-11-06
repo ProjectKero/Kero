@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
 
-#include "game/DrawOctreeNodeSlot.h"
+#include "game/DrawCourseMeshNodeSlot.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
-#include "game/OctreeNode.h"
+#include "game/CourseMeshNode.h"
 
 #pragma opt_loop_invariants off
 
@@ -32,19 +32,19 @@
  * `texGenCount` texture coordinate sets, then sends the slot's triangles and
  * quads as vertex indices.
  */
-void DrawOctreeNodeSlot(OctreeNode *node, s32 slot, s32 texGenCount, BOOL hasColor) {
+void DrawCourseMeshNodeSlot(CourseMeshNode *node, s32 slot, s32 texGenCount, BOOL hasColor) {
     s32 i;
     u8 triCount, quadCount;
     u8 *tri;
     u8 *quad;
 
-    GXSetArray(GX_VA_POS, &node->vertices->pos, sizeof(OctreeVertex));
-    GXSetArray(GX_VA_NRM, &node->vertices->normal, sizeof(OctreeVertex));
+    GXSetArray(GX_VA_POS, &node->vertices->pos, sizeof(CourseMeshVertex));
+    GXSetArray(GX_VA_NRM, &node->vertices->normal, sizeof(CourseMeshVertex));
     if (hasColor) {
-        GXSetArray(GX_VA_CLR0, &node->vertices->color, sizeof(OctreeVertex));
+        GXSetArray(GX_VA_CLR0, &node->vertices->color, sizeof(CourseMeshVertex));
     }
     for (i = 0; i < texGenCount; i++) {
-        GXSetArray(GX_VA_TEX0 + i, &node->vertices->texCoords[i], sizeof(OctreeVertex));
+        GXSetArray(GX_VA_TEX0 + i, &node->vertices->texCoords[i], sizeof(CourseMeshVertex));
     }
 
     triCount = node->slotTriCount[slot];

@@ -4,7 +4,7 @@
 #include "game/DecalDraws.h"
 #include "game/RenderPipeline.h"
 #include "game/IndexedElementArray.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/PsVec.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
@@ -17,13 +17,13 @@
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
-#include "game/OctreeNode.h"
+#include "game/CourseMeshNode.h"
 #include "game/PlaneOutcode.h"
 #include "game/VertexFormats.h"
 
 /* Sends one decal vertex: its position, its normal, and a texture
  * coordinate projected straight down onto the decal's square. */
-static inline void SendDecalVertex(ClipVertex *v, OctreeDecal *decal, f32 uvScale) {
+static inline void SendDecalVertex(ClipVertex *v, CourseMeshDecal *decal, f32 uvScale) {
     Vec d;
     f32 half = 0.5f;
 
@@ -45,7 +45,7 @@ static inline void SendDecalVertex(ClipVertex *v, OctreeDecal *decal, f32 uvScal
  * (normalized), and `up` is normal x right (`up` first holds the removed
  * component as scratch). Six planes bound the marker's box: -right, -up,
  * right, up, -normal and normal, each at distance `scale` from `landing`.
- * SetGqr6AndCullOctree collects the level faces inside them into `trail`.
+ * SetGqr6AndCullCourseMesh collects the level faces inside them into `trail`.
  *
  * If that produced any faces: sets up the render state (identity channel
  * matrix, the trail texture's cache slot tinted with `packed`, vertex format
@@ -89,7 +89,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
     planes[4].d = scale - DotVec(&planes[4].normal, landing);
     planes[5].d = scale - DotVec(&planes[5].normal, landing);
 
-    SetGqr6AndCullOctree(g_scene->octree, 6, planes, trail);
+    SetGqr6AndCullCourseMesh(g_scene->courseMesh, 6, planes, trail);
 
     count = trail->count;
     if (count > 0) {
@@ -134,7 +134,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
  * count, then the vertices) with the decal's texture, mapping the square
  * of half-width `radius` around `pos` in the XZ plane onto the texture.
  */
-void DrawOctreeDecal(OctreeDecal *decal) {
+void DrawCourseMeshDecal(CourseMeshDecal *decal) {
     IndexedElementArray *faces = decal->vertices;
     s32 *words;
     s32 count;

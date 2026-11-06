@@ -43,7 +43,7 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "game/ActorCode.h"
 #include "game/AnimationNodeState.h"
 #include "game/ActorTreeOps.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/DispatchActorHit.h"
 #include "game/SfxIds.h"
 
@@ -111,7 +111,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
     TinyTeeBody *body;
     f32 groundY;
 
-    FindNearestNodeAndStoreResult(g_scene->octree, &actor->pos, &groundY);
+    FindNearestNodeAndStoreResult(g_scene->courseMesh, &actor->pos, &groundY);
     actor->pos.y = groundY;
     actor->drawKindByte = 0;
     actor->scale.z = 1.0f;

@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-struct OctreeNode;
+struct CourseMeshNode;
 
 /* A heap array of fixed-size elements that grows in `growBy` steps. */
 typedef struct IndexedElementArray {
@@ -16,7 +16,7 @@ typedef struct IndexedElementArray {
 } IndexedElementArray;
 
 s32 SealIndexedElementArray(IndexedElementArray *array, BOOL flush);
-s32 GetIndexedElementIndex(IndexedElementArray *array, struct OctreeNode *element);
+s32 GetIndexedElementIndex(IndexedElementArray *array, struct CourseMeshNode *element);
 s32 ShrinkIndexedElementArray(IndexedElementArray *array);
 s32 GrowIndexedElementArray(IndexedElementArray *array, u32 count);
 void *AppendIndexedElementArray(IndexedElementArray *array, u32 n);

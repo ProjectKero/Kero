@@ -17,7 +17,7 @@
 #include "game/RenderPipeline.h"
 #include "game/NumberPopup.h"
 #include "game/BillboardNumberActor.h"
-#include "game/Octree.h"
+#include "game/CourseMesh.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/RenderPipelineState.h"
 #include "game/ResolvedCourseHandle.h"
@@ -45,7 +45,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXTexture.h"
 #include "game/AlignedMtx44.h"
-#include "game/OctreeNode.h"
+#include "game/CourseMeshNode.h"
 #include "game/SceneLight.h"
 #include "musyx/musyx.h"
 
@@ -243,8 +243,8 @@ void ResetScene(Scene *scene) {
  * 4) Fires the course's start event (startEventId) if it has one, then
  *    `onLoaded`.
  * 5) With `mergeStaticNodes`, folds every static (type 3) root node into
- *    the course's octree (`octree`), releasing all but the first node,
- *    which becomes the course-mesh node (type 7); otherwise clears `octree`.
+ *    the course mesh (`courseMesh`), releasing all but the first node,
+ *    which becomes the course-mesh node (type 7); otherwise clears `courseMesh`.
  * 6) Detaches flagged nodes, then resets the active view's fog-style
  *    parameters from the course data and invalidates the GX caches.
  */
@@ -252,7 +252,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
     s32 i;
     Actor *nextNode;
     Actor *node;
-    OctreeRoot *owner;
+    CourseMesh *owner;
 
     scene->spawnQueueAHead = NULL;
     scene->spawnQueueBHead = NULL;
@@ -300,25 +300,25 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
 
             if (node->type == ACTOR_TYPE_SHAPE && !(node->flags & ACTOR_FLAG_DISABLED)) {
                 if (owner == NULL) {
-                    owner = AllocOctreeRoot();
+                    owner = AllocCourseMesh();
                     node->extraData = owner;
                     owner->shapeTable = scene->shapeTable;
                     node->flags |= ACTOR_FLAG_EXTRA_BORROWED;
                     node->type = ACTOR_TYPE_COURSE_MESH;
-                    AddShapeToOctreeMesh(owner, node);
+                    AddShapeToCourseMesh(owner, node);
                 } else {
-                    AddShapeToOctreeMesh(owner, node);
+                    AddShapeToCourseMesh(owner, node);
                     ReleaseActor(scene->actorPool, node);
                 }
             }
             node = nextNode;
         }
         if (owner != NULL) {
-            BuildOctree(owner);
+            BuildCourseMesh(owner);
         }
-        scene->octree = owner;
+        scene->courseMesh = owner;
     } else {
-        scene->octree = NULL;
+        scene->courseMesh = NULL;
     }
 
     if (scene->poolNodeListHead != NULL) {

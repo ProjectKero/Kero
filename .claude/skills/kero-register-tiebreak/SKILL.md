@@ -190,8 +190,8 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   written as a shift is not the `* 4` of an array index or a pointer
   step); a loop walking a pointer (`count = triCounts; ... count++`, so its
   start is the bare array, not the strength-reduced `triCounts + 0` that
-  a later `triCounts[i]` loop also starts from: BuildOctreeNode and
-  BuildOctreeCollisionNode, better than with the pragma). Remove the pragma under the oracle and diff: the value ours keeps
+  a later `triCounts[i]` loop also starts from: BuildCourseMeshNode and
+  BuildCourseMeshCollisionNode, better than with the pragma). Remove the pragma under the oracle and diff: the value ours keeps
   in a register across a call is the one to re-spell.
 - **A loop's induction steps keep the order the for header gives them.**
   DrawVsArenaItemShop's `y += 0x50` at the end of the body was rescheduled
@@ -254,7 +254,7 @@ one run scores dozens of spellings.
 | `inline_decls.py FUNC` | Each inline helper FUNC reaches (up to three inlines deep) with its locals in every other declaration order, as a renamed copy at each call site. |
 | `equiv.py WORKTREE V.py NAME SRC FUNC` | The real build of one variant in a scratch worktree: rawdiff and asm_equiv against retail. Run it on the winner before landing. |
 
-`UNIT` is report.json's name (`main/game/Octree`). 1.3.2 runs as a
+`UNIT` is report.json's name (`main/game/CourseMesh`). 1.3.2 runs as a
 process, so only the unit's source can be overlaid. To try a different
 prototype from a header, `#define Name Name_hdr` before the includes,
 then `#undef` and redeclare it after them, in the variant. The
@@ -573,7 +573,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   base through an inline getter (`SceneActorPool()`): its return value is
   numbered after the compiler's temporaries (CollectSweepHits). When a loop
   shared by several functions needs a byte cursor, the same loop as one
-  inline helper indexing the field often matches (SkyDome, FreeOctreeRoot).
+  inline helper indexing the field often matches (SkyDome, FreeCourseMesh).
 - **`inline` on a global function inlines it past -inline auto's limits.**
   When a rewrite that fixes a callee (writing an asm helper out as
   statements, say) makes it too big to be auto-inlined into its caller,
@@ -673,7 +673,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   GLOBAL at its own definition and is still inlined into callers. So a retail
   GLOBAL function that is also inlined, sitting at its source position, is a
   plain function of 15 statements or fewer: move bulk into a static inline
-  helper (OctreeCollision's ClassifyBoxVsPlanes: its 24 corner stores became
+  helper (CourseMeshCollision's ClassifyBoxVsPlanes: its 24 corner stores became
   GetNodeBoxCorners, which put the copy where retail has it and let the unit
   go Matching). Per-function rawdiff cannot see this; `ninja build/GKREB2/ok`
   can.
@@ -819,7 +819,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   copies it (`li rA, 0` then `mr rB, rA`) where ours loads two zeros, no
   chained assignment reproduces it; inlining does. In every matched case
   the copy sits in an inlined function (ClassifyBoxVsPlanes in
-  CullOctreeMeshFaces), and UpdateDelayedEmitter's copy appears as soon as
+  CullCourseMeshFaces), and UpdateDelayedEmitter's copy appears as soon as
   its loop becomes a call to UpdateEmitterParticles. Look for an existing
   function with the same loop and call it. Open cases: UpdateVsArenaState,
   DrawResultsPromptPopup, TickDinoBird, AwardRandomBonus, TickFlyingWhale.
@@ -874,7 +874,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   UpdateVsSetupWizard's (48 -> 806).
 - **Name a pointer that is indexed twice.** The exception to the rule
   above: `f32 *coords = &v->x; x = coords[a]; y = coords[b];` instead of
-  `(&v->x)[a]` and `(&v->x)[b]` took OctreeCollision's IsInsidePolygon
+  `(&v->x)[a]` and `(&v->x)[b]` took CourseMeshCollision's IsInsidePolygon
   callers from 124/49 to 1/0. Conversely, dropping a `vertices = node->vertices`
   local used only as an array base can help (PushSphereOutOfLeafFaces
   104 -> 81). Try both directions.
@@ -949,7 +949,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   loads the value before the 0.0f constant (fixes swapped `fcmpu`
   operands, which `0.0f != x` does not).
 - **Own counter per loop.** A later loop that reuses `i` can take its own
-  `j`; where it is declared picks the registers (BuildOctreeCollisionLeaf).
+  `j`; where it is declared picks the registers (BuildCourseMeshCollisionLeaf).
 - **Post-increment inside the subscript.** `hits[found++] = v;` keeps a
   byte-offset induction with an indexed store where `hits[found] = v;
   found++;` folds the base into a pointer (StartTableSearch); likewise
@@ -1081,7 +1081,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   its own `li rB, 0`), the counter was initialized by a chain whose inner
   variable the loop also writes: `for (i = x = 0; ...) { ... x++; }`. The
   comma form `i = 0, x = 0` and a dead `x` both fold the zero. Confirmed:
-  InitScorecardState (`p = bestVal = bestIdx = 0`), BuildOctreeRenderNode
+  InitScorecardState (`p = bestVal = bestIdx = 0`), BuildCourseMeshRenderNode
   (211 -> 53, a dead `faceCount++`).
 - **Chained zeros set where pointer inductions start.** Each strength-reduced
   pointer starts from the innermost variable of its counter's chain
@@ -1096,7 +1096,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   locals.** The backend's value numbering merges `li` only for temporaries
   (inline locals, CSE/LICM temps); two plain locals, chained or not, always
   get two `li`s. Put the code that owns both zeros in a `static inline`
-  helper (confirmed: FindNearestOctreeNode's inlined recursion,
+  helper (confirmed: FindNearestCourseMeshNode's inlined recursion,
   FindGroundReachFraction). A value retail copies from a constant register
   into a variable (`lfs f0, 0.0` then `fmr f28, f0`) is a caller variable the
   helper writes through a pointer, not a helper local.
@@ -1386,7 +1386,7 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   values the code uses alongside it can join so the struct means something.
   PopupItemListCallback's `dy[1]` became `struct { s32 x; s32 y; } row`
   (still 0). Check that each added field keeps the match: a field that moves
-  another local's stack slot (FindGroundHeightWithOctree's `Vec out`) breaks it.
+  another local's stack slot (FindGroundHeightWithCourseMesh's `Vec out`) breaks it.
 - **A permuter's no-op mask is a clue, not a dead end.** Masks such as
   `x & 0xFFFFFFFFFFFFFFFFu` are seldom the only do-nothing op in a function;
   they can often be replaced by a cast of the same width (`(u64)`, `(u16)`)
@@ -1540,7 +1540,7 @@ but a load that picks the other slot can be a real bug (Shop's swapped
 
 - **Retail copies a zero where ours loads it again** (`li r28, 0` then
   `mr r27, r28` against two `li`): AwardRandomBonus, FindGroundReachFraction,
-  BuildOctreeRenderNode. IRO's copy and constant propagation turns every
+  BuildCourseMeshRenderNode. IRO's copy and constant propagation turns every
   chained or separate spelling (`a = b = 0`, `j = found`, `for (j = found =
   0; ...)`) into a plain 0, so retail's zero was not a visible constant at
   that point. Narrower types (`u16`/`s16` bests) do not keep the copy either.

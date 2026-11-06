@@ -21,12 +21,12 @@ s32 GetSweepPathApexPoint(Actor *actor, Vec *dest);
 
 /* Finds the ground height under `pos` (its y is updated to the height found)
  * for `actor`, whose reach is in `obj`. Returns -1 with no surface, 0 for
- * the octree, 1 for a probed surface, 3 for a steppable node; `hitOut` (if
+ * the course mesh, 1 for a probed surface, 3 for a steppable node; `hitOut` (if
  * not NULL) receives the node found. */
 s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos, Actor **hitOut);
 
 /* ModelExtraData.surface: the ground state under the frog, copied from the
- * collision face it stands on (g_scene->octree->cachedKind). The upper byte is the
+ * collision face it stands on (g_scene->courseMesh->cachedKind). The upper byte is the
  * kind of ground, which picks the landing sound, whether the frog bounces and which
  * slide pose it takes; the low byte is a signed grip: the more positive, the more of
  * its speed the frog loses each frame (the speed scale is 0.9 - 0.1 * grip / 128),
@@ -60,7 +60,7 @@ s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos,
 #define SURFACE_GRIP_MAX 0x7F
 
 /* What the ground-height searches (FindGroundHeight, FindGroundHeightFromActorPos,
- * FindGroundHeightWithOctree) found under the actor. */
+ * FindGroundHeightWithCourseMesh) found under the actor. */
 typedef enum GroundHeightKind {
     GROUND_HEIGHT_NONE = -1,
     GROUND_HEIGHT_COURSE_MESH = 0,      /* a face of the course mesh (found through its octree) */
@@ -76,7 +76,7 @@ typedef enum GroundHeightKind {
  * Returns the GroundHeightKind found. */
 s32 FindGroundHeightFromActorPos(struct Actor *actor, struct ModelExtraData *obj, f32 *heightOut, Actor **hitOut);
 
-s32 FindGroundHeightWithOctree(struct Actor *actor, struct ModelExtraData *obj, f32 *heightOut, Actor **hitOut);
+s32 FindGroundHeightWithCourseMesh(struct Actor *actor, struct ModelExtraData *obj, f32 *heightOut, Actor **hitOut);
 
 /* Writes a pointer through `hitOut`: UpdateWallSplatMovementState
  * reads it back when the result is GROUND_HEIGHT_STEPPABLE_NODE and stores it in obj->contact;
@@ -108,7 +108,7 @@ PathGroundKind ProbePathGroundAhead(struct Actor *actor, struct ModelExtraData *
 void ChooseGroundPose(Actor *actor, struct ModelExtraData *obj);
 
 /* Finds the surface under `pos` for `actor` (whose ground movement state is
- * `obj`): the node it is tracking, else the octree's nearest surface, else
+ * `obj`): the node it is tracking, else the course mesh's nearest surface, else
  * the probes of the entries under obj+0x110. Sets pos[1] (to the height found
  * plus the state's height offset), gives the surface normal to `outNormal`,
  * and returns the node found (or NULL). */
@@ -121,7 +121,7 @@ void *FindGroundUnderActor(Actor *actor, struct ModelExtraData *obj, Vec *pos, V
 #define REFINE_GROUND_NODE_FOUND 0x10
 
 /* Moves `pos` (the frog's position) onto the ground under it: the cached
- * contact node's surface, else the nearest octree node or probed surface,
+ * contact node's surface, else the nearest course mesh face or probed surface,
  * with `weight` added to the height. Returns 8 for the contact node,
  * otherwise FindNearestNodeAndStoreResult's 0x10 found flag OR'd with
  * FindSurfacesAboveAndBelow's surface bits. */
@@ -201,7 +201,7 @@ void GrabFrog(Actor *actor, s32 animChannel, s32 loop);
 
 void SetMovementPose(Actor *actor, s32 pose);
 
-/* The plane FindGroundHeightWithOctree found when it returns GROUND_HEIGHT_WALL. */
+/* The plane FindGroundHeightWithCourseMesh found when it returns GROUND_HEIGHT_WALL. */
 extern Plane *g_groundHitPlane;
 
 #endif

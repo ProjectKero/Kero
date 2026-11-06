@@ -56,7 +56,7 @@
 #include "game/PadRumble.h"
 #include "game/IndexedElementArray.h"
 #include "game/LevelPicwickMenu.h"
-#include "game/OctreeCollision.h"
+#include "game/CourseMeshCollision.h"
 #include "game/RenderPipelineState.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
@@ -279,7 +279,7 @@ s32 AdvanceAttractModeCourse(void) {
                 frog->pos.y = 0.0f;
                 {
                     f32 adjusted;
-                    FindNearestNodeAndStoreResult(g_scene->octree, &frog->pos, &adjusted);
+                    FindNearestNodeAndStoreResult(g_scene->courseMesh, &frog->pos, &adjusted);
                     frog->pos.y = adjusted;
                 }
             }
@@ -426,7 +426,7 @@ void InitLevelStateAttractMode(void) {
             frog->pos.x = entry->teeX;
             frog->pos.z = entry->teeZ;
             frog->pos.y = 0.0f;
-            FindNearestNodeAndStoreResult(g_scene->octree, &frog->pos, &adjusted);
+            FindNearestNodeAndStoreResult(g_scene->courseMesh, &frog->pos, &adjusted);
             frog->pos.y = adjusted;
         }
     }
@@ -1069,7 +1069,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->sweep.landing.x = cfg->landingX;
                 level->sweep.landing.z = cfg->landingZ;
                 level->sweep.landing.y = 0.0f;
-                FindNearestNodeAndStoreResult(g_scene->octree, &level->sweep.landing, &height);
+                FindNearestNodeAndStoreResult(g_scene->courseMesh, &level->sweep.landing, &height);
                 level->sweep.landing.y = height;
                 level->sweep.angle = cfg->angle;
                 level->sweep.sideAccel = cfg->sideAccel;
