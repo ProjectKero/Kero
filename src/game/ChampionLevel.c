@@ -54,6 +54,7 @@
 #include "game/DrawItemList.h"
 #include "game/ModelExtraData.h"
 #include "game/ShapeRecord.h"
+#include "game/ActorShape.h"
 #include "musyx/musyx.h"
 
 
@@ -938,8 +939,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             colorIndex = level->roundsSinceFinish;
             if (g_actorTable[6] != NULL) {
                 Actor *entry = g_actorTable[6];
-                /* Artificial: GetActorShape written out, kept for code generation. */
-                shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
+                shape = GetActorShape(entry);
 
                 prim = &shape->firstPrimitive;
                 if (colorIndex > 7) {

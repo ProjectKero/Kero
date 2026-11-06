@@ -606,10 +606,12 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 Actor *capsule = g_actorTable[19];
                 AlignedMtx44 identity;
                 ShapePrimitive *prim;
+                Actor *art;
 
                 capsule->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 prim = &GetActorShape(capsule)->firstPrimitive;
-                prim->textureId = GetActorShape(g_actorTable[20 + (MTRandom() % 6)])->firstPrimitive.textureId;
+                art = g_actorTable[20 + (MTRandom() % 6)];
+                prim->textureId = GetActorShape(art)->firstPrimitive.textureId;
                 state->capsuleShown = 1;
                 state->popupX = 220.0f;
                 state->popupY = 330.0f;

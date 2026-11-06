@@ -10,6 +10,7 @@
 #include "dolphin/mtx.h"
 #include "game/ShapeRecord.h"
 #include "game/RandomAndFloatSplitUtils.h"
+#include "game/ActorShape.h"
 
 /* `speed` moved toward 0 by `amount`, keeping its sign, and stopping at 0. */
 static inline f32 ApproachZero(f32 speed, f32 amount) {
@@ -125,8 +126,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     ShapePrimitive *prim;
     s32 groupsLeft;
 
-    /* Artificial: GetActorShape written out, kept for code generation. */
-    shape = g_scene->shapeTable->entries[source->shapeIndex].shape;
+    shape = GetActorShape(source);
     primitiveCount = shape->primitiveCount;
     if (primitiveCount == 0) {
         return 0;

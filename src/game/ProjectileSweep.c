@@ -22,6 +22,7 @@
 #include "game/ModelNodeDraw.h"
 #include "game/SegmentHitsPolygon.h"
 #include "game/ShapeRecord.h"
+#include "game/ActorShape.h"
 #include "game/fabsf.h"
 #include "game/CameraMatrices.h"
 #include "game/GameState.h"
@@ -976,8 +977,7 @@ s32 CollectNodeSweepContacts(SweepQuery *query, void *item, Vec *path, s32 count
     if (NarrowSortedRange(path, &first, &last, lowest, highest) == 0) {
         return 0;
     }
-    /* Artificial: GetActorShape written out, kept for code generation. */
-    shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+    shape = GetActorShape(node);
     BuildNodeWorldToLocalMtx(mtx.m, node);
     if (first < apexStep && apexStep > last) {
         ShapeFaceMesh *mesh;

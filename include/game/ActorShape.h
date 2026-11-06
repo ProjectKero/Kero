@@ -8,10 +8,9 @@
 #include "game/Quads.h"
 #include "game/RenderPipeline.h"
 
-/* The shape record of `actor`'s model, from the scene's shape table. */
-static inline ShapeRecord *GetActorShape(Actor *actor) {
-    return g_scene->shapeTable->entries[actor->shapeIndex].shape;
-}
+/* The shape record of `actor`'s model, from the scene's shape table. A macro:
+ * as a static inline its extra level changes the code at five call sites. */
+#define GetActorShape(actor) (g_scene->shapeTable->entries[(actor)->shapeIndex].shape)
 
 /* Turns on blending and binds the first texture of `actor`'s shape. */
 static inline void BindActorShape(Actor *actor) {

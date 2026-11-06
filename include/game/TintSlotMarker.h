@@ -4,6 +4,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
+#include "game/ActorShape.h"
 /* The slot-marker tint shared by Stroke Play and Attract Mode, which each keep their own copy of the
  * slot colour table (g_strokePlaySlotColors, g_attractSlotColors: the same eight colours). It is a
  * header so that each file includes it where it needs it; needs the scene, shape and texture cache
@@ -14,8 +15,7 @@ static inline void TintSlotMarker(Actor *marker, s32 slot, GXColor *colors) {
     if (marker != NULL) {
         u8 *blue;
         u8 *green;
-        /* Artificial: GetActorShape written out, kept for code generation. */
-        ShapeRecord *shape = g_scene->shapeTable->entries[marker->shapeIndex].shape;
+        ShapeRecord *shape = GetActorShape(marker);
         ShapePrimitive *prim = &shape->firstPrimitive;
         u8 *red;
         s32 i;
