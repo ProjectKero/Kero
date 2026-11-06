@@ -1688,21 +1688,6 @@ static inline void DrawScrollingBackdrop(SaveSlotSelectState *state) {
 }
 
 /**
- * GXColor4u8, written through the write-gather pipe's address rather than
- * the GXWGFifo object.
- *
- * Artificial: used instead of GXColor4u8, kept for instruction order and
- * register allocation.
- */
-static inline void WriteVertexColor(const u8 r, const u8 g, const u8 b, const u8 a) {
-    volatile PPCWGPipe *pipe = (volatile PPCWGPipe *) GXFIFO_ADDR;
-    pipe->u8 = r;
-    pipe->u8 = g;
-    pipe->u8 = b;
-    pipe->u8 = a;
-}
-
-/**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
  *
@@ -1714,13 +1699,15 @@ static inline void WriteVertexColor(const u8 r, const u8 g, const u8 b, const u8
  * from the fourth on, eight to a row.
  */
 void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
-    GXColor gradTop;
-    GXColor gradBottom;
+    u32 gradTop;
+    u32 gradBottom;
+    GXColor *top = (GXColor *) &gradTop;
+    GXColor *bottom = (GXColor *) &gradBottom;
     s32 i;
 
     SetFontAtlas(0);
-    *(u32 *) &gradBottom = 0x33A5CBFF;
-    *(u32 *) &gradTop = 0xA1D8E1FF;
+    gradBottom = 0x33A5CBFF;
+    gradTop = 0xA1D8E1FF;
 
     BindTexture(NO_TEXTURE);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
@@ -1740,13 +1727,13 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s16(0, 0, 1);
-    WriteVertexColor(gradTop.r, gradTop.g, gradTop.b, gradTop.a);
+    GXColor4u8(top->r, top->g, top->b, top->a);
     GXPosition3s16(0x280, 0, 1);
-    WriteVertexColor(gradTop.r, gradTop.g, gradTop.b, gradTop.a);
+    GXColor4u8(top->r, top->g, top->b, top->a);
     GXPosition3s16(0x280, 0x1E0, 1);
-    WriteVertexColor(gradBottom.r, gradBottom.g, gradBottom.b, gradBottom.a);
+    GXColor4u8(bottom->r, bottom->g, bottom->b, bottom->a);
     GXPosition3s16(0, 0x1E0, 1);
-    WriteVertexColor(gradBottom.r, gradBottom.g, gradBottom.b, gradBottom.a);
+    GXColor4u8(bottom->r, bottom->g, bottom->b, bottom->a);
     GXEnd();
 
     BindTexture(state->textures[0].boundIndex);
