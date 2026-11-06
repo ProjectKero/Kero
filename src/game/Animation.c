@@ -522,7 +522,7 @@ static inline ScrollQuad *GetScrollQuad(u16 *stream, s32 index) {
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 99.95% (fuzzy) 7 (objcmp) 7 (rawdiff) equivalent
+ * @note Match: 99.96% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * How fast a conveyor belt carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -539,6 +539,7 @@ static inline ScrollQuad *GetScrollQuad(u16 *stream, s32 index) {
  * the edge from 2 to 3 in place of its edge to 2.
  */
 s32 GetConveyorBeltVelocity(Actor *node, AnimationNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
+    s32 quadCount;
     Actor *model = g_actorTable[node->actorSlot - 1 + link->u.conveyorBelt.slotOffset];
     ShapeRecord *shape;
     ShapePrimitive *prim;
@@ -546,7 +547,6 @@ s32 GetConveyorBeltVelocity(Actor *node, AnimationNodeState *link, Vec *pos, s32
     s16 (*uvs)[2];
     u16 *stream;
     s32 triangleCount;
-    s32 quadCount;
     ScrollQuad *quad;
     Vec *p0;
     Vec *p1;
