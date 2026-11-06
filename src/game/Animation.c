@@ -16,6 +16,7 @@
 #include "game/AnimationNodeOps.h"
 #include "game/SpinAnimation.h"
 #include "game/FollowAnimation.h"
+#include "game/GameAssert.h"
 #include "game/AnimationProgress.h"
 #include "game/PsVec.h"
 #include "game/Quat.h"
@@ -397,9 +398,7 @@ void UpdateGroupScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) 
         state->u.scroll.minU = 0x7FFF;
         shiftU = ((s32) stepU - baseU);
         shiftV = ((s32) stepV - baseV);
-        /* Artificial: dead test, kept for register allocation. */
-        if (dt && dt) {
-        }
+        GAME_ASSERT(shapes != NULL);
 
         for (child = target->child; child != NULL; child = child->next) {
             if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | ACTOR_FLAG_HIDDEN)) && child->type == ACTOR_TYPE_SHAPE) {
