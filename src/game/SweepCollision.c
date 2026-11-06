@@ -1865,7 +1865,7 @@ static inline f32 SweepContactTime(f32 nX, f32 nZ, f32 refOffX, f32 refOffZ, f32
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 98.12% (fuzzy) 43 (objcmp) 43 (rawdiff) equivalent
+ * @note Match: 99.19% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
  *
  * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
  * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
@@ -1882,26 +1882,22 @@ s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f
     Vec quad[8];
     AlignedMtx44 scratch;
     Vec *p = pos;
-    f32 *zPtr;
     Vec *cur;
     s32 i;
     Vec *next;
     f32 edgeX;
     f32 radiusSq;
     f32 edgeZ;
-    f32 refOffX;
     f32 side;
     f32 dZ;
     f32 distSq;
     f32 dX;
     f32 proj;
-    f32 edgeLenSq;
 
     BuildNodeWorldAabbCorners(quad, node, scratch.m);
     if (kCapBandSlack + p->y > quad[0].y || p->y + yPad < quad[4].y) {
         return 0;
     }
-    zPtr = &p->z;
     radiusSq = radius * radius;
     cur = quad;
     for (i = 0; i < 4; i++, cur++) {
@@ -1911,38 +1907,33 @@ s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f
         if (kSegmentIntersectZero == edgeX && kSegmentIntersectZero == edgeZ) {
             continue;
         }
-        refOffX = ref->pos.x - cur->x;
-        side = edgeX * (ref->pos.z - cur->z);
-        side = -edgeZ * refOffX + side;
+        side = -edgeZ * (ref->pos.x - cur->x) + edgeX * (ref->pos.z - cur->z);
         if (side < kSegmentIntersectZero) {
             continue;
         }
         dZ = p->z - cur->z;
-        distSq = edgeX * edgeX + edgeZ * edgeZ;
         dX = p->x - cur->x;
-        proj = edgeZ * dZ;
-        proj = edgeX * dX + proj;
-        edgeLenSq = edgeX * edgeX + edgeZ * edgeZ;
+        distSq = edgeX * edgeX + edgeZ * edgeZ;
+        proj = edgeX * dX + edgeZ * dZ;
         if (proj < kSegmentIntersectZero) {
         corner:
             distSq = dX * dX + dZ * dZ;
             if (distSq < radiusSq) {
-                f32 invLen = FastInvSqrt(edgeLenSq);
+                f32 invLen = FastInvSqrt(edgeX * edgeX + edgeZ * edgeZ);
                 f32 invDist = FastInvSqrt(distSq);
                 f32 nX = -edgeZ * invLen;
                 f32 nZ = edgeX * invLen;
                 f32 pushScale = radius * invDist - kSegmentIntersectOne;
                 f32 dist = nX * dX + nZ * dZ;
 
-                *outT = SweepContactTime(nX, nZ, refOffX, ref->pos.z - cur->z, dist, radius);
+                *outT = SweepContactTime(nX, nZ, ref->pos.x - cur->x, ref->pos.z - cur->z, dist, radius);
                 p->x += dX * pushScale;
                 p->z += dZ * pushScale;
                 return 1;
             }
         } else if (proj > distSq) {
-            dX = p->x;
-            dX -= next->x;
-            dZ = *zPtr - next->z;
+            dX = p->x - next->x;
+            dZ = p->z - next->z;
             goto corner;
         } else {
             f32 invLen = FastInvSqrt(distSq);
@@ -1951,7 +1942,7 @@ s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f
             f32 dist = nX * dX + nZ * dZ;
 
             if (dist < radius) {
-                *outT = SweepContactTime(nX, nZ, refOffX, ref->pos.z - cur->z, dist, radius);
+                *outT = SweepContactTime(nX, nZ, ref->pos.x - cur->x, ref->pos.z - cur->z, dist, radius);
                 p->x += nX * (radius - dist);
                 p->z += nZ * (radius - dist);
                 return 1;
