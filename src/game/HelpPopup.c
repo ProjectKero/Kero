@@ -61,11 +61,6 @@ TexturedRect g_helpPopupRowRects[5] = {
 };
 #define HELP_POPUP_VISIBLE_ROWS 6
 
-/* Artificial: an identity-style inline for the row below `index`, kept for register allocation. */
-static inline s32 HelpPopupRowBelow(s32 index) {
-    return index + 1;
-}
-
 /* Draws each item's marker: whether its id is set in the save slot's
  * fuvObjectsShown mask. */
 static inline void DrawHelpPopupItemMarkers(PadTriggerPopupRecord *popup) {
@@ -360,12 +355,11 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
 
     if (buttons & (PAD_BUTTON_DOWN | PAD_SYNTH_STICK_DOWN)) {
         s32 next;
-        s32 below = HelpPopupRowBelow(index);
 
-        if (below < count && (record->items[index + 1].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
+        if (index + 1 < count && (record->items[index + 1].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
             record->items[index - (HELP_POPUP_VISIBLE_ROWS - 1)].flags |= PAD_TRIGGER_POPUP_ITEM_HIDDEN;
             record->items[index + 1].flags &= ~PAD_TRIGGER_POPUP_ITEM_HIDDEN;
-            next = below;
+            next = index + 1;
         } else {
             for (next = index + 1; next < count
                                    && (record->items[next].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN));
