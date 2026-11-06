@@ -108,8 +108,8 @@ u32 gap_05_80167D44_data[1] = {
 };
 
 /* Stores `task` in particle node `owner`'s task slot `index`. */
-static inline void SetParticleTask(Actor *owner, s32 index, void *task) {
-    struct ParticleTask **slot = &owner->particleTasks[index];
+static inline void SetParticleTask(Actor *owner, s32 index, ParticleTask *task) {
+    ParticleTask **slot = &owner->particleTasks[index];
     *slot = task;
 }
 
@@ -2168,7 +2168,7 @@ void OpSpawnQuadParticleTask(KeroFiber *record, s32 *stack) {
     if (actor != NULL) {
         f32 k2;
         QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
-        SetParticleTask(base, index, task);
+        SetParticleTask(base, index, (ParticleTask *) task);
 
         if (task != NULL) {
             QuadParticleTemplate *tmpl;
@@ -2265,7 +2265,7 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
     if (actor != NULL) {
         f32 k2;
         QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
-        SetParticleTask(base, index, task);
+        SetParticleTask(base, index, (ParticleTask *) task);
 
         if (task != NULL) {
             QuadParticleTemplate *tmpl;

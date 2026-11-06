@@ -110,8 +110,8 @@ static inline s32 GetCpuAimPoint(LevelData *level, s32 index) {
 }
 
 /* Stores `task` in particle node `owner`'s task slot `index`. */
-static inline void SetParticleTask(Actor *owner, s32 index, void *task) {
-    struct ParticleTask **slot = &owner->particleTasks[index];
+static inline void SetParticleTask(Actor *owner, s32 index, ParticleTask *task) {
+    ParticleTask **slot = &owner->particleTasks[index];
     *slot = task;
 }
 
