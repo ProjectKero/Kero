@@ -192,6 +192,7 @@ static inline void ShowWorldName(WorldHubState *state) {
 }
 
 static Actor *FindPointedModel(Actor *player);
+static void DrawWorldHubReflection(WorldHubState *state, Scene *scene);
 
 /* Pad 0 connected, WORLD_HUB_PHASE_IDLE and the pause menu up. UpdateWorldHubState
  * only asks while the pause menu is down, so there it is always FALSE. */
@@ -582,14 +583,8 @@ void UpdateWorldHubState(s32 elapsedFrames) {
             if (state->phase == WORLD_HUB_PHASE_COURSE_SELECT) {
                 DrawWorldHubScene(state, scene, elapsedFrames * frameDt);
             } else {
-                f32 plane[4];
-
                 ActivateSceneView(scene, 0);
-                plane[0] = 0.0f;
-                plane[1] = -1.0f;
-                plane[2] = 0.0f;
-                plane[3] = 0.0f;
-                DrawReflectedSceneFrame(scene, plane);
+                DrawWorldHubReflection(state, scene);
                 DrawSceneFrame(scene);
             }
             SetScreenRenderState();
@@ -1930,6 +1925,52 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     }
 }
 
+/* The model (other than the player) the player is pointing at: within
+ * 1.5 on the ground and within 30 degrees of the player's facing. Called by
+ * UpdateWorldHubIdle. */
+static Actor *FindPointedModel(Actor *player) {
+    s32 i;
+    Actor *model;
+
+    for (i = 0; i < g_selectScreenState.worldHub->modelCount; i++) {
+        Vec toModel;
+
+        model = g_selectScreenState.worldHub->models[i];
+
+        if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
+            SubVecXZ(&toModel, &model->pos, &player->pos);
+            if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->rot[2]) > 0.8660254f) {
+                return model;
+            }
+        }
+    }
+    return NULL;
+}
+
+/* Draws the scene's reflection in the ground plane (y = 0). */
+static void DrawWorldHubReflection(WorldHubState *state, Scene *scene) {
+    f32 plane[4];
+
+    plane[0] = 0.0f;
+    plane[1] = -1.0f;
+    plane[2] = 0.0f;
+    plane[3] = 0.0f;
+    DrawReflectedSceneFrame(scene, plane);
+}
+
+/**
+ * Artificial: never called, kept for the constant layout.
+ */
+static f32 PoolHubFirst(s32 n) {
+    if (n == 0) {
+        return 1.5f;
+    }
+    if (n == 1) {
+        return 1.0f;
+    }
+    return n;
+}
+
 /**
  * @note Address: 0x80043EB4
  * @note Size: 0xE8
@@ -2087,49 +2128,4 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (!state->paused) {
         OnLevelMessageClosed(0);
     }
-}
-
-/* The model (other than the player) the player is pointing at: within
- * 1.5 on the ground and within 30 degrees of the player's facing. Called by
- * UpdateWorldHubIdle. */
-static Actor *FindPointedModel(Actor *player) {
-    s32 i;
-    Actor *model;
-
-    for (i = 0; i < g_selectScreenState.worldHub->modelCount; i++) {
-        Vec toModel;
-
-        model = g_selectScreenState.worldHub->models[i];
-
-        if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
-            SubVecXZ(&toModel, &model->pos, &player->pos);
-            if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->rot[2]) > 0.8660254f) {
-                return model;
-            }
-        }
-    }
-    return NULL;
-}
-
-/**
- * Artificial: never called, kept for the constant layout.
- */
-static f32 PoolHubSigns(s32 n) {
-    if (n == 0) {
-        return 0.0f;
-    }
-    return -1.0f;
-}
-
-/**
- * Artificial: never called, kept for the constant layout.
- */
-static f32 PoolHubFirst(s32 n) {
-    if (n == 0) {
-        return 1.5f;
-    }
-    if (n == 1) {
-        return 1.0f;
-    }
-    return n;
 }
