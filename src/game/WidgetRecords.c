@@ -422,40 +422,25 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
         if (!(mgr->activeMask & (1 << i))) {
             WidgetRecord *record = &mgr->records[i];
             FontAtlasContext *atlas;
-            s32 cols2;
-            s32 maskedCols;
             s32 cellCount;
             u32 bufSize;
-            s32 tmp;
 
             mgr->activeMask |= (1 << i);
             memset(record, 0, sizeof(WidgetRecord));
 
-            cols2 = cols << 1;
             record->x = x;
-            maskedCols = (cols & 0x7f) << 1;
             record->y = y;
-            record->cols = maskedCols;
+            record->cols = cols * 2;
             record->rows = rows;
-            /* Artificial: dead test, kept for register allocation. */
-            if (!maskedCols && !maskedCols) {
-            }
             record->fontId = 0;
 
             atlas = GetFontAtlas(0);
             cellCount = cols * rows;
             record->measureCellWidth = atlas->measureCellWidth;
             record->measureCellHeight = atlas->measureCellHeight;
-
-            bufSize = cellCount << 3;
-
-            tmp = (record->measureCellWidth * cols2 + 0xf) & ~0xf;
-            tmp += 0x20;
-            record->boxWidth = tmp;
-
-            tmp = (rows * record->measureCellHeight + 0xf) & ~0xf;
-            tmp += 0x20;
-            record->boxHeight = tmp;
+            bufSize = cellCount * 8;
+            record->boxWidth = ((record->measureCellWidth * (cols * 2) + 0xf) & ~0xf) + 0x20;
+            record->boxHeight = ((rows * record->measureCellHeight + 0xf) & ~0xf) + 0x20;
 
             record->pivotX = 0.0f;
             record->pivotY = 0.0f;

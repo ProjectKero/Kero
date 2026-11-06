@@ -18,7 +18,9 @@ void FormatLangSuffixedFilename(char *dst, const char *fmt) {
     s32 lang;
 
     lang = GetLanguage();
-    /* Artificial: no-op test, kept for register allocation. */
+    /* Retail keeps this compare (cmpwi/li), so it is in the source: most likely
+     * a regional language remap whose two values are equal in the US build.
+     * The PS2 build (0x10092c) folds it away. */
     if (lang == 1) {
         lang = 1;
     }
