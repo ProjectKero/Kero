@@ -551,6 +551,8 @@ void ExitVsSetupState(void) {
     FREE(g_vsSetupState);
 }
 
+static f32 PickListCursorY(void);
+
 /**
  * @note Address: 0x80081414
  * @note Size: 0xF8
@@ -568,7 +570,7 @@ void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
     case VS_WIZARD_SUB_PICK_LIST:
         wizard->cursorIcon.x.target = (wizard->listCursor * 0x3D + 0x14A);
         wizard->cursorIcon.x.rate = 0.4f;
-        wizard->cursorIcon.y.target = 170.0f;
+        wizard->cursorIcon.y.target = PickListCursorY();
         wizard->cursorIcon.y.rate = 0.4f;
         return;
     case VS_WIZARD_SUB_ITEM_GRID:
@@ -1484,10 +1486,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     }
 }
 
-/**
- * Artificial: never called, kept for the constant layout.
- */
-static f32 PoolCursorY(void) { return 170.0f; }
+/* The GET READY pick list's row, where the cursor icon sits. */
+static f32 PickListCursorY(void) {
+    return 170.0f;
+}
 
 /* The item track's slot centre for a row `offset` along it. */
 static inline f32 VsTrackCenter(f32 offset) {
