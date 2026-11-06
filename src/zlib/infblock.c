@@ -69,7 +69,7 @@ local const uInt border[] = { /* Order of the bit length code lengths */
 /**
  * @note Address: 0x8013EBD0
  * @note Size: 0xC8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void inflate_blocks_reset(s, z, c)
 inflate_blocks_statef *s;
@@ -94,7 +94,7 @@ uLongf *c;
 /**
  * @note Address: 0x8013EA30
  * @note Size: 0x1A0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 inflate_blocks_statef *inflate_blocks_new(z, c, w)
 z_streamp z;
@@ -129,7 +129,7 @@ uInt w;
 /**
  * @note Address: 0x8013DC7C
  * @note Size: 0xDB4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 int inflate_blocks(s, z, r)
 inflate_blocks_statef *s;
@@ -380,7 +380,7 @@ int r;
 /**
  * @note Address: 0x8013DB84
  * @note Size: 0xF8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 int inflate_blocks_free(s, z)
 inflate_blocks_statef *s;

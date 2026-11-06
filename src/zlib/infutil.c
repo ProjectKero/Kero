@@ -15,7 +15,7 @@ struct inflate_codes_state {int dummy;}; /* for buggy compilers */
 /**
  * @note Address: 0x80261A80 (.data)
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 uInt inflate_mask[17] = {
     0x0000,
@@ -27,7 +27,7 @@ uInt inflate_mask[17] = {
 /**
  * @note Address: 0x8013EC98
  * @note Size: 0x180
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 int inflate_flush(s, z, r)
 inflate_blocks_statef *s;

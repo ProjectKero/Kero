@@ -94,7 +94,7 @@ local const uInt cpdext[30] = { /* Extra bits for distance codes */
 /**
  * @note Address: 0x8013BEA8
  * @note Size: 0x534
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 local int huft_build(b, n, s, d, e, t, m, hp, hn, v)
 uIntf *b;               /* code lengths in bits (all assumed <= BMAX) */
@@ -300,7 +300,7 @@ uIntf *v;               /* working area: values in order of bit length */
 /**
  * @note Address: 0x8013BDB8
  * @note Size: 0xF0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 int inflate_trees_bits(c, bb, tb, hp, z)
 uIntf *c;               /* 19 code lengths */
@@ -332,7 +332,7 @@ z_streamp z;            /* for messages */
 /**
  * @note Address: 0x8013BBEC
  * @note Size: 0x1CC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 int inflate_trees_dynamic(nl, nd, c, bl, bd, tl, td, hp, z)
 uInt nl;                /* number of literal/length codes */
@@ -415,7 +415,7 @@ local inflate_huft *fixed_td;
 /**
  * @note Address: 0x8013BBBC
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 int inflate_trees_fixed(bl, bd, tl, td, z)
 uIntf *bl;               /* literal desired/actual bit depth */

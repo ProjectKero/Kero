@@ -1734,7 +1734,7 @@ static inline void WriteVertexColor(const u8 r, const u8 g, const u8 b, const u8
 /**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
- * @note Match: 100% (fuzzy) 0 (objcmp) 0 (rawdiff)
+ * @note Match: 100%
  *
  * Draws the save slot select screen: a vertical gradient over the whole
  * screen, the scrolling tiled background, the four slots

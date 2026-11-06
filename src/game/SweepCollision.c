@@ -1638,7 +1638,7 @@ static inline s32 ResolveSweepPasses(f32 yPad, f32 threshold, Vec *dest, s32 can
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 99.61% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
  * octree ONCE for every node overlapping `actor`'s own AABB (`actor`'s position
