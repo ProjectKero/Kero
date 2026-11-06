@@ -1865,7 +1865,7 @@ static inline f32 SweepContactTime(f32 nX, f32 nZ, f32 refOffX, f32 refOffZ, f32
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 99.85% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
  * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
@@ -1923,12 +1923,12 @@ s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f
                 f32 invDist = FastInvSqrt(distSq);
                 f32 nX = -edgeZ * invLen;
                 f32 nZ = edgeX * invLen;
-                f32 pushScale = radius * invDist - kSegmentIntersectOne;
                 f32 dist = nX * dX + nZ * dZ;
+                f32 projRef = nX * (ref->pos.x - cur->x) + nZ * (ref->pos.z - cur->z);
 
-                *outT = SweepContactTime(nX, nZ, ref->pos.x - cur->x, ref->pos.z - cur->z, dist, radius);
-                p->x += dX * pushScale;
-                p->z += dZ * pushScale;
+                *outT = (projRef - radius) / (projRef - dist);
+                p->x += dX * (radius * invDist - kSegmentIntersectOne);
+                p->z += dZ * (radius * invDist - kSegmentIntersectOne);
                 return 1;
             }
         } else if (proj > distSq) {
