@@ -12,11 +12,21 @@ struct Actor;
 typedef enum FrozoState {
     FROZO_STATE_IDLE = 0,             /* waits for a standing frog; with no player, starts an idle animation after 8 seconds */
     FROZO_STATE_RESET = 1,            /* back to animation 0 with the model solid, then IDLE */
-    FROZO_STATE_GRAB_ANIM = 2,        /* the grab animation plays; at its end event 2 */
+    FROZO_STATE_GRAB_ANIM = 2,        /* the grab animation plays; at its end FROZO_EVENT_SWING */
     FROZO_STATE_SWING = 3,            /* TickFrozoSwing */
     FROZO_STATE_WAIT_PLAYER_GONE = 4, /* then RESET */
     FROZO_STATE_IDLE_ANIM = 5         /* a randomly picked idle animation plays; at its end back to IDLE */
 } FrozoState;
+
+/* The message a frozo passes its model's event script (StartKeroEvent's last argument). */
+typedef enum FrozoEvent {
+    FROZO_EVENT_GRAB = 1,       /* it grabs the standing frog */
+    FROZO_EVENT_SWING = 2,      /* the grab animation is over: the swing starts */
+    FROZO_EVENT_SWING_1000 = 3, /* swing animation frame 1000 */
+    FROZO_EVENT_SWING_2000 = 4, /* swing animation frame 2000 */
+    FROZO_EVENT_SWING_3000 = 5, /* swing animation frame 3000: the frog is let go (with the release sound) */
+    FROZO_EVENT_THROWN = 7      /* the frog has been thrown */
+} FrozoEvent;
 
 /* Actor.extraData of ACTOR_CODE_FROZO (SpawnFrozo, ticked by TickFrozo). */
 typedef struct FrozoExtraData {

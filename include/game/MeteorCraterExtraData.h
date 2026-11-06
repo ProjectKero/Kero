@@ -22,11 +22,22 @@
  * marker in and fires the frog out. */
 typedef enum MeteorCraterState {
     METEOR_CRATER_STATE_WAITING = 0,   /* waits for the standing player to come within the radius */
-    METEOR_CRATER_STATE_PULL_IN = 1,   /* the marker is pulled in; timed events 1 to 4 */
+    METEOR_CRATER_STATE_PULL_IN = 1,   /* the marker is pulled in; METEOR_CRATER_EVENT_PULL_IN_1S to _END */
     METEOR_CRATER_STATE_LAUNCH = 2,    /* shows the marker again, then launches the held player */
-    METEOR_CRATER_STATE_EVENT_6 = 3,   /* runs event 6 */
+    METEOR_CRATER_STATE_EVENT_6 = 3,   /* runs METEOR_CRATER_EVENT_LAUNCHED */
     METEOR_CRATER_STATE_RESET = 4      /* back to WAITING (also the state after Init) */
 } MeteorCraterState;
+
+/* The message a meteor crater passes its event script (StartKeroEvent's last argument). */
+typedef enum MeteorCraterEvent {
+    METEOR_CRATER_EVENT_GRAB = 0,        /* it takes hold of the resting player */
+    METEOR_CRATER_EVENT_PULL_IN_1S = 1,  /* one second into the pull-in */
+    METEOR_CRATER_EVENT_PULL_IN_2S = 2,  /* two seconds in */
+    METEOR_CRATER_EVENT_PULL_IN_3S = 3,  /* three seconds in */
+    METEOR_CRATER_EVENT_PULL_IN_END = 4, /* four seconds: the pull-in is over (with the launch sound) */
+    METEOR_CRATER_EVENT_LAUNCH = 5,      /* the hold flag is set: the marker hides and the launch starts */
+    METEOR_CRATER_EVENT_LAUNCHED = 6     /* the player has been launched */
+} MeteorCraterEvent;
 
 /* A Meteor Crater (code 0x2D, Hypnotron): the eye-marked pad under a floating
  * meteor. A frog that lands within `radius` is held (the Super-Whack event),

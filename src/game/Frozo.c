@@ -135,7 +135,7 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
         ResetWalkerForLaunch(target, 0, speed, -DEG_TO_RAD(55.0f));
 
         rec->target = NULL;
-        StartActorEvent(rec->model, 7);
+        StartActorEvent(rec->model, FROZO_EVENT_THROWN);
         rec->model->flags &= ~ACTOR_FLAG_SOLID;
         rec->state = FROZO_STATE_WAIT_PLAYER_GONE;
         g_levelData->flags &= ~(LEVEL_FLAG_FOLLOW_CAMERA | LEVEL_FLAG_REBOUND_CAMERA);
@@ -154,19 +154,19 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
             }
         }
 
-        StartActorEvent(rec->model, 5);
+        StartActorEvent(rec->model, FROZO_EVENT_SWING_3000);
         PlayUISound(SFX_HOLD_RELEASE);
         rec->swingEvents |= FROZO_SWING_EVENT_3000;
         PlayUISound(SFX_FROZO_SWING);
     }
 
     if (ownerExtra->animTime >= 1000 && !(rec->swingEvents & FROZO_SWING_EVENT_1000)) {
-        StartActorEvent(rec->model, 3);
+        StartActorEvent(rec->model, FROZO_EVENT_SWING_1000);
         rec->swingEvents |= FROZO_SWING_EVENT_1000;
     }
 
     if (ownerExtra->animTime >= 2000 && !(rec->swingEvents & FROZO_SWING_EVENT_2000)) {
-        StartActorEvent(rec->model, 4);
+        StartActorEvent(rec->model, FROZO_EVENT_SWING_2000);
         rec->swingEvents |= FROZO_SWING_EVENT_2000;
     }
     return 0;
@@ -197,7 +197,7 @@ static inline void TickFrozoIdle(Scene *scene, Actor *actor, FrozoExtraData *ext
         s32 result = TryFrozoGrab(actor, target);
 
         if (result != 0) {
-            StartActorEvent(extra->model, 1);
+            StartActorEvent(extra->model, FROZO_EVENT_GRAB);
             GrabFrog(target, -1, 1);
             extra->timer = 0.0f;
         }
@@ -234,7 +234,7 @@ static inline void TickFrozoGrabAnim(Scene *scene, Actor *actor, FrozoExtraData 
     if (ownerExtra->animIndex == 4) {
         ownerExtra->flags |= MODEL_ANIM_HOLD;
         if (ownerExtra->flags & MODEL_ANIM_DONE) {
-            StartActorEvent(extra->model, 2);
+            StartActorEvent(extra->model, FROZO_EVENT_SWING);
             SetFrozoAnim(ownerExtra, 5, extra, FROZO_STATE_SWING);
         }
     }

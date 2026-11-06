@@ -240,7 +240,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
             body->state = TINY_TEE_STATE_WAIT_LEAVE;
             nextBody->state = TINY_TEE_STATE_HOLDING;
             nextBody->armed = 1;
-            StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 2);
+            StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, TINY_TEE_EVENT_PASS_ON);
             if (g_actorCode07Sfx == NULL) {
                 g_actorCode07Sfx = SpawnSfxEmitterActor(SFX_TINY_TEE_HOLD_LOOP, player, 20.0f);
             }
@@ -300,7 +300,7 @@ static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *b
         g_actorCode07Sfx = NULL;
     }
     g_actorCode07ActiveBody = NULL;
-    StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 3);
+    StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, TINY_TEE_EVENT_THROWN);
 }
 
 /**
@@ -338,7 +338,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
                         PlaySfxAtPositionB(SFX_TINY_TEE_STEP_ON, &actor->pos, 20.0f);
                         g_actorCode07ActiveBody = body;
                         body->eventClock = 0.0f;
-                        StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 1);
+                        StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, TINY_TEE_EVENT_STEP_ON);
                     }
                 }
             }
@@ -354,7 +354,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
             body->restTimer = body->restTimer - scene->frameDt;
             if (!(body->restTimer > 0.0f)) {
                 body->state = TINY_TEE_STATE_WAIT_LEAVE;
-                StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 4);
+                StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, TINY_TEE_EVENT_REST_OVER);
             }
             break;
         case TINY_TEE_STATE_WAIT_LEAVE: {
@@ -378,7 +378,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
         body->eventClock += scene->frameDt;
         if (body->eventClock >= 1.0f) {
             body->eventClock -= 1.0f;
-            StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 5);
+            StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, TINY_TEE_EVENT_TICK);
         }
     }
     return 0;

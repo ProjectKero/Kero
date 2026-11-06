@@ -14,6 +14,15 @@ typedef enum TinyTeeState {
     TINY_TEE_STATE_WAIT_LEAVE = 4  /* waits for the player to leave before it can take it again */
 } TinyTeeState;
 
+/* The message a tiny tee passes its event script (StartKeroFiberAt's last argument). */
+typedef enum TinyTeeEvent {
+    TINY_TEE_EVENT_STEP_ON = 1,   /* the player steps on it and is taken */
+    TINY_TEE_EVENT_PASS_ON = 2,   /* the player reaches the next tee, which takes it */
+    TINY_TEE_EVENT_THROWN = 3,    /* the player is thrown */
+    TINY_TEE_EVENT_REST_OVER = 4, /* the rest after the throw is over */
+    TINY_TEE_EVENT_TICK = 5       /* every second while it is the active tee */
+} TinyTeeEvent;
+
 /* The part of the extra data of a code 7 actor (made by InitTinyTee)
  * from +0x1C. Offsets in the comments are from the start of the body. Only
  * the fields the code touches are named. */
@@ -28,7 +37,7 @@ typedef struct TinyTeeBody {
     u8 paused;                    /* 0x16: nonzero freezes the phases (Increment/ResumeTinyTee) */
     u8 armed;                     /* 0x17 */
     u8 used;                      /* 0x18 */
-    f32 eventClock;               /* 0x1C: while it is the active tee, starts event 5 every second it counts */
+    f32 eventClock;               /* 0x1C: while it is the active tee, starts TINY_TEE_EVENT_TICK every second it counts */
     f32 restTimer;                /* 0x20: seconds of state 3's rest after a throw */
     f32 swell;                    /* 0x24: 0-1, how far it has swollen with the player near (scale.y = 1 + swell^2) */
     f32 unused28;                 /* 0x28: set to a random 0-120 by InitTinyTee, never read */

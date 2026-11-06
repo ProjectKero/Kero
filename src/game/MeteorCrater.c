@@ -129,7 +129,7 @@ static inline void TickMeteorCraterWaiting(Scene *scene, Actor *actor, MeteorCra
             Actor *center = extra->meteor;
             f32 radius = extra->radius;
             if (DistSqXZ(&player->pos, &center->pos) < radius * radius) {
-                StartActorEventFiber(actor, 0, &extra->event);
+                StartActorEventFiber(actor, METEOR_CRATER_EVENT_GRAB, &extra->event);
                 extra->marker->flags &= ~ACTOR_FLAG_HIDDEN;
                 actor->pos.x = 100.0f;
                 actor->pos.y = 100.0f;
@@ -149,7 +149,7 @@ static inline void TickMeteorCraterWaiting(Scene *scene, Actor *actor, MeteorCra
 static inline void TickMeteorCraterPullIn(Scene *scene, Actor *actor, MeteorCraterExtraData *extra) {
     extra->timer += scene->frameDt;
     if (extra->timer >= 4.0f) {
-        StartMeteorCraterStep(actor, 4, extra, METEOR_CRATER_STATE_LAUNCH);
+        StartMeteorCraterStep(actor, METEOR_CRATER_EVENT_PULL_IN_END, extra, METEOR_CRATER_STATE_LAUNCH);
         PlaySfxAtPositionB(SFX_METEOR_CRATER_LAUNCH, &extra->marker->pos, 50.0f);
     } else {
         if (extra->timer > 3.0f) {
@@ -160,13 +160,13 @@ static inline void TickMeteorCraterPullIn(Scene *scene, Actor *actor, MeteorCrat
             ScaleAddVec(&extra->marker->pos, &dir, dist * ease, &extra->from);
         }
         if (1.0f < extra->timer && !(extra->flags & METEOR_CRATER_FLAG_EVENT_1_RAN)) {
-            StartActorEvent(actor, 1);
+            StartActorEvent(actor, METEOR_CRATER_EVENT_PULL_IN_1S);
             extra->flags |= METEOR_CRATER_FLAG_EVENT_1_RAN;
         } else if (2.0f < extra->timer && !(extra->flags & METEOR_CRATER_FLAG_EVENT_2_RAN)) {
-            StartActorEvent(actor, 2);
+            StartActorEvent(actor, METEOR_CRATER_EVENT_PULL_IN_2S);
             extra->flags |= METEOR_CRATER_FLAG_EVENT_2_RAN;
         } else if (3.0f < extra->timer && !(extra->flags & METEOR_CRATER_FLAG_EVENT_3_RAN)) {
-            StartActorEvent(actor, 3);
+            StartActorEvent(actor, METEOR_CRATER_EVENT_PULL_IN_3S);
             extra->flags |= METEOR_CRATER_FLAG_EVENT_3_RAN;
         }
     }
@@ -201,7 +201,7 @@ static inline void TickMeteorCraterLaunch(Scene *scene, Actor *actor, MeteorCrat
         extra->held = NULL;
         extra->state = METEOR_CRATER_STATE_EVENT_6;
     } else if (flags & 1) {
-        StartActorEventFiber(actor, 5, &extra->event);
+        StartActorEventFiber(actor, METEOR_CRATER_EVENT_LAUNCH, &extra->event);
         extra->marker->flags |= ACTOR_FLAG_HIDDEN;
         extra->flags &= ~GRABBER_FLAG_HOLDING;
         extra->flags |= METEOR_CRATER_FLAG_LAUNCHING;
@@ -245,7 +245,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         TickMeteorCraterLaunch(scene, actor, extra);
         break;
     case METEOR_CRATER_STATE_EVENT_6:
-        StartMeteorCraterStep(actor, 6, extra, METEOR_CRATER_STATE_RESET);
+        StartMeteorCraterStep(actor, METEOR_CRATER_EVENT_LAUNCHED, extra, METEOR_CRATER_STATE_RESET);
         break;
     case METEOR_CRATER_STATE_RESET:
         TickMeteorCraterReset(scene, actor, extra);
