@@ -2029,22 +2029,12 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *
         if (ledge != NULL
             && ledge->normal.y <= 0.70710677f
             && ledgeDist < 0.5f) {
-            MotionSweep *marker;
-            f32 speed;
-
             obj->moveDir.x = ledge->normal.x;
             obj->moveDir.y = 0.0f;
             obj->moveDir.z = ledge->normal.z;
             NormalizeVec3(&obj->moveDir);
 
-            speed = 0.5f * MTRandomFloat() + 0.5f;
-            marker = obj->sweep;
-            marker->angle = 0.0f;
-            marker->speed = CalcProjectileSpeed(speed, 0.0f, obj->scale);
-            marker->anchor = obj->moveDir;
-            marker->origin = actor->pos;
-            marker->sideAccel = 0.0f;
-            if (TryCollectMotionSweep(marker)) {
+            if (LaunchSwingSweep(actor, obj, 0.5f * MTRandomFloat() + 0.5f, 0.0f)) {
                 SetMovementPose(actor, MOVEMENT_POSE_LAUNCH);
                 return 1;
             }
@@ -2884,18 +2874,6 @@ void UpdateSwingRotationMovementState(Actor *actor, ModelExtraData *obj, f32 dt)
     ProbeForWall(actor, obj);
 }
 
-/* Launches the walker's motion sweep at `angle` over `radius`; nonzero when
- * the sweep found a landing. */
-static inline s32 LaunchSwingSweep(Actor *actor, ModelExtraData *obj, f32 radius, f32 angle) {
-    MotionSweep *marker = obj->sweep;
-
-    marker->angle = angle;
-    marker->speed = CalcProjectileSpeed(radius, angle, obj->scale);
-    marker->anchor = obj->moveDir;
-    marker->origin = actor->pos;
-    marker->sideAccel = 0.0f;
-    return TryCollectMotionSweep(marker);
-}
 
 /**
  * @note Address: 0x800191D4
