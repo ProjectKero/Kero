@@ -4294,7 +4294,11 @@ static inline void PushOutOfWallAhead(Actor *actor, ModelExtraData *obj) {
 
 /* AlignActorToMotion with TurnActorAttachPointsToward written out.
  * Artificial: the turn is one inline level shallower than in the shared
- * helper, kept for register allocation (DispatchActorMovementState's track step). */
+ * helper, kept for register allocation (UpdateDescendProbingMovementState).
+ * The PS2 build calls its one out-of-line AlignActorToMotion there, as from
+ * every other state. Flattening the shared helper instead matches here but
+ * breaks UpdateJumpToFlyMovementState and
+ * UpdateTrajectoryFallbackSearchMovementState. */
 static inline void AlignActorToMotionDirect(Actor *actor, ModelExtraData *obj) {
     AttachPointSpan span;
     Mtx44 rotMtx;
@@ -4309,6 +4313,118 @@ static inline void AlignActorToMotionDirect(Actor *actor, ModelExtraData *obj) {
         AxisAngleToMtx44(rotMtx, &span.from, ArcCosPoly(DotVec(&span.dir, &span.to)));
         TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
     }
+}
+
+/* Snaps the actor onto the item icon's attach points unless the icon is
+ * disabled. One out-of-line function in the PS2 build, called from both sites. */
+static inline void SnapToItemIcon(Actor *actor) {
+    Actor *partner = GetItemIcon();
+
+    if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
+        SnapToAttachPoints(actor, partner);
+    }
+}
+
+/* DispatchActorMovementState, MOVEMENT_POSE_IDLE / MOVEMENT_POSE_RESTED. */
+static inline void UpdateIdleMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+    AdvanceAnimTimerAndEvaluate(actor, dt);
+    RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
+}
+
+/* DispatchActorMovementState, MOVEMENT_POSE_CATAPULT_READY. */
+static inline void UpdateCatapultReadyMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+    extra->lavaBounces = 0;
+    RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
+}
+
+/* DispatchActorMovementState, MOVEMENT_POSE_DESCEND_PROBING: steps along the
+ * track, turns toward the motion and probes the ground ahead. */
+static inline void UpdateDescendProbingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+    Vec *node;
+    s32 atEnd;
+    Vec pos;
+    void *hitOut;
+    s32 kind;
+
+    node = AdvanceTrackCursor(actor, extra, dt, &atEnd);
+
+    pos = *node;
+    actor->pos = pos;
+
+    AlignActorToMotionDirect(actor, extra);
+
+    kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
+    switch (kind) {
+    case 2:
+        if (!(extra->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF) && GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
+            SetMovementPose(actor, MOVEMENT_POSE_DESCEND_WINDOW);
+            goto turn;
+        }
+        /* fallthrough */
+    case 3:
+        SetMovementPose(actor, MOVEMENT_POSE_DESCEND_BLEND);
+    turn:
+        NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
+        CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
+        actor->rot[1] = g_unitAxes[1];
+        break;
+    }
+}
+
+/* DispatchActorMovementState, MOVEMENT_POSE_PATH_REPLAY. */
+static inline void UpdatePathReplayMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+    MotionSweep *track = extra->sweep;
+    u16 cursor = track->pathCursor;
+    Vec *nodes = (Vec *) track->path->data;
+
+    if (cursor >= extra->replayPathEnd) {
+        actor->pos = extra->replayEndPos;
+        extra->pose = MOVEMENT_POSE_CARRIED;
+        return;
+    }
+
+    actor->pos = nodes[cursor];
+    track->pathCursor += 2;
+
+    AlignActorToTrackSegment(actor, extra);
+}
+
+/* DispatchActorMovementState, MOVEMENT_POSE_ACTION_ANIM. */
+static inline void UpdateActionAnimMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+    Vec moved;
+
+    AdvanceAnimTimerAndEvaluate(actor, dt);
+
+    ScaleAddVec(&moved, &actor->rot[1], extra->rootDelta.z, &actor->pos);
+    ScaleAddVec(&moved, &actor->rot[2], extra->rootDelta.y, &moved);
+    actor->pos = moved;
+
+    if (extra->flags & MODEL_ANIM_DONE) {
+        SetMovementPose(actor, extra->prevPose);
+    }
+
+    PushOutOfWallAhead(actor, extra);
+}
+
+/* Adds `dist` to the player's distance tallies (the swing tally too while
+ * rotating through a swing). The PS2 build has this and TallyDistanceMoved
+ * inline in the dispatcher, so the split is a guess; it is the one that
+ * numbers `dist` as retail does. */
+static inline void AddDistanceMoved(ModelExtraData *extra, f32 dist) {
+    if (dist > kFloatEpsilon) {
+        AddPlayerSlotFloatDelta(0, dist);
+        if (extra->pose == MOVEMENT_POSE_SWING_ROTATE) {
+            AddPlayerSlotFloatDelta(1, dist);
+        }
+    }
+}
+
+/* Adds the flat distance the actor moved this frame to the player's tallies. */
+static inline void TallyDistanceMoved(Actor *actor, ModelExtraData *extra) {
+    Vec delta;
+
+    SubVecXZ(&delta, &actor->pos, &extra->prevPos);
+    AddDistanceMoved(extra, ComputeXZDistance(&delta.x));
 }
 
 /**
@@ -4328,7 +4444,8 @@ static inline void AlignActorToMotionDirect(Actor *actor, ModelExtraData *obj) {
  * icon's attach points unless the icon is disabled, then returns
  * immediately (never reaching the switch below).
  *
- * Otherwise, dispatches on `extra->pose`. Cases 0/4 tick the anim clock
+ * Otherwise, dispatches on `extra->pose`, one helper per state as in the PS2
+ * build (its dispatcher calls them out of line). Cases 0/4 tick the anim clock
  * and reset a pending "reduce accuracy" flag. Cases 16 and 5 each
  * independently re-derive the same "advance to next trajectory node,
  * cross-product-rotate `actor->rot` if the delta clears a threshold,
@@ -4361,13 +4478,7 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
             RestoreActorSnapshot(&g_levelData->fallbackSnapshot, actor, extra);
         }
 
-        {
-            Actor *partner = GetItemIcon();
-
-            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
-                SnapToAttachPoints(actor, partner);
-            }
-        }
+        SnapToItemIcon(actor);
         return;
     }
 
@@ -4377,8 +4488,7 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     switch (extra->pose) {
     case MOVEMENT_POSE_IDLE:
     case MOVEMENT_POSE_RESTED:
-        AdvanceAnimTimerAndEvaluate(actor, dt);
-        RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
+        UpdateIdleMovementState(actor, extra, dt);
         if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {
             g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;
         }
@@ -4415,38 +4525,9 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
         UpdateGroundLedgeProbeMovementState(actor, extra, dt);
         break;
 
-    case 16: {
-        Vec *node;
-        s32 atEnd;
-        Vec pos;
-        void *hitOut;
-        s32 kind;
-
-        node = AdvanceTrackCursor(actor, extra, dt, &atEnd);
-
-        pos = *node;
-        actor->pos = pos;
-
-        AlignActorToMotionDirect(actor, extra);
-
-        kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
-        switch (kind) {
-        case 2:
-            if (!(extra->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF) && GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
-                SetMovementPose(actor, MOVEMENT_POSE_DESCEND_WINDOW);
-                goto turn;
-            }
-            /* fallthrough */
-        case 3:
-            SetMovementPose(actor, MOVEMENT_POSE_DESCEND_BLEND);
-        turn:
-            NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
-            CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
-            actor->rot[1] = g_unitAxes[1];
-            break;
-        }
+    case MOVEMENT_POSE_DESCEND_PROBING:
+        UpdateDescendProbingMovementState(actor, extra, dt);
         break;
-    }
 
     case MOVEMENT_POSE_DESCEND_BLEND:
         UpdateYBlendMovementState(actor, extra, dt);
@@ -4469,31 +4550,16 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
         break;
 
     case MOVEMENT_POSE_CATAPULT_READY:
-        extra->lavaBounces = 0;
-        RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
+        UpdateCatapultReadyMovementState(actor, extra, dt);
         break;
 
     case MOVEMENT_POSE_CATAPULT_STRIKE:
         UpdateStrikeTrajectoryMovementState(actor, extra, dt);
         break;
 
-    case 5: {
-        MotionSweep *track = extra->sweep;
-        u16 cursor = track->pathCursor;
-        Vec *nodes = (Vec *) track->path->data;
-
-        if (cursor >= extra->replayPathEnd) {
-            actor->pos = extra->replayEndPos;
-            extra->pose = MOVEMENT_POSE_CARRIED;
-            break;
-        }
-
-        actor->pos = nodes[cursor];
-        track->pathCursor += 2;
-
-        AlignActorToTrackSegment(actor, extra);
+    case MOVEMENT_POSE_PATH_REPLAY:
+        UpdatePathReplayMovementState(actor, extra, dt);
         break;
-    }
 
     case MOVEMENT_POSE_CONVEYOR:
         UpdateConveyorBeltMovementState(actor, extra, dt);
@@ -4512,26 +4578,9 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
         UpdateGroundProbeMovementState(actor, extra, dt);
         break;
 
-    case 33: {
-        f32 wB, wA;
-        Vec moved;
-
-        AdvanceAnimTimerAndEvaluate(actor, dt);
-
-        wB = extra->rootDelta.z;
-        wA = extra->rootDelta.y;
-
-        ScaleAddVec(&moved, &actor->rot[1], wB, &actor->pos);
-        ScaleAddVec(&moved, &actor->rot[2], wA, &moved);
-        actor->pos = moved;
-
-        if (extra->flags & MODEL_ANIM_DONE) {
-            SetMovementPose(actor, extra->prevPose);
-        }
-
-        PushOutOfWallAhead(actor, extra);
+    case MOVEMENT_POSE_ACTION_ANIM:
+        UpdateActionAnimMovementState(actor, extra, dt);
         break;
-    }
     }
 
     if (g_resolvedCourseHandle.courseEventId != 0) {
@@ -4558,28 +4607,14 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     }
 
     if (extra->pose >= MOVEMENT_POSE_GRABBED) {
-        Vec delta;
-        f32 dist;
-
-        SubVecXZ(&delta, &actor->pos, &extra->prevPos);
-        dist = ComputeXZDistance(&delta.x);
-
-        if (dist > kFloatEpsilon) {
-            AddPlayerSlotFloatDelta(0, dist);
-            if (extra->pose == MOVEMENT_POSE_SWING_ROTATE) {
-                AddPlayerSlotFloatDelta(1, dist);
-            }
-        }
+        TallyDistanceMoved(actor, extra);
     }
 
     {
         if (g_levelData->playerStates[g_levelData->activePlayer].frog == actor) {
-            Actor *partner = GetItemIcon();
             s32 nudge = 0;
 
-            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
-                SnapToAttachPoints(actor, partner);
-            }
+            SnapToItemIcon(actor);
 
             switch (g_levelData->courseIndex) {
             case 0x14: {
