@@ -148,6 +148,12 @@ GXColor g_strokePlaySlotColors[8] = {
 };
 
 
+/* The turn-setup helpers below are plain statics that MWCC inlines into
+ * their big callers (the PS2 build keeps TurnPlayerTowardTarget and
+ * FitShotToTarget out of line, 0x147418/0x1470a4); the deferred inliner
+ * applies the size limit in force at the end of the file, so raise it for
+ * the whole file. */
+#pragma inline_max_size(10000)
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex);
 static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done);
@@ -2585,9 +2591,7 @@ s32 UpdateStrokePlayFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
 #include "game/FlyIntroCurve.h"
 
-#pragma inline_max_size(10000)
 /* The speed of a throw at the sweep's angle with the player's power. */
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec) {
     return CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
 }
-#pragma inline_max_size reset
