@@ -18,8 +18,8 @@
 #include "game/AmbientSoundChannelState.h"
 
 s8 g_volumeLevels[4] = {0, 60, 100, 127};
+/* Retail inlines this file five levels deep (ReleaseAmbientTrack). */
 #pragma inline_depth(5)
-#pragma inline_depth reset
 
 /**
  * @note Address: 0x800CD024
