@@ -41,7 +41,7 @@ typedef enum MovementPose {
     MOVEMENT_POSE_HOP_OUT = 20,         /* hops out of the liquid onto ground within reach */
     MOVEMENT_POSE_HOP_OUT_RISE = 21,    /* the rise of that hop */
     MOVEMENT_POSE_LANDING_SEARCH = 22,  /* walks its track looking for a surface to land on (script) */
-    MOVEMENT_POSE_WALL_SPLAT = 23,       /* splats against a wall or steep face and drops; against the hole's own edge it counts as success (frog in) */
+    MOVEMENT_POSE_HOLE_IN = 23,         /* has hit the hole's steep side and drops in: the frog-in event, sound and score (AnnounceFrogIn) */
     MOVEMENT_POSE_CONVEYOR = 24,        /* carried along by a conveyor belt */
     MOVEMENT_POSE_SKID = 25,            /* skids to a stop after losing its ground contact */
     MOVEMENT_POSE_SLIP_300 = 26,        /* slips along SURFACE_SLIPPERY_300 ground */

@@ -288,7 +288,7 @@ typedef struct PlayerState {
     f32 distances[2];        /* 0x90: AddPlayerSlotFloatDelta: [0] how far the frog has moved over the
                               * ground, [1] the part of that in pose 0x13 */
     s16 counts[3];           /* 0x98: AddPlayerSlotCounterDelta: [1] one per aim reaction (and Champion
-                              * swing hit), [2] one per fall off the course (the hazard sound) */
+                              * swing hit), [2] one per frog in the hole (AnnounceFrogIn) */
 } PlayerState; /* 0xA0 */
 
 /* The level session (state 2, 0x86B0 bytes, Z_Malloc'd by InitLevelState):
