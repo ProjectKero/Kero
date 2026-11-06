@@ -1045,25 +1045,29 @@ static inline f32 GetPullDepth(SlimyBody *body) {
 
 /* Sends the corner at `entry`: its position from `verts[entry[0]]`, sunk into
  * the dent, its normal index entry[0] and its texture-coordinate index entry[1]. */
-static inline void SendDentedUVCorner(ShapeSkinVertex *verts, u16 *entry, f32 centerX, f32 centerZ, f32 depth) {
-    WriteDentedPosition(&verts[entry[0]].pos, centerX, centerZ, depth);
-    GXNormal1x16(entry[0]);
-    GXTexCoord1x16(entry[1]);
-}
+#define SEND_DENTED_UV_CORNER(verts, entry, centerX, centerZ, depth)             \
+    do {                                                                          \
+        WriteDentedPosition(&(verts)[(entry)[0]].pos, centerX, centerZ, depth);   \
+        GXNormal1x16((entry)[0]);                                                 \
+        GXTexCoord1x16((entry)[1]);                                               \
+    } while (0)
 
-/* SendDentedUVCorner for corners without texture coordinates. */
-static inline void SendDentedCorner(ShapeSkinVertex *verts, u16 *entry, f32 centerX, f32 centerZ, f32 depth) {
-    WriteDentedPosition(&verts[entry[0]].pos, centerX, centerZ, depth);
-    GXNormal1x16(entry[0]);
-}
+/* SEND_DENTED_UV_CORNER for corners without texture coordinates. */
+#define SEND_DENTED_CORNER(verts, entry, centerX, centerZ, depth)                \
+    do {                                                                          \
+        WriteDentedPosition(&(verts)[(entry)[0]].pos, centerX, centerZ, depth);   \
+        GXNormal1x16((entry)[0]);                                                 \
+    } while (0)
 
-/* SendDentedUVCorner for vertices that carry their own texture coordinates:
- * one index, entry[0], for position, normal and texture coordinate. */
-static inline void SendDentedTexCorner(ShapeVertex *verts, u16 *entry, f32 centerX, f32 centerZ, f32 depth) {
-    WriteDentedPosition(&verts[entry[0]].pos, centerX, centerZ, depth);
-    GXNormal1x16(entry[0]);
-    GXTexCoord1x16(entry[0]);
-}
+/* SEND_DENTED_UV_CORNER for vertices that carry their own texture
+ * coordinates: one index, entry[0], for position, normal and texture
+ * coordinate. */
+#define SEND_DENTED_TEX_CORNER(verts, entry, centerX, centerZ, depth)            \
+    do {                                                                          \
+        WriteDentedPosition(&(verts)[(entry)[0]].pos, centerX, centerZ, depth);   \
+        GXNormal1x16((entry)[0]);                                                 \
+        GXTexCoord1x16((entry)[0]);                                               \
+    } while (0)
 
 /**
  * @note Address: 0x800343F8
@@ -1114,9 +1118,9 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
                 for (i = 0; i < triangleCount; i++) {
-                    SendDentedUVCorner(verts, &idx[0], centerX, centerZ, depth);
-                    SendDentedUVCorner(verts, &idx[2], centerX, centerZ, depth);
-                    SendDentedUVCorner(verts, &idx[4], centerX, centerZ, depth);
+                    SEND_DENTED_UV_CORNER(verts, &idx[0], centerX, centerZ, depth);
+                    SEND_DENTED_UV_CORNER(verts, &idx[2], centerX, centerZ, depth);
+                    SEND_DENTED_UV_CORNER(verts, &idx[4], centerX, centerZ, depth);
                     idx += 6;
                 }
                 GXEnd();
@@ -1124,10 +1128,10 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 for (i = 0; i < quadCount; i++) {
-                    SendDentedUVCorner(verts, &idx[0], centerX, centerZ, depth);
-                    SendDentedUVCorner(verts, &idx[2], centerX, centerZ, depth);
-                    SendDentedUVCorner(verts, &idx[4], centerX, centerZ, depth);
-                    SendDentedUVCorner(verts, &idx[6], centerX, centerZ, depth);
+                    SEND_DENTED_UV_CORNER(verts, &idx[0], centerX, centerZ, depth);
+                    SEND_DENTED_UV_CORNER(verts, &idx[2], centerX, centerZ, depth);
+                    SEND_DENTED_UV_CORNER(verts, &idx[4], centerX, centerZ, depth);
+                    SEND_DENTED_UV_CORNER(verts, &idx[6], centerX, centerZ, depth);
                     idx += 8;
                 }
                 GXEnd();
@@ -1141,9 +1145,9 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
                 for (i = 0; i < triangleCount; i++) {
-                    SendDentedCorner(verts, &stream[0], centerX, centerZ, depth);
-                    SendDentedCorner(verts, &stream[1], centerX, centerZ, depth);
-                    SendDentedCorner(verts, &stream[2], centerX, centerZ, depth);
+                    SEND_DENTED_CORNER(verts, &stream[0], centerX, centerZ, depth);
+                    SEND_DENTED_CORNER(verts, &stream[1], centerX, centerZ, depth);
+                    SEND_DENTED_CORNER(verts, &stream[2], centerX, centerZ, depth);
                     stream += 3;
                 }
                 GXEnd();
@@ -1151,10 +1155,10 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 for (i = 0; i < quadCount; i++) {
-                    SendDentedCorner(verts, &stream[0], centerX, centerZ, depth);
-                    SendDentedCorner(verts, &stream[1], centerX, centerZ, depth);
-                    SendDentedCorner(verts, &stream[2], centerX, centerZ, depth);
-                    SendDentedCorner(verts, &stream[3], centerX, centerZ, depth);
+                    SEND_DENTED_CORNER(verts, &stream[0], centerX, centerZ, depth);
+                    SEND_DENTED_CORNER(verts, &stream[1], centerX, centerZ, depth);
+                    SEND_DENTED_CORNER(verts, &stream[2], centerX, centerZ, depth);
+                    SEND_DENTED_CORNER(verts, &stream[3], centerX, centerZ, depth);
                     stream += 4;
                 }
                 GXEnd();
@@ -1176,9 +1180,9 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
         if ((s32) triangleCount > 0) {
             GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
             for (i = 0; i < triangleCount; i++) {
-                SendDentedTexCorner(verts, &indices[0], centerX, centerZ, depth);
-                SendDentedTexCorner(verts, &indices[1], centerX, centerZ, depth);
-                SendDentedTexCorner(verts, &indices[2], centerX, centerZ, depth);
+                SEND_DENTED_TEX_CORNER(verts, &indices[0], centerX, centerZ, depth);
+                SEND_DENTED_TEX_CORNER(verts, &indices[1], centerX, centerZ, depth);
+                SEND_DENTED_TEX_CORNER(verts, &indices[2], centerX, centerZ, depth);
                 indices += 3;
             }
             GXEnd();
@@ -1186,10 +1190,10 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
         if ((s32) quadCount > 0) {
             GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
             for (i = 0; i < quadCount; i++) {
-                SendDentedTexCorner(verts, &indices[0], centerX, centerZ, depth);
-                SendDentedTexCorner(verts, &indices[1], centerX, centerZ, depth);
-                SendDentedTexCorner(verts, &indices[2], centerX, centerZ, depth);
-                SendDentedTexCorner(verts, &indices[3], centerX, centerZ, depth);
+                SEND_DENTED_TEX_CORNER(verts, &indices[0], centerX, centerZ, depth);
+                SEND_DENTED_TEX_CORNER(verts, &indices[1], centerX, centerZ, depth);
+                SEND_DENTED_TEX_CORNER(verts, &indices[2], centerX, centerZ, depth);
+                SEND_DENTED_TEX_CORNER(verts, &indices[3], centerX, centerZ, depth);
                 indices += 4;
             }
             GXEnd();
