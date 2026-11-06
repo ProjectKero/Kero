@@ -94,6 +94,95 @@ static inline void StartElevatorStep(Actor *actor, s32 event, ElevatorExtraData 
     extra->state = next;
 }
 
+/* TickElevator, ELEVATOR_STATE_BOARDED. */
+static inline void TickElevatorBoarded(Scene *scene, Actor *actor, ElevatorExtraData *extra) {
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 3.0f) {
+        extra->voice = PlaySfx(SFX_ELEVATOR_RUN);
+        extra->timer = 0.0f;
+        extra->state = ELEVATOR_STATE_CARRYING;
+    }
+}
+
+/* TickElevator, ELEVATOR_STATE_CARRYING. */
+static inline void TickElevatorCarrying(Scene *scene, Actor *actor, ElevatorExtraData *extra) {
+    PlainMtx44 turn;
+    Vec offset;
+    Actor *held = extra->held;
+
+    extra->timer += scene->frameDt;
+    if (extra->timer >= extra->segmentTime) {
+        extra->timer = 0.0f;
+        extra->state = ELEVATOR_STATE_ARRIVED;
+        return;
+    }
+    LerpVec3(&actor->pos, &extra->waypoints[extra->cur], &extra->waypoints[extra->next], extra->timer / extra->segmentTime);
+    RotYToMtx44(turn.m, 0.5235988f * extra->timer);
+    RotateVectors(turn.m, &actor->rot[0], &extra->startBasis[0], 3);
+    RotatePoint(&offset, &extra->offset, turn.m);
+    AddVec(&held->pos, &offset, &actor->pos);
+    RotateVectors(turn.m, &held->rot[0], &extra->heldBasis[0], 3);
+}
+
+/* TickElevator, ELEVATOR_STATE_ARRIVED. */
+static inline void TickElevatorArrived(Scene *scene, Actor *actor, ElevatorExtraData *extra) {
+    StartActorEvent(actor, 1);
+    if (extra->voice != SND_ID_ERROR) {
+        KeyOffSfxVoice(extra->voice);
+    }
+    PlaySfxAtPositionB(SFX_ELEVATOR_STOP, &actor->pos, 40.0f);
+    extra->timer = 0.0f;
+    extra->state = ELEVATOR_STATE_UNLOAD_WAIT;
+}
+
+/* TickElevator, ELEVATOR_STATE_UNLOAD_WAIT. */
+static inline void TickElevatorUnloadWait(Scene *scene, Actor *actor, ElevatorExtraData *extra) {
+    PlainMtx44 launch;
+
+    extra->timer += scene->frameDt;
+    if (extra->timer >= 1.0f) {
+        Actor *held = extra->held;
+        MotionSweep *part;
+
+        part = ((ModelExtraData *) held->extraData)->sweep;
+
+        RotYToMtx44(launch.m, 3.1415927f * extra->launchAngle / 180.0f);
+        RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
+        ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
+        extra->held = NULL;
+        StartElevatorStep(actor, 2, extra, ELEVATOR_STATE_UNLOADED);
+    }
+}
+
+/* TickElevator, ELEVATOR_STATE_WAIT_PLAYER_GONE. */
+static inline void TickElevatorWaitPlayerGone(Scene *scene, Actor *actor, ElevatorExtraData *extra) {
+    if (g_levelData->player == NULL) {
+        extra->cur = -1;
+        extra->timer = 0.0f;
+        extra->state = ELEVATOR_STATE_NEXT_WAYPOINT;
+    }
+}
+
+/* TickElevator, ELEVATOR_STATE_NEXT_WAYPOINT. */
+static inline void TickElevatorNextWaypoint(Scene *scene, Actor *actor, ElevatorExtraData *extra) {
+    Vec delta;
+    s8 step = extra->cur + 1;
+
+    extra->cur = step;
+    if (step > extra->count) {
+        extra->cur = 0;
+    }
+    extra->next = extra->cur + 1;
+    if (extra->next >= extra->count) {
+        extra->next = 0;
+    }
+    SubVec(&delta, &extra->waypoints[extra->cur], &extra->waypoints[extra->next]);
+    extra->segmentTime = ComputeDistance3D(&delta.x) / extra->speed;
+    actor->pos = extra->waypoints[extra->cur];
+    extra->timer = 0.0f;
+    extra->state = ELEVATOR_STATE_WAITING;
+}
+
 /**
  * @note Address: 0x8008EEF4
  * @note Size: 0x444
@@ -117,10 +206,6 @@ static inline void StartElevatorStep(Actor *actor, s32 event, ElevatorExtraData 
  * the elevator to the waypoint and goes back to WAITING.
  */
 void TickElevator(Scene *scene, Actor *actor) {
-    PlainMtx44 turn;
-    PlainMtx44 launch;
-    Vec offset;
-    Vec delta;
     ElevatorExtraData *extra = actor->extraData;
 
     if (!(actor->flags & ACTOR_FLAG_STEPPABLE)) {
@@ -133,82 +218,26 @@ void TickElevator(Scene *scene, Actor *actor) {
     case ELEVATOR_STATE_WAITING:
         break;
     case ELEVATOR_STATE_BOARDED:
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 3.0f) {
-            extra->voice = PlaySfx(SFX_ELEVATOR_RUN);
-            extra->timer = 0.0f;
-            extra->state = ELEVATOR_STATE_CARRYING;
-        }
+        TickElevatorBoarded(scene, actor, extra);
         break;
-    case ELEVATOR_STATE_CARRYING: {
-        Actor *held = extra->held;
-
-        extra->timer += scene->frameDt;
-        if (extra->timer >= extra->segmentTime) {
-            extra->timer = 0.0f;
-            extra->state = ELEVATOR_STATE_ARRIVED;
-            break;
-        }
-        LerpVec3(&actor->pos, &extra->waypoints[extra->cur], &extra->waypoints[extra->next], extra->timer / extra->segmentTime);
-        RotYToMtx44(turn.m, 0.5235988f * extra->timer);
-        RotateVectors(turn.m, &actor->rot[0], &extra->startBasis[0], 3);
-        RotatePoint(&offset, &extra->offset, turn.m);
-        AddVec(&held->pos, &offset, &actor->pos);
-        RotateVectors(turn.m, &held->rot[0], &extra->heldBasis[0], 3);
+    case ELEVATOR_STATE_CARRYING:
+        TickElevatorCarrying(scene, actor, extra);
         break;
-    }
     case ELEVATOR_STATE_ARRIVED:
-        StartActorEvent(actor, 1);
-        if (extra->voice != SND_ID_ERROR) {
-            KeyOffSfxVoice(extra->voice);
-        }
-        PlaySfxAtPositionB(SFX_ELEVATOR_STOP, &actor->pos, 40.0f);
-        extra->timer = 0.0f;
-        extra->state = ELEVATOR_STATE_UNLOAD_WAIT;
+        TickElevatorArrived(scene, actor, extra);
         break;
     case ELEVATOR_STATE_UNLOAD_WAIT:
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 1.0f) {
-            MotionSweep *part;
-            Actor *held = extra->held;
-
-            part = ((ModelExtraData *) held->extraData)->sweep;
-
-            RotYToMtx44(launch.m, 3.1415927f * extra->launchAngle / 180.0f);
-            RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
-            ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
-            extra->held = NULL;
-            StartElevatorStep(actor, 2, extra, ELEVATOR_STATE_UNLOADED);
-        }
+        TickElevatorUnloadWait(scene, actor, extra);
         break;
     case ELEVATOR_STATE_UNLOADED:
         StartElevatorStep(actor, 3, extra, ELEVATOR_STATE_WAIT_PLAYER_GONE);
         break;
     case ELEVATOR_STATE_WAIT_PLAYER_GONE:
-        if (g_levelData->player == NULL) {
-            extra->cur = -1;
-            extra->timer = 0.0f;
-            extra->state = ELEVATOR_STATE_NEXT_WAYPOINT;
-        }
+        TickElevatorWaitPlayerGone(scene, actor, extra);
         break;
-    case ELEVATOR_STATE_NEXT_WAYPOINT: {
-        s8 step = extra->cur + 1;
-
-        extra->cur = step;
-        if (step > extra->count) {
-            extra->cur = 0;
-        }
-        extra->next = extra->cur + 1;
-        if (extra->next >= extra->count) {
-            extra->next = 0;
-        }
-        SubVec(&delta, &extra->waypoints[extra->cur], &extra->waypoints[extra->next]);
-        extra->segmentTime = ComputeDistance3D(&delta.x) / extra->speed;
-        actor->pos = extra->waypoints[extra->cur];
-        extra->timer = 0.0f;
-        extra->state = ELEVATOR_STATE_WAITING;
+    case ELEVATOR_STATE_NEXT_WAYPOINT:
+        TickElevatorNextWaypoint(scene, actor, extra);
         break;
-    }
     case ELEVATOR_STATE_UNUSED_8:
         break;
     }
