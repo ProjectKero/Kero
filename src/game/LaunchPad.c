@@ -295,6 +295,85 @@ static inline void HideLaunchPadBubbles(Actor *actor) {
     }
 }
 
+/* TickLaunchPad, LAUNCH_PAD_STATE_CLOSING. */
+static inline void TickLaunchPadClosing(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
+    if (!(actor->flags & ACTOR_FLAG_HAS_EVENT) || (ctx->event->waitFlags & KERO_WAIT_ENDED)) {
+        ctx->timer += scene->frameDt;
+        if (ctx->timer >= 0.1f * ctx->bubbleIndex && ctx->bubbleIndex < ctx->timer / 0.1f) {
+            if (ctx->bubbleIndex == 0) {
+                PlaySfxAtPositionB(SFX_LAUNCH_PAD_BUBBLES_START, &ctx->bubbles[ctx->bubbleIndex]->pos, 30.0f);
+            }
+            ResetBonusBubble(ctx->bubbles[ctx->bubbleIndex]);
+            ctx->bubbleIndex += 1;
+        }
+        if (ctx->bubbleIndex >= ctx->bubbleCount) {
+            ctx->timer = 0.0f;
+            ctx->state = LAUNCH_PAD_STATE_SEQUENCE;
+        }
+    }
+}
+
+/* TickLaunchPad, LAUNCH_PAD_STATE_SEQUENCE. */
+static inline void TickLaunchPadSequence(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
+    ctx->timer += scene->frameDt;
+    if (1.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_1_RAN)) {
+        StartActorEvent(actor, 1);
+        ctx->flags |= LAUNCH_PAD_FLAG_EVENT_1_RAN;
+    } else if (2.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_2_RAN)) {
+        StartActorEvent(actor, 2);
+        ctx->flags |= LAUNCH_PAD_FLAG_EVENT_2_RAN;
+    } else if (3.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_3_RAN)) {
+        StartActorEvent(actor, 3);
+        ctx->flags |= LAUNCH_PAD_FLAG_EVENT_3_RAN;
+    } else if (4.0f < ctx->timer) {
+        StartActorEvent(actor, 4);
+        PlaySfxAtPositionB(SFX_LAUNCH_PAD_FINISH, &actor->pos, 20.0f);
+        ctx->timer = 0.0f;
+        ctx->state = LAUNCH_PAD_STATE_LOAD;
+    }
+}
+
+/* TickLaunchPad, LAUNCH_PAD_STATE_LOAD. */
+static inline void TickLaunchPadLoad(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
+    Actor *held = ctx->held;
+
+    StartActorEvent(actor, 5);
+    ctx->dist = 0.0f;
+    PlaySfxAtPositionB(SFX_HIT_BOMB_LAUNCH_PAD_UFO, &actor->pos, 40.0f);
+    held->pos = actor->pos;
+    ctx->timer = 0.0f;
+    ctx->state = LAUNCH_PAD_STATE_AIM_AND_FIRE;
+}
+
+/* TickLaunchPad, LAUNCH_PAD_STATE_LET_GO. */
+static inline void TickLaunchPadLetGo(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
+    ctx->timer += scene->frameDt;
+    if (ctx->timer >= 0.3f) {
+        ctx->held = NULL;
+        ctx->timer = 0.0f;
+        ctx->state = LAUNCH_PAD_STATE_WAIT_PLAYER_GONE;
+    }
+}
+
+/* TickLaunchPad, LAUNCH_PAD_STATE_WAIT_PLAYER_GONE. */
+static inline void TickLaunchPadWaitPlayerGone(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
+    if (g_levelData->player == NULL) {
+        StartLaunchPadStep(actor, 8, ctx, LAUNCH_PAD_STATE_RESET);
+    }
+}
+
+/* TickLaunchPad, LAUNCH_PAD_STATE_RESET. */
+static inline void TickLaunchPadReset(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
+    ctx->timer = 0.0f;
+    ctx->event = NULL;
+    ctx->flags &= ~(LAUNCH_PAD_FLAG_EVENT_1_RAN | LAUNCH_PAD_FLAG_EVENT_2_RAN | LAUNCH_PAD_FLAG_EVENT_3_RAN);
+    ctx->flags |= LAUNCH_PAD_FLAG_AIM_DONE;
+    ctx->bubbleIndex = 0;
+    ctx->timer = 0.0f;
+    ctx->state = LAUNCH_PAD_STATE_WAITING;
+    HideLaunchPadBubbles(actor);
+}
+
 /**
  * @note Address: 0x8008DF74
  * @note Size: 0x40C
@@ -320,75 +399,25 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         LaunchPadCatchPlayer(scene, actor, ctx);
         break;
     case LAUNCH_PAD_STATE_CLOSING:
-        if (!(actor->flags & ACTOR_FLAG_HAS_EVENT) || (ctx->event->waitFlags & KERO_WAIT_ENDED)) {
-            ctx->timer += scene->frameDt;
-            if (ctx->timer >= 0.1f * ctx->bubbleIndex && ctx->bubbleIndex < ctx->timer / 0.1f) {
-                if (ctx->bubbleIndex == 0) {
-                    PlaySfxAtPositionB(SFX_LAUNCH_PAD_BUBBLES_START, &ctx->bubbles[ctx->bubbleIndex]->pos, 30.0f);
-                }
-                ResetBonusBubble(ctx->bubbles[ctx->bubbleIndex]);
-                ctx->bubbleIndex += 1;
-            }
-            if (ctx->bubbleIndex >= ctx->bubbleCount) {
-                ctx->timer = 0.0f;
-                ctx->state = LAUNCH_PAD_STATE_SEQUENCE;
-            }
-        }
+        TickLaunchPadClosing(scene, actor, ctx);
         break;
     case LAUNCH_PAD_STATE_SEQUENCE:
-        ctx->timer += scene->frameDt;
-        if (1.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_1_RAN)) {
-            StartActorEvent(actor, 1);
-            ctx->flags |= LAUNCH_PAD_FLAG_EVENT_1_RAN;
-        } else if (2.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_2_RAN)) {
-            StartActorEvent(actor, 2);
-            ctx->flags |= LAUNCH_PAD_FLAG_EVENT_2_RAN;
-        } else if (3.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_3_RAN)) {
-            StartActorEvent(actor, 3);
-            ctx->flags |= LAUNCH_PAD_FLAG_EVENT_3_RAN;
-        } else if (4.0f < ctx->timer) {
-            StartActorEvent(actor, 4);
-            PlaySfxAtPositionB(SFX_LAUNCH_PAD_FINISH, &actor->pos, 20.0f);
-            ctx->timer = 0.0f;
-            ctx->state = LAUNCH_PAD_STATE_LOAD;
-        }
+        TickLaunchPadSequence(scene, actor, ctx);
         break;
-    case LAUNCH_PAD_STATE_LOAD: {
-        Actor *held = ctx->held;
-
-        StartActorEvent(actor, 5);
-        ctx->dist = 0.0f;
-        PlaySfxAtPositionB(SFX_HIT_BOMB_LAUNCH_PAD_UFO, &actor->pos, 40.0f);
-        held->pos = actor->pos;
-        ctx->timer = 0.0f;
-        ctx->state = LAUNCH_PAD_STATE_AIM_AND_FIRE;
+    case LAUNCH_PAD_STATE_LOAD:
+        TickLaunchPadLoad(scene, actor, ctx);
         break;
-    }
     case LAUNCH_PAD_STATE_AIM_AND_FIRE:
         LaunchPadAimAndFire(scene, actor, ctx);
         break;
     case LAUNCH_PAD_STATE_LET_GO:
-        ctx->timer += scene->frameDt;
-        if (ctx->timer >= 0.3f) {
-            ctx->held = NULL;
-            ctx->timer = 0.0f;
-            ctx->state = LAUNCH_PAD_STATE_WAIT_PLAYER_GONE;
-        }
+        TickLaunchPadLetGo(scene, actor, ctx);
         break;
     case LAUNCH_PAD_STATE_WAIT_PLAYER_GONE:
-        if (g_levelData->player == NULL) {
-            StartLaunchPadStep(actor, 8, ctx, LAUNCH_PAD_STATE_RESET);
-        }
+        TickLaunchPadWaitPlayerGone(scene, actor, ctx);
         break;
     case LAUNCH_PAD_STATE_RESET:
-        ctx->timer = 0.0f;
-        ctx->event = NULL;
-        ctx->flags &= ~(LAUNCH_PAD_FLAG_EVENT_1_RAN | LAUNCH_PAD_FLAG_EVENT_2_RAN | LAUNCH_PAD_FLAG_EVENT_3_RAN);
-        ctx->flags |= LAUNCH_PAD_FLAG_AIM_DONE;
-        ctx->bubbleIndex = 0;
-        ctx->timer = 0.0f;
-        ctx->state = LAUNCH_PAD_STATE_WAITING;
-        HideLaunchPadBubbles(actor);
+        TickLaunchPadReset(scene, actor, ctx);
         break;
     }
 }

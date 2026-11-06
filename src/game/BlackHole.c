@@ -300,6 +300,89 @@ static inline void ShowBlackHoleParts(BlackHoleExtraData *ctx) {
     ctx->partC->flags &= ~ACTOR_FLAG_SOLID;
 }
 
+/* TickBlackHole, BLACK_HOLE_STATE_ENTER. */
+static inline void TickBlackHoleEnter(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
+    StartActorEvent(ctx->dest, 1);
+    ctx->timer = 0.0f;
+    ctx->state = BLACK_HOLE_STATE_TRANSFER;
+}
+
+/* TickBlackHole, BLACK_HOLE_STATE_SENT_WAIT. */
+static inline void TickBlackHoleSentWait(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
+    if (g_levelData->player == NULL) {
+        ctx->state = BLACK_HOLE_STATE_RESET;
+    }
+}
+
+/* TickBlackHole, BLACK_HOLE_STATE_RECEIVE. */
+static inline void TickBlackHoleReceive(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
+    BlackHoleExtraData *next;
+
+    ctx->timer = 0.0f;
+    ctx->state = BLACK_HOLE_STATE_RELEASE;
+    ShowBlackHoleParts(ctx);
+    next = ctx->next->extraData;
+    ShowBlackHoleParts(next);
+    ctx->effect = SpawnSfxEmitterActor(SFX_BLACK_HOLE_ACTIVE, actor, 20.0f);
+}
+
+/* TickBlackHole, BLACK_HOLE_STATE_CLOSING. */
+static inline void TickBlackHoleClosing(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
+    Vec *basis;
+    PlainMtx44 turn;
+
+    ctx->timer += scene->frameDt;
+    if (ctx->timer >= 1.0f) {
+        StartActorEvent(ctx->dest, 4);
+        ctx->state = BLACK_HOLE_STATE_CLOSED_WAIT;
+        return;
+    }
+    AxisAngleToMtx44(turn.m, &ctx->dest->rot[2], -25.132742f * (1.0f - ctx->timer) * scene->frameDt);
+    RotateVectors(turn.m, &ctx->dest->rot[0], &ctx->dest->rot[0], 3);
+    basis = ctx->dest->rot;
+    NormalizeVec3(&basis[1]);
+    NormalizeVec3(&basis[2]);
+    CrossVec(&basis[1], &basis[2], &basis[0]);
+    NormalizeVec3(&basis[0]);
+    CrossVec(&basis[2], &basis[0], &basis[1]);
+    NormalizeVec3(&basis[1]);
+}
+
+/* TickBlackHole, BLACK_HOLE_STATE_CLOSED_WAIT. */
+static inline void TickBlackHoleClosedWait(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
+    if (g_levelData->player == NULL) {
+        ctx->timer = 0.0f;
+        ctx->state = BLACK_HOLE_STATE_RESET;
+    }
+}
+
+/* TickBlackHole, BLACK_HOLE_STATE_RESET. */
+static inline void TickBlackHoleReset(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
+    PairedTimedEventLog *log;
+    PairedTimedEventLogs *logs;
+    s32 i;
+    BlackHoleExtraData *next;
+
+    ResetAnimationPlayback(ctx->logA);
+    ResetAnimationPlayback(ctx->logB);
+    logs = &g_pairedTimedEventLogs;
+    log = &logs->log0;
+    for (i = 0; i < logs->counts[0]; i++) {
+        AppendAnimationFrame(ctx->logA, log->idsA[0]->shapeIndex, log->times[0], 0);
+        AppendAnimationFrame(ctx->logB, log->idsB[0]->shapeIndex, log->times[0], 0);
+        log = (PairedTimedEventLog *) ((u8 *) log + 4);
+    }
+    SetAnimationFramesRepeats(ctx->logA, -1);
+    SetAnimationFramesRepeats(ctx->logB, -1);
+    HideBlackHoleParts(ctx);
+    next = ctx->next->extraData;
+    HideBlackHoleParts(next);
+    ctx->flags &= ~BLACK_HOLE_FLAG_ARRIVAL_RAN;
+    ctx->resetValue = 0;
+    ctx->timer = 0.0f;
+    ctx->state = BLACK_HOLE_STATE_IDLE;
+}
+
 /**
  * @note Address: 0x80076B50
  * @note Size: 0x3F8
@@ -322,85 +405,29 @@ void TickBlackHole(Scene *scene, Actor *actor) {
 
     switch (ctx->state) {
     case BLACK_HOLE_STATE_ENTER:
-        StartActorEvent(ctx->dest, 1);
-        ctx->timer = 0.0f;
-        ctx->state = BLACK_HOLE_STATE_TRANSFER;
+        TickBlackHoleEnter(scene, actor, ctx);
         break;
     case BLACK_HOLE_STATE_TRANSFER:
         UpdateBlackHoleTransfer(scene, actor, ctx);
         break;
     case BLACK_HOLE_STATE_SENT_WAIT:
-        if (g_levelData->player == NULL) {
-            ctx->state = BLACK_HOLE_STATE_RESET;
-        }
+        TickBlackHoleSentWait(scene, actor, ctx);
         break;
-    case BLACK_HOLE_STATE_RECEIVE: {
-        BlackHoleExtraData *next;
-
-        ctx->timer = 0.0f;
-        ctx->state = BLACK_HOLE_STATE_RELEASE;
-        ShowBlackHoleParts(ctx);
-        next = ctx->next->extraData;
-        ShowBlackHoleParts(next);
-        ctx->effect = SpawnSfxEmitterActor(SFX_BLACK_HOLE_ACTIVE, actor, 20.0f);
+    case BLACK_HOLE_STATE_RECEIVE:
+        TickBlackHoleReceive(scene, actor, ctx);
         break;
-    }
     case BLACK_HOLE_STATE_RELEASE:
         UpdateBlackHoleRelease(scene, actor, ctx);
         break;
-    case BLACK_HOLE_STATE_CLOSING: {
-        PlainMtx44 turn;
-        Vec *basis;
-
-        ctx->timer += scene->frameDt;
-        if (ctx->timer >= 1.0f) {
-            StartActorEvent(ctx->dest, 4);
-            ctx->state = BLACK_HOLE_STATE_CLOSED_WAIT;
-            break;
-        }
-        AxisAngleToMtx44(turn.m, &ctx->dest->rot[2], -25.132742f * (1.0f - ctx->timer) * scene->frameDt);
-        RotateVectors(turn.m, &ctx->dest->rot[0], &ctx->dest->rot[0], 3);
-        basis = ctx->dest->rot;
-        NormalizeVec3(&basis[1]);
-        NormalizeVec3(&basis[2]);
-        CrossVec(&basis[1], &basis[2], &basis[0]);
-        NormalizeVec3(&basis[0]);
-        CrossVec(&basis[2], &basis[0], &basis[1]);
-        NormalizeVec3(&basis[1]);
+    case BLACK_HOLE_STATE_CLOSING:
+        TickBlackHoleClosing(scene, actor, ctx);
         break;
-    }
     case BLACK_HOLE_STATE_CLOSED_WAIT:
-        if (g_levelData->player == NULL) {
-            ctx->timer = 0.0f;
-            ctx->state = BLACK_HOLE_STATE_RESET;
-        }
+        TickBlackHoleClosedWait(scene, actor, ctx);
         break;
-    case BLACK_HOLE_STATE_RESET: {
-        BlackHoleExtraData *next;
-        s32 i;
-        PairedTimedEventLogs *logs;
-        PairedTimedEventLog *log;
-
-        ResetAnimationPlayback(ctx->logA);
-        ResetAnimationPlayback(ctx->logB);
-        logs = &g_pairedTimedEventLogs;
-        log = &logs->log0;
-        for (i = 0; i < logs->counts[0]; i++) {
-            AppendAnimationFrame(ctx->logA, log->idsA[0]->shapeIndex, log->times[0], 0);
-            AppendAnimationFrame(ctx->logB, log->idsB[0]->shapeIndex, log->times[0], 0);
-            log = (PairedTimedEventLog *) ((u8 *) log + 4);
-        }
-        SetAnimationFramesRepeats(ctx->logA, -1);
-        SetAnimationFramesRepeats(ctx->logB, -1);
-        HideBlackHoleParts(ctx);
-        next = ctx->next->extraData;
-        HideBlackHoleParts(next);
-        ctx->flags &= ~BLACK_HOLE_FLAG_ARRIVAL_RAN;
-        ctx->resetValue = 0;
-        ctx->timer = 0.0f;
-        ctx->state = BLACK_HOLE_STATE_IDLE;
+    case BLACK_HOLE_STATE_RESET:
+        TickBlackHoleReset(scene, actor, ctx);
         break;
-    }
     }
 }
 
