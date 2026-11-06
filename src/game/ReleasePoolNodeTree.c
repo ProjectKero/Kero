@@ -21,13 +21,8 @@
  * leaf node (no children to begin with) is released immediately.
  */
 void ReleasePoolNodeTree(ActorPool *pool, void *node) {
-    void *child;
-    void *n;
-
-    /* Artificial: self-assignment, kept for register allocation. */
-    n = (node = node);
-    while ((child = ((Actor *) n)->child) != NULL) {
-        ReleasePoolNodeTree(pool, child);
+    while (((Actor *) node)->child != NULL) {
+        ReleasePoolNodeTree(pool, ((Actor *) node)->child);
     }
-    ReleaseActor(pool, n);
+    ReleaseActor(pool, node);
 }
