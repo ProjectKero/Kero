@@ -262,13 +262,13 @@ char kStrRibbitKingShotAFrogToFrogIn2[64] =
 char kStrRibbitKingShotAFrogToFrogIn3[64] =
     "Ribbit King                     Shot a frog to Frog-In!         ";
 
-void *g_saveFileComments[6] = {
-    (void*)g_saveFileCommentsJp,
-    (void*)kStrRibbitKingDidYouFrolfToday,
-    (void*)g_saveFileCommentsEs,
-    (void*)kStrRibbitKingShotAFrogToFrogIn,
-    (void*)kStrRibbitKingShotAFrogToFrogIn2,
-    (void*)kStrRibbitKingShotAFrogToFrogIn3,
+char *g_saveFileComments[6] = {
+    g_saveFileCommentsJp,
+    kStrRibbitKingDidYouFrolfToday,
+    g_saveFileCommentsEs,
+    kStrRibbitKingShotAFrogToFrogIn,
+    kStrRibbitKingShotAFrogToFrogIn2,
+    kStrRibbitKingShotAFrogToFrogIn3,
 };
 
 char *g_selectionDescriptionsJp[5] = {
@@ -328,7 +328,7 @@ char **g_selectionDescriptions[6] = {
     g_selectionDescriptionsIt,
 };
 
-void *g_characterNameTableJapanese[20] = {
+char *g_characterNameTableJapanese[20] = {
     "\x83\x76\x83\x8A\x83\x76\x83\x8A" /* プリプリ */,
     "\x83\x6F\x83\x58\x83\x50\x83\x62\x83\x67\x82\xAD\x82\xF1" /* バスケットくん */,
     "\x82\xCA\x82\xE9\x82\xDB\x82\xF1" /* ぬるぽん */,
@@ -351,7 +351,7 @@ void *g_characterNameTableJapanese[20] = {
     "\x83\x75\x81\x5B\x83\x60\x83\x93" /* ブーチン */,
 };
 
-void *g_characterNameTableEnglish[20] = {
+char *g_characterNameTableEnglish[20] = {
     "Scooter",
     "Picwick",
     "Sluggy",
@@ -374,7 +374,7 @@ void *g_characterNameTableEnglish[20] = {
     "Captain Oinka",
 };
 
-void *g_characterNameTableSpanish[20] = {
+char *g_characterNameTableSpanish[20] = {
     "Scooter",
     "Picwick",
     "Sluggy",
@@ -397,7 +397,7 @@ void *g_characterNameTableSpanish[20] = {
     "Capit\341n Oinka",
 };
 
-void *g_characterNameTableFrench[20] = {
+char *g_characterNameTableFrench[20] = {
     "Scooter",
     "Picwick",
     "Sluggy",
@@ -420,7 +420,7 @@ void *g_characterNameTableFrench[20] = {
     "Capitaine Oinka",
 };
 
-void *g_characterNameTableGerman[20] = {
+char *g_characterNameTableGerman[20] = {
     "Scooter",
     "Picwick",
     "Sluggy",
@@ -443,7 +443,7 @@ void *g_characterNameTableGerman[20] = {
     "Kapit\344n Oinka",
 };
 
-void *g_characterNameTableItalian[20] = {
+char *g_characterNameTableItalian[20] = {
     "Scooter",
     "Picwick",
     "Sluggy",
@@ -466,13 +466,13 @@ void *g_characterNameTableItalian[20] = {
     "Capitan Oinka",
 };
 
-void *g_characterNameTable[6] = {
-    (void*)g_characterNameTableJapanese,
-    (void*)g_characterNameTableEnglish,
-    (void*)g_characterNameTableSpanish,
-    (void*)g_characterNameTableFrench,
-    (void*)g_characterNameTableGerman,
-    (void*)g_characterNameTableItalian,
+char **g_characterNameTable[6] = {
+    g_characterNameTableJapanese,
+    g_characterNameTableEnglish,
+    g_characterNameTableSpanish,
+    g_characterNameTableFrench,
+    g_characterNameTableGerman,
+    g_characterNameTableItalian,
 };
 
 u8 g_characterPartAnims[24] = {
@@ -1270,22 +1270,22 @@ char *g_languagePreviewStrings[5] = {
     "Testo visualizzato in italiano.",
 };
 
-void *g_resultsPopupLinesA[6] = {
-    (void*)g_buyChoiceJp,
-    (void*)g_yesNoEn,
-    (void*)g_yesNoEs,
-    (void*)g_yesNoFr,
-    (void*)g_yesNoDe,
-    (void*)g_yesNoIt,
+char **g_resultsPopupLinesA[6] = {
+    g_buyChoiceJp,
+    g_yesNoEn,
+    g_yesNoEs,
+    g_yesNoFr,
+    g_yesNoDe,
+    g_yesNoIt,
 };
 
-void *g_resultsPopupLinesB[6] = {
-    (void*)g_wantChoiceJp,
-    (void*)g_yesNoEn,
-    (void*)g_yesNoEs,
-    (void*)g_yesNoFr,
-    (void*)g_yesNoDe,
-    (void*)g_yesNoIt,
+char **g_resultsPopupLinesB[6] = {
+    g_wantChoiceJp,
+    g_yesNoEn,
+    g_yesNoEs,
+    g_yesNoFr,
+    g_yesNoDe,
+    g_yesNoIt,
 };
 
 char *g_buyChoiceJp[2] = { "\x82\xA9\x82\xA4" /* かう */, "\x82\xA9\x82\xED\x82\xC8\x82\xA2" /* かわない */ };

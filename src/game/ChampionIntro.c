@@ -291,13 +291,10 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
 /* Draws a player's character name in the intro banner, scaled by the
  * bounce curve's weight about the nameplate's text anchor. */
 static inline void DrawIntroCharacterName(s32 id, f32 *weights, f32 *pivot) {
-    char **names;
-
     pivot[0] = g_characterNameplateHalfWidths[id][0] + g_characterNameplateHalfWidths[id][1];
     pivot[1] = 428.0f;
-    names = g_characterNameTable[GetLanguage()];
     DrawTextScaledAbout(1.2f * weights[0], g_characterNameplateHalfWidths[id][0], 418.0f, 18.0f,
-                        pivot, names[id], -1);
+                        pivot, CHARACTERNAME(id), -1);
 }
 
 /* Draws both players' character names, scaled by the bounce curve. */
@@ -375,7 +372,7 @@ void DrawChampionCourseIntro(LevelData *level) {
         s32 planet = GetCoursePlanetIndex();
 
         DrawTextBanner(level->banner, &widget->textures[3],
-                       g_nameBannerUvRects[GetLanguage()][planet], g_nameBannerQuadCounts[GetLanguage()][planet], 1.0f);
+                       NAMEBANNERUVRECTS(planet), NAMEBANNERQUADCOUNT(planet), 1.0f);
     }
 }
 

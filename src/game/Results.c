@@ -1220,11 +1220,11 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
         ctx->popup = AllocPadTriggerPopupRecord();
         if (ctx->popup != NULL) {
             if (!(ctx->phaseStep & 1)) {
-                AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line0, 8);
-                AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line1, 0);
+                AddPadTriggerPopupItem(ctx->popup, 0, RESULTSPOPUPLINEA(0), 8);
+                AddPadTriggerPopupItem(ctx->popup, 1, RESULTSPOPUPLINEA(1), 0);
             } else {
-                AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line0, 8);
-                AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line1, 0);
+                AddPadTriggerPopupItem(ctx->popup, 0, RESULTSPOPUPLINEB(0), 8);
+                AddPadTriggerPopupItem(ctx->popup, 1, RESULTSPOPUPLINEB(1), 0);
             }
             ctx->popup->flags &= ~5;
             ctx->popup->flags |= PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;

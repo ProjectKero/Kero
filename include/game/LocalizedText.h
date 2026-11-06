@@ -39,16 +39,19 @@ extern s16 g_characterAimReactions[20][8];
 
 /* The characters' names, per language: each entry is that language's
  * 20-entry `char *` table. */
-extern void *g_characterNameTable[6];
+extern char **g_characterNameTable[6];
+#define CHARACTERNAME(n) (g_characterNameTable[GetLanguage()][n])
 
 /* The three lines of the controller-removed message, per language. */
 extern char *g_levelMessageFormats[6][3];
 
 /* The scoreboard caption in each language. */
 extern char *g_helpPopupTitleTexts[6];
+#define HELPPOPUPTITLETEXT (g_helpPopupTitleTexts[GetLanguage()])
 
 /* The scoreboard's "Information" caption in each language. */
 extern char *g_helpPopupInfoTexts[6];
+#define HELPPOPUPINFOTEXT (g_helpPopupInfoTexts[GetLanguage()])
 
 /* The sound options' two help lines per row (stereo/mono, BGM, SE,
  * rumble), per language; NULL where there is no second line. */
@@ -68,20 +71,25 @@ extern char *g_languagePreviewStrings[5];
 
 /* Per-language TextLinePair pointers (index = GetLanguage()) for the results screen prompt popup; the second table
  * swaps the first language-independent line. */
-extern void *g_resultsPopupLinesA[6];
+extern char **g_resultsPopupLinesA[6];
+#define RESULTSPOPUPLINEA(n) (g_resultsPopupLinesA[GetLanguage()][n])
 
-extern void *g_resultsPopupLinesB[6];
+extern char **g_resultsPopupLinesB[6];
+#define RESULTSPOPUPLINEB(n) (g_resultsPopupLinesB[GetLanguage()][n])
 
 /* Per-language planet text, [language][world]: each string is the planet's
  * name, "\r\r", then its description. */
 extern char **g_selectionDescriptions[6];
+#define SELECTIONDESCRIPTION(n) (g_selectionDescriptions[GetLanguage()][n])
 
 /* Per-language save-screen and memory card messages, [language][message]
  * (a save screen's 1-based messageKind picks message messageKind - 1). */
 extern char **g_saveMessageTexts[6];
+#define SAVEMESSAGETEXT(n) (g_saveMessageTexts[GetLanguage()][n])
 
 /* The save screen's per-language file comments, indexed by GetLanguage()'s return value. */
-extern void *g_saveFileComments[6];
+extern char *g_saveFileComments[6];
+#define SAVEFILECOMMENT (g_saveFileComments[GetLanguage()])
 
 /* Every ordered pair of distinct values 0-2, for (mode0, mode1); picked by a
  * random 0-5 roll in character select and by SortLevelTransitionPlayers. */
@@ -112,6 +120,7 @@ extern char **g_helpPopupTexts3[6];
 extern char **g_helpPopupTexts4[6];
 
 extern char **g_helpPopupTexts5[6];
+#define HELPPOPUPTEXT5(n) (g_helpPopupTexts5[GetLanguage()][n])
 
 extern char **g_helpPopupTexts6[6];
 

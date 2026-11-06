@@ -403,7 +403,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         if (item->messageKind != item->prevMessageKind) {
             ClearWidgetRecordText(item->widget);
             if (item->messageKind > 0) {
-                SetWidgetRecordText(item->widget, g_saveMessageTexts[GetLanguage()][item->messageKind - 1]);
+                SetWidgetRecordText(item->widget, SAVEMESSAGETEXT(item->messageKind - 1));
                 item->widget->flags &= ~WIDGET_FLAG_HIDDEN;
             } else {
                 item->widget->flags |= WIDGET_FLAG_HIDDEN;
@@ -1061,11 +1061,8 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * it clears `messageKind`/`prevMessageKind` so nothing stays pending.
  */
 void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
-    char **messages;
-
     ClearWidgetRecordText(state->widget);
-    messages = g_saveMessageTexts[GetLanguage()];
-    SetWidgetRecordText(state->widget, messages[code - 1]);
+    SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(code - 1));
     state->widget->flags &= ~WIDGET_FLAG_HIDDEN;
     state->prevMessageKind = 0;
     state->messageKind = 0;
@@ -1101,7 +1098,7 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     result = -1;
     if (state->subStep == 0) {
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][9]);
+        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(9));
         state->widget->flags = (state->widget->flags & ~WIDGET_FLAG_HIDDEN);
         OpenSaveSlotConfirm(state, 0);
     }
@@ -1157,7 +1154,7 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 d
     result = -1;
     if (state->subStep == 0) {
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][8]);
+        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(8));
         widget3 = state->widget;
         widgetFlags = widget3->flags & ~WIDGET_FLAG_HIDDEN;
         widget3->flags = widgetFlags;
@@ -1231,7 +1228,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
     switch (subStep2) {
     case 0:
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][1]);
+        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(1));
         widget2 = state->widget;
         widgetFlags = widget2->flags & ~WIDGET_FLAG_HIDDEN;
         widget2->flags = widgetFlags;
@@ -1336,7 +1333,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
             return SAVE_SLOT_SELECT_PHASE_INIT;
         }
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][2]);
+        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(2));
         state->widget->flags = (state->widget->flags & ~WIDGET_FLAG_HIDDEN);
         OpenSaveSlotConfirm(state, 1);
         break;
@@ -1442,7 +1439,7 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
 
     if (state->subStep == 0) {
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][11]);
+        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(11));
         widget = state->widget;
         widgetFlags = widget->flags & ~WIDGET_FLAG_HIDDEN;
         widget->flags = widgetFlags;

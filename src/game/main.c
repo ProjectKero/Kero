@@ -69,7 +69,7 @@ static inline void DrawDiscErrorScreen(s32 code) {
     SetFontAtlas(0);
 
     for (i = 0; i < 5; i++) {
-        char *line = g_sysMessageStringTable.rows[GetLanguage()][msgType][i];
+        char *line = SYSMESSAGELINE(msgType, i);
         if (line) {
             DrawTextLine(0xb0, 0xd2 + i * 0x18, 0x12, line, -1);
         }
@@ -118,7 +118,7 @@ void ShowDiscErrorMessage(s32 code) {
     SetFontAtlas(0);
 
     for (i = 0; i < 5; i++) {
-        char *line = g_sysMessageStringTable.rows[GetLanguage()][msgType][i];
+        char *line = SYSMESSAGELINE(msgType, i);
         if (line) {
             DrawTextLine(0xb0, 0xd2 + i * 0x18, 0x12, line, -1);
         }

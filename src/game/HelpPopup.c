@@ -51,6 +51,9 @@ TexturedRect g_helpPopupEntryKindRects[4] = {
 s16 g_helpPopupHelpTextXOffsets[6] = { 0, 0, 0, -12, -16, 33 };
 s16 g_helpPopupInfoTextXOffsets[6] = { 0, -19, -20, 10, -20, -24 };
 
+#define HELPTEXTXOFFSET (g_helpPopupHelpTextXOffsets[GetLanguage()])
+#define INFOTEXTXOFFSET (g_helpPopupInfoTextXOffsets[GetLanguage()])
+
 /* The item list's backing and marker rects. */
 TexturedRect g_helpPopupRowRects[5] = {
     { 24, 54, 72, 78, 0, 0, 6144, 6144 },
@@ -470,7 +473,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
         DrawNineSliceTitleOrnaments(0x7C, 0xB, 0x93, 4, 0x128, 0xB, 0x10B, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(196.0f, 11.0f, 1.0f, 0x1E6173FF, g_helpPopupTitleTexts[GetLanguage()], 0x12);
+        DrawTextGlyphs(196.0f, 11.0f, 1.0f, 0x1E6173FF, HELPPOPUPTITLETEXT, 0x12);
         textX = 0x4D;
         textY = 0x38;
         break;
@@ -478,7 +481,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
         DrawNineSliceTitleOrnaments(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs((g_helpPopupHelpTextXOffsets[GetLanguage()] + 0x64), 11.0f, 1.0f, 0x1E6173FF, g_helpPopupTexts5[GetLanguage()][3], 0x12);
+        DrawTextGlyphs((HELPTEXTXOFFSET + 0x64), 11.0f, 1.0f, 0x1E6173FF, HELPPOPUPTEXT5(3), 0x12);
         textX = 0x4D;
         textY = 0x38;
         break;
@@ -486,7 +489,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
         DrawNineSliceTitleOrnaments(0xF, 0xB, 0x26, 4, 0x120, 0xB, 0x103, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(75.0f, 11.0f, 1.0f, 0x1E6173FF, g_helpPopupTexts5[GetLanguage()][4], 0x12);
+        DrawTextGlyphs(75.0f, 11.0f, 1.0f, 0x1E6173FF, HELPPOPUPTEXT5(4), 0x12);
         textX = 0x80;
         textY = 0x38;
         break;
@@ -514,7 +517,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
         DrawQuadOffsetXY(&g_helpPopupEntryKindRects[1], 1, 0x116, 0x2E);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs((g_helpPopupInfoTextXOffsets[GetLanguage()] + 0x80), 11.0f, 1.0f, 0x1E6173FF, g_helpPopupInfoTexts[GetLanguage()], 0x12);
+        DrawTextGlyphs((INFOTEXTXOFFSET + 0x80), 11.0f, 1.0f, 0x1E6173FF, HELPPOPUPINFOTEXT, 0x12);
         textX = 0x1F;
         textY = 0x30;
         break;

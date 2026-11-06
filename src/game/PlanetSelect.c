@@ -302,7 +302,7 @@ static inline void SelectTargetPlanet(PlanetSelectState *state) {
 
     if ((g_currentSaveSlot->rivalWins[11] != 0 || state->selectedIndex != 2) &&
         (g_currentSaveSlot->rivalWins[4] != 0 || state->selectedIndex != 4)) {
-        SetWidgetRecordText(state->widget, g_selectionDescriptions[GetLanguage()][state->selectedIndex]);
+        SetWidgetRecordText(state->widget, SELECTIONDESCRIPTION(state->selectedIndex));
     }
 }
 
@@ -355,7 +355,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
             SetWidgetTextOrigin(state->widget, 8, 8);
             state->widget->color = 0xFFFFFFFF;
             SetWidgetRecordCellSize(state->widget, 0x12, 0x18);
-            SetWidgetRecordText(state->widget, g_selectionDescriptions[GetLanguage()][state->selectedIndex]);
+            SetWidgetRecordText(state->widget, SELECTIONDESCRIPTION(state->selectedIndex));
         }
 
         state->selectedIndex = 0;

@@ -188,7 +188,7 @@ static inline void GrowPlanet(WorldHubState *state, Actor *planet, s32 world) {
 
 /* Shows the current world's name in the cursor widget. */
 static inline void ShowWorldName(WorldHubState *state) {
-    SetWidgetRecordText(state->cursorWidget, g_selectionDescriptions[GetLanguage()][state->currentWorldIndex]);
+    SetWidgetRecordText(state->cursorWidget, SELECTIONDESCRIPTION(state->currentWorldIndex));
 }
 
 static Actor *FindPointedModel(Actor *player);
@@ -1698,7 +1698,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 
         SetFontAtlas(0);
         for (i = 0; i < world->courseCount; i++) {
-            DrawTextLine(slideX + 0x1BF, i * 0x38 + 0x3E, 0x12, ((char **) g_characterNameTable[GetLanguage()])[world->courses[i].characterId], -1);
+            DrawTextLine(slideX + 0x1BF, i * 0x38 + 0x3E, 0x12, CHARACTERNAME(world->courses[i].characterId), -1);
         }
     }
 

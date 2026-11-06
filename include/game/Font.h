@@ -121,6 +121,7 @@ typedef struct MessageStringTable {
 } MessageStringTable;
 
 extern MessageStringTable g_sysMessageStringTable;
+#define SYSMESSAGELINE(type, i) (g_sysMessageStringTable.rows[GetLanguage()][type][i])
 
 FontAtlasContext *GetFontAtlas(s32 atlas);
 

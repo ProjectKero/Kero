@@ -52,6 +52,8 @@ extern FloatUvRect g_frogPortraitRects[8];
 /* The course name banner's quad tables and their quad counts, [language][planet]. */
 extern FloatUvUvCorners *g_nameBannerUvRects[6][5];
 extern u8 g_nameBannerQuadCounts[6][5];
+#define NAMEBANNERUVRECTS(planet) (g_nameBannerUvRects[GetLanguage()][planet])
+#define NAMEBANNERQUADCOUNT(planet) (g_nameBannerQuadCounts[GetLanguage()][planet])
 
 /* Six screen rects (position + UV corners), directly before g_levelBoxUvRects. */
 extern FloatUvRect g_bonusCounterRects[6];

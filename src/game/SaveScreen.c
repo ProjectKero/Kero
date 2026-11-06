@@ -1247,7 +1247,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         if (state->messageKind != state->prevMessageKind) {
             ClearWidgetRecordText(state->widget);
             if (state->messageKind > 0) {
-                SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][state->messageKind - 1]);
+                SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(state->messageKind - 1));
                 state->widget->flags &= ~WIDGET_FLAG_HIDDEN;
             } else {
                 state->widget->flags |= WIDGET_FLAG_HIDDEN;
@@ -1853,7 +1853,7 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
     g_saveDataBuffer.crc = crc32_with_table(state->crcTable, 0, (u8 *) &g_saveDataBuffer.saveId, sizeof(SaveDataBuffer) - 4);
 
     memset(&state->cardFile, 0, state->fileLength);
-    memcpy(state->cardFile.comment, g_saveFileComments[GetLanguage()], 0x40);
+    memcpy(state->cardFile.comment, SAVEFILECOMMENT, 0x40);
     memcpy((u8 *) &state->cardFile + SAVE_CARD_FILE_ICON_ADDR, g_saveBannerIcons, sizeof(state->cardFile.bannerIcons));
     memcpy(state->cardFile.saveData, &g_saveDataBuffer, sizeof(SaveDataBuffer));
 }
