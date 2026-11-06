@@ -194,6 +194,19 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     return curve;
 }
 
+/* Sets `out` to the color `t` of the way from `from` to `to`, channel by
+ * channel, working on the colors as their bytes (r, g, b, a). */
+static inline void BlendColor(GXColor *out, const GXColor *from, const GXColor *to, f32 t) {
+    u8 *dst = (u8 *) out;
+    const u8 *a = (const u8 *) from;
+    const u8 *b = (const u8 *) to;
+
+    dst[3] = a[3] + (u8) (s32) (t * (b[3] - a[3]));
+    dst[0] = a[0] + (u8) (s32) (t * (b[0] - a[0]));
+    dst[1] = a[1] + (u8) (s32) (t * (b[1] - a[1]));
+    dst[2] = a[2] + (u8) (s32) (t * (b[2] - a[2]));
+}
+
 /**
  * @note Address: 0x8004CC7C
  * @note Size: 0x2DC
@@ -210,7 +223,6 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
 BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     AnimationColorKeys *fade = &((AnimationNodeState *) ((AnimationNodeState *) ((FrogLauncherExtraData *) node->extraData)->anim.shapeChild->extraData)->u.frames.decal->extraData)->u.colorKeys;
-    u8 *toG;
     s32 i;
 
     if (prim->textureId == fade->textureId) {
@@ -225,17 +237,8 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
         i = fade->index;
         from = fade->colors[i].rgba;
         to = fade->colors[i + 1].rgba;
-        mixed.rgba.a = from.a + (u8) (s32) (fade->blend * (to.a - from.a));
-        mixed.rgba.r = from.r + (u8) (s32) (fade->blend * (to.r - from.r));
-        /* Artificial: read through a pointer, kept for instruction order. */
-        toG = &to.g;
-        mixed.rgba.g = from.g + (u8) (s32) (fade->blend * (*toG - from.g));
-        mixed.rgba.b = from.b + (u8) (s32) (fade->blend * (to.b - from.b));
-        list.defaultChanColor.rgba.a = from.a + (u8) (s32) (fade->blend * (to.a - from.a));
-        list.defaultChanColor.rgba.r = from.r + (u8) (s32) (fade->blend * (to.r - from.r));
-        i = *toG;
-        list.defaultChanColor.rgba.g = from.g + (u8) (s32) (fade->blend * (i - from.g));
-        list.defaultChanColor.rgba.b = from.b + (u8) (s32) (fade->blend * (to.b - from.b));
+        BlendColor(&mixed.rgba, &from, &to, fade->blend);
+        BlendColor(&list.defaultChanColor.rgba, &from, &to, fade->blend);
         GXSetChanMatColor(GX_COLOR0, mixed.rgba);
         SetChannelParams(0, CHANNEL_FIELD_MAT_SRC | CHANNEL_FIELD_MAT_COLOR, 0, *(u32 *) &mixed);
     }
