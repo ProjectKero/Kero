@@ -181,15 +181,16 @@ typedef enum AttractSubstate {
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
 static void FitShotToTarget(LevelData *level);
 
-/* The course for attract-mode step `step`, or NULL outside steps 0-3. */
-static inline AttractCourse *GetAttractCourseEntry(s8 step) {
-    if (step < 0) {
+/* The selected attract course's record: the shuffled course list's entry for
+ * the new-game step, or NULL outside steps 0 to 3. */
+static inline AttractCourse *GetAttractCourse(void) {
+    if (g_attractCourseStep < 0) {
         return NULL;
     }
-    if (step >= 4) {
+    if (g_attractCourseStep >= 4) {
         return NULL;
     }
-    return &g_levelTable[g_attractCourseOrder[step]];
+    return &g_levelTable[g_attractCourseOrder[g_attractCourseStep]];
 }
 
 /**
@@ -268,7 +269,7 @@ s32 AdvanceAttractModeCourse(void) {
         LevelData *levelData = g_levelData;
         Actor *frog;
 
-        entry = GetAttractCourseEntry(step);
+        entry = GetAttractCourse();
         if (entry != NULL) {
             frog = levelData->playerStates[0].frog;
             if (frog != NULL) {
@@ -417,7 +418,7 @@ void InitLevelStateAttractMode(void) {
     /* Optional "already-shuffled" round-data feed from AdvanceAttractModeCourse's
      * own multi-tick "start a new game" sequence - only live when this
      * level was entered via that exact flow. */
-    entry = GetAttractCourseEntry(g_attractCourseStep);
+    entry = GetAttractCourse();
     if (entry != NULL) {
         Actor *frog = level->playerStates[0].frog;
 
@@ -926,29 +927,13 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     FinishFrameCopy();
 }
 
-/* The selected attract course's record: the shuffled course list's entry for
- * the new-game step, or NULL outside steps 0 to 3. */
-static inline AttractCourse *GetAttractCourse(void) {
-    AttractCourse *course;
-
-    if (g_attractCourseStep < 0) {
-        course = NULL;
-    } else if ((s8) g_attractCourseStep >= 4) {
-        course = NULL;
-    } else {
-        course = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];
-    }
-    return course;
-}
-
 #include "game/TintSlotMarker.h"
 
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
  *
- * Artificial: the locals' declaration order and the course and slot-marker
- * inline helpers, kept for register allocation.
+ * Artificial: the locals' declaration order, kept for register allocation.
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
@@ -1321,7 +1306,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         AttractCourse *entry;
         f32 target;
 
-        entry = GetAttractCourseEntry(g_attractCourseStep);
+        entry = GetAttractCourse();
         target = entry->power;
         if (level->shot.power > (target - 0.02f)) {
             level->shot.power = target;
