@@ -95,9 +95,9 @@ static inline TexImageDesc *LoadTexImages(TexObjCache *cache, u8 *src, u32 size,
  * them; `size` comes in as the shape count (the pool nodes' shape index
  * bias). The pragma lets it inline: it is bigger than the default limit.
  *
- * Artificial: `size` is then reused for each section's byte size instead of
- * a local of its own, which keeps retail's register allocation (a local:
- * 5 differing words, this: 0). */
+ * `size` is then reused for each section's byte size, as retail code often
+ * reuses a variable (a local of its own, per-section helpers, or passing the
+ * field straight to LoadTexImages all reorder the size/offset loads). */
 #pragma inline_max_size(1000)
 static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, void *raw, u32 indexBias, u32 size, u32 bindingIndexBias) {
     void *table;
