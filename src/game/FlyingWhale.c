@@ -392,8 +392,8 @@ static inline void EndFlyingWhaleRun(Scene *scene, Actor *actor, FlyingWhaleExtr
  * player is carried between the owner's attach points.
  *
  * Artificial: THROW and the hold-the-player tail are written out here rather
- * than in helpers like the other states, kept for register allocation and
- * the stack frame layout.
+ * than in helpers like the other states (the PS2 build has both as their own
+ * functions), kept for register allocation and the stack frame layout.
  */
 void TickFlyingWhale(Scene *scene, Actor *actor) {
     ModelExtraData *ownerExtra;
