@@ -71,22 +71,16 @@ typedef struct {
                * every time the scorecard is shown, mirrored between players
                * 0 and 1. Players 2/3's copies are unused (Match Play is
                * 2-player only). */
-    f32 floatA; /* +0x14 - copied from PlayerState distances[0] by the three
-               * level-exit functions (ExitLevelState and its Attract
-               * Mode/Stroke Play twins); no known reader, meaning unknown. */
-    f32 floatB; /* +0x18 - copied from PlayerState distances[1] when the
-               * level ends; also written by OpSelectLevelTransitionCandidates
-               * from an unrelated "candidate" source float. No known
-               * reader. */
-    u16 shortA; /* +0x1C - copied from PlayerState counts[0] when the level
-               * ends; also written by OpSelectLevelTransitionCandidates from
-               * an unrelated "candidate" source. No known reader. */
-    u16 shortB; /* +0x1E - copied from PlayerState counts[1] when the level
-               * ends; also written by OpSelectLevelTransitionCandidates. No
-               * known reader. */
-    u16 shortC; /* +0x20 - copied from PlayerState counts[2] when the level
-               * ends; also written (truncated from an s32) by
-               * OpSelectLevelTransitionCandidates. No known reader. */
+    f32 distanceMoved; /* +0x14: PlayerState distances[PLAYER_DISTANCE_MOVED], copied when the
+                        * level ends (or from the script's candidates,
+                        * OpSelectLevelTransitionCandidates). The results screen's random bonus
+                        * (one of these five stats, g_resultsBonusPoints) goes to the player
+                        * with the most. */
+    f32 distanceSwum;  /* +0x18: distances[PLAYER_DISTANCE_SWUM], the same way */
+    u16 count0;        /* +0x1C: counts[PLAYER_COUNT_0] (never counted), the same way */
+    u16 shotsLost;     /* +0x1E: counts[PLAYER_COUNT_SHOTS_LOST], the same way */
+    u16 holesIn;       /* +0x20: counts[PLAYER_COUNT_HOLES_IN], the same way (truncated from the
+                        * script's s32) */
 } LevelTransitionPlayerRecord; /* 0x24 bytes */
 
 /* LevelTransitionParams.flags */
@@ -183,11 +177,11 @@ typedef struct LevelTransitionParams {
 typedef struct LevelTransitionScriptPlayer {
     s32 id;          /* 0x00 */
     s32 score;       /* 0x04 */
-    f32 floatB;      /* 0x08 */
-    f32 floatA;      /* 0x0C */
-    s32 shortA;      /* 0x10 */
-    s32 shortB;      /* 0x14 */
-    s32 shortC;      /* 0x18 */
+    f32 distanceSwum;  /* 0x08 */
+    f32 distanceMoved; /* 0x0C */
+    s32 count0;        /* 0x10 */
+    s32 shotsLost;     /* 0x14 */
+    s32 holesIn;       /* 0x18 */
 } LevelTransitionScriptPlayer;
 
 /* An event script's resource (GetKeroResource) that

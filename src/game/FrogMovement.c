@@ -311,7 +311,7 @@ static inline void AnnounceFrogIn(Actor *actor) {
 
     if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         StartCourseEvent(COURSE_EVENT_FROG_IN, 0);
-        AddPlayerSlotCounterDelta(2, 1);
+        AddPlayerSlotCounterDelta(PLAYER_COUNT_HOLES_IN, 1);
     }
 
     markerIdx = g_frogInSfxIds[GetCoursePlanetIndex()];
@@ -4125,9 +4125,9 @@ static inline void UpdateActionAnimMovementState(Actor *actor, ModelExtraData *e
  * kept for register allocation. */
 static inline void AddDistanceMoved(ModelExtraData *extra, f32 dist) {
     if (dist > kFloatEpsilon) {
-        AddPlayerSlotFloatDelta(0, dist);
+        AddPlayerSlotFloatDelta(PLAYER_DISTANCE_MOVED, dist);
         if (extra->pose == MOVEMENT_POSE_SWIM) {
-            AddPlayerSlotFloatDelta(1, dist);
+            AddPlayerSlotFloatDelta(PLAYER_DISTANCE_SWUM, dist);
         }
     }
 }

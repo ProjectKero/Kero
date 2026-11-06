@@ -3412,12 +3412,12 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, s32 *stack) {
     for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
         g_levelTransitionParams.players[i].id = src->players[i].id;
         g_levelTransitionParams.players[i].score = src->players[i].score;
-        /* each player is 7 words after the 5-word header; floatB and floatA are its words 2 and 3 */
-        g_levelTransitionParams.players[i].floatB = GetKeroResourceFloat(src, i * 7 + 7);
-        g_levelTransitionParams.players[i].floatA = GetKeroResourceFloat(src, i * 7 + 8);
-        g_levelTransitionParams.players[i].shortA = src->players[i].shortA;
-        g_levelTransitionParams.players[i].shortB = src->players[i].shortB;
-        g_levelTransitionParams.players[i].shortC = src->players[i].shortC;
+        /* each player is 7 words after the 5-word header; distanceSwum and distanceMoved are its words 2 and 3 */
+        g_levelTransitionParams.players[i].distanceSwum = GetKeroResourceFloat(src, i * 7 + 7);
+        g_levelTransitionParams.players[i].distanceMoved = GetKeroResourceFloat(src, i * 7 + 8);
+        g_levelTransitionParams.players[i].count0 = src->players[i].count0;
+        g_levelTransitionParams.players[i].shotsLost = src->players[i].shotsLost;
+        g_levelTransitionParams.players[i].holesIn = src->players[i].holesIn;
     }
 
     order[0] = 0;

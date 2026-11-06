@@ -1478,7 +1478,7 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   first, and named locals are numbered in reverse declaration order, below
   every temporary. When `trace.search` wants a local numbered after some
   load temporaries (so it takes r0 and they take r3), name those loads as
-  locals declared last (`u16 shortA = p->shortA;` before the compare); they
+  locals declared last (`u16 count0 = p->count0;` before the compare); they
   now number below it. One reused local doesn't work: its webs are
   renumbered above the others.
 - **A constant stored to a scalarized array becomes a copy.** Small local

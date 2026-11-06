@@ -563,11 +563,11 @@ void ExitLevelStateAttractMode(void) {
         PlayerState *player = &level->playerStates[j];
 
         g_levelTransitionParams.players[j].score = player->score;
-        g_levelTransitionParams.players[j].floatA = player->distances[0];
-        g_levelTransitionParams.players[j].floatB = player->distances[1];
-        g_levelTransitionParams.players[j].shortA = player->counts[0];
-        g_levelTransitionParams.players[j].shortB = player->counts[1];
-        g_levelTransitionParams.players[j].shortC = player->counts[2];
+        g_levelTransitionParams.players[j].distanceMoved = player->distances[PLAYER_DISTANCE_MOVED];
+        g_levelTransitionParams.players[j].distanceSwum = player->distances[PLAYER_DISTANCE_SWUM];
+        g_levelTransitionParams.players[j].count0 = player->counts[PLAYER_COUNT_0];
+        g_levelTransitionParams.players[j].shotsLost = player->counts[PLAYER_COUNT_SHOTS_LOST];
+        g_levelTransitionParams.players[j].holesIn = player->counts[PLAYER_COUNT_HOLES_IN];
     }
 
     for (count = 0; count < level->finishedCount; count++) {
@@ -1520,7 +1520,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             } else if (lv->flags & LEVEL_FLAG_SHOT_LOST) {
                 if (level->overlayMode != 3) {
                     level->overlayMode = 3;
-                    AddPlayerSlotCounterDelta(1, 1);
+                    AddPlayerSlotCounterDelta(PLAYER_COUNT_SHOTS_LOST, 1);
                     PlayUISound(SFX_FROG_LANDED);
                 }
             } else {

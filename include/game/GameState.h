@@ -253,6 +253,21 @@ extern PlayerKindPreset g_playerKindPresets[FROG_KIND_COUNT];
 
 /* A player's state in LevelData: the records start after the 0x14-byte
  * session header, 0xA0 apart (0x14 + 4 * 0xA0 is LevelData.player at 0x294). */
+/* PlayerState.distances: the distance stats the results screen's random
+ * bonus can go to (LevelTransitionPlayerRecord). */
+typedef enum PlayerDistance {
+    PLAYER_DISTANCE_MOVED = 0, /* how far the frog has moved over the ground */
+    PLAYER_DISTANCE_SWUM = 1   /* the part of that swimming (MOVEMENT_POSE_SWIM) */
+} PlayerDistance;
+
+/* PlayerState.counts: the count stats the results screen's random bonus can
+ * go to. */
+typedef enum PlayerCount {
+    PLAYER_COUNT_0 = 0,         /* never counted */
+    PLAYER_COUNT_SHOTS_LOST = 1, /* shots that ended lost (LEVEL_FLAG_SHOT_LOST, the lost-frog overlay) */
+    PLAYER_COUNT_HOLES_IN = 2   /* frogs dropped into the hole (AnnounceFrogIn) */
+} PlayerCount;
+
 typedef struct PlayerState {
     u8 strokeIndex;          /* 0x00: strokes taken before this one (strokeCount at turn setup) */
     u8 strokeCount;          /* 0x01: strokes taken; 8 without finishing ends the round */
@@ -285,10 +300,8 @@ typedef struct PlayerState {
     s32 cpuAiScript;         /* 0x88: a CPU player's AI script entry, started each turn; -1 for none */
     s32 cpuAimPoint;         /* 0x8C: the course aim point (StartTableSearch entry) a CPU player's
                               * script picked, -1 for the aim target; -1 at spawn */
-    f32 distances[2];        /* 0x90: AddPlayerSlotFloatDelta: [0] how far the frog has moved over the
-                              * ground, [1] the part of that in pose 0x13 */
-    s16 counts[3];           /* 0x98: AddPlayerSlotCounterDelta: [1] one per aim reaction (and Champion
-                              * swing hit), [2] one per frog in the hole (AnnounceFrogIn) */
+    f32 distances[2];        /* 0x90: the level's PlayerDistance stats (AddPlayerSlotFloatDelta) */
+    s16 counts[3];           /* 0x98: the level's PlayerCount stats (AddPlayerSlotCounterDelta) */
 } PlayerState; /* 0xA0 */
 
 /* The level session (state 2, 0x86B0 bytes, Z_Malloc'd by InitLevelState):

@@ -1535,9 +1535,9 @@ s32 AwardRandomBonus(void) {
     s32 winner;
     u8 *digit;
     s32 value;
-    u16 shortA;
-    u16 shortB;
-    u16 shortC;
+    u16 count0;
+    u16 shotsLost;
+    u16 holesIn;
 
     bestA = bestB = 0.0f;
     bestShort.b = 0;
@@ -1550,32 +1550,32 @@ s32 AwardRandomBonus(void) {
     leader[0] = -1;
     count = g_levelTransitionParams.playerCount;
     for (i = found = 0; i < count; i++) {
-        if (bestA < g_levelTransitionParams.players[i].floatA) {
-            bestA = g_levelTransitionParams.players[i].floatA;
+        if (bestA < g_levelTransitionParams.players[i].distanceMoved) {
+            bestA = g_levelTransitionParams.players[i].distanceMoved;
             leader[0] = i;
             found |= 1;
         }
-        if (bestB < g_levelTransitionParams.players[i].floatB) {
-            bestB = g_levelTransitionParams.players[i].floatB;
+        if (bestB < g_levelTransitionParams.players[i].distanceSwum) {
+            bestB = g_levelTransitionParams.players[i].distanceSwum;
             leader[1] = i;
             found |= 2;
         }
-        shortA = g_levelTransitionParams.players[i].shortA;
-        if (bestShort.a < shortA) {
+        count0 = g_levelTransitionParams.players[i].count0;
+        if (bestShort.a < count0) {
             leader[2] = i;
-            bestShort.a = shortA;
+            bestShort.a = count0;
             found |= 4;
         }
-        shortB = g_levelTransitionParams.players[i].shortB;
-        if (bestShort.b < shortB) {
+        shotsLost = g_levelTransitionParams.players[i].shotsLost;
+        if (bestShort.b < shotsLost) {
             leader[3] = i;
-            bestShort.b = shortB;
+            bestShort.b = shotsLost;
             found |= 8;
         }
-        shortC = g_levelTransitionParams.players[i].shortC;
-        if (bestShortC < shortC) {
+        holesIn = g_levelTransitionParams.players[i].holesIn;
+        if (bestShortC < holesIn) {
             leader[4] = i;
-            bestShortC = shortC;
+            bestShortC = holesIn;
             found |= 0x10;
         }
     }

@@ -401,11 +401,11 @@ void ExitLevelState(void) {
         LevelTransitionPlayerRecord *out = &g_levelTransitionParams.players[j];
 
         out->score = player->score;
-        out->floatA = player->distances[0];
-        out->floatB = player->distances[1];
-        out->shortA = player->counts[0];
-        out->shortB = player->counts[1];
-        out->shortC = player->counts[2];
+        out->distanceMoved = player->distances[PLAYER_DISTANCE_MOVED];
+        out->distanceSwum = player->distances[PLAYER_DISTANCE_SWUM];
+        out->count0 = player->counts[PLAYER_COUNT_0];
+        out->shotsLost = player->counts[PLAYER_COUNT_SHOTS_LOST];
+        out->holesIn = player->counts[PLAYER_COUNT_HOLES_IN];
         out->stockedItems[0] = player->stockedItems[0];
         out->stockedItems[1] = player->stockedItems[1];
         out->stockedItems[2] = player->stockedItems[2];
@@ -1682,7 +1682,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         if (flags3 & LEVEL_FLAG_SHOT_LOST) {
                             if (level->overlayMode != 3) {
                                 level->overlayMode = 3U;
-                                AddPlayerSlotCounterDelta(1, 1);
+                                AddPlayerSlotCounterDelta(PLAYER_COUNT_SHOTS_LOST, 1);
                                 PlayUISound(SFX_FROG_LANDED);
                             }
                         } else {
@@ -2757,11 +2757,11 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->stockedItems[4] = entry->stockedItems[4];
     rec->usedPendingItem = 0;
     rec->usedItemSlot = 0;
-    rec->distances[1] = 0.0f;
-    rec->distances[0] = 0.0f;
-    rec->counts[2] = 0;
-    rec->counts[1] = 0;
-    rec->counts[0] = 0;
+    rec->distances[PLAYER_DISTANCE_SWUM] = 0.0f;
+    rec->distances[PLAYER_DISTANCE_MOVED] = 0.0f;
+    rec->counts[PLAYER_COUNT_HOLES_IN] = 0;
+    rec->counts[PLAYER_COUNT_SHOTS_LOST] = 0;
+    rec->counts[PLAYER_COUNT_0] = 0;
     rec->cpuAiScript = -1;
     rec->cpuAimPoint = -1;
     rec->cpuAccuracy = 100;
