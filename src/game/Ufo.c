@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "game/Actor.h"
+#include "game/DistSqXZ.h"
 #include "game/AlignedMtx44.h"
 #include "game/ModelNodeDraw.h"
 #include "game/CameraMatrices.h"
@@ -248,16 +249,7 @@ void TickUfo(Scene *scene, Actor *actor) {
                 ModelExtraData *playerExtra = player->extraData;
 
                 if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & MODEL_REWOUND)) {
-                    f32 dz;
-                    f32 dx;
-
-                    dz = extra->home.z;
-                    dz -= player->pos.z;
-                    dx = extra->home.x;
-                    dx -= player->pos.x;
-                    dx *= dx;
-                    dx += dz * dz;
-                    if (dx < 4.0f) {
+                    if (DistSqXZ(&extra->home, &player->pos) < 4.0f) {
                         StartActorEvent(actor, UFO_EVENT_GRAB);
                         GrabFrog(player, -1, 1);
                         extra->held = player;

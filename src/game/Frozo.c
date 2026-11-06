@@ -6,6 +6,7 @@
 #include "game/MotionSweep.h"
 #include "game/Frozo.h"
 #include "game/Actor.h"
+#include "game/DistSqXZ.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/BillboardNumberActor.h"
@@ -366,8 +367,6 @@ void TickFrozo(Scene *scene, Actor *actor) {
 static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
     FrozoExtraData *extra = frozo->extraData;
     ModelExtraData *targetExtra = target->extraData;
-    f32 dx;
-    f32 dz;
 
     if (targetExtra->flags & MODEL_REWOUND) {
         return 0;
@@ -376,13 +375,7 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
         return 0;
     }
     if (targetExtra->pose == MOVEMENT_POSE_RESTING) {
-        dx = target->pos.x;
-        dz = target->pos.z;
-        dx -= extra->grabPoint.x;
-        dz -= extra->grabPoint.z;
-        dx *= dx;
-        dx += dz * dz;
-        if (dx <= 56.25f) {
+        if (DistSqXZ(&target->pos, &extra->grabPoint) <= 56.25f) {
             PlayUISound(SFX_FROZO_GRAB);
             SwitchAnimChannel(extra->model, 4);
             extra->target = target;
