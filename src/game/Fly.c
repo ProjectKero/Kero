@@ -226,8 +226,60 @@ void EatFly(Actor *fly) {
     sub->state = FLY_STATE_EATEN;
 }
 
-/* The frog TickFly's state 0 keeps in its `scene` parameter. */
-#define FROG ((Actor *) scene)
+/* TickFly's state 0: waits for the frog to come within reach, then grabs it. */
+static inline s32 TickFlyHover(Scene *scene, Actor *actor, FlyExtraData *extra) {
+    Actor *frog = g_levelData->player;
+
+    if (FrogInFlyReach(actor, frog)) {
+        Vec dir;
+
+        if (extra->kind == FLY_KIND_NORMAL) {
+            extra->emitter = SpawnSfxEmitterActor(SFX_FLY_0, actor, 20.0f);
+        } else if (extra->kind == FLY_KIND_GOLD) {
+            extra->emitter = SpawnSfxEmitterActor(SFX_FLY_1, actor, 20.0f);
+        } else if (extra->kind == FLY_KIND_POISON) {
+            extra->emitter = SpawnSfxEmitterActor(SFX_FLY_2, actor, 20.0f);
+        }
+        SubVecXZ(&dir, &actor->pos, &frog->pos);
+        NormalizeVec3(&dir);
+        ScaleAddVec(&actor->pos, &dir, 3.0f, &frog->pos);
+        if (SnapActorToGroundHeight(actor)) {
+            actor->pos.y += 2.5f;
+        }
+        extra->home = actor->pos;
+        StartActorEvent(actor, 1);
+        GrabFrog(frog, -1, 1);
+        extra->frog = frog;
+        extra->holdTimer = 0.0f;
+        extra->state = FLY_STATE_HOLD_FROG;
+        return 1;
+    }
+    return 0;
+}
+
+/* TickFly's state 1: holds the frog 1.0f seconds, then makes it jump to the fly. */
+static inline s32 TickFlyHoldFrog(Scene *scene, Actor *actor, FlyExtraData *extra) {
+    extra->holdTimer += scene->frameDt;
+    if (extra->holdTimer >= 1.0f) {
+        StartJumpToFly(extra->frog, actor);
+        extra->settled = 1;
+        extra->state = FLY_STATE_DONE;
+        return 1;
+    }
+    return 0;
+}
+
+/* TickFly's state 2 (set by EatFly): fades out for 0.5f seconds. */
+static inline s32 TickFlyEaten(Scene *scene, Actor *actor, FlyExtraData *extra) {
+    extra->clock += scene->frameDt;
+    if (extra->clock >= 0.5f) {
+        StartActorEvent(actor, 3);
+        actor->flags |= ACTOR_FLAG_DISABLED;
+        extra->state = FLY_STATE_DONE;
+        return 1;
+    }
+    return 0;
+}
 
 /**
  * @note Address: 0x8004D530
@@ -258,57 +310,19 @@ void TickFly(Scene *scene, Actor *actor) {
         actor->pos.y = 0.2f * ease + extra->home.y;
     }
     switch (extra->state) {
-    case FLY_STATE_HOVER: {
-        /* Artificial: the frog is kept in `scene`, which this state is done
-         * with; retail's registers put both in one variable. */
-        scene = (Scene *) g_levelData->player;
-
-        if (FrogInFlyReach(actor, FROG)) {
-            Vec dir;
-
-            if (extra->kind == FLY_KIND_NORMAL) {
-                extra->emitter = SpawnSfxEmitterActor(SFX_FLY_0, actor, 20.0f);
-            } else if (extra->kind == FLY_KIND_GOLD) {
-                extra->emitter = SpawnSfxEmitterActor(SFX_FLY_1, actor, 20.0f);
-            } else if (extra->kind == FLY_KIND_POISON) {
-                extra->emitter = SpawnSfxEmitterActor(SFX_FLY_2, actor, 20.0f);
-            }
-            SubVecXZ(&dir, &actor->pos, &FROG->pos);
-            NormalizeVec3(&dir);
-            ScaleAddVec(&actor->pos, &dir, 3.0f, &FROG->pos);
-            if (SnapActorToGroundHeight(actor)) {
-                actor->pos.y += 2.5f;
-            }
-            extra->home = actor->pos;
-            StartActorEvent(actor, 1);
-            GrabFrog(FROG, -1, 1);
-            extra->frog = FROG;
-            extra->holdTimer = 0.0f;
-            extra->state = FLY_STATE_HOLD_FROG;
-        }
+    case FLY_STATE_HOVER:
+        TickFlyHover(scene, actor, extra);
         break;
-    }
     case FLY_STATE_HOLD_FROG:
-        extra->holdTimer += scene->frameDt;
-        if (extra->holdTimer >= 1.0f) {
-            StartJumpToFly(extra->frog, actor);
-            extra->settled = 1;
-            extra->state = FLY_STATE_DONE;
-        }
+        TickFlyHoldFrog(scene, actor, extra);
         break;
     case FLY_STATE_EATEN:
-        extra->clock += scene->frameDt;
-        if (extra->clock >= 0.5f) {
-            StartActorEvent(actor, 3);
-            actor->flags |= ACTOR_FLAG_DISABLED;
-            extra->state = FLY_STATE_DONE;
-        }
+        TickFlyEaten(scene, actor, extra);
         break;
     case FLY_STATE_DONE:
         break;
     }
 }
-#undef FROG
 
 /**
  * @note Address: 0x8004D4B8
