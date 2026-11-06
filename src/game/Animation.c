@@ -74,7 +74,6 @@ static inline void BuildNodeFrame(f32 m[16], Actor *node) {
     m[15] = 1.0f;
 }
 
-#pragma always_inline on
 /* How position changes with texture coordinate `comp` (0 for u, 1 for v;
  * 1024 = 1.0) along the edge from (from, uvFrom) to (to, uvTo): the
  * position difference over the coordinate difference, or nothing for an
@@ -103,9 +102,7 @@ static inline void SetEdgeRate(Vec *rate, Vec *from, s16 *uvFrom, Vec *to, s16 *
         rate->x = rate->y = rate->z = 0.0f;
     }
 }
-#pragma always_inline reset
 
-#pragma always_inline on
 static inline void AddEdgeRate(Vec *rate, Vec *tmp, Vec *from, s16 *uvFrom, Vec *to, s16 *uvTo, s32 comp) {
     register s16 *pTo = &uvTo[comp];
     register s16 *pFrom = &uvFrom[comp];
@@ -127,7 +124,6 @@ static inline void AddEdgeRate(Vec *rate, Vec *tmp, Vec *from, s16 *uvFrom, Vec 
         AddVecInPlace(rate, tmp);
     }
 }
-#pragma always_inline reset
 
 /* The u and v tangents of the surface at the quad corner (p, uv), from its
  * edges to its two neighbors on the quad, (pa, uva) and (pb, uvb). */

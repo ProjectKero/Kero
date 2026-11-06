@@ -943,7 +943,6 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     }
 }
 
-#pragma auto_inline off
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
@@ -1019,7 +1018,6 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
         DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[1].alpha);
     }
 }
-#pragma auto_inline reset
 
 /**
  * @note Address: 0x800C2FC0
