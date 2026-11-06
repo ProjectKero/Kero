@@ -1533,8 +1533,143 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
     return out->hits != NULL;
 }
 
-static inline Actor *ListNodeActor(void *node) {
-    return node;
+#pragma inline_max_size(4000)
+/* Runs sweep passes over `head`'s nodes until a pass finds no winner; returns 1 if any pass committed a hit.
+ * Artificial: the declaration order below and the per-pass `found` copy of `result` come from a
+ * register-allocation search (oracle, asm-equivalent); retail's own spelling is unknown. */
+static inline s32 ResolveSweepPasses(Actor *actor, Vec *dest, s32 canStepUp, f32 threshold, f32 yPad, void *head, SweepQueryContext *sweep) {
+    Vec *srcPoints;
+    s32 result;
+    void *list;
+    s32 found;
+    Vec *faceNormal;
+    f32 sentinel;
+    Vec *contact;
+    Mtx44 mtx;
+    Vec *movedPoint;
+    Vec *points;
+    u16 *face;
+    Vec *vertices;
+    s32 i;
+    s32 anyFaceHit;
+    ShapeRecord *shape;
+
+    /* Read once, for both the reseed and the commit test. */
+    sentinel = kCollisionFltMax;
+
+    sweep->self = actor;
+    srcPoints = sweep->srcPoints;
+    srcPoints[0] = actor->pos;
+    points = sweep->transformedPoints;
+    movedPoint = &sweep->transformedPoints[1];
+    contact = &sweep->contactPoint;
+    result = 0;
+
+    do {
+    found = result;
+    list = head;
+
+    sweep->srcPoints[1] = *dest;
+    sweep->winnerNode = NULL;
+    sweep->bestFraction = sentinel;
+    SubVec(&sweep->delta0, dest, &actor->pos);
+
+    for (; list != NULL; list = ((Actor *) list)->listNext) {
+        Actor *node = (Actor *) list;
+        u32 flags = node->flags;
+
+        /* A node is skipped when either bit is set. ACTOR_FLAG_HIT_MARK is the
+         * "already won a previous retry pass" mark this function sets on
+         * commit, so a node that won pass N is skipped on pass N+1 rather
+         * than re-tested against the (now moved) `dest` position. */
+        if (flags & (ACTOR_FLAG_HIT_MARK | ACTOR_FLAG_TABLE_ENTRY)) {
+            continue;
+        }
+
+        if (flags & ACTOR_FLAG_FACE) {
+            /* face/polygon candidate */
+            shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+            BuildNodeWorldToLocalMtx(mtx, node);
+            /* count=0xa here vs TestSweepVsFaceMesh's count=2 for the same call
+             * shape - real meaning of a non-2 count for this callee is
+             * unconfirmed. */
+            TransformPoints(mtx, points, srcPoints, 0xa);
+
+            vertices = shape->faceMesh.vertices;
+            faceNormal = vertices + shape->faceMesh.vertexCount;
+            face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
+
+            for (anyFaceHit = i = 0; i < shape->faceMesh.faceCount; i++) {
+                u16 len;
+
+                if (TestSweepVsFacePlaneAndPolygonWithThreshold(sweep, vertices, face, faceNormal, threshold) != 0) {
+                    anyFaceHit = 1;
+                    sweep->winnerNode = node;
+                }
+
+                len = *face;
+                face += len + 1;
+                faceNormal++;
+            }
+
+            if (anyFaceHit) {
+                /* sweep->delta is the face tests' remaining-sweep output. */
+                BuildNodeLocalToWorldMtx(mtx, node);
+                AddVecInPlace(movedPoint, &sweep->delta);
+                TransformPoint(contact, movedPoint, mtx);
+            }
+
+            continue;
+        }
+
+        switch (flags & 3) {
+        case 0:
+        case 1:
+        case 2: {
+            /* quad/box candidate (types 0/1/2) */
+            Vec localPos;
+            f32 localT;
+
+            localPos = sweep->srcPoints[1];
+
+            if (ResolveSweepVsQuadFootprint(node, actor, &localPos, &localT, threshold, yPad) != 0) {
+                if (canStepUp != 0 && (node->flags & ACTOR_FLAG_STEPPABLE)) {
+                    f32 overlap = (node->pos.y + node->extentMax.y) -
+                                  sweep->srcPoints[1].y;
+
+                    if (overlap < kSweepMaxStepUp) {
+                        sweep->srcPoints[1].y += overlap;
+                        SubVec(&sweep->delta0, &sweep->srcPoints[1], &actor->pos);
+                        continue;
+                    }
+                }
+
+                if (localT < sweep->bestFraction) {
+                    sweep->bestFraction = localT;
+                    *contact = localPos;
+                    sweep->winnerNode = node;
+                }
+            }
+            break;
+        }
+        case 3:
+            /* capsule candidate - self-manages +0x08/+0x0c/+0x154... */
+            ResolveSweepVsCapsuleNode(node, sweep, canStepUp, threshold, yPad);
+            break;
+        }
+    }
+
+    if (sweep->bestFraction < sentinel) {
+        Actor *winner = sweep->winnerNode;
+
+        found = 1;
+        winner->flags |= ACTOR_FLAG_HIT_MARK;
+        *dest = *contact;
+    }
+    result = found;
+    } while (sweep->winnerNode != NULL);
+
+    return result;
 }
 
 /**
@@ -1614,23 +1749,9 @@ static inline Actor *ListNodeActor(void *node) {
  * final return is 1 even if a later retry pass finds nothing further).
  */
 s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 threshold, f32 yPad) {
-    s32 anyFaceHit;
-    s32 i;
-    Vec *vertices;
-    u16 *face;
-    Vec *points;
-    Vec *movedPoint;
-    Vec *contact;
-    Vec *faceNormal;
-    Vec *srcPoints;
-    f32 sentinel;
     f32 box[2][3];
     SweepQueryContext sweep;
     AlignedMtx44 initScratch;
-    Mtx44 mtx;
-    s32 result;
-    void *list;
-    ShapeRecord *shape;
     void *head;
 
     box[0][0] = actor->pos.x + actor->extentMin.x - kCollisionQueryPad;
@@ -1651,121 +1772,9 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
      * outputs are dead at this call site. */
     BuildNodeWorldAabbCorners(sweep.boxCorners, actor, initScratch.m);
 
-    /* Read once, for both the reseed and the commit test. */
-    sentinel = kCollisionFltMax;
-
-    sweep.self = actor;
-    srcPoints = sweep.srcPoints;
-    srcPoints[0] = actor->pos;
-    points = sweep.transformedPoints;
-    movedPoint = &sweep.transformedPoints[1];
-    contact = &sweep.contactPoint;
-    result = 0;
-
-    do {
-    list = head;
-
-    sweep.srcPoints[1] = *dest;
-    sweep.winnerNode = NULL;
-    sweep.bestFraction = sentinel;
-    SubVec(&sweep.delta0, dest, &actor->pos);
-
-    for (; list != NULL; list = ((Actor *) list)->listNext) {
-        Actor *node = ListNodeActor(list);
-        u32 flags = node->flags;
-
-        /* A node is skipped when either bit is set. ACTOR_FLAG_HIT_MARK is the
-         * "already won a previous retry pass" mark this function sets on
-         * commit, so a node that won pass N is skipped on pass N+1 rather
-         * than re-tested against the (now moved) `dest` position. */
-        if (flags & (ACTOR_FLAG_HIT_MARK | ACTOR_FLAG_TABLE_ENTRY)) {
-            continue;
-        }
-
-        if (flags & ACTOR_FLAG_FACE) {
-            /* face/polygon candidate */
-            shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
-            BuildNodeWorldToLocalMtx(mtx, node);
-            /* count=0xa here vs TestSweepVsFaceMesh's count=2 for the same call
-             * shape - real meaning of a non-2 count for this callee is
-             * unconfirmed. */
-            TransformPoints(mtx, points, srcPoints, 0xa);
-
-            vertices = shape->faceMesh.vertices;
-            faceNormal = vertices + shape->faceMesh.vertexCount;
-            face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
-
-            for (i = 0, anyFaceHit = 0; i < shape->faceMesh.faceCount; i++) {
-                u16 len;
-
-                if (TestSweepVsFacePlaneAndPolygonWithThreshold(&sweep, vertices, face, faceNormal, threshold) != 0) {
-                    anyFaceHit = 1;
-                    sweep.winnerNode = node;
-                }
-
-                len = *face;
-                face += len + 1;
-                faceNormal++;
-            }
-
-            if (anyFaceHit) {
-                /* sweep.delta is the face tests' remaining-sweep output. */
-                BuildNodeLocalToWorldMtx(mtx, node);
-                AddVecInPlace(movedPoint, &sweep.delta);
-                TransformPoint(contact, movedPoint, mtx);
-            }
-
-            continue;
-        }
-
-        switch (flags & 3) {
-        case 0:
-        case 1:
-        case 2: {
-            /* quad/box candidate (types 0/1/2) */
-            Vec localPos;
-            f32 localT;
-
-            localPos = sweep.srcPoints[1];
-
-            if (ResolveSweepVsQuadFootprint(node, actor, &localPos, &localT, threshold, yPad) != 0) {
-                if (canStepUp != 0 && (node->flags & ACTOR_FLAG_STEPPABLE)) {
-                    f32 overlap = (node->pos.y + node->extentMax.y) -
-                                  sweep.srcPoints[1].y;
-
-                    if (overlap < kSweepMaxStepUp) {
-                        sweep.srcPoints[1].y += overlap;
-                        SubVec(&sweep.delta0, &sweep.srcPoints[1], &actor->pos);
-                        continue;
-                    }
-                }
-
-                if (localT < sweep.bestFraction) {
-                    sweep.bestFraction = localT;
-                    *contact = localPos;
-                    sweep.winnerNode = node;
-                }
-            }
-            break;
-        }
-        case 3:
-            /* capsule candidate - self-manages +0x08/+0x0c/+0x154... */
-            ResolveSweepVsCapsuleNode(node, &sweep, canStepUp, threshold, yPad);
-            break;
-        }
-    }
-
-    if (sweep.bestFraction < sentinel) {
-        Actor *winner = sweep.winnerNode;
-
-        result = 1;
-        winner->flags |= ACTOR_FLAG_HIT_MARK;
-        *dest = *contact;
-    }
-    } while (sweep.winnerNode != NULL);
-
-    return result;
+    return ResolveSweepPasses(actor, dest, canStepUp, threshold, yPad, head, &sweep);
 }
+#pragma inline_max_size reset
 
 /**
  * @note Address: 0x800B504C
