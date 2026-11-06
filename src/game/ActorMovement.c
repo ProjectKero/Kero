@@ -1696,7 +1696,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
             descend_probing:
                 SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                 return;
-            case PATH_GROUND_PATH_END: {
+            case PATH_GROUND_PAST_PATH_END: {
                 OctreeNode *list;
                 Plane *found;
                 OctreeRoot *actorNode;
@@ -1732,7 +1732,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *o
                 StandUprightInPose(actor, MOVEMENT_POSE_LAND_PROBED);
                 break;
             }
-            case PATH_GROUND_NONE:
+            case PATH_GROUND_NO_HIT:
                 break;
             }
         }
@@ -4342,7 +4342,7 @@ static inline void UpdateDescendProbingMovementState(Actor *actor, ModelExtraDat
             goto turn;
         }
         /* fallthrough */
-    case PATH_GROUND_PATH_END:
+    case PATH_GROUND_PAST_PATH_END:
         SetMovementPose(actor, MOVEMENT_POSE_DESCEND_BLEND);
     turn:
         NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
@@ -5024,8 +5024,8 @@ sel2_unrecognized: {
  * a 2nd, distinct loop-iteration count).
  *
  * 2 early-out paths, both ending in the same "fetch a track Vec3 and copy
- * it into `*pos` (a Vec copy), return PATH_GROUND_PATH_END" shape: one when the next
- * cursor position (`pathCursor + kind`) would run past `pathCount` (fetches the LAST element instead), one when there are no contacts (returns PATH_GROUND_NONE with no fetch at all).
+ * it into `*pos` (a Vec copy), return PATH_GROUND_PAST_PATH_END" shape: one when the next
+ * cursor position (`pathCursor + kind`) would run past `pathCount` (fetches the LAST element instead), one when there are no contacts (returns PATH_GROUND_NO_HIT with no fetch at all).
  *
  * Otherwise fetches path point `pathCursor + kind` into `*pos`, lazily
  * builds a per-node local-to-world transform the first time this object is
@@ -5038,7 +5038,7 @@ sel2_unrecognized: {
  * with `ProbeNodeGroundHeight`. A floor or ceiling hit moves `*pos` onto the
  * hit height less `obj->collisionRadius` and returns PATH_GROUND_SOLID or
  * PATH_GROUND_PLATFORM from the hit node's flags; anything else continues the loop; falling off the end
- * returns PATH_GROUND_NONE.
+ * returns PATH_GROUND_NO_HIT.
  */
 PathGroundKind ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
     MotionSweep *track = obj->sweep;
@@ -5049,7 +5049,7 @@ PathGroundKind ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind,
     if (nextIdx >= (s32) count) {
         void *ctx = track->path;
         *pos = *(Vec *) GetIndexedElement(ctx, (count - 1));
-        return PATH_GROUND_PATH_END;
+        return PATH_GROUND_PAST_PATH_END;
     }
 
     if (track->contactCount > 0) {
@@ -5115,7 +5115,7 @@ PathGroundKind ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind,
 
     }
 
-    return PATH_GROUND_NONE;
+    return PATH_GROUND_NO_HIT;
 }
 
 /**

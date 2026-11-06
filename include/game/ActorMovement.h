@@ -91,10 +91,10 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach);
 
 /* What ProbePathGroundAhead found at the path point it looked ahead to. */
 typedef enum PathGroundKind {
-    PATH_GROUND_NONE = 0,     /* no contact node has ground within reach of the point (or there are no contacts) */
-    PATH_GROUND_SOLID = 1,    /* ground on a node that is not an ACTOR_FLAG_PLATFORM node */
-    PATH_GROUND_PLATFORM = 2, /* ground on an ACTOR_FLAG_PLATFORM node */
-    PATH_GROUND_PATH_END = 3  /* the look-ahead runs past the path's end; `*pos` is its last point */
+    PATH_GROUND_NO_HIT = 0,          /* the look-ahead point is on the path, but no contact node has ground within reach of it (or there are no contacts) */
+    PATH_GROUND_SOLID = 1,           /* ground on a node that is not an ACTOR_FLAG_PLATFORM node */
+    PATH_GROUND_PLATFORM = 2,        /* ground on an ACTOR_FLAG_PLATFORM node */
+    PATH_GROUND_PAST_PATH_END = 3    /* the look-ahead point is past the path's last point: nothing is probed; `*pos` is that last point */
 } PathGroundKind;
 
 /* Writes a pointer through `hitOut`: DispatchActorMovementState reads it
