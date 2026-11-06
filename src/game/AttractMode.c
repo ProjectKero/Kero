@@ -929,11 +929,39 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
 #include "game/TintSlotMarker.h"
 
+/* Shows the active player's frog and parts and hides everyone else's;
+ * every catapult is hidden. */
+static inline void ShowOnlyActivePlayer(LevelData *level, s32 active) {
+    s32 i;
+    PlayerState *cur = level->playerStates;
+
+    for (i = 0; i < level->playerCount; i++, cur++) {
+        if (i == active) {
+            cur->parts[0]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+            if (cur->parts[1] != NULL) {
+                cur->parts[1]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+            }
+            if (cur->parts[2] != NULL) {
+                cur->parts[2]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+            }
+            cur->frog->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+        } else {
+            cur->parts[0]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+            if (cur->parts[1] != NULL) {
+                cur->parts[1]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+            }
+            if (cur->parts[2] != NULL) {
+                cur->parts[2]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+            }
+            cur->frog->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+        }
+        cur->catapult->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+    }
+}
+
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- *
- * Artificial: the locals' declaration order, kept for register allocation.
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
@@ -945,14 +973,9 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
  * game-state change when everyone has finished.
  */
 s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
-    PlayerState *slotRec;
-    s32 item;
-    s32 active;
-    PlayerState *cur;
-    s32 i;
+    SceneView *view;
     PlayerState *rec;
     Scene *scene = g_scene;
-    SceneView *view;
     Actor *child1;
     Actor *anim;
     LevelData *lv = (LevelData *) level;
@@ -988,7 +1011,9 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             {
-                slotRec = &lv->playerStates[lv->activePlayer];
+                PlayerState *slotRec = &lv->playerStates[lv->activePlayer];
+                s32 item;
+
                 level->combo = 0;
                 item = slotRec->pendingItem;
                 if (item > 0) {
@@ -1001,33 +1026,8 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             StartCourseEvent(COURSE_EVENT_START, level->turnsTaken);
         }
 
-        {
-            cur = lv->playerStates;
-            lv->playerStates[lv->activePlayer].nextEnergy = FROG_ENERGY_NORMAL;
-            active = lv->activePlayer;
-            for (i = 0; i < lv->playerCount; i++, cur++) {
-                if (i == active) {
-                    cur->parts[0]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                    if (cur->parts[1] != NULL) {
-                        cur->parts[1]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                    }
-                    if (cur->parts[2] != NULL) {
-                        cur->parts[2]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                    }
-                    cur->frog->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                } else {
-                    cur->parts[0]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                    if (cur->parts[1] != NULL) {
-                        cur->parts[1]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                    }
-                    if (cur->parts[2] != NULL) {
-                        cur->parts[2]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                    }
-                    cur->frog->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                }
-                cur->catapult->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-            }
-        }
+        lv->playerStates[lv->activePlayer].nextEnergy = FROG_ENERGY_NORMAL;
+        ShowOnlyActivePlayer(lv, lv->activePlayer);
 
         {
             rec = &lv->playerStates[lv->activePlayer];
