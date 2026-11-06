@@ -471,10 +471,7 @@ void InitLevelStateStrokePlay(void) {
     ClearTimingCountdown();
     level->banner = AllocTextBanner();
 
-    /* Artificial: StartCourseEvent written out, kept for code generation. */
-    if (g_resolvedCourseHandle.courseEventId != 0) {
-        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
-    }
+    StartCourseEvent(COURSE_EVENT_START, level->turnsTaken);
 
     {
         AlignedColor4f colorStart;
@@ -1014,10 +1011,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     UseStockedItem(item);
                 }
             }
-            /* Artificial: StartCourseEvent written out, kept for code generation. */
-            if (g_resolvedCourseHandle.courseEventId != 0) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
-            }
+            StartCourseEvent(COURSE_EVENT_START, level->turnsTaken);
         }
 
         {
