@@ -16,7 +16,6 @@
 #include "game/PsVec.h"
 #include "game/ModelExtraData.h"
 #include "game/ActorMovement.h"
-#include "game/DistSqXZ.h"
 #include "game/ActorTreeOps.h"
 #include "game/SoundPlayback.h"
 #include "game/Vec3Math.h"
@@ -110,7 +109,7 @@ static inline s32 FrogInFlyReach(Actor *actor, Actor *frog) {
                     if (pending == ITEM_FLYDAR) {
                         radiusSq *= 2.25f;
                     }
-                    if (DistSqXZ(&frog->pos, &actor->pos) < radiusSq) {
+                    if (SquareDistXZ(&frog->pos, &actor->pos) < radiusSq) {
                         return 1;
                     }
                 }

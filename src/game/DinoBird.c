@@ -30,7 +30,6 @@
 #include "game/BuildSideBasisFromDirection.h"
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
-#include "game/DistSqXZ.h"
 #include "game/macros.h"
 #include "game/SfxIds.h"
 
@@ -729,7 +728,7 @@ static s32 CatchLevelPlayer(DinoBirdExtraData *self) {
             if (playerExtra->poseParam < 0.03f) {
                 return 0;
             }
-            if (DistSqXZ(&self->anchor->pos, &player->pos) < 4.0f) {
+            if (SquareDistXZ(&self->anchor->pos, &player->pos) < 4.0f) {
                 self->home.x = player->pos.x;
                 self->home.y = player->pos.y;
                 self->home.z = player->pos.z;

@@ -3,7 +3,6 @@
 #include <stddef.h>
 
 #include "game/Actor.h"
-#include "game/DistSqXZ.h"
 #include "game/AlignedMtx44.h"
 #include "game/ModelNodeDraw.h"
 #include "game/CameraMatrices.h"
@@ -233,7 +232,7 @@ static inline void TickUfoWaiting(Scene *scene, Actor *actor, UfoExtraData *extr
             ModelExtraData *playerExtra = player->extraData;
 
             if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & MODEL_REWOUND)) {
-                if (DistSqXZ(&extra->home, &player->pos) < 4.0f) {
+                if (SquareDistXZ(&extra->home, &player->pos) < 4.0f) {
                     StartActorEvent(actor, UFO_EVENT_GRAB);
                     GrabFrog(player, -1, 1);
                     extra->held = player;

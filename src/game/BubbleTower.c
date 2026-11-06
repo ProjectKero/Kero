@@ -4,7 +4,6 @@
 #include "game/AirbornePose.h"
 #include "game/ActorCode.h"
 #include "game/Actor.h"
-#include "game/DistSqXZ.h"
 #include "game/BubbleTowerExtraData.h"
 #include "game/BombExtraData.h"
 #include "game/AnimationNodeState.h"
@@ -640,7 +639,7 @@ static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *poi
             return 1;
         }
         for (i = 0; i < 6; i++) {
-            if (DistSqXZ(&ring->ring[i]->pos, pos) < 1.44f) {
+            if (SquareDistXZ(&ring->ring[i]->pos, pos) < 1.44f) {
                 return 1;
             }
         }
@@ -711,7 +710,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             GrabFrog(mover, 0, 1);
             ring->held = mover;
             for (i = 0; i < 6 && closeToRing == 0; i++) {
-                if (DistSqXZ(&ring->ring[i]->pos, &mover->pos) < 1.44f) {
+                if (SquareDistXZ(&ring->ring[i]->pos, &mover->pos) < 1.44f) {
                     closeToRing = 1;
                 }
             }

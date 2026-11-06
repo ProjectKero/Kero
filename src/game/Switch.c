@@ -1,6 +1,5 @@
 #include <stddef.h>
 #include "game/Planet.h"
-#include "game/DistSqXZ.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/Switch.h"
@@ -256,7 +255,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     if (moverExtra->kind == 6) {
         carrierExtra = target->extraData;
         anchor = carrierExtra->target;
-        if (DistSqXZ(&mover->pos, &anchor->pos) <= 2.25f) {
+        if (SquareDistXZ(&mover->pos, &anchor->pos) <= 2.25f) {
             anchorY = anchor->pos.y;
             moverY = mover->pos.y;
             if (anchorY - 1.0f < moverY && moverY < 1.0f + anchorY && carrierExtra->holding == 0) {
@@ -307,7 +306,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
     carrierExtra = carrier->extraData;
     if (carrierExtra->holding == 0) {
         target = carrierExtra->target;
-        if (DistSqXZ(&item->pos, &target->pos) <= 2.25f) {
+        if (SquareDistXZ(&item->pos, &target->pos) <= 2.25f) {
             StartActorEvent(carrier, SWITCH_EVENT_PRESSED);
             SetMovementPose(item, MOVEMENT_POSE_CARRIED);
             itemExtra->carrier = carrier;

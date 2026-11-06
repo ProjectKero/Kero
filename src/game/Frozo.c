@@ -6,7 +6,6 @@
 #include "game/MotionSweep.h"
 #include "game/Frozo.h"
 #include "game/Actor.h"
-#include "game/DistSqXZ.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/BillboardNumberActor.h"
@@ -375,7 +374,7 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
         return 0;
     }
     if (targetExtra->pose == MOVEMENT_POSE_RESTING) {
-        if (DistSqXZ(&target->pos, &extra->grabPoint) <= 56.25f) {
+        if (SquareDistXZ(&target->pos, &extra->grabPoint) <= 56.25f) {
             PlayUISound(SFX_FROZO_GRAB);
             SwitchAnimChannel(extra->model, 4);
             extra->target = target;

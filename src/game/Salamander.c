@@ -3,7 +3,6 @@
 #include <stddef.h>
 
 #include "game/Actor.h"
-#include "game/DistSqXZ.h"
 #include "game/WaterSplashExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/ModelNodeDraw.h"
@@ -354,7 +353,7 @@ static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state) {
     Vec dir;
     Vec heading;
 
-    if (DistSqXZ(&state->target, &body->pos) <= 2.4837759f) {
+    if (SquareDistXZ(&state->target, &body->pos) <= 2.4837759f) {
         bodyExtra->pendingAnim = 4;
     }
     ComputeNormalizedDelta(&dir, &body->pos, &state->target);

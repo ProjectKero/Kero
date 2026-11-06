@@ -9,7 +9,6 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Scene.h"
 #include "game/MysterySpace.h"
-#include "game/DistSqXZ.h"
 #include <stddef.h>
 #include "dolphin/mtx.h"
 #include "game/AlignedMtx44.h"
@@ -269,7 +268,7 @@ static inline void TickMysterySpaceWaiting(Scene *scene, Actor *actor, MysterySp
             probe.z = extra->home.z;
             radiusSq = extra->radius * extra->radius;
             if (SquareDistVec(&player->pos, &probe) <= 2.0f * radiusSq
-                && DistSqXZ(&player->pos, &actor->pos) <= radiusSq) {
+                && SquareDistXZ(&player->pos, &actor->pos) <= radiusSq) {
                 StartActorEventFiber(actor, MYSTERY_SPACE_EVENT_GRAB, &extra->event);
                 PlaySfxAtPositionB(SFX_MYSTERY_SPACE_GRAB, &actor->pos, 40.0f);
                 GrabFrog(player, -1, 1);

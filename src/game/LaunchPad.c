@@ -26,7 +26,6 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/ActorEvent.h"
-#include "game/DistSqXZ.h"
 #include "game/SfxIds.h"
 
 f32 g_launchPadPitchScale = 15.0f;
@@ -144,7 +143,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
         extra = player->extraData;
         if (player->pos.y < actor->pos.y && !(extra->flags & MODEL_REWOUND)) {
             if (IsInAirbornePose(player)) {
-                if (DistSqXZ(&actor->pos, &player->pos) < ctx->radius * ctx->radius) {
+                if (SquareDistXZ(&actor->pos, &player->pos) < ctx->radius * ctx->radius) {
                     PlainMtx44 yaw;
                     PlainMtx44 pitch;
                     PlainMtx44 turn;

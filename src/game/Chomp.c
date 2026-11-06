@@ -28,7 +28,6 @@
 #include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
-#include "game/DistSqXZ.h"
 #include "game/GrabberFlags.h"
 #include "game/StepTracker.h"
 
@@ -187,7 +186,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             }
             player = g_levelData->player;
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-                if (DistSqXZ(&actor->pos, &player->pos) <= g_chompGrabRadius * g_chompGrabRadius
+                if (SquareDistXZ(&actor->pos, &player->pos) <= g_chompGrabRadius * g_chompGrabRadius
                     && player->pos.y < 1.4f + (2.0f + extra->home.y)
                     && !(((CarriedExtraData *) player->extraData)->flags & CARRIED_FLAG_NO_PICKUP)) {
                     s32 i;

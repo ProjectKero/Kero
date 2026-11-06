@@ -4,7 +4,6 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Target.h"
 #include "game/Actor.h"
-#include "game/DistSqXZ.h"
 #include "game/TargetExtraData.h"
 #include "game/ProjectActorDecal.h"
 #include <string.h>
@@ -209,7 +208,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
             found = -1;
             if (extra->table >= 0) {
                 for (i = 0; i < g_targetRings.sets[extra->table].count; i++) {
-                    if (!(DistSqXZ(&actor->pos, &player->pos) < g_targetRings.sets[extra->table].radiusSq[i])) {
+                    if (!(SquareDistXZ(&actor->pos, &player->pos) < g_targetRings.sets[extra->table].radiusSq[i])) {
                         break;
                     }
                     found = i;

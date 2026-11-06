@@ -20,7 +20,6 @@
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/ShapeRecord.h"
 #include "game/WorldHubState.h"
-#include "game/DistSqXZ.h"
 #include "game/SfxIds.h"
 
 /*
@@ -282,13 +281,13 @@ void FollowWorldHubLeader(Actor *actor, ModelExtraData *extra, f32 dt) {
 
     switch (self->animIndex) {
     case 0:
-        if (DistSqXZ(&actor->pos, &leader->pos) >= 2.25f) {
+        if (SquareDistXZ(&actor->pos, &leader->pos) >= 2.25f) {
             StartWalkPose(actor, extra);
             extra->animSpeed = 1.25f;
         }
         break;
     case 2:
-        if (DistSqXZ(&actor->pos, &leader->pos) >= 1.0f) {
+        if (SquareDistXZ(&actor->pos, &leader->pos) >= 1.0f) {
             extra->flags &= ~MODEL_MARKER1_DONE;
         } else {
             extra->pendingAnim = 3;

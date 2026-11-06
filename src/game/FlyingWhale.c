@@ -29,7 +29,6 @@
 #include "game/UnitAxes.h"
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
-#include "game/DistSqXZ.h"
 #include "game/SfxIds.h"
 
 /**
@@ -173,7 +172,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, Actor *unused, FlyingWhaleExtraData *
         ModelExtraData *playerExtra = player->extraData;
 
         if (!(playerExtra->flags & MODEL_REWOUND) && playerExtra->pose == MOVEMENT_POSE_RESTING) {
-            if (DistSqXZ(&ctx->home, &player->pos) <= g_flyingWhaleRingRadii[0] * g_flyingWhaleRingRadii[0]) {
+            if (SquareDistXZ(&ctx->home, &player->pos) <= g_flyingWhaleRingRadii[0] * g_flyingWhaleRingRadii[0]) {
                 Actor *visual;
                 s32 i;
 
@@ -194,7 +193,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, Actor *unused, FlyingWhaleExtraData *
                 ctx->owner->pos.y += 7.327f;
                 ctx->ring = 0;
                 for (i = 0; i < 3; i++) {
-                    if (!(DistSqXZ(&ctx->home, &player->pos) < g_flyingWhaleRingRadii[i] * g_flyingWhaleRingRadii[i])) {
+                    if (!(SquareDistXZ(&ctx->home, &player->pos) < g_flyingWhaleRingRadii[i] * g_flyingWhaleRingRadii[i])) {
                         break;
                     }
                     ctx->ring = i;

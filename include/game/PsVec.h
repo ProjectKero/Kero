@@ -871,7 +871,9 @@ PSVEC_INLINE f32 SquareLengthXZ(register Vec *v) {
 #endif
 }
 
-/* (a->x - b->x)^2 + (a->z - b->z)^2: SquareDistVec in the ground plane */
+/* (a->x - b->x)^2 + (a->z - b->z)^2: SquareDistVec in the ground plane.
+ * The one shared XZ distance (the PS2 build has it out of line at
+ * 0x1d2148); its loads are inside the asm, so callers reload what it reads. */
 PSVEC_INLINE f32 SquareDistXZ(register Vec *a, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off
     register f32 dx;

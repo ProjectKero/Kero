@@ -36,7 +36,6 @@
 #include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
-#include "game/DistSqXZ.h"
 
 /**
  * @note Address: 0x8004D280
@@ -281,7 +280,7 @@ static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
             pt.z = 3.2f;
             BuildNodeLocalToWorldMtx(mtx, mark->curve);
             TransformPoint(&pt, &pt, mtx);
-            if (DistSqXZ(&pt, &frog->pos) < 2.25f) {
+            if (SquareDistXZ(&pt, &frog->pos) < 2.25f) {
                 mark->target = frog;
                 return 1;
             }

@@ -2,7 +2,6 @@
 #include <dolphin/mtx.h>
 #include <string.h>
 
-#include "game/DistSqXZ.h"
 #include "game/Actor.h"
 #include "game/ExplosionExtraData.h"
 #include "game/DrawShapePrimitive.h"
@@ -128,7 +127,7 @@ static inline void TickMeteorCraterWaiting(Scene *scene, Actor *actor, MeteorCra
         if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & MODEL_REWOUND)) {
             Actor *center = extra->meteor;
             f32 radius = extra->radius;
-            if (DistSqXZ(&player->pos, &center->pos) < radius * radius) {
+            if (SquareDistXZ(&player->pos, &center->pos) < radius * radius) {
                 StartActorEventFiber(actor, METEOR_CRATER_EVENT_GRAB, &extra->event);
                 extra->marker->flags &= ~ACTOR_FLAG_HIDDEN;
                 actor->pos.x = 100.0f;

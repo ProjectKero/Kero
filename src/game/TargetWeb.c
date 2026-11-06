@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/TargetWeb.h"
 #include "game/Actor.h"
-#include "game/DistSqXZ.h"
 #include "game/TrampolineExtraData.h"
 #include "game/Trampoline.h"
 #include <stddef.h>
@@ -283,7 +282,7 @@ s32 HitTargetWeb(Actor *target, Actor *mover, Vec *moverPos) {
             targetExtra->holder = mover;
             targetExtra->holderPos = mover->pos;
 
-            distSq = DistSqXZ(&target->pos, &mover->pos);
+            distSq = SquareDistXZ(&target->pos, &mover->pos);
             half = 2.0f * (targetExtra->radius / 3.0f);
             if (distSq < half * half) {
                 HitTargetWebSide(targetExtra, TARGET_WEB_HIT_INNER, target, SFX_SPIDER_WEB_CATCH_INNER);
