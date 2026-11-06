@@ -474,7 +474,7 @@ void InitLevelStateStrokePlay(void) {
 
     /* Inline copy of StartCourseEvent: calling it changes this function's code. */
     if (g_resolvedCourseHandle.courseEventId != 0) {
-        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 0, level->turnsTaken);
+        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
     }
 
     {
@@ -1016,7 +1016,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
             /* Inline copy of StartCourseEvent: calling it changes this function's code. */
             if (g_resolvedCourseHandle.courseEventId != 0) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 0, level->turnsTaken);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
             }
         }
 
@@ -1701,7 +1701,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             level->overlayMode = 3;
             level->bannerHoldTime = 0.0f;
             PlayUISound(SFX_FROG_LANDED);
-            StartCourseEvent(9, 0);
+            StartCourseEvent(COURSE_EVENT_SHOT_LOST, 0);
         }
         if (((ModelExtraData *) anim->extraData)->pose != MOVEMENT_POSE_RESTING) {
             level->bannerHoldTime += dt;

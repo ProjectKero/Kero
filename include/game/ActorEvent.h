@@ -22,8 +22,8 @@ static inline void StartActorEventFiber(Actor *actor, s32 index, KeroFiber **fib
     }
 }
 
-/* Starts the course script's event, if the course has one, with the two
- * event arguments. */
+/* Starts the course script's event, if the course has one, with message
+ * `arg0` (a CourseEventMessage) and value `arg1`. */
 static inline void StartCourseEvent(s32 arg0, s32 arg1) {
     if (g_resolvedCourseHandle.courseEventId != 0) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, arg0, arg1);

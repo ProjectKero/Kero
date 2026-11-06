@@ -508,7 +508,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
 
                 SplitFloatToFloat(&whole, clock);
                 if (whole > state->eventClock) {
-                    StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 6, whole);
+                    StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_SALAMANDER_SECOND, whole);
                 }
                 state->eventClock = clock;
             }

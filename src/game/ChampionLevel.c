@@ -362,7 +362,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->landingViewHeight = 25.0f;
     /* Inline copy of StartCourseEvent: calling it changes this function's code. */
     if (g_resolvedCourseHandle.courseEventId != 0) {
-        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 0, level->turnsTaken);
+        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
     }
     if (level->levelMode == LEVEL_MODE_VS_MATCH_PLAY || level->levelMode == LEVEL_MODE_VS_SUDDEN_DEATH) {
         level->playerStates[1].score = 0;
@@ -897,7 +897,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             }
             /* Inline copy of StartCourseEvent: calling it changes this function's code. */
             if (g_resolvedCourseHandle.courseEventId != 0) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 0, level->turnsTaken);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
             }
             if (((s8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
                 StartKeroFiberAt(g_scene->vm, slotRec->cpuAiScript, level->activePlayer, slotRec->character);
@@ -1619,7 +1619,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->overlayMode = 3U;
             level->bannerHoldTime = 0.0f;
             PlayUISound(SFX_FROG_LANDED);
-            StartCourseEvent(9, 0);
+            StartCourseEvent(COURSE_EVENT_SHOT_LOST, 0);
         }
         if ((((ModelExtraData *) frog->extraData)->pose != MOVEMENT_POSE_RESTING) &&
             (((level->bannerHoldTime = (level->bannerHoldTime + dt)), (level->bannerHoldTime > 3.0f)) ||

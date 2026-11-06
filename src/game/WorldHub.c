@@ -916,7 +916,7 @@ s32 UpdateWorldHubMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         default: {
             s16 courseEventId = g_resolvedCourseHandle.courseEventId;
             if (courseEventId != 0) {
-                StartKeroEvent(g_scene->vm, courseEventId, 0, result);
+                StartKeroEvent(g_scene->vm, courseEventId, COURSE_EVENT_START, result);
             }
             return WORLD_HUB_PHASE_IDLE;
         }
@@ -967,7 +967,7 @@ s32 UpdateWorldHubQuitMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         case 0: {
             s16 courseEventId = g_resolvedCourseHandle.courseEventId;
             if (courseEventId != 0) {
-                StartKeroEvent(g_scene->vm, courseEventId, 0, 3);
+                StartKeroEvent(g_scene->vm, courseEventId, COURSE_EVENT_START, 3);
             }
             return WORLD_HUB_PHASE_IDLE;
         }

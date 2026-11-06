@@ -169,4 +169,23 @@ typedef struct ResolvedCourseHandle {
 
 extern ResolvedCourseHandle g_resolvedCourseHandle;
 
+/* The message passed to the course script's event (StartKeroEvent(vm,
+ * courseEventId, message, value), StartCourseEvent): its first argument, the
+ * value being the second. The per-second messages fire once per whole second
+ * the player spends in that ride, with the seconds as the value (0 for
+ * COURSE_EVENT_TUBE_RIDE_SECOND). */
+typedef enum CourseEventMessage {
+    COURSE_EVENT_START = 0,                /* a turn starts (value: turns taken); in the world hub, a menu popup closed (value: its result) */
+    COURSE_EVENT_RIDE_SECOND = 1,          /* each second in MOVEMENT_POSE_DESCEND_BLEND or MOVEMENT_POSE_SWING_ROTATE */
+    COURSE_EVENT_FROG_IN = 2,              /* the frog is in the hole */
+    COURSE_EVENT_CONVEYOR_SECOND = 3,      /* each second on a conveyor belt */
+    COURSE_EVENT_DINO_BIRD_RIDE = 4,       /* every two seconds riding a dino bird */
+    COURSE_EVENT_FLYING_WHALE_SECOND = 5,  /* each second riding a flying whale */
+    COURSE_EVENT_SALAMANDER_SECOND = 6,    /* each second carried by a salamander */
+    COURSE_EVENT_TUBE_RIDE_SECOND = 7,     /* each second riding a Tube actor (TickTube) */
+    COURSE_EVENT_LOB_BOUNCE = 8,           /* the frog collects a lob marker and bounces */
+    COURSE_EVENT_SHOT_LOST = 9,            /* the shot is lost */
+    COURSE_EVENT_TUBE_POSE_SECOND = 10     /* each second in MOVEMENT_POSE_TUBE */
+} CourseEventMessage;
+
 #endif

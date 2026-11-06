@@ -311,7 +311,7 @@ static inline void AnnounceFrogIn(Actor *actor) {
     s32 markerIdx;
 
     if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-        StartCourseEvent(2, 0);
+        StartCourseEvent(COURSE_EVENT_FROG_IN, 0);
         AddPlayerSlotCounterDelta(2, 1);
     }
 
@@ -1282,7 +1282,7 @@ steered:
 
                 if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
-                    StartCourseEvent(8, 0);
+                    StartCourseEvent(COURSE_EVENT_LOB_BOUNCE, 0);
                     {
                         s32 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
@@ -2554,7 +2554,7 @@ steered:
                             {
                                 if (TryCollectMotionSweep(marker)) {
                                     SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
-                                    StartCourseEvent(8, 0);
+                                    StartCourseEvent(COURSE_EVENT_LOB_BOUNCE, 0);
                                     {
                                         s32 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                                         if (idx >= 0) {
@@ -2735,7 +2735,7 @@ steered:
             {
                 if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
-                    StartCourseEvent(8, 0);
+                    StartCourseEvent(COURSE_EVENT_LOB_BOUNCE, 0);
                     {
                         s32 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
@@ -3365,7 +3365,7 @@ steered:
 
                 if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
-                    StartCourseEvent(8, 0);
+                    StartCourseEvent(COURSE_EVENT_LOB_BOUNCE, 0);
                     {
                         s32 rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (rumbleIdx >= 0) {
@@ -4574,11 +4574,11 @@ void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                 s32 idx;
 
                 if (extra->pose == MOVEMENT_POSE_CONVEYOR) {
-                    idx = 3;
+                    idx = COURSE_EVENT_CONVEYOR_SECOND;
                 } else {
-                    idx = 1;
+                    idx = COURSE_EVENT_RIDE_SECOND;
                     if (extra->pose == MOVEMENT_POSE_TUBE) {
-                        idx = 0xA;
+                        idx = COURSE_EVENT_TUBE_POSE_SECOND;
                     }
                 }
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, idx, whole);

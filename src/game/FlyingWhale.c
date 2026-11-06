@@ -357,7 +357,7 @@ static inline void TickFlyingWhaleCarry(Scene *scene, Actor *actor, FlyingWhaleE
 
         SplitFloatToFloat(&whole, next);
         if (whole > extra->timer) {
-            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 5, whole);
+            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_FLYING_WHALE_SECOND, whole);
         }
         extra->timer = next;
     }

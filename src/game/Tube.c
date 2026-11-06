@@ -225,7 +225,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     if (g_resolvedCourseHandle.courseEventId != 0) {
         SplitFloatToFloat(&whole, playerExtra->stateTime + scene->frameDt);
         if (whole > playerExtra->stateTime) {
-            StartKeroEvent(scene->vm, g_resolvedCourseHandle.courseEventId, 7, 0);
+            StartKeroEvent(scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_TUBE_RIDE_SECOND, 0);
         }
     }
 }
