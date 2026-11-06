@@ -20,9 +20,6 @@ static inline BOOL serpoll_inline_00(TRKBuffer* buffer) {
     return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 int TRKTestForPacket(void) {
     s32 var_r29;
     s32 var_r3;
@@ -97,9 +94,6 @@ int TRKTestForPacket(void) {
     return -1;
 }
 
-/**
- * @note Match: 100%
- */
 void TRKGetInput(void)
 {
     TRKBuffer* msgBuffer;
@@ -120,9 +114,6 @@ void TRKGetInput(void)
     }
 }
 
-/**
- * @note Match: 100%
- */
 void TRKProcessInput(int bufferIdx)
 {
     TRKEvent event;
@@ -133,9 +124,6 @@ void TRKProcessInput(int bufferIdx)
     TRKPostEvent(&event);
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKInitializeSerialHandler(void)
 {
     gTRKFramingState.msgBufID     = -1;
@@ -145,7 +133,4 @@ DSError TRKInitializeSerialHandler(void)
     return DS_NoError;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTerminateSerialHandler(void) { return DS_NoError; }

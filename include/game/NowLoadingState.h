@@ -3,10 +3,9 @@
 
 #include <dolphin/types.h>
 
-/* Real 0-arg body (the logo router only reads g_pendingStageIndex/g_pendingLevelKind) -
- * declared with the slot's own `s32` elapsed-tick argument, which this
- * function never reads, to match g_gameStates' own update slot's type
- * (game/GameState.h's GameStateUpdateFunc), so the table can store it
+/* The logo router only reads g_pendingStageIndex/g_pendingLevelKind. It
+ * takes the `s32` elapsed-tick argument of g_gameStates' update slot
+ * (GameStateUpdateFunc) without reading it, so the table can store it
  * without a cast. */
 void UpdateNowLoadingState(s32 elapsedFrames);
 

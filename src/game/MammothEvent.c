@@ -20,7 +20,6 @@
 /**
  * @note Address: 0x8004E184
  * @note Size: 0x158
- * @note Match: 100%
  *
  * Makes a coded actor that copies `source`'s vectors (position, basis
  * rows, scale and the two unnamed ones), its shapeIndex, and flags it as a copy
@@ -55,7 +54,6 @@ Actor *SpawnMammothEvent(Actor *source, s32 nearActor, s32 eventIndex) {
 /**
  * @note Address: 0x8004E170
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeMammothEvent;
  * reached through g_keroNatives.
@@ -68,7 +66,6 @@ void PauseMammothEvent(Actor *actor) {
 /**
  * @note Address: 0x8004E15C
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseMammothEvent;
  * reached through g_keroNatives.
@@ -280,7 +277,6 @@ static inline void TickMammothEventRecover(Scene *scene, Actor *actor, MammothEv
 /**
  * @note Address: 0x8004DB6C
  * @note Size: 0x5F0
- * @note Match: 100%
  *
  * A real 2-argument `(a, self)` state machine, dispatched on `actor`'s
  * own `extraData->0x1c` state byte (0-9). No-ops entirely if `extraData->0x1d`
@@ -367,7 +363,6 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8004DB58
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Sets the event's `touched` flag and returns it.
  */

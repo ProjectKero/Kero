@@ -54,7 +54,6 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
 /**
  * @note Address: 0x80022B8C
  * @note Size: 0x130
- * @note Match: 100%
  *
  * The per-frame callback of render-slot nodes (type 4, entry 3 of the
  * table TickCollisionTreeSiblings dispatches through): the node's pose byte (subtype)
@@ -109,7 +108,7 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
     }
     if (advanceTimer) {
         AdvanceAnimTimerAndEvaluate(actor, scene->frameDt);
-        /* Unused result; the PS2 build (0x150528) computes the same fabs and drops it. */
+        /* The result is not used. */
         fabsf(extra->stateTime);
     }
     return 0;
@@ -118,7 +117,6 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8002299C
  * @note Size: 0x1F0
- * @note Match: 100%
  *
  * Steps the four trail pools an actor keeps (the table at actor+0x68, see
  * StepTrailPool) by the scene's frame time. The actor's extents (vecA/vecB)
@@ -193,7 +191,6 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80022934
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Advances each of `actor`'s four tasks (the words at +0x68) by the scene's
  * dt (`scene` + 4). A g_actorTypeCallbacks table entry, so the signature is fixed by
@@ -213,7 +210,6 @@ s32 StepActorTrailTasks(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80022858
  * @note Size: 0xDC
- * @note Match: 100%
  *
  * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
  * even run) overlaps a target object - the current level's boss/actor at
@@ -253,7 +249,6 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
 /**
  * @note Address: 0x80022850
  * @note Size: 0x8
- * @note Match: 100%
  */
 s32 TickBranchActor(Scene *scene, Actor *actor) {
     return 0;
@@ -266,7 +261,6 @@ s32 TickBranchActor(Scene *scene, Actor *actor) {
  *
  * @note Address: 0x80022848
  * @note Size: 0x8
- * @note Match: 100%
  */
 s32 TickShapeActor(Scene *scene, Actor *actor) {
     return 0;
@@ -275,7 +269,6 @@ s32 TickShapeActor(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80022718
  * @note Size: 0x130
- * @note Match: 100%
  *
  * Walks a collision-tree sibling chain (`node`, then `node->next`),
  * dispatching each node's own callback (`g_actorTypeCallbacks[type - 1]`;

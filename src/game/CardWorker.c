@@ -161,7 +161,6 @@ static inline s32 ReadCardBlock(CARDFileInfo *fileInfo, void *buf, s32 length, s
 /**
  * @note Address: 0x800AFC40
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns how many save records the directory cache holds.
  */
@@ -172,7 +171,6 @@ s32 GetCardRecordCount(void) {
 /**
  * @note Address: 0x800AFC18
  * @note Size: 0x28
- * @note Match: 100%
  *
  * The free space on the card in blocks: the free bytes over the sector
  * size cached by the last mount, or 0 before a mount.
@@ -188,7 +186,6 @@ s32 GetCardFreeBlockCount(void) {
 /**
  * @note Address: 0x800AFC08
  * @note Size: 0x10
- * @note Match: 100%
  *
  * How many more files the card's directory has room for, as the last
  * CARDFreeBlocks call left it.
@@ -200,7 +197,6 @@ s32 GetCardFreeFileCount(void) {
 /**
  * @note Address: 0x800AF6EC
  * @note Size: 0x51C
- * @note Match: 100%
  *
  * Card worker job 4: rebuilds the directory cache in `records` (which
  * becomes g_cardWorkerState.records; NULL just clears the cache) from every
@@ -351,7 +347,6 @@ s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
 /**
  * @note Address: 0x800AF1D4
  * @note Size: 0x518
- * @note Match: 100%
  *
  * Card worker job 8: writes `data` to the file named `fileStat->fileName`
  * without ever leaving a truncated file behind. The data goes to a
@@ -486,7 +481,6 @@ s32 WriteCardFileByName(int channel, CARDStat *fileStat, void *data) {
 /**
  * @note Address: 0x800AF1C4
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns g_cardWorkerState.result: the CARD_RESULT_* code of the last
  * completed card-worker job, or -1 while a job is still outstanding.
@@ -498,7 +492,6 @@ s32 GetCardWorkerResult(void) {
 /**
  * @note Address: 0x800AF118
  * @note Size: 0xAC
- * @note Match: 100%
  *
  * Submits opcode 1 to the card worker thread: CARDMount(channel,
  * workArea, NULL) followed by CARDGetSectorSize/CARDCheck/CARDFreeBlocks
@@ -514,7 +507,6 @@ s32 SubmitCardMountJob(s32 channel, void *workArea) {
 /**
  * @note Address: 0x800AF078
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Submits opcode 2 to the card worker thread: CARDUnmount(channel) (see
  * game/CardWorker.c's own opcode-2 case).
@@ -526,7 +518,6 @@ s32 SubmitCardUnmountJob(s32 channel) {
 /**
  * @note Address: 0x800AEFDC
  * @note Size: 0x9C
- * @note Match: 100%
  *
  * Submits job 4: ScanCardFileRecords(channel, data), rebuilding the
  * directory cache into `data` (CARD_MAX_FILE CardFileRecords). Unlike the
@@ -555,7 +546,6 @@ s32 SubmitCardScanRecordsJob(s32 channel, CardFileRecord *data) {
 /**
  * @note Address: 0x800AEF3C
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Submits opcode 3 to the card worker thread: CARDFormat(channel), then
  * (on success) refreshes the cached free-space fields via CARDFreeBlocks
@@ -568,7 +558,6 @@ s32 SubmitCardFormatJob(s32 channel) {
 /**
  * @note Address: 0x800AEE90
  * @note Size: 0xAC
- * @note Match: 100%
  *
  * Submits opcode 5 to the card worker thread: CARDFastDelete(channel,
  * fileNo), then (on success) shifts the game's own 0x5B40-stride
@@ -583,7 +572,6 @@ s32 SubmitCardDeleteJob(s32 channel, s32 fileNo) {
 /**
  * @note Address: 0x800AEDDC
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Submits opcode 6 to the card worker thread: CARDGetStatus+CARDFastOpen
  * by `fileNo` followed by a full CARDRead into `buffer` (see
@@ -597,7 +585,6 @@ s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
 /**
  * @note Address: 0x800AED28
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Submits opcode 7 to the card worker thread: CARDOpen(channel,
  * fileStat->fileName, ...) followed by a full CARDRead into `buffer`
@@ -610,11 +597,10 @@ s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *buffe
 /**
  * @note Address: 0x800AEC74
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Submits opcode 8 to the card worker thread (game/CardWorker.c) -
  * delegates entirely to WriteCardFileByName(channel,
- * fileStat, data) (ScanCardFileRecords, game/CardWorker.c). Real callers (SaveScreenPhaseWriteSaveFile,
+ * fileStat, data) (ScanCardFileRecords, game/CardWorker.c). Callers (SaveScreenPhaseWriteSaveFile,
  * game/SaveSlotSelect.c) always pass the SAME per-entry filename
  * buffer offset (`state+0x4A0`) that SubmitCardReadByNameJob is
  * called with elsewhere for the matching table entry - the
@@ -627,7 +613,6 @@ s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *data
 /**
  * @note Address: 0x800AE8A4
  * @note Size: 0x3D0
- * @note Match: 100%
  *
  * The card worker thread: waits until a job is submitted (`channel` != -1),
  * copies its channel/opcode/args, runs it, then stores its result and marks
@@ -699,11 +684,10 @@ void *CardWorkerThreadMain(void *arg) {
 /**
  * @note Address: 0x800AE804
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Initializes g_cardWorkerState's 2 mutexes and its cond, then creates
  * and resumes the background card-job worker thread (g_cardWorkerThread,
- * running CardWorkerThreadMain below). Real callers:
+ * running CardWorkerThreadMain below). Callers:
  * InitSaveScreenState and SaveSlotSelectState both
  * start it on the top of SaveSlotSelectState.workerStack (0x1000 bytes,
  * priority 0x12) right after the save-screen state's own post-memset
@@ -720,7 +704,6 @@ s32 StartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority) {
 /**
  * @note Address: 0x800AE764
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Submits opcode 9 to the card-worker thread (see
  * include/game/CardWorkerState.h and game/CardWorker.c): if a job
@@ -738,7 +721,6 @@ s32 StopCardWorkerThread(s32 channel) {
 /**
  * @note Address: 0x800AE754
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns the size of the pending card job (see CardWorkerState.jobSize).
  */

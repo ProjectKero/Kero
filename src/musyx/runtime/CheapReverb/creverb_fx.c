@@ -22,9 +22,6 @@ extern void ReverbSTDCallback(s32* left, s32* right, s32* surround, _SND_REVSTD_
 extern bool ReverbSTDModify(_SND_REVSTD_WORK* rv, float coloration, float time, float mix,
                                      float damping, float predelay);
 
-/**
- * @note Match: 100%
- */
 void sndAuxCallbackReverbSTD(u8 reason, SND_AUX_INFO* info, void* user) {
   switch (reason) {
   case SND_AUX_REASON_BUFFERUPDATE:
@@ -48,9 +45,6 @@ bool sndAuxCallbackUpdateSettingsReverbSTD(SND_AUX_REVERBSTD* rev) {
   return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 bool sndAuxCallbackPrepareReverbSTD(SND_AUX_REVERBSTD* rev) {
   rev->tempDisableFX = 0;
   return ReverbSTDCreate(&rev->rv, rev->coloration, rev->time, rev->mix, rev->damping,

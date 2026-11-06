@@ -38,7 +38,6 @@ static inline void AppendTextureBindings(TexBindingCache *cache, ResourceBlob *b
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 100%
  *
  * Loads a model resource: allocates a ParsedBlobHeader with a copy of
  * `data` (a ResourceBlob) right after it, registers the resource's
@@ -140,7 +139,6 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
 /**
  * @note Address: 0x8013B4D0
  * @note Size: 0xF4
- * @note Match: 100%
  *
  * Finds `key` in the table's 16 bounds buckets (MODEL_KEY_HASH);
  * on a match copies the node's two bounds vectors to `outVecA`/`outVecB`
@@ -163,7 +161,6 @@ ParsedBlobHeader *LookupModelKeyRecordFast(ModelKeyTable *table, const char *key
 /**
  * @note Address: 0x8013B410
  * @note Size: 0xC0
- * @note Match: 100%
  *
  * Finds `key` in the table's 16 value buckets (MODEL_KEY_HASH); on
  * a match writes the node's value to `outData` and returns its record,

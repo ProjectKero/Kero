@@ -21,7 +21,6 @@ ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (Extra
 /**
  * @note Address: 0x800AAFC0
  * @note Size: 0x258
- * @note Match: 100%
  *
  * Sends the primitive's `triangleCount` triangles: positions and normals
  * are indexed from `vertices` (0x14 bytes each) by one shared u16 per
@@ -100,7 +99,6 @@ void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertexBuffer)
 /**
  * @note Address: 0x800AAF18
  * @note Size: 0xA8
- * @note Match: 100%
  *
  * Draws a primitive whose positions and normals come from `vertices` (see
  * DrawShapePrimitiveWithVertices) as indexed triangles: with
@@ -130,7 +128,6 @@ void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
 /**
  * @note Address: 0x800AAB1C
  * @note Size: 0x3FC
- * @note Match: 100%
  *
  * Draws a shape primitive from its own vertices. With
  * SHAPE_PRIMITIVE_REFLECTION_CENTERED, the reflection texgen is first
@@ -228,7 +225,6 @@ void DrawShapePrimitive(Actor *node, void *item) {
 /**
  * @note Address: 0x800AAB18
  * @note Size: 0x4
- * @note Match: 100%
  *
  * No-op stub.
  */
@@ -239,7 +235,6 @@ void DrawShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x800AA834
  * @note Size: 0x2E4
- * @note Match: 100%
  *
  * Draws a shape primitive whose positions, normals and colors come from
  * `vertices` (a blended or skinned copy laid out like the primitive's own
@@ -325,7 +320,6 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
 /**
  * @note Address: 0x800AA830
  * @note Size: 0x4
- * @note Match: 100%
  *
  * No-op stub. game/ActorItems.c calls this (with 3 arguments, all discarded) when a record's flags
  * bit 3 is set, instead of the sibling DrawShapePrimitiveWithVertices handler used

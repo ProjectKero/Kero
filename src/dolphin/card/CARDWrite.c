@@ -6,9 +6,6 @@
 static void WriteCallback(s32 chan, s32 result);
 static void EraseCallback(s32 chan, s32 result);
 
-/**
- * @note Match: 100%
- */
 static void WriteCallback(s32 chan, s32 result) {
     CARDControl* card;
     CARDCallback callback;
@@ -57,9 +54,6 @@ after:;
     }
 }
 
-/**
- * @note Match: 100%
- */
 static void EraseCallback(s32 chan, s32 result) {
     CARDControl* card;
     CARDCallback callback;
@@ -83,9 +77,6 @@ after:;
     }
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDWriteAsync(CARDFileInfo* fileInfo, void* buf, s32 length, s32 offset, CARDCallback callback) {
     CARDControl* card;
     s32 result;
@@ -122,9 +113,6 @@ s32 CARDWriteAsync(CARDFileInfo* fileInfo, void* buf, s32 length, s32 offset, CA
     return result;
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDWrite(CARDFileInfo* fileInfo, void* buf, s32 length, s32 offset) {
     s32 result = CARDWriteAsync(fileInfo, buf, length, offset, __CARDSyncCallback);
     if (result < 0) {

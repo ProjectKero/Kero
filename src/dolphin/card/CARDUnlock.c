@@ -76,9 +76,6 @@ static u32 exnor(u32 data, u32 lshift) {
     return work;
 }
 
-/**
- * @note Match: 100%
- */
 static u32 bitrev(u32 data) {
     u32 wk;
     u32 i;
@@ -108,9 +105,6 @@ static u32 bitrev(u32 data) {
 #define SEC_AD3(x) ((u8)(((x) >> 19) & 0x03))
 #define SEC_BA(x) ((u8)(((x) >> 12) & 0x7f))
 
-/**
- * @note Match: 100%
- */
 static s32 ReadArrayUnlock(s32 chan, u32 data, void* rbuf, s32 rlen, int mode) {
     CARDControl* card;
     BOOL err;
@@ -156,9 +150,6 @@ static u32 GetInitVal(void) {
     return tmp;
 }
 
-/**
- * @note Match: 100%
- */
 static s32 DummyLen(void) {
     u32 tick;
     u32 wk;
@@ -192,9 +183,6 @@ static s32 DummyLen(void) {
     return tmp;
 }
 
-/**
- * @note Match: 100%
- */
 s32 __CARDUnlock(s32 chan, u8 flashID[12]) {
     u32 init_val;
     u32 data;
@@ -318,9 +306,6 @@ s32 __CARDUnlock(s32 chan, u8 flashID[12]) {
     return CARD_RESULT_READY;
 }
 
-/**
- * @note Match: 100%
- */
 static void InitCallback(void* _task) {
     s32 chan;
     CARDControl* card;
@@ -347,9 +332,6 @@ static void InitCallback(void* _task) {
         ;
 }
 
-/**
- * @note Match: 100%
- */
 static void DoneCallback(void* _task) {
     u8 rbuf[64];
     u32 data;

@@ -48,8 +48,8 @@ void InitSongBankTable(s32 count);
 
 void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs);
 
-/* Real no-op stub - see PreloadMusicFile's own doc comment for why
- * this is 1-arg despite doing nothing. */
+/* Does nothing; see PreloadMusicFile's doc comment for why it takes an
+ * argument. */
 void PreloadMusicFile(s32 value);
 
 void RequestMusicStreamStart(char *filename, s32 flags);

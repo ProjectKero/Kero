@@ -35,7 +35,6 @@ static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedM
 /**
  * @note Address: 0x8005731C
  * @note Size: 0xBD4
- * @note Match: 100%
  *
  * Draws a blended render-slot node: `node->extraData` holds three child
  * nodes, each blending between two shapes. Builds each child's world

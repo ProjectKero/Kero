@@ -112,7 +112,6 @@ static inline void SetParticleTask(Actor *owner, s32 index, ParticleEmitter *tas
 /**
  * @note Address: 0x8002F2C8
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets actor stack[-2]'s yaw spin rate to stack[-1] degrees
  * (SetYawSpinRate).
@@ -125,7 +124,6 @@ void OpSetYawSpinRate(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002F284
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Makes the actor in 1-based render slot stack[-3] a fly of kind stack[-2]
  * (3 for random), mirrored if stack[-1] (InitFly).
@@ -138,7 +136,6 @@ void OpInitFly(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002F250
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns the fly stack[-1]'s kind (GetFlyKind).
  */
@@ -149,7 +146,6 @@ void OpGetFlyKind(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002F210
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Makes the actor in 1-based render slot stack[-3] a spiderweb trampoline
  * with radius stack[-2] and launch power stack[-1]
@@ -163,7 +159,6 @@ void OpInitTrampoline(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002F1E8
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Empties the candidate pool and loads the picked actors from stack[-1]
  * render slots starting at 1-based slot stack[-2] (LoadSpiders).
@@ -175,7 +170,6 @@ void OpLoadSpiders(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002F1C4
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Adds actor stack[-1] to the candidate pool (AddSpiderWebCandidate).
  */
@@ -186,7 +180,6 @@ void OpAddSpiderWebCandidate(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x8002F1A0
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Moves the next stack[-1] picked actors onto distinct random candidates
  * (PlaceSpidersUnderRandomWebs).
@@ -198,7 +191,6 @@ void OpPlaceSpidersUnderRandomWebs(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x8002F16C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns IsSpiderUnderWeb for the stack[-1] actor.
  */
@@ -209,7 +201,6 @@ void OpIsSpiderUnderWeb(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002F114
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Calls InitLilyPad for the actor in slot stack[-5] with the floats
  * stack[-4..-1], converting stack[-3] from degrees to radians.
@@ -223,7 +214,6 @@ void OpInitLilyPad(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002F0A4
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Sets up a frog launcher (InitFrogLauncher) from the marker in slot
  * stack[-4] and the landing in slot stack[-3], then sets its extra data
@@ -243,7 +233,6 @@ void OpInitFrogLauncher(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002F050
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Zeroes g_aimArcBuffer and sets its distanceScale to 0.4575 /
  * SinPoly(Atan2Poly(0.4575, 3.2)).
@@ -256,7 +245,6 @@ void OpResetAimArcBuffer(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002EFD0
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Appends an entry to g_aimArcBuffer: the shapeIndex of the actor in slot
  * stack[-2] as its kind and stack[-1] frames in seconds (1/30 s) as its
@@ -273,7 +261,6 @@ void OpAppendAimArcEntry(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002EF84
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Sets g_aimArcBuffer's pairKindA and pairKindADup to the shapeIndex of
  * the actor in slot stack[-2], pairKindB to that of the actor in slot
@@ -297,7 +284,6 @@ void OpSetAimArcPairKinds(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002EF24
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Calls AppendAimArcActor with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
@@ -309,7 +295,6 @@ void OpAppendAimArcActor(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002EDF4
  * @note Size: 0x130
- * @note Match: 100%
  *
  * Appends to g_aimArcBuffer. If stack[-3] >= 0, writes the color
  * (stack[-6], stack[-5], stack[-4], 0xFF) and stack[-3] frames in seconds
@@ -344,7 +329,6 @@ void OpAppendAimArcColorAndDecalKeys(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002ED9C
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Returns InitDinoBird for the actors in slots stack[-2] and stack[-1].
  */
@@ -358,7 +342,6 @@ void OpInitDinoBird(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002ED54
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Calls AppendDinoBirdPathPoint with stack[-5], the point (stack[-4],
  * stack[-3], stack[-2]) and the float stack[-1].
@@ -376,7 +359,6 @@ void OpAppendDinoBirdPathPoint(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002ED0C
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Calls AppendDinoBirdSecondPathPoint with stack[-5], the point (stack[-4],
  * stack[-3], stack[-2]) and the float stack[-1].
@@ -394,7 +376,6 @@ void OpAppendDinoBirdSecondPathPoint(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002ECE4
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls AddDinoBirdLastSegmentChoice on the stack[-2] actor with stack[-1].
  */
@@ -405,7 +386,6 @@ void OpAddDinoBirdLastSegmentChoice(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002ECBC
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls AddDinoBirdBonusBubble on the stack[-2] actor with stack[-1].
  */
@@ -416,7 +396,6 @@ void OpAddDinoBirdBonusBubble(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002EC60
  * @note Size: 0x5C
- * @note Match: 100%
  *
  * Returns InitFlyingWhale for the actor in slot stack[-2] with the position
  * of the actor in slot stack[-1].
@@ -430,7 +409,6 @@ void OpInitFlyingWhale(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002EC18
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Calls AppendTimedPoint with stack[-5], the point (stack[-4], stack[-3],
  * stack[-2]) and the float stack[-1].
@@ -449,7 +427,6 @@ void OpAppendTimedPoint(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002EBD0
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Calls AppendSecondTimedPoint with stack[-5], the point (stack[-4],
  * stack[-3], stack[-2]) and the float stack[-1].
@@ -468,7 +445,6 @@ void OpAppendSecondTimedPoint(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002EB9C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Calls SetFlyingWhaleRing with stack[-4], stack[-3], the float stack[-2]
  * and stack[-1].
@@ -480,7 +456,6 @@ void OpSetFlyingWhaleRing(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002EB74
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls AddFlyingWhaleCollider(stack[-2], stack[-1]).
  */
@@ -491,7 +466,6 @@ void OpAddFlyingWhaleCollider(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002EB40
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns SpawnSalamanderController for the stack[-1] parent.
  */
@@ -502,7 +476,6 @@ void OpSpawnSalamanderController(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002EAF8
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Calls SetSalamanderPoint on the stack[-4] actor with the point (stack[-2],
  * 0, stack[-1]) and mode stack[-3].
@@ -520,7 +493,6 @@ void OpSetSalamanderPoint(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002EAD0
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls AddSalamanderBonusBubble(stack[-2], stack[-1]).
  */
@@ -539,7 +511,6 @@ static inline void SharedOpInitSpinSwitch2(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002EA5C
  * @note Size: 0x74
- * @note Match: 100%
  *
  * The same as OpInitSpinSwitch, in another
  * g_keroNatives slot.
@@ -551,7 +522,6 @@ void OpInitSpinSwitch2(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002E9E8
  * @note Size: 0x74
- * @note Match: 100%
  *
  * Calls InitSpinSwitch with the actor in slot stack[-4] (NULL when stack[-4]
  * is negative), the actors in slots stack[-3] and stack[-2], and the float
@@ -566,7 +536,6 @@ void OpInitSpinSwitch(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002E974
  * @note Size: 0x74
- * @note Match: 100%
  *
  * Calls InitSpinSwitchConfig with the actors in slots stack[-7],
  * stack[-6], stack[-4], stack[-3] and stack[-2] and the floats stack[-5]
@@ -582,7 +551,6 @@ void OpInitSpinSwitchConfig(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002E934
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Calls InitTargetWeb for the actor in slot stack[-3] with the floats
  * stack[-2] and stack[-1].
@@ -596,7 +564,6 @@ void OpInitTargetWeb(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002E8FC
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Returns the wantedIndex'th (0-based) child of `parent` whose type is
  * `type`, or NULL if there are fewer.
@@ -622,7 +589,6 @@ Actor *FindNthChildOfType(Actor *parent, s32 type, s32 wantedIndex) {
 /**
  * @note Address: 0x8002E8B0
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Returns the stack[-1]'th (0-based) child of the stack[-3] actor whose
  * type is stack[-2], or 0 if there are fewer.
@@ -638,7 +604,6 @@ void OpFindNthChildOfType(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E708
  * @note Size: 0x1A8
- * @note Match: 100%
  *
  * Fills emitter task `task` from EmitterTemplate `tmpl`: kind 2, stride
  * 0x70, the template's rates, lifetimes, channels and colors (channel 3's
@@ -703,7 +668,6 @@ void InitTaskFromSpawnTemplate(void *task, EmitterTemplate *tmpl) {
 /**
  * @note Address: 0x8002E66C
  * @note Size: 0x9C
- * @note Match: 100%
  *
  * Allocates an emitter task (UpdateDelayedEmitter, UpdateEmitterParticles,
  * stride 0x70) of stack[-2] particles at the stack[-4] actor's position,
@@ -728,7 +692,6 @@ void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E668
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing.
  */
@@ -738,7 +701,6 @@ void OpEmpty471(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002E640
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls InitElectricBall with the stack[-2] owner and the stack[-1] actor.
  */
@@ -749,7 +711,6 @@ void OpInitElectricBall(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E610
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Calls StartElectricBall with stack[-3], link stack[-2] and duration stack[-1].
  */
@@ -760,7 +721,6 @@ void OpStartElectricBall(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E5E8
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls InitBomb with stack[-2] and the float stack[-1].
  */
@@ -772,7 +732,6 @@ void OpInitBomb(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002E5C8
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Calls ResetTimedEventPhaseLogs.
  */
@@ -783,7 +742,6 @@ void OpResetTimedEventPhaseLogs(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002E568
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Calls AppendTimedEventPhase3 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
@@ -795,7 +753,6 @@ void OpAppendTimedEventPhase3(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E508
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Calls AppendTimedEventPhase0 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
@@ -807,7 +764,6 @@ void OpAppendTimedEventPhase0(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E4A8
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Calls AppendTimedEventPhase1 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
@@ -819,7 +775,6 @@ void OpAppendTimedEventPhase1(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E448
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Calls AppendTimedEventPhase2 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
@@ -831,7 +786,6 @@ void OpAppendTimedEventPhase2(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E400
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Returns InitChomp for the actor in slot stack[-1].
  */
@@ -843,7 +797,6 @@ void OpInitChomp(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002E3CC
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Calls SetChompLaunch on the stack[-4] actor with stack[-3], stack[-2] and
  * the float stack[-1].
@@ -855,7 +808,6 @@ void OpSetChompLaunch(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E3A0
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Calls AppendTimedEventPhaseLogEntry with the float stack[-3], stack[-2]
  * and stack[-1].
@@ -867,7 +819,6 @@ void OpAppendTimedEventPhaseLogEntry(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E304
  * @note Size: 0x9C
- * @note Match: 100%
  *
  * Returns InitClod for the actor in slot stack[-10] with the points
  * (stack[-9..-7]), (stack[-6..-4]) and (stack[-3..-1]).
@@ -892,7 +843,6 @@ void OpInitClod(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E2D4
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Calls SetClodLinkedActor on the stack[-3] actor with stack[-2] and the
  * float stack[-1], which the callee ignores.
@@ -905,7 +855,6 @@ void OpSetClodLinkedActor(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E2AC
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls SetClodField25 on the stack[-2] actor with
  * stack[-1].
@@ -917,7 +866,6 @@ void OpSetClodField25(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E28C
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Calls ResetTimedEventLogSet.
  */
@@ -928,7 +876,6 @@ void OpResetTimedEventLogSet(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002E22C
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Calls AppendTimedEventLog0 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
@@ -940,7 +887,6 @@ void OpAppendTimedEventLog0(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E1CC
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Calls AppendTimedEventLog1 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
@@ -952,7 +898,6 @@ void OpAppendTimedEventLog1(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E16C
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Calls AppendTimedEventLog2 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
@@ -964,7 +909,6 @@ void OpAppendTimedEventLog2(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E10C
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Calls AppendTimedEventLog3 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
@@ -976,7 +920,6 @@ void OpAppendTimedEventLog3(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E0B8
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Returns InitBubbleGhost for the ghost in slot stack[-2] and the bonus bubble
  * in slot stack[-1].
@@ -989,7 +932,6 @@ void OpInitBubbleGhost(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002E08C
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Calls SetBubbleGhostTimes with the floats stack[-3..-1].
  */
@@ -1000,7 +942,6 @@ void OpSetBubbleGhostTimes(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002E054
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Calls SetBubbleGhostLaunch with stack[-5], stack[-4], stack[-3] and the
  * floats stack[-2] and stack[-1].
@@ -1013,7 +954,6 @@ void OpSetBubbleGhostLaunch(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002E030
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Calls TriggerBubbleGhostEffect on the stack[-1] actor.
  */
@@ -1024,7 +964,6 @@ void OpTriggerBubbleGhostEffect(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x8002E008
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the stack[-2] bubble ghost's point tier to stack[-1].
  */
@@ -1035,7 +974,6 @@ void OpSetBubbleGhostPointTier(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DFDC
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Calls AppendTimedEventLogEntry with the float stack[-3], stack[-2] and
  * stack[-1].
@@ -1047,7 +985,6 @@ void OpAppendTimedEventLogEntry(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DEB8
  * @note Size: 0x124
- * @note Match: 100%
  *
  * Sets up the bubble tower (InitBubbleTower) from the actors in slots
  * stack[-17..-1], passing slot stack[-15] before slot stack[-16].
@@ -1065,7 +1002,6 @@ void OpInitBubbleTower(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002DE6C
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Calls SetBubbleTowerParams with the floats stack[-5..-1], converting
  * stack[-5] and stack[-3] from degrees to radians.
@@ -1079,7 +1015,6 @@ void OpSetBubbleTowerParams(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002DE24
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Returns SpawnFrozo for the actor in slot stack[-1].
  */
@@ -1091,7 +1026,6 @@ void OpSpawnFrozo(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002DDFC
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls AddFrozoBonusBubble(stack[-2], stack[-1]).
  */
@@ -1102,7 +1036,6 @@ void OpAddFrozoBonusBubble(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DDE0
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Sets the stack[-1] bonus bubble's mode to 1.
  */
@@ -1116,7 +1049,6 @@ void OpResetBonusBubbleMode(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x8002DDBC
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Brings back the stack[-1] bonus bubble (ResetBonusBubble).
  */
@@ -1127,7 +1059,6 @@ void OpResetBonusBubble(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x8002DD9C
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Makes the stack[-1] bonus bubble one-shot (mode 0x10): once popped, it
  * is not brought back. No NULL check.
@@ -1141,7 +1072,6 @@ void OpSetBonusBubbleOneShot(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DD74
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the stack[-2] bonus bubble's points to stack[-1]
  * (SetBonusBubblePoints).
@@ -1153,7 +1083,6 @@ void OpSetBonusBubblePoints(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DD50
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Calls SetCornerShotField4 with the float stack[-1].
  */
@@ -1164,7 +1093,6 @@ void OpSetCornerShotField4(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DD2C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Calls SetCornerShotSpread with the float stack[-1].
  */
@@ -1175,7 +1103,6 @@ void OpSetCornerShotSpread(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DD08
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Calls SetCornerShotCorner(stack[-1]).
  */
@@ -1186,7 +1113,6 @@ void OpSetCornerShotCorner(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DCE4
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Calls SetCornerShotBase with the stack[-1] actor.
  */
@@ -1197,7 +1123,6 @@ void OpSetCornerShotBase(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DCAC
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Calls InitTarget for the actor in slot stack[-1].
  */
@@ -1208,7 +1133,6 @@ void OpInitTarget(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DC58
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Calls AddTargetRingRadius0 (stack[-3] 0) or AddTargetRingRadius1
  * (stack[-3] 1) with stack[-2] and the float stack[-1]; other values do
@@ -1229,7 +1153,6 @@ void OpAddTargetRingRadius(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002DC24
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Calls AddTargetBox with table stack[-4], index stack[-3] and
  * half-extents stack[-2] (X) and stack[-1] (Z).
@@ -1241,7 +1164,6 @@ void OpAddTargetBox(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DC04
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Script op: empties the target zone sets (ResetTargetZoneSets).
  */
@@ -1252,7 +1174,6 @@ void OpResetTargetZoneSets(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002DBCC
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Makes the actor in slot stack[-1] the current actor
  * (SetCurrentBonusBubble).
@@ -1265,7 +1186,6 @@ void OpSetCurrentBonusBubble(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002DB84
  * @note Size: 0x48
- * @note Match: 100%
  *
  * stack[0] is the argument count. With 1, sets the current bonus bubble's
  * points to stack[-1]; with 2, arms the current bonus bubble with the
@@ -1283,7 +1203,6 @@ void OpSetCurrentBonusBubblePoints(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002DB5C
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls SetTargetTable on the stack[-2] actor with stack[-1].
  */
@@ -1294,7 +1213,6 @@ void OpSetTargetTable(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DAEC
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Returns InitUfo for the button in slot stack[-4] and the parts in
  * slots stack[-3..-1].
@@ -1308,7 +1226,6 @@ void OpInitUfo(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002DABC
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Calls SetUfoLaunch on the stack[-3] actor with stack[-2] and the float
  * stack[-1].
@@ -1320,7 +1237,6 @@ void OpSetUfoLaunch(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DA94
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls SetUfoFrontEffect on the stack[-2] actor with stack[-1].
  */
@@ -1331,7 +1247,6 @@ void OpSetUfoFrontEffect(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002DA70
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Releases the player held by the stack[-1] switch (ReleaseUfoPlayer).
  */
@@ -1342,7 +1257,6 @@ void OpReleaseUfoPlayer(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x8002D9FC
  * @note Size: 0x74
- * @note Match: 100%
  *
  * Sets up a black hole pair (InitBlackHolePair) from the actors in slots
  * stack[-6..-1]: the first hole, its aux and tag, then the second's.
@@ -1356,7 +1270,6 @@ void OpInitBlackHolePair(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D9D4
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the stack[-2] black hole's launch speed to stack[-1].
  */
@@ -1368,7 +1281,6 @@ void OpSetBlackHoleLaunchSpeed(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D9B4
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Calls ResetTimedEventLog.
  */
@@ -1379,7 +1291,6 @@ void OpResetTimedEventLog(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D948
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * Calls AddBlackHoleIdleFramePair with the actors in slots stack[-3] and
  * stack[-2] and stack[-1] frames in seconds (1/30 s).
@@ -1393,7 +1304,6 @@ void OpAddBlackHoleIdleFramePair(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D8DC
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * Calls AppendPairedTimedEvent1 with the actors in slots stack[-3] and
  * stack[-2] and stack[-1] frames in seconds (1/30 s).
@@ -1407,7 +1317,6 @@ void OpAppendPairedTimedEvent1(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D880
  * @note Size: 0x5C
- * @note Match: 100%
  *
  * Returns InitMeteorCrater for the actors in slots stack[-2] and stack[-3],
  * with the float stack[-1].
@@ -1420,7 +1329,6 @@ void OpInitMeteorCrater(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D850
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Calls SetMeteorCraterLaunch on the stack[-3] actor with stack[-2] and the
  * float stack[-1].
@@ -1432,7 +1340,6 @@ void OpSetMeteorCraterLaunch(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D81C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns GetMeteorCraterMeteor for the stack[-1] actor.
  */
@@ -1443,7 +1350,6 @@ void OpGetMeteorCraterMeteor(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D7E8
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns GetMeteorCraterSize for the stack[-1] actor.
  */
@@ -1454,7 +1360,6 @@ void OpGetMeteorCraterSize(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D778
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Returns InitExplosion for parent stack[-6] and actor stack[-5], with
  * template resource stack[-4] and position (stack[-3], stack[-2],
@@ -1474,7 +1379,6 @@ void OpInitExplosion(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D750
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Makes the stack[-1] actor an alpha follower of the stack[-2] owner
  * (LinkAlphaFollower).
@@ -1486,7 +1390,6 @@ void OpLinkAlphaFollower(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D730
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Clears every weighted roll table.
  */
@@ -1497,7 +1400,6 @@ void OpClearWeightedRollTables(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D700
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Adds outcome stack[-2] with weight stack[-1] to weighted table stack[-3].
  */
@@ -1508,7 +1410,6 @@ void OpAddWeightedRollOutcome(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D6E0
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Calls EmptyOp348Body, which does nothing.
  */
@@ -1519,7 +1420,6 @@ void OpEmpty348(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D6AC
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns a roll of weighted table stack[-1] (RollWeightedTable).
  */
@@ -1530,7 +1430,6 @@ void OpRollWeightedTable(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D68C
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Calls SpawnGimmickModels.
  */
@@ -1541,7 +1440,6 @@ void OpSpawnGimmickModels(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D624
  * @note Size: 0x68
- * @note Match: 100%
  *
  * stack[0] is the argument count. With 2, sets up the actor in slot
  * stack[-2] as a mystery space without a decal (InitMysterySpaceNoDecal);
@@ -1566,7 +1464,6 @@ void OpInitMysterySpace(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D5FC
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls SetMysterySpacePrize(stack[-2], stack[-1]).
  */
@@ -1577,7 +1474,6 @@ void OpSetMysterySpacePrize(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D5C8
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns the stack[-1] mystery space's kind.
  */
@@ -1588,7 +1484,6 @@ void OpGetMysterySpaceKind(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D5A0
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the stack[-2] mystery space's bob mode to stack[-1].
  */
@@ -1599,7 +1494,6 @@ void OpSetMysterySpaceBobMode(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D570
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Calls PlaceActorOnMysterySpace with source stack[-3], dest stack[-2] and
  * lift stack[-1].
@@ -1611,7 +1505,6 @@ void OpSetActorPosFromExtraData(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D530
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Returns the stack[-1] mystery space's radius, truncated to an integer.
  */
@@ -1622,7 +1515,6 @@ void OpGetMysterySpaceRadius(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D50C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Makes the stack[-1] actor a turning actor (InitCraneArm).
  */
@@ -1633,7 +1525,6 @@ void OpInitCraneArm(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002D4E8
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Puts the stack[-1] turning actor back to its saved orientation and stops
  * it (ResetCraneArm).
@@ -1645,7 +1536,6 @@ void OpResetCraneArm(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002D4C4
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Starts the stack[-1] turning actor turning (StartCraneArm).
  */
@@ -1656,7 +1546,6 @@ void OpStartCraneArm(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002D488
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Shakes the active view (StartSceneViewShake) with tag stack[-4] and the
  * right and up amplitudes and duration stack[-3..-1].
@@ -1670,7 +1559,6 @@ void OpStartSceneViewShake(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D474
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Sets the active scene view's duelOrbit to stack[-1].
  */
@@ -1681,7 +1569,6 @@ void OpSetViewDuelOrbit(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002D464
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns g_levelData->activePlayer.
  */
@@ -1692,7 +1579,6 @@ void OpGetActivePlayer(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D440
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Makes the stack[-1] actor a Bubble Post (InitBubblePost).
  */
@@ -1703,7 +1589,6 @@ void OpInitBubblePost(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002D420
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Clears the Bubble Post list and its toggle (ClearBubblePosts).
  */
@@ -1714,7 +1599,6 @@ void OpClearBubblePosts(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D3EC
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Calls ResetSwitchList with the actors stack[-4..-1].
  */
@@ -1726,7 +1610,6 @@ void OpResetSwitchList(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D3C4
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls InitSwitch with the stack[-2] owner and the stack[-1]
  * partner.
@@ -1738,7 +1621,6 @@ void OpInitSwitch(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D39C
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Has the stack[-2] carrier try to pick up the stack[-1] item
  * (TryPickUpItem).
@@ -1750,7 +1632,6 @@ void OpTryPickUpItem(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D350
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Gives the stack[-3] actor's particle task stack[-2] a spin of stack[-1]
  * degrees (stored in rollSpread as radians) and the SpinParticleEaseOut
@@ -1776,7 +1657,6 @@ void OpSetTaskParticleSpin(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002D32C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Sets the hook of the stack[-2] actor's particle task stack[-1] to
  * EaseParticleSize, without a NULL check.
@@ -1791,7 +1671,6 @@ void OpInstallParticleSizeEase(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002D034
  * @note Size: 0x2F8
- * @note Match: 100%
  *
  * Turns the spawn velocities of the stack[-6] actor's particle task
  * stack[-4] (-1: all four) by the angles stack[-3..-1] in degrees, and sets
@@ -1872,7 +1751,6 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002CFF4
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Blends the active view's camera from the stack[-5] actor to the stack[-4]
  * target (StartCameraBlendBetweenEyes), with near and far distance and
@@ -1887,7 +1765,6 @@ void OpStartCameraBlendBetweenEyes(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002CFA8
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Starts the active view's duel camera (StartSceneViewDuel): target
  * stack[-8], partner stack[-7], radius, angle, height, lift and blend
@@ -1902,7 +1779,6 @@ void OpStartSceneViewDuel(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002CF84
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Returns the stack[-1] actor's vecB.x, truncated to an integer.
  */
@@ -1914,7 +1790,6 @@ void OpGetActorExtentMaxX(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002CF18
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * Calls SetSceneViewLookAt on the active view with stack[-8], stack[-7] and
  * the points (stack[-6..-4]) and (stack[-3..-1]).
@@ -1935,7 +1810,6 @@ void OpSetSceneViewLookAt(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002CEE4
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns GetSnakeTarget for the stack[-1] actor.
  */
@@ -1946,7 +1820,6 @@ void OpGetSnakeTarget(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002CEB0
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Starts scene view stack[-2] for the stack[-3] owner (StartSceneView),
  * copying the camera when stack[-1] is set.
@@ -1958,7 +1831,6 @@ void OpStartSceneView(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002CE7C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Hands scene view stack[-2] over to the stack[-3] actor
  * (HandOverSceneView), copying the camera when stack[-1] is set.
@@ -1970,7 +1842,6 @@ void OpHandOverSceneView(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002CE48
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns the level's effect actor stack[-1], made on first use.
  */
@@ -1981,7 +1852,6 @@ void OpGetLevelEffectActor(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002CE14
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Starts the active view's close orbit camera around the stack[-1] actor;
  * does nothing for NULL.
@@ -1995,7 +1865,6 @@ void OpStartCloseOrbitCamera(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002CDD0
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Returns InitLaunchPad for the stack[-4] actor with the float stack[-3]
  * and the yaw and pitch stack[-2] and stack[-1].
@@ -2008,7 +1877,6 @@ void OpInitLaunchPad(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002CDA0
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Calls AddLaunchPadBubble with stack[-3], stack[-2] and the float stack[-1].
  */
@@ -2019,7 +1887,6 @@ void OpAddLaunchPadBubble(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002CD78
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the stack[-2] launch pad's range to stack[-1].
  */
@@ -2031,7 +1898,6 @@ void OpSetLaunchPadRange(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002CD18
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Returns component stack[-1] (0 x, 1 y, 2 z) of scene view stack[-2]'s
  * camera eye as raw float bits; any other component leaves the result
@@ -2058,7 +1924,6 @@ void OpGetSceneViewEyeComponent(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002CCE4
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Calls InitElevator on the stack[-4] actor with angle stack[-3] and the
  * floats stack[-2] and stack[-1].
@@ -2070,7 +1935,6 @@ void OpInitElevator(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002CCA4
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Adds (stack[-3], stack[-2], stack[-1]) as the stack[-4] elevator's next
  * waypoint.
@@ -2088,7 +1952,6 @@ void OpAppendElevatorWaypoint(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002CC58
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Moves the stack[-5] actor to the stack[-4] actor's position plus
  * (stack[-3], stack[-2], stack[-1]); does nothing if either is NULL.
@@ -2112,7 +1975,6 @@ void OpPlaceActorAtOffset(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002CB9C
  * @note Size: 0xBC
- * @note Match: 100%
  *
  * If the stack[-1] actor is non-NULL, allocates a particle task with no
  * tick (stride 0x70) of stack[-3] particles at the stack[-5] actor's
@@ -2147,7 +2009,6 @@ void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002CA48
  * @note Size: 0x154
- * @note Match: 100%
  *
  * If the stack[-1] actor is non-NULL, allocates a quad particle task
  * (UpdateQuadParticleEmitter, StepQuadParticles, stride 0x5C) of stack[-3]
@@ -2209,7 +2070,6 @@ void OpSpawnQuadParticleTask(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002C990
  * @note Size: 0xB8
- * @note Match: 100%
  *
  * ORs stack[-1] into the drawFlags of the stack[-3] actor's quad particle
  * task stack[-2] (-1: all four); does nothing for a NULL actor.
@@ -2244,7 +2104,6 @@ void OpSetTaskDrawFlags(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C82C
  * @note Size: 0x164
- * @note Match: 100%
  *
  * If the stack[-1] actor is non-NULL, allocates a quad particle task
  * (UpdateQuadParticleEmitter, StepQuadParticles, stride 0x5C) of stack[-3]
@@ -2308,7 +2167,6 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002C76C
  * @note Size: 0xC0
- * @note Match: 100%
  *
  * When stack[-4] is 0, sets the cone of the stack[-3] owner's task
  * stack[-2] (-1: all four) to stack[-1].
@@ -2341,7 +2199,6 @@ void OpSetTaskCone(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C630
  * @note Size: 0x13C
- * @note Match: 100%
  *
  * Allocates a particle task (UpdateParticleBoxEmitter, stride 0x70) of
  * stack[-2] particles at the stack[-4] actor's position, stores it in that
@@ -2382,7 +2239,6 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002C5FC
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Calls ProjectActorDecal with the scene's octree, stack[-2] and the float
  * stack[-1].
@@ -2394,7 +2250,6 @@ void OpProjectActorDecal(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C5C0
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Fades scene light stack[-4]'s intensity from stack[-3] to stack[-2] over
  * duration stack[-1].
@@ -2408,7 +2263,6 @@ void OpStartSceneLightFade(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002C594
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Restores scene light stack[-1]'s full-intensity color.
  */
@@ -2419,7 +2273,6 @@ void OpRestoreSceneLightColor(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C560
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns InitWaterSplash for the stack[-1] node.
  */
@@ -2430,7 +2283,6 @@ void OpInitWaterSplash(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C52C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Calls AppendWaterSplashFrame with stack[-4..-1].
  */
@@ -2441,7 +2293,6 @@ void OpAppendWaterSplashFrame(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C4E8
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Calls StartWaterSplash on the stack[-5] actor with parent stack[-4] and
  * offset (stack[-3], stack[-2], stack[-1]).
@@ -2459,7 +2310,6 @@ void OpStartWaterSplash(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002C4B0
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Returns InitSquareTarget for the stack[-2] actor with stack[-1].
  */
@@ -2470,7 +2320,6 @@ void OpInitSquareTarget(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C454
  * @note Size: 0x5C
- * @note Match: 100%
  *
  * Returns whether the stack[-1] actor is within radius stack[-2] of
  * (stack[-4], 0, stack[-3]) in the stack[-5] node's local space.
@@ -2489,7 +2338,6 @@ void OpIsInLocalRadius(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002C3EC
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Returns whether the stack[-1] actor is in the XZ box (min/max X, min/max
  * Z: stack[-5..-2]) around (stack[-7], 0, stack[-6]) in the stack[-8]
@@ -2512,7 +2360,6 @@ void OpIsInLocalBox(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002C3C4
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Gives the stack[-2] square target the stack[-1] bonus bubble
  * (SetSquareTargetBubble).
@@ -2524,7 +2371,6 @@ void OpSetSquareTargetBubble(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C33C
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Makes the stack[-2] actor an event bonus bubble (code 0x42). A nonzero stack[-1] becomes its
  * points; with bit 0x8000 set, the low 15 bits are stored and multiplier is
@@ -2554,7 +2400,6 @@ void OpInitEventBonusBubble(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002C308
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Sets LEVEL_FLAG_SCRIPT_CAMERA in g_levelData->flags when stack[-1] is
  * nonzero, and clears it otherwise.
@@ -2570,7 +2415,6 @@ void OpSetScriptCamera(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C2D8
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Settles the stack[-1] actor onto the ground at its own position
  * (SettleYOnGround); does nothing for NULL.
@@ -2586,7 +2430,6 @@ void OpSettleYOnGround(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C2A8
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Returns the current language (GetLanguage).
  */
@@ -2597,7 +2440,6 @@ void OpGetLanguage(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C274
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns AllocShapeFramesAnimation for the stack[-1] parent.
  */
@@ -2608,7 +2450,6 @@ void OpAllocShapeFramesAnimation(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C250
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Calls ReleaseActorPoolNode on the stack[-1] node reference.
  */
@@ -2619,7 +2460,6 @@ void OpReleaseActorPoolNode(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002C218
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Appends a motion frame to the stack[-4] actor: the stack[-3] actor's
  * shapeIndex as the frame, held stack[-2] seconds, with mode stack[-1].
@@ -2632,7 +2472,6 @@ void OpAppendAnimationFrame(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002C1F0
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls SetAnimationFramesRepeats with the stack[-2] actor and
  * stack[-1].
@@ -2644,7 +2483,6 @@ void OpSetAnimationFramesRepeats(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C1BC
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns AllocAnimationFrames(stack[-1]).
  */
@@ -2655,7 +2493,6 @@ void OpAllocAnimationFrames(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C198
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Calls ReleaseActorFromScene(stack[-1]).
  */
@@ -2666,7 +2503,6 @@ void OpReleasePoolNodeFromScene(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002C110
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Sets the kind of the stack[-3] owner's task stack[-2] (-1: all four) to
  * stack[-1].
@@ -2690,7 +2526,6 @@ void OpSetTaskKind(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C088
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Returns InitTinyTee for the stack[-11] actor with link stack[-10], event
  * stack[-9], child kind stack[-8], and the shapeIndex of each of the seven
@@ -2709,7 +2544,6 @@ void OpInitTinyTee(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002C064
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Increments the stack[-1] actor's counter byte
  * (PauseTinyTee).
@@ -2721,7 +2555,6 @@ void OpPauseTinyTee(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002C040
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Decrements the stack[-1] actor's counter byte
  * (ResumeTinyTee).
@@ -2733,7 +2566,6 @@ void OpResumeTinyTee(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002C00C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Calls AimTinyTeeLaunch with the tiny tee stack[-5] and the floats
  * stack[-4..-1], like OpAddBlizzardMonsterLaunch. Reached only through
@@ -2746,7 +2578,6 @@ void OpAimTinyTeeLaunch(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BFDC
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets the tiny tee stack[-4]'s launch spreads: aim (degrees) stack[-3],
  * speed stack[-2] and angle (degrees) stack[-1] (SetTinyTeeLaunchSpread).
@@ -2758,7 +2589,6 @@ void OpSetTinyTeeLaunchSpread(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BFA8
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns how many tiny tees are chained after actor stack[-1]
  * (CountActorChainLength).
@@ -2770,7 +2600,6 @@ void OpCountActorChainLength(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BF50
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Makes actor stack[-3] a Slimy (InitSlimy), its shape slots from resource
  * stack[-2] (past its 4-byte header) and its param stack[-1]; the result
@@ -2783,7 +2612,6 @@ void OpInitSlimy(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BF2C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
@@ -2794,7 +2622,6 @@ void OpPauseSlimy(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BF08
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
@@ -2805,7 +2632,6 @@ void OpResumeSlimy(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BEE4
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Starts the Slimy stack[-1] animating to its first pose
  * (AnimateSlimyToFirstPose).
@@ -2817,7 +2643,6 @@ void OpAnimateSlimyToFirstPose(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BEC0
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Starts the Slimy stack[-1] animating to its second pose
  * (AnimateSlimyToSecondPose).
@@ -2829,7 +2654,6 @@ void OpAnimateSlimyToSecondPose(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BE8C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns 1 if the Slimy stack[-1]'s state byte (extraData + 0x1C) is at
  * least 7, else 0 (IsSlimyInSecondPose).
@@ -2841,7 +2665,6 @@ void OpIsSlimyInSecondPose(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BE4C
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Calls SetSlimyLaunchParams with stack[-8] and the floats
  * stack[-7..-1], like OpActivateView.
@@ -2860,7 +2683,6 @@ void OpSetSlimyLaunchParams(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BE24
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the Slimy actor stack[-2]'s body.bounceSpeed to stack[-1]
  * (SetSlimyBounceSpeed).
@@ -2873,7 +2695,6 @@ void OpSetSlimyBounceSpeed(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002BDCC
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Makes actor stack[-3] the Blizzard Monster (InitBlizzardMonster), its
  * shape slots from resource stack[-2] (past its 4-byte header) and its
@@ -2886,7 +2707,6 @@ void OpInitBlizzardMonster(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BDA8
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
@@ -2897,7 +2717,6 @@ void OpPauseBlizzardMonster(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BD84
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
@@ -2908,7 +2727,6 @@ void OpResumeBlizzardMonster(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BD50
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Calls AddBlizzardMonsterLaunch with the actor stack[-5] and the floats
  * stack[-4..-1].
@@ -2920,7 +2738,6 @@ void OpAddBlizzardMonsterLaunch(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BD20
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets the Blizzard Monster stack[-4]'s launch spreads: aim (degrees)
  * stack[-3], speed stack[-2] and angle (degrees) stack[-1].
@@ -2932,7 +2749,6 @@ void OpSetBlizzardMonsterLaunchSpread(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BCF8
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Makes particle task stack[-1] of actor stack[-2] rotate its particles
  * about the emitter (SetParticleRotateHook).
@@ -2944,7 +2760,6 @@ void OpSetParticleRotateHook(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BCB4
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Shatters actor stack[-5]'s shape into a particle burst
  * (SpawnMeshParticleBurstActor) with duration, speed, drag and gravity
@@ -2957,7 +2772,6 @@ void OpSpawnMeshParticleBurstActor(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BCA0
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Copies actor stack[-1]'s shapeIndex (+0x14) into actor stack[-2]'s.
  */
@@ -2968,7 +2782,6 @@ void OpCopyActorShapeIndex(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BC48
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Makes actor stack[-3] a Smushy (InitSmushy), its shapes from the render
  * slots in resource stack[-2] (past its 4-byte header) and its param
@@ -2981,7 +2794,6 @@ void OpInitSmushy(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BC24
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
@@ -2992,7 +2804,6 @@ void OpPauseSmushy(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BC00
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
@@ -3003,7 +2814,6 @@ void OpResumeSmushy(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BBC8
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Spawns the Smushy's particle emitter under actor stack[-2] with
  * stack[-1] (SpawnSmushyEmitter); the result is the emitter.
@@ -3015,7 +2825,6 @@ void OpSpawnSmushyEmitter(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BB9C
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Sets Smushy stack[-3]'s throw: speed stack[-2], angle (degrees)
  * stack[-1] (SetSmushyLaunch).
@@ -3027,7 +2836,6 @@ void OpSetSmushyLaunch(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BB6C
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets the Smushy stack[-4]'s spread: direction (degrees) stack[-3], speed
  * stack[-2] and angle (degrees) stack[-1] (SetSmushySpread).
@@ -3039,7 +2847,6 @@ void OpSetSmushySpread(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BB14
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Makes actor stack[-6] a cloud (InitCloud) with stack[-5], sequence order
  * stack[-4] and the shape indices of actors stack[-3], stack[-2] and
@@ -3055,7 +2862,6 @@ void OpInitCloud(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BAF0
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1E.
  */
@@ -3066,7 +2872,6 @@ void OpPauseCloud(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BACC
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1E.
  */
@@ -3077,7 +2882,6 @@ void OpResumeCloud(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002BA74
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Spawns an enlarged, flickering copy of actor stack[-3] with stack[-2]'s
  * shapeIndex and textures from the render slots in resource stack[-1], past
@@ -3090,7 +2894,6 @@ void OpSpawnScaledActorCopy(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002BA20
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Spawns a lightning bolt under cloud stack[-2], textured from the render slots in
  * resource stack[-1], past its 4-byte header
@@ -3103,7 +2906,6 @@ void OpSpawnCloudLightning(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B9E0
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Spawns a copy of actor stack[-3] that remembers stack[-2] and stack[-1]
  * (SpawnMammothEvent); the result is the copy.
@@ -3115,7 +2917,6 @@ void OpSpawnMammothEvent(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B9BC
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
@@ -3126,7 +2927,6 @@ void OpPauseMammothEvent(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002B998
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
@@ -3137,7 +2937,6 @@ void OpResumeMammothEvent(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002B994
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing.
  */
@@ -3147,7 +2946,6 @@ void OpEmpty368(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002B990
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing.
  */
@@ -3157,7 +2955,6 @@ void OpEmpty373(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002B98C
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing.
  */
@@ -3167,7 +2964,6 @@ void OpEmpty374(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002B944
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Makes actor stack[-4] a snake tied to actor stack[-5] (InitSnake), with
  * stack[-3], stack[-2] and stack[-1]; the result is the snake.
@@ -3179,7 +2975,6 @@ void OpInitSnake(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B920
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
@@ -3190,7 +2985,6 @@ void OpPauseSnake(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002B8FC
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
@@ -3201,7 +2995,6 @@ void OpResumeSnake(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002B8C8
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Sets snake stack[-3]'s launchSpeed to stack[-2] and its launchLift to
  * stack[-1] degrees, in radians (SetSnakeLaunch).
@@ -3213,7 +3006,6 @@ void OpSetSnakeLaunch(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B884
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Spawns a shape effect of kind stack[-4] at actor stack[-3], shaped
  * like stack[-2], with scale stack[-1] (SpawnShapeEffect); the result is
@@ -3226,7 +3018,6 @@ void OpSpawnShapeEffect(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B838
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Spawns a number popup (SpawnNumberPopup) in mode stack[-5] with sign
  * flags stack[-4], glyph size 0, at least stack[-3] digits, value
@@ -3239,7 +3030,6 @@ void OpSpawnNumberPopup(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B804
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Sets number popup actor stack[-4]'s kind to stack[-3], its timer to
  * stack[-2] (stack[-1] is unused), resetting its state
@@ -3252,7 +3042,6 @@ void OpSetNumberPopupMode(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B7D8
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Releases actor stack[-1] and all its descendants back to
  * g_scene->actorPool (ReleasePoolNodeTree).
@@ -3264,7 +3053,6 @@ void OpReleaseActorTree(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B790
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Makes actor stack[-5] a Frog Teleporter (InitFrogTeleporter) with stack[-4],
  * stack[-3], stack[-2] and stack[-1]; the result is the actor.
@@ -3276,7 +3064,6 @@ void OpInitFrogTeleporter(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B76C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1E.
  */
@@ -3287,7 +3074,6 @@ void OpPauseFrogTeleporter(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002B748
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1E.
  */
@@ -3298,7 +3084,6 @@ void OpResumeFrogTeleporter(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002B71C
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Sets Frog Teleporter stack[-3]'s launch speed to stack[-2] and angle to
  * stack[-1] degrees (SetFrogTeleporterLaunch).
@@ -3310,7 +3095,6 @@ void OpSetFrogTeleporterLaunch(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B6F4
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets Frog Teleporter stack[-2]'s orbit radius to stack[-1]
  * (SetFrogTeleporterOrbitRadius).
@@ -3323,7 +3107,6 @@ void OpSetFrogTeleporterOrbitRadius(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002B6C8
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Runs the Frog Teleporter's hit handler on actor stack[-1] with no mover, arming
  * the teleporter (HitFrogTeleporter).
@@ -3335,7 +3118,6 @@ void OpHitFrogTeleporter(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B698
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets Frog Teleporter stack[-4]'s launch spreads: aim (degrees) stack[-3], speed
  * stack[-2] and angle (degrees) stack[-1] (SetFrogTeleporterLaunchSpread).
@@ -3347,7 +3129,6 @@ void OpSetFrogTeleporterLaunchSpread(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B66C
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Gives Frog Teleporter stack[-6] owner stack[-5] and the four textures of the
  * 1-based g_actorTable slots stack[-4..-1] (SetFrogTeleporterTextures).
@@ -3359,7 +3140,6 @@ void OpSetFrogTeleporterTextures(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B640
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Runs the snake's hit handler on actor stack[-1] with no mover
  * (HitSnake).
@@ -3371,7 +3151,6 @@ void OpHitSnake(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B608
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Attaches a kind stack[-1] spinner controller actor to actor stack[-2]
  * (AttachMatrixSpinAnimation); the result is the controller.
@@ -3383,7 +3162,6 @@ void OpAttachMatrixSpinAnimation(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B5E8
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Removes the sound listener (RemoveSceneSoundListener).
  */
@@ -3394,7 +3172,6 @@ void OpRemoveSoundListener(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002B5C4
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Keys off sound voice stack[-1] (KeyOffSfxVoice).
  */
@@ -3405,7 +3182,6 @@ void OpKeyOffSfxVoice(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002B5A0
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Plays UI sound stack[-1] (PlayUISound).
  */
@@ -3416,7 +3192,6 @@ void OpPlayUISound(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002B578
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Starts sound effect stack[-2] at volume stack[-1], centre pan.
  */
@@ -3427,7 +3202,6 @@ void OpStartSfx(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B550
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Starts sound effect stack[-2] at full volume with pan stack[-1]
  * (PlaySfxPanned).
@@ -3439,7 +3213,6 @@ void OpPlaySfxPanned(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B520
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Starts sound effect stack[-3] at volume stack[-1] and pan stack[-2]
  * (StartSfxVoice with the last two swapped).
@@ -3451,7 +3224,6 @@ void OpStartSfxPanVolume(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B4F8
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the volume of sound-effect voice stack[-2] to stack[-1].
  */
@@ -3462,7 +3234,6 @@ void OpSetSfxVolume(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B4D0
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the panning of sound-effect voice stack[-2] to stack[-1].
  */
@@ -3473,7 +3244,6 @@ void OpSetSfxPanning(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B4A8
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the surround panning of sound-effect voice stack[-2] to stack[-1].
  */
@@ -3484,7 +3254,6 @@ void OpSetSfxSurroundPanning(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B480
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the pitch bend of sound-effect voice stack[-2] to stack[-1].
  */
@@ -3495,7 +3264,6 @@ void OpSetSfxPitchBend(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B458
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the modulation of sound-effect voice stack[-2] to stack[-1].
  */
@@ -3506,7 +3274,6 @@ void OpSetSfxModulation(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B430
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the reverb of sound-effect voice stack[-2] to stack[-1].
  */
@@ -3517,7 +3284,6 @@ void OpSetSfxReverb(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B408
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the chorus of sound-effect voice stack[-2] to stack[-1].
  */
@@ -3528,7 +3294,6 @@ void OpSetSfxChorus(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B384
  * @note Size: 0x84
- * @note Match: 100%
  *
  * Script arguments (sound, actor, max distance): plays the sound at the
  * actor's world position (its position plus its parents'), through
@@ -3549,7 +3314,6 @@ void OpPlaySfxAtActorB(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002B2FC
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Script arguments (sound, actor, max distance, unused): plays the sound
  * at the actor's world position (its position plus its parents'), through
@@ -3570,7 +3334,6 @@ void OpPlaySfxAtActorA(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002B280
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Script arguments (sound, actor, offset x/y/z, max distance): plays the
  * sound at `offset` from the actor (its position plus its parents'),
@@ -3595,7 +3358,6 @@ void OpPlaySfxAtActorOffsetB(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002B200
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Script arguments (sound, actor, offset x/y/z, max distance, unused):
  * plays the sound at `offset` from the actor (its position plus its
@@ -3620,7 +3382,6 @@ void OpPlaySfxAtActorOffsetA(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002B1C0
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Spawns a sound emitter actor playing effect stack[-3] with init data
  * stack[-2] and range stack[-1] (SpawnSfxEmitterActor); the result is the
@@ -3633,7 +3394,6 @@ void OpSpawnSfxEmitterActor(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B178
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Spawns a sound actor playing effect stack[-5] for parent stack[-4] with
  * range stack[-3], volume stack[-2] and tag stack[-1] (SpawnSfxActor); the
@@ -3647,7 +3407,6 @@ void OpSpawnSfxActor(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002B12C
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Spawns a sound emitter actor playing effect stack[-6] for parent
  * stack[-5] at (stack[-4], stack[-3], stack[-2]) with range stack[-1]
@@ -3661,7 +3420,6 @@ void OpSpawnPositionedSfxEmitterActor(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B0D8
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Spawns a sound actor playing effect stack[-8] for parent stack[-7] at
  * (stack[-6], stack[-5], stack[-4]) with range stack[-3], volume stack[-2]
@@ -3676,7 +3434,6 @@ void OpSpawnPositionedSfxActor(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002B084
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Spawns a sound emitter actor playing effect stack[-4] with init data
  * stack[-3] and range stack[-2] (SpawnSfxEmitterActor), then passes it and
@@ -3693,7 +3450,6 @@ void OpSpawnSfxEmitterActorEx(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002B028
  * @note Size: 0x5C
- * @note Match: 100%
  *
  * Spawns a sound actor playing effect stack[-6] for parent stack[-5] with
  * range stack[-4], volume stack[-3] and tag stack[-2] (SpawnSfxActor),
@@ -3711,7 +3467,6 @@ void OpSpawnSfxActorEx(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002AFC8
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Spawns a sound emitter actor playing effect stack[-7] for parent
  * stack[-6] at (stack[-5], stack[-4], stack[-3]) with range stack[-2]
@@ -3728,7 +3483,6 @@ void OpSpawnPositionedSfxEmitterActorEx(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002AF60
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Spawns a sound actor playing effect stack[-9] for parent stack[-8] at
  * (stack[-7], stack[-6], stack[-5]) with range stack[-4], volume stack[-3]
@@ -3747,7 +3501,6 @@ void OpSpawnPositionedSfxActorEx(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002AE94
  * @note Size: 0xCC
- * @note Match: 100%
  *
  * Sets g_scene->activeView to actor stack[-4]'s position plus its
  * horizontal vector (rot[2].z, rot[2].x) rotated by stack[-3] degrees and
@@ -3780,7 +3533,6 @@ void OpSetViewEyeAroundActor(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002AE74
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Requests a transition of the top-level game-state machine (see
  * include/game/GameState.h) to state 4, a 3-tab FROGS/ITEMS/OPTIONS
@@ -3798,7 +3550,6 @@ void RequestPicwickTransition(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002AE5C
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Requests a transition to game state 5. Like
  * RequestBottleCapTransition.
@@ -3811,7 +3562,6 @@ void RequestShopTransition(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002AE34
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Activates g_stickWiggle with baseline stack[-1], scaling the threshold
  * by the active player's CPU accuracy when no pad drives it
@@ -3824,7 +3574,6 @@ void OpStartStickWiggle(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002AE00
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns g_stickWiggle.wiggleAmount (GetStickWiggleAmount); stack[-1] is
  * passed but unused.
@@ -3836,7 +3585,6 @@ void OpGetStickWiggleAmount(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002ADDC
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Clears g_stickWiggle.active (StopStickWiggle); stack[-1] is passed
  * but unused.
@@ -3848,7 +3596,6 @@ void OpStopStickWiggle(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002ADA8
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns g_stickWiggle.wiggleStage (GetStickWiggleStage); stack[-1] is passed
  * but unused.
@@ -3860,7 +3607,6 @@ void OpGetStickWiggleStage(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002AD80
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets g_stickWiggle.wiggleStage to stack[-1] (SetStickWiggleStage); stack[-2]
  * is unused.
@@ -3872,7 +3618,6 @@ void OpSetStickWiggleStage(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002AD5C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Restores g_stickWiggle.wiggleAmount from its baseline while active
  * (CompleteStickWiggle); stack[-1] is passed but unused.
@@ -3884,7 +3629,6 @@ void OpCompleteStickWiggle(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002AD44
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Requests a transition to game state 6. Like
  * RequestBottleCapTransition.
@@ -3897,7 +3641,6 @@ void RequestSoundTestTransition(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002AD0C
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Passes the player customization block (g_levelData + 0x808), resource
  * stack[-1] past its 4-byte header and g_levelData to
@@ -3911,7 +3654,6 @@ void OpApplyCustomizationEntry(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002ACE8
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Starts the timing countdown at 4 (StartTimingCountdown); stack[-1] is
  * passed but unused.
@@ -3923,7 +3665,6 @@ void OpStartTimingCountdown(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002ACC0
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the timing countdown's remaining step to stack[-1] and plays its
  * tick sound (SetTimingCountdownStep); stack[-2] is unused.
@@ -3935,7 +3676,6 @@ void OpSetTimingCountdownStep(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002AC9C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Stops the timing countdown (StopTimingCountdown); stack[-1] is passed
  * but unused.
@@ -3947,7 +3687,6 @@ void OpStopTimingCountdown(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002AC68
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns the timing countdown's press error (GetTimingPressError);
  * stack[-1] is passed but unused.
@@ -3959,7 +3698,6 @@ void OpGetTimingPressError(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002AC50
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Requests a transition to game state 8. Like
  * RequestBottleCapTransition.
@@ -3972,7 +3710,6 @@ void RequestGashaponTransition(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002AC14
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Entry 329 of the 508-entry g_keroNatives dispatch table
  * (see game/KeroVM.h). `record` unused.
@@ -3991,7 +3728,6 @@ void OpPlayStreamTrack(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002ABF4
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Stops the music stream (StopMusicStream, in
  * game/SoundPlayback.c, which forwards to CancelMusicStream). Reached only through g_keroNatives.
@@ -4003,7 +3739,6 @@ void OpStopMusicStream(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002ABCC
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Ramps the music stream's volume to stack[-2] over stack[-1] ms
  * (SetMusicStreamVolumeRamp).
@@ -4015,7 +3750,6 @@ void OpSetMusicStreamVolumeRamp(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002ABA8
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Preloads music track stack[-1]'s file (PreloadMusicTrack).
  */
@@ -4026,7 +3760,6 @@ void OpPreloadMusicTrack(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002AB8C
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Sets player stack[-2]'s pendingItem to stack[-1], like
  * OpSetCpuAiScript. Reached only through g_keroNatives, entry 333.
@@ -4040,7 +3773,6 @@ void OpSetPlayerPendingItem(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x8002AB54
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Returns the stocked item player stack[-1] threw last
  * (stockedItems[usedItemSlot - 1]), or 0 before any throw.
@@ -4071,7 +3803,6 @@ static inline void AddItemToInventory(s32 index) {
 /**
  * @note Address: 0x8002AAF4
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Event op: AddItemToInventory of item stack[-1].
  */
@@ -4082,7 +3813,6 @@ void OpAddItemToInventory(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A9B4
  * @note Size: 0x140
- * @note Match: 100%
  *
  * Gives player stack[-2] item stack[-1] (item + 1; 0 does nothing): puts
  * it in the player's first empty stockedItems slot, first capping the save
@@ -4133,7 +3863,6 @@ void OpGivePlayerItem(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A99C
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Event op: gives frog `stack[-1]` as an egg (growth stage 1; OpGrowFrogs
  * hatches it over the next stages).
@@ -4145,7 +3874,6 @@ void OpGiveFrogEgg(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A984
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Event op: gives frog `stack[-1]` fully grown (FROG_GROWTH_FROG), skipping the
  * egg and tadpole stages. No script on this disc calls it.
@@ -4157,7 +3885,6 @@ void OpGiveGrownFrog(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A850
  * @note Size: 0x134
- * @note Match: 100%
  *
  * Entry 457 of the 508-entry g_keroNatives dispatch table (see
  * game/KeroVM.h). `record`/`stack` are unused. Counts the save slot's party
@@ -4201,7 +3928,6 @@ void OpGrowFrogs(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A838
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Requests a transition to game state 9. Like
  * RequestBottleCapTransition.
@@ -4214,7 +3940,6 @@ void RequestScorecardTransition(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A800
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Entry 345 of the 508-entry g_keroNatives dispatch table
  * (see game/KeroVM.h). `record` is unused.
@@ -4232,7 +3957,6 @@ void OpRequestScorecardTransition(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A7E8
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Requests a transition to game state 13. Like
  * RequestBottleCapTransition.
@@ -4245,7 +3969,6 @@ void RequestVsSetupTransition(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A7A8
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Spawns an animation node kind-0x1D actor under stack[-4] at (stack[-3],
  * stack[-2], stack[-1]) (SpawnFollowAnimation); the result is the new
@@ -4259,7 +3982,6 @@ void OpSpawnFollowAnimation(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A784
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Sets actor stack[-1]'s motion state status to 1
  * (SetFollowAnimationWaiting).
@@ -4271,7 +3993,6 @@ void OpSetFollowAnimationWaiting(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002A760
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Calls the empty ApplyActorInitValue35 with stack[-1].
  */
@@ -4282,7 +4003,6 @@ void OpApplyActorInitValue35(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002A730
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Puts actor stack[-2]'s motion state in status 3 with limit stack[-1] and
  * no hooks (StartFollowLimitTimer).
@@ -4294,7 +4014,6 @@ void OpStartFollowLimitTimer(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A718
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Requests a transition to game state 15 ("bocap" feature) by setting
  * g_nextGameStateIndex and MainLoop's own pending-transition bit
@@ -4308,7 +4027,6 @@ void RequestBottleCapTransition(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A6FC
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Returns 1 if the save slot's bgmVolume is nonzero, else 0.
  */
@@ -4319,7 +4037,6 @@ void OpCheckMusicEnabled(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A6D4
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Makes actor stack[-2] a Dirt Clod whose dust takes its look from actor stack[-1]
  * (InitDirtClod).
@@ -4331,7 +4048,6 @@ void OpInitDirtClod(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A6A0
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Picks a random world and course order for the attract-mode demo
  * (ShuffleAttractModeCourses), then runs AdvanceAttractModeCourse; the result is its
@@ -4346,7 +4062,6 @@ void OpStartAttractMode(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A670
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Runs the next attract-mode setup step (AdvanceAttractModeCourse); the result is
  * 0 once all steps are done.
@@ -4359,7 +4074,6 @@ void OpAdvanceAttractModeCourse(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A3EC
  * @note Size: 0x284
- * @note Match: 100%
  *
  * Starts tutorial preset stack[-1] (stored in g_strokePlaySelected): sets
  * up a two-player g_levelTransitionParams on course 0x1D (the tutorial)
@@ -4478,7 +4192,6 @@ void OpStartTutorialPreset(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A3E0
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Returns g_strokePlaySelected, the preset
  * OpStartTutorialPreset last started.
@@ -4492,7 +4205,6 @@ void OpGetStrokePlaySelected(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A3BC
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Sets the pending stroke-play throw kind to stack[-1]
  * (SetStrokePlayThrowKind).
@@ -4504,7 +4216,6 @@ void OpSetStrokePlayThrowKind(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002A38C
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Returns the pending stroke-play throw kind (GetStrokePlayThrowKind).
  */
@@ -4515,7 +4226,6 @@ void OpGetStrokePlayThrowKind(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A358
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns the stroke-play result code (0-3) for case stack[-1]
  * (GetStrokePlayGrade).

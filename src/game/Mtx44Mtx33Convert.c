@@ -5,12 +5,11 @@
 /**
  * @note Address: 0x80069B6C
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Expands a rotation-only 3x3 matrix (Actor.rot) into a 4x4 transform: the
  * rows go in as Vec copies, the fourth column and row are the identity's.
- * The inverse of Mtx44ToMtx33. Not the function Mtx33ToMtx44 at 0x80042724,
- * which has its own padding constants.
+ * The inverse of Mtx44ToMtx33. Not the same as Mtx33ToMtx44, which has its
+ * own padding constants.
  */
 void Mtx33ToMtx44Alt(Mtx44 dst, Mtx33 src) {
     *(Vec *) dst[0] = *(Vec *) src[0];
@@ -24,7 +23,6 @@ void Mtx33ToMtx44Alt(Mtx44 dst, Mtx33 src) {
 /**
  * @note Address: 0x80069B20
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Extracts the rotation-only 3x3 submatrix from a 4x4 matrix: the first
  * three columns of its first three rows, as three Vec copies. The inverse

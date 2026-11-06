@@ -1,9 +1,6 @@
 #include <dolphin.h>
 #include <dolphin/os.h>
 
-/**
- * @note Match: 100%
- */
 void OSInitMessageQueue(OSMessageQueue* mq, void* msgArray, s32 msgCount) {
     OSInitThreadQueue(&mq->queueSend);
     OSInitThreadQueue(&mq->queueReceive);
@@ -13,9 +10,6 @@ void OSInitMessageQueue(OSMessageQueue* mq, void* msgArray, s32 msgCount) {
     mq->usedCount = 0;
 }
 
-/**
- * @note Match: 100%
- */
 int OSSendMessage(OSMessageQueue* mq, void* msg, s32 flags) {
     BOOL enabled;
     s32 lastIndex;
@@ -36,9 +30,6 @@ int OSSendMessage(OSMessageQueue* mq, void* msg, s32 flags) {
     return 1;
 }
 
-/**
- * @note Match: 100%
- */
 int OSReceiveMessage(OSMessageQueue* mq, void* msg, s32 flags) {
     BOOL enabled = OSDisableInterrupts();
 

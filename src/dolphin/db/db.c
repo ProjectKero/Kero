@@ -7,9 +7,6 @@ u8* DBStackEnd = DBStack + (sizeof(DBStack) - 8);
 BOOL DBVerbose;
 DBInterface* __DBInterface;
 
-/**
- * @note Match: 100%
- */
 void DBInit(void) {
     __DBInterface = OSPhysicalToCached(0x40);
     __DBInterface->ExceptionDestination = (void *)OSCachedToPhysical(__DBExceptionDestination);
@@ -22,9 +19,6 @@ BOOL DBIsDebuggerPresent(void) {
     return __DBInterface->bPresent;
 }
 
-/**
- * @note Match: 100%
- */
 void __DBExceptionDestinationAux(void) {
     u32* contextAddr;
     OSContext* context;
@@ -44,9 +38,6 @@ asm void __DBExceptionDestination(void) {
     b __DBExceptionDestinationAux
 }
 
-/**
- * @note Match: 100%
- */
 BOOL __DBIsExceptionMarked(__OSException exception) {
     u32 mask = (1 << exception);
     return __DBInterface->exceptionMask & mask;
@@ -65,7 +56,4 @@ void __DBSetPresent(u32 value) {
     __DBInterface->bPresent = value;
 }
 
-/**
- * @note Match: 100%
- */
 void DBPrintf(char* str, ...) {}

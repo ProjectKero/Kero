@@ -15,9 +15,6 @@ static u32 strnlen(const char* str, u32 maxlen) {
     return maxlen;
 }
 
-/**
- * @note Match: 100%
- */
 int DVDCompareDiskID(const DVDDiskID* id1, const DVDDiskID* id2) {
 #ifdef DEBUG
     const char* game1;

@@ -27,7 +27,6 @@ s8 g_stickWigglePadSlot = -1;
 /**
  * @note Address: 0x80066F10
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Clears the meter (its first 0x14 bytes; the padding is left alone).
  */
@@ -38,7 +37,6 @@ void ClearStickWiggle(void) {
 /**
  * @note Address: 0x80066EA8
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Starts the meter with goal `goal`. A CPU player (no pad slot) starts
  * partway there instead, at its accuracy percentage of the goal.
@@ -63,7 +61,6 @@ void StartStickWiggle(s32 unused, s32 goal) {
 /**
  * @note Address: 0x80066E98
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns how far the wiggle has got.
  */
@@ -74,7 +71,6 @@ s32 GetStickWiggleAmount(s32 padSlot) {
 /**
  * @note Address: 0x80066E64
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns whether the meter is active and its amount has reached the goal.
  */
@@ -93,7 +89,6 @@ s32 IsStickWiggleGoalReached(s32 padSlot) {
 /**
  * @note Address: 0x80066E54
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Stops the meter.
  */
@@ -104,7 +99,6 @@ void StopStickWiggle(s32 padSlot) {
 /**
  * @note Address: 0x80066E44
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns the stage the struggling actor last set.
  */
@@ -115,7 +109,6 @@ s32 GetStickWiggleStage(s32 padSlot) {
 /**
  * @note Address: 0x80066E34
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Sets the stage, for script to read back.
  */
@@ -126,7 +119,6 @@ void SetStickWiggleStage(s32 padSlot, s32 stage) {
 /**
  * @note Address: 0x80066E18
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Fills the meter to its goal while it is active.
  */
@@ -139,7 +131,6 @@ void CompleteStickWiggle(s32 padSlot) {
 /**
  * @note Address: 0x80066D40
  * @note Size: 0xD8
- * @note Match: 100%
  *
  * Called once per frame from UpdateLevelState as `AccumulateStickWiggle(0,
  * 1, g_levelData)`; `unused` is unread. Counts `ticks` frames, then adds the
@@ -191,7 +182,6 @@ void AccumulateStickWiggle(s32 unused, s32 ticks, LevelData *level) {
 /**
  * @note Address: 0x80066AFC
  * @note Size: 0x244
- * @note Match: 100%
  *
  * Draws the C-stick wiggle prompt while the meter is active: the level's
  * texture 10, loaded on first use, as one of three frames picked by bits 3-4

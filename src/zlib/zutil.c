@@ -93,11 +93,9 @@ void zmemzero(dest, len)
 }
 #endif
 
-/* Kero defines its own MY_ZCALLOC (see src/zlib/zcalloc.c/zcfree.c - real
- * zcalloc/zcfree text, Z_Malloc/Z_Free substituted for
- * calloc/free, confirmed at 0x8013F0A0/0x8013F06C). If this file is ever
- * wired into the real build, pass -DMY_ZCALLOC so the stock versions
- * below don't collide with those. */
+/* Kero defines its own MY_ZCALLOC (src/zlib/zcalloc.c and zcfree.c, which
+ * use Z_Malloc/Z_Free instead of calloc/free). Build this file with
+ * -DMY_ZCALLOC so the stock versions below don't collide with those. */
 #ifndef MY_ZCALLOC /* Any system without a special alloc function */
 
 #ifndef STDC

@@ -4,11 +4,8 @@
 #include <dolphin/hw_regs.h>
 #include "OdemuExi2/DebuggerDriver.h"
 
-/* The TRK/MW debugger's EXI2 driver, one translation unit. MWCC emits this unit's
- * functions in reverse definition order: DBGEXIImm is defined first and
- * sits last at 0x800FF1D8; DBClose is defined last and sits at 0x800FE9F0.
- * DBGReadStatus is the out-of-line dont_inline wrapper around the inline
- * _DBGReadStatus. */
+/* The TRK/MW debugger's EXI2 driver. DBGReadStatus is the out-of-line
+ * wrapper around the inline _DBGReadStatus. */
 
 typedef void (*MTRCallbackType)(int);
 
@@ -75,7 +72,6 @@ static BOOL DBGEXISync()
 /**
  * @note Address: 0x800D0550
  * @note Size: 0x298
- * @note Match: 100%
  */
 static BOOL DBGEXIImm(void* buffer, s32 bytecounter, u32 write)
 {
@@ -150,9 +146,6 @@ static BOOL DBGWriteMailbox(u32 p1)
  * @note Size: 0xAC
  */
 #pragma dont_inline on
-/**
- * @note Match: 100%
- */
 static BOOL DBGReadMailbox(u32* p1)
 {
     BOOL total = FALSE;
@@ -176,7 +169,6 @@ static BOOL DBGReadMailbox(u32* p1)
 /**
  * @note Address: 0x800D03C8
  * @note Size: 0xDC
- * @note Match: 100%
  */
 static BOOL DBGRead(u32 count, u32* buffer, s32 param3)
 {
@@ -210,7 +202,6 @@ static BOOL DBGRead(u32 count, u32* buffer, s32 param3)
 /**
  * @note Address: 0x800D02EC
  * @note Size: 0xDC
- * @note Match: 100%
  */
 static BOOL DBGWrite(u32 count, void* buffer, s32 param3)
 {
@@ -264,9 +255,6 @@ inline static BOOL _DBGReadStatus(u32* p1)
     return IS_FALSE(total);
 }
 #pragma dont_inline on
-/**
- * @note Match: 100%
- */
 static BOOL DBGReadStatus(u32* p1)
 {
     return _DBGReadStatus(p1);
@@ -278,9 +266,6 @@ static BOOL DBGReadStatus(u32* p1)
  * @note Size: 0x3C
  */
 
-/**
- * @note Match: 100%
- */
 static void MWCallback(u32 a, OSContext* b)
 {
     EXIInputFlag = TRUE;
@@ -292,7 +277,6 @@ static void MWCallback(u32 a, OSContext* b)
 /**
  * @note Address: 0x800D01C4
  * @note Size: 0x40
- * @note Match: 100%
  */
 static void DBGHandler(s16 a, OSContext* b)
 {
@@ -305,7 +289,6 @@ static void DBGHandler(s16 a, OSContext* b)
 /**
  * @note Address: 0x800D014C
  * @note Size: 0x78
- * @note Match: 100%
  */
 void DBInitComm(u8** a, MTRCallbackType b)
 {
@@ -326,7 +309,6 @@ void DBInitComm(u8** a, MTRCallbackType b)
 /**
  * @note Address: 0x800D00F8
  * @note Size: 0x54
- * @note Match: 100%
  */
 void DBInitInterrupts(void)
 {
@@ -360,7 +342,6 @@ static void CheckMailBox(void)
 /**
  * @note Address: 0x800D005C
  * @note Size: 0x9C
- * @note Match: 100%
  */
 u32 DBQueryData(void)
 {
@@ -376,7 +357,6 @@ u32 DBQueryData(void)
 /**
  * @note Address: 0x800CFFD0
  * @note Size: 0x8C
- * @note Match: 100%
  */
 BOOL DBRead(u32* buffer, s32 count)
 {
@@ -396,7 +376,6 @@ BOOL DBRead(u32* buffer, s32 count)
 /**
  * @note Address: 0x800CFD70
  * @note Size: 0x260
- * @note Match: 100%
  */
 BOOL DBWrite(void* src, u32 size)
 {
@@ -435,7 +414,6 @@ BOOL DBWrite(void* src, u32 size)
 /**
  * @note Address: 0x800CFD6C
  * @note Size: 0x4
- * @note Match: 100%
  */
 void DBOpen(void)
 {
@@ -445,7 +423,6 @@ void DBOpen(void)
 /**
  * @note Address: 0x800CFD68
  * @note Size: 0x4
- * @note Match: 100%
  */
 void DBClose(void)
 {

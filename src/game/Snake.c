@@ -47,7 +47,6 @@ static inline Actor *GetLevelPlayer(void) {
 /**
  * @note Address: 0x8004C2B4
  * @note Size: 0x140
- * @note Match: 100%
  *
  * Calls InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SNAKE), then
  * initializes actor's own +0x74 substruct: clears +0x1C, caches
@@ -100,7 +99,6 @@ void *InitSnake(void *target, void *actor, s32 eventIndex, f32 aimX, f32 aimZ) {
 /**
  * @note Address: 0x8004C2A0
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeSnake;
  * reached through g_keroNatives.
@@ -113,7 +111,6 @@ void PauseSnake(Actor *actor) {
 /**
  * @note Address: 0x8004C28C
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseSnake;
  * reached through g_keroNatives.
@@ -126,7 +123,6 @@ void ResumeSnake(Actor *actor) {
 /**
  * @note Address: 0x8004C27C
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Sets the Snake's launch speed and lift. Called by OpSetSnakeLaunch,
  * which converts the lift from degrees to radians.
@@ -140,7 +136,6 @@ void SetSnakeLaunch(Actor *actor, f32 launchSpeed, f32 launchLift) {
 /**
  * @note Address: 0x8004BEE4
  * @note Size: 0x398
- * @note Match: 100%
  *
  * The Snake (SNAKE_PHASE_POP_UP) pops up out of the terrain, throwing up a grass
  * burst (ACTOR_CODE_GRASS_BURST):
@@ -216,7 +211,6 @@ static inline void FaceAwayFromCamera(Scene *scene, Actor *turned) {
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 100%
  *
  * SNAKE_PHASE_AMBIENT_WAIT of ACTOR_CODE_SNAKE, waiting for the level to be
  * clear of its player (otherwise back to SNAKE_PHASE_DORMANT): counts the state's timer down by
@@ -567,7 +561,6 @@ static inline void TickSnakeAmbientEmerge(Scene *scene, Actor *actor, SnakeState
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 100%
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (SFX_SNAKE_BITE, then SFX_SNAKE_HOLD), holds it at its mouth while the player shakes the
@@ -752,7 +745,6 @@ static void SpawnGrassBurst(Actor *target, s32 value) {
 /**
  * @note Address: 0x8004AD78
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Touch handler of the snake (DispatchActorHit, code 0xC): when the level's
  * frog is in MOVEMENT_POSE_RESTING, marks the target touched (extra data +0x1F = 1) and
@@ -779,7 +771,6 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 100%
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each
@@ -933,7 +924,6 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8004A6A4
  * @note Size: 0x1CC
- * @note Match: 100%
  *
  * Draw callback of a node whose extra data holds 64 quads (see
  * QuadBatchExtraData): binds the texture of `item`, sets up position and
@@ -975,7 +965,6 @@ void DrawQuadBatchNode(Actor *node, void *item) {
 /**
  * @note Address: 0x8004A698
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Returns the snake's target actor, as a script value. Called only from
  * the script native OpGetSnakeTarget.

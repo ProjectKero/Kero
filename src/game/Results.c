@@ -286,7 +286,6 @@ static inline void DrawResultsPromptRows(PadTriggerPopupRecord *record) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 100%
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes the
  * results context (`g_resultsScreenContext`), resets the scene, font
@@ -440,7 +439,6 @@ void InitResultsState(void) {
 /**
  * @note Address: 0x800712F0
  * @note Size: 0x48C
- * @note Match: 100%
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `exit`: turns the round's outcome,
  * already decided before this state was entered, into save-file rewards
@@ -624,7 +622,6 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x800710A4
  * @note Size: 0x24C
- * @note Match: 100%
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `update`, on the context
  * InitResultsState allocated (`g_resultsScreenContext`).
@@ -715,7 +712,6 @@ void UpdateResultsState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80071020
  * @note Size: 0x84
- * @note Match: 100%
  *
  * RESULTS_PHASE_LEAVE: waits for A, then leaves the results screen
  * for the front end (exitReason 2) or the world hub. While an actor event
@@ -745,7 +741,6 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070E44
  * @note Size: 0x1DC
- * @note Match: 100%
  *
  * Spawns the model actors for `character` into the next slot of the
  * results context's `characterParts`.
@@ -854,7 +849,6 @@ Actor *SpawnCharacterActor(Character character) {
 
 /**
  * @note Address: 0x80070E3C
- * @note Match: 100%
  *
  * RESULTS_PHASE_IDLE: stays put.
  */
@@ -867,7 +861,6 @@ s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070D68
  * @note Size: 0xD4
- * @note Match: 100%
  *
  * RESULTS_PHASE_FADE_OUT: fades the screen out and leaves the results state: back to
  * the front end after exit reasons 2, 4 and 5, to the world hub otherwise.
@@ -899,7 +892,6 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070978
  * @note Size: 0x3F0
- * @note Match: 100%
  *
  * RESULTS_PHASE_DIGIT_REVEAL: reveals each player's time one digit column at a time,
  * every half second (0.5f), each column rolling up from blank to its
@@ -993,7 +985,6 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
 /**
  * @note Address: 0x80070740
  * @note Size: 0x238
- * @note Match: 100%
  *
  * RESULTS_PHASE_DIGIT_ROLL: rolls each player's score-bonus digits from their old to
  * their new values (the same roll as the tally, with a plain 0-9 wrap), over
@@ -1066,7 +1057,6 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt)
 /**
  * @note Address: 0x80070340
  * @note Size: 0x400
- * @note Match: 100%
  *
  * RESULTS_PHASE_TALLY: the score tally. Step 0 hands every other player's time to
  * the winner (capped at 999999), turns each player's time into the digits to
@@ -1184,7 +1174,6 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070068
  * @note Size: 0x2D8
- * @note Match: 100%
  *
  * RESULTS_PHASE_POPUP: the screen's prompt. Step 0 resets the characters'
  * extras (character 0 gets the draw-flag bits, characters 1, 2 and 5 a reset
@@ -1276,7 +1265,6 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8006FFB4
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * RESULTS_PHASE_MONEY_COUNT: counts moneyCounter up from moneyStart to
  * moneyClamped over two seconds, then holds it there.
@@ -1305,7 +1293,6 @@ s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt
 /**
  * @note Address: 0x8006FF98
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Switches the results screen to phase `value`, remembering the old one
  * in prevPhase and resetting phaseStep.
@@ -1321,7 +1308,6 @@ void SetResultsPhase(s32 value) {
 /**
  * @note Address: 0x8006FEE4
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Shows `text` in the Results screen's typewriter box, or clears it when
  * `text` is NULL, and sets or clears the context's message-shown flag
@@ -1348,7 +1334,6 @@ void SetResultsMessageText(const char *text) {
 /**
  * @note Address: 0x8006FC38
  * @note Size: 0x2AC
- * @note Match: 100%
  *
  * Sets the four per-player banner records for the results screen. With `show`
  * clear every record goes back to type 0. Otherwise the players are ranked by
@@ -1410,7 +1395,6 @@ void AssignResultsPlaceBanners(s32 show) {
 /**
  * @note Address: 0x8006FB68
  * @note Size: 0xD0
- * @note Match: 100%
  *
  * Query the results screen's event scripts use: `kind` picks a value out of
  * the results context or the level transition parameters. 0 is the
@@ -1454,7 +1438,6 @@ s32 GetResultsValue(s32 kind) {
 /**
  * @note Address: 0x8006FA00
  * @note Size: 0x168
- * @note Match: 100%
  *
  * Finds the player with the best (largest) time among the level's players,
  * stores it in the results screen (`bestTimePlayer`) and returns it, or returns -1
@@ -1462,8 +1445,8 @@ s32 GetResultsValue(s32 kind) {
  * best first, and hands their 1-based places to the event scripts through
  * the four step/choice slots at vm+0x14..+0x20.
  *
- * `firstPlace` is load-bearing: `order[0] = 0` and `for (a = 0; ...)`
- * spelled plainly cost 60 words.
+ * Artificial: `firstPlace` rather than `order[0] = 0` and `for (a = 0; ...)`,
+ * kept for code generation.
  */
 s32 FindBestTimePlayer(void) {
     s32 t;
@@ -1526,7 +1509,6 @@ s32 FindBestTimePlayer(void) {
 /**
  * @note Address: 0x8006F794
  * @note Size: 0x26C
- * @note Match: 100%
  *
  * Awards a random bonus. Finds the player leading each of the five
  * per-player stats (two floats and three shorts, strictly greater than the
@@ -1629,7 +1611,6 @@ s32 AwardRandomBonus(void) {
 /**
  * @note Address: 0x8006F76C
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Whether the results screen's typewriter message (`messageText`) has
  * finished. Called by OpIsScreenMessageFinished
@@ -1642,7 +1623,6 @@ s32 IsResultsMessageFinished(void) {
 /**
  * @note Address: 0x8006F690
  * @note Size: 0xDC
- * @note Match: 100%
  *
  * Replaces the results screen's widget with a new `cols` x `rows` one at
  * (`x`, `y`): flag 0x400, a centred pivot, TickResultsQuadWidget as its
@@ -1674,7 +1654,6 @@ void CreateResultsWidget(s32 x, s32 y, s32 cols, s32 rows) {
 /**
  * @note Address: 0x8006F650
  * @note Size: 0x40
- * @note Match: 100%
  */
 void FreeResultsWidget(void) {
     ResultsScreenContext *resultsScreenContext;
@@ -1689,7 +1668,6 @@ void FreeResultsWidget(void) {
 /**
  * @note Address: 0x8006F5A4
  * @note Size: 0xAC
- * @note Match: 100%
  *
  * A results screen widget's tick (WidgetRecord::tickFn): in mode 3 (draw)
  * sets the record's 0x800 flag and draws the results screen's quad 5 with
@@ -1716,7 +1694,6 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
 /**
  * @note Address: 0x8006F550
  * @note Size: 0x54
- * @note Match: 100%
  *
  * If the results screen has a widget, moves its typewriter cursor to
  * (`col`, `row`), clears flags bit 0x200 and gives it `text`. Called from
@@ -1736,7 +1713,6 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 100%
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
@@ -1844,7 +1820,6 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
 /**
  * @note Address: 0x8006EF64
  * @note Size: 0x170
- * @note Match: 100%
  *
  * The owner hook of the results screen's prompt popup (see
  * UpdateResultsPopupPhase), which takes over the popup's drawing (op 3): one
@@ -1878,7 +1853,6 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
- * @note Match: 100%
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the

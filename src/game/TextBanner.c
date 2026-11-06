@@ -34336,7 +34336,6 @@ static inline void SetTextBannerScales(TextBanner *banner, f32 posScale, f32 qua
 /**
  * @note Address: 0x800A4AD8
  * @note Size: 0x58
- * @note Match: 100%
  */
 TextBanner *AllocTextBanner(void) {
     TextBanner *banner = Z_Malloc(sizeof(TextBanner));
@@ -34350,7 +34349,6 @@ TextBanner *AllocTextBanner(void) {
 /**
  * @note Address: 0x800A4AB0
  * @note Size: 0x28
- * @note Match: 100%
  */
 void FreeTextBanner(TextBanner *banner) {
     if (banner != NULL) {
@@ -34361,7 +34359,6 @@ void FreeTextBanner(TextBanner *banner) {
 /**
  * @note Address: 0x800A2114
  * @note Size: 0x299C
- * @note Match: 100%
  *
  * Rebuilds the banner as animation `anim` in the current language: resets
  * it, sets its scales and anchor and adds the animation's glyphs. `vs`
@@ -35400,7 +35397,6 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
 /**
  * @note Address: 0x800A210C
  * @note Size: 0x8
- * @note Match: 100%
  */
 s32 GetTextBannerAnim(TextBanner *banner) {
     return banner->anim;
@@ -35409,7 +35405,6 @@ s32 GetTextBannerAnim(TextBanner *banner) {
 /**
  * @note Address: 0x800A20D8
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Appends a glyph (5 curve channels) while there is room.
  */
@@ -35428,7 +35423,6 @@ BOOL AddTextBannerGlyph(TextBanner *banner, CurveChannel *glyph) {
 /**
  * @note Address: 0x800A20CC
  * @note Size: 0xC
- * @note Match: 100%
  */
 void SetTextBannerAnchor(TextBanner *banner, f32 x, f32 y) {
     banner->x = x;
@@ -35438,7 +35432,6 @@ void SetTextBannerAnchor(TextBanner *banner, f32 x, f32 y) {
 /**
  * @note Address: 0x800A20B4
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Advances the banner's clock by `dt` seconds.
  */
@@ -35451,7 +35444,6 @@ void AdvanceTextBanner(TextBanner *banner, f32 dt) {
 /**
  * @note Address: 0x800A1F4C
  * @note Size: 0x168
- * @note Match: 100%
  *
  * Writes each glyph's four corners at the current frame to `out`, 8 floats
  * a glyph, laid out as DrawTextBanner draws them: its position channel scaled
@@ -35487,7 +35479,6 @@ void EvaluateTextBannerCorners(TextBanner *banner, f32 *out) {
 /**
  * @note Address: 0x800A1E9C
  * @note Size: 0xB0
- * @note Match: 100%
  *
  * TRUE once every channel of every glyph is past its last key (a NULL
  * banner counts as finished).
@@ -35522,7 +35513,6 @@ s32 IsTextBannerFinished(TextBanner *banner) {
 /**
  * @note Address: 0x800A1E6C
  * @note Size: 0x30
- * @note Match: 100%
  *
  * TRUE when the banner has an animation with glyphs.
  */
@@ -35536,7 +35526,6 @@ s32 IsTextBannerActive(TextBanner *banner) {
 /**
  * @note Address: 0x800A1BE0
  * @note Size: 0x28C
- * @note Match: 100%
  *
  * Evaluates every glyph at the current frame - its position channel scaled
  * by posScale and offset by the anchor (y flipped), its four corner channels

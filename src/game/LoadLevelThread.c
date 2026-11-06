@@ -29,7 +29,6 @@
 /**
  * @note Address: 0x800A112C
  * @note Size: 0xD4
- * @note Match: 100%
  *
  * If `src` is an "LZ" block (a 32-bit little-endian size after the tag,
  * then a zlib stream), inflates it into a new heap buffer, storing the
@@ -59,7 +58,6 @@ void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
 /**
  * @note Address: 0x800A1044
  * @note Size: 0xE8
- * @note Match: 100%
  *
  * The generic "load a DVD asset-table entry and decompress it" step used
  * throughout the top-level game-state `init` routines, e.g. LevelState,
@@ -92,7 +90,6 @@ void *LoadDvdAssetEntry(char **path, s32 *sizeOut) {
 /**
  * @note Address: 0x800A0CBC
  * @note Size: 0x3A4
- * @note Match: 100%
  *
  * The thread CreateWorkerThread starts to build a level (`arg` is its
  * LevelData): sets up the fast-cast registers, loads the level's textures and
@@ -181,7 +178,6 @@ void *LoadLevelThread(void *arg) {
 /**
  * @note Address: 0x800A0C2C
  * @note Size: 0x144
- * @note Match: 100%
  *
  * Allocates a single WorkerThreadBlock (see game/LoadLevelThread.h) used as both
  * the new OSThread's 0x4000-byte stack (growing down from &block->thread) and
@@ -207,7 +203,6 @@ WorkerThreadBlock *CreateWorkerThread(LevelData *level) {
 /**
  * @note Address: 0x800A0BF0
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Starts the level's loader thread, if it has one; InitLevelState calls it
  * right after CreateWorkerThread. Returns whether there was one.
@@ -226,7 +221,6 @@ s32 ResumeWorkerThread(LevelData *level) {
 /**
  * @note Address: 0x800A0BB4
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Whether the loader thread in `block` is still running (FALSE for no
  * block). UpdateChampionCourseIntro and UpdateChampionLoadingScreen poll it before finishing the level load.
@@ -241,7 +235,6 @@ BOOL IsWorkerThreadRunning(WorkerThreadBlock *block) {
 /**
  * @note Address: 0x800A0B44
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Waits for the level's loader thread to finish, then frees its block and
  * clears LevelData.workerThread. Does nothing if there is none.

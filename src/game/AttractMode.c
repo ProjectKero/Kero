@@ -194,7 +194,6 @@ static inline AttractCourse *GetAttractCourseEntry(s8 step) {
 /**
  * @note Address: 0x800987B8
  * @note Size: 0xD4
- * @note Match: 100%
  *
  * Prepares the attract-mode demo that AdvanceAttractModeCourse then plays: picks
  * one of the five worlds at random (`(seed % 5) * 8`, g_levelTable holding
@@ -246,7 +245,6 @@ static inline void ClearRanks(void) {
 /**
  * @note Address: 0x800985CC
  * @note Size: 0x1EC
- * @note Match: 100%
  *
  * Starts attract mode, one step per call; returns 0 once all four steps
  * are done. Step 0 sets up g_levelTransitionParams for a one-player game
@@ -321,7 +319,6 @@ s32 AdvanceAttractModeCourse(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 100%
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a sibling of
  * LevelState's InitLevelState: allocates and zeroes the SAME
@@ -508,7 +505,7 @@ void InitLevelStateAttractMode(void) {
     ClearTimingCountdown();
     level->banner = AllocTextBanner();
 
-    /* Inline copy of StartCourseEvent: calling it changes this function's code. */
+    /* Artificial: StartCourseEvent written out, kept for code generation. */
     if (g_resolvedCourseHandle.courseEventId != 0) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
     }
@@ -546,7 +543,6 @@ void InitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x80097E0C
  * @note Size: 0x20C
- * @note Match: 100%
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `exit`: ExitLevelState's
  * teardown without the stocked-item copy, the exit-reason-7 case or the
@@ -633,7 +629,6 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 100%
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - sibling of
  * UpdateLevelState (same `g_levelData`
@@ -953,10 +948,10 @@ static inline AttractCourse *GetAttractCourse(void) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 100%
- * @note The locals' declaration order, the course and slot-marker inline
- *       helpers and the shot setup written out here set the virtual register
- *       numbers, so every value colours as in retail.
+ *
+ * Artificial: the locals' declaration order, the course and slot-marker
+ * inline helpers and the shot setup written out here, kept for register
+ * allocation.
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
@@ -1021,7 +1016,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     UseStockedItem(item);
                 }
             }
-            /* Inline copy of StartCourseEvent: calling it changes this function's code. */
+            /* Artificial: StartCourseEvent written out, kept for code generation. */
             if (g_resolvedCourseHandle.courseEventId != 0) {
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
             }
@@ -1170,7 +1165,6 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[1]`, attract mode's aim phase and the twin of stroke play's
  * SetupStrokePlayAimTurnState (game/StrokePlay.c), without
@@ -1316,7 +1310,6 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80096540
  * @note Size: 0x17C
- * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[2]`, attract mode's power phase and the twin of stroke
  * play's UpdateStrokePlayPowerPhase: the
@@ -1375,7 +1368,6 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
- * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[3]`, attract mode's twin of stroke play's
  * DispatchStrokePlayAimReaction (game/StrokePlay.c): the
@@ -1642,7 +1634,6 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095B94
  * @note Size: 0x68
- * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[4]`, in the next-turn slot: moves the demo
  * on to its next course (AdvanceAttractModeCourse) and sets
@@ -1669,7 +1660,6 @@ s32 UpdateAttractModeNextCoursePhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 100%
  *
  * Attract Mode's per-frame aim input, the same code as ApplyChampionAimInput
  * and ApplyStrokePlayAimInput (without the click sounds); called from
@@ -1931,7 +1921,6 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
 /**
  * @note Address: 0x80095334
  * @note Size: 0x200
- * @note Match: 100%
  *
  * Attract mode's scene-load callback (passed to LoadStateScene by
  * InitLevelStateAttractMode). Picks the kind/sub-kind pair at
@@ -1951,7 +1940,6 @@ void PickAttractModeKinds(void) {
 /**
  * @note Address: 0x80095194
  * @note Size: 0x1A0
- * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[5]` - Attract Mode's own dispatch-table slot 5, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx` actually read,
@@ -2027,7 +2015,6 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80094F40
  * @note Size: 0x254
- * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[6]`, attract mode's scene view camera phase: the same code
  * as stroke play's UpdateStrokePlayCameraPhase (game/StrokePlay.c)
@@ -2113,7 +2100,6 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80094F14
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * The same code as stroke play's SkipStrokePlayCourseIntro: on its first
  * call makes player 0 active and moves on to phase 0xA (Champion mode's
@@ -2136,7 +2122,6 @@ static s32 FlyIntroCurve(LevelData *level, SceneView *view);
 /**
  * @note Address: 0x80094BFC
  * @note Size: 0x318
- * @note Match: 100%
  *
  * Attract mode's fly-over, the twin of stroke play's
  * UpdateStrokePlayFlyoverPhase without the planet tint, and of

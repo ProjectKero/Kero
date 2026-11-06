@@ -24,8 +24,7 @@ NoiseGradient2 g_noiseGradient2[0x101] = {0};
 #pragma explicit_zero_data reset
 
 
-/* Perlin's reference names; the game keeps N, 3, 2 and 1 in a shared
- * .sdata2 pool rather than as literals. */
+/* Perlin's reference names. */
 #define B 0x100
 #define BM 0xFF
 
@@ -37,7 +36,6 @@ NoiseGradient2 g_noiseGradient2[0x101] = {0};
 /**
  * @note Address: 0x801375E4
  * @note Size: 0x150
- * @note Match: 100%
  *
  * Fills the noise tables: a shuffled permutation of 0-255 and random unit
  * gradients, with entry 256 repeating entry 0 so lookups can wrap.
@@ -79,7 +77,6 @@ void InitNoiseTables(void) {
 /**
  * @note Address: 0x801375C0
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Called once from MainLoop (game/GameStates.c) with a hardcoded literal seed
  * (0x12B9B0A1) to seed the game's real MT19937 PRNG (see game/RandomAndFloatSplitUtils.c) -
@@ -95,12 +92,10 @@ void SeedRandomState(u32 seed) {
 /**
  * @note Address: 0x80137520
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * 1D sibling of noise2 above: Ken Perlin noise1 over the same
  * permutation table, but its own separate per-lattice-point gradient
  * table (g_noiseGradient3, only the 4th of its 4 float columns read here).
- *
  */
 f32 noise1(f32 x) {
     f32 bias = 4096.0f;
@@ -125,7 +120,6 @@ f32 noise1(f32 x) {
 /**
  * @note Address: 0x801373C4
  * @note Size: 0x15C
- * @note Match: 100%
  *
  * Perlin gradient noise at (`x`, `y`): Ken Perlin's noise2 over the game's
  * permutation and gradient tables.
@@ -164,16 +158,16 @@ f32 noise2(f32 x, f32 y) {
 /**
  * @note Address: 0x801370B8
  * @note Size: 0x30C
- * @note Match: 100%
  *
  * Perlin gradient noise at (`x`, `y`, `z`): Ken Perlin's noise3 over the
  * game's permutation and gradient tables, each corner's at3 done as a
  * paired-single dot of a stack offset Vec with the gradient. Perlin's own
  * order: for each z and y row, the two x corners, then the lerps.
  *
- * `rxSq`, the second `sy = s_curve(ry0)` and recomputing ry0 - 1.0f for
- * the second Vec do not change what is computed: they are the statement
- * shapes that bring MWCC's schedule and registers to retail's.
+ *
+ * Artificial: `rxSq`, the second `sy = s_curve(ry0)` and recomputing
+ * ry0 - 1.0f for the second Vec, kept for instruction order and register
+ * allocation.
  */
 f32 noise3(f32 x, f32 y, f32 z) {
     s32 ix, iy, iz, bx0, i, j, by0, by1, b00, b10, b01, b11;

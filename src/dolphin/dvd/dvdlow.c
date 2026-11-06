@@ -47,9 +47,6 @@ static DVDBuffer Curr;
 static void IssueRead(void* address, u32 length, u32 offset, DVDLowCallback callback);
 static void SetBreakAlarm(OSTime timeout);
 
-/**
- * @note Match: 100%
- */
 void __DVDInitWA(void) {
 	NextCommandNumber = 0;
 	CommandList[0].command = -1;
@@ -75,9 +72,6 @@ static inline BOOL ProcessNextCommand(void) {
 	return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context) {
 	DVDLowCallback cb;
 	OSContext exceptionContext;
@@ -180,17 +174,11 @@ void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context) {
 	OSSetCurrentContext(context);
 }
 
-/**
- * @note Match: 100%
- */
 static void AlarmHandler(OSAlarm* alarm, OSContext* context) {
     BOOL processed = ProcessNextCommand();
     ASSERTLINE(652, processed);
 }
 
-/**
- * @note Match: 100%
- */
 static void AlarmHandlerForTimeout(OSAlarm* alarm, OSContext* context) {
 	DVDLowCallback cb;
 	OSContext exceptionContext;
@@ -213,9 +201,6 @@ static inline void SetTimeoutAlarm(OSTime timeout) {
 	OSSetAlarm(&AlarmForTimeout, timeout, AlarmHandlerForTimeout);
 }
 
-/**
- * @note Match: 100%
- */
 static void IssueRead(void* address, u32 length, u32 offset, DVDLowCallback callback) {
 	StopAtNextInt = FALSE;
 	LastCommandWasRead = TRUE;
@@ -265,9 +250,6 @@ static inline void DoJustRead(void* addr, u32 length, u32 offset, DVDLowCallback
 	IssueRead(addr, length, offset, callback);
 }
 
-/**
- * @note Match: 100%
- */
 static void SeekTwiceBeforeRead(void* addr, u32 length, u32 offset, DVDLowCallback callback) {
 	u32 newOffset;
 	if ((offset & ~0x7FFF) == 0) {
@@ -301,9 +283,6 @@ static inline void WaitBeforeRead(void* addr, u32 length, u32 offset, DVDLowCall
 	OSSetAlarm(&AlarmForWA, wait, AlarmHandler);
 }
 
-/**
- * @note Match: 100%
- */
 BOOL DVDLowRead(void* addr, u32 length, u32 offset, DVDLowCallback callback) {
 	u32 blockNumOfPrevEnd;
     u32 blockNumOfCurrStart;
@@ -349,9 +328,6 @@ BOOL DVDLowRead(void* addr, u32 length, u32 offset, DVDLowCallback callback) {
 	return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL DVDLowSeek(u32 offset, DVDLowCallback callback) {
     ASSERTMSGLINE(920, (offset & 3) == 0, "DVDLowSeek(): offset must be a multiple of 4.");
 
@@ -364,9 +340,6 @@ BOOL DVDLowSeek(u32 offset, DVDLowCallback callback) {
 	return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL DVDLowWaitCoverClose(DVDLowCallback callback) {
 	Callback = callback;
 	WaitingCoverClose = TRUE;
@@ -375,9 +348,6 @@ BOOL DVDLowWaitCoverClose(DVDLowCallback callback) {
 	return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL DVDLowReadDiskID(DVDDiskID* diskID, DVDLowCallback callback) {
     ASSERTMSGLINE(986, (((u32)diskID) & 31) == 0, "DVDLowReadID(): id must be aligned with 32 byte boundary.");
 
@@ -393,9 +363,6 @@ BOOL DVDLowReadDiskID(DVDDiskID* diskID, DVDLowCallback callback) {
 	return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL DVDLowStopMotor(DVDLowCallback callback) {
 	Callback = callback;
 	StopAtNextInt = FALSE;
@@ -405,9 +372,6 @@ BOOL DVDLowStopMotor(DVDLowCallback callback) {
 	return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL DVDLowRequestError(DVDLowCallback callback) {
 	Callback = callback;
 	StopAtNextInt = FALSE;
@@ -417,9 +381,6 @@ BOOL DVDLowRequestError(DVDLowCallback callback) {
 	return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL DVDLowInquiry(DVDDriveInfo* info, DVDLowCallback callback) {
 	Callback = callback;
 	StopAtNextInt = FALSE;
@@ -432,9 +393,6 @@ BOOL DVDLowInquiry(DVDDriveInfo* info, DVDLowCallback callback) {
 	return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL DVDLowAudioStream(u32 subcmd, u32 length, u32 offset, DVDLowCallback callback) {
 	Callback = callback;
 	StopAtNextInt = FALSE;
@@ -446,9 +404,6 @@ BOOL DVDLowAudioStream(u32 subcmd, u32 length, u32 offset, DVDLowCallback callba
 	return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL DVDLowRequestAudioStatus(u32 subcmd, DVDLowCallback callback) {
 	Callback = callback;
 	StopAtNextInt = FALSE;
@@ -458,9 +413,6 @@ BOOL DVDLowRequestAudioStatus(u32 subcmd, DVDLowCallback callback) {
 	return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback) {
 #ifdef DEBUG
     u32 bufSize;
@@ -483,9 +435,6 @@ BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback) {
 	return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 void DVDLowReset(void) {
 	u32 reg;
 	OSTime resetStart;
@@ -536,18 +485,12 @@ static void SetBreakAlarm(OSTime timeout) {
     OSSetAlarm(&AlarmForBreak, timeout, AlarmHandlerForBreak);
 }
 
-/**
- * @note Match: 100%
- */
 BOOL DVDLowBreak(void) {
 	StopAtNextInt = TRUE;
 	Breaking = TRUE;
 	return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 DVDLowCallback DVDLowClearCallback(void) {
 	DVDLowCallback old;
 	__DIRegs[1] = 0;
@@ -569,9 +512,6 @@ u32 DVDLowGetCoverStatus(void) {
     return 2;
 }
 
-/**
- * @note Match: 100%
- */
 void __DVDLowSetWAType(u32 type, s32 seekLoc) {
 	BOOL enabled;
 
@@ -582,9 +522,6 @@ void __DVDLowSetWAType(u32 type, s32 seekLoc) {
 	OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 int __DVDLowTestAlarm(const OSAlarm* alarm) {
 	if (alarm == &AlarmForBreak) {
         return 1;

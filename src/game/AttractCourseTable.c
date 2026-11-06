@@ -1,8 +1,6 @@
 #include "game/AttractMode.h"
 
 /* The courses attract mode demonstrates, picked through g_attractCourseOrder. */
-/* Kept apart from AttractMode.c: defined in that unit, its references become section-relative and the
- * attract functions that read it stop matching. */
 AttractCourse g_levelTable[40] = {
     { 0x08, 0x01, 0x02, 0x00, 11.8271465f, 12.4691715f, 0.732211f, 0.681078f, 26.523312f, 26.138794f, 6.201226f, -0.785398f, 0.0f, 0.933334f },
     { 0x08, 0x01, 0x02, 0x00, 23.8821182f, 16.6211414f, 0.775957f, 0.630786f, 38.987194f, 28.900116f, 6.264184f, -0.785398f, 0.0f, 1.0f },

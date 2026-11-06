@@ -53,7 +53,6 @@ static inline void AttachShapeLink(ModelExtraData *extraData, ParsedBlobHeader *
 /**
  * @note Address: 0x800B21B4
  * @note Size: 0x618
- * @note Match: 100%
  *
  * Walks the sibling chain starting at `node`, merging each node's bounds
  * into `parent`'s extents and propagating flag bits 0x800100 up to it.
@@ -94,7 +93,6 @@ void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
 /**
  * @note Address: 0x800B2058
  * @note Size: 0x15C
- * @note Match: 100%
  *
  * Recomputes the bounds of every node in the actor pool `base` (the node
  * count at +8, the 0x80-byte nodes from +0x10, the shape table at +0).
@@ -156,7 +154,6 @@ void RecomputePoolBounds(ActorPool *base) {
 /**
  * @note Address: 0x800B1E40
  * @note Size: 0x218
- * @note Match: 100%
  *
  * Allocates a render-slot actor for the model `key`, loading the model on
  * first use. If the scene's render-slot lookup table already holds it, its
@@ -225,7 +222,6 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
 /**
  * @note Address: 0x800B1D88
  * @note Size: 0xB8
- * @note Match: 100%
  *
  * Makes `actor` a render slot (shape index 0) of the model `link`, adds it
  * to the scene's pool node list and gives it a ModelExtraData: scale
@@ -252,7 +248,6 @@ void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
 /**
  * @note Address: 0x800B1C58
  * @note Size: 0x130
- * @note Match: 100%
  *
  * The scene pool's release hook (InitScene registers it): frees what a
  * released actor owns, by type. Anim-blend actors free their motion vertex
@@ -319,7 +314,6 @@ void PoolNodeReleaseHook(Actor *actor) {
 /**
  * @note Address: 0x800B1B38
  * @note Size: 0x120
- * @note Match: 100%
  *
  * Ground-snap step run as the last part of "finalize a freshly spawned
  * actor" (called by InitWorldHubState, InitLevelStateAttractMode,
@@ -411,7 +405,6 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
 /**
  * @note Address: 0x800B19FC
  * @note Size: 0x13C
- * @note Match: 100%
  *
  * The actor system's generic allocator: takes an actor of `type` from the
  * scene's actor pool. Shapes, render slots, particles, particle pools and
@@ -491,7 +484,6 @@ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
 /**
  * @note Address: 0x800B1588
  * @note Size: 0x450
- * @note Match: 100%
  *
  * Moves each node's position by `offset`. Does not descend below nodes in
  * type 9.
@@ -509,7 +501,6 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
 /**
  * @note Address: 0x800B1094
  * @note Size: 0x4F4
- * @note Match: 100%
  *
  * Rotates each node's basis by `rot` and marks it rotated. Does not
  * descend below nodes in type 9.
@@ -528,7 +519,6 @@ void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0D84
  * @note Size: 0x310
- * @note Match: 100%
  */
 void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
     node->flags |= flags;
@@ -543,7 +533,6 @@ void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0A70
  * @note Size: 0x314
- * @note Match: 100%
  */
 void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
     node->flags &= ~flags;
@@ -558,7 +547,6 @@ void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0A2C
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Flags the chain of group nodes (type 2 or 9) above `actor` with
  * `mask`, nearest first. It stops at the first ancestor that is not a group
@@ -583,7 +571,6 @@ void FlagAncestorGroups(Actor *actor, u32 mask) {
 /**
  * @note Address: 0x800B09FC
  * @note Size: 0x30
- * @note Match: 100%
  *
  * If the parent of `actor` is a group node (type 2 or 9), flags it
  * with 0x01000000.
@@ -602,7 +589,6 @@ void FlagParentGroup(Actor *actor) {
 /**
  * @note Address: 0x800B08E8
  * @note Size: 0x114
- * @note Match: 100%
  *
  * Row 2 is the horizontal part of whichever of the actor's second and third
  * basis rows points less up (so it is never nearly vertical), normalised;

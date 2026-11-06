@@ -12,9 +12,6 @@ static u32 BarnacleEnabled;
 int ReadUARTN(void);
 void __OSEnableBarnacle(s32 chan, u32 dev);
 
-/**
- * @note Match: 100%
- */
 static BOOL ProbeBarnacle(s32 chan, u32 dev, u32* revision) {
     int err;
     u32 cmd;
@@ -54,9 +51,6 @@ static BOOL ProbeBarnacle(s32 chan, u32 dev, u32* revision) {
     return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 void __OSEnableBarnacle(s32 chan, u32 dev) {
     u32 id;
 
@@ -97,9 +91,6 @@ void __OSEnableBarnacle(s32 chan, u32 dev) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 UARTError InitializeUART(UARTBaudRate baudRate) {
     if (BarnacleEnabled == 0xA5FF005A) {
         return 0;
@@ -136,9 +127,6 @@ static inline int QueueLength(void) {
     return 16 - (int) ((cmd >> 24) & 0xFF);
 }
 
-/**
- * @note Match: 100%
- */
 UARTError WriteUARTN(const void* buf, u32 len) {
     u32 cmd;
     BOOL enabled;

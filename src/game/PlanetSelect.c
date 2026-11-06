@@ -99,7 +99,6 @@ static inline void GrowPlanet(PlanetSelectState *state, Actor *planet, s32 index
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 100%
  *
  * GAME_STATE_PLANET_SELECT (14)'s init. See game/PlanetSelectState.h for
  * the PlanetSelectState struct.
@@ -152,7 +151,7 @@ void InitPlanetSelectState(void) {
     SetSyncDvdRead();
     g_levelTransitionParams.mode0 = -1;
     g_levelTransitionParams.mode1 = -1;
-    g_levelTransitionParams.flags = LEVEL_TRANSITION_FLAG_NO_WIND; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
+    g_levelTransitionParams.flags = LEVEL_TRANSITION_FLAG_NO_WIND;
 
     {
         AlignedColor4f groupB;
@@ -171,7 +170,6 @@ void InitPlanetSelectState(void) {
 /**
  * @note Address: 0x80084DB4
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * See game/PlanetSelectState.h for the full writeup.
  */
@@ -198,7 +196,6 @@ static void DrawPlanetSelectPrompt(PlanetSelectState *state);
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 100%
  *
  * See game/PlanetSelectState.h for the full writeup.
  */
@@ -312,7 +309,6 @@ static inline void SelectTargetPlanet(PlanetSelectState *state) {
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 100%
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 0 - VS mode's
  * planet picker: a 5-entry (0-4, wraps both directions) cursor over the
@@ -491,7 +487,6 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 /**
  * @note Address: 0x80084260
  * @note Size: 0x110
- * @note Match: 100%
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 1 - runs once
  * PlanetSelectPickPhase (entry 0) confirms a pick and returns 1. On its
@@ -529,7 +524,6 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
 /**
  * @note Address: 0x80083E94
  * @note Size: 0x3CC
- * @note Match: 100%
  *
  * Draws this screen's 3D scene through scene view 1, DrawWorldHubScene's
  * twin (the two screens share their planet carousel): the selected planet

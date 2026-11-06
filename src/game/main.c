@@ -18,7 +18,6 @@
 /**
  * @note Address: 0x800AE6E0
  * @note Size: 0x74
- * @note Match: 100%
  *
  * Starts DvdDriveStatusThreadMain as a background thread on its own stack,
  * after setting its command to 1 (poll DVDGetDriveStatus).
@@ -84,7 +83,6 @@ static inline void DrawDiscErrorScreen(s32 code) {
 /**
  * @note Address: 0x800AE5B4
  * @note Size: 0x12C
- * @note Match: 100%
  *
  * Draws the disc-error screen for DVD state `code` (the driver's own when
  * -1), for MainLoop and the boot sequence while the drive needs attention.
@@ -134,7 +132,6 @@ void ShowDiscErrorMessage(s32 code) {
 /**
  * @note Address: 0x800AE5B0
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing.
  */
@@ -144,7 +141,6 @@ void OnMoviePrepared(void) {
 /**
  * @note Address: 0x800AE5AC
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing.
  */
@@ -154,7 +150,6 @@ void OnMovieDestroyed(void) {
 /**
  * @note Address: 0x800AE4CC
  * @note Size: 0xE0
- * @note Match: 100%
  *
  * Background thread entry point started by StartDvdDriveStatusThread. Loops forever
  * on its own `command` field: 0 suspends itself (via OSSuspendThread,
@@ -215,7 +210,6 @@ void *DvdDriveStatusThreadMain(DvdDriveStatusThreadState *state) {
 /**
  * @note Address: 0x800AE32C
  * @note Size: 0x1A0
- * @note Match: 100%
  *
  * Per-frame reset and disc check: on a released reset button (after it was
  * seen pressed) blanks the screen and resets the console unless a reset is
@@ -249,9 +243,6 @@ void PollForResetOrDiscError(s32 dvdState)
     g_retraceCount = VIGetRetraceCount();
 }
 
-/**
- * @note Match: 100%
- */
 void main(void)
 {
     ClearStreamBufferMask(0);

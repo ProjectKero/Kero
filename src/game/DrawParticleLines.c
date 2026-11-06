@@ -18,7 +18,6 @@
 /**
  * @note Address: 0x80037D54
  * @note Size: 0x2F0
- * @note Match: 100%
  *
  * Draw callback of a particle task (ParticleEmitter, 0x70-byte particles) that
  * shows each live particle as a vertical line: from its position down by its

@@ -19,7 +19,6 @@
 /**
  * @note Address: 0x8012CCFC
  * @note Size: 0x64
- * @note Match: 100%
  *
  * Allocates a `count*0x80+0x10`-byte buffer via Z_Malloc, zeroes
  * it, and on success stores `count` at offset 4 (unlike its siblings,
@@ -39,7 +38,6 @@ ActorPool *AllocActorPool(s32 count) {
 /**
  * @note Address: 0x8012CC30
  * @note Size: 0xCC
- * @note Match: 100%
  *
  * Iterates ctx's own fixed-stride (0x80-byte) node array (base at ctx+0x10,
  * count at ctx+8) and, for each node whose +0x16 "in use" flag is set, runs
@@ -90,7 +88,6 @@ void ReleaseAllPoolNodesInArray(ActorPool *ctx) {
 /**
  * @note Address: 0x8012CB5C
  * @note Size: 0xD4
- * @note Match: 100%
  *
  * The fixed-size actor pool's own raw slot allocator - what ActorTree's
  * `AllocActor` calls (via g_scene+0x48) to get a fresh, zeroed `Actor`
@@ -147,7 +144,6 @@ PoolNodeReleaseFunc g_poolNodeReleaseHook;
 /**
  * @note Address: 0x8012CB54
  * @note Size: 0x8
- * @note Match: 100%
  *
  * Sets the global g_poolNodeReleaseHook to `hook`. Sibling of
  * SetActorPool (game/ModelNodeDraw.c) (same shape, different global).
@@ -159,7 +155,6 @@ void SetPoolNodeReleaseHook(PoolNodeReleaseFunc hook) {
 /**
  * @note Address: 0x8012CAB0
  * @note Size: 0xA4
- * @note Match: 100%
  *
  * Every caller passes the scene's actor pool as `actorPool`, which is
  * never read: the node's own +0xC back-link names its pool. Unlinks `node` via UnpoolActor, and if
@@ -202,7 +197,6 @@ void ReleaseActor(ActorPool *actorPool, Actor *node) {
 /**
  * @note Address: 0x8012C8F4
  * @note Size: 0x1BC
- * @note Match: 100%
  *
  * Produces the 8 world-space corners of `node`'s own local AABB
  * (`extentMin`/`extentMax`) into `out[8]`, always building the node's
@@ -357,7 +351,6 @@ void BuildNodeWorldAabbCorners(register Vec *out, register Actor *node, Mtx44 sc
 /**
  * @note Address: 0x8012C874
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Classifies a box's 8 corners against `planeCount` planes: 1 if every
  * corner is inside all of them, -1 if every corner is outside one same
@@ -385,7 +378,6 @@ s32 ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes) {
 /**
  * @note Address: 0x8012C780
  * @note Size: 0xF4
- * @note Match: 100%
  *
  * Writes the 8 corners of the axis-aligned box spanned by `min`/`max` into
  * `dest`, picking min or max per axis for each of the 8 combinations:
@@ -433,7 +425,6 @@ void BuildAabbCorners(Vec *dest, Vec *min, Vec *max, Mtx44 mtx) {
 /**
  * @note Address: 0x8012C5C4
  * @note Size: 0x1BC
- * @note Match: 100%
  *
  * Grows the running bounds (*outMin, *outMax) by `node`'s local box in
  * world space: builds the node's local-to-world matrix
@@ -487,7 +478,6 @@ void ResolveNodeAabb(Actor *node, register Vec *outMin, register Vec *outMax) {
 /**
  * @note Address: 0x8012C52C
  * @note Size: 0x98
- * @note Match: 100%
  *
  * Classifies `node`'s world-space box (built with view's +0xD0 matrix)
  * against `planeCount` planes, as ClassifyAabbCorners (inlined here).

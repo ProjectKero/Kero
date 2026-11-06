@@ -44,7 +44,6 @@ static BOOL IsAboveRingTop(Vec *topPos, Actor *player);
 /**
  * @note Address: 0x80068DC0
  * @note Size: 0x2C4
- * @note Match: 100%
  *
  * Sets up a Bubble Tower (Bottle Cap #35) on `actor` (extra data code 0x22). The hub, the six
  * ring actors and the top actor get extra data code 0x24 that says which part
@@ -129,7 +128,6 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
 /**
  * @note Address: 0x80068DA4
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Sets g_bubbleTowerParams: [0] the spin speed, [1] the tilt angle and [4]
  * the spin time. Slots 2 and 3 are stored but nothing reads them.
@@ -145,7 +143,6 @@ void SetBubbleTowerParams(f32 spinSpeed, f32 spinTime, f32 tilt, f32 unused2, f3
 /**
  * @note Address: 0x80068A20
  * @note Size: 0x384
- * @note Match: 100%
  *
  * Turns the orbit ring of `extra` by `angle`. The hub and the spare take the
  * centre position raised by 3.8f (the spare by 0.48f more) and
@@ -211,7 +208,6 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
 /**
  * @note Address: 0x800685AC
  * @note Size: 0x474
- * @note Match: 100%
  *
  * A state of the orbit ring while it turns up to speed: the ring angle
  * advances by dt * g_bubbleTowerParams[0] * (1 - the easing curve of the timer) and
@@ -300,7 +296,6 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
 /**
  * @note Address: 0x800682EC
  * @note Size: 0x2C0
- * @note Match: 100%
  *
  * A state of the orbit ring in which it spins about `axis` while the held
  * actor is carried round with it: the angle grows with the state's timer
@@ -370,7 +365,6 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
 /**
  * @note Address: 0x80067FB8
  * @note Size: 0x334
- * @note Match: 100%
  *
  * StepBubbleTowerSpin's counterpart in which the spin slows to a stop: the
  * angle falls from g_bubbleTowerParams[1] to 0 over 0.2f seconds (then the
@@ -459,7 +453,6 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
 /**
  * @note Address: 0x80067A94
  * @note Size: 0x524
- * @note Match: 100%
  *
  * Tick callback of a code 0x22 actor, the orbit ring (see BubbleTowerExtraData). First
  * it hits the six bubbles against the level player when the player is above
@@ -649,7 +642,6 @@ static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *poi
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 100%
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
@@ -733,7 +725,6 @@ static BOOL IsAboveRingTop(Vec *topPos, Actor *player) {
 /**
  * @note Address: 0x8006766C
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * A hit handler: if the target's height (pos.y) is below the mover's, runs
  * HitBonusBubble with all three arguments and returns TRUE, else returns FALSE.

@@ -15,18 +15,11 @@
 /* SDK value */
 #define OS_BOOTROM_ADDR 0x81300000
 
-/* The OS-side "reboot in progress" latch - SDK addresses.
- * OS_REBOOT_BOOL is a u8 (stb at 0x800d43fc). */
+/* The OS-side "reboot in progress" latch. OS_REBOOT_BOOL is a u8. */
 extern u32 OS_RESET_CODE AT_ADDRESS(0x800030F0);
 extern u8 OS_REBOOT_BOOL AT_ADDRESS(0x800030E2);
 
-/* DVDCancelStreamAsync has real branching logic of its own and is not landed
- * yet. DVDResume, DVDCheckDisk, and __DVDPrepareResetAsync are landed (dvd_1.c,
- * dvd_10.c) and called by their real names below via dolphin/dvd.h. */
-
-/* Landed this pass as tiny dependencies (their own files, see
- * dolphin/ai/ai_800DFA50.c / ai_800DFA7C.c / game/sweep/sweep_800DAE88.c). */
-extern BOOL __OSIsGcam; /* OS.c's own local extern for this global uses u32, which produces a signed cmpwi here where retail has cmplwi */
+extern BOOL __OSIsGcam; /* Artificial: BOOL here (OS.c declares u32), kept for the signed compare. */
 
 static void* SaveStart = NULL;
 static void* SaveEnd   = NULL;
@@ -46,7 +39,6 @@ static ApploaderHeader Header __attribute__((aligned(32)));
 /**
  * @note Address: 0x800D43A4
  * @note Size: 0x10
- * @note Match: 100%
  */
 ASM static void Run(register u32 addr)
 {
@@ -63,7 +55,6 @@ ASM static void Run(register u32 addr)
 /**
  * @note Address: 0x800D43B4
  * @note Size: 0xC
- * @note Match: 100%
  */
 static void Callback(void)
 {
@@ -83,8 +74,7 @@ void ReadApploader(OSTime time1)
 }
 
 /**
- * @note Address: N/A (inlined at its single call site below; the
- * DVDGetCurrentDiskID()->streaming check is inlined directly)
+ * @note Address: N/A
  * @note Size: 0x38
  */
 BOOL IsStreamEnabled(void)
@@ -98,7 +88,6 @@ BOOL IsStreamEnabled(void)
 /**
  * @note Address: 0x800D43C0
  * @note Size: 0x330
- * @note Match: 100%
  */
 void __OSReboot(u32 resetCode, u32 bootDol)
 {

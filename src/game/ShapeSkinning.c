@@ -24,7 +24,6 @@
 /**
  * @note Address: 0x8012C524
  * @note Size: 0x8
- * @note Match: 100%
  *
  * Records the scene's shape table in the actor pool's header (InitScene).
  */
@@ -35,7 +34,6 @@ void SetActorPoolShapeTable(ActorPool *pool, struct ShapeTable *shapeTable) {
 /**
  * @note Address: 0x8012C4F0
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Adds `firstTexBindingIndex` to the texture id of each of `shape`'s
  * primitives, rebasing a loaded model's ids onto the texBindingCache
@@ -55,7 +53,6 @@ void RebaseShapeTextureIds(ShapeRecord *shape, u16 firstTexBindingIndex) {
 /**
  * @note Address: 0x8012C428
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * Allocates a zeroed buffer of 0x14 bytes per vertex of every
  * SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER primitive in `model`'s enabled
@@ -98,7 +95,6 @@ void *AllocShapeVertexBuffer(ParsedBlobHeader *model) {
 /**
  * @note Address: 0x8012C3E0
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Drops a render slot's model and frees its vertex buffer, if it has one.
  */
@@ -112,7 +108,6 @@ void FreeActorVertexBuffer(Actor *actor) {
 /**
  * @note Address: 0x8012C390
  * @note Size: 0x50
- * @note Match: 100%
  *
  * Shows or hides shape `index` of render slot `actor`'s model by clearing
  * or setting its SHAPE_RECORD_HIDDEN flag. Returns the shape, or NULL if
@@ -143,7 +138,6 @@ Mtx44 g_boneMatrices[64]; /* indexed by bone */
 /**
  * @note Address: 0x8012B604
  * @note Size: 0x1E0
- * @note Match: 100%
  *
  * Skins `entry`'s points into `positions` and writes their bounding box to
  * `outBounds` (min xyz, then max xyz). Past `entry`'s `vertexCount` local
@@ -385,7 +379,6 @@ static inline ParsedBlobHeader *GetSlotModel(ModelExtraData *slot) {
 /**
  * @note Address: 0x8012C2B0
  * @note Size: 0xE0
- * @note Match: 100%
  *
  * Starts animation `animIndex` on a render slot from time 0: picks the
  * skeleton (bit 0x8000 selects the model's second one), reads the
@@ -415,7 +408,6 @@ void SwitchAnimChannel(Actor *actor, s32 animIndex) {
 /**
  * @note Address: 0x8012C180
  * @note Size: 0x130
- * @note Match: 100%
  *
  * SwitchAnimChannel, then jumps to `time` and poses the skeleton there.
  */
@@ -432,7 +424,6 @@ void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time) {
 /**
  * @note Address: 0x8012BF64
  * @note Size: 0x21C
- * @note Match: 100%
  *
  * Advances a render slot's animation by `delta` at its speed. At the end
  * it holds (MODEL_ANIM_HOLD), starts the pending animation, or loops
@@ -472,7 +463,6 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
 /**
  * @note Address: 0x8012BDC0
  * @note Size: 0x1A4
- * @note Match: 100%
  *
  * Poses a render slot's skeleton at its current animation time and fills
  * g_boneMatrices: each bone's track matrix times its pose, times a
@@ -529,7 +519,6 @@ void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
 /**
  * @note Address: 0x8012BAD4
  * @note Size: 0x2EC
- * @note Match: 100%
  *
  * Skins the vertices of `prim` (position, then a normal as s16 with 14
  * fraction bits; 0x14 bytes each) into the render slot's vertex buffer at
@@ -721,7 +710,6 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, ModelExtraData *slo
 /**
  * @note Address: 0x8012B7E4
  * @note Size: 0x2F0
- * @note Match: 100%
  *
  * Poses the render slot's skeleton at its current animation time and builds
  * the matrix that takes it from model space to the world: a correction that

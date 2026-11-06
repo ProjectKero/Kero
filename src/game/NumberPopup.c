@@ -90,7 +90,6 @@ static inline void SetPopupScale(Actor *ctx, f32 scale) {
 /**
  * @note Address: 0x80052ED0
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Writes the actor's FadeSequenceExtraData kind (`kind`), state (0), timer
  * (`timer`) and the never-read `unused`. When kind == 1, additionally zeroes the actor's
@@ -115,7 +114,6 @@ void SetNumberPopupMode(Actor *ctx, s32 kind, f32 timer, f32 unused) {
 /**
  * @note Address: 0x800529E4
  * @note Size: 0x4EC
- * @note Match: 100%
  *
  * Spawns a number popup (an actor of type 10 whose extra data holds one
  * quad per glyph): `value` as decimal digits, at least `minDigits` of them
@@ -215,7 +213,6 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
 /**
  * @note Address: 0x800527D4
  * @note Size: 0x210
- * @note Match: 100%
  *
  * Steps the sequence in `popup` (actor's extraData, kind 1) by `dt`. States 0
  * and 1 ease the actor's scale toward 1.2f (state 0) or
@@ -286,7 +283,6 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *pop
 /**
  * @note Address: 0x80052798
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * The number popup's per-frame tick: when the popup's kind is 1, steps its
  * pulse (TickNumberPopupPulse) by the frame time. Always returns 0. Called
@@ -308,7 +304,6 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80052168
  * @note Size: 0x630
- * @note Match: 100%
  *
  * The depth-sorted draw QueueCallbackNodeDraw queues for a number popup:
  * a quad per glyph, facing the camera at the parent node's position (scaled
@@ -430,7 +425,6 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
 /**
  * @note Address: 0x80051F3C
  * @note Size: 0x22C
- * @note Match: 100%
  *
  * For a callback-drawn node (type 10): if its box, placed at its
  * position (plus its parent's), is at least partly in view, queues

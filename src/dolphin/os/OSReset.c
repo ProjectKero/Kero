@@ -16,7 +16,6 @@ static u32 bootThisDol;
 static void Reset(register s32 resetCode);
 
 /* SDK function
- * @note Match: 100%
  */
 void OSRegisterResetFunction(OSResetFunctionInfo* info) {
     OSResetFunctionInfo* tmp;
@@ -50,9 +49,6 @@ void OSRegisterResetFunction(OSResetFunctionInfo* info) {
     tmp->next = info;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL __OSCallResetFunctions(BOOL final) {
     OSResetFunctionInfo* iter;
     BOOL retCode = FALSE;
@@ -138,9 +134,6 @@ static void KillThreads(void) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void __OSDoHotReset(u32 code) {
     OSDisableInterrupts();
     __VIRegs[VI_DISP_CONFIG] = 0;
@@ -148,9 +141,6 @@ void __OSDoHotReset(u32 code) {
     Reset(code * 8);
 }
 
-/**
- * @note Match: 100%
- */
 void OSResetSystem(int reset, u32 resetCode, BOOL forceMenu) {
     BOOL rc;
     BOOL disableRecalibration;
@@ -205,9 +195,6 @@ void OSResetSystem(int reset, u32 resetCode, BOOL forceMenu) {
     __PADDisableRecalibration(disableRecalibration);
 }
 
-/**
- * @note Match: 100%
- */
 u32 OSGetResetCode(void) {
     if (*(u8*) OSPhysicalToCached(0x30E2) != 0) {
         return *(u32*) OSPhysicalToCached(0x30F0) | 0x80000000;

@@ -120,9 +120,6 @@ _restore:
 }
 #endif
 
-/**
- * @note Match: 100%
- */
 __OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterruptHandler handler) {
     __OSInterruptHandler oldHandler;
  
@@ -134,18 +131,12 @@ __OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterr
     return oldHandler;
 }
 
-/**
- * @note Match: 100%
- */
 __OSInterruptHandler __OSGetInterruptHandler(__OSInterrupt interrupt) {
     ASSERTMSGLINE(433, InterruptHandlerTable, "__OSGetInterruptHandler(): OSInit() must be called in advance.");
     ASSERTMSGLINE(435, interrupt < 0x20, "__OSGetInterruptHandler(): unknown interrupt.");
     return InterruptHandlerTable[interrupt];
 }
 
-/**
- * @note Match: 100%
- */
 void __OSInterruptInit(void) {
     InterruptHandlerTable = (void*)OSPhysicalToCached(0x3040);
 
@@ -166,9 +157,6 @@ void __OSInterruptInit(void) {
     #endif
 }
 
-/**
- * @note Match: 100%
- */
 static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current) {
     u32 reg;
 
@@ -328,9 +316,6 @@ OSInterruptMask OSSetInterruptMask(OSInterruptMask local) {
     return prev;
 }
 
-/**
- * @note Match: 100%
- */
 OSInterruptMask __OSMaskInterrupts(OSInterruptMask global) {
     BOOL enabled;
     OSInterruptMask prev;
@@ -350,9 +335,6 @@ OSInterruptMask __OSMaskInterrupts(OSInterruptMask global) {
     return prev;
 }
 
-/**
- * @note Match: 100%
- */
 OSInterruptMask __OSUnmaskInterrupts(OSInterruptMask global) {
     BOOL enabled;
     OSInterruptMask prev;
@@ -372,9 +354,6 @@ OSInterruptMask __OSUnmaskInterrupts(OSInterruptMask global) {
     return prev;
 }
 
-/**
- * @note Match: 100%
- */
 void __OSDispatchInterrupt(__OSException exception, OSContext* context) {
     u32 intsr;
     u32 reg;

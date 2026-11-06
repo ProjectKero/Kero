@@ -34,7 +34,6 @@ static inline u8 *SeparateUvRows(u8 *records, ShapePrimitive *prim) {
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 100%
  *
  * `slot` is the node's WeightBlendedDrawData and `w` the ShapePrimitive
  * `item`. Binds a texture: `slot->textureOverride` when `slot->texMode` is

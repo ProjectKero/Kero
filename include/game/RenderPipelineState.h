@@ -125,7 +125,7 @@ typedef struct TexCoordGenRecord {
 /* GXSetIndTexMtx parameters (g_renderState.indMtx[9]). */
 typedef struct IndTexMtxRecord {
     f32 mtx[2][3];
-    char scaleExp; /* plain char, not s8: MWCC passes it to GXSetIndTexMtx's s8 without a temporary */
+    char scaleExp;
 } IndTexMtxRecord;
 
 /* GXSetIndTexOrder/GXSetIndTexCoordScale parameters for one indirect stage. */
@@ -413,7 +413,7 @@ typedef struct RenderState {
     u8 pad141C[4];
 } RenderState;
 
-/* The one render-state object (.bss 0x8029A810, 0x1420 bytes). */
+/* The one render-state object (0x1420 bytes). */
 extern RenderState g_renderState;
 
 /* A partial-screen copy target: FinishFrameCopy calls

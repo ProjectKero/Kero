@@ -170,7 +170,6 @@ static inline s32 SetChannelQuadBlendState(ParticleEmitter *task) {
 /**
  * @note Address: 0x800ABD74
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Resets `mtx` to identity, clears channel slot 0 via SetChannelMtx, reads
  * channel 1 (the camera) into `mtx` with GetChannelMtx, clears its
@@ -193,7 +192,6 @@ void GetInverseViewRotation(void *item, void *node, Mtx44 mtx) {
 /**
  * @note Address: 0x800ABC10
  * @note Size: 0x164
- * @note Match: 100%
  *
  * A per-object "set up textured/blended drawing" helper, called from 7
  * sites - the object-rendering sibling of SetTexturedBlendState's shared
@@ -246,7 +244,6 @@ s32 BeginAdditiveParticleDraw(void *ctx) {
 /**
  * @note Address: 0x800AB738
  * @note Size: 0x4D8
- * @note Match: 100%
  *
  * Draw callback of a ParticleEmitter whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position,
@@ -340,7 +337,6 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x800AB21C
  * @note Size: 0x51C
- * @note Match: 100%
  *
  * Draw callback of a BladeTask: each live particle is a flat blade (a quad
  * `width` wide and `length` long) standing `radius` from the emitter on a ring
@@ -440,7 +436,6 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x800AB218
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Draws nothing.
  */

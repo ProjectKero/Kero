@@ -16,9 +16,6 @@ DSPTaskInfo* __DSP_tmp_task;
 DSPTaskInfo* __DSP_rude_task;
 int __DSP_rude_task_pending;
 
-/**
- * @note Match: 100%
- */
 void __DSPHandler(__OSInterrupt intr, OSContext* context) {
     u8 unused[4];
     OSContext exceptionContext;
@@ -160,9 +157,6 @@ void __DSPHandler(__OSInterrupt intr, OSContext* context) {
     OSSetCurrentContext(context);
 }
 
-/**
- * @note Match: 100%
- */
 void __DSP_exec_task(DSPTaskInfo* curr, DSPTaskInfo* next) {
     ASSERTMSGLINE(552, next != NULL, "__DSP_exec_task(): NULL task. It is to weep.\n");
 
@@ -232,9 +226,6 @@ void __DSP_exec_task(DSPTaskInfo* curr, DSPTaskInfo* next) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void __DSP_boot_task(DSPTaskInfo* task) {
     volatile u32 mail;
 
@@ -293,9 +284,6 @@ void __DSP_boot_task(DSPTaskInfo* task) {
     __DSP_debug_printf("__DSP_boot_task()  : Start Vector  : 0x%08X\n", task->dsp_init_vector);
 }
 
-/**
- * @note Match: 100%
- */
 void __DSP_insert_task(DSPTaskInfo* task) {
     DSPTaskInfo* temp;
 
@@ -348,9 +336,6 @@ void __DSP_add_task(DSPTaskInfo* task) {
     __DSP_debug_printf("__DSP_add_task() : Added task    : 0x%08X\n", (u32)task);
 }
 
-/**
- * @note Match: 100%
- */
 void __DSP_remove_task(DSPTaskInfo* task) {
     ASSERTMSGLINE(813, task != NULL, "__DSP_remove_task(): NULL task! Why? WHY?!?!\n");
     task->flags = 0;

@@ -14,9 +14,6 @@
 
 VS vs;
 
-/**
- * @note Match: 100%
- */
 void vsInit() {
   u32 i;
   vs.numBuffers = 0;
@@ -29,8 +26,8 @@ void vsInit() {
 }
 
 u16 vsNewInstanceID() {
-  u8 i;       // r31
-  u16 instID; // r29
+  u8 i;
+  u16 instID;
   do {
     instID = vs.nextInstID++;
     for (i = 0; i < vs.numBuffers; ++i) {
@@ -63,9 +60,6 @@ void vsFreeBuffer(u8 bufferIndex) {
   vs.voices[vs.streamBuffer[bufferIndex].voice] = 0xFF;
 }
 
-/**
- * @note Match: 100%
- */
 u32 vsSampleStartNotify(
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
     u32 voiceID
@@ -153,9 +147,6 @@ u32 vsSampleStartNotify(
   return 0xFFFFFFFF;
 }
 
-/**
- * @note Match: 100%
- */
 void vsSampleEndNotify(u32 pubID) {
   u8 sb;
   u8 voice;
@@ -174,9 +165,6 @@ void vsSampleEndNotify(u32 pubID) {
   }
 }
 
-/**
- * @note Match: 100%
- */
 void vsUpdateBuffer(struct VS_BUFFER* sb, unsigned long cpos) {
   u32 len;
   if (sb->last == cpos) {
@@ -268,15 +256,12 @@ void vsUpdateBuffer(struct VS_BUFFER* sb, unsigned long cpos) {
   }
 }
 
-/**
- * @note Match: 100%
- */
 void vsSampleUpdates() {
-  u32 i;           // r29
-  u32 cpos;        // r27
-  u32 realCPos;    // r28
-  VS_BUFFER* sb;   // r31
-  u32 nextSamples; // r26
+  u32 i;
+  u32 cpos;
+  u32 realCPos;
+  VS_BUFFER* sb;
+  u32 nextSamples;
 
   if (vs.callback == NULL) {
     return;
@@ -339,8 +324,8 @@ void vsSampleUpdates() {
 }
 
 bool sndVirtualSampleAllocateBuffers(u8 numInstances, u32 numSamples, u32 flags) {
-  s32 i;   // r31
-  u32 len; // r28
+  s32 i;
+  u32 len;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
   MUSY_ASSERT_MSG(numInstances <= 64, "Parameter exceeded maximum number of instances allowable");
 
@@ -380,7 +365,7 @@ bool sndVirtualSampleAllocateBuffers(u8 numInstances, u32 numSamples, u32 flags)
 }
 
 void sndVirtualSampleFreeBuffers() {
-  u8 i; // r31
+  u8 i;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
 
   for (i = 0; i < vs.numBuffers; ++i) {
@@ -462,9 +447,9 @@ void sndVirtualSampleEndPlayback(SND_INSTID instID, bool sampleEndedNormally
                                  u32 numLastGoodSamples
 #endif
 ) {
-  u8 i;              // r30
-  VS_BUFFER* stream; // r31
-  u32 cpos;          // r28
+  u8 i;
+  VS_BUFFER* stream;
+  u32 cpos;
 
   hwDisableIrq();
 
@@ -504,8 +489,8 @@ void sndVirtualSampleEndPlayback(SND_INSTID instID, bool sampleEndedNormally
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
 s32 sndVirtualSampleGetARAMAddress(u16 instID, s32* aramAddr) {
-  u8 i;    // r31
-  u32 ret; // r30
+  u8 i;
+  u32 ret;
 
   ret = 0;
   hwDisableIrq();

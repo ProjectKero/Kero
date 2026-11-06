@@ -38,7 +38,6 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
 /**
  * @note Address: 0x8008EA6C
  * @note Size: 0x108
- * @note Match: 100%
  *
  * Makes `actor` a Launch Pad (code 0x3B) with the 0x20 flag, and fills its
  * extra data: `value` (+0x6C), zeroes (+0x68, +0x7C, +0x64), 7 at +0x65 and
@@ -77,7 +76,6 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
 /**
  * @note Address: 0x8008EA04
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Appends `bubble` to the launch pad's `bubbles` list: places the bubble's base
  * at the pad's position plus `offset` along the pad's aim, and records the
@@ -104,7 +102,6 @@ void AddLaunchPadBubble(Actor *actor, Actor *bubble, f32 offset) {
 /**
  * @note Address: 0x8008E9C0
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Gives the launch pad a new aim turn distance (`range`) and clears its
  * aim-done flag, with SFX_HOLD_RELEASE.
@@ -121,7 +118,6 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
 /**
  * @note Address: 0x8008E708
  * @note Size: 0x2B8
- * @note Match: 100%
  *
  * The launch pad waiting step (state 0). When the level player is below the
  * launch pad, not in state 0x80, in an airborne pose (9 to 0x15) and within
@@ -230,7 +226,6 @@ static inline void AimLaunchPadHeld(LaunchPadExtraData *ctx, f32 *scale, PlainMt
 /**
  * @note Address: 0x8008E380
  * @note Size: 0x388
- * @note Match: 100%
  *
  * The launch pad firing step (state 4). The time counts on. Once the aim is
  * done (flag 8) it waits 0.3f seconds and runs event 6. Until then
@@ -376,7 +371,6 @@ static inline void TickLaunchPadReset(Scene *scene, Actor *actor, LaunchPadExtra
 /**
  * @note Address: 0x8008DF74
  * @note Size: 0x40C
- * @note Match: 100%
  *
  * Per-frame update of a Launch Pad (code 0x3B), which takes the frog and
  * fires it. The state byte picks the step. 0 waits for the player

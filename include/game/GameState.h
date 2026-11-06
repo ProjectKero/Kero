@@ -184,7 +184,7 @@ typedef enum GameStateIndex {
                                        * up/down: mode 0 "Course Select" (confirm checks the save slot's world-cleared
                                        * bitmask and tutorial gate before requesting GAME_STATE_WORLD_HUB, or sets a
                                        * one-shot "not ready" flag), mode 1 "VS Arena" (confirm goes to
-                                       * GAME_STATE_VS_ARENA; this is the only place in the binary that stores 20 into
+                                       * GAME_STATE_VS_ARENA; this is the only place in the game that stores 20 into
                                        * g_nextGameStateIndex). B requests GAME_STATE_SAVE_SLOT_SELECT. */
     GAME_STATE_VS_ARENA = 20,         /* the recurring per-hole VS re-setup: Entry / Assign Players / Character+Frog
                                        * select / Get Ready item loadout (UpdateVsArenaSetupState), reached only through
@@ -193,7 +193,7 @@ typedef enum GameStateIndex {
                                        * are identical to GAME_STATE_SAVE_SLOT_SELECT's. InitSaveSlotSelectState sets
                                        * SaveSlotSelectState.deleteMode (include/game/SaveSlotSelectState.h) when entered
                                        * through this index. */
-    GAME_STATE_COUNT = 22             /* g_gameStates' sentinel entry: init/update/exit all alias the same no-op function (0x80006238), never a transition target */
+    GAME_STATE_COUNT = 22             /* g_gameStates' sentinel entry: init/update/exit all alias the same no-op function, never a transition target */
 } GameStateIndex;
 
 /* MainLoop's own state-transition bookkeeping: g_gameStateFlags'

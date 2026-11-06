@@ -241,7 +241,6 @@ TexturedRect g_picwickBadgeRects[18] = {
 /**
  * @note Address: 0x8005F200
  * @note Size: 0x9EC
- * @note Match: 100%
  *
  * Init handler for game state 4 (GAME_STATE_PICWICK): allocates and clears
  * the PicwickScreen, opens on the ITEMS tab, counts the stocked items
@@ -384,7 +383,6 @@ void InitPicwickState(void) {
 /**
  * @note Address: 0x8005F1A0
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun"
@@ -408,7 +406,6 @@ void ExitPicwickState(void) {
 /**
  * @note Address: 0x8005EE90
  * @note Size: 0x310
- * @note Match: 100%
  *
  * Draws the Picwick screen's small selection window (render slot 6's
  * sheet): the nine-piece frame at (150, 150) to (482, 294), the title bar and
@@ -460,7 +457,6 @@ void DrawPicwickSelectionWindow(PicwickScreen *state) {
 /**
  * @note Address: 0x8005EA24
  * @note Size: 0x46C
- * @note Match: 100%
  *
  * Draws the Picwick screen's OPTIONS tab, faded by its accumulator at
  * state + 0x2C: the tab's header quads (the tab strip sheet), three framed
@@ -538,7 +534,6 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
 /**
  * @note Address: 0x8005E73C
  * @note Size: 0x2E8
- * @note Match: 100%
  *
  * Draws the Picwick screen's FROGS tab, faded by its panel level: the tab's
  * two header quads, one icon per grown frog (its growth picks the icon row),
@@ -595,7 +590,6 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
 /**
  * @note Address: 0x8005E240
  * @note Size: 0x4FC
- * @note Match: 100%
  *
  * Draws the Picwick screen's ITEMS tab, faded by its accumulator at
  * state + 0x24: the tab's two header quads, then one icon per stocked item
@@ -693,7 +687,6 @@ void DrawPicwickItemsTab(PicwickScreen *screen) {
 /**
  * @note Address: 0x8005E0DC
  * @note Size: 0x164
- * @note Match: 100%
  *
  * The Picwick screen's backdrop: three texture sheets drawn one after the
  * other. The first sheet (render slot 4) gets the two header quads and the
@@ -750,7 +743,6 @@ static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *sa
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 100%
  *
  * Draws the Picwick screen: a flat background, the backdrop, each tab
  * panel while it is faded in (FROGS, ITEMS, OPTIONS), the stocked item
@@ -867,7 +859,6 @@ static inline void HighlightPicwickFrog(PicwickScreen *state, f32 rate) {
 /**
  * @note Address: 0x8005B898
  * @note Size: 0x249C
- * @note Match: 100%
  *
  * The Picwick screen's per-frame input handling (game state 4), called by
  * UpdatePicwickScreenFrame with player 0's pad. The stick repeats as
@@ -1715,7 +1706,6 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 /**
  * @note Address: 0x8005B4A8
  * @note Size: 0x3F0
- * @note Match: 100%
  *
  * The Picwick screen's per-frame update, run `frames` times. Each frame
  * refreshes the four pads (pad 0 is the cached g_padStatus on the first
@@ -1846,7 +1836,6 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 /**
  * @note Address: 0x8005B45C
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Per-frame update for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun" (English

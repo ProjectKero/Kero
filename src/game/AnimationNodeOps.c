@@ -25,7 +25,6 @@ DrawItemList g_drawItemListCopy;
 /**
  * @note Address: 0x80032DE4
  * @note Size: 0x114
- * @note Match: 100%
  *
  * Steps the color keyframe motion built by AppendColorKeyframe: unless
  * paused (flags bit 0), adds `dt` seconds to the timer and advances
@@ -79,7 +78,6 @@ void StepColorKeyframeAnimation(Actor *actor, AnimationNodeState *motion, f32 dt
 /**
  * @note Address: 0x80032DB4
  * @note Size: 0x30
- * @note Match: 100%
  *
  * ORs `flags` into animation node `ctx`'s color keyframe flags; if bit 0 of
  * `flags` is set, also zeroes its timer and blend and restarts it at
@@ -101,7 +99,6 @@ void SetColorKeyframeFlags(Actor *ctx, s32 flags) {
 /**
  * @note Address: 0x80032D94
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Empties the color keyframes of animation node `ctx` (kind 16): no colors,
  * the timer at 0 and the draw count cleared.
@@ -118,7 +115,6 @@ void ResetColorKeyframes(Actor *ctx) {
 /**
  * @note Address: 0x80032D40
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Appends a color keyframe held for `duration` seconds to the actor's
  * keyframe sub-object (reset by ResetColorKeyframes): stores `color`,
@@ -144,7 +140,6 @@ void AppendColorKeyframe(Actor *actor, u32 color, f32 duration) {
 /**
  * @note Address: 0x80032CA0
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Steps the texture-keyframe motion (kind 17): unless bit 0 of its flags
  * pauses it, adds `dt` seconds to the timer and moves the key index
@@ -177,7 +172,6 @@ void StepTextureKeyframeAnimation(Actor *actor, AnimationNodeState *motion, f32 
 /**
  * @note Address: 0x80032C58
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Sets `flags` on the actor's texture keyframes (kind 17). Setting bit 0
  * (pause) also rewinds them to their first key.
@@ -194,9 +188,6 @@ void SetTextureKeyframeFlags(Actor *actor, s32 flags) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void ResetTextureKeyframes(Actor *actor) {
     AnimationKeyframes *keys = &((AnimationNodeState *) actor->extraData)->u.keys;
 
@@ -210,7 +201,6 @@ void ResetTextureKeyframes(Actor *actor) {
 /**
  * @note Address: 0x80032B50
  * @note Size: 0xE4
- * @note Match: 100%
  *
  * Adds a key to the texture keyframes (kind 17) of the animation node `node`:
  * the texture id of primitive `primitiveIndex` of shape `shapeIndex`, and
@@ -245,7 +235,6 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
 /**
  * @note Address: 0x80032B20
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Converts `degrees` to radians (`degrees * pi / 180`), clears the actor's
  * own extra-data +0x10 and +0x12 fields, and stores the radians result at
@@ -265,7 +254,6 @@ void SetYawSpinRate(Actor *actor, f32 degrees) {
 /**
  * @note Address: 0x80032AC0
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Animation kind 20: turns the node's parent about Y by its rate for this
  * frame's `dt`, re-normalizing the parent's basis rows.
@@ -282,7 +270,6 @@ void UpdateYawSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80032AA4
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Stops `actor`'s motion-node fade (mode 0) and disables the actor
  * (ACTOR_FLAG_DISABLED).
@@ -296,7 +283,6 @@ void StopFadeAndDisable(Actor *actor) {
 /**
  * @note Address: 0x80032A60
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Reaches into `actor`'s own +0x74 substruct and writes: `kind` to
  * +0x5, 0.0f to +0x8, `duration` to +0xC,
@@ -324,7 +310,6 @@ s32 SetFadeAnimationTarget(Actor *actor, void *ctx, s8 kind, f32 duration) {
 /**
  * @note Address: 0x80032930
  * @note Size: 0x130
- * @note Match: 100%
  *
  * Starts the fade held by `node`'s state: enables the node, clears the
  * done flag, sets the mode, installs FadeTargetDrawCallback on the fade's
@@ -348,7 +333,6 @@ s32 StartFadeAnimation(Actor *node, u8 mode, FadeDoneFn onDone) {
 /**
  * @note Address: 0x80032840
  * @note Size: 0xF0
- * @note Match: 100%
  *
  * Kind 27 of UpdateAnimationNode: a timed fade of the node. Mode 1 ends up at
  * the eased progress, mode 2 at one minus it (both also kept in `amount`).
@@ -390,7 +374,6 @@ void UpdateFadeAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
 /**
  * @note Address: 0x8003268C
  * @note Size: 0x1B4
- * @note Match: 100%
  *
  * The draw callback a fade installs on its target node. It finds the
  * fade node under `root` (the first child of type 8 whose kind is 27),

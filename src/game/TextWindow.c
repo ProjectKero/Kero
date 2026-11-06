@@ -18,7 +18,6 @@ extern u8 g_fontAtlasBlob[];
 /**
  * @note Address: 0x800CEC48
  * @note Size: 0x8C
- * @note Match: 100%
  *
  * Allocates a zeroed subtitle window with the given line positions and
  * widths, playing the subtitles of movie `msgSet` in `language` (NULL if the
@@ -41,7 +40,6 @@ TextWindowState *CreateTextWindow(s32 msgSet, s32 language, s32 line1Y, s32 line
 /**
  * @note Address: 0x800CEC28
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Frees the text window `ptr` with Z_Free. It has no direct caller; it is
  * probably reached through a function-pointer table.
@@ -53,7 +51,6 @@ void DestroyTextWindow(TextWindowState *ptr) {
 /**
  * @note Address: 0x800CEBF4
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Sets `window`'s font to font atlas `fontId`.
  */
@@ -7655,7 +7652,6 @@ void *g_subtitleScripts[32][5] = {
 /**
  * @note Address: 0x800CEA6C
  * @note Size: 0x188
- * @note Match: 100%
  *
  * Advances `window`'s subtitle script to `movie`'s last drawn frame:
  * before the current entry's start (or at the end marker) nothing is shown; past its end the script moves to the
@@ -7711,7 +7707,6 @@ void UpdateTextWindowScript(TextWindowState *window, Movie *movie) {
 /**
  * @note Address: 0x800CE8A0
  * @note Size: 0x1CC
- * @note Match: 100%
  *
  * Draws `window`'s laid-out subtitle lines at depth 10 with its font,
  * which also becomes the active font atlas.
@@ -7746,7 +7741,6 @@ void DrawTextWindow(TextWindowState *window) {
 /**
  * @note Address: 0x800CE7A8
  * @note Size: 0xF8
- * @note Match: 100%
  *
  * The boot-time initializer for 2 compressed assets
  * embedded directly in the DOL:

@@ -2,9 +2,6 @@
 
 TRKEventQueue gTRKEventQueue;
 
-/**
- * @note Match: 100%
- */
 DSError TRKInitializeEventQueue()
 {
 	TRKInitializeMutex(&gTRKEventQueue);
@@ -21,9 +18,6 @@ void TRKCopyEvent(TRKEvent* dstEvent, const TRKEvent* srcEvent)
 	TRK_memcpy(dstEvent, srcEvent, sizeof(TRKEvent));
 }
 
-/**
- * @note Match: 100%
- */
 BOOL TRKGetNextEvent(TRKEvent* event)
 {
 	BOOL status = 0;
@@ -41,9 +35,6 @@ BOOL TRKGetNextEvent(TRKEvent* event)
 	return status;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKPostEvent(TRKEvent* event)
 {
 	DSError ret = DS_NoError;
@@ -68,9 +59,6 @@ DSError TRKPostEvent(TRKEvent* event)
 	return ret;
 }
 
-/**
- * @note Match: 100%
- */
 void TRKConstructEvent(TRKEvent* event, int eventType)
 {
 	event->eventType = eventType;
@@ -78,9 +66,6 @@ void TRKConstructEvent(TRKEvent* event, int eventType)
 	event->msgBufID  = -1;
 }
 
-/**
- * @note Match: 100%
- */
 void TRKDestructEvent(TRKEvent* event)
 {
 	TRKReleaseBuffer(event->msgBufID);

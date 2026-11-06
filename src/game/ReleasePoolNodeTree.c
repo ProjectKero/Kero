@@ -7,7 +7,6 @@
 /**
  * @note Address: 0x800699F0
  * @note Size: 0x130
- * @note Match: 100%
  *
  * Recursively releases `node`'s entire subtree of the pool node tree
  * (owner/next-sibling/child-head intrusive links: +0 owner, +4 next

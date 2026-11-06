@@ -55,7 +55,6 @@ static inline void FadeMasterVolumes(s32 volume, s32 time) {
 /**
  * @note Address: 0x800CDEB8
  * @note Size: 0x238
- * @note Match: 100%
  *
  * Starts the sound system, called once at boot with (Z_Malloc,
  * Z_Free): initializes AR/ARQ/AI and MusyX, applies the console's
@@ -114,7 +113,6 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
 /**
  * @note Address: 0x800CDE7C
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Resets the music stream state and starts its state machine at
  * MUSIC_STREAM_PHASE_OPEN (open the stream file).
@@ -127,7 +125,6 @@ void InitMusicStreamState(void) {
 /**
  * @note Address: 0x800CDE34
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Applies sound mode `mode` (0 stereo, 1 mono) to the mirror byte, the
  * OS (whose polarity is inverted) and MusyX's output mode.
@@ -141,7 +138,6 @@ void ApplySoundMode(s32 mode) {
 /**
  * @note Address: 0x800CDE24
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns the applied sound mode (0 stereo, 1 mono).
  */
@@ -152,7 +148,6 @@ s32 GetAppliedSoundMode(void) {
 /**
  * @note Address: 0x800CDDE4
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Fades the music master volume to `volume` over `fadeMs` milliseconds.
  */
@@ -164,7 +159,6 @@ void FadeBgmMasterVolume(s32 volume, s32 fadeMs) {
 /**
  * @note Address: 0x800CDDA4
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Fades the sound effects master volume to `volume` over `fadeMs` milliseconds.
  */
@@ -176,10 +170,8 @@ void FadeSeMasterVolume(s32 volume, s32 fadeMs) {
 /**
  * @note Address: 0x800CDD30
  * @note Size: 0x74
- * @note Match: 100%
  *
- * Real DVDCBCallback (matches its type exactly) - the sole real
- * caller (UpdateMusicStreamState) passes it directly to
+ * A DVDCBCallback: its only caller (UpdateMusicStreamState) passes it to
  * DVDPrepareStreamAsync. On success (`result == 0`): starts playback
  * (AISetStreamPlayState(1)), and if g_musicStreamState's own +1 rate-select
  * flag is CLEAR (0), immediately requests an end-of-stream stop
@@ -203,10 +195,8 @@ void OnMusicStreamPrepared(s32 result, DVDFileInfo *info) {
 /**
  * @note Address: 0x800CDD08
  * @note Size: 0x28
- * @note Match: 100%
  *
- * Real DVDCBCallback (matches its type exactly) - the sole real
- * caller (UpdateMusicStreamState) passes it directly to
+ * A DVDCBCallback: its only caller (UpdateMusicStreamState) passes it to
  * DVDCancelStreamAsync. Sets g_musicStreamState's own +0 dispatch-case field
  * to 6 if the cancel succeeded (`result == 0`), or 5 otherwise -
  * transitioning the music-stream state machine once the cancel command
@@ -225,7 +215,6 @@ void HandleDvdCancelStreamCallback(s32 result, struct DVDCommandBlock *block) {
 /**
  * @note Address: 0x800CDA74
  * @note Size: 0x294
- * @note Match: 100%
  *
  * One frame of the DVD music stream: ramps `current` toward `target` by
  * `step`, then runs the stream's phase: OPEN opens the requested file,
@@ -327,7 +316,6 @@ void UpdateMusicStreamState(void) {
 /**
  * @note Address: 0x800CDA60
  * @note Size: 0x14
- * @note Match: 100%
  *
  * No argument used - sets g_musicStreamState's own +4 byte field to the
  * constant 1.
@@ -339,7 +327,6 @@ void CancelMusicStream(void) {
 /**
  * @note Address: 0x800CDA2C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Requests a new music stream: stores `filename` into the music-stream
  * state's own +8 filename pointer, splits `flags`' own low 2 bits
@@ -361,7 +348,6 @@ void RequestMusicStreamStart(char *filename, s32 flags) {
 /**
  * @note Address: 0x800CDA28
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing. Its caller (PreloadMusicTrack) passes one argument.
  */
@@ -371,7 +357,6 @@ void PreloadMusicFile(s32 value) {
 /**
  * @note Address: 0x800CD9C0
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Sets a new music-stream volume-ramp target. Converts
  * `durationMs` to a frame count at 30 fps (`durationMs * 30 / 1000`);
@@ -406,7 +391,6 @@ void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
 /**
  * @note Address: 0x800CD884
  * @note Size: 0x13C
- * @note Match: 100%
  *
  * Allocates the song table with room for `count` entries, once, and marks
  * every entry as having no sequence (SND_SEQ_ERROR_ID).
@@ -427,7 +411,6 @@ void InitSongBankTable(s32 count) {
 /**
  * @note Address: 0x800CD860
  * @note Size: 0x24
- * @note Match: 100%
  *
  * The music/song-bank table. See game/SongBank.h for the full writeup.
  */
@@ -443,7 +426,6 @@ void SetSongBankEntry(s32 index, s32 groupId, s32 songId, void *arrangement) {
 /**
  * @note Address: 0x800CD7EC
  * @note Size: 0x74
- * @note Match: 100%
  *
  * Fades song `channel` to `volume` (0-256) over `fadeMs` milliseconds, if
  * it is playing; fading to 0 pauses it.
@@ -460,7 +442,6 @@ void SetSoundChannelVolume(s32 channel, s32 volume, s32 fadeMs) {
 /**
  * @note Address: 0x800CD798
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Releases SongBankEntry[channel]'s sound object (if currently allocated)
  * and resets its handle back to the "not allocated" sentinel.
@@ -480,7 +461,6 @@ void ReleaseSoundChannel(s32 channel) {
 /**
  * @note Address: 0x800CD71C
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Lazily allocates a sound object for SongBankEntry[channel] if it isn't
  * already playing, then returns the entry's
@@ -504,7 +484,6 @@ s32 AcquireSoundChannel(s32 channel) {
 /**
  * @note Address: 0x800CD660
  * @note Size: 0xBC
- * @note Match: 100%
  *
  * Pushes ambient track `trackId`'s sound data as a MusyX sound group,
  * then shrinks `data` to end where the samples begin (MusyX has copied
@@ -535,7 +514,6 @@ s32 PushSoundGroup(s32 trackId, void *data) {
 /**
  * @note Address: 0x800CD600
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Pops the top sound group and frees its data.
  */
@@ -551,7 +529,6 @@ void PopSoundGroup(s32 groupId) {
 /**
  * @note Address: 0x800CD5D4
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * The group id on top of the sound group stack, or -1 when it is empty.
  */
@@ -564,9 +541,6 @@ s32 GetTopSoundGroup(void) {
     return -1;
 }
 
-/**
- * @note Match: 100%
- */
 void RemoveSfxEmitter(SND_EMITTER *emitter) {
     sndRemoveEmitter(emitter);
 }
@@ -574,7 +548,6 @@ void RemoveSfxEmitter(SND_EMITTER *emitter) {
 /**
  * @note Address: 0x800CD54C
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Copies 2 Vec3s into local stack buffers with their own Y component negated,
  * then passes `emitter`, those 2 locals, `maxVolume` masked to a byte, and
@@ -599,7 +572,6 @@ void UpdateSoundEmitter(SND_EMITTER *emitter, f32 *pos, f32 *velocity, u32 maxVo
 /**
  * @note Address: 0x800CD52C
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Forwards to MusyX sndCheckEmitter (src/musyx/runtime/snd3d.c). */
 BOOL IsSfxEmitterActive(SND_EMITTER *em) {
@@ -609,7 +581,6 @@ BOOL IsSfxEmitterActive(SND_EMITTER *em) {
 /**
  * @note Address: 0x800CD500
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x7 and an 8-bit masked 2nd argument.
@@ -621,7 +592,6 @@ bool SetSfxVoiceVolume(SND_VOICEID vid, s32 volume) {
 /**
  * @note Address: 0x800CD4D4
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0xA and an 8-bit masked 2nd argument.
@@ -633,7 +603,6 @@ bool SetSfxVoicePanning(SND_VOICEID vid, s32 panning) {
 /**
  * @note Address: 0x800CD4A8
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x83 and an 8-bit masked 2nd argument.
@@ -645,7 +614,6 @@ bool SetSfxVoiceSurroundPanning(SND_VOICEID vid, s32 surroundPanning) {
 /**
  * @note Address: 0x800CD47C
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Forwards to sndFXCtrl14 with a hardcoded category id of
  * 0x80 and a 16-bit masked 2nd argument.
@@ -657,7 +625,6 @@ bool SetSfxVoicePitchBend(SND_VOICEID vid, s32 pitchBend) {
 /**
  * @note Address: 0x800CD450
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Forwards to sndFXCtrl14 with a hardcoded category id of
  * 0x1 and a 16-bit masked 2nd argument.
@@ -669,7 +636,6 @@ bool SetSfxVoiceModulation(SND_VOICEID vid, s32 modulation) {
 /**
  * @note Address: 0x800CD424
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x5B.
@@ -681,7 +647,6 @@ bool SetSfxVoiceReverb(SND_VOICEID vid, s32 reverb) {
 /**
  * @note Address: 0x800CD3F8
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x5D.
@@ -696,7 +661,6 @@ bool SetSfxVoiceChorus(SND_VOICEID vid, s32 chorus) {
 /**
  * @note Address: 0x800CD3C8
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Starts sound effect `sfxId` with `volume` and `pan` (sndFXStartEx, with
  * 0 as its 4th argument). Sole caller: PlaySfxPannedAtVolume.
@@ -708,7 +672,6 @@ s32 StartSfxVoice(s32 sfxId, s32 volume, s32 pan) {
 /**
  * @note Address: 0x800CD3A8
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Forwards to MusyX sndFXKeyOff.
  */
@@ -719,7 +682,6 @@ BOOL StopSfxVoice(SND_VOICEID vid) {
 /**
  * @note Address: 0x800CD31C
  * @note Size: 0x8C
- * @note Match: 100%
  *
  * Plays sound effect `fxId` once at `pos` (a game-space position; MusyX's
  * Y axis points the other way) through MusyX's 3D emitter system, audible
@@ -739,7 +701,6 @@ void PlaySfxAtPosition(s32 fxId, Vec *pos, s32 volume, f32 maxDistance) {
 /**
  * @note Address: 0x800CD290
  * @note Size: 0x8C
- * @note Match: 100%
  *
  * Starts sound effect `fxId` on the caller-owned 3D emitter `emitter` at
  * `pos` (Y flipped into MusyX's axes), audible up to `maxDistance`.
@@ -758,7 +719,6 @@ void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 m
 /**
  * @note Address: 0x800CD200
  * @note Size: 0x90
- * @note Match: 100%
  *
  * Adds the 3D sound `fxid` to `emitter` at `pos`, with its y negated, no
  * facing (an all-zero direction), all flags set (0xF), volume `maxVol`, the
@@ -778,7 +738,6 @@ SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 m
 /**
  * @note Address: 0x800CD068
  * @note Size: 0x198
- * @note Match: 100%
  *
  * Places the game's 3D sound listener for `owner` at `pos`, facing
  * `heading` with `up` up (MusyX's y axis points the other way, so every y
@@ -831,7 +790,6 @@ void UpdateSoundListener(SceneView *owner, Vec *pos, Vec *heading, Vec *up, f32 
 /**
  * @note Address: 0x800CD028
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Removes the game's 3D sound listener from MusyX, if it was added.
  */

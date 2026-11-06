@@ -150,7 +150,6 @@ static inline void OpenJpTitleMenuWidget(JpTitleState *ctx, s32 y) {
 /**
  * @note Address: 0x80082D30
  * @note Size: 0x19C
- * @note Match: 100%
  *
  * Init handler for game state 12 (the JP title screen): allocates and
  * zeroes the 0x38-byte context (g_jpTitleState, freed by ExitJpTitleState),
@@ -210,7 +209,6 @@ void InitJpTitleState(void) {
 /**
  * @note Address: 0x80082CAC
  * @note Size: 0x84
- * @note Match: 100%
  *
  * GAME_STATE_JP_TITLE (12)'s exit handler: if the state's `widget` is
  * set, closes it via CloseWidgetRecord and clears it; calls
@@ -236,7 +234,6 @@ void ExitJpTitleState(void) {
 /**
  * @note Address: 0x80082AB4
  * @note Size: 0x1F8
- * @note Match: 100%
  *
  * Update handler for game state 12 (the JP title screen), run once per
  * elapsed frame: advances the state's timer by a fixed per-frame rate,
@@ -337,7 +334,6 @@ void UpdateJpTitleState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80082840
  * @note Size: 0x274
- * @note Match: 100%
  *
  * JP_TITLE_PHASE_MENU: the title screen's main menu, three rows
  * (continue/new game, the VS entry, options). Up/down move the highlight
@@ -429,7 +425,6 @@ s32 UpdateJpTitleMenuPhase(void *arg, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80082730
  * @note Size: 0x110
- * @note Match: 100%
  *
  * JP_TITLE_PHASE_FADE_TO_HUB: the same fade-out as
  * JP_TITLE_PHASE_FADE_TO_VS_SETUP (UpdateJpTitleFadeToVsSetupPhase), ending
@@ -459,7 +454,6 @@ s32 UpdateJpTitleFadeToHubPhase(void *arg, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80082584
  * @note Size: 0x1AC
- * @note Match: 100%
  *
  * JP_TITLE_PHASE_MOVIE_NEW_GAME and JP_TITLE_PHASE_MOVIE_CONTINUE: plays a
  * full-screen movie. Step 0 only advances; step 1 creates the movie,
@@ -518,7 +512,6 @@ s32 UpdateJpTitleMoviePhase(void *arg, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80082474
  * @note Size: 0x110
- * @note Match: 100%
  *
  * JP_TITLE_PHASE_FADE_TO_VS_SETUP: fades the screen out (the shared overlay used as a timer from
  * clear to opaque black) and then switches to the VS setup state.
@@ -547,7 +540,6 @@ s32 UpdateJpTitleFadeToVsSetupPhase(void *arg, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800821B0
  * @note Size: 0x2C4
- * @note Match: 100%
  *
  * The title screen's options menu (JP_TITLE_PHASE_OPTIONS): three on/off rows. On entry it
  * opens the text panel, seeds the three toggles from the save slot's sound
@@ -644,7 +636,6 @@ static inline void BindLoadedTexture(TextureCacheEntry *entry) {
 /**
  * @note Address: 0x80081D94
  * @note Size: 0x41C
- * @note Match: 100%
  *
  * Draws the JP title screen over the gradient backdrop with the scrolling
  * tiled background. Every phase but JP_TITLE_PHASE_OPTIONS shows the main menu: the title banner

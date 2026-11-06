@@ -60,7 +60,6 @@ struct inflate_codes_state {
 /**
  * @note Address: 0x8013DB00
  * @note Size: 0x84
- * @note Match: 100%
  */
 inflate_codes_statef *inflate_codes_new(bl, bd, tl, td, z)
 uInt bl, bd;
@@ -86,7 +85,6 @@ z_streamp z;
 /**
  * @note Address: 0x8013D1CC
  * @note Size: 0x934
- * @note Match: 100%
  */
 int inflate_codes(s, z, r)
 inflate_blocks_statef *s;
@@ -260,7 +258,6 @@ int r;
 /**
  * @note Address: 0x8013D198
  * @note Size: 0x34
- * @note Match: 100%
  */
 void inflate_codes_free(c, z)
 inflate_codes_statef *c;

@@ -86,7 +86,6 @@ static f32 SinCosPolyLane(f32 r2, f32 r4, s32 lane) {
 /**
  * @note Address: 0x80140A30
  * @note Size: 0x98
- * @note Match: 100%
  *
  * sin(a); the result takes a's sign.
  *
@@ -170,7 +169,6 @@ f32 SinPoly(register f32 angle) {
 /**
  * @note Address: 0x801409B0
  * @note Size: 0x80
- * @note Match: 100%
  *
  * cos(a).
  *
@@ -244,7 +242,6 @@ f32 CosPoly(register f32 angle) {
 /**
  * @note Address: 0x801408F4
  * @note Size: 0xBC
- * @note Match: 100%
  *
  * sin(angle) to *outSin and cos(angle) to *outCos, from one paired-single
  * evaluation of both polynomials. The quadrant (the rounded count, XORed
@@ -335,7 +332,6 @@ void SinCosPoly(register f32 *outSin, register f32 *outCos, register f32 angle) 
 /**
  * @note Address: 0x8014083C
  * @note Size: 0xB8
- * @note Match: 100%
  *
  * tan(a) = r + r^3 * Q(r^2) on the reduced angle r. In the odd pi/4
  * slices it returns -1 / that (tan(x + pi/2) = -1 / tan(x)), and it takes
@@ -436,7 +432,6 @@ f32 TanPoly(register f32 angle) {
 /**
  * @note Address: 0x80140790
  * @note Size: 0xAC
- * @note Match: 100%
  *
  * atan(x) = r + r^3 * Q(r^2) with r = |x|, or pi/2 minus that on 1/|x|
  * when |x| > 1; the result takes x's sign.
@@ -531,7 +526,6 @@ f32 ArcTanPoly(register f32 x) {
 /**
  * @note Address: 0x80140690
  * @note Size: 0x100
- * @note Match: 100%
  *
  * atan2(y, x): ArcTanPoly of the smaller of |y| and |x| over the larger,
  * then the fixup for the octant given by the two signs and the swap.
@@ -576,7 +570,6 @@ f32 Atan2Poly(f32 y, f32 x) {
 /**
  * @note Address: 0x801405CC
  * @note Size: 0xC4
- * @note Match: 100%
  *
  * asin(x): +-pi/2 when |x| >= 1, otherwise pi/2 - sqrt(1 - |x|) * Q(|x|)
  * with x's sign, the square root from ps_rsqrte and one Newton-Raphson
@@ -671,7 +664,6 @@ f32 ArcSinPoly(register f32 x) {
 /**
  * @note Address: 0x801405A4
  * @note Size: 0x14
- * @note Match: 100%
  *
  * acos(x), as pi/2 - ArcSinPoly(x).
  */

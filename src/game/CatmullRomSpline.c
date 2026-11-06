@@ -8,7 +8,6 @@
 /**
  * @note Address: 0x80143570
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Computes all 4 cubic Hermite spline basis weights for parameter t:
  *   t2 = t*t, t3 = t*t2
@@ -42,7 +41,6 @@ void GetHermiteBasis(f32 *out, f32 t) {
 /**
  * @note Address: 0x80143558
  * @note Size: 0x18
- * @note Match: 100%
  *
  *   -((2*t) - 3) * t^2  =  (3 - 2t) * t^2  =  3t^2 - 2t^3
  * which is the standard cubic Hermite/smoothstep "arrival" weight
@@ -58,7 +56,6 @@ f32 GetHermiteWeight01(f32 t) {
 /**
  * @note Address: 0x801433B4
  * @note Size: 0x1A4
- * @note Match: 100%
  *
  * A looping Catmull-Rom spline sample: splits `t` into a whole segment index and
  * a fractional local parameter via `SplitFloatToInt`, wraps the

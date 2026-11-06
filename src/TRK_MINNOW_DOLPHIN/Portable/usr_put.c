@@ -1,8 +1,5 @@
 #include "PowerPC_EABI_Support/MetroTRK/trk.h"
 
-/**
- * @note Match: 100%
- */
 BOOL usr_puts_serial(const char* msg)
 {
 	BOOL connect_ = FALSE;
@@ -24,7 +21,4 @@ BOOL usr_puts_serial(const char* msg)
 	return connect_;
 }
 
-/**
- * @note Match: 100%
- */
 void usr_put_initialize(void) { }

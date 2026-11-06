@@ -21,7 +21,6 @@ u32 g_connectedPadMask;
 /**
  * @note Address: 0x8012EF54
  * @note Size: 0x21C
- * @note Match: 100%
  *
  * Combines one frame's raw PADStatus into the richer PadSlot state:
  * synthesizes 8 extra "stick tilted past threshold" bits into the same
@@ -109,7 +108,6 @@ void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
 /**
  * @note Address: 0x8012EE58
  * @note Size: 0xFC
- * @note Match: 100%
  *
  * Returns the combined PadSlot state of controller `port`. Asking for port 0
  * first re-reads all 4 controllers (PADRead + PADClamp + UpdatePadSlot),
@@ -153,7 +151,6 @@ PadSlot *GetPadState(s32 port) {
 /**
  * @note Address: 0x8012EE24
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Calls PADInit() and zeroes the 0xD0-byte PadSlotTable.
  */
@@ -165,7 +162,6 @@ void InitPadSystem(int unused) {
 /**
  * @note Address: 0x8012ED64
  * @note Size: 0xC0
- * @note Match: 100%
  *
  * Enables/configures the button-repeat state machine (PadSlot's own
  * repeatEnabled/repeatMask/repeatDelay/repeatInterval/repeatFlags/
@@ -193,7 +189,6 @@ void ConfigurePadRepeatState(s32 slotMask, s32 repeatMask, s32 repeatDelay, s32 
 /**
  * @note Address: 0x8012ECE4
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Clears the repeatEnabled/repeatFlags fields on every PadSlotTable entry
  * whose bit is set in `mask`.
@@ -212,7 +207,6 @@ void ClearPadSlotFlags(u32 mask)
 /**
  * @note Address: 0x8012ECD4
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Installs `newCallback` as g_dvdStreamStatusCallback (invoked by
  * game/StreamBuffer.c's own ServiceStreamBuffer during an async DVD-read
@@ -229,7 +223,6 @@ DvdStreamStatusCallback SetDvdStreamStatusCallback(DvdStreamStatusCallback newCa
 /**
  * @note Address: 0x8012ECC4
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Clears g_streamBufferMask to 0 (a startup/boot
  * flag byte). Always returns 0; the unnamed int parameter is unused.

@@ -96,9 +96,6 @@ static inline void __GXGetTexTileShift(GXTexFmt fmt, u32* rowTileS, u32* colTile
 }
 
 
-/**
- * @note Match: 100%
- */
 void __GetImageTileCount(GXTexFmt fmt, u16 wd, u16 ht, u32* rowTiles, u32* colTiles, u32* cmpTiles) {
     u32 texRowShift;
     u32 texColShift;
@@ -120,9 +117,6 @@ void __GetImageTileCount(GXTexFmt fmt, u16 wd, u16 ht, u32* rowTiles, u32* colTi
 		(reg) = (u32)__rlwimi((u32)(reg), (val), (shift), (32 - (shift) - (size)), (31 - (shift))); \
 	} while (0);
 
-/**
- * @note Match: 100%
- */
 void GXInitTexObj(GXTexObj* obj, void* image_ptr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode wrap_s, GXTexWrapMode wrap_t, GXBool mipmap) {
     u32 imageBase;
     u32 maxLOD;
@@ -241,9 +235,6 @@ void GXInitTexObjCI(GXTexObj* obj, void* image_ptr, u16 width, u16 height, GXCIT
     t->tlutName = tlut_name;
 }
 
-/**
- * @note Match: 100%
- */
 void GXInitTexObjLOD(GXTexObj* obj, GXTexFilter min_filt, GXTexFilter mag_filt, f32 min_lod, f32 max_lod, f32 lod_bias, u8 bias_clamp, u8 do_edge_lod, GXAnisotropy max_aniso) {
     u8 lbias;
     u8 lmin;
@@ -298,9 +289,6 @@ void GXInitTexObjData(GXTexObj* obj, void* image_ptr) {
     SET_REG_FIELD(843, t->image3, 21, 0, imageBase);
 }
 
-/**
- * @note Match: 100%
- */
 void GXInitTexObjWrapMode(GXTexObj* obj, GXTexWrapMode sm, GXTexWrapMode tm) {
     __GXTexObjInt* t = (__GXTexObjInt*)obj;
 
@@ -455,9 +443,6 @@ u16 GXGetTexObjHeight(const GXTexObj* to) {
     return (u32)GET_REG_FIELD(t->image0, 10, 10) + 1;
 }
 
-/**
- * @note Match: 100%
- */
 GXTexFmt GXGetTexObjFmt(const GXTexObj* to) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)to;
 
@@ -479,9 +464,6 @@ GXTexWrapMode GXGetTexObjWrapT(const GXTexObj* to) {
     return GET_REG_FIELD(t->mode0, 2, 2);
 }
 
-/**
- * @note Match: 100%
- */
 GXBool GXGetTexObjMipMap(const GXTexObj* to) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)to;
 
@@ -489,9 +471,6 @@ GXBool GXGetTexObjMipMap(const GXTexObj* to) {
     return (t->flags & 1) == 1;
 }
 
-/**
- * @note Match: 100%
- */
 void GXGetTexObjLODAll(const GXTexObj* tex_obj, GXTexFilter* min_filt, GXTexFilter* mag_filt, f32* min_lod, f32* max_lod, f32* lod_bias, u8* bias_clamp, u8* do_edge_lod, GXAnisotropy* max_aniso) {
     s16 tmp;
     const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
@@ -573,9 +552,6 @@ u32 GXGetTexObjTlut(const GXTexObj* tex_obj) {
     return t->tlutName;
 }
 
-/**
- * @note Match: 100%
- */
 void GXLoadTexObjPreLoaded(GXTexObj* obj, GXTexRegion* region, GXTexMapID id) {
     __GXTlutRegionInt* tlr;
     u32 m0;
@@ -628,9 +604,6 @@ void GXLoadTexObjPreLoaded(GXTexObj* obj, GXTexRegion* region, GXTexMapID id) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXLoadTexObj(GXTexObj* obj, GXTexMapID id) {
     GXTexRegion* r;
 
@@ -706,9 +679,6 @@ void GXLoadTlut(GXTlutObj* tlut_obj, u32 tlut_name) {
     r->tlutObj = *t;
 }
 
-/**
- * @note Match: 100%
- */
 void GXInitTexCacheRegion(GXTexRegion* region, u8 is_32b_mipmap, u32 tmem_even, GXTexCacheSize size_even, u32 tmem_odd, GXTexCacheSize size_odd) {
     u32 WidthExp2;
     __GXTexRegionInt* t = (__GXTexRegionInt*)region;
@@ -792,9 +762,6 @@ void GXInitTexPreLoadRegion(GXTexRegion* region, u32 tmem_even, u32 size_even, u
 }
 
 
-/**
- * @note Match: 100%
- */
 void GXInitTlutRegion(GXTlutRegion* region, u32 tmem_addr, GXTlutSize tlut_size) {
     __GXTlutRegionInt* t = (__GXTlutRegionInt *)region;
 
@@ -874,12 +841,9 @@ void GXInvalidateTexRegion(GXTexRegion* region) {
     }
     __GXFlushTextureState();
 
-    reg0; reg1; r;  // needed to match
+    reg0; reg1; r;  // Artificial: no-op reads, kept for code generation.
 }
 
-/**
- * @note Match: 100%
- */
 void GXInvalidateTexAll(void) {
     u32 reg0;
     u32 reg1;
@@ -893,9 +857,6 @@ void GXInvalidateTexAll(void) {
     __GXFlushTextureState();
 }
 
-/**
- * @note Match: 100%
- */
 GXTexRegionCallback GXSetTexRegionCallback(GXTexRegionCallback f) {
     GXTexRegionCallback oldcb = __GXData->texRegionCallback;
 
@@ -903,9 +864,6 @@ GXTexRegionCallback GXSetTexRegionCallback(GXTexRegionCallback f) {
     return oldcb;
 }
 
-/**
- * @note Match: 100%
- */
 GXTlutRegionCallback GXSetTlutRegionCallback(GXTlutRegionCallback f) {
     GXTlutRegionCallback oldcb = __GXData->tlutRegionCallback;
 
@@ -1064,7 +1022,7 @@ void GXPreLoadEntireTexture(GXTexObj* tex_obj, GXTexRegion* region) {
     }
     __GXFlushTextureState();
 
-    // needed to match debug
+    // Artificial: no-op reads, kept for code generation.
     maxLevelIndex; maxLevelIndex; base; base; base; tmem1; tmem1; tmem2; tmem2;
 }
 
@@ -1108,9 +1066,6 @@ void GXSetTexCoordBias(GXTexCoordID coord, u8 s_enable, u8 t_enable) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 static void __SetSURegs(u32 tmap, u32 tcoord) {
     u32 w;
     u32 h;
@@ -1130,9 +1085,6 @@ static void __SetSURegs(u32 tmap, u32 tcoord) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void __GXSetSUTexRegs(void) {
     u32 nStages;
     u32 nIndStages;
@@ -1191,9 +1143,6 @@ void __GXGetSUTexSize(GXTexCoordID coord, u16* width, u16* height) {
     *height = (u16)__GXData->suTs1[coord] + 1;
 }
 
-/**
- * @note Match: 100%
- */
 void __GXSetTmemConfig(u32 config) {
     switch (config) {
     case 2:
@@ -1277,9 +1226,8 @@ void __GXSetTmemConfig(u32 config) {
     }
 }
 
-/* The game never calls the functions below, so the linker strips them;
- * defined last so their jump tables follow the kept ones, as retail's .data
- * shows. */
+/* Artificial: the game never calls the functions below; they are defined
+ * last for the data layout. */
 u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, GXBool mipmap, u8 max_lod) {
     u32 tileShiftX;
     u32 tileShiftY;

@@ -17,7 +17,6 @@
 /**
  * @note Address: 0x800A132C
  * @note Size: 0x130
- * @note Match: 100%
  *
  * Builds the 256-entry CRC-32 lookup table into `crc_table`, deriving the
  * polynomial 0xEDB88320 from its list of terms.
@@ -48,7 +47,6 @@ void make_crc_table(uLongf *crc_table)
 /**
  * @note Address: 0x800A1200
  * @note Size: 0x12C
- * @note Match: 100%
  *
  * Updates the running CRC-32 `crc` with `len` bytes at `buf`, using a table
  * built by make_crc_table. Returns 0 for a NULL buffer. The save code

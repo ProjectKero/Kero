@@ -84,11 +84,10 @@ long DoInit(u32 mixFrq, u32 numVoices, u32 flags, u32 aramBase, u32 aramSize)
 
 
 
- * @note Match: 100%
 */
 s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize) {
-  s32 ret; // r31
-  u32 frq; // r1+0x14
+  s32 ret;
+  u32 frq;
 
   MUSY_DEBUG("Entering sndInit()\n\n");
   ret = 0;

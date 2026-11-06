@@ -2,17 +2,11 @@
 
 BOOL IsTRKConnected;
 
-/**
- * @note Match: 100%
- */
 BOOL GetTRKConnected()
 {
 	return IsTRKConnected;
 }
 
-/**
- * @note Match: 100%
- */
 void SetTRKConnected(BOOL connected)
 {
 	IsTRKConnected = connected;
@@ -41,9 +35,6 @@ DSError TRKSendACK(TRKBuffer* buffer)
 	return err;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKStandardACK(TRKBuffer* buffer, MessageCommandID commandID,
                        DSReplyError replyError)
 {
@@ -51,27 +42,18 @@ DSError TRKStandardACK(TRKBuffer* buffer, MessageCommandID commandID,
 	return TRKSendACK(buffer);
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoUnsupported(TRKBuffer* buffer)
 {
 	return TRKStandardACK(buffer, DSMSG_ReplyACK,
 	                      DSREPLY_UnsupportedCommandError);
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoConnect(TRKBuffer* buffer)
 {
 	SetTRKConnected(TRUE);
 	return TRKStandardACK(buffer, DSMSG_ReplyACK, DSREPLY_NoError);
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoDisconnect(TRKBuffer* buffer)
 {
 	DSError error = DS_NoError;
@@ -86,9 +68,6 @@ DSError TRKDoDisconnect(TRKBuffer* buffer)
 	return error;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoReset(TRKBuffer* buffer)
 {
 	TRKStandardACK(buffer, DSMSG_ReplyACK, DSREPLY_NoError);
@@ -96,9 +75,6 @@ DSError TRKDoReset(TRKBuffer* buffer)
 	return DS_NoError;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoVersions(TRKBuffer* buffer)
 {
 	DSError error;
@@ -126,9 +102,6 @@ DSError TRKDoVersions(TRKBuffer* buffer)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoSupportMask(TRKBuffer* buffer)
 {
 	DSError error;
@@ -152,9 +125,6 @@ DSError TRKDoSupportMask(TRKBuffer* buffer)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoCPUType(TRKBuffer* buffer)
 {
 	DSError error;
@@ -190,9 +160,6 @@ DSError TRKDoCPUType(TRKBuffer* buffer)
 		error = TRKSendACK(buffer);
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoReadMemory(TRKBuffer* buffer)
 {
 	DSError error;
@@ -275,9 +242,6 @@ DSError TRKDoReadMemory(TRKBuffer* buffer)
 	return error;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoWriteMemory(TRKBuffer* buffer)
 {
 	DSError error;
@@ -363,9 +327,6 @@ DSError TRKDoWriteMemory(TRKBuffer* buffer)
 	return error;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoReadRegisters(TRKBuffer* buffer)
 {
 	DSError error;
@@ -454,9 +415,6 @@ DSError TRKDoReadRegisters(TRKBuffer* buffer)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoWriteRegisters(TRKBuffer* buffer)
 {
 	DSError error;
@@ -548,9 +506,6 @@ DSError TRKDoWriteRegisters(TRKBuffer* buffer)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoFlushCache(TRKBuffer* buffer)
 {
 	DSError error;
@@ -603,9 +558,6 @@ DSError TRKDoFlushCache(TRKBuffer* buffer)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoContinue(TRKBuffer* buffer)
 {
 	DSError error;
@@ -621,9 +573,6 @@ DSError TRKDoContinue(TRKBuffer* buffer)
 		error = TRKTargetContinue();
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoStep(TRKBuffer* buffer)
 {
 	DSError error;
@@ -700,9 +649,6 @@ DSError TRKDoStep(TRKBuffer* buffer)
 		}
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoStop(TRKBuffer* b)
 {
 	DSReplyError replyError;
@@ -728,9 +674,6 @@ DSError TRKDoStop(TRKBuffer* b)
 	return TRKStandardACK(b, DSMSG_ReplyACK, replyError);
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDoSetOption(TRKBuffer* buffer) {
     DSError error;
     u8 spA;

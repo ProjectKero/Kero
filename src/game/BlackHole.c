@@ -37,7 +37,6 @@ PairedTimedEventLogs g_pairedTimedEventLogs;
 /**
  * @note Address: 0x800776E8
  * @note Size: 0x130
- * @note Match: 100%
  *
  * Sets up a pair of linked Black Holes (Bottle Cap #28), two mirrored sides: `first` (with helper `firstAux` and
  * the actor `firstTag`) and `second` (with `secondAux` and `secondTag`).
@@ -95,7 +94,6 @@ void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *se
 /**
  * @note Address: 0x800776DC
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Sets the launch speed of the handoff gadget `gadget` (InitBlackHolePair
  * starts it at 2.0).
@@ -107,7 +105,6 @@ void SetBlackHoleLaunchSpeed(Actor *gadget, f32 speed) {
 /**
  * @note Address: 0x800776AC
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Clears g_pairedTimedEventLogs (all but its last word).
  */
@@ -118,7 +115,6 @@ void ResetTimedEventLog(void) {
 /**
  * @note Address: 0x8007767C
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Appends (idA, idB, time) to log 0 of g_pairedTimedEventLogs. Called by
  * OpAddBlackHoleIdleFramePair.
@@ -135,7 +131,6 @@ void AddBlackHoleIdleFramePair(Actor *idA, Actor *idB, f32 time) {
 /**
  * @note Address: 0x8007764C
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Appends (idA, idB, time) to log 1 of g_pairedTimedEventLogs. Called by
  * OpAppendPairedTimedEvent1.
@@ -152,7 +147,6 @@ void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
 /**
  * @note Address: 0x80077274
  * @note Size: 0x3D8
- * @note Match: 100%
  *
  * A state handler (returns 1 when the state is over) of a gadget that hands
  * the actor it holds on to the next gadget. Past 5.0f seconds the
@@ -224,7 +218,6 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
 /**
  * @note Address: 0x80076F48
  * @note Size: 0x2FC
- * @note Match: 100%
  *
  * The gadget's releasing state (returns 1 when the state is over). Once the
  * state has run 3.0f seconds with an object held, the object is let
@@ -386,7 +379,6 @@ static inline void TickBlackHoleReset(Scene *scene, Actor *actor, BlackHoleExtra
 /**
  * @note Address: 0x80076B50
  * @note Size: 0x3F8
- * @note Match: 100%
  *
  * Tick callback of a code 0x2E actor, a gadget that takes the level player's
  * ball on to a second gadget (`next`) and then lets it go. The state byte picks
@@ -431,9 +423,6 @@ void TickBlackHole(Scene *scene, Actor *actor) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
 
     return 0;
@@ -443,7 +432,6 @@ s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80076994
  * @note Size: 0x1B4
- * @note Match: 100%
  *
  * Subtype 0x2F hit handler. No-op (returns 0) if g_levelData's own
  * +0x4 flags word has bits 0x820 set, or `target`'s own linked node

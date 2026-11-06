@@ -10,9 +10,6 @@ static GXDrawDoneCallback DrawDoneCB;
 static u8 DrawDone;
 static OSThreadQueue FinishQueue;
 
-/**
- * @note Match: 100%
- */
 void GXSetMisc(GXMiscToken token, u32 val) {
     switch (token) {
     case GX_MT_XF_FLUSH:
@@ -41,9 +38,6 @@ void GXSetMisc(GXMiscToken token, u32 val) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void GXFlush(void) {
     CHECK_GXBEGIN(270, "GXFlush");
     if (__GXData->dirtyState) {
@@ -91,9 +85,6 @@ static void __GXAbortWaitPECopyDone(void) {
     } while (peCnt0 != peCnt1);
 }
 
-/**
- * @note Match: 100%
- */
 void __GXAbort(void) {
     if (__GXData->abtWaitPECopy && GXGetGPFifo() != (GXFifoObj*)NULL) {
         __GXAbortWaitPECopyDone();
@@ -105,9 +96,6 @@ void __GXAbort(void) {
     __GXAbortWait(20);
 }
 
-/**
- * @note Match: 100%
- */
 void GXAbortFrame(void) {
     __GXAbort();
 
@@ -123,9 +111,6 @@ void GXAbortFrame(void) {
 #endif
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetDrawSync(u16 token) {
     BOOL enabled;
     u32 reg;
@@ -173,9 +158,6 @@ void GXWaitDrawDone(void) {
     OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 void GXDrawDone(void) {
     CHECK_GXBEGIN(566, "GXDrawDone");
     GXSetDrawDone();
@@ -209,9 +191,6 @@ u16 __GXReadPEReg(u32 reg) {
 }
 #endif
 
-/**
- * @note Match: 100%
- */
 void GXPokeAlphaMode(GXCompare func, u8 threshold) {
     u32 reg;
 
@@ -219,9 +198,6 @@ void GXPokeAlphaMode(GXCompare func, u8 threshold) {
     GX_SET_PE_REG(3, reg);
 }
 
-/**
- * @note Match: 100%
- */
 void GXPokeAlphaRead(GXAlphaReadMode mode) {
     u32 reg;
 
@@ -231,9 +207,6 @@ void GXPokeAlphaRead(GXAlphaReadMode mode) {
     GX_SET_PE_REG(4, reg);
 }
 
-/**
- * @note Match: 100%
- */
 void GXPokeAlphaUpdate(GXBool update_enable) {
     u32 reg;
 
@@ -242,9 +215,6 @@ void GXPokeAlphaUpdate(GXBool update_enable) {
     GX_SET_PE_REG(1, reg);
 }
 
-/**
- * @note Match: 100%
- */
 void GXPokeBlendMode(GXBlendMode type, GXBlendFactor src_factor, GXBlendFactor dst_factor, GXLogicOp op) {
     u32 reg;
 
@@ -259,9 +229,6 @@ void GXPokeBlendMode(GXBlendMode type, GXBlendFactor src_factor, GXBlendFactor d
     GX_SET_PE_REG(1, reg);
 }
 
-/**
- * @note Match: 100%
- */
 void GXPokeColorUpdate(GXBool update_enable) {
     u32 reg;
 
@@ -270,9 +237,6 @@ void GXPokeColorUpdate(GXBool update_enable) {
     GX_SET_PE_REG(1, reg);
 }
 
-/**
- * @note Match: 100%
- */
 void GXPokeDstAlpha(GXBool enable, u8 alpha) {
     u32 reg = 0;
 
@@ -281,9 +245,6 @@ void GXPokeDstAlpha(GXBool enable, u8 alpha) {
     GX_SET_PE_REG(2, reg);
 }
 
-/**
- * @note Match: 100%
- */
 void GXPokeDither(GXBool dither) {
     u32 reg;
 
@@ -292,9 +253,6 @@ void GXPokeDither(GXBool dither) {
     GX_SET_PE_REG(1, reg);
 }
 
-/**
- * @note Match: 100%
- */
 void GXPokeZMode(GXBool compare_enable, GXCompare func, GXBool update_enable) {
     u32 reg = 0;
 
@@ -340,9 +298,6 @@ void GXPokeZ(u16 x, u16 y, u32 z) {
     *(u32*)addr = z;
 }
 
-/**
- * @note Match: 100%
- */
 GXDrawSyncCallback GXSetDrawSyncCallback(GXDrawSyncCallback cb) {
     GXDrawSyncCallback oldcb;
     BOOL enabled;
@@ -354,9 +309,6 @@ GXDrawSyncCallback GXSetDrawSyncCallback(GXDrawSyncCallback cb) {
     return oldcb;
 }
 
-/**
- * @note Match: 100%
- */
 static void GXTokenInterruptHandler(__OSInterrupt interrupt, OSContext* context) {
     u16 token;
     OSContext exceptionContext;
@@ -375,9 +327,6 @@ static void GXTokenInterruptHandler(__OSInterrupt interrupt, OSContext* context)
     GX_SET_PE_REG(5, reg);
 }
 
-/**
- * @note Match: 100%
- */
 GXDrawDoneCallback GXSetDrawDoneCallback(GXDrawDoneCallback cb) {
     GXDrawDoneCallback oldcb;
     BOOL enabled;
@@ -389,9 +338,6 @@ GXDrawDoneCallback GXSetDrawDoneCallback(GXDrawDoneCallback cb) {
     return oldcb;
 }
 
-/**
- * @note Match: 100%
- */
 static void GXFinishInterruptHandler(__OSInterrupt interrupt, OSContext* context) {
     OSContext exceptionContext;
     u32 reg;
@@ -410,9 +356,6 @@ static void GXFinishInterruptHandler(__OSInterrupt interrupt, OSContext* context
     OSWakeupThread(&FinishQueue);
 }
 
-/**
- * @note Match: 100%
- */
 void __GXPEInit(void) {
     u32 reg;
     __OSSetInterruptHandler(0x12, GXTokenInterruptHandler);
@@ -498,7 +441,7 @@ u32 GXDecompressZ16(u32 z16, GXZFmt16 zfmt) {
     s32 exp;
     s32 shift;
 
-    cb1; cb1; cb1; z16; z16; z16;  // needed to match
+    cb1; cb1; cb1; z16; z16; z16;  // Artificial: no-op reads, kept for code generation.
 
     switch (zfmt) {
     case GX_ZC_LINEAR:

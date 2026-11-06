@@ -91,7 +91,6 @@
 /**
  * @note Address: 0x8003E6B8
  * @note Size: 0x244
- * @note Match: 100%
  *
  * Makes `ctx` an actor of the given code (type 12, subtype `code`) and
  * allocates its extra data; a new bonus bubble is also filled in. Each
@@ -284,7 +283,6 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
 /**
  * @note Address: 0x8003E518
  * @note Size: 0x1A0
- * @note Match: 100%
  *
  * The per-frame counterpart of DispatchActorHit: runs the tick handler of `actor`
  * by its subtype through a 67-slot jump table (most slots do nothing), passing
@@ -434,7 +432,6 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8003E43C
  * @note Size: 0xDC
- * @note Match: 100%
  *
  * Runs the hit handler for `target`, a node a moving actor (`mover`) ran
  * into; `moverPos` is the mover's position (its +0x38) or a probe

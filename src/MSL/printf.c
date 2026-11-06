@@ -53,7 +53,6 @@ void* __FileWrite(void* pFile, const char* pBuffer, size_t char_num);
 /**
  * @note Address: 0x800FBA3C
  * @note Size: 0x504
- * @note Match: 100%
  */
 static const char* parse_format(const char* format_string, va_list* arg, print_format* format)
 {
@@ -295,7 +294,6 @@ static const char* parse_format(const char* format_string, va_list* arg, print_f
 /**
  * @note Address: 0x800FB81C
  * @note Size: 0x220
- * @note Match: 100%
  */
 static char* long2str(s32 num, char* buff, print_format format) {
     u32 unsigned_num, base;
@@ -403,7 +401,6 @@ static char* long2str(s32 num, char* buff, print_format format) {
 /**
  * @note Address: 0x800FB540
  * @note Size: 0x2DC
- * @note Match: 100%
  */
 static char* longlong2str(s64 num, char* pBuf, print_format fmt) {
     u64 unsigned_num, base;
@@ -509,7 +506,6 @@ static char* longlong2str(s64 num, char* pBuf, print_format fmt) {
 /**
  * @note Address: 0x800FB208
  * @note Size: 0x338
- * @note Match: 100%
  *
  * Formats `num` as a hexadecimal floating-point string (the %a/%A
  * conversion) into `buff`, including inf/nan special cases,
@@ -645,7 +641,6 @@ char* double2hex(double num, char* buff, print_format format)
 /**
  * @note Address: 0x800FB0DC
  * @note Size: 0x12C
- * @note Match: 100%
  */
 static void round_decimal(decimal* dec, int new_length)
 {
@@ -704,18 +699,6 @@ static void round_decimal(decimal* dec, int new_length)
 /**
  * @note Address: 0x800FA9F0
  * @note Size: 0x6EC
- * @note Match: 100%
- *
- * Byte-identical except one relocation-name-only diff on the pooled 0.0
- * double constant used by `if (num < 0)` below (retail: a real cross-
- * referenceable address `0.0`; our standalone-TU compile: its own
- * local anonymous `@N`-numbered .sdata2 pool entry holding the same value).
- * Same accepted, not-further-closable-from-C-source class already
- * documented for MSL/ansi_fp.c/frexp.c/ldexp.c's own pooled FP literals -
- * MWCC's per-TU anonymous constant-pool counter can't be steered from
- * source to land on an arbitrary retail address, and the real original
- * name was stripped from the retail binary so there's nothing to target
- * even in principle. Not chased further.
  */
 char* float2str(double num, char* buff, print_format format)
 {
@@ -942,7 +925,6 @@ char* float2str(double num, char* buff, print_format format)
 /**
  * @note Address: 0x800FA27C
  * @note Size: 0x774
- * @note Match: 100%
  */
 int __pformatter(void* (*WriteProc)(void*, const char*, size_t), void* WriteProcArg, const char* format_str, va_list arg)
 {
@@ -1215,7 +1197,6 @@ int __pformatter(void* (*WriteProc)(void*, const char*, size_t), void* WriteProc
 /**
  * @note Address: 0x800FA224
  * @note Size: 0x58
- * @note Match: 100%
  */
 void* __FileWrite(void* pFile, const char* pBuffer, size_t char_num)
 {
@@ -1225,7 +1206,6 @@ void* __FileWrite(void* pFile, const char* pBuffer, size_t char_num)
 /**
  * @note Address: 0x800FA1B8
  * @note Size: 0x6C
- * @note Match: 100%
  */
 void* __StringWrite(void* pCtrl, const char* pBuffer, size_t char_num)
 {
@@ -1242,7 +1222,6 @@ void* __StringWrite(void* pCtrl, const char* pBuffer, size_t char_num)
 /**
  * @note Address: 0x800FA0EC
  * @note Size: 0xCC
- * @note Match: 100%
  */
 int printf(const char* format, ...)
 {
@@ -1262,7 +1241,6 @@ int printf(const char* format, ...)
 /**
  * @note Address: 0x800FA070
  * @note Size: 0x7C
- * @note Match: 100%
  */
 int vprintf(const char* format, va_list arg)
 {
@@ -1279,7 +1257,6 @@ int vprintf(const char* format, va_list arg)
 /**
  * @note Address: 0x800F9F90
  * @note Size: 0xE0
- * @note Match: 100%
  */
 int sprintf(char* s, const char* format, ...)
 {

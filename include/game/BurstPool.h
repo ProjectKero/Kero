@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 
 /* One particle of a BurstPool (0x70 bytes). Only what FillBurstPoolFromShape fills in
- * is named; real names are unconfirmed. */
+ * is named. */
 typedef struct BurstParticle {
     f32 age;         /* 0x00 */
     u8 pad04[4];

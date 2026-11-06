@@ -45,16 +45,10 @@ static void AlarmHandler(OSAlarm* alarm, OSContext* context);
 static void GetTypeCallback(s32 chan, u32 error, OSContext* context);
 static int SIGetResponseRaw(s32 chan);
 
-/**
- * @note Match: 100%
- */
 BOOL SIBusy(void) {
     return (Si.chan != -1) ? TRUE : FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL SIIsChanBusy(s32 chan) {
     return Packet[chan].chan != -1 || Si.chan == chan;
 }
@@ -68,9 +62,6 @@ static void SIClearTCInterrupt(void) {
     __SIRegs[SI_COMCSR_IDX] = reg;
 }
 
-/**
- * @note Match: 100%
- */
 static u32 CompleteTransfer(void) {
     u32 sr;
     u32 i;
@@ -141,9 +132,6 @@ static void SITransferNext(s32 chan) {
 
 #define CHAN_NONE -1
 
-/**
- * @note Match: 100%
- */
 static void SIInterruptHandler(__OSInterrupt interrupt, OSContext* context) {
     u32 reg;
     s32 chan;
@@ -208,9 +196,6 @@ static void SIInterruptHandler(__OSInterrupt interrupt, OSContext* context) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 static BOOL SIEnablePollingInterrupt(BOOL enable) {
     BOOL enabled;
     BOOL rc;
@@ -238,9 +223,6 @@ static BOOL SIEnablePollingInterrupt(BOOL enable) {
     return rc;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL SIRegisterPollingHandler(__OSInterruptHandler handler) {
     BOOL enabled;
     int i;
@@ -266,9 +248,6 @@ BOOL SIRegisterPollingHandler(__OSInterruptHandler handler) {
     return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL SIUnregisterPollingHandler(__OSInterruptHandler handler) {
     BOOL enabled;
     int i;
@@ -297,9 +276,6 @@ BOOL SIUnregisterPollingHandler(__OSInterruptHandler handler) {
     return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 void SIInit(void) {
     OSRegisterVersion(__SIVersion);
 
@@ -319,9 +295,6 @@ void SIInit(void) {
     SIGetType(3);
 }
 
-/**
- * @note Match: 100%
- */
 static int __SITransfer(s32 chan, void* output, u32 outputBytes, void* input, u32 inputBytes, SICallback callback) {
     BOOL enabled;
     u32 rLen;
@@ -396,9 +369,6 @@ u32 SISync(void) {
     return sr;
 }
 
-/**
- * @note Match: 100%
- */
 u32 SIGetStatus(s32 chan) {
     BOOL enabled;
     u32 sr;
@@ -419,9 +389,6 @@ u32 SIGetStatus(s32 chan) {
     return sr;
 }
 
-/**
- * @note Match: 100%
- */
 void SISetCommand(s32 chan, u32 command) {
     ASSERTMSGLINE(752, (chan >= 0) && (chan < 4), "SISetCommand(): invalid channel.");
     __SIRegs[chan* 3] = command;
@@ -432,16 +399,10 @@ u32 SIGetCommand(s32 chan) {
     return __SIRegs[chan* 3];
 }
 
-/**
- * @note Match: 100%
- */
 void SITransferCommands(void) {
     __SIRegs[SI_STATUS_IDX] = SI_COMCSR_TCINT_MASK;
 }
 
-/**
- * @note Match: 100%
- */
 u32 SISetXY(u32 x, u32 y) {
     u32 poll;
     BOOL enabled;
@@ -461,9 +422,6 @@ u32 SISetXY(u32 x, u32 y) {
     return poll;
 }
 
-/**
- * @note Match: 100%
- */
 u32 SIEnablePolling(u32 poll) {
     BOOL enabled;
     u32 en;
@@ -489,9 +447,6 @@ u32 SIEnablePolling(u32 poll) {
     return poll;
 }
 
-/**
- * @note Match: 100%
- */
 u32 SIDisablePolling(u32 poll) {
     BOOL enabled;
 
@@ -511,9 +466,6 @@ u32 SIDisablePolling(u32 poll) {
     return poll;
 }
 
-/**
- * @note Match: 100%
- */
 static BOOL SIGetResponseRaw(s32 chan) {
     u32 sr;
 
@@ -528,9 +480,6 @@ static BOOL SIGetResponseRaw(s32 chan) {
     return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL SIGetResponse(s32 chan, void* data) {
     BOOL rc;
     BOOL enabled;
@@ -550,9 +499,6 @@ BOOL SIGetResponse(s32 chan, void* data) {
     return rc;
 }
 
-/**
- * @note Match: 100%
- */
 static void AlarmHandler(OSAlarm* alarm, OSContext* context) {
     s32 chan;
     SIPacket* packet;
@@ -570,9 +516,6 @@ static void AlarmHandler(OSAlarm* alarm, OSContext* context) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 BOOL SITransfer(s32 chan, void* output, u32 outputBytes, void* input, u32 inputBytes, 
                 SICallback callback, OSTime delay) {
     BOOL enabled;
@@ -628,9 +571,6 @@ static void CallTypeAndStatusCallback(s32 chan, u32 type) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 static void GetTypeCallback(s32 chan, u32 error, OSContext* context) {
     u32 type;
     u32 chanBit;
@@ -696,9 +636,6 @@ static void GetTypeCallback(s32 chan, u32 error, OSContext* context) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 u32 SIGetType(s32 chan) {
     static u32 cmdTypeAndStatus;
     BOOL enabled;
@@ -736,9 +673,6 @@ u32 SIGetType(s32 chan) {
     return type;
 }
 
-/**
- * @note Match: 100%
- */
 u32 SIGetTypeAsync(s32 chan, SITypeCallback callback) {
     BOOL enabled;
     u32 type;

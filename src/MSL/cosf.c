@@ -3,7 +3,6 @@
 /**
  * @note Address: 0x800FE9CC
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Thin f32-narrowing wrapper around cos().
  */

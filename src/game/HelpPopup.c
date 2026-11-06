@@ -117,7 +117,6 @@ static inline void AddGoodsListItems(PadTriggerPopupRecord *node, char **table, 
 /**
  * @note Address: 0x800BFC14
  * @note Size: 0x680
- * @note Match: 100%
  *
  * Allocates a help popup (AllocPadTriggerPopupRecord) and fills it for
  * `flags` (0-16): each kind picks a screen position, a style and a
@@ -314,7 +313,6 @@ tail:
 /**
  * @note Address: 0x800BF94C
  * @note Size: 0x2C8
- * @note Match: 100%
  *
  * The help popup's pad handler (its callback's op 2), in place of
  * UpdatePadTriggerPopupRecord's own handling. Wraps `elapsed` into
@@ -427,7 +425,6 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 100%
  *
  * The help popup's draw function (its callback's op 3, `textureId` being the
  * popup's texture). Draws the frame for `record->style` and each item's
@@ -559,7 +556,6 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
 /**
  * @note Address: 0x800BF0A8
  * @note Size: 0x54
- * @note Match: 100%
  *
  * The help popup's callback: op 3 draws it with DrawHelpPopup,
  * and op 2 forwards the pad buttons to HandleHelpPopupInput unless flags bits

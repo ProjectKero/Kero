@@ -30,9 +30,6 @@ static void __ARReadDMA(u32 mmem_addr, u32 aram_addr, u32 length);
 static void __ARChecksize(void);
 static void __ARClearArea(u32 start_addr, u32 length);
 
-/**
- * @note Match: 100%
- */
 ARQCallback ARRegisterDMACallback(ARQCallback callback) {
     ARQCallback old_callback;
     BOOL old;
@@ -54,9 +51,6 @@ u32 ARGetDMAStatus(void) {
     return val;
 }
 
-/**
- * @note Match: 100%
- */
 void ARStartDMA(u32 type, u32 mainmem_addr, u32 aram_addr, u32 length) {
     BOOL old;
 
@@ -110,9 +104,6 @@ BOOL ARCheckInit(void) {
     return __AR_init_flag;
 }
 
-/**
- * @note Match: 100%
- */
 u32 ARInit(u32* stack_index_addr, u32 num_entries) {
     BOOL old;
     u16 refresh;
@@ -151,16 +142,10 @@ void ARSetSize(void) {
 #endif
 }
 
-/**
- * @note Match: 100%
- */
 u32 ARGetBaseAddress(void) {
     return 0x4000;
 }
 
-/**
- * @note Match: 100%
- */
 u32 ARGetSize(void) {
     return __AR_Size;
 }
@@ -192,9 +177,6 @@ void ARClear(u32 flag) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 static void __ARHandler(__OSInterrupt exception, OSContext* context) {
     OSContext exceptionContext;
     u16 tmp;
@@ -265,9 +247,6 @@ static void __ARReadDMA(u32 mmem_addr, u32 aram_addr, u32 length) {
     __ARClearInterrupt();
 }
 
-/**
- * @note Match: 100%
- */
 static void __ARChecksize(void) {
     u8 test_data_pad[63];
     u8 dummy_data_pad[63];

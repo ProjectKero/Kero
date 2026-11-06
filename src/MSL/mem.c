@@ -1,8 +1,5 @@
 #include <MSL/mem_funcs.h>
 
-/**
- * @note Match: 100%
- */
 void* memmove(void* dst, const void* src, size_t n)
 {
     unsigned char* csrc;
@@ -49,9 +46,6 @@ void* memmove(void* dst, const void* src, size_t n)
     return dst;
 }
 
-/**
- * @note Match: 100%
- */
 void* memchr(const void* ptr, int ch, size_t count)
 {
     const unsigned char* p;
@@ -65,9 +59,6 @@ void* memchr(const void* ptr, int ch, size_t count)
     return 0;
 }
 
-/**
- * @note Match: 100%
- */
 void* __memrchr(const void* ptr, int ch, size_t count)
 {
     const unsigned char* p;
@@ -81,9 +72,6 @@ void* __memrchr(const void* ptr, int ch, size_t count)
     return 0;
 }
 
-/**
- * @note Match: 100%
- */
 int memcmp(const void* lhs, const void* rhs, size_t count)
 {
     const unsigned char* p1;

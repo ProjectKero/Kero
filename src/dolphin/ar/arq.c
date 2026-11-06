@@ -23,8 +23,8 @@ static ARQCallback __ARQCallbackHi;
 static ARQCallback __ARQCallbackLo;
 static u32 __ARQChunkSize;
 static BOOL __ARQ_init_flag;
-/* Only the request-removal functions use these, and the linker strips them;
- * defined last so the kept variables sit where retail's do. */
+/* Artificial: only the request-removal functions (never called by the game)
+ * use these; they are defined last for the data layout. */
 static ARQRequest* __ARQRequestQueueTemp;
 static ARQRequest* __ARQRequestTailTemp;
 
@@ -41,9 +41,6 @@ void __ARQPopTaskQueueHi(void) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void __ARQServiceQueueLo(void) {
     if (__ARQRequestPendingLo == 0 && __ARQRequestQueueLo) {
         __ARQRequestPendingLo = __ARQRequestQueueLo;
@@ -70,14 +67,8 @@ void __ARQServiceQueueLo(void) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void __ARQCallbackHack(u32 unused) {}
 
-/**
- * @note Match: 100%
- */
 void __ARQInterruptServiceRoutine() {
     if (__ARQCallbackHi) {
         __ARQCallbackHi((u32)__ARQRequestPendingHi);
@@ -111,9 +102,6 @@ void __ARQPushTempQueue(ARQRequest* task) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void ARQInit(void) {
     if (__ARQ_init_flag != TRUE) {
         OSRegisterVersion(__ARQVersion);
@@ -133,9 +121,6 @@ void ARQReset(void) {
     __ARQ_init_flag = FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 void ARQPostRequest(ARQRequest* request, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, ARQCallback callback) {
     BOOL level;
 

@@ -39,7 +39,6 @@
 /**
  * @note Address: 0x8004D280
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Copies the 3 floats at `vec` into the frog launcher's aim point
  * (extra data +0x54). Called by OpInitFrogLauncher.
@@ -54,7 +53,6 @@ void SetFrogLauncherAimPoint(Actor *actor, f32 *vec) {
 /**
  * @note Address: 0x8004D254
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Appends to g_aimArcBuffer (see include/game/AimArcBuffer.h):
  * writes `actor` into `actorEntries` and `time` into the parallel
@@ -120,7 +118,6 @@ static inline AnimationNodeState *PlaceLandingAtCurve(Vec *offset, AlignedMtx44 
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 100%
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -200,7 +197,6 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
 /**
  * @note Address: 0x8004CC7C
  * @note Size: 0x2DC
- * @note Match: 100%
  *
  * A pre-draw hook of the launcher curve's primitives. The rainbow's color
  * keyframes are reached through the curve's shape child's frame sequence
@@ -374,7 +370,6 @@ static inline void ThrowFrog(Actor *actor, Actor *frog, FrogLauncherExtraData *m
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 100%
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog

@@ -5,7 +5,6 @@
 /**
  * @note Address: 0x8006E3DC
  * @note Size: 0x64
- * @note Match: 100%
  */
 s32 GetOwnedItemCount(SaveSlotData *save, s32 item) {
     s32 count = save->itemCounts[item];

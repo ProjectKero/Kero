@@ -96,7 +96,6 @@ static inline BOOL IsInsidePolygon(Vec *normal, Vec *p, Vec **verts, s32 count) 
 /**
  * @note Address: 0x800CA1DC
  * @note Size: 0x70
- * @note Match: 100%
  *
  * AABB overlap test: `box` is a {min, max} pair. Used by
  * CollectGroundProbeLeavesInBox.
@@ -118,7 +117,6 @@ static inline f32 EdgeCrossXZ(Vec *pt, Vec *a, Vec *b) {
 /**
  * @note Address: 0x800CB8D8
  * @note Size: 0x98
- * @note Match: 100%
  *
  * Finds the ground plane under `point` (FindNearestOctreeNode). On
  * success, stores its height at `point` in `*outDist`, caches the plane
@@ -144,7 +142,6 @@ s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist) {
 /**
  * @note Address: 0x800CB860
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Finds the ground plane under `point` (FindNearestOctreeNode). On
  * success, copies it into the shared `g_octreeHitPlane` plane, caches its kind
@@ -171,7 +168,6 @@ Plane *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
 /**
  * @note Address: 0x800CB750
  * @note Size: 0x110
- * @note Match: 100%
  *
  * Finds, among the leaves listed from `leaves`, the ground plane whose
  * height at `ptA` (FindLeafGroundHeight) is closest to `ptA->y`. On
@@ -214,7 +210,6 @@ s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *
 /**
  * @note Address: 0x800CB3FC
  * @note Size: 0x354
- * @note Match: 100%
  *
  * Ground height under `point` within octree leaf `leaf`: finds the first
  * upward-facing triangle (then quad) of the leaf whose XZ projection
@@ -308,7 +303,6 @@ s32 FindLeafGroundHeight(OctreeNode *leaf, Vec *point, FoundNodeResult *out) {
 /**
  * @note Address: 0x800CAFAC
  * @note Size: 0x448
- * @note Match: 100%
  *
  * Finds the leaf node below `node` (via FindLeafGroundHeight) whose result is
  * closest in height to `point`, testing only children whose XZ extent
@@ -340,7 +334,6 @@ s32 FindNearestOctreeNode(OctreeNode *node, Vec *point, FoundNodeResult *out) {
 /**
  * @note Address: 0x800CAEE0
  * @note Size: 0xCC
- * @note Match: 100%
  *
  * Returns 1 if the segment `ptA`->`ptB` hits a face in one of the leaves
  * listed from `leaves` (FindSegmentFaceHitInLeaf, first hit wins), caching that face's
@@ -381,7 +374,6 @@ static inline void GetFaceVertexPositions(Vec * *verts, OctreeVertex *vertices, 
 /**
  * @note Address: 0x800CA310
  * @note Size: 0xBD0
- * @note Match: 100%
  *
  * Returns the first face of `leaf` (triangles, then quads) that the
  * segment from `ptA` along `delta` crosses from the front, storing the
@@ -491,7 +483,6 @@ OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec
 /**
  * @note Address: 0x800CA24C
  * @note Size: 0xC4
- * @note Match: 100%
  *
  * Returns the list of leaves below `root` overlapping the box spanned by
  * the two points `ptA` and `ptB`, in either order.
@@ -523,7 +514,6 @@ OctreeNode *CollectLeavesInBox(OctreeRoot *root, Vec *ptA, Vec *ptB) {
 /**
  * @note Address: 0x800C9F34
  * @note Size: 0x2A8
- * @note Match: 100%
  *
  * Pushes every leaf below `node` whose box overlaps `box` onto `*listHead`
  * (linked through `next`).
@@ -548,7 +538,6 @@ void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **list
 /**
  * @note Address: 0x800C99F0
  * @note Size: 0x544
- * @note Match: 100%
  *
  * Returns the face of `leaf` (triangles, then quads) nearest to `point`
  * whose plane distance beats |*outDist| and whose projection of `point`
@@ -604,7 +593,6 @@ OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
 /**
  * @note Address: 0x800C98EC
  * @note Size: 0x104
- * @note Match: 100%
  *
  * Finds the face nearest to `point` among the leaves listed from `leaves`
  * (FindNearestFaceInLeaf per leaf, smallest |distance| wins). Caches the winner's
@@ -643,7 +631,6 @@ Plane *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point
 /**
  * @note Address: 0x800C98C0
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Sets GQR6, then culls the octree.
  *
@@ -695,7 +682,6 @@ static inline void GetNodeBoxCorners(OctreeNode *node, f32 corners[8][3]) {
 /**
  * @note Address: 0x800C97C8
  * @note Size: 0xF8
- * @note Match: 100%
  *
  * Classifies `node`'s box against `planeCount` clip planes by outcode-
  * testing its 8 corners: 1 if every corner is inside every plane, -1 if
@@ -771,7 +757,6 @@ static inline void LerpClipVertex(register ClipVertex *dst, register ClipVertex 
 /**
  * @note Address: 0x800C9674
  * @note Size: 0x154
- * @note Match: 100%
  *
  * Sutherland-Hodgman clip of the `count`-vertex polygon `in` against one
  * plane, keeping the side where dot(pos, normal) + d >= 0. Crossing edges
@@ -822,7 +807,6 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
 /**
  * @note Address: 0x800C91EC
  * @note Size: 0x488
- * @note Match: 100%
  *
  * Appends every face of leaf `node` that is at least partly inside all
  * `planeCount` planes to `out`, as a vertex count followed by the face's
@@ -966,7 +950,6 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
 /**
  * @note Address: 0x800C7AFC
  * @note Size: 0x16F0
- * @note Match: 100%
  *
  * Appends the visible faces of every leaf below `node` whose box is not
  * fully outside the planes.
@@ -1007,7 +990,6 @@ void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Indexe
 /**
  * @note Address: 0x800C7A3C
  * @note Size: 0xC0
- * @note Match: 100%
  *
  * Moves a sphere of `radius` from `pos` by `move` through the octree below
  * `root`. If it ends up penetrating any faces, stores the summed push out
@@ -1039,7 +1021,6 @@ static inline void RebaseQuadFrame(Vec *p, Vec *e1, Vec *e2, Vec *v0, Vec *v1, V
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 100%
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and
@@ -1146,7 +1127,6 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
 /**
  * @note Address: 0x800C711C
  * @note Size: 0x3AC
- * @note Match: 100%
  *
  * Returns the OR of PushSphereOutOfLeafFaces over every leaf below `node`
  * whose box overlaps the sphere at the query's end point.
@@ -1188,7 +1168,6 @@ f32 g_markerDecalCorners[20] = {
 /**
  * @note Address: 0x800C6F68
  * @note Size: 0x1B4
- * @note Match: 100%
  *
  * Appends a new decal to the octree root `octree`'s fixed-capacity (64)
  * `decals` array - a NO-OP if already full. Looks up the actor `actor`'s

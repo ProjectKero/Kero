@@ -1,6 +1,4 @@
-/* wcstombs follows smstrikers-decomp's MSL mbstring.c. wctomb is defined
- * first because retail emits wcstombs first (this library inlines deferred,
- * which emits functions in reverse definition order). */
+
 #include <MSL/ansi_files.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,9 +6,6 @@
 int wctomb(char* s, wchar_t wchar);
 
 #pragma dont_inline on
-/**
- * @note Match: 100%
- */
 int wctomb(char* s, wchar_t wchar)
 {
     int number_of_bytes;
@@ -46,9 +41,6 @@ int wctomb(char* s, wchar_t wchar)
 }
 #pragma dont_inline reset
 
-/**
- * @note Match: 100%
- */
 size_t wcstombs(char* s, const wchar_t* pwcs, size_t n)
 {
     int chars_written = 0;
@@ -65,9 +57,7 @@ size_t wcstombs(char* s, const wchar_t* pwcs, size_t n)
             *(s + chars_written) = '\0';
             break;
         } else {
-            /* The comma expression changes nothing but register allocation:
-             * it gives retail's r30/r31 assignment for chars_written/result,
-             * which no plain form of this statement reproduces. */
+            /* Artificial: comma expression, kept for register allocation. */
             result = (0, wctomb(temp, *source++));
             if ((chars_written + result) <= n) {
                 strncpy(s + chars_written, temp, result);

@@ -203,7 +203,6 @@ static inline BOOL LegHitsFaceMesh(Vec *start, Vec *end, Mtx44Ptr toMesh, ShapeF
 /**
  * @note Address: 0x80041A14
  * @note Size: 0xF4
- * @note Match: 100%
  *
  * The inverse of CalcProjectileRange: the launch speed that carries a
  * projectile `range` at `angle`, `sqrt(g * range * divisor / sin(2 * -angle))`.
@@ -229,7 +228,6 @@ f32 CalcProjectileSpeed(f32 range, f32 angle, f32 divisor) {
 /**
  * @note Address: 0x80041998
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * The classic projectile range formula `R = v^2 * sin(2*theta) / g`
  * (here expressed as `2*v^2*sin(-theta)*cos(-theta) / (g*divisor)`,
@@ -273,7 +271,6 @@ static inline void EndSweepPath(MotionSweep *sweep) {
 /**
  * @note Address: 0x80041610
  * @note Size: 0x388
- * @note Match: 100%
  *
  * The arc starts at the sweep's origin with the heading tipped up by `angle`
  * (about the horizontal axis across it) at `speed`. Each step moves it by
@@ -378,7 +375,6 @@ static inline s32 StepCrossesPlane(Plane *plane, Vec *to, Vec *from) {
 /**
  * @note Address: 0x80040FEC
  * @note Size: 0x624
- * @note Match: 100%
  *
  * Launches the arc as FindProjectileGroundHits does (heading tipped up by
  * `angle`, `speed`, gravity and the sideways acceleration), plus the extra
@@ -529,7 +525,6 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 /**
  * @note Address: 0x80040A14
  * @note Size: 0x5D8
- * @note Match: 100%
  *
  * Whether `node` touches the part of the swept path that lies beside it. The
  * node's box corners are taken into the query's frame (the node's
@@ -646,7 +641,6 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
 /**
  * @note Address: 0x80040644
  * @note Size: 0x3D0
- * @note Match: 100%
  *
  * Builds g_sweepQuery for the part of `path` from `first`: its frame has the
  * horizontal direction from the first point to the last as axes[2], up as
@@ -756,7 +750,6 @@ static inline f32 SquareMagVec(register Vec *v) {
 /**
  * @note Address: 0x800403BC
  * @note Size: 0x288
- * @note Match: 100%
  *
  * Intersects the segment with the polygon's plane: it must head into the
  * front (a segment that is parallel, or leaves the front, misses) and reach
@@ -846,7 +839,6 @@ s32 SegmentHitsPolygon(Segment *segment, s32 count, Vec *vertices, Vec *normal) 
 /**
  * @note Address: 0x800401F4
  * @note Size: 0x1C8
- * @note Match: 100%
  *
  * Narrows the range [*lo, *hi] of the points of `path` to the part whose
  * heights (y) reach between `a` and `b` (a <= b). When the first is below
@@ -921,7 +913,6 @@ BOOL NarrowSortedRange(Vec *path, s32 *lo, s32 *hi, f32 a, f32 b) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 100%
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at
@@ -985,7 +976,7 @@ s32 CollectNodeSweepContacts(SweepQuery *query, void *item, Vec *path, s32 count
     if (NarrowSortedRange(path, &first, &last, lowest, highest) == 0) {
         return 0;
     }
-    /* Inline copy of GetActorShape: calling it changes this function's code. */
+    /* Artificial: GetActorShape written out, kept for code generation. */
     shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
     BuildNodeWorldToLocalMtx(mtx.m, node);
     if (first < apexStep && apexStep > last) {
@@ -1029,7 +1020,6 @@ s32 CollectNodeSweepContacts(SweepQuery *query, void *item, Vec *path, s32 count
 /**
  * @note Address: 0x8003F12C
  * @note Size: 0x10
- * @note Match: 100%
  *
  * qsort comparator for the contacts of a motion sweep (CollectSweepHits): orders
  * them by their first field.
@@ -1046,7 +1036,6 @@ static inline ActorPool *SceneActorPool(void) {
 /**
  * @note Address: 0x8003ED64
  * @note Size: 0x3C8
- * @note Match: 100%
  *
  * Collects what the sweep along `sweep->path` hits. Clears the contact mark
  * (0x80000) on every live pool node of type above 2, has CollectSweepPathNodes find
@@ -1105,7 +1094,6 @@ static inline void StepAimRibbonFarEdge(Vec *pos, Vec *perp, Vec *cur) {
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 100%
  *
  * Draws the rainbow shot-aiming preview ribbon through the points of
  * `sweep->path`, called each frame by the three level-state updates while

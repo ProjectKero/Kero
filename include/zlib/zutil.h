@@ -73,7 +73,7 @@ extern const char *z_errmsg[10]; /* indexed by 2-zlib_error */
         /* target dependencies */
 
 #ifndef OS_CODE
-#  define OS_CODE  0x03  /* assume Unix (matches real zutil.h's fallback) */
+#  define OS_CODE  0x03  /* assume Unix */
 #endif
 
 #ifndef F_OPEN

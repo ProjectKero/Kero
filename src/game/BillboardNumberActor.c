@@ -172,7 +172,6 @@ static inline void DrawGlyphQuad(u8 *quad, GlyphUVRect *rect) {
 /**
  * @note Address: 0x80062804
  * @note Size: 0xA8
- * @note Match: 100%
  *
  * Fills a new bonus bubble's extra data: random points (0 to 70 in tens),
  * the position and scale it wobbles around, waiting state; then gives the
@@ -193,7 +192,6 @@ void InitBonusBubble(Actor *node) {
 /**
  * @note Address: 0x800627BC
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Brings a popped bonus bubble back (waiting, visible and solid again),
  * unless it is a one-shot bubble that has been popped (mode 0x30).
@@ -212,7 +210,6 @@ void ResetBonusBubble(Actor *actor) {
 /**
  * @note Address: 0x800627B0
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Sets what the bonus bubble awards (OpSetBonusBubblePoints).
  */
@@ -224,7 +221,6 @@ void SetBonusBubblePoints(Actor *actor, s32 value) {
 /**
  * @note Address: 0x8006279C
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Whether the bonus bubble is still waiting to be popped.
  */
@@ -236,7 +232,6 @@ BOOL IsBonusBubbleUnpopped(Actor *actor) {
 /**
  * @note Address: 0x800624E0
  * @note Size: 0x2BC
- * @note Match: 100%
  *
  * The tick of a bonus bubble. While it waits (BONUS_BUBBLE_WAITING) it
  * wobbles: unless BONUS_BUBBLE_MODE_STILL is set the position, and always
@@ -327,7 +322,6 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80062460
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Called once per frame from UpdateLevelState: rebuilds g_rotatingTexMtx as a
  * Z rotation by 0.2 * g_scene->elapsedTime.
@@ -351,7 +345,6 @@ void UpdateRotatingTexMatrix(void) {
 /**
  * @note Address: 0x80062350
  * @note Size: 0x110
- * @note Match: 100%
  *
  * Pops a bonus bubble that is still waiting. A multiplier bubble raises the
  * level's combo to (combo + 1) * points - 1 (at most 3) and scores nothing;
@@ -406,7 +399,6 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80062300
  * @note Size: 0x50
- * @note Match: 100%
  *
  * Calls SetChannelMtx(RS_MTX_TEX_FIRST, g_rotatingTexMtx) (whatever that shared matrix
  * currently holds), marks texture slot 0 in g_renderState.texMtxSlotMask
@@ -426,7 +418,6 @@ BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
 /**
  * @note Address: 0x80062174
  * @note Size: 0x18C
- * @note Match: 100%
  *
  * Unless level flag 0x800 is set, and only when `node`'s box is at least
  * partly in view: queues the first primitive of `node`'s shape for depth
@@ -474,7 +465,6 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
 /**
  * @note Address: 0x80062008
  * @note Size: 0x16C
- * @note Match: 100%
  *
  * Draw callback of a bonus bubble: loads the node's model matrix (position, plus its scale when it has one) and, unless
  * its `state` is 1, draws it through DrawShapePrimitiveSeparateUvs. When
@@ -520,7 +510,6 @@ void DrawBonusBubble(Actor *node, void *item) {
 /**
  * @note Address: 0x80061DAC
  * @note Size: 0x25C
- * @note Match: 100%
  *
  * Draws the shape primitive `item` of `node` with separate texture
  * coordinate arrays and no vertex colors (the layout of DrawShapePrimitive's
@@ -585,7 +574,6 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
 /**
  * @note Address: 0x800619FC
  * @note Size: 0x3B0
- * @note Match: 100%
  *
  * Draw callback of a billboard number node's queued primitive (queued by
  * DrawBillboardNode): sets the channel matrix to face the camera (or, with
@@ -670,7 +658,6 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
 /**
  * @note Address: 0x80061338
  * @note Size: 0x6C4
- * @note Match: 100%
  *
  * Draws a billboard number node's value as glyph quads. With
  * BILLBOARD_NUMBER_GLYPH it is a single glyph after a tilted plus sign (a
@@ -751,7 +738,6 @@ void DrawBillboardNumber(BillboardNumber *number) {
 /**
  * @note Address: 0x80060F38
  * @note Size: 0x400
- * @note Match: 100%
  *
  * Draws `value` (a sign and two digits below 100, else a sign and three) as
  * glyph quads from the level's positive number texture, faded by `alpha`

@@ -37,8 +37,7 @@ s32 SaveSlotPhaseProbeCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapsed
 s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel);
 
-/* Real 1-arg signature (SaveSlotSelectState, .text:0x8009D3E4) -
- * `elapsedFrames` real catch-up-frame count, same convention as
+/* `elapsedFrames` is the catch-up frame count, same convention as
  * UpdateShopState/UpdateWorldHubState. */
 void UpdateSaveSlotSelectState(s32 elapsedFrames);
 

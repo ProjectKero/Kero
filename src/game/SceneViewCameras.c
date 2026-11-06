@@ -101,7 +101,6 @@ static inline void StartFollowLook(SceneView *view, Actor *target, f32 height) {
 /**
  * @note Address: 0x800BEB8C
  * @note Size: 0xC4
- * @note Match: 100%
  *
  * Gives `dst` the camera (eye and axes) and the look target of `src`, starts
  * its follow point (lookTargetStart) at `src`'s eye, and re-aims the camera
@@ -121,7 +120,6 @@ void CopySceneViewCamera(SceneView *dst, SceneView *src) {
 /**
  * @note Address: 0x800BEB88
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing.
  */
@@ -131,7 +129,6 @@ void UpdateSceneViewIdle(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BE6BC
  * @note Size: 0x4CC
- * @note Match: 100%
  *
  * Camera modes 1 and 17 (entries 1 and 17 of the status table): an orbit
  * camera behind the followed actor. Each step it
@@ -236,7 +233,6 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BE6B8
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Camera status 2 (overhead): no per-frame update.
  */
@@ -246,7 +242,6 @@ void UpdateSceneViewOverhead(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BE478
  * @note Size: 0x240
- * @note Match: 100%
  *
  * Camera mode 3 (entry 3 of the status table): a spring between the eye and
  * eyeGoal. When the eye is farther than a hair from the goal, it moves
@@ -301,7 +296,6 @@ void UpdateSceneViewSpringFollow(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BE398
  * @note Size: 0xE0
- * @note Match: 100%
  *
  * Camera mode 4 (entry 4 of the status table): the same easing as mode 5
  * (UpdateFollowSceneViewCamera) without its angle limit. The goal is the
@@ -328,7 +322,6 @@ void UpdateSceneViewChaseTarget(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BE17C
  * @note Size: 0x21C
- * @note Match: 100%
  *
  * Camera mode 5 of the scene view (entry 5 of the status table): a camera
  * that keeps its eye still and turns to follow an actor. The goal is the
@@ -375,7 +368,6 @@ void UpdateFollowSceneViewCamera(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BE088
  * @note Size: 0xF4
- * @note Match: 100%
  *
  * Camera mode 7 (entry 7 of the status table): puts the eye at the followed
  * actor's position plus the target offset, plus `sideAxis` scaled by the
@@ -406,7 +398,6 @@ void UpdateSceneViewFacingUp(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BDFC0
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * Camera mode 8 (entry 8 of the status table): puts the eye `sideDistance`
  * along `sideAxis` (turned by the actor's level heading basis) from the
@@ -430,7 +421,6 @@ void UpdateSceneViewSideOrbit(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BDF60
  * @note Size: 0x60
- * @note Match: 100%
  *
  * For a view following an actor: puts the look target at the actor's
  * position plus the view's target offset and re-aims the camera at it.
@@ -445,7 +435,6 @@ void UpdateSceneViewLookAtTarget(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BDE9C
  * @note Size: 0xC4
- * @note Match: 100%
  *
  * Camera mode 10 (entry 10 of the status table): with a followed actor, the
  * look target is its position plus the view's target offset; the camera
@@ -467,7 +456,6 @@ void UpdateSceneViewSideLook(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BDDA4
  * @note Size: 0xF8
- * @note Match: 100%
  *
  * Camera mode 14 (entry 14 of the status table): a transition. The view's
  * clock runs on by `dt`; its progress through the duration (1 once it is
@@ -505,7 +493,6 @@ void UpdateSceneViewTransition(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BDD28
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Iterates `scene`'s own 4 player-slot widget sub-records
  * (`+0x70`, stride 0x3A0 - the same layout InitScene's
@@ -527,7 +514,6 @@ void UpdateSceneViews(Scene *scene) {
 /**
  * @note Address: 0x800BDCAC
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Runs `view`'s camera updater (g_sceneViewUpdaters, by its status)
  * `frames` times at 1/30 s a step, fast-forwarding the camera. Callers
@@ -545,7 +531,6 @@ void StepSceneViewFrames(SceneView *view, s32 frames) {
 /**
  * @note Address: 0x800BDC60
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Makes the scene view `actor` follow the actor `srcVec`: stores it as
  * followTarget and `{f1,f2,f3}` as targetOffset, then sets lookTarget to
@@ -568,7 +553,6 @@ void SetSceneViewFollowTarget(SceneView *actor, void *srcVec, f32 f1, f32 f2, f3
 /**
  * @note Address: 0x800BDC50
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Sets `dst` to (x, y, z). Every caller places a scene view's camera eye.
  */
@@ -581,7 +565,6 @@ void SetVec3(Vec *dst, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x800BDAA8
  * @note Size: 0x1A8
- * @note Match: 100%
  *
  * Places the view's camera behind its followed actor, looking along
  * `direction` tilted by the view's pitch (goalPitch), at the follow distance
@@ -613,7 +596,6 @@ void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed) {
 /**
  * @note Address: 0x800BDA6C
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Resets `view`'s orbit tuning: no follow target, 3.8 away, pitched 10
  * degrees down, default spring.
@@ -633,7 +615,6 @@ void ResetSceneViewOrbit(SceneView *view) {
 /**
  * @note Address: 0x800BD990
  * @note Size: 0xDC
- * @note Match: 100%
  *
  * Points `view` straight down from `height` above `pos` (its x and z),
  * with `heading` (normalised) as the screen's up direction, and switches it
@@ -659,7 +640,6 @@ void StartSceneViewOverhead(SceneView *view, Vec *pos, Vec *heading, f32 height)
 /**
  * @note Address: 0x800BD73C
  * @note Size: 0x1F4
- * @note Match: 100%
  *
  * Puts `view` on the chase of the arc in `sweep` (the shot record at
  * ctx+0x300): camera status 3. Unless `keepEye` is set it first moves the
@@ -717,7 +697,6 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
 /**
  * @note Address: 0x800BD6A8
  * @note Size: 0x94
- * @note Match: 100%
  *
  * Moves the arc chase's goals along the arc: `t` = arcApexTime *
  * arcProgress seconds in, the eye goal is anchorEye plus arcDir scaled by
@@ -743,7 +722,6 @@ void SetArcChaseGoals(SceneView *view, MotionSweep *sweep) {
 /**
  * @note Address: 0x800BD57C
  * @note Size: 0x12C
- * @note Match: 100%
  *
  * Places the eye of a view that follows an actor at `distance` from the
  * actor's position plus the view's target offset, in the direction given by
@@ -782,7 +760,6 @@ void PlaceFollowViewEye(SceneView *view, f32 yaw, f32 pitch, f32 distance) {
 /**
  * @note Address: 0x800BCF70
  * @note Size: 0x60C
- * @note Match: 100%
  *
  * Starts one of the camera shots that follow a reaction (attract mode's and
  * stroke play's flight reactions, a hit that sends `target` flying): the view
@@ -892,7 +869,6 @@ void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 sh
 /**
  * @note Address: 0x800BCD38
  * @note Size: 0x238
- * @note Match: 100%
  *
  * Starts scene view status 9 on `target`: the view follows it with no
  * offset, then the eye is put 1.5 units from it along a direction turned 30
@@ -936,7 +912,6 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
 /**
  * @note Address: 0x800BCC38
  * @note Size: 0x100
- * @note Match: 100%
  *
  * Unless `view` is already following (status 1), points it at `target`:
  * the look target sits 0.2f above the target's position, or on
@@ -965,7 +940,6 @@ void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {
 /**
  * @note Address: 0x800BCBF8
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Switches `view` to the close orbit camera (status 17,
  * UpdateSceneViewOrbitFollow) around `target`: 1.5 away, pitched 30
@@ -983,7 +957,6 @@ void StartSceneViewCloseOrbit(SceneView *view, Actor *target) {
 /**
  * @note Address: 0x800BCB44
  * @note Size: 0xB0
- * @note Match: 100%
  *
  * Starts a status 14 transition of `view`: over `duration` seconds the
  * eye moves from where it is to `eye` and the orientation turns from the

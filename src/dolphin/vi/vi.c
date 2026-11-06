@@ -187,9 +187,6 @@ static BOOL VISetRegs(void)
 	return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 static void __VIRetraceHandler(__OSInterrupt interrupt, OSContext* context)
 {
 	OSContext exceptionContext;
@@ -272,9 +269,6 @@ VIRetraceCallback VISetPreRetraceCallback(VIRetraceCallback callback)
 	return oldCallback;
 }
 
-/**
- * @note Match: 100%
- */
 VIRetraceCallback VISetPostRetraceCallback(VIRetraceCallback callback)
 {
 	int interrupt;
@@ -289,9 +283,6 @@ VIRetraceCallback VISetPostRetraceCallback(VIRetraceCallback callback)
 	return oldCallback;
 }
 
-/**
- * @note Match: 100%
- */
 static VITimingInfo* getTiming(VITVMode mode)
 {
 	switch (mode) {
@@ -334,9 +325,6 @@ static VITimingInfo* getTiming(VITVMode mode)
 	return NULL;
 }
 
-/**
- * @note Match: 100%
- */
 void __VIInit(VITVMode mode)
 {
 	VITimingInfo* tm;
@@ -427,9 +415,6 @@ static void ImportAdjustingValues(void)
 	__OSUnlockSram(FALSE);
 }
 
-/**
- * @note Match: 100%
- */
 void VIInit(void)
 {
 	u16 dspCfg;
@@ -526,9 +511,6 @@ void VIInit(void)
 	__OSUnmaskInterrupts((0x80000000u >> (24)));
 }
 
-/**
- * @note Match: 100%
- */
 void VIWaitForRetrace(void)
 {
 	int interrupt;
@@ -631,9 +613,6 @@ static void calcFbbs(u32 bufAddr, u16 panPosX, u16 panPosY, u8 wordPerLine, VIXF
 	*bfbb = ToPhysical(*bfbb);
 }
 
-/**
- * @note Match: 100%
- */
 static void setFbbRegs(VIPositionInfo* hv, u32* tfbb, u32* bfbb, u32* rtfbb, u32* rbfbb)
 {
 	u32 shifted;
@@ -706,9 +685,6 @@ static void setHorizontalRegs(VITimingInfo* tm, u16 dispPosX, u16 dispSizeX)
 	changed |= VI_BITMASK(VI_HORIZ_TIMING_1L);
 }
 
-/**
- * @note Match: 100%
- */
 static void setVerticalRegs(u16 dispPosY, u16 dispSizeY, u8 equ, u16 acv, u16 prbOdd, u16 prbEven, u16 psbOdd, u16 psbEven, BOOL black)
 {
 	u16 actualPrbOdd, actualPrbEven, actualPsbOdd, actualPsbEven, actualAcv, c, d;
@@ -775,9 +751,6 @@ static void PrintDebugPalCaution(void)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 void VIConfigure(const GXRenderModeObj* obj)
 {
 	VITimingInfo* tm;
@@ -901,9 +874,6 @@ void VIConfigure(const GXRenderModeObj* obj)
 	OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 void VIConfigurePan(u16 panPosX, u16 panPosY, u16 panSizeX, u16 panSizeY)
 {
 	BOOL enabled;
@@ -931,9 +901,6 @@ void VIConfigurePan(u16 panPosX, u16 panPosY, u16 panSizeX, u16 panSizeY)
 	OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 void VIFlush(void)
 {
 	BOOL enabled;
@@ -956,9 +923,6 @@ void VIFlush(void)
 	OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 void VISetNextFrameBuffer(void* fb)
 {
 	BOOL enabled   = OSDisableInterrupts();
@@ -973,9 +937,6 @@ void* VIGetCurrentFrameBuffer(void)
 	return (void*)CurrBufAddr;
 }
 
-/**
- * @note Match: 100%
- */
 void VISetBlack(BOOL isBlack)
 {
 	int interrupt;
@@ -989,17 +950,11 @@ void VISetBlack(BOOL isBlack)
 	OSRestoreInterrupts(interrupt);
 }
 
-/**
- * @note Match: 100%
- */
 u32 VIGetRetraceCount(void)
 {
 	return retraceCount;
 }
 
-/**
- * @note Match: 100%
- */
 static void GetCurrentDisplayPosition(u32* hct, u32* vct)
 {
 	u32 hcount, vcount0, vcount;
@@ -1023,17 +978,11 @@ static u32 getCurrentHalfLine(void)
 	return ((vcount - 1) << 1) + ((hcount - 1) / CurrTiming->hlw);
 }
 
-/**
- * @note Match: 100%
- */
 static u32 getCurrentFieldEvenOdd()
 {
 	return (getCurrentHalfLine() < CurrTiming->numHalfLines) ? 1 : 0;
 }
 
-/**
- * @note Match: 100%
- */
 u32 VIGetNextField(void)
 {
 	u32 nextField;
@@ -1045,9 +994,6 @@ u32 VIGetNextField(void)
 	return nextField ^ (HorVer.adjDispPosY & 1);
 }
 
-/**
- * @note Match: 100%
- */
 u32 VIGetCurrentLine(void)
 {
 	u32 line;
@@ -1066,9 +1012,6 @@ u32 VIGetCurrentLine(void)
 	return (line >> 1);
 }
 
-/**
- * @note Match: 100%
- */
 u32 VIGetTvFormat(void)
 {
 	u32 fmt;
@@ -1107,9 +1050,6 @@ u32 VIGetDTVStatus(void)
 	return (stat & 1);
 }
 
-/**
- * @note Match: 100%
- */
 void __VIDisplayPositionToXY(u32 hcount, u32 vcount, s16* x, s16* y)
 {
 	u32 halfLine = ((vcount - 1) << 1) + ((hcount - 1) / CurrTiming->hlw);
@@ -1170,9 +1110,6 @@ void __VIDisplayPositionToXY(u32 hcount, u32 vcount, s16* x, s16* y)
 	*x = (s16)(hcount - 1);
 }
 
-/**
- * @note Match: 100%
- */
 void __VIGetCurrentPosition(s16* x, s16* y)
 {
 	u32 h, v;

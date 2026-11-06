@@ -6,7 +6,6 @@
 /**
  * @note Address: 0x80141890
  * @note Size: 0x118
- * @note Match: 100%
  *
  * Converts RGBA to `hsva` (each 0..1); the inverse of HsvToRgb.
  */
@@ -55,7 +54,6 @@ void RgbToHsv(f32 *hsva, f32 *rgba) {
 /**
  * @note Address: 0x80141740
  * @note Size: 0x150
- * @note Match: 100%
  *
  * Converts `hsva` (hue, saturation, value and alpha, each 0..1) to RGBA.
  */

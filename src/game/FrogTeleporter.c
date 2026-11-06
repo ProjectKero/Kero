@@ -45,7 +45,6 @@
 /**
  * @note Address: 0x80051DF4
  * @note Size: 0x148
- * @note Match: 100%
  *
  * Sets up a type 0x12 actor: allocates its extra data, clears its counters,
  * stores the two ints and two floats it is given and starts its fade
@@ -103,7 +102,6 @@ Actor *InitFrogTeleporter(Actor *actor, Actor *launchPad, s32 eventIndex, f32 ta
 /**
  * @note Address: 0x80051DE0
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1E pause counter. Pairs with ResumeFrogTeleporter;
  * reached through g_keroNatives.
@@ -116,7 +114,6 @@ void PauseFrogTeleporter(Actor *actor) {
 /**
  * @note Address: 0x80051DCC
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1E pause counter. Pairs with PauseFrogTeleporter;
  * reached through g_keroNatives.
@@ -129,7 +126,6 @@ void ResumeFrogTeleporter(Actor *actor) {
 /**
  * @note Address: 0x80051B8C
  * @note Size: 0x240
- * @note Match: 100%
  *
  * One tick of the Frog Teleporter's inward spiral around `anchor`. Advances the
  * spiral's progress (+0x38) by an eased step; when it reaches its limit the
@@ -190,7 +186,6 @@ static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind);
 /**
  * @note Address: 0x80051824
  * @note Size: 0x368
- * @note Match: 100%
  *
  * The launch step of the teleporter: puts the frog on the teleporter (a little above it) and
  * flings it toward the target. The throw direction is the flat direction to
@@ -404,7 +399,6 @@ static inline void TickFrogTeleporterCooldown(Scene *scene, Actor *actor, FrogTe
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 100%
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
@@ -452,7 +446,6 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800512A8
  * @note Size: 0x28
- * @note Match: 100%
  *
  * The Frog Teleporter's hit handler (DispatchActorHit; it reads only the target, so
  * OpHitFrogTeleporter calls it with no mover): arms the teleporter (TickFrogTeleporter takes the
@@ -471,7 +464,6 @@ s32 HitFrogTeleporter(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8005128C
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Sets the Frog Teleporter's launch speed and launch angle; the angle is given in
  * degrees and stored negated, in radians.
@@ -487,7 +479,6 @@ void SetFrogTeleporterLaunch(Actor *actor, f32 speed, f32 angle) {
 /**
  * @note Address: 0x8005126C
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Writes ctx's own extra-data buffer at +0x6C/+0x70/+0x74: pitch
  * (degrees->radians), a value stored verbatim, and yaw (degrees->radians).
@@ -522,7 +513,6 @@ static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind) {
 /**
  * @note Address: 0x80051260
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Stores a f32 into the actor's own extra-data buffer at +0x68.
  */
@@ -534,7 +524,6 @@ void SetFrogTeleporterOrbitRadius(Actor *actor, f32 value) {
 /**
  * @note Address: 0x800511C8
  * @note Size: 0x98
- * @note Match: 100%
  *
  * Gives the Frog Teleporter `actor` four scene textures, from the g_actorTable
  * entries (1-based) in `textureSlots`, and records `owner`. If `owner` has
@@ -578,7 +567,6 @@ static inline s32 SharedStopTeleportEntryParticles(void *ctx) {
 /**
  * @note Address: 0x80051194
  * @note Size: 0x34
- * @note Match: 100%
  *
  * StartFollowLimitTimer stop callback for the burst spawned when the frog
  * enters the teleporter: pauses the particle task of its child (PARTICLE_TASK_PAUSED) so it spawns no more.
@@ -610,7 +598,6 @@ static inline s32 SharedAreTeleportEntryParticlesDone(void *ctx) {
 /**
  * @note Address: 0x8005115C
  * @note Size: 0x38
- * @note Match: 100%
  *
  * StartFollowLimitTimer done callback for the burst spawned when the frog
  * enters the teleporter: whether its child's particle task has no live particles left (TRUE when there is no
@@ -626,7 +613,6 @@ s32 AreTeleportEntryParticlesDone(void *ctx) {
 /**
  * @note Address: 0x80051128
  * @note Size: 0x34
- * @note Match: 100%
  *
  * StartFollowLimitTimer stop callback for a teleport marker: pauses the
  * particle task of its child (PARTICLE_TASK_PAUSED) so it spawns no more.
@@ -642,7 +628,6 @@ s32 StopTeleportMarkerParticles(void *ctx) {
 /**
  * @note Address: 0x800510F0
  * @note Size: 0x38
- * @note Match: 100%
  *
  * StartFollowLimitTimer done callback for a teleport marker: whether its
  * child's particle task has no live particles left (TRUE when there is no
@@ -658,7 +643,6 @@ s32 AreTeleportMarkerParticlesDone(void *ctx) {
 /**
  * @note Address: 0x800510BC
  * @note Size: 0x34
- * @note Match: 100%
  *
  * StartFollowLimitTimer stop callback for the teleporter's follower: pauses the
  * particle task of its child (PARTICLE_TASK_PAUSED) so it spawns no more.
@@ -674,7 +658,6 @@ s32 StopTeleporterFollowerParticles(void *ctx) {
 /**
  * @note Address: 0x80051084
  * @note Size: 0x38
- * @note Match: 100%
  *
  * StartFollowLimitTimer done callback for the teleporter's follower: whether its
  * child's particle task has no live particles left (TRUE when there is no
@@ -690,7 +673,6 @@ s32 AreTeleporterFollowerParticlesDone(void *ctx) {
 /**
  * @note Address: 0x80050F90
  * @note Size: 0xF4
- * @note Match: 100%
  *
  * Fills `particle`'s own 8 f32 fields (+0x40/+0x44/+0x48/+0x4C = 3 fade
  * thresholds + a fixed "hold" level, +0x50/+0x54/+0x58/+0x5C = 3 zeros +
@@ -728,7 +710,6 @@ void SetSplashParticleFade(Actor *actor, TaskParticle *particle, f32 rate) {
 /**
  * @note Address: 0x80050F5C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Accumulates a 2D delta from `origin`'s own +0x38/+0x40 (an x/z-style
  * position pair) against `point`'s own +0x0/+0x8 fields into `out`'s own
@@ -777,7 +758,6 @@ static inline s32 SetColorQuadBlendState(ParticleEmitter *task) {
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C
- * @note Match: 100%
  *
  * Draw callback of a ParticleEmitter whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's

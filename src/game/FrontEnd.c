@@ -379,7 +379,6 @@ static inline void DrawLanguageSelectBackground(FrontEndState *item) {
 /**
  * @note Address: 0x80025A30
  * @note Size: 0x130
- * @note Match: 100%
  *
  * GAME_STATE_FRONT_END (0)'s init handler - see game/GameStates.c's
  * dispatch table. Clears g_levelTransitionParams entirely (the
@@ -422,7 +421,6 @@ void InitFrontEndState(void) {
 /**
  * @note Address: 0x8002599C
  * @note Size: 0x94
- * @note Match: 100%
  *
  * GAME_STATE_FRONT_END (0)'s exit handler: clears pad slot 1's
  * flags, mutes the ambient sound channel, releases helpOverlayHandle via
@@ -445,7 +443,6 @@ void ExitFrontEndState(void) {
 /**
  * @note Address: 0x80025874
  * @note Size: 0x128
- * @note Match: 100%
  *
  * FRONT_END_PHASE_ENTRY of g_frontEndPhaseHandlers - the front end's
  * "entry" phase, the first phase InitFrontEndState sets.
@@ -515,7 +512,6 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
 /**
  * @note Address: 0x80024D28
  * @note Size: 0xB4C
- * @note Match: 100%
  *
  * State 0 (GAME_STATE_FRONT_END)'s update. Runs the current phase's
  * handler from g_frontEndPhaseHandlers `tickCount`
@@ -657,7 +653,6 @@ void UpdateFrontEndState(s32 tickCount) {
 /**
  * @note Address: 0x80024C5C
  * @note Size: 0xCC
- * @note Match: 100%
  *
  * GameBoot's BOOT_STAGE_SPLASH_EXIT handler: starts the
  * full-screen fade from opaque to transparent black on g_screenFadeOverlay
@@ -676,7 +671,6 @@ void StartBootSplashExitFade(void) {
 /**
  * @note Address: 0x80024BA0
  * @note Size: 0xBC
- * @note Match: 100%
  *
  * GameBoot's BOOT_STAGE_FINAL_LOAD_FADE handler: arms g_screenFadeOverlay
  * as a fade from transparent to opaque black, the same kind-2 setup as
@@ -696,7 +690,6 @@ void StartBootFinalLoadFade(void) {
 /**
  * @note Address: 0x80024858
  * @note Size: 0x348
- * @note Match: 100%
  *
  * FRONT_END_PHASE_LOAD_SEQUENCE: the boot loading screens. Three rounds of: fade in,
  * hold for waits[cursor] seconds (Start skips once a save is loaded),
@@ -767,7 +760,6 @@ s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSecond
 /**
  * @note Address: 0x80024850
  * @note Size: 0x8
- * @note Match: 100%
  *
  * FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN of g_frontEndPhaseHandlers:
  * always forwards straight to FRONT_END_PHASE_TITLE_SCREEN
@@ -781,7 +773,6 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
 /**
  * @note Address: 0x8002478C
  * @note Size: 0xC4
- * @note Match: 100%
  *
  * FRONT_END_PHASE_TITLE_SCREEN of g_frontEndPhaseHandlers : the "press START"
  * title screen, shown after the boot loading sequence (RunFrontEndLoadSequence
@@ -855,7 +846,6 @@ static inline void StepRowHighlights(FrontEndState *menuState, s32 count, f32 st
 /**
  * @note Address: 0x800245C4
  * @note Size: 0x1C4
- * @note Match: 100%
  *
  * The main menu: B jumps straight to the title screen, A picks the
  * highlighted item (the first two load a save slot, the third opens the
@@ -926,7 +916,6 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
 /**
  * @note Address: 0x800243EC
  * @note Size: 0x1D8
- * @note Match: 100%
  *
  * The interactive language-select menu shown right after the boot splash:
  * a 2-way toggle seeded from the current language through the code table
@@ -1002,7 +991,6 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
 /**
  * @note Address: 0x8002420C
  * @note Size: 0x1E0
- * @note Match: 100%
  *
  * FRONT_END_PHASE_LANGUAGE_SETTING: the Options-menu-reachable "change language" screen, another
  * instance of the UpdateLanguageSelectMenu widget the one-time boot prompt
@@ -1051,7 +1039,6 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
 /**
  * @note Address: 0x80023A8C
  * @note Size: 0x780
- * @note Match: 100%
  *
  * The sound options menu: B restores the saved settings and leaves (back
  * to Hole Preview when it came from there), A saves the edited ones, up
@@ -1252,7 +1239,6 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
 /**
  * @note Address: 0x80023958
  * @note Size: 0x134
- * @note Match: 100%
  *
  * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_frontEndPhaseHandlers
  * (see g_frontEndPhaseHandlers), entered only from UpdateMainMenuState when "Start a
@@ -1291,7 +1277,6 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
 /**
  * @note Address: 0x80023928
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Resets the active language to 1 and refreshes the language string
  * tables to match.
@@ -1304,7 +1289,6 @@ void ResetLanguageToDefault(void) {
 /**
  * @note Address: 0x8002391C
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Returns the selected text language (`g_gameSettings.language`).
  */
@@ -1315,7 +1299,6 @@ s32 GetLanguage(void) {
 /**
  * @note Address: 0x800238CC
  * @note Size: 0x50
- * @note Match: 100%
  *
  * Sets `g_gameSettings.language` to `language` if it's 1 or 2 (English/
  * Spanish), else defaults to 1, then applies it via
@@ -1333,7 +1316,6 @@ void SetGameLanguage(s32 language) {
 /**
  * @note Address: 0x800237E8
  * @note Size: 0xE4
- * @note Match: 100%
  *
  * Boot-splash-screen counterpart of DrawLanguageSelectMenu
  * (DrawLanguageSelectMenu) - called from GameBoot's own stage-0
@@ -1380,7 +1362,6 @@ static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc) {
 /**
  * @note Address: 0x80023504
  * @note Size: 0x2E4
- * @note Match: 100%
  *
  * Draws the language-select menu (see UpdateLanguageSelectMenu): each
  * choice's panel and label faded in by its highlight scale, each choice's
@@ -1491,7 +1472,6 @@ static void StepHighlight(f32 *scale, BOOL on, f32 step) {
 /**
  * @note Address: 0x80022DEC
  * @note Size: 0x718
- * @note Match: 100%
  *
  * Draws the sound options menu (input: UpdateSoundOptionsMenu): the
  * gradient and scrolling tiled background, the five row boxes with the
@@ -1616,7 +1596,6 @@ void DrawSoundOptionsMenu(FrontEndState *menuState) {
 /**
  * @note Address: 0x80022DB8
  * @note Size: 0x34
- * @note Match: 100%
  *
  * FRONT_END_PHASE_FIRST_BOOT of g_frontEndPhaseHandlers: a one-time default-language
  * bootstrap. Sets the default language (1) and returns to FRONT_END_PHASE_ENTRY (the
@@ -1633,7 +1612,6 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
 /**
  * @note Address: 0x80022DB0
  * @note Size: 0x8
- * @note Match: 100%
  *
  * FRONT_END_PHASE_IDLE of g_frontEndPhaseHandlers: an always-idle placeholder ("stay in
  * place"); no phase is known to enter it.

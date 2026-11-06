@@ -13,10 +13,7 @@ THPPlayer *g_thpPlayer;
 /* The sample's THPPlayer.c, changed by the game: the player is allocated
  * by THPPlayerInit and passed to every call (the AI and VI callbacks find
  * it in g_thpPlayer), the sample's file-scope state lives in it, and the
- * movie is read through the game's stream buffers rather than DVDRead.
- *
- * Deferred code generation emits the functions in reverse definition
- * order; they are defined here in the sample's order. */
+ * movie is read through the game's stream buffers rather than DVDRead. */
 #pragma defer_codegen on
 
 static void PlayControl(u32 retraceCnt);
@@ -51,7 +48,6 @@ u16 VolumeTable[0x80] = {
 /**
  * @note Address: 0x8007C38C
  * @note Size: 0x148
- * @note Match: 100%
  *
  * THPPlayerInit: allocates the player, hooks the audio DMA callback and,
  * without an external audio system, starts DMA from its own silent
@@ -99,7 +95,6 @@ THPPlayer *THPPlayerInit(s32 audioSystem) {
 /**
  * @note Address: 0x8007C320
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * THPPlayerQuit: restores the AI DMA callback the player replaced and
  * frees it.
@@ -122,7 +117,6 @@ void THPPlayerQuit(THPPlayer *player) {
 /**
  * @note Address: 0x8007C0F4
  * @note Size: 0x22C
- * @note Match: 100%
  *
  * THPPlayerOpen: opens the movie file `*path` and reads its header and
  * video/audio info. The game opens it as a stream and reads each part
@@ -194,7 +188,6 @@ BOOL THPPlayerOpen(THPPlayer *player, char **path, BOOL onMemory) {
 /**
  * @note Address: 0x8007C0A4
  * @note Size: 0x50
- * @note Match: 100%
  *
  * THPPlayerClose: closes the movie file of an open, stopped player.
  */
@@ -210,7 +203,6 @@ BOOL THPPlayerClose(THPPlayer *player) {
 /**
  * @note Address: 0x8007C004
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * The buffer memory an open `player` needs: its read buffers (or the whole
  * movie when playing from memory), three YUV frame buffers, three audio
@@ -236,7 +228,6 @@ u32 THPPlayerCalcNeedMemory(THPPlayer *player) {
 /**
  * @note Address: 0x8007BDE8
  * @note Size: 0x21C
- * @note Match: 100%
  *
  * THPPlayerSetBuffer: carves `data` (THPPlayerCalcNeedMemory bytes) into
  * the player's read, frame and audio buffers and its work area.
@@ -318,7 +309,6 @@ static inline BOOL WaitUntilPrepare(THPPlayer *player) {
 /**
  * @note Address: 0x8007BDC0
  * @note Size: 0x28
- * @note Match: 100%
  */
 void PrepareReady(THPPlayer *player, BOOL flag) {
     OSSendMessage(&player->prepareReadyQueue, (OSMessage) flag, OS_MESSAGE_BLOCK);
@@ -327,7 +317,6 @@ void PrepareReady(THPPlayer *player, BOOL flag) {
 /**
  * @note Address: 0x8007BA90
  * @note Size: 0x330
- * @note Match: 100%
  *
  * THPPlayerPrepare: positions the player at `frame`, starts its decode
  * and read threads and waits until the first frame is ready. The game
@@ -410,7 +399,6 @@ BOOL THPPlayerPrepare(THPPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
 /**
  * @note Address: 0x8007BA34
  * @note Size: 0x5C
- * @note Match: 100%
  *
  * THPPlayerPlay: starts a prepared or paused player.
  */
@@ -428,7 +416,6 @@ BOOL THPPlayerPlay(THPPlayer *player) {
 /**
  * @note Address: 0x8007B960
  * @note Size: 0xD4
- * @note Match: 100%
  *
  * THPPlayerStop: stops playback, cancelling the stream read and the
  * decode threads and dropping any frames waiting to be drawn. The game
@@ -459,7 +446,6 @@ void THPPlayerStop(THPPlayer *player) {
 /**
  * @note Address: 0x8007B59C
  * @note Size: 0x3C4
- * @note Match: 100%
  *
  * PlayControl, the VI post-retrace callback: picks up the next decoded
  * frame when it is due (keeping video no more than a frame ahead of
@@ -584,7 +570,6 @@ static inline BOOL ProperTimingForGettingNextFrame(THPPlayer *player) {
 /**
  * @note Address: 0x8007B4DC
  * @note Size: 0xC0
- * @note Match: 100%
  *
  * THPPlayerDrawCurrentFrame: draws the displayed frame at (`x`, `y`) and
  * returns its frame number, or -1 when there is nothing to show.
@@ -622,7 +607,6 @@ static inline OSMessage PopUsedTextureSet(THPPlayer *player) {
 /**
  * @note Address: 0x8007B478
  * @note Size: 0x64
- * @note Match: 100%
  *
  * THPPlayerDrawDone: returns every frame that has been drawn to the
  * decoder's free list. The game doesn't wait on GXDrawDone here.
@@ -644,7 +628,6 @@ void THPPlayerDrawDone(THPPlayer *player) {
 /**
  * @note Address: 0x8007B310
  * @note Size: 0x168
- * @note Match: 100%
  *
  * THPAudioMixCallback, the AI DMA callback: queues the other half of the
  * player's sound buffer and mixes the next movie audio into it, on top
@@ -688,7 +671,6 @@ static void THPAudioMixCallback(void) {
 /**
  * @note Address: 0x8007AE10
  * @note Size: 0x500
- * @note Match: 100%
  *
  * MixAudio: fills `destination` with `sample` stereo samples of the
  * movie's audio at the current volume, added onto `source` (the audio
@@ -894,7 +876,6 @@ static void MixAudio(THPPlayer *player, s16 *destination, s16 *source, u32 sampl
 /**
  * @note Address: 0x8007ACD8
  * @note Size: 0x138
- * @note Match: 100%
  *
  * THPPlayerSetVolume: ramps the movie's volume (0-127) to `vol` over
  * `duration` milliseconds (at most a minute), or sets it at once for 0.

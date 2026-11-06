@@ -248,7 +248,6 @@ static inline void FreeWidgetRecordManager(void) {
 /**
  * @note Address: 0x800BB788
  * @note Size: 0x12C
- * @note Match: 100%
  *
  * Frees the current widget record manager, if any (FreeWidgetRecordManager),
  * then allocates a zeroed manager with room for `count` records, gives it
@@ -277,7 +276,6 @@ WidgetRecordManager *ResetWidgetRecordManager(s32 count) {
 /**
  * @note Address: 0x800BB594
  * @note Size: 0x1F4
- * @note Match: 100%
  *
  * Ticks every active widget record by `dt`:
  *   - with WIDGET_TICK_UPDATE, `tickFn(record, 2, dt bits)` may take over
@@ -313,7 +311,6 @@ void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
 /**
  * @note Address: 0x800BB32C
  * @note Size: 0x268
- * @note Match: 100%
  *
  * Draws every active widget record (DrawWidgetRecord); called once per frame after
  * UpdateActiveWidgetRecords by most state update functions. In Stroke
@@ -369,7 +366,6 @@ void DrawActiveWidgetRecords(void) {
 /**
  * @note Address: 0x800BB260
  * @note Size: 0xCC
- * @note Match: 100%
  *
  * Releases every active widget record (as FreeRecordHeapBuffers does
  * for one) and unloads the manager's resource slot, keeping the manager
@@ -396,7 +392,6 @@ void FreeAllWidgetRecords(void) {
 /**
  * @note Address: 0x800BB0F4
  * @note Size: 0x16C
- * @note Match: 100%
  *
  * Allocates and initializes one "widget"/"record" from the shared
  * widget record manager `g_widgetRecordManager`. Callers include
@@ -468,7 +463,6 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
 /**
  * @note Address: 0x800BB074
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Frees `record`'s buffers and returns its slot to the manager.
  */
@@ -486,7 +480,6 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
 /**
  * @note Address: 0x800BAFC4
  * @note Size: 0xB0
- * @note Match: 100%
  *
  * With WIDGET_FLAG_CLOSE_AT_ONCE set, releases the record like
  * FreeRecordHeapBuffers. Otherwise starts its closing animation: sets
@@ -506,9 +499,6 @@ void CloseWidgetRecord(WidgetRecord *record) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mode, u32 dtBits), u32 flags,
                          s32 buffer) {
     record->tickFn = tickFn;
@@ -520,9 +510,6 @@ void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mod
     }
 }
 
-/**
- * @note Match: 100%
- */
 void SetWidgetRecordCellSize(WidgetRecord *record, s16 cellWidth, s16 cellHeight) {
     record->measureCellWidth = cellWidth;
     record->measureCellHeight = cellHeight;
@@ -530,9 +517,6 @@ void SetWidgetRecordCellSize(WidgetRecord *record, s16 cellWidth, s16 cellHeight
     record->boxHeight = ((record->rows * record->measureCellHeight + 0xF) & ~0xF) + 0x20;
 }
 
-/**
- * @note Match: 100%
- */
 void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
     record->x = x;
     record->y = y;
@@ -540,7 +524,6 @@ void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
 
 /**
  * @note Address: 0x800BAF1C (4 functions, through 0x800BAFC4)
- * @note Match: 100%
  *
  * These 4 setters configure a widget record. CreateResultsWidget, for
  * example, sets a centred pivot and installs TickResultsQuadWidget as the
@@ -555,7 +538,6 @@ void SetWidgetRecordPivot(WidgetRecord *record, f32 pivotX, f32 pivotY) {
 /**
  * @note Address: 0x800BAE60
  * @note Size: 0xBC
- * @note Match: 100%
  *
  * Moves `record`'s typewriter cursor to the start of a new line of its
  * glyph grid, at its indent column, scrolling the grid up a row once the
@@ -579,7 +561,6 @@ void NewWidgetTextLine(WidgetRecord *record) {
 /**
  * @note Address: 0x800BA844
  * @note Size: 0x61C
- * @note Match: 100%
  *
  * One typewriter step for `record`: reveals up to `charsPerTick`
  * characters of `text` into the glyph grid (UpdateActiveWidgetRecords
@@ -711,7 +692,6 @@ done:
 /**
  * @note Address: 0x800BA818
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Gives `record` new text to reveal. If it is still revealing text, the new
  * text is queued in `savedText` and follows once the current text ends.
@@ -729,7 +709,6 @@ void SetWidgetRecordText(WidgetRecord *record, char *text) {
 /**
  * @note Address: 0x800BA7E8
  * @note Size: 0x30
- * @note Match: 100%
  *
  * SetWidgetRecordText with the arguments for the text's format codes.
  */
@@ -747,7 +726,6 @@ void SetWidgetRecordFormattedText(WidgetRecord *record, char *text, WidgetFormat
 /**
  * @note Address: 0x800BA768
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Empties `record`'s text: clears the glyph grid, puts the cursor at the
  * start of the first line and drops the current and queued text.
@@ -806,7 +784,6 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
 /**
  * @note Address: 0x800BA164
  * @note Size: 0x604
- * @note Match: 100%
  *
  * Draws `record`'s box background as a 9-slice mesh of 32x32 quads
  * covering boxWidth x boxHeight (rounded up to 16-pixel cells, so an odd
@@ -862,7 +839,6 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
 /**
  * @note Address: 0x800B9FA8
  * @note Size: 0x1BC
- * @note Match: 100%
  *
  * Draws one glyph quad of DrawWidgetGlyphGrid's grid (twice per cell
  * with the shadow). `duU`, the glyph's texture-space
@@ -903,7 +879,6 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
 /**
  * @note Address: 0x800B9C2C
  * @note Size: 0x37C
- * @note Match: 100%
  *
  * Draws `record`'s glyph grid with font `atlas` (slot 0 of
  * g_widgetGlyphDrawFns).

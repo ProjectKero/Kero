@@ -29,7 +29,6 @@
 /**
  * @note Address: 0x8005426C
  * @note Size: 0xF0
- * @note Match: 100%
  *
  * Makes `actor` a Lily Pad (ACTOR_CODE_LILY_PAD) with the given fling speed,
  * swing angle and the durations of the swing and the swing back; the state is
@@ -62,7 +61,6 @@ void InitLilyPad(Actor *actor, f32 launchSpeed, f32 swingAngle, f32 duration, f3
 /**
  * @note Address: 0x80053FE0
  * @note Size: 0x28C
- * @note Match: 100%
  *
  * The Lily Pad's swing out (see HitLilyPad): the pad turns its
  * `rider` about `extra->axis` and Y by the eased fraction of the swing's
@@ -130,7 +128,6 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
 /**
  * @note Address: 0x80053D78
  * @note Size: 0x268
- * @note Match: 100%
  *
  * LILY_PAD_STATE_WOBBLE of TickLilyPad: the wobble after the swing. Returns 1 once
  * `timer` exceeds seven settle durations, after resetting it and moving to
@@ -334,11 +331,10 @@ static inline void TickLilyPadSettle(Scene *scene, Actor *actor, LilyPadExtraDat
 /**
  * @note Address: 0x80053970
  * @note Size: 0x408
- * @note Match: 100%
  *
  * Per-frame update of a Lily Pad (code 0x04): it dips and swings under the
- * frog and flings it, by the state in its extra data, one helper per state
- * (as in the PS2 build). SWING_BACK swings the rider back
+ * frog and flings it, by the state in its extra data, one helper per state.
+ * SWING_BACK swings the rider back
  * the other way until the settle time is up, then fires event 2 and goes to
  * RELEASE. RELEASE lets the rider go (event 3, LaunchFrog), then rocks the
  * actor with a fading oscillation until its time is up and goes to SETTLE.
@@ -370,7 +366,6 @@ void TickLilyPad(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80053664
  * @note Size: 0x30C
- * @note Match: 100%
  *
  * A frog lands on a Lily Pad (code 0x04); `moverPos` is unused.
  *
@@ -401,7 +396,6 @@ void TickLilyPad(Scene *scene, Actor *actor) {
  * The axis is `g_unitAxes[1] x (mover - target)` (SubVec/CrossVec); the
  * base angle is +pi/2 when that vector's dot with `target`'s own +0x44 axis
  * is positive, -pi/2 otherwise.
- *
  */
 s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
     ModelExtraData *moverExtra = mover->extraData;

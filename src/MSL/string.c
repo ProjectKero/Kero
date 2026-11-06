@@ -9,9 +9,6 @@ unsigned long(strlen)(const char* s)
     return k;
 }
 
-/**
- * @note Match: 100%
- */
 char* strcpy(char* dst, const char* src)
 {
     register unsigned char *destb, *fromb;
@@ -79,9 +76,6 @@ bytecopy:
     } while (1);
 }
 
-/**
- * @note Match: 100%
- */
 char* strncpy(char* dst, const char* src, unsigned long n)
 {
     const unsigned char* p = (const unsigned char*) src - 1;
@@ -99,9 +93,6 @@ char* strncpy(char* dst, const char* src, unsigned long n)
     return dst;
 }
 
-/**
- * @note Match: 100%
- */
 int strcmp(const char* str1, const char* str2)
 {
     register unsigned char* left = (unsigned char*) str1;
@@ -181,9 +172,6 @@ bytecopy:
     } while (1);
 }
 
-/**
- * @note Match: 100%
- */
 int strncmp(const char* str1, const char* str2, unsigned long n)
 {
     const unsigned char* p1 = (unsigned char*) str1 - 1;
@@ -203,9 +191,6 @@ int strncmp(const char* str1, const char* str2, unsigned long n)
     return 0;
 }
 
-/**
- * @note Match: 100%
- */
 char* strchr(const char* str, int chr)
 {
     const unsigned char* p = (unsigned char*) str - 1;

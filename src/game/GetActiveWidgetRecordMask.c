@@ -7,7 +7,6 @@
 /**
  * @note Address: 0x80098A5C
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Returns g_widgetRecordManager's own +1 byte field if g_widgetRecordManager is non-NULL, else
  * 0. Sole caller: UpdateLevelStateStrokePlay.

@@ -7,41 +7,26 @@
 static void* __OSArenaHi;
 static void* __OSArenaLo = (void*)-1;
 
-/**
- * @note Match: 100%
- */
 void* OSGetArenaHi(void) {
     ASSERTMSGLINE(55, (u32)__OSArenaLo != -1, "OSGetArenaHi(): OSInit() must be called in advance.");
     ASSERTMSGLINE(57, (u32)__OSArenaLo <= (u32)__OSArenaHi, "OSGetArenaHi(): invalid arena (hi < lo).");
     return __OSArenaHi;
 }
 
-/**
- * @note Match: 100%
- */
 void* OSGetArenaLo(void) {
     ASSERTMSGLINE(73, (u32)__OSArenaLo != -1, "OSGetArenaLo(): OSInit() must be called in advance.");
     ASSERTMSGLINE(75, (u32)__OSArenaLo <= (u32)__OSArenaHi, "OSGetArenaLo(): invalid arena (hi < lo).");
     return __OSArenaLo;
 }
 
-/**
- * @note Match: 100%
- */
 void OSSetArenaHi(void* newHi) {
     __OSArenaHi = newHi;
 }
 
-/**
- * @note Match: 100%
- */
 void OSSetArenaLo(void* newLo) {
     __OSArenaLo = newLo;
 }
 
-/**
- * @note Match: 100%
- */
 void* OSAllocFromArenaLo(u32 size, u32 align) {
   void* ptr;
   u8* arenaLo;

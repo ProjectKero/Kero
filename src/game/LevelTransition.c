@@ -9,7 +9,6 @@
 /**
  * @note Address: 0x800850E0
  * @note Size: 0xD8
- * @note Match: 100%
  *
  * Sets up the level transition for hole `hole` of Champion mode course
  * `course`: Scooter as player 0 carrying `score`, and the course's rival
@@ -53,9 +52,8 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
 /**
  * @note Address: 0x800850D0
  * @note Size: 0x10
- * @note Match: 100%
  *
- * Qsort comparator (see the sole real caller, SortLevelTransitionPlayers (game/LevelTransition.c):
+ * Qsort comparator (see the sole caller, SortLevelTransitionPlayers (game/LevelTransition.c):
  * `qsort(g_levelTransitionParams + 4, g_levelTransitionParams[2], 0x24,
  * (_compare_function) CompareLevelTransitionParamRecords)`) - a plain
  * signed-32-bit subtraction of both records' `score`.
@@ -67,7 +65,6 @@ int CompareLevelTransitionParamRecords(const void *elem1, const void *elem2) {
 /**
  * @note Address: 0x80085054
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Sorts the transition's players with CompareLevelTransitionParamRecords,
  * then sets mode0/mode1 from g_holeModePairs by the current hole's mode.

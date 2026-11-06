@@ -37,7 +37,7 @@ typedef struct QuadParticle {
  * 0xB0 vs 0xA0), but NewParticleTask still initializes the ParticleEmitter words
  * (pos/prevPos at 0x88/0x7C, identity at 0xA0) and OpApplyAxisAngleRotationToTaskSlots
  * rotates the 0xA0 matrix of any slot, so a quad task's transform starts half
- * shifted. Retail behaviour, kept as is. */
+ * shifted. */
 typedef struct QuadParticleTask {
     ParticleTask header; /* 0x00 */
     u8 pad1C[0x34 - 0x1C];

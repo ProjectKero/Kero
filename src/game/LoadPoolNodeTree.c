@@ -13,7 +13,6 @@
 /**
  * @note Address: 0x800A1878
  * @note Size: 0x368
- * @note Match: 100%
  *
  * Builds a course's pool-node tree from `count` PoolNodeInitRecords and
  * returns its root. The records are read from `records` in memory, or, when

@@ -6,7 +6,6 @@
 /**
  * @note Address: 0x800699A8
  * @note Size: 0x48
- * @note Match: 100%
  *
  * A 4-float "approach" integrator: current@0, target@4, rate@8,
  * threshold@0xC. If `target-current` is still past the threshold in

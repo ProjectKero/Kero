@@ -139,7 +139,6 @@ static inline void ResetToBoot(void) {
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
- * @note Match: 100%
  *
  * The per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
@@ -291,7 +290,6 @@ void MainLoop(void) {
 /**
  * @note Address: 0x800059C0
  * @note Size: 0x43C
- * @note Match: 100%
  *
  * The boot sequence, called once from MainLoop before its per-frame loop
  * starts. Allocates the game heap (8MB) and a second ~3MB cardState block,

@@ -31,7 +31,6 @@
 /**
  * @note Address: 0x800111F4
  * @note Size: 0xD8
- * @note Match: 100%
  *
  * Sets the actor's pose to `kind` (read back by OpGetActorPose), sets
  * flags bit 0x800, and switches to that pose's animation channel. Poses
@@ -84,7 +83,6 @@ void SetModelPose(Actor *actor, u32 kind) {
 /**
  * @note Address: 0x80010F90
  * @note Size: 0x264
- * @note Match: 100%
  *
  * Steers `node` with a stick (each axis up to 74): the stick turns into
  * a direction on the ground in `view`'s camera space, and the node turns
@@ -164,7 +162,6 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
 /**
  * @note Address: 0x80010F80
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Takes the actor pointer directly (not an KeroFiber/list[-N]
  * indirection like the g_keroNatives-siblings in this same family -
@@ -182,7 +179,6 @@ void SetModelMarker(Actor *actor, s16 markerSfx, s16 markerTime) {
 /**
  * @note Address: 0x80010C58
  * @note Size: 0x328
- * @note Match: 100%
  *
  * Settles `pos->y` (the actor's own position, or where it wants to go) onto
  * the ground under it. It looks for the ground height under `pos` in the
@@ -289,7 +285,6 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x80010B8C
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * For animations 3 to 6 of the actor's render slot, whether its animation
  * time has reached the marker time (marker[0] to marker[3]) that its model
@@ -406,7 +401,6 @@ static inline void UpdateActorWalkerHold(Actor *actor, ModelExtraData *extra, f3
 /**
  * @note Address: 0x8001071C
  * @note Size: 0x470
- * @note Match: 100%
  *
  * The per-frame step of a render-slot character that walks (UpdateModelActor
  * subtypes 1 and 14), by the pose in its extra data. Pose 0 swaps between the
@@ -444,7 +438,6 @@ void UpdateActorWalker(Actor *actor, ModelExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x800106E4
  * @note Size: 0x38
- * @note Match: 100%
  */
 void HoldModelPose(Actor *ctx, s8 id) {
     ModelExtraData *sub = ((Actor *) ctx)->extraData;
@@ -457,7 +450,6 @@ void HoldModelPose(Actor *ctx, s8 id) {
 /**
  * @note Address: 0x80010690
  * @note Size: 0x54
- * @note Match: 100%
  *
  * `extra->pose` selects the state: 0 resets the anim time and refines the
  * ground height, 1 advances the animation by `delta`, the frame time passed
@@ -478,7 +470,6 @@ void UpdateWalkerPose(Actor *actor, ModelExtraData *extra, f32 delta) {
 /**
  * @note Address: 0x800104E8
  * @note Size: 0x1A8
- * @note Match: 100%
  *
  * Steps an actor that mirrors another one (`actor->next`, its leader):
  * with no leader the actor is hidden (flags |= 0x20000040). Otherwise it

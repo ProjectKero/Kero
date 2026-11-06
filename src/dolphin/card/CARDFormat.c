@@ -3,9 +3,6 @@
 #include "os/__os.h"
 #include "__card.h"
 
-/**
- * @note Match: 100%
- */
 static void FormatCallback(s32 chan, s32 result) {
     CARDControl* card;
     CARDCallback callback;
@@ -40,9 +37,6 @@ error:
     callback(chan, result);
 }
 
-/**
- * @note Match: 100%
- */
 s32 __CARDFormatRegionAsync(s32 chan, u16 encode, CARDCallback callback) {
     CARDControl* card;
     CARDID* id;
@@ -133,9 +127,6 @@ s32 CARDFormatAsync(s32 chan, CARDCallback callback) {
     return __CARDFormatRegionAsync(chan, __CARDGetFontEncode(), callback);
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDFormat(s32 chan) {
     s32 result = __CARDFormatRegionAsync(chan, __CARDGetFontEncode(), &__CARDSyncCallback);
     if (result < 0) {

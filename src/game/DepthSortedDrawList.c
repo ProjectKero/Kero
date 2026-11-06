@@ -14,7 +14,6 @@
 /**
  * @note Address: 0x8012E504
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Allocates an empty list, or returns NULL when out of memory.
  */
@@ -31,7 +30,6 @@ DepthSortedDrawList *AllocDepthSortedDrawList(void) {
 /**
  * @note Address: 0x8012E4DC
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Empties the list.
  */
@@ -42,7 +40,6 @@ void ClearDepthSortedDrawList(DepthSortedDrawList *list) {
 /**
  * @note Address: 0x8012E0F8
  * @note Size: 0x3E4
- * @note Match: 100%
  *
  * Inserts `draw` into the binary tree under `root`: at or below a node's
  * depth it goes on the nearer side, otherwise on the farther side.
@@ -66,7 +63,6 @@ void InsertDepthSortedDraw(DepthSortedDraw *root, DepthSortedDraw *draw) {
 /**
  * @note Address: 0x8012E088
  * @note Size: 0x70
- * @note Match: 100%
  *
  * AddDepthSortedDrawDepthFirst with no vertex buffer.
  */
@@ -89,7 +85,6 @@ void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, Actor *o
 /**
  * @note Address: 0x8012E018
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Appends a draw to `list`'s entry array and links it into the depth tree.
  *
@@ -114,7 +109,6 @@ void AddDepthSortedDraw(DepthSortedDrawList *list, Actor *owner, void *item, voi
 /**
  * @note Address: 0x8012DFA8
  * @note Size: 0x70
- * @note Match: 100%
  *
  * AddDepthSortedDraw with the depth passed first.
  */
@@ -144,7 +138,6 @@ static inline s32 DrawItemKindBit3(u8 kind) {
 /**
  * @note Address: 0x8012DD44
  * @note Size: 0x264
- * @note Match: 100%
  *
  * Draws a depth-sorted draw tree back to front (farther subtree, this
  * draw, nearer subtree), loading each node's matrix only when it changes.
@@ -221,7 +214,6 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
 /**
  * @note Address: 0x8012DD0C
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Draws `list` into `view` unless it is empty, starting with no model
  * matrix loaded.

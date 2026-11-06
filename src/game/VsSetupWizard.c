@@ -189,7 +189,6 @@ static void BindSlotShapeTexture(s32 slotIndex);
 /**
  * @note Address: 0x80081D48
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Snaps the scale of each of the player's 17 item icons to 1 if the item
  * is enabled, else 0.
@@ -209,7 +208,6 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 100%
  *
  * Init handler of GAME_STATE_VS_SETUP (13). Allocates and zeroes the
  * wizard (g_vsSetupState) and g_levelTransitionParams, loads the state's
@@ -525,7 +523,6 @@ static inline SaveSlotData *CurrentSaveSlot(void) {
 /**
  * @note Address: 0x8008150C
  * @note Size: 0xE8
- * @note Match: 100%
  *
  * Exit handler of GAME_STATE_VS_SETUP (13). Copies each player's stocked
  * items and frog into g_currentSaveSlot (stockedItems, partyFrogs); every
@@ -557,7 +554,6 @@ void ExitVsSetupState(void) {
 /**
  * @note Address: 0x80081414
  * @note Size: 0xF8
- * @note Match: 100%
  *
  * Retargets the GET READY screen's cursor icon at the highlighted entry.
  * Only the two GET READY layouts move it: VS_WIZARD_SUB_PICK_LIST targets
@@ -587,7 +583,6 @@ void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x80081290
  * @note Size: 0x184
- * @note Match: 100%
  *
  * Turns pad `slot`'s stick tilt into phantom d-pad bits (1 left, 2 right,
  * 4 down, 8 up), the same accumulate-past-a-threshold idiom as the hole
@@ -654,7 +649,6 @@ s32 StickToDpad(VsSetupWizard *wizard, s32 slot) {
 /**
  * @note Address: 0x800811C8
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * Gives a COM player its items: 1, 2, 3, then two different random ones
  * from 4-17, never 15.
@@ -682,7 +676,6 @@ void FillVsPickList(LevelTransitionPlayerRecord *player) {
 /**
  * @note Address: 0x800810F0
  * @note Size: 0xD8
- * @note Match: 100%
  *
  * Builds the Vs setup wizard's player order at `wizard+0x3C`: the index of
  * every pad slot (`wizard+0`, 4 PadSlot pointers) with a controller
@@ -711,10 +704,9 @@ static inline u8 GetOrderedPad(VsSetupWizard *wizard, int index) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 100%
- * @note The pick-removal loop reuses `i` (its own web, so a temporary the
- *       compiler can merge with the listCursor read), and pickedGridIcon is
- *       declared in that block: both set the colouring order retail has.
+ *
+ * Artificial: the pick-removal loop reusing `i`, and pickedGridIcon declared
+ * in that block, kept for register allocation.
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `catchUpFrames` catch-up ticks of the phase machine (`phase`: the
@@ -1496,8 +1488,6 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
 }
 
 /**
- * @note Match: not in retail (the linker strips it)
- *
  * Artificial: never called, kept for the constant layout.
  */
 static f32 PoolCursorY(void) { return 170.0f; }
@@ -1510,7 +1500,6 @@ static inline f32 VsTrackCenter(f32 offset) {
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 100%
  *
  * Draws the player-order page of the Vs setup wizard, slid by
  * panelX[2]: an optional frame (while noHumanPlayer is set), the title, then
@@ -1762,7 +1751,6 @@ static inline void DrawVsSetupWizardOptionToggles(VsSetupWizard *wizard, f32 bas
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 100%
  *
  * Draws the Vs setup wizard. Each panel is drawn only while its slide-in
  * position (`panelX[]`, `playerPanelX[]`) is on screen, within
@@ -1970,7 +1958,6 @@ static void BindSlotShapeTexture(s32 slotIndex) {
 /**
  * @note Address: 0x8007D6CC
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Per-frame update for GAME_STATE_VS_SETUP (state 13, loads vsset.db),
  * entered through RequestVsSetupTransition (script op 369) when "VS Mode"

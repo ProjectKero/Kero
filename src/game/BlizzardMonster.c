@@ -83,7 +83,6 @@ static inline void CycleBlizzardMonsterStep(BlizzardMonsterPart *part, u16 count
 /**
  * @note Address: 0x80059C44
  * @note Size: 0x310
- * @note Match: 100%
  *
  * The tick of the face: steps through its ten poses (shapes[0..9]) for the
  * body's current mode.
@@ -231,7 +230,6 @@ void TickBlizzardMonsterFace(AnimationFrames *seq, void *arg) {
 /**
  * @note Address: 0x800599EC
  * @note Size: 0x258
- * @note Match: 100%
  *
  * The tick of the second funnel layer: the first one's sizes and timing,
  * without the size bookkeeping.
@@ -338,7 +336,6 @@ void TickBlizzardMonsterFunnelB(AnimationFrames *seq, void *arg) {
 /**
  * @note Address: 0x800596A4
  * @note Size: 0x348
- * @note Match: 100%
  *
  * The tick of the first funnel layer, which cycles through its four sizes
  * (shapes[10..13]). Which it shows next depends on the body's mode and the
@@ -477,7 +474,6 @@ void TickBlizzardMonsterFunnelA(AnimationFrames *seq, void *arg) {
 /**
  * @note Address: 0x80059090
  * @note Size: 0x614
- * @note Match: 100%
  *
  * Makes `owner` a Blizzard Monster: the Blizzard Monster of the ice stage
  * (the only stage using it is ice2): a tornado with one big eye and a
@@ -527,7 +523,6 @@ Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 eventI
 /**
  * @note Address: 0x8005907C
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeBlizzardMonster;
  * reached through g_keroNatives.
@@ -540,7 +535,6 @@ void PauseBlizzardMonster(Actor *actor) {
 /**
  * @note Address: 0x80059068
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseBlizzardMonster;
  * reached through g_keroNatives.
@@ -597,7 +591,6 @@ static inline s32 IsPlayerNearBlizzard(Actor *player, Actor *actor) {
 /**
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
- * @note Match: 100%
  *
  * State 0 of the Blizzard Monster: waits for the player (in one of its
  * states 9-29) to come within a cone that widens with the player's height
@@ -671,7 +664,6 @@ static inline void ResetBlizzardSteps(BlizzardMonsterBody *body) {
 /**
  * @note Address: 0x80058BFC
  * @note Size: 0x194
- * @note Match: 100%
  *
  * Advances a decaying spring/wobble oscillator: body->0xBC/0xC0 are a pair of
  * linearly-growing phase accumulators (+11*speed and +15.5*speed per call,
@@ -739,7 +731,6 @@ void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
 /**
  * @note Address: 0x800588B0
  * @note Size: 0x34C
- * @note Match: 100%
  *
  * State 2 of the Blizzard Monster: swirls the player around itself while
  * lifting it, pulling its distance towards 1 and turning its direction by
@@ -861,7 +852,6 @@ static inline f32 SpinBasisAxisX(Actor *layer, f32 cosA, f32 z, f32 sinA) {
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 100%
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),
@@ -959,7 +949,6 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80058440
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Touch handler of the Blizzard Monster (DispatchActorHit, code 0x1C): marks
  * it hit (body.hit = 1) and returns 1.
@@ -973,7 +962,6 @@ s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800583DC
  * @note Size: 0x64
- * @note Match: 100%
  *
  * A particle task's per-particle hook (installed by SetParticleRotateHook):
  * turns the particle about the task's position in the XZ plane by a fixed
@@ -1000,7 +988,6 @@ s32 RotateParticleAboutEmitter(ParticleEmitter *task, TaskParticle *particle, f3
 /**
  * @note Address: 0x800583C0
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Points the hook of `node`'s particle task `index` at
  * RotateParticleAboutEmitter.
@@ -1014,7 +1001,6 @@ void SetParticleRotateHook(Actor *node, s32 index) {
 /**
  * @note Address: 0x80058320
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Adds a launch row to the Blizzard Monster (event op OpAddBlizzardMonsterLaunch):
  * the unit direction from the monster to (x, z) turned a quarter (as
@@ -1041,7 +1027,6 @@ void AddBlizzardMonsterLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angle
 /**
  * @note Address: 0x80058300
  * @note Size: 0x20
- * @note Match: 100%
  *
  * The Blizzard Monster's version of SetFrogTeleporterLaunchSpread: stores
  * the aim and angle spreads (given in degrees) and the speed spread.

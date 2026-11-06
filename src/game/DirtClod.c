@@ -33,7 +33,6 @@
 /**
  * @note Address: 0x8008FDF4
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Makes `ctx` a Dirt Clod (code 0x3C), waiting for the player. Its dust is
  * picked by the texture of `dustSource`, or the plain preset with none.
@@ -60,7 +59,6 @@ static void PuffDirtClodDust(Actor *actor);
 /**
  * @note Address: 0x8008FA00
  * @note Size: 0x3F4
- * @note Match: 100%
  *
  * Tick of a Dirt Clod. State 0 waits for a level player and picks state 2 if
  * it is near, else 1. State 1 returns to 0 when the player is gone; when it
@@ -105,7 +103,6 @@ s32 TickDirtClod(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8008F9CC
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Pauses the dust task of `ctx`'s emitter (its child), if any. Returns 0.
  */
@@ -126,7 +123,6 @@ s32 StopDirtClodDust(void *ctx) {
 /**
  * @note Address: 0x8008F994
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Whether the dust of `ctx`'s emitter (its child) has all died away; true
  * when there is no emitter or task.
@@ -148,7 +144,6 @@ s32 IsDirtClodDustDone(void *ctx) {
 /**
  * @note Address: 0x8008F95C
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Colours a dust particle dirt brown (0.61, 0.32, 0.11), with no colour
  * change over its life. `owner` and `scale` are not read.
@@ -168,7 +163,6 @@ void SetDirtClodDustColor(void *owner, TaskParticle *particle, f32 scale) {
 /**
  * @note Address: 0x8008F928
  * @note Size: 0x34
- * @note Match: 100%
  *
  * A second copy of AddPerpendicularXZ: adds the ground-plane perpendicular
  * of `point` minus `origin`'s position to `out`
@@ -233,7 +227,6 @@ static inline s32 SetBillboardBlendState(ParticleEmitter *task, DirtClodExtraDat
 /**
  * @note Address: 0x8008F4C8
  * @note Size: 0x460
- * @note Match: 100%
  *
  * Draw callback of a ParticleEmitter whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,

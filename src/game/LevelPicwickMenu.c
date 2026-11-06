@@ -261,7 +261,6 @@ static inline void PlaceLevelPicwickPair(LevelPicwickMenuState *screen, s32 i, f
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
- * @note Match: 100%
  *
  * Sets the in-level Picwick menu `screen` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
@@ -329,7 +328,6 @@ void ResetLevelPicwickMenuLayout(LevelPicwickMenuState *screen) {
 /**
  * @note Address: 0x8006D57C
  * @note Size: 0x190
- * @note Match: 100%
  *
  * Sets up the in-level Picwick menu's record `screen` (the one at ctx+0x808):
  * lays out the seven action prompts of the language's VS-setup string table
@@ -386,7 +384,6 @@ void InitLevelPicwickMenu(LevelPicwickMenuState *screen) {
 /**
  * @note Address: 0x8006D49C
  * @note Size: 0xE0
- * @note Match: 100%
  *
  * When a level is left for reason 0, 1, 3 or 7, copies the customization
  * bytes (+0x71..+0x75) of the first of the four player records (0xA0 bytes
@@ -424,7 +421,6 @@ void CopyPlayerCustomization(LevelPicwickMenuState *screen) {
 /**
  * @note Address: 0x8006D15C
  * @note Size: 0x340
- * @note Match: 100%
  *
  * Opens the in-level Picwick menu's stocked item list
  * (LEVEL_PICWICK_PHASE_ITEM_LIST, layout kind 1): slides the board widgets to their item-list positions, lays the
@@ -510,7 +506,6 @@ void OpenLevelPicwickItemList(LevelPicwickMenuState *screen) {
 /**
  * @note Address: 0x8006CE34
  * @note Size: 0x328
- * @note Match: 100%
  *
  * Opens the in-level Picwick menu's frog list (LEVEL_PICWICK_PHASE_FROG_LIST,
  * layout kind 2):
@@ -617,7 +612,6 @@ static inline void LayOutLevelPicwickPairs(LevelPicwickMenuState *screen) {
 /**
  * @note Address: 0x8006CCF0
  * @note Size: 0x144
- * @note Match: 100%
  *
  * Starts the in-level Picwick menu on the record `screen` (ctx+0x808 of the
  * attract/level state): clears its +0xB..+0xD bytes, has ResetLevelPicwickMenuLayout set up
@@ -650,7 +644,6 @@ void StartLevelPicwickMenu(LevelPicwickMenuState *screen) {
 /**
  * @note Address: 0x8006CB7C
  * @note Size: 0x174
- * @note Match: 100%
  *
  * Steps 3 independent accumulators forward by `dt` in fixed
  * `0.033333335f` (~1/30s) increments, each running until its own
@@ -728,7 +721,6 @@ void TickLevelPicwickMenuApproachValues(LevelPicwickMenuState *screen, f32 dt) {
 /**
  * @note Address: 0x8006CAF4
  * @note Size: 0x88
- * @note Match: 100%
  *
  * `screen` is unused. Calls SetTexturedQuadState(1), then draws both rects of
  * `g_stackedPanelRects` (a 2-element array) via DrawQuadOffsetXY, each with
@@ -747,7 +739,6 @@ void DrawStackedPanel(void *screen, f32 *board, f32 boardW, f32 boardH, f32 dept
 /**
  * @note Address: 0x8006CA88
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * `screen` is unused. Calls SetTexturedQuadState(1), then draws
  * `g_stackedPanelForegroundRect` via
@@ -766,7 +757,6 @@ void DrawStackedPanelForeground(void *screen, f32 *board, f32 boardW, f32 boardH
 /**
  * @note Address: 0x8006C9C8
  * @note Size: 0xC0
- * @note Match: 100%
  *
  * A three-piece frame (left cap, 0x68-wide strip, right cap) placed one pixel
  * up and left of the truncated x/y in `board[0]`/`board[4]`. `screen` is dead.
@@ -789,7 +779,6 @@ void DrawSmallFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth)
 /**
  * @note Address: 0x8006C8D0
  * @note Size: 0xF8
- * @note Match: 100%
  *
  * The same three-piece frame as DrawFrameWithIconUnlessOne, with an icon that is the first
  * picture when the byte at a[0xB] is 0 and the second otherwise.
@@ -811,7 +800,6 @@ void DrawFrameWithIconWhenSet(void *screen, f32 *board, f32 boardW, f32 boardH, 
 /**
  * @note Address: 0x8006C7D4
  * @note Size: 0xFC
- * @note Match: 100%
  *
  * A three-piece frame (left cap, strip, right cap) with an icon on it: the
  * icon is the second picture unless the byte at a[0xB] is 1.
@@ -833,7 +821,6 @@ void DrawFrameWithIconUnlessOne(void *screen, f32 *board, f32 boardW, f32 boardH
 /**
  * @note Address: 0x8006C71C
  * @note Size: 0xB8
- * @note Match: 100%
  *
  * A three-piece wide frame (top cap, a 0x170-wide strip, bottom cap) placed
  * from the truncated x/y in `board[0]`/`board[4]`. `screen` is dead.
@@ -853,7 +840,6 @@ void DrawWideFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) 
 /**
  * @note Address: 0x8006C68C
  * @note Size: 0x90
- * @note Match: 100%
  *
  * Byte-shape twin of DrawSplitFrameForeground:
  * `screen` is dead. Calls SetTexturedQuadState(1), then draws
@@ -874,7 +860,6 @@ void DrawWideFrameForeground(void *screen, f32 *board, f32 boardW, f32 boardH, f
 /**
  * @note Address: 0x8006C580
  * @note Size: 0x10C
- * @note Match: 100%
  *
  * A six-piece frame (a 200-wide left half, a 32-wide right cap): left cap,
  * body strip, bottom-left corner, top of the right half, its strip and its
@@ -903,7 +888,6 @@ void DrawSplitFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth)
 /**
  * @note Address: 0x8006C4F0
  * @note Size: 0x90
- * @note Match: 100%
  *
  * `screen` is unused. Calls SetTexturedQuadState(1), then draws
  * `g_splitFrameForegroundRects[0]` via
@@ -924,7 +908,6 @@ void DrawSplitFrameForeground(void *screen, f32 *board, f32 boardW, f32 boardH, 
 /**
  * @note Address: 0x8006C144
  * @note Size: 0x3AC
- * @note Match: 100%
  *
  * An exact copy of DrawWindowFrame; the other table entry.
  */
@@ -973,7 +956,6 @@ void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f
 /**
  * @note Address: 0x8006BD98
  * @note Size: 0x3AC
- * @note Match: 100%
  *
  * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
@@ -1027,7 +1009,6 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
 /**
  * @note Address: 0x8006BD1C
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Draws `g_offsetQuadRect` with the textured quad state at the board
  * position plus the screen's scroll offset (pairs[4]), truncated to whole
@@ -1047,7 +1028,6 @@ void DrawOffsetQuadWithScroll(void *arg, f32 *board, f32 boardW, f32 boardH, f32
 /**
  * @note Address: 0x8006BC50
  * @note Size: 0xCC
- * @note Match: 100%
  *
  * If `screen`'s +0x93C alpha field (as a 0-255 byte) is nonzero, sets the
  * TEV preset then draws a fixed white quad with that alpha, offset by
@@ -1108,7 +1088,6 @@ static inline void DrawFrogMarker(void *screen, f32 *board, s32 slot, s32 frog, 
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 100%
  *
  * The in-level Picwick menu, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateLevelPicwickMenu takes
@@ -1314,7 +1293,6 @@ static inline void LayOutLevelPicwickMenuPairs(LevelPicwickMenuState *board, s32
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
- * @note Match: 100%
  *
  * Input handler of the in-level Picwick menu (`ctx->picwickMenu`) while it is
  * on screen; returns 0 once the board has faded out after being dismissed
@@ -1785,7 +1763,6 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80069BDC
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Empty in this build. OpApplyCustomizationEntry passes it the player
  * customization block (LevelData + 0x808), a resolved script entry and the

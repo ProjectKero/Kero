@@ -21,12 +21,9 @@ static u16 dataMacTotal;
 static FX_GROUP dataFXGroups[128];
 static u16 dataFXGroupNum;
 
-/**
- * @note Match: 100%
- */
 bool dataInsertKeymap(u16 cid, void* keymapdata) {
-  long i; // r31
-  long j; // r29
+  long i;
+  long j;
   hwDisableIrq();
 
   for (i = 0; i < dataKeymapNum && dataKeymapTab[i].id < cid; ++i)
@@ -66,12 +63,9 @@ bool dataInsertKeymap(u16 cid, void* keymapdata) {
   return 1;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataRemoveKeymap(u16 sid) {
-  long i; // r31
-  long j; // r30
+  long i;
+  long j;
 
   hwDisableIrq();
   for (i = 0; i < dataKeymapNum && dataKeymapTab[i].id != sid; ++i)
@@ -91,12 +85,9 @@ bool dataRemoveKeymap(u16 sid) {
   return 0;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataInsertLayer(u16 cid, void* layerdata, u16 size) {
-  long i; // r31
-  long j; // r29
+  long i;
+  long j;
 
   hwDisableIrq();
 
@@ -142,12 +133,9 @@ bool dataInsertLayer(u16 cid, void* layerdata, u16 size) {
   return 1;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataRemoveLayer(u16 sid) {
-  long i; // r31
-  long j; // r30
+  long i;
+  long j;
 
   hwDisableIrq();
   for (i = 0; i < dataLayerNum && dataLayerTab[i].id != sid; ++i)
@@ -167,12 +155,9 @@ bool dataRemoveLayer(u16 sid) {
   return 0;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataInsertCurve(u16 cid, void* curvedata) {
-  long i; // r31
-  long j; // r29
+  long i;
+  long j;
 
   hwDisableIrq();
 
@@ -215,12 +200,9 @@ bool dataInsertCurve(u16 cid, void* curvedata) {
   return 1;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataRemoveCurve(u16 sid) {
-  long i; // r31
-  long j; // r30
+  long i;
+  long j;
 
   hwDisableIrq();
   for (i = 0; i < dataCurveNum && dataCurveTab[i].id != sid; ++i)
@@ -240,16 +222,13 @@ bool dataRemoveCurve(u16 sid) {
   return 0;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataInsertSDir(SDIR_DATA* sdir, void* smp_data) {
-  s32 i;        // r31
-  SDIR_DATA* s; // r25
-  u16 n;        // r27
-  u16 j;        // r29
+  s32 i;
+  SDIR_DATA* s;
+  u16 n;
+  u16 j;
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1)
-  u16 k; // r26
+  u16 k;
 #endif
   for (i = 0; i < dataSmpSDirNum && dataSmpSDirs[i].data != sdir; ++i)
     ;
@@ -302,14 +281,11 @@ bool dataInsertSDir(SDIR_DATA* sdir, void* smp_data) {
   return 1;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataRemoveSDir(struct SDIR_DATA* sdir) {
-  long i;          // r28
-  long j;          // r30
-  long index;      // r27
-  SDIR_DATA* data; // r31
+  long i;
+  long j;
+  long index;
+  SDIR_DATA* data;
 
   index = 0;
   for (; index < dataSmpSDirNum && dataSmpSDirs[index].data != sdir; ++index) {
@@ -369,19 +345,16 @@ bool dataRemoveSDir(struct SDIR_DATA* sdir) {
   return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataAddSampleReference(u16 sid
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                             ,
                             ARAMInfo* aramInfo
 #endif
 ) {
-  u32 i;                 // r29
-  SAMPLE_HEADER* header; // r1+0xC
-  SDIR_DATA* data;       // r30
-  SDIR_DATA* sdir;       // r31
+  u32 i;
+  SAMPLE_HEADER* header;
+  SDIR_DATA* data;
+  SDIR_DATA* sdir;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
   SDIR_TAB* sdirTab;
 #endif
@@ -439,17 +412,14 @@ done:
   return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataRemoveSampleReference(u16 sid
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                                ,
                                ARAMInfo* aramInfo
 #endif
 ) {
-  u32 i;           // r30
-  SDIR_DATA* sdir; // r31
+  u32 i;
+  SDIR_DATA* sdir;
 
   for (i = 0; i < dataSmpSDirNum; ++i) {
     for (sdir = dataSmpSDirs[i].data; sdir->id != 0xFFFF; ++sdir) {
@@ -473,11 +443,8 @@ bool dataRemoveSampleReference(u16 sid
   return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataInsertFX(u16 gid, struct FX_TAB* fx, u16 fxNum) {
-  long i; // r31
+  long i;
 
   for (i = 0; i < dataFXGroupNum && gid != dataFXGroups[i].gid; ++i) {
   }
@@ -509,12 +476,9 @@ bool dataInsertFX(u16 gid, struct FX_TAB* fx, u16 fxNum) {
   return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataRemoveFX(u16 gid) {
-  long i; // r31
-  long j; // r30
+  long i;
+  long j;
 
   for (i = 0; i < dataFXGroupNum && gid != dataFXGroups[i].gid; ++i) {
   }
@@ -539,14 +503,11 @@ bool dataRemoveFX(u16 gid) {
   return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataInsertMacro(u16 mid, void* macroaddr) {
-  long main; // r28
-  long pos;  // r29
-  long base; // r27
-  long i;    // r31
+  long main;
+  long pos;
+  long base;
+  long i;
 
   hwDisableIrq();
 
@@ -602,13 +563,10 @@ bool dataInsertMacro(u16 mid, void* macroaddr) {
   return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 bool dataRemoveMacro(u16 mid) {
-  s32 main; // r29
-  s32 base; // r28
-  s32 i;    // r31
+  s32 main;
+  s32 base;
+  s32 i;
 
   hwDisableIrq();
   main = MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2) ? (mid >> 6) : ((mid >> 6) & 0x3fff);
@@ -640,14 +598,8 @@ bool dataRemoveMacro(u16 mid) {
   return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 static s32 maccmp(void* p1, void* p2) { return ((MAC_SUBTAB*)p1)->id - ((MAC_SUBTAB*)p2)->id; }
 
-/**
- * @note Match: 100%
- */
 MSTEP* dataGetMacro(u16 mid) {
   static s32 base;
   static s32 main;
@@ -668,19 +620,13 @@ MSTEP* dataGetMacro(u16 mid) {
   return NULL;
 }
 
-/**
- * @note Match: 100%
- */
 static s32 smpcmp(void* p1, void* p2) { return ((SDIR_DATA*)p1)->id - ((SDIR_DATA*)p2)->id; }
 
-/**
- * @note Match: 100%
- */
 s32 dataGetSample(u16 sid, SAMPLE_INFO* newsmp) {
   static SDIR_DATA key;
   static SDIR_DATA* result;
   static SAMPLE_HEADER* sheader;
-  long i; // r30
+  long i;
 
   key.id = sid;
 
@@ -713,14 +659,8 @@ s32 dataGetSample(u16 sid, SAMPLE_INFO* newsmp) {
   return -1;
 }
 
-/**
- * @note Match: 100%
- */
 static s32 curvecmp(void* p1, void* p2) { return ((DATA_TAB*)p1)->id - ((DATA_TAB*)p2)->id; }
 
-/**
- * @note Match: 100%
- */
 void* dataGetCurve(u16 cid) {
   static DATA_TAB key;
   static DATA_TAB* result;
@@ -733,9 +673,6 @@ void* dataGetCurve(u16 cid) {
   return NULL;
 }
 
-/**
- * @note Match: 100%
- */
 void* dataGetKeymap(u16 cid) {
   static DATA_TAB key;
   static DATA_TAB* result;
@@ -748,14 +685,8 @@ void* dataGetKeymap(u16 cid) {
   return NULL;
 }
 
-/**
- * @note Match: 100%
- */
 static s32 layercmp(void* p1, void* p2) { return ((LAYER_TAB*)p1)->id - ((LAYER_TAB*)p2)->id; }
 
-/**
- * @note Match: 100%
- */
 void* dataGetLayer(u16 cid, u16* n) {
   static LAYER_TAB key;
   static LAYER_TAB* result;
@@ -769,18 +700,12 @@ void* dataGetLayer(u16 cid, u16* n) {
   return NULL;
 }
 
-/**
- * @note Match: 100%
- */
 static s32 fxcmp(void* p1, void* p2) { return ((FX_TAB*)p1)->id - ((FX_TAB*)p2)->id; }
 
-/**
- * @note Match: 100%
- */
 struct FX_TAB* dataGetFX(u16 fid) {
   static FX_TAB key;
-  FX_TAB* ret; // r29
-  long i;      // r31
+  FX_TAB* ret;
+  long i;
 
   key.id = fid;
   for (i = 0; i < dataFXGroupNum; ++i) {
@@ -793,11 +718,8 @@ struct FX_TAB* dataGetFX(u16 fid) {
   return NULL;
 }
 
-/**
- * @note Match: 100%
- */
 void dataInit(u32 smpBase, u32 smpLength) {
-  long i; // r31
+  long i;
 
   dataSmpSDirNum = 0;
   dataCurveNum = 0;

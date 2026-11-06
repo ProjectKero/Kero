@@ -51,7 +51,6 @@ StepTracker g_timedEventLog;
 /**
  * @note Address: 0x80060EFC
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Clears g_timedEventLogSet (all but padD8), then resets g_timedEventLog.
  */
@@ -63,7 +62,6 @@ void ResetTimedEventLogSet(void) {
 /**
  * @note Address: 0x80060EC8
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Thin forwarder: passes `threshold`/`id` plus the fixed `g_timedEventLog` base
  * pointer and `time` straight through to AppendTimedEventToLog.
@@ -80,7 +78,6 @@ void AppendTimedEventLogEntry(f32 time, s32 threshold, s32 id) {
 /**
  * @note Address: 0x80060E90
  * @note Size: 0x38
- * @note Match: 100%
  */
 void AppendTimedEventLog0(Actor *actor, f32 time) {
     s32 n = g_timedEventLogSet.counts[0];
@@ -105,7 +102,6 @@ static inline void LogTimedEvent(s32 slot, s32 log, Actor *actor, f32 time) {
 /**
  * @note Address: 0x80060E58
  * @note Size: 0x38
- * @note Match: 100%
  */
 void AppendTimedEventLog1(Actor *actor, f32 time) {
     LogTimedEvent(1, 0, actor, time);
@@ -114,7 +110,6 @@ void AppendTimedEventLog1(Actor *actor, f32 time) {
 /**
  * @note Address: 0x80060E20
  * @note Size: 0x38
- * @note Match: 100%
  */
 void AppendTimedEventLog2(Actor *actor, f32 time) {
     LogTimedEvent(2, 1, actor, time);
@@ -123,7 +118,6 @@ void AppendTimedEventLog2(Actor *actor, f32 time) {
 /**
  * @note Address: 0x80060DE8
  * @note Size: 0x38
- * @note Match: 100%
  */
 void AppendTimedEventLog3(Actor *actor, f32 time) {
     LogTimedEvent(3, 2, actor, time);
@@ -166,7 +160,6 @@ static inline BOOL IsAnyFrogNearGhost(Actor *actor) {
 /**
  * @note Address: 0x80060BEC
  * @note Size: 0x1FC
- * @note Match: 100%
  *
  * Sets up `actor` with extra data code 0x20 with the bonus bubble `bubble` that replaces it:
  * a child actor, the actor's position as its home, the bubble and the
@@ -222,7 +215,6 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
 /**
  * @note Address: 0x80060BAC
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Stores `index` into the actor extraData's +0x28 byte and forwards row
  * `index`'s first value from kBubbleGhostPointTable (150 or 200) to
@@ -238,7 +230,6 @@ void SetBubbleGhostPointTier(void *actor, s32 index) {
 /**
  * @note Address: 0x80060B94
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Stores a vector into g_timedEventLogSet.vec. Only known caller
  * (OpSetBubbleGhostTimes) reads its 3 floats from 0xC bytes before another
@@ -253,7 +244,6 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x80060B64
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets the bubble ghost's launch yaw and spread and its speed range
  * [`x`, `y`]; when `y` is not above `x` (within 1e-07f), the maximum
@@ -274,7 +264,6 @@ void SetBubbleGhostLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 x, f32 
 /**
  * @note Address: 0x80060908
  * @note Size: 0x25C
- * @note Match: 100%
  *
  * Tick of a ghost and its bonus bubble (see InitBubbleGhost). Its timer
  * (extra data +0x20) counts up, and by its state byte (+0x26) it moves on
@@ -337,7 +326,6 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
 /**
  * @note Address: 0x80060490
  * @note Size: 0x478
- * @note Match: 100%
  *
  * State 5 of a code 0x20 gadget: the carried player is turned round the gadget
  * about `spinAxis` (a growing angle, `liftY` above it) while the timer runs.
@@ -447,7 +435,6 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
 /**
  * @note Address: 0x800603FC
  * @note Size: 0x94
- * @note Match: 100%
  *
  * Given `actor`'s extra data (`tr`): calls
  * SetFadeAnimationTarget(tr->effectA, actor, 2, 1.0f), then
@@ -471,9 +458,6 @@ void TriggerBubbleGhostEffect(Actor *actor) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 s32 OnBubbleGhostEffectFaded(AnimationFade *fade) {
     Actor *other = ((BubbleGhostExtraData *) fade->target->extraData)->bubble;
 
@@ -481,9 +465,6 @@ s32 OnBubbleGhostEffectFaded(AnimationFade *fade) {
     return 0;
 }
 
-/**
- * @note Match: 100%
- */
 s32 OnBubbleGhostBubbleEffectFaded(AnimationFade *fade) {
     Actor *other;
 
@@ -596,7 +577,6 @@ static inline s32 TickBubbleGhostCooldown(Scene *scene, Actor *actor, BubbleGhos
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 100%
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), with its bonus bubble (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
@@ -654,7 +634,6 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8005FBEC
  * @note Size: 0xEC
- * @note Match: 100%
  *
  * A NodeHandleDrawFn (entry 2 of g_nodeHandleDrawFns), the draw of a Bubble
  * Ghost's node: before the node's own primitive is drawn, a ghost that is

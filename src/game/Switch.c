@@ -26,7 +26,6 @@
 /**
  * @note Address: 0x80088098
  * @note Size: 0x108
- * @note Match: 100%
  *
  * Empties g_switchList and sets its four textures from the first
  * primitive of the shapes the four nodes use: `firstA` and `firstB` are what
@@ -82,7 +81,6 @@ SwitchList g_switchList;
 /**
  * @note Address: 0x80087FC0
  * @note Size: 0xD8
- * @note Match: 100%
  *
  * Makes a Switch of `owner` and `partner` (which gets code 0x37): the
  * partner's extra data keeps a float, `owner`'s height (+0x24), the value 4
@@ -190,7 +188,6 @@ static inline void TickSwitchWaitPlayerGone(Scene *scene, Actor *actor, SwitchEx
 /**
  * @note Address: 0x80087C80
  * @note Size: 0x340
- * @note Match: 100%
  *
  * Per-frame update of a Switch (code 0x37), which stops the frog that lands
  * on it and rewards it. State 1 presses the switch down (and the rod on it) by 0.15f units over that many
@@ -226,7 +223,6 @@ void TickSwitch(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80087B0C
  * @note Size: 0x174
- * @note Match: 100%
  *
  * Variant of TryPickUpItem for a `mover` of kind 6: `target` picks it up when
  * the level allows (flags 0x820 clear), it is not already carrying, `mover`
@@ -279,7 +275,6 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800879C0
  * @note Size: 0x14C
- * @note Match: 100%
  *
  * Has `carrier` pick `item` up when it is not already holding something,
  * `item` allows it, and `item` is within pickup range of the carrier's
@@ -327,7 +322,6 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
 /**
  * @note Address: 0x80087968
  * @note Size: 0x58
- * @note Match: 100%
  *
  * A 2-case switch on `g_switchList`'s own +0x2 mode byte (`u8`, not
  * `s8`), binding a texture via BindTexture from either its own
@@ -348,7 +342,6 @@ BOOL BindSwitchFirstTexture(Actor *node, void *item) {
 /**
  * @note Address: 0x80087910
  * @note Size: 0x58
- * @note Match: 100%
  *
  * A 2-case switch on `g_switchList`'s own +0x2 mode byte (`u8`, not
  * `s8`), binding a texture via BindTexture from either its own

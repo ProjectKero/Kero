@@ -31,7 +31,6 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 /**
  * @note Address: 0x80042580
  * @note Size: 0x180
- * @note Match: 100%
  *
  * Sets up a smushy gadget (actor code 8) on `actor`: marks it (flag 0x100000 set, 0x60000040
  * cleared, low six bits of byte 0x1B cleared, FlagAncestorGroups with mask 4), gives it extra data with a child actor and the shape indices of the
@@ -74,7 +73,6 @@ Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 eventCode) {
 /**
  * @note Address: 0x8004256C
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeSmushy;
  * reached through g_keroNatives.
@@ -87,7 +85,6 @@ void PauseSmushy(Actor *actor) {
 /**
  * @note Address: 0x80042558
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseSmushy;
  * reached through g_keroNatives.
@@ -100,7 +97,6 @@ void ResumeSmushy(Actor *actor) {
 /**
  * @note Address: 0x80042290
  * @note Size: 0x2C8
- * @note Match: 100%
  *
  * SMUSHY_PHASE_THROW: throws the player. The phase becomes
  * SMUSHY_PHASE_RECOVER with 0.46666667f seconds on the clock, the sequence is logged on the `log` actor and a sound
@@ -287,7 +283,6 @@ static inline void TickSmushyGoneWait(Scene *scene, Actor *actor, SmushyState *s
 /**
  * @note Address: 0x80041CD4
  * @note Size: 0x5BC
- * @note Match: 100%
  *
  * Tick callback of a Smushy (actor code 8, Bottle Cap #33), which grabs the level player, plays
  * a scripted sequence and throws it. While `busy` is set nothing runs.
@@ -350,7 +345,6 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80041C88
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Pauses the owner's child's first two particle tasks (PARTICLE_TASK_PAUSED).
  */
@@ -375,7 +369,6 @@ s32 PauseEmitterTasks(void *ctx) {
 /**
  * @note Address: 0x80041C40
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Sums how many particles the owner's child's first two tasks (the shadow's
  * two particleTasks) still have live. Returns 1 if there is no child or the
@@ -404,7 +397,6 @@ s32 AreEmitterTasksIdle(void *owner) {
 /**
  * @note Address: 0x80041B44
  * @note Size: 0x120
- * @note Match: 100%
  *
  * Creates the actor SpawnFollowAnimation makes from `a` at (0, 1, 0), clears its
  * 0x20000040 flags and sets 0x100000, gives it a particle actor whose two
@@ -432,7 +424,6 @@ Actor *SpawnSmushyEmitter(Actor *owner, f32 value) {
 /**
  * @note Address: 0x80041B28
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Sets the Smushy's throw: its launch speed, and its launch angle from
  * `angleDeg` (degrees, negated and stored in radians).
@@ -448,7 +439,6 @@ void SetSmushyLaunch(Actor *actor, f32 launchSpeed, f32 angleDeg) {
 /**
  * @note Address: 0x80041B08
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Sets actor's extra-data buffer's own +0x44/+0x48/+0x4C fields to
  * `pitchDeg*0.017453292f`, `value`, and `yawDeg*0.017453292f` respectively.

@@ -8,9 +8,6 @@ static s32 VerifyID(CARDControl* card);
 static s32 VerifyDir(CARDControl* card, int* pcurrent);
 static s32 VerifyFAT(CARDControl* card, int* pcurrent);
 
-/**
- * @note Match: 100%
- */
 void __CARDCheckSum(void* ptr, int length, u16* checksum, u16* checksumInv) {
     u16* p;
     int i;
@@ -31,9 +28,6 @@ void __CARDCheckSum(void* ptr, int length, u16* checksum, u16* checksumInv) {
         *checksumInv = 0;
 }
 
-/**
- * @note Match: 100%
- */
 static s32 VerifyID(CARDControl* card) {
     CARDID* id;
     u16 checksum;
@@ -70,9 +64,6 @@ static s32 VerifyID(CARDControl* card) {
     return CARD_RESULT_READY;
 }
 
-/**
- * @note Match: 100%
- */
 static s32 VerifyDir(CARDControl* card, int* pcurrent) {
     CARDDir* dir[2];
     CARDDirCheck* check[2];
@@ -113,9 +104,6 @@ static s32 VerifyDir(CARDControl* card, int* pcurrent) {
     return errors;
 }
 
-/**
- * @note Match: 100%
- */
 static s32 VerifyFAT(CARDControl* card, int* pcurrent) {
     u16* fat[2];
     u16* fatp;
@@ -171,9 +159,6 @@ static s32 VerifyFAT(CARDControl* card, int* pcurrent) {
     return errors;
 }
 
-/**
- * @note Match: 100%
- */
 s32 __CARDVerify(CARDControl* card) {
     s32 result;
     int errors;
@@ -196,9 +181,6 @@ s32 __CARDVerify(CARDControl* card) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDCheckExAsync(s32 chan, s32* xferBytes, CARDCallback callback) {
     CARDControl* card;
     CARDDir* dir[2];
@@ -355,9 +337,6 @@ s32 CARDCheckEx(s32 chan, s32* xferBytes) {
     return __CARDSync(chan);
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDCheck(s32 chan) {
     s32 xferBytes;
     return CARDCheckEx(chan, &xferBytes);

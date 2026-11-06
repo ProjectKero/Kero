@@ -382,7 +382,6 @@ static inline s32 SweepEndWithinBox(Actor *node, SweepQueryContext *rec) {
 /**
  * @note Address: 0x800B7B4C
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * Whether `node`'s bounds, as resolved by ResolveNodeAabb, overlap the box
  * [boxMin, boxMax].
@@ -403,7 +402,6 @@ BOOL TestActorAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax) {
 /**
  * @note Address: 0x800B7B3C
  * @note Size: 0x10
- * @note Match: 100%
  */
 BOOL IsActorCollisionEnabled(Actor *node) {
     return (node->flags & ACTOR_FLAG_DISABLED) == 0;
@@ -412,7 +410,6 @@ BOOL IsActorCollisionEnabled(Actor *node) {
 /**
  * @note Address: 0x800B7810
  * @note Size: 0x32C
- * @note Match: 100%
  *
  * Collects every enabled node at or below the sibling chain `node` whose
  * flags share a bit with `mask` (0 = any) and whose bounds overlap the box.
@@ -455,7 +452,6 @@ Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) 
 /**
  * @note Address: 0x800B76C8
  * @note Size: 0x148
- * @note Match: 100%
  *
  * Whether `other`'s position is inside `region`'s collision face mesh: its height
  * must be within `region`'s vertical extent, and in `region`'s frame it must lie on
@@ -500,7 +496,6 @@ s32 TestPointInsideConvexFaceRegion(Actor *region, Actor *other) {
 /**
  * @note Address: 0x800B7328
  * @note Size: 0x3A0
- * @note Match: 100%
  *
  * Whether a sweep from `from` to `to`, `radius` thick, touches any node near
  * `actor`. The nodes whose bounds overlap `actor`'s own box (padded by
@@ -618,7 +613,6 @@ s32 FindNodeHitBySweep(Actor *actor, Actor **hitNode, Vec *from, Vec *to, f32 ra
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
- * @note Match: 100%
  *
  * Collects every `Actor` within `threshold` of the segment from
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
@@ -746,7 +740,6 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6D94
  * @note Size: 0x24C
- * @note Match: 100%
  *
  * Tests whether the point `pos`, padded by `threshold`, touches `node`.
  * Fills the shared segment record (self, threshold, the segment from
@@ -842,7 +835,6 @@ s32 TestPointVsActor(Actor *actor, Actor *node, Vec *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
- * @note Match: 100%
  *
  * Tests the segment in `rec` (transformedPoints, in `node`'s local space)
  * against a collision face mesh: `node`'s own shape, or `shape` when it is
@@ -890,7 +882,6 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
 /**
  * @note Address: 0x800B66E0
  * @note Size: 0x32C
- * @note Match: 100%
  *
  * Tests a segment (`rec->transformedPoints`, see ResolveActorSweepCollision's
  * doc comment for this shared layout) against `node`'s own
@@ -983,7 +974,6 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, Actor *node) {
 /**
  * @note Address: 0x800B60C8
  * @note Size: 0x618
- * @note Match: 100%
  *
  * Fills `query->hits` with the nodes of the scene that touch the query's
  * oriented box (the extent `frameMin`..`frameMax` in the frame of `axes` at
@@ -1079,7 +1069,6 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
 /**
  * @note Address: 0x800B5FF0
  * @note Size: 0xD8
- * @note Match: 100%
  *
  * Whether the box with the eight world-space corners `corners` (a query
  * box, see CollectSweepQueryNodes) may touch `node`'s own box: the corners
@@ -1157,7 +1146,6 @@ static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 100%
  *
  * Whether the capsule node `node` touches the box with the eight world-space
  * corners `corners`. The corners are moved into the node's frame; the box
@@ -1210,7 +1198,6 @@ s32 TestCapsuleNodeVsCorners(Actor *node, Vec *corners) {
 /**
  * @note Address: 0x800B5B54
  * @note Size: 0x10C
- * @note Match: 100%
  *
  * Whether the sphere node `actor` (its shape radius scaled by
  * `actor->scale.x`) touches the box `aabb` (min then max). `mtx` takes the
@@ -1256,7 +1243,6 @@ s32 TestSphereNodeVsBox(Actor *actor, Vec *aabb, Mtx44 mtx) {
 /**
  * @note Address: 0x800B5A94
  * @note Size: 0xC0
- * @note Match: 100%
  *
  * Whether the segment from `start` by `delta` crosses `plane` from its front:
  * `delta` must head into the plane (its dot with the normal is negative and
@@ -1368,7 +1354,6 @@ done:
 /**
  * @note Address: 0x800B5674
  * @note Size: 0x420
- * @note Match: 100%
  *
  * Walks a singly-linked list
  * of shape nodes (`listHead`, each via its own `+4` "next" field), and for
@@ -1638,7 +1623,6 @@ static inline s32 ResolveSweepPasses(f32 yPad, f32 threshold, Vec *dest, s32 can
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 100%
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
  * octree ONCE for every node overlapping `actor`'s own AABB (`actor`'s position
@@ -1742,7 +1726,6 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
 /**
  * @note Address: 0x800B504C
  * @note Size: 0x21C
- * @note Match: 100%
  *
  * Finds the steppable node whose top is nearest `pos`'s height. Queries
  * QueryCollisionTreeRange (type mask 0x104) from `g_scene`'s pool node list
@@ -1828,7 +1811,6 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 100%
  *
  * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
  * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
@@ -1927,7 +1909,6 @@ static inline f32 HalfChordSq(f32 radiusSq, f32 dist) {
 /**
  * @note Address: 0x800B4A04
  * @note Size: 0x334
- * @note Match: 100%
  *
  * The capsule case of ResolveActorSweepCollision. Nothing happens unless
  * the sweep's end (ctx->srcPoints[1]) is within the node's height band
@@ -2026,7 +2007,6 @@ static inline f32 AxisOffset(f32 p, f32 *v, s32 axis) {
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 100%
  *
  * Tests the sweep in `rec` (transformedPoints) against one face of a mesh
  * as a circle of radius `threshold`: the sweep's start must be in front of
@@ -2159,7 +2139,6 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
 /**
  * @note Address: 0x800B44E8
  * @note Size: 0x138
- * @note Match: 100%
  *
  * Pushes `pt` out of the models in `array` (`count` entries) in XZ. Each
  * entry that is not NULL, not `actor` and not ACTOR_FLAG_DISABLED, whose
@@ -2274,7 +2253,6 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
 /**
  * @note Address: 0x800B3F90
  * @note Size: 0x558
- * @note Match: 100%
  *
  * Tests a vertical probe at `pos` against `node` by its shape (the low two
  * flag bits): the probe is a segment from `pos.y + threshold` down to
@@ -2344,7 +2322,6 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *mover, Vec *pos, Vec *out, f32 
 /**
  * @note Address: 0x800B3D4C
  * @note Size: 0x244
- * @note Match: 100%
  *
  * TestSweepVsFacePlaneAndPolygon for the segment in ctx->transformedPoints
  * (TestSweepVsFaceMesh's local-space sweep): the start is tested first,
@@ -2394,7 +2371,6 @@ s32 TestLocalSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *
 /**
  * @note Address: 0x800B3C44
  * @note Size: 0x108
- * @note Match: 100%
  *
  * Sibling of AccumulateSweepAgainstFaceRecordList - same walk over
  * a collision face mesh's normals and length-prefixed face index lists,
@@ -2469,7 +2445,6 @@ static inline f32 CapPushOut(f32 depth) {
 /**
  * @note Address: 0x800B3768
  * @note Size: 0x4DC
- * @note Match: 100%
  *
  * The capsule kind of PushSweepEndOutOfNode: a vertical cylinder with flat
  * caps at the node's local extentMax.y and extentMin.y, its radius from the
@@ -2559,7 +2534,6 @@ static inline f32 PassReach(f32 reach) {
 /**
  * @note Address: 0x800B32D0
  * @note Size: 0x498
- * @note Match: 100%
  *
  * Whether the point `to`, taken `radius` thick, is inside `node`, and if so
  * moves it out along the way of least depth. `from` is where the sweep that
@@ -2647,7 +2621,6 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 ra
 /**
  * @note Address: 0x800B30A0
  * @note Size: 0x230
- * @note Match: 100%
  *
  * Tests the sweep from ctx->srcPoints[0] to [1] against one face of a
  * mesh: `face` is its u16 vertex count followed by indices into
@@ -2702,7 +2675,6 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
 /**
  * @note Address: 0x800B2F74
  * @note Size: 0x12C
- * @note Match: 100%
  *
  * Sweeps `actor` from its position to `target` against the faces of
  * `node`'s collision face mesh (ShapeFaceMesh: face normals follow the
@@ -2755,7 +2727,6 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
 /**
  * @note Address: 0x800B2DB8
  * @note Size: 0x1BC
- * @note Match: 100%
  *
  * PushSweepOutOfModelMeshes with the plain six-sided box test.
  */
@@ -2807,7 +2778,6 @@ s32 TestSweepHitsModelMeshes(SweepQueryContext *ctx, Actor *node, ParsedBlobHead
 /**
  * @note Address: 0x800B2AEC
  * @note Size: 0x2CC
- * @note Match: 100%
  *
  * TestSweepVsFacePlaneAndPolygon for a mesh entry's face (the sweep in
  * ctx->transformedPoints) whose normal is not stored: it is computed from
@@ -2866,7 +2836,6 @@ s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *ve
 /**
  * @note Address: 0x800B2928
  * @note Size: 0x1C4
- * @note Match: 100%
  *
  * Sweeps the segment in `ctx` (srcPoints, moved into `node`'s local space)
  * against the collision meshes of `node`'s model (`entry`, its parsed blob):
@@ -2926,7 +2895,6 @@ s32 PushSweepOutOfModelMeshes(SweepQueryContext *ctx, Actor *node, ParsedBlobHea
 /**
  * @note Address: 0x800B27CC
  * @note Size: 0x158
- * @note Match: 100%
  *
  * Slab test of the line through `start` and `end` (t = 0 at start, 1 at
  * end) against `node`'s bounding box: fills g_nodeOutsidePlanes' distance

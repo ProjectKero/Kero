@@ -19,7 +19,6 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f);
 /**
  * @note Address: 0x8012D4A0
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Sets `view`'s viewport size, its scaled size, its aspect ratio
  * (height / width) and its vertical field of view `fovY`.
@@ -36,7 +35,6 @@ void SetSceneViewViewport(f32 fovY, SceneView *view, s32 width, s32 height, s32 
 /**
  * @note Address: 0x8012D48C
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Sets `view`'s near/far clip distances and its depth range.
  */
@@ -52,7 +50,6 @@ void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 100%
  *
  * Rebuilds `view`'s projection: the six camera-space frustum planes (the
  * top/bottom pair from half of fovY, the left/right pair from the matching
@@ -103,7 +100,6 @@ void UpdateSceneViewProjection(SceneView *view) {
 /**
  * @note Address: 0x8012D284
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Resets `view`'s camera axes (a 3x3 float block at +0xC..+0x2C) to
  * identity.
@@ -123,7 +119,6 @@ void ResetSceneViewCameraAxes(SceneView *view) {
 /**
  * @note Address: 0x8012D274
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Stores 3 floats into `out[0]`/`out[1]`/`out[2]` - a plain Vec3
  * write. Called by the script native OpSetCameraEye, which passes a vector
@@ -138,7 +133,6 @@ void SetVecXYZ(f32 *out, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x8012D1A0
  * @note Size: 0xD4
- * @note Match: 100%
  *
  * Writes the camera's view matrix (world to camera space, columns right,
  * up and forward) into `out` and returns it.
@@ -166,7 +160,6 @@ MtxPtr BuildCameraViewMtx(SceneCamera *camera, Mtx44 out) {
 /**
  * @note Address: 0x8012D0D8
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * Rotates the view's camera-space clip planes into world space (offset
  * by the eye) and clears its focus.
@@ -193,7 +186,6 @@ void UpdateSceneViewPlanes(SceneView *view) {
 /**
  * @note Address: 0x8012CEC0
  * @note Size: 0x218
- * @note Match: 100%
  *
  * Points `camera` from `eye` at `target`: forward is the direction between
  * them, up is `up` with its forward component removed, and right is
@@ -241,7 +233,6 @@ BOOL SetSceneCameraLookAt(SceneCamera *camera, Vec *eye, Vec *target, Vec *up) {
 /**
  * @note Address: 0x8012CE6C
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Computes a point-vs-N-planes "outcode" bitmask: bit `i` (1<<i) is
  * set when `point` is on the reject side (`dot < 0.0f`) of `planes[i]`
@@ -316,7 +307,6 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
 /**
  * @note Address: 0x8012CD60
  * @note Size: 0x10C
- * @note Match: 100%
  *
  * The game's own orthographic projection builder (not SDK code: it clears
  * the matrix with memset first). The z row uses 1 / (n - f) where the SDK

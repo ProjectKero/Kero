@@ -209,7 +209,6 @@ static inline void PlaceBottleCapSlot(BottleCapSlot *slot, f32 x, f32 y) {
 /**
  * @note Address: 0x8008C3C0
  * @note Size: 0x294
- * @note Match: 100%
  *
  * GAME_STATE_BOCAP (15)'s init handler - see game/GameStates.c's
  * dispatch table. Allocates and zeroes the gallery state into
@@ -303,7 +302,6 @@ void InitBottleCapState(void) {
 /**
  * @note Address: 0x8008C378
  * @note Size: 0x48
- * @note Match: 100%
  *
  * GAME_STATE_BOCAP (15)'s exit handler - see game/GameStates.c's
  * dispatch table. Mutes the ambient sound channel, clears pad
@@ -332,7 +330,6 @@ static inline void DrawUnlockedBottleCapIcons(BottleCapGallery *ctx) {
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
- * @note Match: 100%
  *
  * Draws the Bottle Cap gallery's background and chrome, once per frame from
  * UpdateBottleCapGallery:
@@ -426,7 +423,6 @@ static inline void DrawBottleCapTexts(BottleCapGallery *ctx) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 100%
  *
  * The Bottle Cap gallery screen's (game state 15, see InitBottleCapState)
  * top-level per-frame update+draw routine - called from UpdateBottleCapState
@@ -619,7 +615,6 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008B248
  * @note Size: 0x7E8
- * @note Match: 100%
  *
  * The gallery's input for one frame, from `pad`'s newly pressed buttons plus
  * a press made by tilting the left stick past PAD_STICK_THRESHOLD and holding it (the
@@ -868,7 +863,6 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
 /**
  * @note Address: 0x8008AF9C
  * @note Size: 0x2AC
- * @note Match: 100%
  *
  * Steps the Bottle Cap gallery `frames` times. The spin counter moves on once
  * per call and the selection is remembered. Each frame it reads the four
@@ -950,7 +944,6 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
 /**
  * @note Address: 0x8008AF50
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Per-frame update for game state 15 (bocap) - sibling of
  * ExitBottleCapState. Same shape as

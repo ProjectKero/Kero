@@ -176,7 +176,6 @@ static inline void StockShopItems(ShopState *ctx, SaveSlotData *slot) {
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 100%
  *
  * Init handler for game state 5 (the shop). Allocates and clears the
  * ShopState, loads the shop scene, sets up the catalog display and its
@@ -336,7 +335,6 @@ void InitShopState(void) {
 /**
  * @note Address: 0x800664E8
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Exit handler for game state 5 (shop). Tears down the same pool node
  * (`ctx+0x334`) InitShopState's own InitCatalogDisplay call
@@ -355,7 +353,6 @@ void ExitShopState(void) {
 /**
  * @note Address: 0x8006631C
  * @note Size: 0x1CC
- * @note Match: 100%
  *
  * Draws the shop's badges from render slot 4's sheet: the cursor's item at
  * (cursorX, cursorY), the badge of each of the three things for sale that the
@@ -403,7 +400,6 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 100%
  *
  * Draws the shop's panels: a 10 x 6 grid of background tiles scrolled by
  * ctx->scroll (render slot 4's sheet), the first panel's bars and frames
@@ -616,7 +612,6 @@ static inline void FadeShopLevelUp(ShopState *state, s32 i, f32 step) {
 /**
  * @note Address: 0x80063F84
  * @note Size: 0x16FC
- * @note Match: 100%
  *
  * The shop's per-frame update, run once per catch-up frame (`catchUpFrames`
  * frames). Each frame refreshes the four pads (pad 0 is the cached
@@ -1074,7 +1069,6 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
 /**
  * @note Address: 0x80063D0C
  * @note Size: 0x278
- * @note Match: 100%
  *
  * Update handler for game state 5 (the shop): runs UpdateShopMenuGrid, then,
  * unless frame updates are suspended, draws the shop: a flat background, the

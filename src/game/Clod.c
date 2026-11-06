@@ -29,7 +29,6 @@
 /**
  * @note Address: 0x8006312C
  * @note Size: 0x204
- * @note Match: 100%
  *
  * Makes a coded actor for `source` with extra data code 0x21: it keeps
  * the three vectors `from`, `to` and `toEnd`, a timer setup, and the
@@ -73,7 +72,6 @@ Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
 /**
  * @note Address: 0x80063120
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Stores `value` in the Clod's `linkedActor`, which nothing reads.
  */
@@ -85,7 +83,6 @@ void SetClodLinkedActor(Actor *actor, s32 value, f32 unused) {
 /**
  * @note Address: 0x80063114
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Stores a byte into the actor's own extra-data buffer at +0x25.
  * Called by OpSetClodField25, reached only through g_keroNatives.
@@ -98,7 +95,6 @@ void SetClodField25(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
- * @note Match: 100%
  *
  * State 0 of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
  * of the trigger while the player stands (state 6, not hurt). Within one unit
@@ -161,7 +157,6 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
 /**
  * @note Address: 0x80062AE0
  * @note Size: 0x378
- * @note Match: 100%
  *
  * State 1 of a Clod: the frog is held while the Clod model (the trigger) jumps and crushes it. Runs the
  * trigger animation (its extra data counts frames at +0xB8) and starts the
@@ -243,7 +238,6 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
 /**
  * @note Address: 0x800628AC
  * @note Size: 0x234
- * @note Match: 100%
  *
  * The tick of a Clod (actor code 0x21, Bottle Cap #40; fire3 places 2), dispatched on extraData+0x24: 0 and 1
  * run TickClodWaitForFrog and TickClodCrush. 2 runs the trigger's event 0xA (when it

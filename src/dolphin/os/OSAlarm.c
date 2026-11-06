@@ -48,9 +48,6 @@ static void SetTimer(OSAlarm* alarm) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void OSInitAlarm(void) {
     if (__OSGetExceptionHandler(8) != DecrementerExceptionHandler) {
         AlarmQueue.head = AlarmQueue.tail = NULL;
@@ -59,17 +56,11 @@ void OSInitAlarm(void) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void OSCreateAlarm(OSAlarm* alarm) {
     alarm->handler = 0;
     alarm->tag = 0;
 }
 
-/**
- * @note Match: 100%
- */
 static void InsertAlarm(OSAlarm* alarm, OSTime fire, OSAlarmHandler handler) {
     OSAlarm* next;
     OSAlarm* prev;
@@ -123,9 +114,6 @@ static void InsertAlarm(OSAlarm* alarm, OSTime fire, OSAlarmHandler handler) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void OSSetAlarm(OSAlarm* alarm, OSTime tick, OSAlarmHandler handler) {
     BOOL enabled;
     ASSERTMSGLINE(313, tick > 0, "OSSetAlarm(): tick was less than zero.");
@@ -160,9 +148,6 @@ void OSSetPeriodicAlarm(OSAlarm* alarm, OSTime start, OSTime period, OSAlarmHand
     OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 void OSCancelAlarm(OSAlarm* alarm) {
     OSAlarm* next;
     BOOL enabled;
@@ -193,9 +178,6 @@ void OSCancelAlarm(OSAlarm* alarm) {
     OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 static void DecrementerExceptionCallback(register __OSException exception,
                                          register OSContext* context) {
     OSAlarm* alarm;
@@ -289,9 +271,6 @@ void OSCancelAlarms(u32 tag) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 static BOOL OnReset(BOOL final) {
     OSAlarm* alarm;
     OSAlarm* next;

@@ -7,7 +7,6 @@
 /**
  * @note Address: 0x800A5F68
  * @note Size: 0x140
- * @note Match: 100%
  *
  * Draws `text` starting at (`x`, `y` - 4), one DrawTextLine call per
  * segment between line-break characters. Each `\n` (when `breakFlags`
@@ -59,7 +58,6 @@ void DrawMultilineTextWithIndent(s32 x, s32 y, s32 size, s32 lineHeight, s32 bre
 /**
  * @note Address: 0x800A5F44
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Draws `text` at (`x`, `y`), starting every following line back at `x`.
  * See DrawMultilineTextWithIndent for the line-break rules.

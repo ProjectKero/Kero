@@ -27,9 +27,6 @@ static void ClampStick(s8* px, s8* py, s8 max, s8 xy, s8 min);
 static void ClampCircle(s8* px, s8* py, s8 radius, s8 min);
 static void ClampTrigger(u8* trigger, u8 min, u8 max);
 
-/**
- * @note Match: 100%
- */
 static void ClampStick(s8* px, s8* py, s8 max, s8 xy, s8 min) {
     int x = *px;
     int y = *py;
@@ -129,9 +126,6 @@ static void ClampTrigger(u8* trigger, u8 min, u8 max) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void PADClamp(PADStatus * status) {
     int i;
 

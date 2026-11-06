@@ -14,7 +14,7 @@ static inline void TintSlotMarker(Actor *marker, s32 slot, GXColor *colors) {
     if (marker != NULL) {
         u8 *blue;
         u8 *green;
-        /* Inline copy of GetActorShape: calling it changes this function's code. */
+        /* Artificial: GetActorShape written out, kept for code generation. */
         ShapeRecord *shape = g_scene->shapeTable->entries[marker->shapeIndex].shape;
         ShapePrimitive *prim = &shape->firstPrimitive;
         u8 *red;

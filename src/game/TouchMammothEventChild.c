@@ -8,7 +8,6 @@
 /**
  * @note Address: 0x8003E3D4
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Called like DispatchActorHit, with the node a mover hit, the mover and the
  * mover's position; only the node is read. Finds the node's first child of

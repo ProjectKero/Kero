@@ -46,9 +46,6 @@ static XY XYPAL[12] = {
     {0x009C, 0x02},
 };
 
-/**
- * @note Match: 100%
- */
 void SISetSamplingRate(u32 msec) {
     XY* xy;
     BOOL progressive;
@@ -82,9 +79,6 @@ void SISetSamplingRate(u32 msec) {
     OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 void SIRefreshSamplingRate(void) {
     SISetSamplingRate(SamplingRate);
 }

@@ -34,7 +34,7 @@ s32 StartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority);
 void *CardWorkerThreadMain(void *arg);
 
 extern OSThread g_cardWorkerThread;
-/* Real globals (.bss). Real storage/definitions live in game/DolphinRuntimeState.c. */
+/* Defined in game/DolphinRuntimeState.c. */
 extern CardWorkerState g_cardWorkerState;
 
 s32 GetCardFreeFileCount(void);

@@ -16,7 +16,6 @@ typedef struct Mtx44Block {
 /**
  * @note Address: 0x8005517C
  * @note Size: 0x110
- * @note Match: 100%
  *
  * Allocates an animation node for `owner` and gives it the state 0x15 and
  * `kind` (bytes +4 and +0x14 of its extra data) with a block of fixed
@@ -69,7 +68,6 @@ Actor *AttachMatrixSpinAnimation(Actor *owner, s32 kind) {
 /**
  * @note Address: 0x80055010
  * @note Size: 0x16C
- * @note Match: 100%
  *
  * Kind 21 of UpdateAnimationNode: while `running` is 1, turns a matrix a
  * little about Z each step (0.2 radians the other way), builds from it a

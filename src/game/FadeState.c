@@ -22,7 +22,6 @@
 /**
  * @note Address: 0x8013F718
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * `level` <= 0 falls back to 0.001.
  */
@@ -48,7 +47,6 @@ void InitFadeState(FadeState *fadeState, s32 phase, f32 duration, f32 level, f32
 /**
  * @note Address: 0x8013F710
  * @note Size: 0x8
- * @note Match: 100%
  */
 void SetFadeStateEasing(FadeState *fadeState, s8 easing) {
     fadeState->easing = easing;
@@ -57,7 +55,6 @@ void SetFadeStateEasing(FadeState *fadeState, s8 easing) {
 /**
  * @note Address: 0x8013F684
  * @note Size: 0x8C
- * @note Match: 100%
  *
  * Sets the wipe texture and marks its texture-cache slot in use.
  */
@@ -83,7 +80,6 @@ void SetFadeWipeTexture(FadeState *fadeState, TextureCacheEntry *entry) {
 /**
  * @note Address: 0x8013F618
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * Runs while phase is 1 or 2: advances posAccum by rate * dt and elapsed
  * toward duration; on reaching it, clears phase if flags bit 0 is set.
@@ -116,7 +112,6 @@ void UpdateFadeState(FadeState *fadeState, f32 dt) {
 /**
  * @note Address: 0x8013F0F0
  * @note Size: 0x528
- * @note Match: 100%
  *
  * Draws g_fadeState's textured wipe: a full-screen quad whose texture
  * coordinates are scaled, rotated by posAccum and offset along a circle,

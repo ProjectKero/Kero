@@ -321,7 +321,6 @@ static inline void UnlockFrogByCaps(VsArenaSetupState *state, SaveSlotData *slot
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 100%
  *
  * GAME_STATE_VS_ARENA (20)'s init handler. Allocates and zeroes the
  * VsArenaSetupState (g_vsArenaSetupState), then:
@@ -481,7 +480,6 @@ void InitVsArenaState(void) {
 /**
  * @note Address: 0x800C4CA4
  * @note Size: 0x1A4
- * @note Match: 100%
  *
  * GAME_STATE_VS_ARENA (20)'s exit handler. Unless setup was cancelled (B
  * back to the hole preview), hands the VS players on to the next state
@@ -553,7 +551,6 @@ void ExitVsArenaState(void) {
 /**
  * @note Address: 0x800C4910
  * @note Size: 0x394
- * @note Match: 100%
  *
  * Draws the button prompt bar the VS arena screens show while their menu is
  * locked: a nine-part frame, the two button icons on it and the prompt text,
@@ -608,7 +605,6 @@ static inline f32 Scale(f32 value, f32 scale) {
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 100%
  *
  * Draws the GET READY item shop for one player (UpdateVsArenaSetupState's
  * states 6-9), faded by that player's tab glow (tabGlow[4 + playerIndex]).
@@ -778,7 +774,6 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 /**
  * @note Address: 0x800C3A08
  * @note Size: 0x474
- * @note Match: 100%
  *
  * Draws the SELECT A CHARACTER AND FROG tab of the VS arena setup (tab 3),
  * faded by that tab's glow. The x of each slot comes from g_vsPickSlotX's
@@ -864,7 +859,6 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3668
  * @note Size: 0x3A0
- * @note Match: 100%
  *
  * Draws the player slots of the VS arena setup (tab 2), faded by that tab's
  * glow. The x of each slot comes from g_vsJoinSlotX's row for how many
@@ -946,7 +940,6 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
- * @note Match: 100%
  *
  * Draws the player rows of the VS arena setup (tab 1), faded by that
  * tab's glow: the header, then for each of the four rows its label and a
@@ -1021,7 +1014,6 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C2FC0
  * @note Size: 0x354
- * @note Match: 100%
  *
  * Draws the ruleset page of the VS arena setup (tab 0), faded by that tab's
  * glow: the frame of the panel from the first icon sheet, then, from the
@@ -1072,7 +1064,6 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C2F80
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Returns `state->pads[padIndex]` only if `padIndex` is a real physical
  * port index (0-3) AND that port is actually connected this frame (non-
@@ -1101,7 +1092,6 @@ PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex) {
 /**
  * @note Address: 0x800C2F00
  * @note Size: 0x80
- * @note Match: 100%
  *
  * VS Arena ENTRY screen's "previous controller/COM assignment" cursor
  * cycler - the decrement counterpart of GetNextPadSlot above. Cycles
@@ -1118,7 +1108,6 @@ s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C2E80
  * @note Size: 0x80
- * @note Match: 100%
  *
  * VS Arena ENTRY screen's "next controller/COM assignment" cursor
  * cycler. Advances `padSlot` through 0->1->2->3->5->0->... (skipping the
@@ -1138,7 +1127,6 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 100%
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview
@@ -1172,7 +1160,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
 
     state->port1AltIcon = 0;
     for (catchUpIndex = 0; catchUpIndex < catchUpFrames; catchUpIndex++) {
-        /* Inline copy of PollPads: calling it changes this function's code. */
+        /* Artificial: PollPads written out, kept for code generation. */
         if (catchUpIndex > 0) {
             state->pads[0] = GetPadState(0);
         } else {
@@ -2010,7 +1998,6 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
 /**
  * @note Address: 0x800C07FC
  * @note Size: 0x1D0
- * @note Match: 100%
  *
  * GAME_STATE_VS_ARENA (20)'s update handler (see GameStates.c). Runs
  * UpdateVsArenaSetupState for the catch-up frames, then, unless

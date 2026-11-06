@@ -9,7 +9,6 @@
 /**
  * @note Address: 0x800F9070
  * @note Size: 0x70
- * @note Match: 100%
  */
 static int __count_trailing_zerol(unsigned long x)
 {
@@ -126,7 +125,6 @@ static inline void __rounddec(decimal* d, int digits)
 /**
  * @note Address: 0x800F8F60
  * @note Size: 0x110
- * @note Match: 100%
  */
 void __ull2dec(decimal* result, unsigned long long val)
 {
@@ -162,7 +160,6 @@ void __ull2dec(decimal* result, unsigned long long val)
 /**
  * @note Address: 0x800F8CD4
  * @note Size: 0x28C
- * @note Match: 100%
  */
 void __timesdec(decimal* result, const decimal* x, const decimal* y)
 {
@@ -233,7 +230,6 @@ void __timesdec(decimal* result, const decimal* x, const decimal* y)
 /**
  * @note Address: 0x800F8BE8
  * @note Size: 0xEC
- * @note Match: 100%
  */
 void __str2dec(decimal* d, const char* s, short exp)
 {
@@ -247,17 +243,9 @@ void __str2dec(decimal* d, const char* s, short exp)
     }
     d->sig.length = i;
 
-    // NOTE: the stock source has an extra `if (*s > 5) goto round;` line here
-    // (between the "<5 return" and the trailing-digit scan) that Kero's
-    // retail binary does not - confirmed by disassembling __str2dec directly
-    // (build/GKREB2/obj/MSL/ansi_fp.o): after `bltlr` (*s<5 return), it falls
-    // straight into `p = s+1` and the scan loop with no intervening branch,
-    // and the final `(d->sig.text[i-1]&1)==0` check afterward is
-    // unconditional (no *s==5 guard either). Functionally equivalent for any
-    // real ASCII digit input (*s is always >5 whenever it isn't <5, since
-    // digit characters start at 0x30) - the scan and parity check just also
-    // run, harmlessly, in that case. Dropping the line reproduces retail
-    // byte-for-byte.
+    // This version has no `if (*s > 5) goto round;` here, so the trailing
+    // digit scan and the parity check also run when *s > 5. The result is
+    // the same.
     if (*s != 0) {
         if (*s < 5)
             return;
@@ -281,7 +269,6 @@ void __str2dec(decimal* d, const char* s, short exp)
 /**
  * @note Address: 0x800F88A8
  * @note Size: 0x340
- * @note Match: 100%
  */
 void __two_exp(decimal* result, short exp)
 {
@@ -372,8 +359,8 @@ void __two_exp(decimal* result, short exp)
     }
 }
 
-/* Dead (only the print direction is linked), but its string must sit first
- * in the "-str pool" string base ahead of __two_exp's case strings. */
+/* Artificial: never called by the game, kept for the string layout (its
+ * string comes before __two_exp's). */
 void dummy(decimal* result, short exp)
 {
     __str2dec(result, "179769313486231580793729011405303420", 308);
@@ -382,7 +369,6 @@ void dummy(decimal* result, short exp)
 /**
  * @note Address: 0x800F866C
  * @note Size: 0x23C
- * @note Match: 100%
  */
 void __num2dec_internal(decimal* d, double x)
 {
@@ -411,8 +397,6 @@ void __num2dec_internal(decimal* d, double x)
     {
         int exp;
         double frac = frexp(x, &exp);
-        // short, not int/s32: retail has a separate `extsh r29,r3`
-        // sign-extension after the subtract, which int wouldn't need.
         short num_bits_extract = DBL_MANT_DIG - __count_trailing_zero(frac);
         double integer;
         decimal int_d, pow2_d;
@@ -428,7 +412,6 @@ void __num2dec_internal(decimal* d, double x)
 /**
  * @note Address: 0x800F84C8
  * @note Size: 0x1A4
- * @note Match: 100%
  */
 void __num2dec(const decform* form, double x, decimal* d)
 {

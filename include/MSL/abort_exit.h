@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 
-/* Real SDK name - not yet independently decompiled/confirmed. */
 void _ExitProcess(void);
 
 #endif

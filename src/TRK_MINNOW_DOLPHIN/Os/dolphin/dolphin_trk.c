@@ -66,7 +66,7 @@ asm void InitMetroTRK(void)
     cmpwi r3, 1
     bne initCommTableSuccess
     // On failure this restores from r3 (InitMetroTRKCommTable's result),
-    // not from gTRKCPUState - an upstream bug, kept as retail has it.
+    // not from gTRKCPUState - an upstream bug.
     lwz r4, ProcessorState_PPC.Default.LR(r3)
     mtlr r4
     lmw r0, ProcessorState_PPC.Default.GPR(r3)
@@ -76,17 +76,11 @@ initCommTableSuccess:
 #endif // clang-format on
 }
 
-/**
- * @note Match: 100%
- */
 void EnableMetroTRKInterrupts(void)
 {
     EnableEXI2Interrupts();
 }
 
-/**
- * @note Match: 100%
- */
 u32 TRKTargetTranslate(u32 param_0)
 {
     if (param_0 >= lc_base) {
@@ -119,9 +113,6 @@ static inline void __TRK_copy_vectors(void)
     }
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKInitializeTarget(void)
 {
     gTRKState.isStopped = TRUE;

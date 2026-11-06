@@ -11,7 +11,6 @@
 /**
  * @note Address: 0x80063C18
  * @note Size: 0xF4
- * @note Match: 100%
  *
  * Lays `text` out left to right from (`x`, `y`), 0x12 pixels per
  * character, filling one GlyphCell per character and returning how many.
@@ -50,7 +49,6 @@ s32 LayoutGlyphCells(GlyphCell *cells, char *text, s32 x, s32 y) {
 /**
  * @note Address: 0x80063B10
  * @note Size: 0x108
- * @note Match: 100%
  *
  * LayoutGlyphCells for multi-line text: a line feed starts a new line
  * `lineHeight` below at the starting x, and a carriage return is skipped.
@@ -93,7 +91,6 @@ s32 LayoutGlyphCellsLfLines(GlyphCell *cells, char *text, s32 x, s32 y, s32 line
 /**
  * @note Address: 0x80063A08
  * @note Size: 0x108
- * @note Match: 100%
  *
  * LayoutGlyphCells for multi-line text: a carriage return starts a new line
  * `lineHeight` below at the starting x, and a line feed is skipped.

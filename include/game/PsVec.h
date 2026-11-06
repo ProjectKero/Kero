@@ -51,9 +51,7 @@ static inline s16 PsQuantizeS16(f32 v, s32 fracBits) {
 }
 #endif
 
-/* a += b. TranslateCollisionTree (ActorTree) calls an out-of-line copy at
- * 0x800B19D8.
- * @note Match: 100% */
+/* a += b. TranslateCollisionTree (ActorTree) calls an out-of-line copy. */
 PSVEC_INLINE void AddVecInPlace(register Vec *a, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off
     register f32 axy;
@@ -471,9 +469,7 @@ PSVEC_INLINE void BlendVec4(register Vec *dst, register Vec *a, register f32 ka,
 #endif
 }
 
-/* BlendVec4 as a statement macro. Its registers become the caller's own
- * block locals rather than an inline's temporaries, so they are numbered
- * among the caller's named locals; the caller's arguments must be `register`
+/* BlendVec4 as a statement macro. The caller's arguments must be `register`
  * variables. */
 #ifdef __MWERKS__ // clang-format off
 #define BLEND_VEC4(dst, a, ka, b, kb, c, kc, d, kd)                         \
@@ -872,8 +868,8 @@ PSVEC_INLINE f32 SquareLengthXZ(register Vec *v) {
 }
 
 /* (a->x - b->x)^2 + (a->z - b->z)^2: SquareDistVec in the ground plane.
- * The one shared XZ distance (the PS2 build has it out of line at
- * 0x1d2148); its loads are inside the asm, so callers reload what it reads. */
+ * The one shared XZ distance. Its loads are inside the asm, so callers
+ * reload what it reads. */
 PSVEC_INLINE f32 SquareDistXZ(register Vec *a, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off
     register f32 dx;

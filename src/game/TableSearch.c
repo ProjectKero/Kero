@@ -9,7 +9,6 @@
 /**
  * @note Address: 0x800988F8
  * @note Size: 0x164
- * @note Match: 100%
  *
  * Starts a search of a table of `stride`-word records (the first word of the
  * table is its size in words; each record has a position at +4, +8, +0xC)
@@ -57,7 +56,6 @@ s32 StartTableSearch(LevelData *level, u32 *table, s32 stride, f32 angle, f32 ra
 /**
  * @note Address: 0x800988C4
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Pops the next record StartTableSearch found (searchHits at
  * searchCursor), or returns 0 once all searchHitCount of them are used.
@@ -76,7 +74,6 @@ s32 NextTableSearchHit(LevelData *level) {
 /**
  * @note Address: 0x8009888C
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Reads word `word` of record `record` of the level's search table (each
  * record searchStride words, after the table's size word), or returns -1

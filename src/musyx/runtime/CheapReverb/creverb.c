@@ -34,14 +34,11 @@ static void DLcreate(_SND_REVSTD_DELAYLINE* dl, s32 len) {
 
 static void DLdelete(_SND_REVSTD_DELAYLINE* dl) { salFree(dl->inputs); }
 
-/**
- * @note Match: 100%
- */
 bool ReverbSTDCreate(_SND_REVSTD_WORK* rv, float coloration, float time, float mix, float damping,
                      float predelay) {
   static u32 lens[4] = {1789, 1999, 433, 149};
-  u8 i; // r31
-  u8 k; // r29
+  u8 i;
+  u8 k;
 
   if ((coloration < 0.f || coloration > 1.f) || (time < .01f || time > 10.f) ||
       (mix < 0.f || mix > 1.f) || (damping < 0.f || damping > 1.f) ||
@@ -96,9 +93,6 @@ static const float value0_3 = 0.3f;
 static const float value0_6 = 0.6f;
 static const double i2fMagic = 4.503601774854144E15;
 /* clang-format off */
-/**
- * @note Match: 100%
- */
 static asm void HandleReverb(long* sptr, struct _SND_REVSTD_WORK* rv) {
 #if 1
   nofralloc
@@ -388,23 +382,17 @@ lbl_803B599C:
 }
 #else
 /* clang-format on */
-/**
- * @note Match: 100%
- */
 static void HandleReverb(s32* sptr, struct _SND_REVSTD_WORK* rv) {
   // TODO: Reimplement this in C
 }
 #endif
 
-/**
- * @note Match: 100%
- */
 void ReverbSTDCallback(s32* left, s32* right, s32* surround, _SND_REVSTD_WORK* rv) {
   HandleReverb(left, rv);
 }
 
 void ReverbSTDFree(_SND_REVSTD_WORK* rv) {
-  u8 i; // r31
+  u8 i;
   for (i = 0; i < 6; ++i) {
     DLdelete(&rv->AP[i]);
   }
@@ -418,11 +406,11 @@ void ReverbSTDFree(_SND_REVSTD_WORK* rv) {
   }
 }
 
-/* Never called by the game, so the linker strips it; defined last so its
- * constant pools after the kept functions' ones, as retail's .sdata2 shows. */
+/* Artificial: never called by the game; defined last for the constant
+ * layout. */
 bool ReverbSTDModify(_SND_REVSTD_WORK* rv, float coloration, float time, float mix, float damping,
                      float predelay) {
-  unsigned char i; // r31
+  unsigned char i;
 
   if ((coloration < 0.f || coloration > 1.f) || (time < .01f || time > 10.f) ||
       (mix < 0.f || mix > 1.f) || (damping < 0.f || damping > 1.f) ||

@@ -4,10 +4,7 @@
 #include "thp/THPPlayer.h"
 
 /* The THP player's audio decoding: the sample's THPAudioDecode.c with its
- * state in the player.
- *
- * Deferred code generation emits the functions in reverse definition
- * order; they are defined here in the sample's order. */
+ * state in the player. */
 #pragma defer_codegen on
 
 static void *AudioDecoder(THPPlayer *player);
@@ -19,7 +16,6 @@ static inline void PushDecodedAudioBuffer(THPPlayer *player, OSMessage buffer);
 /**
  * @note Address: 0x80079D70
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * The game makes one OSCreateThread call, choosing the thread function
  * by `ptr`, and the thread gets the player, which holds `ptr` (the movie
@@ -43,7 +39,6 @@ BOOL CreateAudioDecodeThread(THPPlayer *player, OSPriority priority, void *ptr) 
 /**
  * @note Address: 0x80079D40
  * @note Size: 0x30
- * @note Match: 100%
  */
 void AudioDecodeThreadStart(THPPlayer *player) {
     if (player->audioDecodeThreadCreated) {
@@ -54,7 +49,6 @@ void AudioDecodeThreadStart(THPPlayer *player) {
 /**
  * @note Address: 0x80079CFC
  * @note Size: 0x44
- * @note Match: 100%
  */
 void AudioDecodeThreadCancel(THPPlayer *player) {
     if (player->audioDecodeThreadCreated) {
@@ -66,7 +60,6 @@ void AudioDecodeThreadCancel(THPPlayer *player) {
 /**
  * @note Address: 0x80079C28
  * @note Size: 0xD4
- * @note Match: 100%
  *
  * The audio thread for a streamed movie: decodes each frame the read
  * thread delivers, then passes the buffer on to the video decoder.
@@ -84,7 +77,6 @@ static void *AudioDecoder(THPPlayer *player) {
 /**
  * @note Address: 0x80079B0C
  * @note Size: 0x11C
- * @note Match: 100%
  *
  * The audio thread for a movie held in memory: walks the frames from the
  * starting one, wrapping to the start of the movie when looping and
@@ -156,7 +148,6 @@ static inline OSMessage PopFreeAudioBuffer(THPPlayer *player) {
 /**
  * @note Address: 0x80079AE4
  * @note Size: 0x28
- * @note Match: 100%
  */
 void PushFreeAudioBuffer(THPPlayer *player, OSMessage buf) {
     OSSendMessage(&player->freeAudioBufferQueue, buf, OS_MESSAGE_NOBLOCK);
@@ -165,7 +156,6 @@ void PushFreeAudioBuffer(THPPlayer *player, OSMessage buf) {
 /**
  * @note Address: 0x80079AA4
  * @note Size: 0x40
- * @note Match: 100%
  */
 OSMessage PopDecodedAudioBuffer(THPPlayer *player, s32 flag) {
     OSMessage buf;

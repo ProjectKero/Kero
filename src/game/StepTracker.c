@@ -7,7 +7,6 @@
 /**
  * @note Address: 0x8006DE64
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Empties the tracker: no steps, state 0, and config and step -1.
  */
@@ -20,7 +19,6 @@ void ClearStepTracker(StepTracker *tracker) {
 /**
  * @note Address: 0x8006DE18
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Appends one entry to the timed-event log at `ctx` (see
  * game/StepTracker.h): `ctx->count` indexes 3 parallel arrays
@@ -49,7 +47,6 @@ static inline void ResetStepTrackerState(StepTracker *tracker) {
 /**
  * @note Address: 0x8006DD84
  * @note Size: 0x94
- * @note Match: 100%
  *
  * Starts a tracker: leaves a run that was in progress behind (step -1 reset
  * as ResetStepTracker does), begins at step 0, running, on the active
@@ -69,7 +66,6 @@ void StartStepTracker(StepTracker *tracker, s32 unused) {
 /**
  * @note Address: 0x8006DC78
  * @note Size: 0xF8
- * @note Match: 100%
  *
  * Advances a running tracker (state 1) by `dt`: each step whose end time the
  * timer has passed is left behind (the meter's stage is set to the new
@@ -105,7 +101,6 @@ s32 StepTimedTracker(StepTracker *tracker, f32 dt) {
 /**
  * @note Address: 0x8006DC6C
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Returns the tracker's step.
  */
@@ -116,7 +111,6 @@ s32 GetTrackerStep(StepTracker *tracker) {
 /**
  * @note Address: 0x8006DC5C
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns the id of entry `index` of a timed event log (its `ids`).
  */
@@ -127,7 +121,6 @@ s32 GetTimedEventLogId(StepTracker *log, s32 index) {
 /**
  * @note Address: 0x8006DC34
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Stops the stick wiggle meter, passing the tracker's pad slot (unread).
  */
@@ -138,7 +131,6 @@ void StopTrackerStickWiggle(StepTracker *tracker) {
 /**
  * @note Address: 0x8006DC00
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Guarded reset: if the tracker has left step -1 behind, puts it back to idle:
  * config -1, timer 0, step 0, state 4.

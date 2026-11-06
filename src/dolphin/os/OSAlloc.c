@@ -80,9 +80,6 @@ static Cell* DLExtract(Cell* list, Cell* cell) {
     return list;
 }
 
-/**
- * @note Match: 100%
- */
 static Cell* DLInsert(Cell* list, Cell* cell) {
     Cell* prev;
     Cell* next;
@@ -324,9 +321,6 @@ void* OSAllocFixed(void* rstart, void* rend) {
     return (void*)*(u32*)rstart;
 }
 
-/**
- * @note Match: 100%
- */
 void OSFreeToHeap(int heap, void* ptr) {
     HeapDesc* hd;
     Cell* cell;
@@ -349,9 +343,6 @@ void OSFreeToHeap(int heap, void* ptr) {
     hd->free = DLInsert(hd->free, cell);
 }
 
-/**
- * @note Match: 100%
- */
 int OSSetCurrentHeap(int heap) {
     int prev;
 
@@ -363,9 +354,6 @@ int OSSetCurrentHeap(int heap) {
     return prev;
 }
 
-/**
- * @note Match: 100%
- */
 void* OSInitAlloc(void* arenaStart, void* arenaEnd, int maxHeaps) {
     u32 arraySize;
     int i;
@@ -395,9 +383,6 @@ void* OSInitAlloc(void* arenaStart, void* arenaEnd, int maxHeaps) {
     return arenaStart;
 }
 
-/**
- * @note Match: 100%
- */
 int OSCreateHeap(void* start, void* end) {
     int heap;
     HeapDesc* hd;

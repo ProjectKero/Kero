@@ -19,7 +19,6 @@
 /**
  * @note Address: 0x80058118
  * @note Size: 0x1E8
- * @note Match: 100%
  *
  * FlushActorItems for a child whose box is wholly inside the view:
  * the same blended draw of every primitive, without per-primitive culling.
@@ -68,7 +67,6 @@ void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeReco
 /**
  * @note Address: 0x80057EF0
  * @note Size: 0x228
- * @note Match: 100%
  *
  * Draws one child of a blended render-slot node (BuildAndFlushActorChildren)
  * whose box crosses a clip plane: each primitive of `from`, blended toward

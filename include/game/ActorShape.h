@@ -21,11 +21,9 @@ static inline void BindActorShape(Actor *actor) {
     BindTexture(shape->firstPrimitive.textureId);
 }
 
-/* BindActorShape through the shape's first primitive. The add of
- * &...->firstPrimitive folds into the textureId load, which leaves the shape
- * load as an unnamed value held across EnableBlendingB() and changes the
- * register it gets. Retail used this form at some call sites and the plain
- * one at others; the oracle picks which per site. */
+/* BindActorShape through the shape's first primitive.
+ * Artificial: used instead of the plain form at some call sites, kept for
+ * register allocation. */
 static inline void BindActorPrimitive(Actor *actor) {
     ShapePrimitive *prim = &GetActorShape(actor)->firstPrimitive;
 

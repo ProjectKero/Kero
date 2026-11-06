@@ -74,7 +74,6 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
 /**
  * @note Address: 0x80086658
  * @note Size: 0x158
- * @note Match: 100%
  *
  * Sets `actor` up as a spiderweb trampoline: installs ResetSpidersSettled
  * as its callback, allocates its TrampolineExtraData and stores `radius` and
@@ -139,7 +138,6 @@ void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
 /**
  * @note Address: 0x80086648
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Resets g_spidersSettled to 0 and returns 1. InitTrampoline installs
  * it as the spiderweb's callback.
@@ -152,7 +150,6 @@ s32 ResetSpidersSettled(void) {
 /**
  * @note Address: 0x80086624
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Resets 6 s32 globals: g_ringShapeIndex/g_ringTargetShapeIndex to -1,
  * g_spidersSettled/g_currentSpiderweb/g_spiderCount/g_spiderLoadCount to 0. Called
@@ -172,7 +169,6 @@ void ResetSpiderGlobals(void) {
 /**
  * @note Address: 0x8008647C
  * @note Size: 0x1A8
- * @note Match: 100%
  *
  * Empties the web pool of AddSpiderWebCandidate and loads g_spiders with the
  * actors of the `count` render slot handles that start at 1-based slot
@@ -196,7 +192,6 @@ void LoadSpiders(s32 firstSlot, s32 count) {
 /**
  * @note Address: 0x8008645C
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Pushes `actor` onto the end of the g_spiderWebCandidates pool and bumps its
  * count (g_spiderWebCandidateCount). LoadSpiders empties the pool, and
@@ -209,7 +204,6 @@ void AddSpiderWebCandidate(Actor *actor) {
 /**
  * @note Address: 0x80086384
  * @note Size: 0xD8
- * @note Match: 100%
  *
  * Draws `count` distinct random webs from g_spiderWebCandidates (one
  * whose short flag at extraData+0x2E is not yet 1), records the drawn index
@@ -248,7 +242,6 @@ void PlaceSpidersUnderRandomWebs(s32 count) {
 /**
  * @note Address: 0x80086378
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Returns the web's `hasSpider` flag (a u16 in its extra data at +0x2E).
  * The courses' web-landing scripts pass it as the variant of scoring event 3: 30 points for
@@ -263,7 +256,6 @@ s32 IsSpiderUnderWeb(Actor *actor) {
 /**
  * @note Address: 0x80086020
  * @note Size: 0x358
- * @note Match: 100%
  *
  * The spring-back after a press: the pressed spoke rings at a period set by
  * the holder's weight, its swing dying away over six seconds, the holder
@@ -351,7 +343,6 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
 /**
  * @note Address: 0x80085D84
  * @note Size: 0x29C
- * @note Match: 100%
  *
  * Per-frame update of a spiderweb: while pressing, the frog sinks along a
  * cosine until the press time is up, then the web rebounds
@@ -376,7 +367,7 @@ void TickTrampoline(Scene *scene, Actor *actor) {
             web->state = SPIDERWEB_REBOUND;
             StartActorEvent(actor, SPIDERWEB_EVENT_REBOUND);
         } else {
-            /* Inline copy of GetActorShape: calling it changes this function's code. */
+            /* Artificial: GetActorShape written out, kept for code generation. */
             SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->shapeIndex].shape, web->spoke,
                                    web->depth * CosPoly(web->timer / 0.8f));
             holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
@@ -469,7 +460,6 @@ static inline s32 FindNearestRingPoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x80085AD4
  * @note Size: 0x2B0
- * @note Match: 100%
  *
  * The spiderweb's hit handler: a frog that lands within the web's reach
  * sinks into the nearest ring point, which starts the web pressing. The web
@@ -528,7 +518,6 @@ s32 HitTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80085980
  * @note Size: 0x154
- * @note Match: 100%
  *
  * Finds the point of the actor's shape (the shape table entry its shapeIndex
  * picks) nearest to `pos`, comparing on the ground plane after scaling
@@ -571,7 +560,6 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 100%
  *
  * Allocates a fresh 0x45C-byte "shape" record (Z_Malloc, memset to
  * 0xFF first), then:
@@ -736,7 +724,6 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
 /**
  * @note Address: 0x800851E0
  * @note Size: 0x2D0
- * @note Match: 100%
  *
  * Presses the spiderweb's ring point `spoke` down to `depth` and drags the
  * rest of the ring's points with it, each by the share of `depth` that its
@@ -839,7 +826,6 @@ void SetSpiderwebSpokeDepth(TrampolineExtraData *web, ShapeRecord *shape, s32 sp
 /**
  * @note Address: 0x800851B8
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Returns the height of vertex `index` of the first primitive of `actor`'s
  * shape.

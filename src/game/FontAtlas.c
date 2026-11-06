@@ -12,7 +12,6 @@
 /**
  * @note Address: 0x80137D8C
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Clears `atlas` and sets it up for the font texture `image` (`size`
  * bytes) with `cellWidth` x `cellHeight` glyph cells; sizingMode gets bit
@@ -40,7 +39,6 @@ BOOL InitFontAtlas(FontAtlasContext *atlas, TexImageDesc *image, s32 size, s32 c
 /**
  * @note Address: 0x80137D7C
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Sets `atlas`'s glyph table and the two words after it.
  */
@@ -53,7 +51,6 @@ void SetFontAtlasGlyphTable(FontAtlasContext *atlas, GlyphTableEntry *glyphTable
 /**
  * @note Address: 0x80137C70
  * @note Size: 0x10C
- * @note Match: 100%
  *
  * Loads a font atlas's texture into the texture cache, binds it as a
  * one-item draw list, and recomputes the atlas's cell UV scales. Returns
@@ -127,7 +124,6 @@ static inline s32 LookupSingleByteGlyph(FontAtlasContext *atlas, u16 mode, s32 c
 /**
  * @note Address: 0x80137A50
  * @note Size: 0x220
- * @note Match: 100%
  *
  * Finds `code`'s glyph in `atlas` and writes the glyph cell's texel x/y to
  * `cell`. With sizing mode 0x80 the glyph table holds each printable
@@ -189,7 +185,6 @@ FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x80137938
  * @note Size: 0x118
- * @note Match: 100%
  *
  * The message-box text pipeline's glyph-layout pass (LayoutTextLine above
  * is the plain boot-screen-label variant). Walks `text` as a
@@ -238,7 +233,6 @@ s32 LayoutText(const char *text, GlyphMetric *glyphs, DrawGlyphParams *outParams
 /**
  * @note Address: 0x801378AC
  * @note Size: 0x8C
- * @note Match: 100%
  *
  * A width-only sibling of LayoutTextLine: walks a NUL-terminated string,
  * summing each printable character's own glyph-table advance byte (same
@@ -279,7 +273,6 @@ s32 ComputeTextLineWidth(const char *str) {
 /**
  * @note Address: 0x80137788
  * @note Size: 0x124
- * @note Match: 100%
  *
  * Glyph-layout pass for a plain NUL-terminated string, used by DrawText
  * for the boot-screen UI labels (LayoutText below is the
@@ -330,7 +323,6 @@ s32 LayoutTextLine(char *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32
 /**
  * @note Address: 0x80137734
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Returns `charCode`'s entry in `atlas`'s glyph table, or NULL if the
  * character is outside the printable-ASCII (0x20-0x7E) and extended

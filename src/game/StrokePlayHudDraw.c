@@ -59,7 +59,6 @@ static inline s32 GetStrokePlayHudTextureId(void) {
 /**
  * @note Address: 0x80099170
  * @note Size: 0x5D4
- * @note Match: 100%
  *
  * The draw function of Stroke Play popup kind 0 (g_strokePlayPopupDrawFns):
  * like DrawPadTriggerPopup it lays the visible items out as rows `lineHeight`
@@ -166,7 +165,6 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
 /**
  * @note Address: 0x8009916C
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Draws nothing: popup kind 1's entry in g_strokePlayPopupDrawFns.
  */
@@ -176,7 +174,6 @@ void DrawStrokePlayPopupNone(PadTriggerPopupRecord *record, s32 textureId, f32 o
 /**
  * @note Address: 0x80099064
  * @note Size: 0x108
- * @note Match: 100%
  *
  * Stroke Play's version of DrawActivePadTriggerPopupRecords: draws every
  * active popup through g_strokePlayPopupDrawFns[kind], with the HUD
@@ -207,7 +204,6 @@ void DrawStrokePlayPopupRecords(void) {
 /**
  * @note Address: 0x80098FBC
  * @note Size: 0xA8
- * @note Match: 100%
  *
  * Draws Stroke Play's large overlay panel (g_strokePlayHudRects[5]) in
  * white at `alpha` (0..1) opacity. UpdateLevelStateStrokePlay calls it
@@ -225,7 +221,6 @@ void DrawStrokePlayOverlayPanel(f32 alpha) {
 /**
  * @note Address: 0x80098E0C
  * @note Size: 0x1B0
- * @note Match: 100%
  *
  * This file's copy of DrawWidgetGlyphQuad: one glyph quad at `cursor`,
  * `advance` x `rowStep` pixels, textured from atlas cell (u, v), except
@@ -259,7 +254,6 @@ static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cu
 /**
  * @note Address: 0x80098BC0
  * @note Size: 0x24C
- * @note Match: 100%
  *
  * Stroke Play's version of DrawWidgetGlyphGrid: draws `record`'s glyph
  * grid in plain white, tinted by the record's `color` through TEV_COLOR2,
@@ -315,7 +309,6 @@ void DrawStrokePlayWidgetText(WidgetRecord *record, FontAtlasContext *atlas) {
 /**
  * @note Address: 0x80098A78
  * @note Size: 0x148
- * @note Match: 100%
  *
  * What DrawActiveWidgetRecords draws instead in Stroke Play: every active
  * record with a glyph buffer and without flags bit 0x4 gets the Stroke

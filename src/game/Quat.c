@@ -13,7 +13,6 @@
 /**
  * @note Address: 0x80143340
  * @note Size: 0x74
- * @note Match: 100%
  *
  * dst = the rotation `axisAngle` describes: {axis * sin(angle / 2),
  * cos(angle / 2)}. Returns dst.
@@ -49,7 +48,6 @@ Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAn
 /**
  * @note Address: 0x8014323C
  * @note Size: 0x104
- * @note Match: 100%
  *
  * Converts the unit quaternion `quat` ({x, y, z, w}) into the rotation
  * matrix `dst` (row-vector convention, as ConcatMtx44):
@@ -96,11 +94,9 @@ void QuatToMtx44(Mtx44 dst, Quaternion *quat) {
 /**
  * @note Address: 0x80143168
  * @note Size: 0xD4
- * @note Match: 100%
  *
  * The 3x3 rotation of the unit quaternion `q`, as QuatToMtx44's upper
  * left block.
- *
  */
 void QuatToMtx33(Mtx33 dst, Quaternion *q) {
     f32 x = q->x;
@@ -130,7 +126,6 @@ void QuatToMtx33(Mtx33 dst, Quaternion *q) {
 /**
  * @note Address: 0x80142F3C
  * @note Size: 0x22C
- * @note Match: 100%
  *
  * The quaternion of the rotation in `m` (row-vector convention, as
  * QuatToMtx44 builds), after Shoemake: from the trace when it is
@@ -176,7 +171,6 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
 /**
  * @note Address: 0x80142CB4
  * @note Size: 0x288
- * @note Match: 100%
  *
  * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows):
  * pads it to a 4x4 matrix and converts that with Mtx44ToQuat, which the
@@ -209,7 +203,6 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
 /**
  * @note Address: 0x80142C0C
  * @note Size: 0xA8
- * @note Match: 100%
  *
  * dst = a * b (dst may be either operand).
  */
@@ -226,7 +219,6 @@ void QuatMultiply(Quaternion *dst, Quaternion *a, Quaternion *b) {
 /**
  * @note Address: 0x80142A94
  * @note Size: 0x178
- * @note Match: 100%
  *
  * Spherical linear interpolation from `fromQuat` to `toQuat` ({x, y, z, w})
  * by `ratio`, into `outQuat` (returned). A negative dot product takes the
@@ -268,7 +260,6 @@ Quaternion *QuatSlerp(Quaternion *outQuat, Quaternion *fromQuat, Quaternion *toQ
 /**
  * @note Address: 0x801429CC
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * Writes `src` scaled to unit length to `dst`: the length is the fast
  * square root of the sum of the four squares, and a quaternion of length
@@ -295,7 +286,6 @@ void NormalizeQuat(Quaternion *dst, Quaternion *src) {
 /**
  * @note Address: 0x80142950
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Inverts the quaternion `q` in place and returns it: the sum of squares of
  * its 4 components (1 if that is exactly 0, the same divide-by-zero guard as
@@ -322,7 +312,6 @@ Quaternion *QuatInvert(Quaternion *q) {
 /**
  * @note Address: 0x80142860
  * @note Size: 0xF0
- * @note Match: 100%
  *
  * log of a unit quaternion: the vector part scaled by atan2(len, w) / len,
  * where `len` is its length (left unscaled by 0 when `len` is not
@@ -345,7 +334,6 @@ Quaternion *QuatLog(Quaternion *dst, Quaternion *q) {
 /**
  * @note Address: 0x80142768
  * @note Size: 0xF8
- * @note Match: 100%
  *
  * exp of the pure quaternion whose vector part is `q`'s x/y/z (its w is
  * ignored): with `len` the length of that vector, the result is

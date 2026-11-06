@@ -133,7 +133,6 @@ u16 g_endingSizes1[18][2] = {
 /**
  * @note Address: 0x800A0044
  * @note Size: 0x23C
- * @note Match: 100%
  *
  * Init handler for game state 18 (ending) - allocates+zeroes a 0x70-byte
  * context (Z_Malloc, stored to g_endingState, freed by
@@ -228,7 +227,6 @@ void InitEndingState(void) {
 /**
  * @note Address: 0x800A0004
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Exit handler for game state 18 (ending): resets the ambient sound
  * channel and scene, then frees and clears the state blob
@@ -249,7 +247,6 @@ void ExitEndingState(void) {
 /**
  * @note Address: 0x8009FC0C
  * @note Size: 0x3F8
- * @note Match: 100%
  *
  * Steps the ending (credits) sequence by `frames` frames of 1/30 s: the time
  * advances; every banner whose start time has passed scrolls up by one
@@ -348,7 +345,6 @@ static inline void DrawEndingBanners(EndingState *blob, TexturedRect *rect, u16 
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
- * @note Match: 100%
  *
  * Update handler for game state 18 (ending). Forwards the elapsed frames to
  * AdvanceEnding, then, unless frame updates are suspended, resets the render

@@ -45,7 +45,6 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008DDB4
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * Gives `parent` (the creature) a Salamander controller: sets
  * ACTOR_FLAG_ROTATED and 0x104 in parent's flags, allocates a coded child
@@ -85,7 +84,6 @@ Actor *SpawnSalamanderController(Actor *parent) {
 /**
  * @note Address: 0x8008DD60
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Copies 3 floats (a Vec3) from `values` into one of 2 points of `ctx`'s
  * controller depending on `mode`: mode==2 writes `secondPoint`, mode==1 writes
@@ -113,7 +111,6 @@ void SetSalamanderPoint(Actor *ctx, void *values, s32 mode) {
 /**
  * @note Address: 0x8008DD40
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Appends `holder` to `actor`'s controller's `holders` list (counted by
  * holderCount). Called from the script natives.
@@ -159,7 +156,6 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
 /**
  * @note Address: 0x8008D8B4
  * @note Size: 0x48C
- * @note Match: 100%
  *
  * SALAMANDER_STATE_CARRY of ACTOR_CODE_SALAMANDER: the creature faces the rider until
  * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
@@ -209,7 +205,6 @@ inline struct Actor *LevelItemIcon(LevelData *level)
 /**
  * @note Address: 0x8008D69C
  * @note Size: 0x218
- * @note Match: 100%
  *
  * SALAMANDER_STATE_PUT_DOWN of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
  * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
@@ -430,7 +425,6 @@ static inline f32 XZDistanceBetween(Vec *a, Vec *b) {
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 100%
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. WAITING waits for the player to come within 1.2 units in front
@@ -577,7 +571,6 @@ static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *r
 /**
  * @note Address: 0x8008CAB0
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * Makes `node` a water splash (code 0x40), hidden until StartWaterSplash,
  * drawn as kind 2, with a child actor to play its frames. Returns `node`.
@@ -596,7 +589,6 @@ Actor *InitWaterSplash(Actor *node) {
 /**
  * @note Address: 0x8008CA48
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Adds model `frame` to `splash` with the colour `color` (0xRRGGBB), shown
  * for `duration` 1/30 s frames after the previous one.
@@ -619,7 +611,6 @@ void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color) {
 /**
  * @note Address: 0x8008C890
  * @note Size: 0x1B8
- * @note Match: 100%
  *
  * Plays the water splash `actor` at `offset` from `parent`: shows it, puts
  * it there with the parent's orientation, and queues each frame's model on
@@ -657,7 +648,6 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
 /**
  * @note Address: 0x8008C6C8
  * @note Size: 0x1C8
- * @note Match: 100%
  *
  * Tick of a water splash: steps to the next frame each time the timer passes
  * its end and hides the splash after the last; otherwise blends the frame's

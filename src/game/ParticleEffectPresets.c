@@ -114,7 +114,6 @@ static inline void FillTexturedDirtClodDustEffect(void *task) {
 /**
  * @note Address: 0x8008A7D0
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Effect actor `idx`, made on first use: a type-5 particle node with no
  * items yet.
@@ -137,7 +136,6 @@ Actor *GetLevelEffectActor(s32 idx) {
 /**
  * @note Address: 0x8008A758
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Ticks the trail pools of each enabled effect actor.
  */
@@ -155,7 +153,6 @@ void TickLevelEffectActorTrails(LevelData *level, Scene *scene) {
 /**
  * @note Address: 0x8008A620
  * @note Size: 0x138
- * @note Match: 100%
  *
  * Draws the particle items of each effect actor that is not hidden (flag
  * 0x40) through the particle item draw table.
@@ -197,7 +194,6 @@ void DrawLevelEffectActors(LevelData *level, Scene *scene) {
 /**
  * @note Address: 0x8008A5BC
  * @note Size: 0x64
- * @note Match: 100%
  *
  * Gives each effect actor back to the scene's actor pool.
  */
@@ -216,7 +212,6 @@ void ReleaseLevelEffectActors(LevelData *level, Scene *scene) {
 /**
  * @note Address: 0x8008A4F8
  * @note Size: 0xC4
- * @note Match: 100%
  *
  * Fills an effect preset record with fixed values (+0x4 to +0x6C, in the
  * words below) and a random heading scaled by 2.0f: +0x28 is
@@ -250,7 +245,6 @@ void InitSmushySmokePreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x8008A4CC
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Preset-init: id=0xd (+0xa, u16), +0x34=0x1e (s32), +0x48=5.0f,
  * +0x3c=2.0f, +0x40=-0.5571429f.
@@ -268,7 +262,6 @@ void ConfigureSmushySmokeEffect(void *task) {
 /**
  * @note Address: 0x8008A218
  * @note Size: 0x2B4
- * @note Match: 100%
  *
  * The tick of the effect task whose particles InitSmushySmokePreset sets up.
  */
@@ -279,7 +272,6 @@ s32 TickSmushySmokePreset(void *task, f32 dt) {
 /**
  * @note Address: 0x8008A15C
  * @note Size: 0xBC
- * @note Match: 100%
  *
  * Fills an effect preset record with fixed values (+0x4 to +0x68, in the
  * words below) and a random heading: +0x28 is the cosine and +0x30 the sine
@@ -315,7 +307,6 @@ void InitSmushyFlashPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x8008A130
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Preset-init: id=0xd (+0xa, u16), +0x34=0x3c (s32), +0x48=5.0f,
  * +0x3c=1.0f, +0x40=-0.28285715f.
@@ -333,7 +324,6 @@ void ConfigureSmushyFlashEffect(void *task) {
 /**
  * @note Address: 0x80089E84
  * @note Size: 0x2AC
- * @note Match: 100%
  *
  * The tick of the effect task whose particles InitSmushyFlashPreset sets up.
  */
@@ -344,7 +334,6 @@ s32 TickSmushyFlashPreset(void *task, f32 dt) {
 /**
  * @note Address: 0x80089D24
  * @note Size: 0x160
- * @note Match: 100%
  *
  * Another member of the InitOutwardScatterPreset / InitInwardScatterPreset family of scatter effect
  * presets: fixed values (+0x4 to +0xC), a random spin (+0x60 to +0x6C), a
@@ -386,7 +375,6 @@ void InitInwardHalfScatterPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x80089CF4
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets up an effect task like ConfigureOutwardScatterEffect: kind 0xD, no
  * vertex array, emitRate 0, emitAccum 512.0f, speed 1.0f, no speed spread.
@@ -398,7 +386,6 @@ void ConfigureInwardHalfScatterEffect(void *task) {
 /**
  * @note Address: 0x800899C8
  * @note Size: 0x32C
- * @note Match: 100%
  *
  * The tick of the effect task whose particles InitInwardHalfScatterPreset sets up.
  */
@@ -409,7 +396,6 @@ s32 TickInwardHalfScatterPreset(void *task, f32 dt) {
 /**
  * @note Address: 0x80089870
  * @note Size: 0x158
- * @note Match: 100%
  *
  * Sibling of InitUnusedDirtClodDustPreset: fills an effect preset record with fixed
  * values (+0x4 to +0xC), a random spin (+0x60 to +0x6C) and a random
@@ -451,7 +437,6 @@ void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x80089840
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets up an effect task: kind 0xD, no vertex array, emitRate 0, emitAccum
  * 512.0f, speed 1.0f, no speed spread.
@@ -465,7 +450,6 @@ void ConfigureOutwardScatterEffect(void *task) {
 /**
  * @note Address: 0x8008951C
  * @note Size: 0x324
- * @note Match: 100%
  *
  * The tick of the effect task whose particles InitOutwardScatterPreset sets up.
  */
@@ -476,7 +460,6 @@ s32 TickOutwardScatterPreset(void *task, f32 dt) {
 /**
  * @note Address: 0x800893C0
  * @note Size: 0x15C
- * @note Match: 100%
  *
  * Sibling of InitOutwardScatterPreset: fills an effect preset record with fixed values
  * (+0x4 to +0xC), a random spin (+0x60 to +0x6C) and a random scatter that
@@ -519,7 +502,6 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x80089390
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets up an effect task: kind 0xD, no vertex array, emitRate 0x12C,
  * emitAccum 0.0f, speed 1.0f, no speed spread.
@@ -542,7 +524,6 @@ void ConfigureInwardScatterEffect(void *task) {
 /**
  * @note Address: 0x80089068
  * @note Size: 0x328
- * @note Match: 100%
  *
  * The tick of the effect task whose particles InitInwardScatterPreset sets up.
  */
@@ -553,7 +534,6 @@ s32 TickInwardScatterPreset(void *task, f32 dt) {
 /**
  * @note Address: 0x80088F08
  * @note Size: 0x160
- * @note Match: 100%
  *
  * Fills an effect preset record with a random size (+0x4, +0x8), an
  * identity-like block of constants (+0x40 to +0x5C), a random spin (+0x60
@@ -609,7 +589,6 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x80088ED8
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets up an effect task: kind 0xE, no vertex array, emitRate 0x82,
  * emitAccum 0.0f, speed 1.0f, no speed spread.
@@ -632,7 +611,6 @@ void ConfigurePlayerChaseEffect(void *task) {
 /**
  * @note Address: 0x80088C90
  * @note Size: 0x248
- * @note Match: 100%
  *
  * The tick of the effect task whose particles InitPlayerChasePreset sets up. It puts
  * the emitter's node on the level's player first.
@@ -645,7 +623,6 @@ s32 TickPlayerChasePreset(void *task, f32 dt) {
 /**
  * @note Address: 0x80088B64
  * @note Size: 0x12C
- * @note Match: 100%
  *
  * Fills an effect preset record with fixed values (+0x4 to +0xC), a random
  * spin (+0x60 to +0x6C) and a random scatter: a direction at a random angle
@@ -686,7 +663,6 @@ void InitDirtClodDustPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x80088B34
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets up an effect task like ConfigureUnusedDirtClodDustEffect: kind 0xD,
  * no vertex array, emitRate 0, emitAccum 128.0f, speed 1.0f, no speed spread.
@@ -698,7 +674,6 @@ void ConfigureDirtClodDustEffect(void *task) {
 /**
  * @note Address: 0x80088B04
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets up an effect task like ConfigureUnusedTexturedDirtClodDustEffect:
  * kind 0x11, no vertex array, emitRate 0, emitAccum 32.0f, speed 1.0f, no
@@ -711,7 +686,6 @@ void ConfigureTexturedDirtClodDustEffect(void *task) {
 /**
  * @note Address: 0x8008880C
  * @note Size: 0x2F8
- * @note Match: 100%
  *
  * The tick of the effect task whose particles InitDirtClodDustPreset sets up.
  */
@@ -722,7 +696,6 @@ s32 TickDirtClodDustPreset(void *task, f32 dt) {
 /**
  * @note Address: 0x800886E0
  * @note Size: 0x12C
- * @note Match: 100%
  *
  * Fills an effect preset record with fixed values (+0x4 to +0xC), a random
  * spin (+0x60 to +0x6C) and a random scatter: a direction at a random angle
@@ -764,7 +737,6 @@ void InitUnusedDirtClodDustPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x800886B0
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets up an effect task: kind 0xD, no vertex array, emitRate 0, emitAccum
  * 128.0f, speed 1.0f, no speed spread.
@@ -778,7 +750,6 @@ void ConfigureUnusedDirtClodDustEffect(void *task) {
 /**
  * @note Address: 0x80088680
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets up an effect task: kind 0x11, no vertex array, emitRate 0, emitAccum
  * 32.0f, speed 1.0f, no speed spread.
@@ -792,7 +763,6 @@ void ConfigureUnusedTexturedDirtClodDustEffect(void *task) {
 /**
  * @note Address: 0x80088388
  * @note Size: 0x2F8
- * @note Match: 100%
  *
  * The tick of the effect task whose particles InitUnusedDirtClodDustPreset sets up.
  */

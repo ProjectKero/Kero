@@ -19,7 +19,6 @@
 /**
  * @note Address: 0x80042AE8
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Returns -1 or 1 based on MTRandomSmall's low bit - a random sign.
  */
@@ -30,7 +29,6 @@ s32 RandomSign(void) {
 /**
  * @note Address: 0x80042A88
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Allocates a motion actor (shape -1) under `parent` and, on success, sets
  * its motion `kind` and `easing`.
@@ -49,7 +47,6 @@ Actor *AllocAnimationNode(Actor *parent, s8 kind, s8 easing) {
 /**
  * @note Address: 0x8004298C
  * @note Size: 0xFC
- * @note Match: 100%
  *
  * Maps time `t` in a `duration`-long ease onto 0..1 with curve `type`:
  * 0 (and unknown types) linear, 1 smoothstep (3t^2 - 2t^3), 2 sine
@@ -95,7 +92,6 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
 /**
  * @note Address: 0x8004281C
  * @note Size: 0x170
- * @note Match: 100%
  *
  * Builds an orthonormal basis looking along `dir` into the 4x4 matrix
  * `out`: row 2 is the normalized direction, row 0 is the up axis crossed
@@ -140,7 +136,6 @@ MtxPtr BuildBasisFromDirection(Vec *dir, Mtx44 out) {
 /**
  * @note Address: 0x80042794
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Copies the xyz of the first three rows of the 4x4 matrix `src` into the
  * three Vecs at `dst` and normalizes each. Returns `dst`, which both
@@ -161,7 +156,6 @@ Vec *CopyMtx34ToVecRows(Vec *dst, Mtx44 src) {
 /**
  * @note Address: 0x80042724
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Expands a 3x3 rotation matrix into a 4x4 homogeneous matrix: copies
  * src's 3x3 block into dst's upper-left 3x3, zeroes dst's last column
@@ -189,7 +183,6 @@ void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
 /**
  * @note Address: 0x80042700
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls ResetSpiderGlobals (resets 6 s32
  * globals) then ResetFlyKindCounts (game/Fly.c,

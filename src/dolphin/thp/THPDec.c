@@ -40,9 +40,6 @@ static const f64 __THPAANScaleFactor[8] = {
 
 void __THPInverseDCTY8(register THPCoeff*, register u32);
 
-/**
- * @note Match: 100%
- */
 s32 THPVideoDecode(void* file, void* tileY, void* tileU, void* tileV,
                    void* work)
 {
@@ -129,7 +126,7 @@ s32 THPVideoDecode(void* file, void* tileY, void* tileU, void* tileV,
 
 				all_done = TRUE;
 			} else if (status == 216) {
-				// empty but required for match
+				// Artificial: empty branch, kept for instruction order.
 			} else {
 				goto _err_unsupported_marker;
 			}
@@ -196,9 +193,6 @@ _err_exit:
 	return errorCode;
 }
 
-/**
- * @note Match: 100%
- */
 static void __THPSetupBuffers(void)
 {
 	u8 i;
@@ -211,9 +205,6 @@ static void __THPSetupBuffers(void)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 u8 __THPReadFrameHeader(void)
 {
 	u8 i, utmp8;
@@ -250,9 +241,6 @@ u8 __THPReadFrameHeader(void)
 	return 0;
 }
 
-/* there is an EXTREMELY tiny schedule swap but otherwise matching
- * @note Match: 100%
- */
 u8 __THPReadScaneHeader(void)
 {
 	u8 i, utmp8;
@@ -288,9 +276,6 @@ u8 __THPReadScaneHeader(void)
 	return 0;
 }
 
-/**
- * @note Match: 100%
- */
 u8 __THPReadQuantizationTable(void)
 {
 	u16 length, id, i, row, col;
@@ -326,9 +311,6 @@ u8 __THPReadQuantizationTable(void)
 	return 0;
 }
 
-/**
- * @note Match: 100%
- */
 u8 __THPReadHuffmanTableSpecification(void)
 {
 	u8 t_class, id, i, tab_index;
@@ -369,9 +351,6 @@ u8 __THPReadHuffmanTableSpecification(void)
 	return 0;
 }
 
-/**
- * @note Match: 100%
- */
 static void __THPHuffGenerateSizeTable(void)
 {
 	s32 p, l, i;
@@ -387,9 +366,6 @@ static void __THPHuffGenerateSizeTable(void)
 	__THPHuffmanSizeTab[p] = 0;
 }
 
-/**
- * @note Match: 100%
- */
 static void __THPHuffGenerateCodeTable(void)
 {
 	u8 si;
@@ -410,9 +386,6 @@ static void __THPHuffGenerateCodeTable(void)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 static void __THPHuffGenerateDecoderTables(u8 tabIndex)
 {
 	s32 p, l;
@@ -434,9 +407,6 @@ static void __THPHuffGenerateDecoderTables(u8 tabIndex)
 	h->maxCode[17] = 0xfffffL;
 }
 
-/**
- * @note Match: 100%
- */
 static void __THPRestartDefinition(void)
 {
 	__THPInfo->RST = TRUE;
@@ -480,9 +450,6 @@ static inline void __THPGQRRestore(void)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 void __THPPrepBitStream(void)
 {
 	u32* ptr;
@@ -544,9 +511,6 @@ void __THPPrepBitStream(void)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 void __THPDecompressYUV(void* tileY, void* tileU, void* tileV)
 {
 	u16 currentY, targetY;
@@ -1189,9 +1153,6 @@ inline void __THPInverseDCTY8(register THPCoeff* in, register u32 xPos)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 void __THPDecompressiMCURow512x448(void)
 {
 	u8 cl_num;
@@ -1491,9 +1452,6 @@ _FailedCheckNoBits1:
 	return (h->Vij[(s32)(code + h->valPtr[cnt])]);
 }
 
-/**
- * @note Match: 100%
- */
 void __THPDecompressiMCURow640x480(void)
 {
 	u8 cl_num;
@@ -1562,9 +1520,6 @@ void __THPDecompressiMCURow640x480(void)
 	__THPInfo->dLC[2] += 0xA00;
 }
 
-/**
- * @note Match: 100%
- */
 void __THPDecompressiMCURowNxN(void)
 {
 	u8 cl_num;
@@ -1633,9 +1588,6 @@ void __THPDecompressiMCURowNxN(void)
 	__THPInfo->dLC[2] += ((sizeof(u8) * 64) * (x / 16));
 }
 
-/**
- * @note Match: 100%
- */
 void __THPHuffDecodeDCTCompY(register THPFileInfo* info, THPCoeff* block)
 {
 	{
@@ -2009,9 +1961,6 @@ void __THPHuffDecodeDCTCompY(register THPFileInfo* info, THPCoeff* block)
 #undef cnt4
 }
 
-/**
- * @note Match: 100%
- */
 void __THPHuffDecodeDCTCompU(register THPFileInfo* info, THPCoeff* block)
 {
 	register s32 t;
@@ -2132,9 +2081,6 @@ void __THPHuffDecodeDCTCompU(register THPFileInfo* info, THPCoeff* block)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 void __THPHuffDecodeDCTCompV(register THPFileInfo* info, THPCoeff* block)
 {
 	register s32 t;
@@ -2258,9 +2204,6 @@ void __THPHuffDecodeDCTCompV(register THPFileInfo* info, THPCoeff* block)
 	}
 }
 
-/**
- * @note Match: 100%
- */
 BOOL THPInit(void)
 {
 	u8* base;

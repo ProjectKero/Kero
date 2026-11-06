@@ -192,7 +192,6 @@ static inline u8 PickCommonGashaponPrize(void) {
 /**
  * @note Address: 0x80073070
  * @note Size: 0x4C0
- * @note Match: 100%
  *
  * Picks the prize (0-19) a gashapon capsule holds. A first roll chooses the
  * kind: the rare prizes (5%, 10%, then 15% of the rolls), the uncommon ones
@@ -230,7 +229,6 @@ u8 PickGashaponPrize(SaveSlotData *save) {
 /**
  * @note Address: 0x80072D7C
  * @note Size: 0x2F4
- * @note Match: 100%
  *
  * GAME_STATE_GASHAPON (8)'s `init` handler - see game/GameStates.c's
  * dispatch table. Allocates the Gashapon state's 0x788C-byte heap block
@@ -381,7 +379,6 @@ void InitGashaponState(void) {
 /**
  * @note Address: 0x80072D08
  * @note Size: 0x74
- * @note Match: 100%
  *
  * GAME_STATE_GASHAPON (8)'s real exit handler: mutes the ambient sound
  * channel, clears pad slot 1's own flags, releases the state's own
@@ -406,7 +403,6 @@ void ExitGashaponState(void) {
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
- * @note Match: 100%
  *
  * Draws the Gashapon prize popup scaled by the state float at +0x24 and
  * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
@@ -464,7 +460,6 @@ void DrawGashaponPrizePopup(GashaponState *state) {
 /**
  * @note Address: 0x80072690
  * @note Size: 0x2E4
- * @note Match: 100%
  *
  * Draws the Gashapon panel twice, once with the texture of the actor in
  * g_actorTable[5] and once with the one in [4]; the second pass skips the
@@ -529,7 +524,6 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 /**
  * @note Address: 0x80071E98
  * @note Size: 0x7F8
- * @note Match: 100%
  *
  * The Gashapon screen update, run `frames` times. Each step refreshes the four
  * pads and runs the machine for the current phase: wait for A (B leaves, and
@@ -762,7 +756,6 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
 /**
  * @note Address: 0x80071B94
  * @note Size: 0x304
- * @note Match: 100%
  *
  * GAME_STATE_GASHAPON (8)'s `update` handler - see game/GameStates.c's
  * dispatch table. First runs RunGashaponFrames, the screen's phase machine,

@@ -20,9 +20,6 @@ struct DispatchEntry gTRKDispatchTable[33] = {
 	{ &TRKDoUnsupported },   { &TRKDoUnsupported },
 };
 
-/**
- * @note Match: 100%
- */
 DSError TRKInitializeDispatcher()
 {
 	gTRKDispatchTableSize = 32;
@@ -36,9 +33,6 @@ DSError TRKOverrideDispatch(TRKBuffer* buffer)
 	// UNUSED FUNCTION
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKDispatchMessage(TRKBuffer* buffer)
 {
 	DSError error;

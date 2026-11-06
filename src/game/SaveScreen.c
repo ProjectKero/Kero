@@ -1024,7 +1024,6 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
 /**
  * @note Address: 0x8009F668
  * @note Size: 0x2E8
- * @note Match: 100%
  *
  * GAME_STATE_SAVE_SCREEN (10)'s `init` handler - see
  * game/GameStates.c's own dispatch table. Allocates the state's own
@@ -1137,7 +1136,6 @@ void InitSaveScreenState(void) {
 /**
  * @note Address: 0x8009F5CC
  * @note Size: 0x9C
- * @note Match: 100%
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real exit handler: mutes the ambient
  * sound channel; conditionally releases the state's widget
@@ -1167,7 +1165,6 @@ void ExitSaveScreenState(void) {
 /**
  * @note Address: 0x8009F32C
  * @note Size: 0x2A0
- * @note Match: 100%
  *
  * GAME_STATE_SAVE_SCREEN (10)'s per-frame update (see game/GameStates.c's
  * dispatch table). It runs the same elapsed-frame catch-up loop as
@@ -1309,7 +1306,6 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
 /**
  * @note Address: 0x8009F0EC
  * @note Size: 0x240
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_DIALOGUE: runs the save dialogue with the event scripts.
  * The first frame hides the widget, drops any popup, starts the dialogue
@@ -1425,7 +1421,6 @@ s32 SaveScreenPhaseDialogue(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009EF48
  * @note Size: 0x1A4
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_EXIT and SAVE_SCREEN_PHASE_EXIT_ALT: fades to black,
  * unmounting the memory card if it is mounted (otherwise just stopping the
@@ -1481,7 +1476,6 @@ s32 SaveScreenPhaseExit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009EE6C
  * @note Size: 0xDC
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_RESET_CARD: clears the card state (records, status,
  * cursor, message) and unmounts the card if it is mounted. Stays (-1) until
@@ -1530,7 +1524,6 @@ s32 SaveScreenPhaseResetCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009ED88
  * @note Size: 0xE4
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_PROBE_CARD: waits for a usable card in slot A. B goes
  * back to SAVE_SCREEN_PHASE_DIALOGUE with `saveResult` 0 (not saved). When the
@@ -1575,7 +1568,6 @@ s32 SaveScreenPhaseProbeCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009EC90
  * @note Size: 0xF8
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_MOUNT_CARD: mounts the memory card into the state's work
  * area and goes on to SAVE_SCREEN_PHASE_SCAN_CARD. A card that needs
@@ -1624,7 +1616,6 @@ s32 SaveScreenPhaseMountCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009EBB4
  * @note Size: 0xDC
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_SCAN_CARD: lists the card's files. With files it goes on
  * to SAVE_SCREEN_PHASE_READ_SAVE_FILE; an empty card with room for the save
@@ -1672,7 +1663,6 @@ s32 SaveScreenPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009E96C
  * @note Size: 0x248
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_READ_SAVE_FILE: reads the card's "RibbitKing" file
  * (going straight to SAVE_SCREEN_PHASE_CONFIRM_SAVE when there is none) and
@@ -1782,7 +1772,6 @@ static inline void CloseSaveConfirm(SaveSlotSelectState *state) {
 /**
  * @note Address: 0x8009E868
  * @note Size: 0x104
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_CONFIRM_SAVE: asks "Do you wish to save the Ribbit King
  * game file onto the Memory Card in Slot A?" (message 0x11) with a yes/no
@@ -1833,7 +1822,6 @@ s32 SaveScreenPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 /**
  * @note Address: 0x8009E6C8
  * @note Size: 0x1A0
- * @note Match: 100%
  *
  * Builds the Memory Card save file: fills `state->cardStat` (file name
  * "RibbitKing", length, comment at file offset 0, RGB5A3 banner and a
@@ -1873,7 +1861,6 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
 /**
  * @note Address: 0x8009E46C
  * @note Size: 0x25C
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_WRITE_SAVE_FILE: shows the "Saving..." message (0x10),
  * builds the save file with PrepareSaveCardFile, sets `g_resetHandled` and
@@ -1922,7 +1909,6 @@ s32 SaveScreenPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 d
 /**
  * @note Address: 0x8009E2E8
  * @note Size: 0x184
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_CONFIRM_FORMAT, in sub-steps (`subStep`):
  *  - 0: shows message 2 ("...needs to be formatted. Do you want to
@@ -1993,7 +1979,6 @@ s32 SaveScreenPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 d
 /**
  * @note Address: 0x8009E0C4
  * @note Size: 0x224
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_CONFIRM_DELETE_FILE, in sub-steps (`subStep`):
  *  - 0: finds the card's "RibbitKing" file (starting over at
@@ -2102,7 +2087,6 @@ s32 SaveScreenPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f
 /**
  * @note Address: 0x8009E03C
  * @note Size: 0x88
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_SHOW_CARD_ERROR: leaves a card message on screen. A or B
  * gives up and goes back to SAVE_SCREEN_PHASE_DIALOGUE with `saveResult` 2
@@ -2134,7 +2118,6 @@ s32 SaveScreenPhaseShowCardError(SaveSlotSelectState *state, PadSlot *pad, f32 d
 /**
  * @note Address: 0x8009DF78
  * @note Size: 0xC4
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_REPROBE_CARD (no phase returns it): unmounts the card if
  * it is mounted, then probes slot A and records a changed `cardStatus`. A
@@ -2174,7 +2157,6 @@ s32 SaveScreenPhaseReprobeCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 /**
  * @note Address: 0x8009DE74
  * @note Size: 0x104
- * @note Match: 100%
  *
  * SAVE_SCREEN_PHASE_CONFIRM_OVERWRITE: the card holds a different Ribbit King
  * save. Asks "Overwrite existing game file?" (message 0xF) with a yes/no
@@ -2225,7 +2207,6 @@ s32 SaveScreenPhaseConfirmOverwrite(SaveSlotSelectState *state, PadSlot *pad, f3
 /**
  * @note Address: 0x8009DBB0
  * @note Size: 0x2C4
- * @note Match: 100%
  *
  * Draws the save screen's overlay quads and the dialogue's Yes/No choice.
  * Called directly (not through the `g_saveScreenStateHandlers` table) from
@@ -2301,7 +2282,6 @@ void DrawSaveScreenOverlay(SaveSlotSelectState *state) {
 /**
  * @note Address: 0x8009DB2C
  * @note Size: 0x84
- * @note Match: 100%
  *
  * The Save screen's counterpart of SetResultsMessageText: shows `text`
  * (or clears the box for NULL) in the typewriter box
@@ -2323,7 +2303,6 @@ void SetSaveScreenMessageText(const char *text) {
 /**
  * @note Address: 0x8009DB04
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Called by OpIsScreenMessageFinished for GAME_STATE_SAVE_SCREEN. Returns whether the Save screen's typewriter
  * box (`g_saveSlotSelectState->typewriter`) has finished its text.

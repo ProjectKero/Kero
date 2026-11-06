@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-// needed for matching release
+// The release build's assert.
 #define DVD_ASSERTMSGLINE(line, cond, msg) \
     if (!(cond)) \
         OSPanic(__FILE__, line, msg)

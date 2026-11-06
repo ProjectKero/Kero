@@ -170,8 +170,7 @@ double x, y;
     int hx, hy, ix, iy;
     u32 lx, ly;
 
-    /* big-endian: high word is index 0 (taking &one here would force a second,
-     * un-pooled copy of the 1.0 constant into .sdata2). */
+    /* big-endian: high word is index 0. */
     i0 = 0;
     i1 = 1;
     hx = __HI(x);

@@ -35,7 +35,6 @@
 /**
  * @note Address: 0x8008F370
  * @note Size: 0x158
- * @note Match: 100%
  *
  * Makes `actor` an Elevator (code 0x3A) that carries at `speed` and launches
  * at `launchSpeed`, turned by `launchAngle` degrees (a random 0-359 when
@@ -75,7 +74,6 @@ Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
 /**
  * @note Address: 0x8008F338
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Adds `pos` as the elevator's next waypoint.
  */
@@ -186,7 +184,6 @@ static inline void TickElevatorNextWaypoint(Scene *scene, Actor *actor, Elevator
 /**
  * @note Address: 0x8008EEF4
  * @note Size: 0x444
- * @note Match: 100%
  *
  * Tick of an Elevator, which carries the frog HitElevator took hold of
  * between its waypoints. Once
@@ -246,7 +243,6 @@ void TickElevator(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8008EBF0
  * @note Size: 0x304
- * @note Match: 100%
  *
  * Hit handler of an Elevator: takes hold of the frog landing on it. Nothing
  * happens while the mover is in state 0x80, a round is
@@ -308,7 +304,6 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8008EBAC
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Draw callback of an Elevator: binds its waiting face (texture0) in state
  * 0 and its busy face (texture1) otherwise. Always returns 1.

@@ -77,7 +77,6 @@ static void CopyMeshBurstCorner(MeshBurstCorner *dst, ShapeVertex *src) {
 /**
  * @note Address: 0x8003B5FC
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Returns the bytes of MeshBurstGroups a mesh burst of `source`'s shape
  * needs: one per primitive. InitCtxSubtypeAndAllocExtraData adds the
@@ -94,7 +93,6 @@ s32 MeshBurstGroupsSize(Actor *source) {
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 100%
  *
  * Shatters `source`'s shape: allocates a coded actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -109,16 +107,14 @@ s32 MeshBurstGroupsSize(Actor *source) {
  * them down by `gravity`. Returns NULL for a shape with no primitives.
  * Spawned by the event script (OpSpawnMeshParticleBurstActor).
  *
- * Written in the PS2 prototype's shape. `primitiveCount` is reused, once the
- * groups are built, as the particle counter (the loop that shows the 64
- * particles, then the count of particles launched), and `p` is reused as the
- * fill pointer. The counts are read with `*idx++` and the next particle is
- * picked inline after every triangle, as PS2 does. All three layouts share
- * the one `idx` pointer: past the vertices, then (for skin vertices) past the
- * texture coordinates when there are any. Each corner is copied with its own helper call, as in the PS2
- * prototype (which keeps CopyMeshBurstSkinCorner, CopyMeshBurstUV,
- * CopyMeshBurstCorner and LaunchMeshBurstParticle out of line). The triangle
- * and quad counts are s32 (u16 or s16 locals cost extra extensions).
+ * `primitiveCount` is reused, once the groups are built, as the particle
+ * counter (the loop that shows the 64 particles, then the count of particles
+ * launched), and `p` is reused as the fill pointer. The counts are read with
+ * `*idx++` and the next particle is picked after every triangle. All three
+ * layouts share the one `idx` pointer: past the vertices, then (for skin
+ * vertices) past the texture coordinates when there are any. Each corner is
+ * copied with its own helper call (CopyMeshBurstSkinCorner, CopyMeshBurstUV,
+ * CopyMeshBurstCorner), and LaunchMeshBurstParticle launches each particle.
  */
 Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 drag, f32 gravity) {
     ShapeRecord *shape;
@@ -129,7 +125,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     ShapePrimitive *prim;
     s32 groupsLeft;
 
-    /* Inline copy of GetActorShape: calling it changes this function's code. */
+    /* Artificial: GetActorShape written out, kept for code generation. */
     shape = g_scene->shapeTable->entries[source->shapeIndex].shape;
     primitiveCount = shape->primitiveCount;
     if (primitiveCount == 0) {
@@ -332,7 +328,6 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
 /**
  * @note Address: 0x80039CD8
  * @note Size: 0x234
- * @note Match: 100%
  *
  * Tick of a mesh particle burst: counts its timer up and releases the actor
  * once it reaches the duration. Otherwise, for every particle of every group,
@@ -403,7 +398,6 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80039CD0
  * @note Size: 0x8
- * @note Match: 100%
  *
  * A burst actor's draw callback: returns FALSE so the shape is not drawn. Nothing else draws the
  * burst's particles either, so a burst is never visible.

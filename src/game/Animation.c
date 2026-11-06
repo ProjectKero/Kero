@@ -136,7 +136,6 @@ static inline void AddEdgeRate(Vec *rate, Vec *tmp, Vec *from, s16 *uvFrom, Vec 
 /**
  * @note Address: 0x8003254C
  * @note Size: 0x140
- * @note Match: 100%
  *
  * The out-of-line copy of StepAnimationProgress the motion updaters after it
  * call (UpdateAnimationNode inlines its own): steps the state's timer by `dt`
@@ -149,7 +148,6 @@ f32 AdvanceAnimationProgress(AnimationNodeState *state, f32 dt) {
 /**
  * @note Address: 0x800321B0
  * @note Size: 0x39C
- * @note Match: 100%
  *
  * Kind 1 of UpdateAnimationNode: a transition that moves the target (a node,
  * the scene's active camera, or a local target) by any combination of a
@@ -223,7 +221,6 @@ void UpdateTransitionAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80032148
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Starts the animation node `node` scrolling its parent's texture coordinates
  * at `speedU`/`speedV`. Only a parent shape whose `kind` is 0 or 1 is
@@ -256,7 +253,6 @@ void InitScrollAnimation(Actor *node, f32 speedU, f32 speedV) {
 /**
  * @note Address: 0x80031FD0
  * @note Size: 0x178
- * @note Match: 100%
  *
  * Kind 15 of UpdateAnimationNode: scrolls the texture coordinates of a shape.
  * Each step shifts every (u, v) pair of the shape's first primitive by the
@@ -313,7 +309,6 @@ void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80031CB4
  * @note Size: 0x31C
- * @note Match: 100%
  *
  * Kind 18 of UpdateAnimationNode: plays a sequence of frames, each held for
  * its own time, and reports the current frame to the node's parent when
@@ -376,7 +371,6 @@ void UpdateFrameSequenceAnimation(Actor *node, AnimationNodeState *state, f32 dt
 /**
  * @note Address: 0x80031B24
  * @note Size: 0x190
- * @note Match: 100%
  *
  * Kind 23 of UpdateAnimationNode: scrolls the texture coordinates of every
  * shape under the state's target, like UpdateScrollAnimation does for one
@@ -443,7 +437,6 @@ void UpdateGroupScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) 
 /**
  * @note Address: 0x80031980
  * @note Size: 0x1A4
- * @note Match: 100%
  *
  * Shifts the texture coordinates of every shape under the target of the
  * scroll animation held by `animationNode` (the same children UpdateGroupScrollAnimation
@@ -513,7 +506,6 @@ static inline void ScaleTangentPair(Vec *uOut, Vec *vOut, Vec *uTan, Vec *vTan, 
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 100%
  *
  * How fast a conveyor belt carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -676,7 +668,6 @@ combine:
 /**
  * @note Address: 0x80030964
  * @note Size: 0xDC
- * @note Match: 100%
  *
  * Sets up kind 30 of UpdateAnimationNode (a texture-matrix rotation) on
  * `state`: the texture is the one `node`'s shape uses, the item is
@@ -1045,7 +1036,6 @@ static inline void UpdateUvRotateAnimation(Actor *node, AnimationNodeState *stat
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
- * @note Match: 100%
  *
  * The per-frame callback of scripted-animation nodes (type 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the

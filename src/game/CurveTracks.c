@@ -279,7 +279,6 @@ static inline f32 FindQuatSplineKeyPair(QuatSplineKey *keys, s32 count, s32 fram
 /**
  * @note Address: 0x8013935C
  * @note Size: 0x364
- * @note Match: 100%
  *
  * Writes `track`'s value at `frame` to `out`: a lerp between the keys
  * either side of `frame`, holding the first and last keys outside their
@@ -328,7 +327,6 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
 /**
  * @note Address: 0x80138F60
  * @note Size: 0x3FC
- * @note Match: 100%
  *
  * Writes the rotation of `tracks` at `frame` to `out`: the keys either side
  * of the frame are turned into quaternions (from an axis and angle for
@@ -389,7 +387,6 @@ void EvaluateQuatTrack(Quaternion *out, AnimationTracks *tracks, s32 frame) {
 /**
  * @note Address: 0x80138B30
  * @note Size: 0x430
- * @note Match: 100%
  *
  * Fills in the tangents of a rotation spline key, Kochanek-Bartels style but on
  * quaternions. The logs of the rotation from the key to its previous and to its
@@ -501,7 +498,6 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, const Qu
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 100%
  *
  * A struct-repacking allocator: given a source array `src` of `count`
  * elements, allocates (via Z_Malloc) and fills a NEW array whose
@@ -711,7 +707,6 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
 /**
  * @note Address: 0x80137FA0
  * @note Size: 0x84
- * @note Match: 100%
  *
  * Replaces the rotation track of `tracks` with `src` converted by
  * BuildTrackKeys, freeing the old keys; a NULL `src` leaves the track empty.
@@ -735,7 +730,6 @@ void SetAnimationRotTrack(AnimationTracks *tracks, TrackFile *src) {
 /**
  * @note Address: 0x80137F1C
  * @note Size: 0x84
- * @note Match: 100%
  *
  * Replaces the position track of `tracks` with `src` converted by
  * BuildTrackKeys, freeing the old keys; a NULL `src` leaves the track empty.
@@ -759,7 +753,6 @@ void SetAnimationPosTrack(AnimationTracks *tracks, TrackFile *src) {
 /**
  * @note Address: 0x80137EA4
  * @note Size: 0x78
- * @note Match: 100%
  *
  * The frame of the last key of the rotation track of `tracks`, or 0 for an
  * empty or unrecognized one. Types 4 and 5 have the same key layout.
@@ -782,7 +775,6 @@ u32 GetQuatTrackLastFrame(AnimationTracks *tracks) {
 /**
  * @note Address: 0x80137E2C
  * @note Size: 0x78
- * @note Match: 100%
  *
  * The frame of the last key of a Vec track, or 0 for an empty or
  * unrecognized one.

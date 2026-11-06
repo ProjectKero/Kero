@@ -88,9 +88,6 @@ static struct {
 		(reg) = (u32)__rlwimi((u32)(reg), (val), (shift), (32 - (shift) - (size)), (31 - (shift))); \
 	} while (0);
 
-/**
- * @note Match: 100%
- */
 void GXSetTevOp(GXTevStageID id, GXTevMode mode) {
     u32* ctmp;
     u32* atmp;
@@ -121,9 +118,6 @@ void GXSetTevOp(GXTevStageID id, GXTevMode mode) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevColorIn(GXTevStageID stage, GXTevColorArg a, GXTevColorArg b, GXTevColorArg c, GXTevColorArg d) {
     u32 tevReg;
 
@@ -145,9 +139,6 @@ void GXSetTevColorIn(GXTevStageID stage, GXTevColorArg a, GXTevColorArg b, GXTev
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevAlphaIn(GXTevStageID stage, GXTevAlphaArg a, GXTevAlphaArg b, GXTevAlphaArg c, GXTevAlphaArg d) {
     u32 tevReg;
 
@@ -169,9 +160,6 @@ void GXSetTevAlphaIn(GXTevStageID stage, GXTevAlphaArg a, GXTevAlphaArg b, GXTev
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevColorOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale scale, GXBool clamp, GXTevRegID out_reg) {
     u32 tevReg;
 
@@ -195,9 +183,6 @@ void GXSetTevColorOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale 
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevAlphaOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale scale, GXBool clamp, GXTevRegID out_reg) {
     u32 tevReg;
 
@@ -221,9 +206,6 @@ void GXSetTevAlphaOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale 
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevColor(GXTevRegID id, GXColor color) {
     u32 rgba;
     u32 regRA;
@@ -259,9 +241,6 @@ void GXSetTevColor(GXTevRegID id, GXColor color) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevColorS10(GXTevRegID id, GXColorS10 color) {
     u32 sRG;
     u32 sBA;
@@ -305,9 +284,6 @@ void GXSetTevColorS10(GXTevRegID id, GXColorS10 color) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevKColor(GXTevKColorID id, GXColor color) {
     u32 rgba;
     u32 regRA;
@@ -346,9 +322,6 @@ void GXSetTevKColor(GXTevKColorID id, GXColor color) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevKColorSel(GXTevStageID stage, GXTevKColorSel sel) {
     u32* Kreg;
 
@@ -366,9 +339,6 @@ void GXSetTevKColorSel(GXTevStageID stage, GXTevKColorSel sel) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevKAlphaSel(GXTevStageID stage, GXTevKAlphaSel sel) {
     u32* Kreg;
 
@@ -386,9 +356,6 @@ void GXSetTevKAlphaSel(GXTevStageID stage, GXTevKAlphaSel sel) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevSwapMode(GXTevStageID stage, GXTevSwapSel ras_sel, GXTevSwapSel tex_sel) {
     u32* pTevReg;
 
@@ -403,13 +370,10 @@ void GXSetTevSwapMode(GXTevStageID stage, GXTevSwapSel ras_sel, GXTevSwapSel tex
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevSwapModeTable(GXTevSwapSel table, GXTevColorChan red, GXTevColorChan green, GXTevColorChan blue, GXTevColorChan alpha) {
     u32* Kreg;
 #if !DEBUG
-    // not a real variable, but needed to match release
+    // Artificial: not a real variable, kept for code generation.
     int index = table * 2;
 #endif
 
@@ -438,9 +402,6 @@ void GXSetTevClampMode(void) {
     ASSERTMSGLINE(1012, 0, "GXSetTevClampMode: not available on this hardware");
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetAlphaCompare(GXCompare comp0, u8 ref0, GXAlphaOp op, GXCompare comp1, u8 ref1) {
     u32 reg;
 
@@ -457,9 +418,6 @@ void GXSetAlphaCompare(GXCompare comp0, u8 ref0, GXAlphaOp op, GXCompare comp1, 
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetZTexture(GXZTexOp op, GXTexFmt fmt, u32 bias) {
     u32 zenv0;
     u32 zenv1;
@@ -497,9 +455,6 @@ void GXSetZTexture(GXZTexOp op, GXTexFmt fmt, u32 bias) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTevOrder(GXTevStageID stage, GXTexCoordID coord, GXTexMapID map, GXChannelID color) {
     u32* ptref;
     u32 tmap;
@@ -543,9 +498,6 @@ void GXSetTevOrder(GXTevStageID stage, GXTexCoordID coord, GXTexMapID map, GXCha
     __GXData->dirtyState |= 1;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetNumTevStages(u8 nStages) {
     CHECK_GXBEGIN(1187, "GXSetNumTevStages");
 

@@ -92,7 +92,6 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
 /**
  * @note Address: 0x80037AC4
  * @note Size: 0x290
- * @note Match: 100%
  *
  * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the
@@ -177,7 +176,6 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
 /**
  * @note Address: 0x80037AB0
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Increments the actor's extra-data +0x32 pause counter. Pairs with ResumeTinyTee;
  * reached through g_keroNatives.
@@ -190,7 +188,6 @@ void PauseTinyTee(Actor *actor) {
 /**
  * @note Address: 0x80037A9C
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x32 pause counter. Pairs with PauseTinyTee;
  * reached through g_keroNatives.
@@ -216,7 +213,6 @@ static inline void PullPlayerOntoTee(Actor *player, f32 dt, Actor *target, Actor
 /**
  * @note Address: 0x80037710
  * @note Size: 0x38C
- * @note Match: 100%
  *
  * TINY_TEE_STATE_HOLDING of a code 7 actor: the player is held (in
  * MOVEMENT_POSE_GRABBED) and eased towards the actor (or, while the actor's
@@ -306,7 +302,6 @@ static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *b
 /**
  * @note Address: 0x80037240
  * @note Size: 0x4D0
- * @note Match: 100%
  *
  * Per-frame update of a Tiny Tee (actor code 7, Bottle Cap #26), one of a list of them that hand the
  * player on. `state` runs WAITING (the actor swells while the player is
@@ -387,7 +382,6 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80037204
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * If the target's extra data byte +0x33 is already set, returns 0 (no-op
  * guard). Otherwise sets it to 1, clears the byte at +0x34, puts the mover
@@ -409,7 +403,6 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80037184
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Uses the same degrees to radians constant and +0x74 "sub" sub-object as
  * SetTinyTeeLaunchSpread. Called by `OpAimTinyTeeLaunch` (actor-event
@@ -480,7 +473,6 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
 /**
  * @note Address: 0x80037164
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Same as SetFrogTeleporterLaunchSpread, on fields
  * +0x58/+0x5C/+0x60 instead. Called from OpSetTinyTeeLaunchSpread.
@@ -496,7 +488,6 @@ void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
 /**
  * @note Address: 0x80037138
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Counts the tiny tees chained after `actor` through their extra data's
  * body.next (TinyTeeExtraData).

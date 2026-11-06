@@ -123,7 +123,6 @@ void sndSeqPause(SND_SEQID seqId) {
 
 
 
- * @note Match: 100%
 */
 void sndSeqStop(SND_SEQID seqid) {
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
@@ -138,7 +137,7 @@ void sndSeqStop(SND_SEQID seqid) {
 
 */
 bool sndSeqLoop(SND_SEQID seqId, bool on) {
-  unsigned long i; // r30
+  unsigned long i;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
 
   if ((seqId = seqGetPrivateId(seqId)) != -1) {
@@ -167,7 +166,7 @@ bool sndSeqLoop(SND_SEQID seqId, bool on) {
 
 */
 bool sndSeqLoopEx(SND_SEQID seqId, u8 track, bool on) {
-  u32 i; // r29
+  u32 i;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
 
   if ((seqId = seqGetPrivateId(seqId)) != -1) {
@@ -200,7 +199,6 @@ bool sndSeqLoopEx(SND_SEQID seqId, u8 track, bool on) {
 
 
 
- * @note Match: 100%
 */
 void sndSeqSpeed(u32 seqId, u16 speed) {
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
@@ -213,7 +211,6 @@ void sndSeqSpeed(u32 seqId, u16 speed) {
 
 
 
- * @note Match: 100%
 */
 void sndSeqContinue(SND_SEQID seqId) {
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
@@ -226,7 +223,6 @@ void sndSeqContinue(SND_SEQID seqId) {
 
 
 
- * @note Match: 100%
 */
 void sndSeqMute(SND_SEQID seqId, u32 mask1, u32 mask2) {
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
@@ -238,7 +234,6 @@ void sndSeqMute(SND_SEQID seqId, u32 mask1, u32 mask2) {
 /*
 
 
- * @note Match: 100%
 */
 void sndSeqVolume(u8 volume, u16 time, u32 seqId, u8 mode) {
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
@@ -287,7 +282,7 @@ bool sndSeqAssignVolGroup2Track(SND_SEQID seqId, u8 track, u8 vGroup) {
 
 */
 u8 sndSeqGetMidiCtrl(SND_SEQID seqId, u8 channel, u8 ctrl) {
-  u8 value; // r31
+  u8 value;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
 
   value = 0;
@@ -306,7 +301,7 @@ u8 sndSeqGetMidiCtrl(SND_SEQID seqId, u8 channel, u8 ctrl) {
 
 */
 u16 sndSeqGetMidiCtrl14(SND_SEQID seqId, u8 channel, u8 ctrl) {
-  u16 value; // r31
+  u16 value;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
 
   value = 0;
@@ -324,7 +319,7 @@ u16 sndSeqGetMidiCtrl14(SND_SEQID seqId, u8 channel, u8 ctrl) {
 
 */
 bool sndSeqSetMidiCtrl(SND_SEQID seqId, u8 channel, u8 ctrl, u8 value) {
-  unsigned long ret = FALSE; // r30
+  unsigned long ret = FALSE;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
   hwDisableIrq();
   if ((seqId = seqGetPrivateId(seqId)) != -1) {
@@ -345,7 +340,7 @@ bool sndSeqSetMidiCtrl(SND_SEQID seqId, u8 channel, u8 ctrl, u8 value) {
 
 */
 bool sndSeqSetMidiCtrl14(SND_SEQID seqId, u8 channel, u8 ctrl, u16 value) {
-  bool ret = FALSE; // r30
+  bool ret = FALSE;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
   hwDisableIrq();
   if ((seqId = seqGetPrivateId(seqId)) != -1) {
@@ -359,17 +354,14 @@ bool sndSeqSetMidiCtrl14(SND_SEQID seqId, u8 channel, u8 ctrl, u16 value) {
   return ret;
 }
 
-/**
- * @note Match: 100%
- */
 u16 seqGetMIDIPriority(u8 set, u8 channel) { return seqMIDIPriority[set][channel]; }
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
 u32 seqGetInstanceForVoice(u32 vid) {
-  u32 i;             // r28
-  u32 j;             // r29
-  SEQ_INSTANCE* seq; // r30
-  NOTE* n;           // r31
+  u32 i;
+  u32 j;
+  SEQ_INSTANCE* seq;
+  NOTE* n;
 
   for (i = 0; i < 8; ++i) {
     for (seq = seqActiveRoot; seq != NULL; seq = seq->next) {

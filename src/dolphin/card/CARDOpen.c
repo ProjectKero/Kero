@@ -2,9 +2,6 @@
 
 #include "__card.h"
 
-/**
- * @note Match: 100%
- */
 BOOL __CARDCompareFileName(CARDDir* ent, const char* fileName) {
     char* entName = (char*)ent->fileName;
     char c1;
@@ -23,9 +20,6 @@ BOOL __CARDCompareFileName(CARDDir* ent, const char* fileName) {
     return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 s32 __CARDAccess(CARDControl* card, CARDDir* ent) {
     const DVDDiskID* diskID = card->diskID;
 
@@ -40,9 +34,6 @@ s32 __CARDAccess(CARDControl* card, CARDDir* ent) {
     return CARD_RESULT_NOPERM;
 }
 
-/**
- * @note Match: 100%
- */
 s32 __CARDIsWritable(CARDControl* card, CARDDir* ent) {
     const DVDDiskID* diskID = card->diskID;
     s32 result;
@@ -65,9 +56,6 @@ s32 __CARDIsWritable(CARDControl* card, CARDDir* ent) {
     return result;
 }
 
-/**
- * @note Match: 100%
- */
 s32 __CARDIsReadable(CARDControl* card, CARDDir* ent) {
     s32 result = __CARDIsWritable(card, ent);
     if (result == CARD_RESULT_NOPERM && (ent->permission & 0x4)) {
@@ -102,9 +90,6 @@ s32 __CARDGetFileNo(CARDControl* card, const char* fileName, s32* pfileNo) {
     return CARD_RESULT_NOFILE;
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDFastOpen(s32 chan, s32 fileNo, CARDFileInfo* fileInfo) {
     CARDControl* card;
     CARDDir* dir;
@@ -138,9 +123,6 @@ s32 CARDFastOpen(s32 chan, s32 fileNo, CARDFileInfo* fileInfo) {
     return __CARDPutControlBlock(card, result);
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDOpen(s32 chan, const char* fileName, CARDFileInfo* fileInfo) {
     CARDControl* card;
     s32 fileNo;
@@ -172,9 +154,6 @@ s32 CARDOpen(s32 chan, const char* fileName, CARDFileInfo* fileInfo) {
     return __CARDPutControlBlock(card, result);
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDClose(CARDFileInfo* fileInfo) {
     CARDControl* card;
     s32 result;
@@ -190,9 +169,6 @@ s32 CARDClose(CARDFileInfo* fileInfo) {
     return __CARDPutControlBlock(card, CARD_RESULT_READY);
 }
 
-/**
- * @note Match: 100%
- */
 BOOL __CARDIsOpened(CARDControl* card, s32 fileNo) {
     return FALSE;
 }

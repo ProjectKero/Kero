@@ -2,9 +2,6 @@
 
 void __prep_buffer(FILE* file);
 
-/**
- * @note Match: 100%
- */
 void __prep_buffer(FILE* file)
 {
     file->buffer_ptr = file->buffer;
@@ -13,9 +10,6 @@ void __prep_buffer(FILE* file)
     file->buffer_pos = file->position;
 }
 
-/**
- * @note Match: 100%
- */
 int __flush_buffer(FILE* file, size_t* bytes_flushed)
 {
     size_t len;

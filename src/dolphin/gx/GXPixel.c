@@ -4,9 +4,6 @@
 
 #include "__gx.h"
 
-/**
- * @note Match: 100%
- */
 void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color) {
     u32 fogclr;
     u32 fog0;
@@ -164,9 +161,6 @@ void GXInitFogAdjTable(GXFogAdjTable *table, u16 width, const f32 projmtx[4][4])
 }
 #endif
 
-/**
- * @note Match: 100%
- */
 void GXSetFogRangeAdj(GXBool enable, u16 center, const GXFogAdjTable *table) {
     u32 i;
     u32 range_adj;
@@ -192,9 +186,6 @@ void GXSetFogRangeAdj(GXBool enable, u16 center, const GXFogAdjTable *table) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetBlendMode(GXBlendMode type, GXBlendFactor src_factor, GXBlendFactor dst_factor, GXLogicOp op) {
     u32 reg;
     u32 blend_en;
@@ -223,9 +214,6 @@ void GXSetBlendMode(GXBlendMode type, GXBlendFactor src_factor, GXBlendFactor ds
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetColorUpdate(GXBool update_enable) {
     u32 reg;
     CHECK_GXBEGIN(419, "GXSetColorUpdate");
@@ -239,9 +227,6 @@ void GXSetColorUpdate(GXBool update_enable) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetAlphaUpdate(GXBool update_enable) {
     u32 reg;
     CHECK_GXBEGIN(432, "GXSetAlphaUpdate");
@@ -255,9 +240,6 @@ void GXSetAlphaUpdate(GXBool update_enable) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetZMode(GXBool compare_enable, GXCompare func, GXBool update_enable) {
     u32 reg;
     CHECK_GXBEGIN(459, "GXSetZMode");
@@ -273,9 +255,6 @@ void GXSetZMode(GXBool compare_enable, GXCompare func, GXBool update_enable) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetZCompLoc(GXBool before_tex) {
     CHECK_GXBEGIN(474, "GXSetZCompLoc");
     SET_REG_FIELD(475, __GXData->peCtrl, 1, 6, before_tex);
@@ -283,9 +262,6 @@ void GXSetZCompLoc(GXBool before_tex) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetPixelFmt(GXPixelFmt pix_fmt, GXZFmt16 z_fmt) {
     u32 oldPeCtrl;
     u8 aa;
@@ -316,9 +292,6 @@ void GXSetPixelFmt(GXPixelFmt pix_fmt, GXZFmt16 z_fmt) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetDither(GXBool dither) {
     u32 reg;
     CHECK_GXBEGIN(556, "GXSetDither");
@@ -332,9 +305,6 @@ void GXSetDither(GXBool dither) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetDstAlpha(GXBool enable, u8 alpha) {
     u32 reg;
     CHECK_GXBEGIN(581, "GXSetDstAlpha");
@@ -349,9 +319,6 @@ void GXSetDstAlpha(GXBool enable, u8 alpha) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetFieldMask(GXBool odd_mask, GXBool even_mask) {
     u32 reg;
 
@@ -364,9 +331,6 @@ void GXSetFieldMask(GXBool odd_mask, GXBool even_mask) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetFieldMode(GXBool field_mode, GXBool half_aspect_ratio) {
     u32 reg;
 

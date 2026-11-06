@@ -4,9 +4,7 @@
 #include <dolphin/types.h>
 #include "doom/z_zone.h"
 
-/* Z_Malloc behind an inline. The allocators that go through it keep their size and the new block in
- * registers across its return the way the retail ones do; called directly, the registers come out
- * swapped. Returns NULL when the heap is full. */
+/* Allocates `size` bytes from the game heap (Z_Malloc). Returns NULL when the heap is full. */
 static inline void *AllocFromGameHeap(s32 size) {
     return Z_Malloc(size);
 }

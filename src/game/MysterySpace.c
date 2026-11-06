@@ -42,12 +42,10 @@ Actor *g_gimmickModelActors[18];
 /**
  * @note Address: 0x8007D4F0
  * @note Size: 0xB8
- * @note Match: 100%
  *
  * Same subtype-0x31 extra-data init as InitMysterySpace above, minus the
  * g_gimmickModelActors[0] template link and the trailing decal spawn - just sets
  * ctx->extentMinY (0x24) to the negated y-vs-nearest-node facing delta.
- *
  */
 void InitMysterySpaceNoDecal(Actor *ctx, f32 radius) {
     MysterySpaceExtraData *extra;
@@ -70,7 +68,6 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 radius) {
 /**
  * @note Address: 0x8007D40C
  * @note Size: 0xE4
- * @note Match: 100%
  *
  * Initializes ctx's own subtype-0x31 extra data at ctx->extraData: sets
  * +0x2c to `radius`, ORs bit 0x1 into +0x22, clears +0x23/+0x21, records the
@@ -80,7 +77,6 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 radius) {
  * ctx's own z minus the resolved node's own +0x40 (scaled by 1.05f,
  * negated) into ctx->0x24, links `link` into extra->0x48, and finally spawns
  * a marker decal slot on the scene.
- *
  */
 void InitMysterySpace(Actor *ctx, Actor *link, f32 radius) {
     MysterySpaceExtraData *extra;
@@ -108,14 +104,12 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 radius) {
 /**
  * @note Address: 0x8007D358
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Spawns 17 coded actor, one per slot at g_actorTable[0x12B + i]
  * (0x4AC / 4 == 0x12B), reading each slot's own sub-object's +0x14 u16 as
  * AllocActor's shapeIndex. Stores the new actor pointers into the shared
  * g_gimmickModelActors table (see SetMysterySpacePrize (game/MysterySpace.c)), gives each a
  * (9,9,9) scale, and OR's in flags 0x30000040.
- *
  */
 void SpawnGimmickModels(void) {
     s32 i;
@@ -135,7 +129,6 @@ void SpawnGimmickModels(void) {
 /**
  * @note Address: 0x8007D334
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Gives the Mystery Space actor `actor` gimmick model `kind - 1` of the shared
  * g_gimmickModelActors table (MysterySpaceExtraData.model) and stores `kind` as
@@ -151,7 +144,6 @@ void SetMysterySpacePrize(Actor *actor, s32 kind) {
 /**
  * @note Address: 0x8007D324
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns the Mystery Space actor's kind (MysterySpaceExtraData +0x21, signed).
  */
@@ -162,7 +154,6 @@ s32 GetMysterySpaceKind(Actor *actor) {
 /**
  * @note Address: 0x8007D300
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Part of the Mystery Space cluster (between
  * GetMysterySpaceRadius (game/MysterySpace.c) and GetMysterySpaceKind (game/MysterySpace.c)).
@@ -185,7 +176,6 @@ void SetMysterySpaceBobMode(void *actor, s32 value) {
 /**
  * @note Address: 0x8007D2F4
  * @note Size: 0xC
- * @note Match: 100%
  */
 f32 GetMysterySpaceRadius(Actor *actor) {
     MysterySpaceExtraData *extraData = actor->extraData;
@@ -195,7 +185,6 @@ f32 GetMysterySpaceRadius(Actor *actor) {
 /**
  * @note Address: 0x8007D2A0
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Moves `dest` to a position built from the Mystery Space `source`'s extra
  * data: x and z from its home, y from groundY plus `lift`. Nothing happens if either actor is
@@ -392,7 +381,6 @@ static inline void TickMysterySpaceReset(Scene *scene, Actor *actor, MysterySpac
 /**
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
- * @note Match: 100%
  *
  * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
  * 0: armed and the level's player (a kind-6 carriable the level lets act)
@@ -458,7 +446,6 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8007CBF0
  * @note Size: 0x110
- * @note Match: 100%
  *
  * Makes `node` a crane arm (code 0x32), saves its
  * orientation and position in it, and resets it to them (which also clears
@@ -479,7 +466,6 @@ void InitCraneArm(Actor *node) {
 /**
  * @note Address: 0x8007CB70
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Puts `node` back to the orientation and position it saved and stops
  * its turn (mode 0). Does nothing for NULL. StartCraneArm inlines it.
@@ -500,7 +486,6 @@ void ResetCraneArm(Actor *node) {
 /**
  * @note Address: 0x8007CABC
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Restores the saved orientation and position, starts `node` turning
  * (mode 1) and plays its sound. Does nothing for NULL.
@@ -518,7 +503,6 @@ void StartCraneArm(Actor *node) {
 /**
  * @note Address: 0x8007CA00
  * @note Size: 0xBC
- * @note Match: 100%
  *
  * Per-frame update of a crane arm (code 0x32), the robotic bird that holds a
  * Mystery Space: while its mode is 1 the elapsed
@@ -555,7 +539,6 @@ void TickCraneArm(Scene *scene, Actor *node) {
 /**
  * @note Address: 0x8007C4D4
  * @note Size: 0x4F4
- * @note Match: 100%
  *
  * Draws a Mystery Space node (the red ? balloon) (kind 11 of the node-item draw table): the
  * balloon's own primitive, then its string, a ribbon turned to face the camera

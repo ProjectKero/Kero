@@ -148,10 +148,9 @@ GXColor g_strokePlaySlotColors[8] = {
 };
 
 
-/* The turn-setup helpers below are plain statics (the PS2 build keeps
- * TurnPlayerTowardTarget and FitShotToTarget out of line, 0x147418 and
- * 0x1470a4) that retail inlines into their big callers; MWCC only does so
- * with a raised size limit in force where they are declared. */
+/* The turn-setup helpers below (TurnPlayerTowardTarget, FitShotToTarget) are
+ * plain statics that inline into their big callers under the raised size
+ * limit set here. */
 #pragma inline_max_size(10000)
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex);
@@ -199,7 +198,6 @@ static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 
 /**
  * @note Address: 0x80094BF4
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Sets the gate byte that picks the direction of the g_strokePlayRamp ramp in
  * UpdateLevelStateStrokePlay (unrelated to the throw kind).
@@ -211,7 +209,6 @@ void SetStrokePlayRampGate(s32 rampUp) {
 /**
  * @note Address: 0x80094BD8
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Sets the pending stroke-play throw kind and resets the neighbouring
  * g_strokePlayCameraStarted/g_strokePlayAngleVariant flags and the g_strokePlayPhaseTime timer.
@@ -227,7 +224,6 @@ void SetStrokePlayThrowKind(s32 kind) {
 /**
  * @note Address: 0x80094BD0
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Reads the pending stroke-play throw kind (the value the Picwick menu and
  * the auto-advance switch on); reached from the actor event VM.
@@ -239,7 +235,6 @@ s32 GetStrokePlayThrowKind(void) {
 /**
  * @note Address: 0x80094AD0
  * @note Size: 0xF8
- * @note Match: 100%
  *
  * Picks a result code 0 to 3 for the case `kind` (0 to 2, else 0), each
  * falling through to "1 unless g_strokePlayFrozenPower is below 0.25": kind 0 gives 2
@@ -278,7 +273,6 @@ s32 GetStrokePlayGrade(s32 kind) {
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 100%
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of attract mode's InitLevelStateAttractMode
@@ -477,7 +471,7 @@ void InitLevelStateStrokePlay(void) {
     ClearTimingCountdown();
     level->banner = AllocTextBanner();
 
-    /* Inline copy of StartCourseEvent: calling it changes this function's code. */
+    /* Artificial: StartCourseEvent written out, kept for code generation. */
     if (g_resolvedCourseHandle.courseEventId != 0) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
     }
@@ -501,7 +495,6 @@ void InitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x800943F0
  * @note Size: 0x1CC
- * @note Match: 100%
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit`. Copies each
  * player's score and result fields into g_levelTransitionParams.players,
@@ -607,7 +600,6 @@ static inline void RestorePadInput(LevelData *level, s8 slot, u32 held, u32 trg)
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 100%
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * closest sibling of Champion mode's `UpdateLevelState`, not a simplified
@@ -897,7 +889,6 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 /**
  * @note Address: 0x80093C88
  * @note Size: 0xD8
- * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[7]`, stroke play's Picwick menu phase. With a pad it just
  * runs UpdateLevelPicwickMenu. Without one it runs it on a zeroed pad
@@ -939,11 +930,10 @@ s32 AutoAdvanceStrokePlayPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 100%
- * @note The locals' declaration order (here and in TintSlotMarker), the
- *       slot colour read through byte pointers, and FitShotToTarget's
- *       retry flag living here (`done`) set the virtual register numbers,
- *       so every value colours as in retail.
+ *
+ * Artificial: the locals' declaration order (here and in TintSlotMarker),
+ * the slot colour read through byte pointers, and FitShotToTarget's retry
+ * flag living here (`done`), kept for register allocation.
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1024,7 +1014,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     UseStockedItem(item);
                 }
             }
-            /* Inline copy of StartCourseEvent: calling it changes this function's code. */
+            /* Artificial: StartCourseEvent written out, kept for code generation. */
             if (g_resolvedCourseHandle.courseEventId != 0) {
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
             }
@@ -1188,7 +1178,6 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
- * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[1]`, stroke play's aim phase and the twin of attract mode's
  * SetupAimTurnState (game/AttractMode.c). `g_strokePlayThrowKind` is the
@@ -1529,7 +1518,6 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091E3C
  * @note Size: 0x1C4
- * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[2]`, stroke play's POWER phase: the same state as
  * UpdateChampionPowerPhase and attract mode's UpdateAttractModePowerPhase. The first call
@@ -1623,7 +1611,6 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091460
  * @note Size: 0x9DC
- * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[3]`, stroke play's twin of attract mode's
  * DispatchAttractModeAimReaction: the per-frame reaction to where the
@@ -1905,7 +1892,6 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091080
  * @note Size: 0x3E0
- * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[4]`, stroke play's "advance to the next turn" phase: the twin
  * of AdvanceChampionTurn. It advances on any pad press, on the 0x800 flag
@@ -1964,7 +1950,6 @@ s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
- * @note Match: 100%
  *
  * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active
@@ -2321,7 +2306,6 @@ static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
 /**
  * @note Address: 0x800905C0
  * @note Size: 0x200
- * @note Match: 100%
  *
  * Stroke play's scene-load callback (passed to LoadStateScene by its level
  * state). The same code as attract mode's PickAttractModeKinds
@@ -2338,7 +2322,6 @@ void PickStrokePlayKinds(void) {
 /**
  * @note Address: 0x80090420
  * @note Size: 0x1A0
- * @note Match: 100%
  *
  * Stroke play's "Quit?" dialog phase: the same code as attract mode's
  * UpdateAttractModeDialogPhase (game/AttractMode.c) with stroke play's own
@@ -2395,7 +2378,6 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800901FC
  * @note Size: 0x224
- * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[6]`, a stroke play phase that frames the active player with
  * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase. State 0
@@ -2473,7 +2455,6 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800901D0
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Stroke play's LEVEL_PHASE_COURSE_INTRO slot, which skips the intro: on
  * its first call (`phaseStep` 0) makes player 0 active and moves on to
@@ -2497,7 +2478,6 @@ static s32 FlyIntroCurve(LevelData *level, SceneView *view);
 /**
  * @note Address: 0x8008FE64
  * @note Size: 0x36C
- * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[9]`, stroke play's fly-over and the twin of
  * attract mode's UpdateAttractModeFlyoverPhase: sets the background tint

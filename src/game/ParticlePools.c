@@ -37,7 +37,6 @@
 /**
  * @note Address: 0x8003E1BC
  * @note Size: 0x218
- * @note Match: 100%
  *
  * Steps a noise pool by `dt`: while it is active, advances its noise time
  * and sets each particle's height from the noise at its position, growing
@@ -105,7 +104,6 @@ s32 StepNoisePool(NoisePool *pool, f32 dt) {
 /**
  * @note Address: 0x8003DC4C
  * @note Size: 0x570
- * @note Match: 100%
  *
  * Draw callback of a NoisePool: a triangle strip with a pair of vertices per
  * particle, one on the ground at its position and one `height` above it, each
@@ -213,7 +211,6 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003D7C4
  * @note Size: 0x488
- * @note Match: 100%
  *
  * Builds the noise pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepNoisePool is the callback), links it to
@@ -327,7 +324,6 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
 /**
  * @note Address: 0x8003D300
  * @note Size: 0x4C4
- * @note Match: 100%
  *
  * The task callback of a RibbonPool. Every live ribbon ages by `dt` (a ribbon
  * past its lifetime is freed), grows by its length and width rates and has its
@@ -464,7 +460,6 @@ static inline void RestoreAfterPoolDraw(s32 fogWasOn) {
 /**
  * @note Address: 0x8003CEA4
  * @note Size: 0x45C
- * @note Match: 100%
  *
  * Draw callback of a RibbonPool: every live particle is a ribbon quad along
  * `origin + velocity * t` to `origin + velocity * (t + length)`, as seen
@@ -571,7 +566,6 @@ static inline void UnpackColorHalvesK(f32 *dst, void *src, register PsPair k) {
 /**
  * @note Address: 0x8003CC90
  * @note Size: 0x214
- * @note Match: 100%
  *
  * Builds the ribbon pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (UpdateRibbonPool is the callback), links it to
@@ -633,7 +627,6 @@ void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
 /**
  * @note Address: 0x8003CAE0
  * @note Size: 0x1B0
- * @note Match: 100%
  *
  * Steps every particle of `pool` whose age is not negative by `dt` seconds:
  * ages it (retiring it once it reaches its lifetime), advances its `t`
@@ -702,7 +695,6 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
 /**
  * @note Address: 0x8003C7E0
  * @note Size: 0x300
- * @note Match: 100%
  *
  * The task callback of a TrailPool: steps the particles (StepParticlePool),
  * works out how many to start this frame from emitRate and the unspent
@@ -773,7 +765,6 @@ s32 UpdateTrailPoolEmitter(TrailPool *pool, f32 dt) {
 /**
  * @note Address: 0x8003C4A0
  * @note Size: 0x340
- * @note Match: 100%
  *
  * Draw callback of a TrailPool: every live particle is a quad facing the
  * camera, `size` either side of the point `origin + velocity * t`, in its
@@ -851,7 +842,6 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003C208
  * @note Size: 0x298
- * @note Match: 100%
  *
  * Steps a wave pool by `dt`: while it is active, advances its noise time and
  * sets each particle's height from the noise at its position on top of a
@@ -927,7 +917,6 @@ s32 StepWavePool(WavePool *pool, f32 dt) {
 /**
  * @note Address: 0x8003BC88
  * @note Size: 0x580
- * @note Match: 100%
  *
  * Draw callback of a WavePool: a triangle strip with a pair of vertices per
  * particle, one on the ground at its position and one `height` above it, each
@@ -1035,7 +1024,6 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003B7EC
  * @note Size: 0x49C
- * @note Match: 100%
  *
  * Builds the wave pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepWavePool is the callback), links it to
@@ -1151,7 +1139,6 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
 /**
  * @note Address: 0x8003B620
  * @note Size: 0x1CC
- * @note Match: 100%
  *
  * Operates on the trail pool `owner`'s table holds at `index` (owner+0x68):
  * mode 0 runs BuildNoisePool, 2 BuildRibbonPool and 4 BuildWavePool on it with
@@ -1215,7 +1202,4 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
     }
 }
 
-/**
- * @note Match: not in retail (the linker strips it)
- */
 static f32 PoolZeroFirst(void) { return 0.0f; }

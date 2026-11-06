@@ -26,7 +26,6 @@
 /**
  * @note Address: 0x800A63DC
  * @note Size: 0xB2C
- * @note Match: 100%
  *
  * Draws a render node's faces of draw slot `slot`: points GX at the
  * node's vertex pool for positions, normals, colors (with `hasColor`) and

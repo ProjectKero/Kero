@@ -11,7 +11,6 @@
 /**
  * @note Address: 0x8009987C
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * Whether `target` lies within `radius` of `center`, where `center` is in
  * the local space of `node`: 0 while the level's flags word has bit 0x20 or
@@ -42,7 +41,6 @@ static inline BOOL IsInRect(f32 x, f32 z, f32 minX, f32 maxX, f32 minZ, f32 maxZ
 /**
  * @note Address: 0x80099744
  * @note Size: 0x134
- * @note Match: 100%
  *
  * IsInLocalRadius's box sibling: whether `target`, taken into the local space of
  * `node` and made relative to `center`, lies in the box minX <= x < maxX and

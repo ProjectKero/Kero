@@ -120,7 +120,6 @@ static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progres
 /**
  * @note Address: 0x800A0870
  * @note Size: 0x2D4
- * @note Match: 100%
  *
  * LEVEL_PHASE_COURSE_INTRO, entered when a Champion course starts on its
  * first hole (InitLevelState): plays the course's title card while the
@@ -241,7 +240,6 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800A075C
  * @note Size: 0x114
- * @note Match: 100%
  *
  * LEVEL_PHASE_LOADING_SCREEN, entered when the level doesn't start with
  * the course intro (InitLevelState). Step 0 allocates
@@ -318,7 +316,6 @@ static inline void DrawIntroCharacterNames(LevelTransitionParams *params, f32 pr
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 100%
  *
  * Champion state 8's draw (UpdateChampionCourseIntro): the course intro
  * shown while the course loads on its first hole. Nothing is drawn until
@@ -385,7 +382,6 @@ void DrawChampionCourseIntro(LevelData *level) {
 /**
  * @note Address: 0x800A029C
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Champion state 9's draw (UpdateChampionLoadingScreen): binds the loading
  * screen's texture (image 0 of n_intro.cat, `level->introBanner`'s
@@ -403,7 +399,6 @@ void DrawChampionLoadingScreen(LevelData *level) {
 /**
  * @note Address: 0x800A0280
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Returns whether the ending has finished (0 when no ending is running).
  */

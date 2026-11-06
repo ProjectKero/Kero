@@ -26,7 +26,6 @@
 /**
  * @note Address: 0x80063760
  * @note Size: 0x174
- * @note Match: 100%
  *
  * Draws the primitives of `node`'s shape through DrawTimedShapePrimitive, skipping
  * SHAPE_PRIMITIVE_HIDDEN ones. A node box wholly inside the view draws
@@ -119,7 +118,6 @@ static inline void PerturbUV(register s16 *dst, register s16 *src, register PsPa
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
- * @note Match: 100%
  *
  * Draws `prim` with `node`'s texture animation at `time`: the texgens in
  * the animation's texGenMask get a texture matrix whose u and v scales

@@ -42,7 +42,6 @@ static inline TexObjCache *HeapAllocTexObjCache(s32 size) {
 /**
  * @note Address: 0x8012DCA8
  * @note Size: 0x64
- * @note Match: 100%
  *
  * Allocates an empty, zeroed cache with room for `capacity` entries.
  */
@@ -60,7 +59,6 @@ TexObjCache *AllocTexObjCache(s32 capacity) {
 /**
  * @note Address: 0x8012DC34
  * @note Size: 0x74
- * @note Match: 100%
  *
  * Empties `cache`, freeing the image data of every entry that owns it
  * (flags bit 0x80).
@@ -79,7 +77,6 @@ void ClearTexObjCache(TexObjCache *cache) {
 /**
  * @note Address: 0x8012DA44
  * @note Size: 0x1F0
- * @note Match: 100%
  *
  * Adds the texture image `desc` (pixels at `data`) to `cache`: fills the next
  * entry, flushes the pixels, builds its GXTexObj and records the LOD state GX
@@ -130,7 +127,6 @@ s32 AddTexObjCacheEntry(TexObjCache *cache, void *data, TexImageDesc *desc) {
 /**
  * @note Address: 0x8012DA30
  * @note Size: 0x14
- * @note Match: 100%
  */
 TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index) {
     return &cache->entries[index];
@@ -139,7 +135,6 @@ TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index) {
 /**
  * @note Address: 0x8012D7E0
  * @note Size: 0x250
- * @note Match: 100%
  *
  * Loads `tex`'s image into the loaded-texture table and, if `bind` is set,
  * also creates a text-texture binding for it with the given flags.
@@ -164,7 +159,6 @@ void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
 /**
  * @note Address: 0x8012D7D0
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Marks `slot` as not loaded and not bound, so the next use reloads it.
  */
@@ -176,7 +170,6 @@ void ResetResourceSlotToUnloaded(TextureCacheEntry *slot) {
 /**
  * @note Address: 0x8012D754
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Allocates an empty, zeroed cache with room for `capacity` entries and
  * a pool of four draw-item records per entry, placed after the entries.
@@ -197,7 +190,6 @@ TexBindingCache *AllocTexBindingCache(s32 capacity) {
 /**
  * @note Address: 0x8012D744
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Empties `cache`: no entries and no records handed out.
  */

@@ -7,7 +7,6 @@
 /**
  * @note Address: 0x8012D658
  * @note Size: 0xEC
- * @note Match: 100%
  *
  * Copies `desc` into the next binding in `cache`, giving its items room in
  * the shared record pool, and derives both colors' alpha from its
@@ -50,7 +49,6 @@ DrawItemList *AppendTextureCacheEntry(TexBindingCache *cache, DrawItemListDesc *
 /**
  * @note Address: 0x8012D560
  * @note Size: 0xF8
- * @note Match: 100%
  *
  * Adds binding `desc` to `cache`; returns its index, or -1 if the table
  * is full.
@@ -93,7 +91,6 @@ s32 AppendTextureCacheEntryIndex(TexBindingCache *cache, DrawItemListDesc *desc)
 /**
  * @note Address: 0x8012D54C
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Returns entry `index` of a message texture cache (the array
  * g_renderState.texBindingCache points at). The counterpart of
@@ -107,7 +104,6 @@ DrawItemList *GetTextureCacheSlot(TexBindingCache *cache, s32 index) {
 /**
  * @note Address: 0x8012D4F8
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Sets up a draw item with default sampling: clamped, linear filtering.
  */

@@ -30,7 +30,6 @@ Vec g_particleGravity[2] = { { 0.0f, -9.8f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
 /**
  * @note Address: 0x80137018
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Draws a value around `value`: unless `rate` is exactly zero, adds `rate *
  * MTRandomFloat()`, then clamps the result to [min, max]. Everything that
@@ -53,7 +52,6 @@ f32 RandomSpreadClamped(f32 value, f32 rate, f32 min, f32 max) {
 /**
  * @note Address: 0x80136918
  * @note Size: 0x700
- * @note Match: 100%
  *
  * Runs a ParticleEmitter as an emitter. Its own tick, if it has one, goes first
  * (a negative result ends the task and returns 0, zero skips the rest);
@@ -173,7 +171,6 @@ done:
 /**
  * @note Address: 0x8013689C
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Writes the texture-cache handle of the task manager's texture slot
  * `slot` into `ctx`+4, loading the texture (unbound) first if needed; -1
@@ -200,7 +197,6 @@ void ResolveParticleTaskManagerTexture(void *ctx, s32 slot) {
 /**
  * @note Address: 0x80136544
  * @note Size: 0x358
- * @note Match: 100%
  *
  * Steps every live particle of `task` (age not negative) by `dt` seconds. A
  * particle that has reached its lifetime is retired (age -1). Otherwise its
@@ -389,7 +385,6 @@ s32 StepParticleTask(ParticleEmitter *task, f32 dt) {
 /**
  * @note Address: 0x801364B8
  * @note Size: 0x8C
- * @note Match: 100%
  *
  * Allocates a zeroed task manager with room for `count` tasks, clears its
  * texture slots and installs it as g_particleTaskManager (NULL on allocation
@@ -418,7 +413,6 @@ ParticleTaskManager *AllocParticleTaskManager(s32 count) {
 /**
  * @note Address: 0x80136408
  * @note Size: 0xB0
- * @note Match: 100%
  *
  * Empties g_particleTaskManager for the next scene: frees every pooled task and
  * unloads and clears every texture slot. Called from ResetScene.
@@ -485,7 +479,6 @@ static inline ParticleEmitter *NewParticleTask(s32 count, void *initVec, s32 (*t
 /**
  * @note Address: 0x80136270
  * @note Size: 0x198
- * @note Match: 100%
  *
  * Allocates a task with room for `count` elements of `stride` bytes after
  * its 0x110-byte header and registers it in the first free entry of
@@ -523,7 +516,6 @@ void *AllocParticleTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 
 /**
  * @note Address: 0x801361E8
  * @note Size: 0x88
- * @note Match: 100%
  *
  * The release counterpart to AllocParticleTask: finds `task` in the task
  * manager's pool, frees it and clears its entry, returning TRUE. Returns
@@ -550,7 +542,6 @@ BOOL FreeTaskFromPool(ParticleEmitter *task) {
 /**
  * @note Address: 0x8013617C
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * Returns the texture-cache handle of the task manager's texture slot
  * `slot`, loading the texture (unbound) first if needed. Returns -1 if the
@@ -575,7 +566,6 @@ s32 GetParticleTaskManagerSlotId(s32 slot) {
 /**
  * @note Address: 0x80136160
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Stores `texture` in the task manager's texture slot `slot`. A no-op if
  * the manager hasn't been allocated yet. Every game state's init passes

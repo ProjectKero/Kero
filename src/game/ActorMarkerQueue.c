@@ -34,7 +34,6 @@ static inline ActorMarkerQueue *HeapAllocActorMarkerQueue(s32 size) {
 /**
  * @note Address: 0x800AE208
  * @note Size: 0xCC
- * @note Match: 100%
  *
  * Allocates an empty queue for up to `capacity` markers, with its draw
  * list set up for untextured, blended marker drawing.
@@ -71,7 +70,6 @@ ActorMarkerQueue *AllocActorMarkerQueue(s32 capacity) {
 /**
  * @note Address: 0x800AE1B8
  * @note Size: 0x50
- * @note Match: 100%
  *
  * Frees the queue's vertex array and forgets its cached texture and
  * queued markers.
@@ -88,7 +86,6 @@ void ResetActorMarkerQueue(ActorMarkerQueue *queue) {
 /**
  * @note Address: 0x800AE1AC
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Empties the queue (returning it).
  */
@@ -100,7 +97,6 @@ ActorMarkerQueue *ClearActorMarkerQueue(ActorMarkerQueue *queue) {
 /**
  * @note Address: 0x800AE184
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Bounded array-append: pushes `node` onto `queue`'s own +0x58
  * pointer array at index +0x50 (current count) if it's still below
@@ -119,7 +115,6 @@ void QueueActorMarkerNode(ActorMarkerQueue *queue, Actor *node) {
 /**
  * @note Address: 0x800ADFC4
  * @note Size: 0x1C0
- * @note Match: 100%
  *
  * Takes `queue` = g_scene->0x64 (the AllocActorMarkerQueue-allocated
  * descriptor block). `record.texIndex`'s -1 sentinel and `count` are the
@@ -219,7 +214,6 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
 /**
  * @note Address: 0x800ADB64
  * @note Size: 0x460
- * @note Match: 100%
  *
  * Draws `node`'s ground marker: the octree mesh faces within `scale` of
  * the node, clipped and textured as a decal. Does nothing without a scene

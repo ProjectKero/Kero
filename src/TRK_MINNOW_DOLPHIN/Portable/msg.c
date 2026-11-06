@@ -3,9 +3,6 @@
 // Incorrect signature? Should be u8.
 UARTError WriteUART1(s8 arg0);
 
-/**
- * @note Match: 100%
- */
 DSError TRKMessageSend(TRKBuffer* msg)
 {
     u8 var_r30;

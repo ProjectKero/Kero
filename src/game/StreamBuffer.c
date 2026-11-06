@@ -47,7 +47,6 @@ static inline StreamBuffer *OpenStreamBufferSlot(char *filename) {
 /**
  * @note Address: 0x8012EBD4
  * @note Size: 0xF0
- * @note Match: 100%
  *
  * Opens the file `*path` (with the language suffix filled in) on the first
  * free stream buffer and resets its read state, for reading as it plays
@@ -62,7 +61,7 @@ StreamBuffer *OpenStreamFile(char **path, char *mode) {
 
     FormatLangSuffixedFilename(filename, *path);
 
-    /* Inline copy of OpenStreamBufferSlot: calling it changes this function's code. */
+    /* Artificial: OpenStreamBufferSlot written out, kept for code generation. */
     for (slotIndex = 0; slotIndex < 4; slotIndex++) {
         if (!((1 << slotIndex) & g_streamBufferMask)) {
             break;
@@ -86,7 +85,6 @@ StreamBuffer *OpenStreamFile(char **path, char *mode) {
 /**
  * @note Address: 0x8012EB44
  * @note Size: 0x90
- * @note Match: 100%
  *
  * `fseek`-shaped stream repositioning for one of the StreamBuffer
  * slots: `whence` 0/1/2 match the standard SEEK_SET/SEEK_CUR/SEEK_END
@@ -132,7 +130,6 @@ s32 SeekStreamBufferSlot(StreamBuffer *slot, s32 offset, s32 whence) {
 /**
  * @note Address: 0x8012EAE0
  * @note Size: 0x64
- * @note Match: 100%
  *
  * Closes a stream buffer slot: calls the real SDK
  * `DVDClose((DVDFileInfo *)slot)`, then clears the slot's own busy bit
@@ -148,7 +145,6 @@ void CloseStreamBufferSlot(StreamBuffer *slot) {
 /**
  * @note Address: 0x8012EAD8
  * @note Size: 0x8
- * @note Match: 100%
  *
  * How many bytes of the file a stream slot's reads may reach: the whole
  * file size, used to size the buffer that holds it.
@@ -160,7 +156,6 @@ u32 GetStreamBufferLimit(StreamBuffer *slot) {
 /**
  * @note Address: 0x8012E88C
  * @note Size: 0x24C
- * @note Match: 100%
  *
  * A bigger-transfer sibling of ServiceStreamBuffer, over the same
  * stream-buffer struct (with its +0x60 backing data buffer). Serves
@@ -290,7 +285,6 @@ s32 ServiceLargeStreamBuffer(void *dst, u32 elemSize, u32 count, StreamBuffer *s
 /**
  * @note Address: 0x8012E70C
  * @note Size: 0x180
- * @note Match: 100%
  *
  * Reads the whole language-suffixed file named by `*path` into a new heap
  * buffer through a free stream slot, storing its size in `*out`. Returns
@@ -325,7 +319,6 @@ u8 *LoadStreamFile(char **path, s32 *out) {
 /**
  * @note Address: 0x8012E5A0
  * @note Size: 0x16C
- * @note Match: 100%
  *
  * Services a read request against a StreamBuffer: first drains any bytes
  * already cached in the buffer, then, if more are still needed, issues a
@@ -403,7 +396,6 @@ int ServiceStreamBuffer(StreamBuffer* stream, void* dst, u32 size)
 /**
  * @note Address: 0x8012E58C
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Drops the bytes cached from the last read, so the next
  * ServiceStreamBuffer reads straight from the disc.
@@ -417,7 +409,6 @@ void ResetStreamBufferCache(StreamBuffer *stream) {
 /**
  * @note Address: 0x8012E55C
  * @note Size: 0x30
- * @note Match: 100%
  */
 s32 CancelStreamBufferRead(DVDCommandBlock *block) {
     if (block != NULL) {
@@ -429,7 +420,6 @@ s32 CancelStreamBufferRead(DVDCommandBlock *block) {
 /**
  * @note Address: 0x8012E554
  * @note Size: 0x8
- * @note Match: 100%
  *
  * Sets g_useAsyncDvdRead to `useAsync` (a raw passthrough store).
  */
@@ -440,7 +430,6 @@ void SetDvdReadMode(s32 useAsync) {
 /**
  * @note Address: 0x8012E548
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Forces g_useAsyncDvdRead to 0 (the plain-synchronous DVD read mode).
  */

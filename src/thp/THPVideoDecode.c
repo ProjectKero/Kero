@@ -4,10 +4,7 @@
 #include "thp/THPPlayer.h"
 
 /* The THP player's video decoding: the sample's THPVideoDecode.c with its
- * state in the player.
- *
- * Deferred code generation emits the functions in reverse definition
- * order; they are defined here in the sample's order. */
+ * state in the player. */
 #pragma defer_codegen on
 
 static void *VideoDecoder(THPPlayer *player);
@@ -19,7 +16,6 @@ static inline void PushDecodedTextureSet(THPPlayer *player, OSMessage buffer);
 /**
  * @note Address: 0x8007A3A0
  * @note Size: 0xA4
- * @note Match: 100%
  *
  * The game makes one OSCreateThread call, choosing the thread function
  * by `ptr`, and the thread gets the player, which holds `ptr` (the movie
@@ -44,7 +40,6 @@ BOOL CreateVideoDecodeThread(THPPlayer *player, OSPriority priority, void *ptr) 
 /**
  * @note Address: 0x8007A370
  * @note Size: 0x30
- * @note Match: 100%
  */
 void VideoDecodeThreadStart(THPPlayer *player) {
     if (player->videoDecodeThreadCreated) {
@@ -55,7 +50,6 @@ void VideoDecodeThreadStart(THPPlayer *player) {
 /**
  * @note Address: 0x8007A32C
  * @note Size: 0x44
- * @note Match: 100%
  */
 void VideoDecodeThreadCancel(THPPlayer *player) {
     if (player->videoDecodeThreadCreated) {
@@ -67,7 +61,6 @@ void VideoDecodeThreadCancel(THPPlayer *player) {
 /**
  * @note Address: 0x8007A068
  * @note Size: 0x2C4
- * @note Match: 100%
  *
  * The video thread for a streamed movie: while the audio is ahead it
  * drops frames (decoding only a non-looping movie's last one), then
@@ -107,7 +100,6 @@ static void *VideoDecoder(THPPlayer *player) {
 /**
  * @note Address: 0x80079E78
  * @note Size: 0x1F0
- * @note Match: 100%
  *
  * The video thread for a movie held in memory: skips frames while the
  * audio is ahead, then decodes each frame in turn, looping or stopping
@@ -215,7 +207,6 @@ static inline OSMessage PopFreeTextureSet(THPPlayer *player) {
 /**
  * @note Address: 0x80079E50
  * @note Size: 0x28
- * @note Match: 100%
  */
 void PushFreeTextureSet(THPPlayer *player, OSMessage buffer) {
     OSSendMessage(&player->freeTextureSetQueue, buffer, OS_MESSAGE_NOBLOCK);
@@ -224,7 +215,6 @@ void PushFreeTextureSet(THPPlayer *player, OSMessage buffer) {
 /**
  * @note Address: 0x80079E10
  * @note Size: 0x40
- * @note Match: 100%
  */
 OSMessage PopDecodedTextureSet(THPPlayer *player, s32 flag) {
     OSMessage msg;

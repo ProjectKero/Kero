@@ -1139,7 +1139,6 @@ static inline void DrawScaledColoredQuadInPlace(FloatUvRect *icon, f32 yShift, f
 /**
  * @note Address: 0x80010238
  * @note Size: 0x2B0
- * @note Match: 100%
  *
  * Loads the in-level texture sets for `level`. The game texture catalog is a
  * table of offsets (words i and i + 1 bound image i). For a variant above 0
@@ -1206,7 +1205,6 @@ void LoadLevelTextureSets(LevelData *level) {
 /**
  * @note Address: 0x800101E4
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Frees `level`'s own `+0x5E4` and `+0x5E8` pointer fields (each only if
  * non-NULL) via Z_Free, then clears both to NULL.
@@ -1226,7 +1224,6 @@ void FreeLevelTextureSets(LevelData *level) {
 /**
  * @note Address: 0x8001013C
  * @note Size: 0xA8
- * @note Match: 100%
  *
  * Starts charging: the power bounces up from 0 at a fill rate that falls as
  * the sweep's speed passes its maxSpeed (the ratio is kept), with the HUD
@@ -1250,7 +1247,6 @@ void StartShotMeterCharge(ShotMeter *meter, MotionSweep *sweep) {
 /**
  * @note Address: 0x80010130
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Stops the power where it is.
  */
@@ -1261,7 +1257,6 @@ void LockShotMeterPower(ShotMeter *meter) {
 /**
  * @note Address: 0x8000FF20
  * @note Size: 0x210
- * @note Match: 100%
  *
  * Steps the shot meter by `dt`: while charging, bounces the power between
  * 0 and 1 at fillRate (wavering with Jump-Pump (item 4) active or flags bit 21, slower
@@ -1338,7 +1333,6 @@ void UpdateShotMeter(ShotMeter *meter, f32 dt) {
 /**
  * @note Address: 0x8000FF00
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Slides the shot HUD in (`show` nonzero) or out.
  */
@@ -1362,8 +1356,7 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
 }
 
 /* Draws a copy of `src` moved by (dx, dy) and showing the atlas cell `du`
- * along from its own (a score digit). The PS2 prototype keeps this as an
- * out-of-line function taking the same arguments. */
+ * along from its own (a score digit). */
 static inline void DrawOffsetRect(FloatUvRect *src, f32 depth, f32 dx, f32 dy, s16 du) {
     FloatUvRect rect = *src;
 
@@ -1423,7 +1416,6 @@ static inline void DrawCourseNumberBanner(LevelData *level, s32 *number) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 100%
  *
  * The frolf HUD (Champion, Vs Stroke Play and the attract demo), drawn
  * every frame by the level states. Outside
@@ -1681,7 +1673,6 @@ void DrawFrolfHud(LevelData *level) {
 /**
  * @note Address: 0x8000E18C
  * @note Size: 0x218
- * @note Match: 100%
  *
  * Draws the quads of the level's banner (its animated corners
  * from EvaluateTextBannerCorners) in two runs with `texture` bound: the
@@ -1729,7 +1720,6 @@ void DrawTextBannerQuadRuns(LevelData *ctx, s32 texture, FloatUvUvCorners *uvA, 
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
- * @note Match: 100%
  *
  * The frolf HUD's draw for overlay mode 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
@@ -1824,7 +1814,6 @@ void DrawTurnIntro(LevelData *ctx, PlayerState *rec) {
 /**
  * @note Address: 0x8000DA6C
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Every caller passes `unused` (the level states a byte of their context, the
  * world hub -1), but it is never read.
@@ -1849,7 +1838,6 @@ void DrawIndexedLevelBox(u32 index, s32 unused) {
 /**
  * @note Address: 0x8000D988
  * @note Size: 0xE4
- * @note Match: 100%
  *
  * Called once per frame from
  * `UpdateLevelState` as `DrawFormattedLevelMessage(ctx[
@@ -1910,7 +1898,6 @@ static void DrawBlinkingHudIcon(LevelData *level) {
 /**
  * @note Address: 0x8000D4C4
  * @note Size: 0x4C4
- * @note Match: 100%
  *
  * Draws three rings, a third of a cycle (`time` over three seconds) apart,
  * each growing and fading as DrawColorRing says, on the left of the screen at

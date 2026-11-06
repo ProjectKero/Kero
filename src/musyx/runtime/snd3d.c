@@ -18,11 +18,11 @@ static u8 s3dUseMaxVoices;
 
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 0)
 static void UpdateRoomDistances() {
-  struct SND_ROOM* r;      // r30
-  struct SND_LISTENER* li; // r31
-  float distance;          // f31
-  unsigned long n;         // r29
-  struct SND_FVECTOR d;    // r1+0x8
+  struct SND_ROOM* r;
+  struct SND_LISTENER* li;
+  float distance;
+  unsigned long n;
+  struct SND_FVECTOR d;
 
   for (n = 0, li = s3dListenerRoot; li != NULL; li = li->next, ++n)
     ;
@@ -44,22 +44,19 @@ static void UpdateRoomDistances() {
   }
 }
 
-/**
- * @note Match: 100%
- */
 static void CheckRoomStatus() {
-  SND_LISTENER* li;   // r30
-  SND_EMITTER* em;    // r28
-  SND_ROOM* r;        // r27
-  SND_ROOM* max_room; // r29
-  SND_ROOM* room;     // r31
-  SND_FVECTOR d;      // r1+0x8
-  f32 distance;       // r63
-  f32 maxDis;         // r62
-  u32 li_num;         // r25
-  u32 i;              // r26
-  u32 mask;           // r23
-  u8 has_listener;    // r24
+  SND_LISTENER* li;
+  SND_EMITTER* em;
+  SND_ROOM* r;
+  SND_ROOM* max_room;
+  SND_ROOM* room;
+  SND_FVECTOR d;
+  f32 distance;
+  f32 maxDis;
+  u32 li_num;
+  u32 i;
+  u32 mask;
+  u8 has_listener;
 
   UpdateRoomDistances();
 
@@ -259,8 +256,8 @@ static void AddListener2Room(SND_ROOM* room) {
 }
 
 static void RemoveListenerFromRoom(SND_ROOM* room) {
-  u32 n;            // r30
-  SND_LISTENER* li; // r31
+  u32 n;
+  SND_LISTENER* li;
 
   for (n = 0, li = s3dListenerRoot; li != NULL; li = li->next) {
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1) //
@@ -277,8 +274,8 @@ static void RemoveListenerFromRoom(SND_ROOM* room) {
 }
 
 static void CalcDoorParameters(SND_DOOR* door) {
-  f32 f; // r1+0xC
-  f32 v; // r63
+  f32 f;
+  f32 v;
   v = door->open;
   f = (1.f - door->open) * door->dampen;
   door->input.volA = door->fxVol * v;
@@ -287,7 +284,7 @@ static void CalcDoorParameters(SND_DOOR* door) {
 }
 
 static void CheckDoorStatus() {
-  SND_DOOR* door; // r31
+  SND_DOOR* door;
 
   for (door = s3dDoorRoot; door != NULL; door = door->next) {
     if (!(door->flags & 0x80000000)) {
@@ -406,35 +403,32 @@ static u8 runListNum;                   // size: 0x1
 static SND_S3D_OCCLUSION_CALLBACK s3dOcclusionCallback; // size: 0x4
 #endif
 
-/**
- * @note Match: 100%
- */
 static void CalcEmitter(SND_EMITTER* em, f32* vol, f32* doppler, f32* xPan, f32* yPan, f32* zPan
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1) //
                         ,
                         float* lpfFactor
 #endif
 ) {
-  SND_LISTENER* li;                             // r31
-  SND_FVECTOR d;                                // r1+0x44
-  SND_FVECTOR v;                                // r1+0x38
-  SND_FVECTOR p;                                // r1+0x2C
-  f32 relspeed;                                 // r60
-  f32 distance;                                 // r61
-  f32 new_distance;                             // r59
-  f32 ft;                                       // r63
-  f32 vd;                                       // r62
+  SND_LISTENER* li;
+  SND_FVECTOR d;
+  SND_FVECTOR v;
+  SND_FVECTOR p;
+  f32 relspeed;
+  f32 distance;
+  f32 new_distance;
+  f32 ft;
+  f32 vd;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1) //
-  float frqOcclusionFactor;                     // r1+0xC
-  float lpfFactorOcclusion;                     // f28
-  float lpfFactorDistance;                      // f27
+  float frqOcclusionFactor;
+  float lpfFactorOcclusion;
+  float lpfFactorDistance;
 #endif
-  SND_FVECTOR pan;                              // r1+0x20
-  u32 n;                                        // r29
+  SND_FVECTOR pan;
+  u32 n;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1) //
-  float nv;                                     // f29
-  float volOcclusionFactor;                     // r1+0x8
-  float ff;                                     // f24
+  float nv;
+  float volOcclusionFactor;
+  float ff;
 #endif
   ft = 1.f / 60.f;
   *vol = 0.f;
@@ -606,8 +600,8 @@ static u16 clip3FFF(
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1) //
 static u8 GetFXParameterKey(SND_EMITTER* em) {
-  u8 i;                // r30
-  SND_PARAMETER* pPtr; // r31
+  u8 i;
+  SND_PARAMETER* pPtr;
 
   if (em->paraInfo == NULL) {
     return 0xFF;
@@ -629,9 +623,9 @@ static void SetFXParameters(SND_EMITTER* const em, f32 vol, f32 xPan, f32 yPan, 
                             float lpfFactor
 #endif
 ) {
-  SND_VOICEID vid;     // r30
-  u8 i;                // r28
-  SND_PARAMETER* pPtr; // r31
+  SND_VOICEID vid;
+  u8 i;
+  SND_PARAMETER* pPtr;
 
   vid = em->vid;
   if ((em->flags & 0x100000) != 0) {
@@ -694,12 +688,9 @@ static void EmitterShutdown(SND_EMITTER* em) {
   }
 }
 
-/**
- * @note Match: 100%
- */
 bool sndUpdateEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, u8 maxVol,
                       SND_ROOM* room) {
-  u32 id; // r29
+  u32 id;
 
   if (sndActive) {
     hwDisableIrq();
@@ -734,9 +725,6 @@ bool sndUpdateEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, u8 ma
   return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 bool sndCheckEmitter(SND_EMITTER* em) {
   if (sndActive) {
     return (em->flags & 0x10000) != 0;
@@ -744,21 +732,18 @@ bool sndCheckEmitter(SND_EMITTER* em) {
   return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 static SND_VOICEID AddEmitter(SND_EMITTER* em_buffer, SND_FVECTOR* pos, SND_FVECTOR* dir,
                               f32 maxDis, f32 comp, u32 flags, u16 fxid, u32 groupid, u8 maxVol,
                               u8 minVol, SND_ROOM* room, SND_PARAMETER_INFO* para, u8 studio) {
   static SND_EMITTER tmp_em;
-  SND_EMITTER* em; // r31
-  f32 xPan;        // r1+0x3C
-  f32 yPan;        // r1+0x38
-  f32 zPan;        // r1+0x34
-  f32 cvol;        // r1+0x30
-  f32 pitch;       // r1+0x2C
+  SND_EMITTER* em;
+  f32 xPan;
+  f32 yPan;
+  f32 zPan;
+  f32 cvol;
+  f32 pitch;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
-  f32 lpfFactor; // r1+0x20
+  f32 lpfFactor;
 #endif
 
   hwDisableIrq();
@@ -832,9 +817,6 @@ static SND_VOICEID AddEmitter(SND_EMITTER* em_buffer, SND_FVECTOR* pos, SND_FVEC
   return -1;
 }
 
-/**
- * @note Match: 100%
- */
 SND_VOICEID sndAddEmitter(SND_EMITTER* em_buffer, SND_FVECTOR* pos, SND_FVECTOR* dir, f32 maxDis,
                           f32 comp, u32 flags, SND_FXID fxid, u8 maxVol, u8 minVol,
                           SND_ROOM* room) {
@@ -857,9 +839,6 @@ SND_VOICEID sndAddEmitterEx(SND_EMITTER* em_buffer, SND_FVECTOR* pos, SND_FVECTO
   return -1;
 }
 
-/**
- * @note Match: 100%
- */
 SND_VOICEID sndAddEmitterPara(SND_EMITTER* em_buffer, struct SND_FVECTOR* pos, SND_FVECTOR* dir,
                               f32 maxDis, f32 comp, u32 flags, SND_FXID fxid, u8 maxVol, u8 minVol,
                               SND_ROOM* room, struct SND_PARAMETER_INFO* para) {
@@ -921,9 +900,6 @@ SND_VOICEID sndAddEmitter2StudioParaEx(SND_EMITTER* em_buffer, SND_FVECTOR* pos,
   return -1;
 }
 
-/**
- * @note Match: 100%
- */
 bool sndRemoveEmitter(SND_EMITTER* em) {
   if (sndActive) {
     hwDisableIrq();
@@ -939,7 +915,7 @@ bool sndRemoveEmitter(SND_EMITTER* em) {
 }
 
 SND_VOICEID sndEmitterVoiceID(SND_EMITTER* em) {
-  SND_VOICEID ret; // r31
+  SND_VOICEID ret;
 
   ret = 0xffffffff;
   if (sndActive != FALSE) {
@@ -953,8 +929,8 @@ SND_VOICEID sndEmitterVoiceID(SND_EMITTER* em) {
 }
 
 void s3dKillAllEmitter() {
-  struct SND_EMITTER* em;  // r31
-  struct SND_EMITTER* nem; // r30
+  struct SND_EMITTER* em;
+  struct SND_EMITTER* nem;
 
   em = s3dEmitterRoot;
   while (em != NULL) {
@@ -964,13 +940,10 @@ void s3dKillAllEmitter() {
   }
 }
 
-/**
- * @note Match: 100%
- */
 void s3dKillEmitterByFXID(FX_TAB* fxTab, unsigned long num) {
-  struct SND_EMITTER* em;  // r31
-  struct SND_EMITTER* nem; // r29
-  unsigned long j;         // r30
+  struct SND_EMITTER* em;
+  struct SND_EMITTER* nem;
+  unsigned long j;
 
   for (em = s3dEmitterRoot; em != NULL; em = nem) {
     nem = em->next;
@@ -984,7 +957,7 @@ void s3dKillEmitterByFXID(FX_TAB* fxTab, unsigned long num) {
 }
 
 static void MakeListenerMatrix(SND_LISTENER* li) {
-  struct SND_FMATRIX mat; // r1+0xC
+  struct SND_FMATRIX mat;
   salCrossProduct(&li->right, &li->heading, &li->up);
   mat.m[0][0] = li->right.x;
   mat.m[1][0] = li->right.y;
@@ -1001,9 +974,6 @@ static void MakeListenerMatrix(SND_LISTENER* li) {
   salInvertMatrix(&li->mat, &mat);
 }
 
-/**
- * @note Match: 100%
- */
 bool sndUpdateListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading,
                        SND_FVECTOR* up, u8 vol, SND_ROOM* room) {
   if (sndActive) {
@@ -1036,9 +1006,6 @@ bool sndUpdateListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND
   return FALSE;
 }
 
-/**
- * @note Match: 100%
- */
 bool sndAddListenerEx(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading,
                       SND_FVECTOR* up, f32 front_sur, f32 back_sur, f32 soundSpeed,
                       f32 volPosOffset, u32 flags, u8 vol,
@@ -1106,9 +1073,6 @@ bool sndAddListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FV
   );
 }
 
-/**
- * @note Match: 100%
- */
 bool sndRemoveListener(SND_LISTENER* li) {
   if (sndActive) {
 
@@ -1149,9 +1113,9 @@ void ClearStartList() {
 }
 
 void AddRunningEmitter(SND_EMITTER* em, f32 vol) {
-  long i;        // r30
-  RUN_LIST* rl;  // r29
-  RUN_LIST* lrl; // r28
+  long i;
+  RUN_LIST* rl;
+  RUN_LIST* lrl;
 
   for (i = 0; i < startGroupNum; ++i) {
     if (em->group == startGroup[i].id) {
@@ -1188,17 +1152,14 @@ void AddRunningEmitter(SND_EMITTER* em, f32 vol) {
   runList[runListNum++].vol = vol;
 }
 
-/**
- * @note Match: 100%
- */
 bool AddStartingEmitter(SND_EMITTER* em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 pitch
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1) //
                         ,
                         float lpfFactor
 #endif
 ) {
-  long i;         // r30
-  START_LIST* sl; // r29
+  long i;
+  START_LIST* sl;
 
   for (i = 0; i < startGroupNum; ++i) {
     if (em->group == startGroup[i].id) {
@@ -1250,17 +1211,14 @@ bool AddStartingEmitter(SND_EMITTER* em, f32 vol, f32 xPan, f32 yPan, f32 zPan, 
   return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 void StartContinousEmitters() {
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
   if (s3dUseLegacyLogic != 0) {
 #endif
-    long i;          // r26
-    START_LIST* sl;  // r29
-    SND_EMITTER* em; // r31
-    f32 dv;          // r63
+    long i;
+    START_LIST* sl;
+    SND_EMITTER* em;
+    f32 dv;
 
     for (i = 0; i < startGroupNum; ++i) {
       for (sl = startGroup[i].list; sl != NULL; sl = sl->next) {
@@ -1325,12 +1283,12 @@ void StartContinousEmitters() {
     }
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
   } else {
-    long i;          // r27
-    START_LIST* sl;  // r31
-    SND_EMITTER* em; // r30
-    f32 dv;          // f31
-    RUN_LIST* rl;    // r25
-    RUN_LIST* lrl;   // r24
+    long i;
+    START_LIST* sl;
+    SND_EMITTER* em;
+    f32 dv;
+    RUN_LIST* rl;
+    RUN_LIST* lrl;
     for (i = 0; i < startGroupNum; i++) {
       for (sl = startGroup[i].list; sl != NULL; sl = sl->next) {
         if ((startGroup[i].running != NULL) &&
@@ -1400,19 +1358,16 @@ void StartContinousEmitters() {
 #endif
 }
 
-/**
- * @note Match: 100%
- */
 void s3dHandle() {
-  SND_EMITTER* em;  // r31
-  SND_EMITTER* nem; // r30
-  f32 vol;          // r1+0x18
-  f32 xPan;         // r1+0x14
-  f32 yPan;         // r1+0x10
-  f32 zPan;         // r1+0xC
-  f32 pitch;        // r1+0x8
+  SND_EMITTER* em;
+  SND_EMITTER* nem;
+  f32 vol;
+  f32 xPan;
+  f32 yPan;
+  f32 zPan;
+  f32 pitch;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
-  float lpfFactor; // r1+0x8
+  float lpfFactor;
 #endif
 
   if (s3dCallCnt != 0) {
@@ -1553,14 +1508,14 @@ void sndGet3DParameters(SND_3DINFO* info, SND_FVECTOR* pos, SND_FVECTOR* dir, f3
                         SND_ROOM* room
 #endif
 ) {
-  f32 xPan;  // r1+0x34
-  f32 yPan;  // r1+0x30
-  f32 zPan;  // r1+0x2C
-  f32 cvol;  // r1+0x28
-  f32 pitch; // r1+0x24
+  f32 xPan;
+  f32 yPan;
+  f32 zPan;
+  f32 cvol;
+  f32 pitch;
   static SND_EMITTER em;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
-  float lpfFactor; // r1+0x14
+  float lpfFactor;
 #endif
 
   hwDisableIrq();
@@ -1592,9 +1547,6 @@ void sndGet3DParameters(SND_3DINFO* info, SND_FVECTOR* pos, SND_FVECTOR* dir, f3
   hwEnableIrq();
 }
 
-/**
- * @note Match: 100%
- */
 void s3dInit(u32 flags) {
   s3dEmitterRoot = NULL;
   s3dListenerRoot = NULL;

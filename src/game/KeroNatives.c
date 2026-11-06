@@ -118,7 +118,6 @@ static inline void SetParticleTask(Actor *owner, s32 index, ParticleEmitter *tas
 /**
  * @note Address: 0x8002A34C
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Stores stack[-1] into g_useEventTick, truncated to a byte. The fiber is
  * unused.
@@ -135,7 +134,6 @@ static inline void SetResultF32(KeroFiber *record, f32 value) {
 /**
  * @note Address: 0x8002A340
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Resets g_scriptCounter to 0.
  */
@@ -146,7 +144,6 @@ void OpResetScriptCounter(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A330
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Increments g_scriptCounter by 1.
  */
@@ -157,7 +154,6 @@ void OpIncrementScriptCounter(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A324
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Returns g_scriptCounter, a byte counter the scripts read, step and reset
  * (the two natives below).
@@ -169,7 +165,6 @@ void OpGetScriptCounter(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A300
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Sets the stroke-play ramp gate, which picks the direction of
  * g_strokePlayRamp, to stack[-1].
@@ -181,7 +176,6 @@ void OpSetStrokePlayRampGate(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002A2C0
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Starts ambient channel stack[-1] (channel + 1) when bit 2 of the save slot's
  * bgmVolume is set, else stops it.
@@ -200,7 +194,6 @@ void OpAmbientSoundChannelIfEnabled(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x8002A290
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Fades the ambient channel: SetAmbientSoundChannelVolume(0, volume,
  * fadeMs) with the top two stack values.
@@ -212,7 +205,6 @@ void OpSetAmbientSoundChannelVolume(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A22C
  * @note Size: 0x64
- * @note Match: 100%
  *
  * Returns FROG_GROWTH_FROG if frog stack[-1] (a roster index) is in the save slot's
  * party (partyFrogs holds index + 1), else its frogGrowth stage.
@@ -241,7 +233,6 @@ void OpGetFrogGrowth(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A20C
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Starts the ending: stores stack[-1] in g_endingVariant and requests a
  * transition to GAME_STATE_ENDING.
@@ -256,7 +247,6 @@ void OpRequestEndingTransition(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A1DC
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Returns IsEndingFinished() (EndingState.finished, 0 when no ending is running).
  */
@@ -267,7 +257,6 @@ void OpIsEndingFinished(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A1C4
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Makes the fiber wait stack[-1] frames (waitFlags 0x40).
  */
@@ -279,7 +268,6 @@ void OpWait(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002A110
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Arms g_screenFadeOverlay with kind stack[-4], start and end colors unpacked
  * from the RGBA8 words stack[-3] and stack[-2], and duration stack[-1]
@@ -307,7 +295,6 @@ void OpSetScreenFadeOverlayColors(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002A078
  * @note Size: 0x98
- * @note Match: 100%
  *
  * Cancels g_screenFadeOverlay and starts g_fadeState in phase stack[-1] with
  * the texture of resource slot 5: duration 1.5, level 0.01, scale 0 to 2.5,
@@ -328,7 +315,6 @@ void OpStartWipeFade(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029FFC
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Returns whether the current fade has finished: g_screenFadeOverlay if
  * active, else g_fadeState if running; 1 if neither is.
@@ -360,7 +346,6 @@ void OpIsFadeDone(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029FD4
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Closes the VM's event message widget.
  */
@@ -371,7 +356,6 @@ void OpCloseEventMessageWidget(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029FA4
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Starts a new text line in the VM's first message widget, if one is open.
  */
@@ -385,7 +369,6 @@ void OpNewWidgetTextLine(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029F88
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Holds the message box: sets blockFlags 0x40 and the VM's widgetActive, so
  * input waits.
@@ -398,7 +381,6 @@ void OpBeginBlockingEvent(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029F64
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Releases the message box: if this fiber holds it (blockFlags 0xC0), clears
  * those bits and the VM's widgetActive.
@@ -428,7 +410,6 @@ static inline void SetMappedButtonResult(KeroFiber *record, s32 buttons) {
 /**
  * @note Address: 0x80029F14
  * @note Size: 0x50
- * @note Match: 100%
  *
  * As OpGetMappedHeldButtonValue, for the newly pressed buttons
  * (g_padStatus->trg).
@@ -440,7 +421,6 @@ void OpGetMappedPressedButtonValue(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029EC4
  * @note Size: 0x50
- * @note Match: 100%
  *
  * Returns the held pad buttons as script button bits: g_scriptButtonMasks[i]
  * for each set bit i of g_padStatus->held, up to 12.
@@ -452,7 +432,6 @@ void OpGetMappedHeldButtonValue(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029E80
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Starts a fiber in this fiber's VM at code index stack[-3] with the arguments
  * stack[-2] and stack[-1] (StartKeroFiberAt) and returns its result.
@@ -464,7 +443,6 @@ void OpStartScript(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029E5C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Returns 1 if fiber stack[-1] of this fiber's VM is free (its code is NULL),
  * else 0.
@@ -476,7 +454,6 @@ void OpIsScriptDone(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029D6C
  * @note Size: 0xF0
- * @note Match: 100%
  *
  * Opens a choice popup with one item per string of the script resource
  * stack[-1] (a count, then the entries), item stack[-2] flagged 8, at x 0xC0
@@ -518,7 +495,6 @@ void OpOpenChoicePopup(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029BA0
  * @note Size: 0x1CC
- * @note Match: 100%
  *
  * Shows a formatted message in the event message widget. stack[0] is the
  * argument count n, the format included: the format string is the script
@@ -552,7 +528,6 @@ void OpShowFormattedEventMessage(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029B54
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Turns pad key repeat on (ConfigurePadRepeatState(1, 0xF0000F, 10, 5)) when
  * stack[-1] is nonzero, else clears pad slot 1's flags.
@@ -569,7 +544,6 @@ void OpConfigurePadRepeatOrClear(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029B00
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Returns word stack[-1] + 1 of the script resource stack[-2] (entry stack[-1] after its count).
  */
@@ -583,7 +557,6 @@ void OpGetScriptResourceEntry(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029ACC
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns the actor in render slot stack[-1] (g_actorTable), or 0 for a slot above 640.
  */
@@ -599,7 +572,6 @@ void OpGetActor(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029AA8
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Returns actor stack[-1]'s flags, or 0 for a NULL actor.
  */
@@ -616,7 +588,6 @@ void OpGetActorFlags(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029A88
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Sets flags stack[-1] on actor stack[-2]; does nothing for a NULL actor.
  */
@@ -631,7 +602,6 @@ void OpSetActorFlags(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029A68
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Clears flags stack[-1] on actor stack[-2]; does nothing for a NULL actor.
  */
@@ -646,7 +616,6 @@ void OpClearActorFlags(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029A40
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Moves actor stack[-4] to stack[-3..-1].
  */
@@ -661,7 +630,6 @@ void OpSetActorPos(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029A30
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Sets actor stack[-2]'s pos.x to stack[-1].
  */
@@ -672,7 +640,6 @@ void OpSetActorPosX(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80029A20
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Sets actor stack[-2]'s pos.y to stack[-1].
  */
@@ -683,7 +650,6 @@ void OpSetActorPosY(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80029A10
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Sets actor stack[-2]'s pos.z to stack[-1].
  */
@@ -694,7 +660,6 @@ void OpSetActorPosZ(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x800299D0
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Allocates an actor of type stack[-3] (AllocActor, with stack[-2] and stack[-1]) and returns it.
  */
@@ -705,7 +670,6 @@ void OpAllocActor(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800299A4
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Releases the pool node in stack[-1] back to the scene's actor pool.
  */
@@ -716,7 +680,6 @@ void OpReleaseActor(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029964
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Sets actor stack[-2]'s render slot to stack[-1] and, for slots up to 640,
  * registers it in g_actorTable[stack[-1] - 1]. Does nothing for a NULL actor.
@@ -738,7 +701,6 @@ void OpSetActorSlot(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029950
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Returns actor stack[-1]'s render slot.
  */
@@ -750,7 +712,6 @@ void OpGetActorSlot(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800298F0
  * @note Size: 0x60
- * @note Match: 100%
  *
  * If the parent of node stack[-1] is a branch (type 2), empties its bounds
  * and regrows them over its children (MergeAabbTreeRecursive).
@@ -775,7 +736,6 @@ void OpRefitParentBounds(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800298C8
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Makes actor stack[-2] an anim-blend actor with code (subtype) stack[-1] and
  * allocates that code's extra data (InitCtxSubtypeAndAllocExtraData).
@@ -787,7 +747,6 @@ void OpInitCtxSubtypeAndAllocExtraData(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800298B8
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns actor stack[-1]'s word at 0x08 (Actor.child).
  */
@@ -799,7 +758,6 @@ void OpGetActorChild(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029868
  * @note Size: 0x50
- * @note Match: 100%
  *
  * As OpSwitchAnimAndHold, but clears MODEL_ANIM_HOLD so the animation loops.
  */
@@ -821,7 +779,6 @@ void OpSwitchAnimAndLoop(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029818
  * @note Size: 0x50
- * @note Match: 100%
  *
  * Switches render slot actor stack[-2] to animation stack[-1]
  * (SwitchAnimChannel) at speed 1 with no pending animation, holding at the end
@@ -845,7 +802,6 @@ void OpSwitchAnimAndHold(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800297D4
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Sets render slot actor stack[-2]'s pendingAnim (started when the current one
  * ends) to stack[-1], setting MODEL_ANIM_HOLD for a negative value and
@@ -870,7 +826,6 @@ void OpSetModelPendingAnim(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800297AC
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Returns render slot actor stack[-1]'s animIndex, or -1 if it has no extra data.
  */
@@ -888,7 +843,6 @@ void OpGetActorAnimIndex(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029784
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Returns the first word of actor stack[-1]'s extraData, or 0 if it has none.
  */
@@ -906,7 +860,6 @@ void OpGetModelFlags(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029760
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Sets bits stack[-1] in the first word of actor stack[-2]'s extraData, if it has one.
  */
@@ -923,7 +876,6 @@ void OpOrActorExtraDataFlagBits(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002973C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Clears bits stack[-1] in the first word of actor stack[-2]'s extraData, if it has one.
  */
@@ -940,7 +892,6 @@ void OpAndcActorExtraDataFlagBits(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800296E8
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Turns node stack[-4]'s basis to look from its position at the point
  * stack[-3..-1], Y up (SetDirectionBasisLookAt).
@@ -958,7 +909,6 @@ void OpFaceToward(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800296C8
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Sets actor stack[-2]'s subtype to stack[-1] and returns the old one; does
  * nothing for a NULL actor.
@@ -975,7 +925,6 @@ void OpSetActorSubtype(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029694
  * @note Size: 0x34
- * @note Match: 100%
  *
  * If node stack[-2] is non-NULL, sets flags stack[-1] on it and its
  * descendants.
@@ -989,7 +938,6 @@ void OpSetCollisionTreeFlags(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029660
  * @note Size: 0x34
- * @note Match: 100%
  *
  * If node stack[-2] is non-NULL, clears flags stack[-1] on it and its
  * descendants.
@@ -1003,7 +951,6 @@ void OpClearCollisionTreeFlags(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800295D8
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Turns node stack[-3]'s basis stack[-1] degrees about unit axis stack[-2]
  * (TransformAndNormalizeVectors) and sets its flag 0x08000000.
@@ -1023,7 +970,6 @@ void OpRotateActorBasis(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800295C8
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns actor stack[-1]'s type.
  */
@@ -1035,7 +981,6 @@ void OpGetActorType(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800295B8
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns actor stack[-1]'s subtype.
  */
@@ -1047,7 +992,6 @@ void OpGetActorSubtype(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029550
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Allocates an animation node (actor type 8) from stack[-3], sets its kind to
  * stack[-2] and easing to stack[-1], and returns it (NULL on failure).
@@ -1065,7 +1009,6 @@ void OpAllocAnimationNode(KeroFiber *ctx, s32 *stack) {
 /**
  * @note Address: 0x800294B4
  * @note Size: 0x9C
- * @note Match: 100%
  *
  * Gives animation node stack[-3] the position track at script entry stack[-2] and
  * the rotation track at entry stack[-1] (an entry of 0 or less clears the
@@ -1097,7 +1040,6 @@ void OpSetAnimationTracks(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800294A0
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Sets animation node stack[-2]'s target to stack[-1].
  */
@@ -1108,7 +1050,6 @@ void OpSetAnimationTarget(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80029454
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Sets field-of-view animation node stack[-5] to go from stack[-3] at tick
  * stack[-4] to stack[-1] at tick stack[-2], both scaled by the active view's
@@ -1128,7 +1069,6 @@ void OpSetFovAnimation(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80029400
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Moves node stack[-2] under parent stack[-1], unlinking it first if it is linked.
  */
@@ -1144,7 +1084,6 @@ void OpRelinkActorPoolNode(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x80029390
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Starts a slide on animation node stack[-5] from its parent's position (also
  * stored as `current`) to stack[-3..-1] over stack[-4] seconds. Does nothing
@@ -1173,7 +1112,6 @@ void OpStartSlideAnimationFromParent(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800292A8
  * @note Size: 0xE8
- * @note Match: 100%
  *
  * Starts a turn on animation node stack[-4], from its parent's current rotation to
  * that rotation turned stack[-1] degrees about unit axis stack[-2], over
@@ -1211,7 +1149,6 @@ void OpStartTurnAnimationByAxisAngle(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800291F4
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Starts a turn on animation node stack[-6], from its parent's current rotation
  * (also stored as `last`) to the rotation about the axis stack[-4..-2], over
@@ -1248,7 +1185,6 @@ void OpStartTurnAnimationToAxis(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800291D0
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Sets snap animation node stack[-4]'s vertices (the parent's attach points it sits
  * between) to stack[-3..-1].
@@ -1264,7 +1200,6 @@ void OpSetSnapAnimationVertices(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800291BC
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Returns the first word of actor stack[-1]'s extraData (no NULL check).
  */
@@ -1277,7 +1212,6 @@ void OpGetAnimationTarget(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029198
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Sets place animation node stack[-4]'s point to stack[-3..-1].
  */
@@ -1292,7 +1226,6 @@ void OpSetAnimationPlacePoint(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80029184
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Sets animation node stack[-2]'s kind to stack[-1].
  */
@@ -1304,7 +1237,6 @@ void OpSetAnimationKind(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80029170
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Sets animation node stack[-2]'s easing to stack[-1].
  */
@@ -1316,7 +1248,6 @@ void OpSetAnimationEasing(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80029154
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Sets flags stack[-1] on animation node stack[-2].
  */
@@ -1331,7 +1262,6 @@ void OpSetAnimationFlags(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x80029138
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Clears flags stack[-1] on animation node stack[-2].
  */
@@ -1346,7 +1276,6 @@ void OpClearAnimationFlags(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x8002910C
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Sets slide animation node stack[-5]'s start point to stack[-4..-2] and its start
  * field of view to stack[-1].
@@ -1363,7 +1292,6 @@ void OpSetSlideAnimationStart(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800290E0
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Sets slide animation node stack[-5]'s end point to stack[-4..-2] and its end
  * field of view to stack[-1].
@@ -1380,7 +1308,6 @@ void OpSetSlideAnimationEnd(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002905C
  * @note Size: 0x84
- * @note Match: 100%
  *
  * Converts the two RGBA colors of animation node stack[-1] to HSV in place,
  * keeping their alpha.
@@ -1403,7 +1330,6 @@ void OpConvertActorColorPairToHsv(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002900C
  * @note Size: 0x50
- * @note Match: 100%
  *
  * Makes animation node stack[-2] drive texture cache slot stack[-1]
  * (GetTextureCacheSlot): sets it as the target and sets flag 0x200.
@@ -1420,7 +1346,6 @@ void OpSetAnimationNodeTextureSlot(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x80028FBC
  * @note Size: 0x50
- * @note Match: 100%
  *
  * Makes animation node stack[-2] drive scene light stack[-1] (NULL if none): sets
  * it as the target, sets ANIMATION_FLAG_LOCAL and clears flag 0x200.
@@ -1436,7 +1361,6 @@ void OpSetNodeSceneLight(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028F94
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets animation node stack[-2]'s duration to stack[-1], restarts its timer and
  * clears ANIMATION_FLAG_DONE.
@@ -1453,7 +1377,6 @@ void OpSetAnimationDuration(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028EE0
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Fills place animation node stack[-3]'s basis with a rotation of stack[-1]
  * degrees about unit axis stack[-2] (transposed).
@@ -1480,7 +1403,6 @@ void OpSetAnimationPlaceRotation(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80028E9C
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Sets animation node stack[-3]'s shapes.first and shapes.second to the shapes of
  * nodes stack[-2] and stack[-1].
@@ -1502,7 +1424,6 @@ void OpSetAnimationShapes(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80028E84
  * @note Size: 0x18
- * @note Match: 100%
  *
  * Returns whether animation node stack[-1]'s timer has run out (ANIMATION_FLAG_DONE).
  */
@@ -1515,7 +1436,6 @@ void OpIsAnimationDone(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028E24
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Loads curve animation node stack[-2]'s channel from the script resource
  * stack[-1], past its first word (none for an entry of 0 or less), and restarts
@@ -1539,7 +1459,6 @@ void OpLoadCurveChannel(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80028DB0
  * @note Size: 0x74
- * @note Match: 100%
  *
  * Sets spin animation node stack[-5]'s axis to the normalized stack[-4..-2] and its
  * full turn to stack[-1] degrees.
@@ -1560,7 +1479,6 @@ void OpSetSpinAnimationAxisAndTurn(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80028D84
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Starts a texture scroll on node stack[-3] at speeds stack[-2] (u) and
  * stack[-1] (v) (InitScrollAnimation).
@@ -1572,7 +1490,6 @@ void OpInitScrollAnimation(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028D54
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Sets scroll animation node stack[-3]'s speeds to stack[-2] (u) and stack[-1] (v)
  * and zeroes minU, minV and the two unused halves beside them.
@@ -1591,7 +1508,6 @@ void OpSetTextureScroll(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028D28
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Shifts the texture coordinates under scroll animation node stack[-3] by random
  * amounts up to stack[-2] (u) and stack[-1] (v) (ScatterGroupTextureOffsets).
@@ -1603,7 +1519,6 @@ void OpScatterGroupTextureOffsets(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028CFC
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Sets animation node stack[-4]'s words: field10 and field14 to the negated
  * stack[-3] and stack[-2], field18 to stack[-1].
@@ -1619,7 +1534,6 @@ void OpInitConveyorBeltAnimation(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028CE0
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Sets actor stack[-1]'s extraData to stack[-2], marked ACTOR_FLAG_EXTRA_BORROWED.
  */
@@ -1633,7 +1547,6 @@ void OpSetActorBorrowedExtraData(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028C60
  * @note Size: 0x80
- * @note Match: 100%
  *
  * As OpQueueEarlyTimedShapeNode, for spawn queue B.
  */
@@ -1651,7 +1564,6 @@ void OpQueueLateTimedShapeNode(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028BE0
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Unlinks node stack[-2] and pushes it on g_scene's spawn queue A, then sets up
  * its spawn ranges from the script resource stack[-1], past its first word
@@ -1671,7 +1583,6 @@ void OpQueueEarlyTimedShapeNode(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028B58
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Makes actor stack[-2] an ACTOR_CODE_BONUS_BUBBLE actor and, for a nonzero stack[-1],
  * sets its points: with bit 0x8000 set, the low 15 bits are the points and its
@@ -1702,7 +1613,6 @@ void OpInitBonusBubble(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80028B24
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Stores actor stack[-1] in g_scene->collisionActors[stack[-2]] and masks its flags
  * down to 0x20000040.
@@ -1716,7 +1626,6 @@ void OpSetSceneCollisionActor(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80028AC0
  * @note Size: 0x64
- * @note Match: 100%
  *
  * Makes node stack[-4] a path (ACTOR_CODE_TUBE): sets its code and extra data,
  * builds the path from its shape (BuildShapePathExtraData) and sets the path's
@@ -1735,7 +1644,6 @@ void OpInitTubePath(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80028A88
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Sets up a texture rotation on animation node stack[-4] (InitUvRotateAnimation): the
  * texture of node stack[-3]'s shape, its item stack[-2], turning at stack[-1]
@@ -1750,7 +1658,6 @@ void OpInitUvRotateAnimation(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80028A54
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Enables (`stack[-1]` nonzero) or disables scene light `stack[-2]`.
  */
@@ -1761,7 +1668,6 @@ void OpSetSceneLightEnabled(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002881C
  * @note Size: 0x238
- * @note Match: 100%
  *
  * Adds a scene light built from the script's light resource `stack[-1]`: its
  * type, three RGB colors (made u8 with alpha 0), then the type's own
@@ -1847,7 +1753,6 @@ void OpAddSceneLight(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002868C
  * @note Size: 0x190
- * @note Match: 100%
  *
  * Quantizes the RGB color stack[-3..-1] (alpha 0) and stores it in light
  * description stack[-5]'s ambient, color and specular for bits 1, 2 and 4 of
@@ -1910,7 +1815,6 @@ void OpSetLightDescColors(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002866C
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Sets scene light stack[-4]'s attenuation factors attnK[0..2] to stack[-3..-1].
  */
@@ -1925,7 +1829,6 @@ void OpSetSceneLightAttenuation(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002865C
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Sets scene light stack[-2]'s range to stack[-1].
  */
@@ -1936,7 +1839,6 @@ void OpSetSceneLightRange(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002864C
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Sets scene light stack[-2]'s desc.brightness to stack[-1].
  */
@@ -1947,7 +1849,6 @@ void OpSetSceneLightBrightness(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002862C
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Sets the position of scene light stack[-4] (from OpGetSceneLight) to stack[-3..-1].
  */
@@ -1962,7 +1863,6 @@ void OpSetSceneLightPosition(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002860C
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Sets the direction of scene light stack[-4] (from OpGetSceneLight) to stack[-3..-1].
  */
@@ -1977,7 +1877,6 @@ void OpSetSceneLightDirection(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800285D0
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Returns scene light stack[-1], or NULL if there is no such light.
  */
@@ -1989,7 +1888,6 @@ void OpGetSceneLight(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800285BC
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Sets the active view's status (its camera mode) to stack[-1].
  */
@@ -2000,7 +1898,6 @@ void OpSetCameraMode(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x8002850C
  * @note Size: 0xB0
- * @note Match: 100%
  *
  * Sets the active view's camera basis to a rotation of stack[-1] about the
  * axis stack[-4..-2] (AxisAngleToMtx44, transposed).
@@ -2029,7 +1926,6 @@ void OpSetCameraAxisAngle(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x800284D8
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Moves the active view's camera eye to stack[-3..-1].
  */
@@ -2040,7 +1936,6 @@ void OpSetCameraEye(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028484
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Aims the active view's camera from its eye at the point stack[-3..-1], Y up.
  */
@@ -2058,7 +1953,6 @@ void OpSetSceneCameraLookAt(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80028448
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Re-aims the active view's camera from its eye at its lookTarget, Y up.
  */
@@ -2071,7 +1965,6 @@ void OpRefreshCameraLookAt(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002840C
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Makes the active view follow node stack[-2] with the target offset
  * (0, stack[-1], 0) (SetSceneViewFollowTarget).
@@ -2087,7 +1980,6 @@ void OpSetCameraFollowTarget(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800283E0
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Returns the active view's field of view in OpSetCameraFov's units,
  * 360 * fovY / (PI * aspect), as float bits.
@@ -2103,7 +1995,6 @@ void OpGetCameraFov(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028398
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Sets the active view's fovY to stack[-1] * aspect * PI / 360 and updates its
  * projection.
@@ -2124,7 +2015,6 @@ void OpSetCameraFov(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80028370
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Activates scene view stack[-1].
  */
@@ -2135,7 +2025,6 @@ void OpActivateView(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80028340
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Copies scene view slot stack[-1] into slot stack[-2] (CopySceneSlotView).
  */
@@ -2146,7 +2035,6 @@ void OpCopySceneSlotView(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800282F4
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Places the active view's follow eye at yaw stack[-3] and pitch stack[-2]
  * (degrees) and distance stack[-1] (PlaceFollowViewEye).
@@ -2166,7 +2054,6 @@ void OpPlaceFollowViewEye(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80028290
  * @note Size: 0x64
- * @note Match: 100%
  *
  * Starts a camera transition of the active view, lasting stack[-7], to the eye
  * stack[-6..-4], looking at stack[-3..-1].
@@ -2190,7 +2077,6 @@ void OpStartCameraTransition(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800281D8
  * @note Size: 0xB8
- * @note Match: 100%
  *
  * Sets the active view's camera basis from the Euler angles stack[-3..-1] in
  * degrees (RotZXYToMtx44, transposed).
@@ -2214,51 +2100,30 @@ void OpSetCameraEulerAngles(KeroFiber *record, s32 *stack) {
     rot->camera.basis[2][2] = mtx.m[2][2];
 }
 
-/**
- * @note Match: 100%
- */
 void OpIntAdd(KeroFiber *dest, s32 *stack) {
     dest->result = stack[-2] + stack[-1];
 }
 
-/**
- * @note Match: 100%
- */
 void OpIntSub(KeroFiber *dest, s32 *stack) {
     dest->result = stack[-2] - stack[-1];
 }
 
-/**
- * @note Match: 100%
- */
 void OpFloatAdd(KeroFiber *dest, s32 *stack) {
     *(f32 *) &dest->result = *(f32 *) &stack[-2] + *(f32 *) &stack[-1];
 }
 
-/**
- * @note Match: 100%
- */
 void OpFloatSub(KeroFiber *dest, s32 *stack) {
     *(f32 *) &dest->result = *(f32 *) &stack[-2] - *(f32 *) &stack[-1];
 }
 
-/**
- * @note Match: 100%
- */
 void OpIntMul(KeroFiber *dest, s32 *stack) {
     dest->result = stack[-2] * stack[-1];
 }
 
-/**
- * @note Match: 100%
- */
 void OpIntDiv(KeroFiber *dest, s32 *stack) {
     dest->result = stack[-2] / stack[-1];
 }
 
-/**
- * @note Match: 100%
- */
 void OpFloatMul(KeroFiber *dest, s32 *stack) {
     *(f32 *) &dest->result = *(f32 *) &stack[-2] * *(f32 *) &stack[-1];
 }
@@ -2266,7 +2131,6 @@ void OpFloatMul(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028138
  * @note Size: 0xA0 total (8 functions, 0x14 each)
- * @note Match: 100%
  *
  * Script arithmetic: each returns stack[-2] op stack[-1], as floats (OpFloat*,
  * the result as its bits) or integers (OpInt*).
@@ -2278,7 +2142,6 @@ void OpFloatDiv(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028108
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Returns stack[-1] converted to a float, as its bits.
  */
@@ -2289,7 +2152,6 @@ void OpIntToFloat(KeroFiber *ctx, s32 *stack) {
 /**
  * @note Address: 0x800280E8
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Returns stack[-1], a float, truncated to an integer.
  */
@@ -2300,7 +2162,6 @@ void OpFloatToIntCast(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80028054
  * @note Size: 0x94
- * @note Match: 100%
  *
  * Copies a ParticleTemplate's emission rate, life, cone, speed, gravity, size,
  * start and end colors and vertex array into a freshly allocated particle task.
@@ -2329,7 +2190,6 @@ void ApplySpawnTemplateToTask(ParticleEmitter *task, ParticleTemplate *tmpl) {
 /**
  * @note Address: 0x80027F54
  * @note Size: 0x100
- * @note Match: 100%
  *
  * Allocates task stack[-2] of owner stack[-4] into its tasks[stack[-3]]
  * (AllocParticleTask, stride 0x70) and fills it from the ParticleTemplate script
@@ -2354,7 +2214,6 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80027DFC
  * @note Size: 0x158
- * @note Match: 100%
  *
  * Allocates task stack[-3] of owner stack[-5] into its tasks[stack[-4]]
  * (AllocParticleTask, stride 0x70) and fills it from the PackedParticleTemplate script
@@ -2410,7 +2269,6 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *st
 /**
  * @note Address: 0x80027D4C
  * @note Size: 0xB0
- * @note Match: 100%
  *
  * Sets flag bits stack[-1] on the selected tasks.
  */
@@ -2433,7 +2291,6 @@ void OpSetTaskFlags(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80027C9C
  * @note Size: 0xB0
- * @note Match: 100%
  *
  * Clears flag bits stack[-1] on the selected tasks.
  */
@@ -2456,7 +2313,6 @@ void OpClearTaskFlags(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80027BE4
  * @note Size: 0xB8
- * @note Match: 100%
  *
  * Clears PARTICLE_TASK_PAUSED on the selected tasks and zeroes their emitAccum.
  */
@@ -2488,7 +2344,6 @@ void OpResumeTaskEmission(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80027B6C
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Sets the selected tasks' radius to stack[-1].
  */
@@ -2512,7 +2367,6 @@ void OpSetTaskRadius(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80027AF4
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Sets the selected tasks' gravitySpread to stack[-1].
  */
@@ -2536,7 +2390,6 @@ void OpSetTaskGravitySpread(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800279F4
  * @note Size: 0x100
- * @note Match: 100%
  *
  * Sets the selected tasks' colorSpread to stack[-4..-1].
  */
@@ -2570,7 +2423,6 @@ void OpSetTaskColorSpread(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002797C
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Sets the selected tasks' sizeSpread to stack[-1].
  */
@@ -2594,7 +2446,6 @@ void OpSetTaskSizeSpread(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80027904
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Sets the selected tasks' speedSpread to stack[-1].
  */
@@ -2618,7 +2469,6 @@ void OpSetTaskSpeedSpread(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002788C
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Sets the selected tasks' lifeSpread to stack[-1].
  */
@@ -2642,7 +2492,6 @@ void OpSetTaskLifeSpread(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80027828
  * @note Size: 0x64
- * @note Match: 100%
  *
  * Steps pool stack[-3] of owner stack[-4] in mode stack[-2] (StepTrailPool),
  * with the TrailPoolParams in script resource stack[-1], past its first word.
@@ -2658,7 +2507,6 @@ void OpStepTrailPool(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800277F8
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Fills particle pool stack[-2] of owner stack[-3] from the points of actor
  * stack[-1]'s shape (FillBurstPoolFromShape).
@@ -2670,7 +2518,6 @@ void OpFillBurstPoolFromShape(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800277D8
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Sets the radius of task stack[-2] of owner stack[-3] to stack[-1]; unlike
  * OpSetTaskRadius it takes no -1 and does not check for a NULL task.
@@ -2685,7 +2532,6 @@ void OpSetIndexedTaskRadius(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800277A0
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Returns level value stack[-2] (0-19), for player stack[-1] where it applies
  * (GetLevelDataValue).
@@ -2698,7 +2544,6 @@ void OpGetLevelDataValue(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80027754
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Moves actor stack[-4] to the level's aimTarget plus the offset
  * stack[-3..-1]; does nothing for a NULL actor or without level data.
@@ -2728,7 +2573,6 @@ void OpPlaceActorAtAimTarget(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002772C
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Returns the second word of actor stack[-1]'s extraData, or 0 if it has none.
  */
@@ -2746,7 +2590,6 @@ void OpGetExtraDataSecondWord(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x8002770C
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Records the active player's turn (RecordPlayerTurn).
  */
@@ -2757,7 +2600,6 @@ void OpRecordPlayerTurn(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80027694
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Adds `stack[-1]` to the active player's score, clamped to [0, 999999], and
  * returns the new score. A negative amount is dropped while the active item is
@@ -2790,9 +2632,6 @@ void OpAddToScore(KeroFiber *dest, s32 *stack) {
     dest->result = val;
 }
 
-/**
- * @note Match: 100%
- */
 void OpEnterLevelCameraPhase(KeroFiber *record, s32 *stack) {
     SetLevelSubState(LEVEL_PHASE_CAMERA);
 }
@@ -2800,7 +2639,6 @@ void OpEnterLevelCameraPhase(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002764C / 0x80027670
  * @note Size: 0x24 each
- * @note Match: 100%
  *
  * Moves the level to LEVEL_PHASE_NEXT_TURN and LEVEL_PHASE_CAMERA
  * respectively (SetLevelSubState).
@@ -2812,7 +2650,6 @@ void OpEnterLevelNextTurnPhase(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002763C
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Sets the level's step within its current phase (LevelData.phaseStep), so a
  * script can move a phase on, e.g. to step 3 or 4.
@@ -2824,7 +2661,6 @@ void OpSetPhaseStep(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80027620
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Stores stack[-2] in g_levelTransitionParams.mode1 and stack[-1] in mode0.
  */
@@ -2836,7 +2672,6 @@ void OpSetLevelTransitionModes(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x800275D0
  * @note Size: 0x50
- * @note Match: 100%
  *
  * Sets the active player's nextEnergy (the energy the frog takes on landing) to
  * stack[-1], unless the active item (-1 while flag 0x08000000 is set) is 0xF
@@ -2865,7 +2700,6 @@ void OpSetFrogEnergy(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80027464
  * @note Size: 0x16C
- * @note Match: 100%
  *
  * Scores event `stack[-2]`, variant `stack[-1]` (see ComboScoreEntry): for
  * non-negative points, plays the sound for the level's combo
@@ -2927,7 +2761,6 @@ void OpScoreComboEvent(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002742C
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Sets g_levelData->introCurveTable (the course intro fly-over curves) to the
  * script resource stack[-1], past its first word.
@@ -2940,7 +2773,6 @@ void OpSetIntroCurveTable(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800273E4
  * @note Size: 0x48
- * @note Match: 100%
  *
  * As OpSetActorShapeHidden, for the world hub's actor stack[-3]
  * (the pointer at word stack[-3] + 7 of its state); does nothing for a NULL
@@ -2958,7 +2790,6 @@ void OpSetWorldHubShapeHidden(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800273A0
  * @note Size: 0x44
- * @note Match: 100%
  *
  * World hub: tilts the camera in to pick a world (WORLD_HUB_PHASE_TILT_IN,
  * stack[-2] nonzero) or back out (WORLD_HUB_PHASE_TILT_BACK) unless already
@@ -2980,7 +2811,6 @@ void OpTiltWorldHubPlanet(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80027378
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Leaves the world hub: RequestWorldHubTransitionOut(stack[-2], stack[-1]).
  */
@@ -2991,7 +2821,6 @@ void OpRequestWorldHubTransitionOut(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80027340
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Loads stage stack[-1]: if it has an entry in g_stateAssetTable, stores it in
  * g_pendingStageIndex and requests a transition to GAME_STATE_NOW_LOADING.
@@ -3009,7 +2838,6 @@ void OpLoadStage(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002731C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Plays world hub movie stack[-1].
  */
@@ -3020,7 +2848,6 @@ void OpPlayWorldHubMovie(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80027300
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Returns whether the world hub is playing a movie (WORLD_HUB_PHASE_MOVIE).
  */
@@ -3031,7 +2858,6 @@ void OpIsWorldHubMoviePlaying(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800272E4
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * ORs stack[-1] into g_levelTransitionParams.flags.
  */
@@ -3043,7 +2869,6 @@ void OpOrLevelTransitionFlags(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x800272C4
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Sets flag 0x4 of g_levelTransitionParams and stores stack[-1] as players[1].id.
  */
@@ -3056,7 +2881,6 @@ void OpSetLevelTransitionOpponent(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002729C
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Opens the world hub's menu (WORLD_HUB_PHASE_MENU), latching the
  * previous phase and clearing phaseStep.
@@ -3070,7 +2894,6 @@ void OpOpenWorldHubMenu(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002728C
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns the active select screen's phase.
  */
@@ -3081,7 +2904,6 @@ void OpGetSelectScreenPhase(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80027258
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Spawns character stack[-1]'s model actors and returns the primary one.
  */
@@ -3092,7 +2914,6 @@ void OpSpawnCharacterActor(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x800271E0
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Appends stack[-1] to g_levelTransitionParams.rank: stores it at
  * rank[playerCount] (at most rank[3]), advances playerCount below 4 and returns
@@ -3129,7 +2950,6 @@ void OpAppendLevelTransitionRank(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x8002713C
  * @note Size: 0xA4
- * @note Match: 100%
  *
  * Plays stream track stack[-2] (if positive) and shows the message string
  * stack[-1] (0 for none) on the results or save screen.
@@ -3162,7 +2982,6 @@ void OpPlayStreamTrackAndShowMessage(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80027038
  * @note Size: 0x104
- * @note Match: 100%
  *
  * As OpPlayUISoundAndShowLocalizedMessage, but stack[-6] is a stream track
  * (PlayStreamTrack).
@@ -3202,7 +3021,6 @@ void OpPlayStreamTrackAndShowLocalizedMessage(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026F34
  * @note Size: 0x104
- * @note Match: 100%
  *
  * Plays UI sound stack[-6] (if positive), then shows the current language's
  * message (the argument at g_resultsListLanguageOffset[language] - 1; 0 for
@@ -3244,7 +3062,6 @@ void OpPlayUISoundAndShowLocalizedMessage(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026F00
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns the results screen value picked by stack[-1] (GetResultsValue).
  */
@@ -3255,7 +3072,6 @@ void OpGetResultsValue(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80026EDC
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Passes stack[-1] to SetResultsPhase, which moves the results
  * screen's current byte into its previous slot and stores the new one.
@@ -3267,7 +3083,6 @@ void OpSetResultsPhase(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80026ECC
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Sets the results screen's step within its current phase
  * (ResultsScreenContext.phaseStep); the script-side sibling of OpSetPhaseStep.
@@ -3279,7 +3094,6 @@ void OpSetResultsPhaseStep(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80026E7C
  * @note Size: 0x50
- * @note Match: 100%
  *
  * Returns whether the results screen's or the save screen's message has
  * finished typing out, whichever screen is current; in any other game state the
@@ -3296,7 +3110,6 @@ void OpIsScreenMessageFinished(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80026E54
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Returns the results screen's characterParts[stack[-2]][stack[-1]].
  */
@@ -3307,7 +3120,6 @@ void OpGetResultsCharacterPart(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026E2C
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Returns the modelKind of actor stack[-1] if it is a render-slot actor, else -1.
  */
@@ -3324,7 +3136,6 @@ void OpGetModelKind(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80026D7C
  * @note Size: 0xB0
- * @note Match: 100%
  *
  * Collects Bottle Cap `capIndex`: if its bottleCaps bit is clear, sets it, raises
  * bottleCapNotice (the world hub's "New BottleCap!" popup) and counts it in
@@ -3364,7 +3175,6 @@ void UnlockBottleCap(s32 capIndex) {
 /**
  * @note Address: 0x80026CC0
  * @note Size: 0xBC
- * @note Match: 100%
  *
  * Collects Bottle Cap stack[-1] (0-49) as UnlockBottleCap does; does nothing
  * without a save slot.
@@ -3412,7 +3222,6 @@ void OpUnlockBottleCap(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80026C8C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Clears Bottle Cap stack[-1]'s bit in the save slot's bottleCaps; does nothing without a save slot.
  */
@@ -3428,7 +3237,6 @@ void OpClearBottleCapUnlocked(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026C40
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Returns 1 if Bottle Cap stack[-1] is collected (its bottleCaps bit is set),
  * else 0; 0 without a save slot.
@@ -3446,7 +3254,6 @@ void OpTestBottleCapUnlocked(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026C00
  * @note Size: 0x40
- * @note Match: 100%
  *
  * ORs the bits stack[-1] into the save slot's gimmickSeen[stack[-2]] and returns
  * the result (0 without a save slot). The course scripts call it as each gimmick
@@ -3469,7 +3276,6 @@ void OpSetGimmickSeenBits(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026BD0
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Returns the save slot's gimmickSeen[stack[-1]] bits (0 without a save slot).
  * The course scripts test these to award gimmick Bottle Caps.
@@ -3485,7 +3291,6 @@ void OpGetGimmickSeenBits(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80026B9C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Creates the results screen's widget from stack[-4..-1] (CreateResultsWidget).
  */
@@ -3496,7 +3301,6 @@ void OpCreateResultsWidget(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80026B7C
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Frees the results screen's widget.
  */
@@ -3507,7 +3311,6 @@ void OpFreeResultsWidget(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026B38
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Sets the results widget's text at column stack[-3], row stack[-2] to the script string stack[-1].
  */
@@ -3518,7 +3321,6 @@ void OpSetResultsWidgetText(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80026A8C
  * @note Size: 0xAC
- * @note Match: 100%
  *
  * Retextures primitive stack[-2] of shape stack[-3] in the model of render slot
  * actor stack[-4]: the first item of the primitive's texture cache slot
@@ -3551,7 +3353,6 @@ void OpSetShapePrimitiveTexture(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026A30
  * @note Size: 0x5C
- * @note Match: 100%
  *
  * Tries to spend stack[-1] on the results screen: if the save slot's money plus
  * moneyCounter covers it, sets moneyClamped to moneyCounter minus the cost (at
@@ -3576,7 +3377,6 @@ void OpTrySpendResultsMoney(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026A0C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Sets the results screen's per-player place banners, or clears them when
  * stack[-1] is 0 (AssignResultsPlaceBanners).
@@ -3593,7 +3393,6 @@ static inline f32 GetKeroResourceFloat(void *res, u32 word) {
 /**
  * @note Address: 0x80026864
  * @note Size: 0x1A8
- * @note Match: 100%
  *
  * Loads the LevelTransitionScript resource stack[-1] into
  * g_levelTransitionParams (exit reason, course, player count and each player's
@@ -3645,7 +3444,6 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800267F8
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * ORs stack[-1] into the flags of primitive stack[-2] of node stack[-3]'s
  * shape, looked up through g_renderState.texBindingCache.
@@ -3673,7 +3471,6 @@ void OpSetShapePrimitiveFlags(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026784
  * @note Size: 0x74
- * @note Match: 100%
  *
  * ORs stack[-1] into the flags of primitive stack[-2] of shape stack[-3] in the
  * model (extraData->link) of render slot actor stack[-4]. Does nothing for an
@@ -3707,7 +3504,6 @@ void OpSetModelPrimitiveFlags(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800266F8
  * @note Size: 0x8C
- * @note Match: 100%
  *
  * Appends the shape of every child of node stack[-1] to node stack[-2]'s shape
  * chain (LinkPoolNodeToChain), setting flag 0x20 on the shapes of children with
@@ -3739,7 +3535,6 @@ void OpLinkChildShapesToChain(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x800266C8
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Returns the save slot's rivalWins[stack[-1]] (Champion wins against that
  * rival), or 0 without a save slot.
@@ -3756,7 +3551,6 @@ void OpGetRivalWins(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80026630
  * @note Size: 0x98
- * @note Match: 100%
  *
  * Returns a save slot value picked by stack[-1]: 0 progress, 1 the three
  * clearedCourses bytes packed low to high, 2 worldMask, 3 courseHole, 4 money.
@@ -3792,7 +3586,6 @@ void OpGetSaveSlotValue(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026614
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Sets player stack[-2]'s cpuAiScript (the AI script started each turn) to stack[-1].
  */
@@ -3806,7 +3599,6 @@ void OpSetCpuAiScript(KeroFiber *owner, s32 *stack) {
 /**
  * @note Address: 0x800265D8
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Aims the active player at the point stack[-3..-1] (PointAimAt).
  */
@@ -3822,7 +3614,6 @@ void OpAimAt(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80026590
  * @note Size: 0x48
- * @note Match: 100%
  *
  * Aims the active player at the level's aimTarget, one unit lower (PointAimAt).
  */
@@ -3838,7 +3629,6 @@ void OpAimAtAimTarget(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80025F50
  * @note Size: 0x640
- * @note Match: 100%
  *
  * The shot query: stack[-2] (0-32) picks an operation on the level's shot
  * (LevelData.sweep) and the active player, stack[-1] is its argument, and float
@@ -4055,7 +3845,6 @@ void OpQueryShot(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80025EE4
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * Starts a table search (StartTableSearch) over the script resource stack[-4]
  * with stride stack[-3], angle stack[-2] in degrees and range stack[-1], and
@@ -4073,7 +3862,6 @@ void OpStartTableSearch(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80025EB0
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Returns the next record the current table search found, or 0 when none are left.
  */
@@ -4085,7 +3873,6 @@ void OpNextTableSearchHit(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80025E70
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Returns word stack[-1] of record stack[-2] of the table the current search
  * runs over (ReadSearchTableWord), or -1 past its last record.
@@ -4098,7 +3885,6 @@ void OpReadSearchTableWord(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80025E44
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Moves the scene's sky dome, if it has one, to stack[-3..-1].
  */
@@ -4115,7 +3901,6 @@ void OpSetSkyDomePosition(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80025DC0
  * @note Size: 0x84
- * @note Match: 100%
  *
  * ORs stack[-1] into the save slot's unlockMask and returns the new mask,
  * calling SetUnlockFlag(CLIP_UNLOCK_MASK_10) for bit 0x10 and SetUnlockFlag(CLIP_UNLOCK_MASK_20) for bit 0x20.
@@ -4139,7 +3924,6 @@ void OpApplyUnlockMask(KeroFiber *ctx, s32 *stack) {
 /**
  * @note Address: 0x80025D9C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Returns the save slot's unlockMask, or 0 without a save slot.
  */
@@ -4154,7 +3938,6 @@ void OpGetUnlockMask(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80025D88
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Sets the overhead landing view's height (landingViewHeight) to stack[-1].
  */
@@ -4165,7 +3948,6 @@ void OpSetLandingViewHeight(KeroFiber *unused, s32 *stack) {
 /**
  * @note Address: 0x80025D7C
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Returns g_gameStateIndex.
  */
@@ -4176,7 +3958,6 @@ void OpGetGameStateIndex(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80025D70
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Returns g_prevGameStateIndex.
  */
@@ -4187,7 +3968,6 @@ void OpGetPrevGameStateIndex(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80025D38
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Shows or hides node stack[-2] of actor stack[-3]'s model (stack[-1] the
  * visibility, SetModelShapeHidden); does nothing for a NULL actor.
@@ -4203,7 +3983,6 @@ void OpSetActorShapeHidden(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80025B9C
  * @note Size: 0x19C
- * @note Match: 100%
  *
  * Moves the script camera (view 2, copied from view 0) beside actor stack[-2]:
  * 0.5 out along its flat facing turned 30 degrees either way at random, raised
@@ -4259,7 +4038,6 @@ void OpStartScriptCameraBeside(KeroFiber *record, s32 *stack) {
 /**
  * @note Address: 0x80025B74
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Calls SetMovementPose(stack[-2], stack[-1]).
  */
@@ -4270,7 +4048,6 @@ void OpSetActorPose(KeroFiber *dest, s32 *stack) {
 /**
  * @note Address: 0x80025B60
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Reached only through g_keroNatives - `dest`/`stack` are
  * the real record/stack pair. Forwards the pose of `stack[-1]`'s extra

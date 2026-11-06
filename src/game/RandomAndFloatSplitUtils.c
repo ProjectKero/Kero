@@ -70,7 +70,6 @@ static inline u32 ReloadMT(void) {
 /**
  * @note Address: 0x80141700
  * @note Size: 0x40
- * @note Match: 100%
  *
  * This is fmodf: `q - trunc(q)` is frac(x/y), so `y * (q - trunc(q))` is
  * exactly `x - y*trunc(x/y)`, the standard fmod identity.
@@ -83,7 +82,6 @@ f32 Fmodf(f32 x, f32 y) {
 /**
  * @note Address: 0x801416B4
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Same as SplitFloatToInt but stores the truncated integer part back as
  * a float (through `intPart`) rather than an int.
@@ -97,7 +95,6 @@ f32 SplitFloatToFloat(f32 *intPart, f32 x) {
 /**
  * @note Address: 0x80141678
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Splits `x` into its truncated-toward-zero integer part (stored through
  * `intPart`) and returns the signed fractional remainder - modf's split, not
@@ -114,7 +111,6 @@ f32 SplitFloatToInt(s32 *intPart, f32 x) {
 /**
  * @note Address: 0x80141634
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Cokus's MTSeed: seeds the generator from `seed` (MainLoop passes
  * 0x12B9B0A1 at boot).
@@ -136,7 +132,6 @@ void MTSeed(u32 seed) {
 /**
  * @note Address: 0x80141454
  * @note Size: 0x1E0
- * @note Match: 100%
  *
  * A random 32-bit word.
  */
@@ -157,7 +152,6 @@ u32 MTRandom(void) {
 /**
  * @note Address: 0x8014126C
  * @note Size: 0x1F0
- * @note Match: 100%
  *
  * A random number in [0, 0x7FFF].
  */
@@ -178,7 +172,6 @@ s32 MTRandomSmall(void) {
 /**
  * @note Address: 0x80141044
  * @note Size: 0x228
- * @note Match: 100%
  *
  * A random float in [0, 1).
  */
@@ -199,7 +192,6 @@ f32 MTRandomFloat(void) {
 /**
  * @note Address: 0x80141024
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Scales a 4-float vector `src` by scalar `scale`, storing the result
  * into `dest` (`dest[i] = src[i] * scale` for i in 0..3) with paired-single

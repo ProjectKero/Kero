@@ -4,9 +4,6 @@
 #include <MSL/direct_io.h>
 
 
-/**
- * @note Match: 100%
- */
 size_t fwrite(const void* buffer, size_t size, size_t count, FILE* stream)
 {
     size_t retval;
@@ -14,9 +11,6 @@ size_t fwrite(const void* buffer, size_t size, size_t count, FILE* stream)
     return (retval);
 }
 
-/**
- * @note Match: 100%
- */
 size_t __fwrite(const void* buffer, size_t size, size_t count, FILE* stream)
 {
     unsigned char* write_ptr;

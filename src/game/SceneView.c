@@ -22,7 +22,6 @@
 /**
  * @note Address: 0x80083E58
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Sets up the camera shake of mode 12 (UpdateSceneViewShake) on `view`:
  * the shake is centred on the active view's current eye, swings `rightAmp`
@@ -41,7 +40,6 @@ void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 
 /**
  * @note Address: 0x80083CC0
  * @note Size: 0x198
- * @note Match: 100%
  *
  * Camera mode 12 (entry 12 of the status table): looks at the look target
  * from the fixed eye in anchorEye, moved along the camera's right and up axes
@@ -81,7 +79,6 @@ void UpdateSceneViewShake(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x80083CBC
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing.
  */
@@ -91,7 +88,6 @@ void UpdateSceneViewIdle13(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x80083B50
  * @note Size: 0x16C
- * @note Match: 100%
  *
  * Starts camera mode 15 (a timed blend between two eyes) on `view`, which
  * follows `target`: takes the direction from `from` to `target`, turns it
@@ -122,7 +118,6 @@ void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f3
 /**
  * @note Address: 0x80083794
  * @note Size: 0x3BC
- * @note Match: 100%
  *
  * Camera mode 15 (entry 15 of the status table): for `blendDuration`
  * seconds, an orbit camera like UpdateSceneViewOrbitFollow (with the pitch
@@ -190,7 +185,6 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x80083540
  * @note Size: 0x254
- * @note Match: 100%
  *
  * Starts a view's two-actor framing camera (status 18, see
  * UpdateSceneViewDuel) on `target` and `partner`: stores the orbit
@@ -239,7 +233,6 @@ void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, f32 radi
 /**
  * @note Address: 0x800831D0
  * @note Size: 0x370
- * @note Match: 100%
  *
  * Camera mode 18 (entry 18 of the status table): a camera for two actors
  * facing each other. The follow distance eases toward goalDistance, and the eye
@@ -308,7 +301,6 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x8008319C
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Calls SetSceneCameraLookAt with the view and the Y axis as up, where `scratch`
  * is a local, never-initialized 0xc-byte stack buffer. `unused1`/`unused2`/`v1`/
@@ -325,7 +317,6 @@ void SetSceneViewLookAt(SceneView *view, s32 unused1, s32 unused2, Vec *v1, Vec 
 /**
  * @note Address: 0x80083198
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing.
  */
@@ -335,7 +326,6 @@ void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x80083188
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Setter for g_cornerShot.unused4.
  */
@@ -346,7 +336,6 @@ void SetCornerShotField4(f32 value) {
 /**
  * @note Address: 0x80083178
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Setter for g_cornerShot.spread.
  */
@@ -357,7 +346,6 @@ void SetCornerShotSpread(f32 value) {
 /**
  * @note Address: 0x800830CC
  * @note Size: 0xAC
- * @note Match: 100%
  *
  * Sets `g_cornerShot.corner`: `corner == -1` picks a random value
  * in [0,4); `corner == -2` picks a random value in [4,8); `corner == -3` picks a
@@ -379,7 +367,6 @@ void SetCornerShotCorner(s32 corner) {
 /**
  * @note Address: 0x800830A8
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Sets the corner shot's base to `actor`'s position.
  */
@@ -390,7 +377,6 @@ void SetCornerShotBase(Actor *actor) {
 /**
  * @note Address: 0x80082ECC
  * @note Size: 0x1DC
- * @note Match: 100%
  *
  * Camera mode 11 (entry 11 of the status table): puts the eye at the corner
  * shot's base point, raised by its spread when the corner index is below 4

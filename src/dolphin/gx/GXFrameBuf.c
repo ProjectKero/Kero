@@ -74,9 +74,6 @@ GXRenderModeObj GXEurgb60Hz480Int = {20, 640, 480, 480, 40, 0, 640, 480, 1, 0, 0
 GXRenderModeObj GXEurgb60Hz480IntAa = {20, 640, 242, 480, 40, 0, 640, 480, 1, 0, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 4, 8, 12, 16, 12, 8, 4 } };
 GXRenderModeObj GXRmHW = {1, 320, 240, 240, 40, 0, 640, 480, 0, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 } };
 
-/**
- * @note Match: 100%
- */
 void GXAdjustForOverscan(const GXRenderModeObj* rmin, GXRenderModeObj* rmout, u16 hor, u16 ver) {
     u16 hor2 = hor * 2;
     u16 ver2 = ver * 2;
@@ -109,9 +106,6 @@ void GXAdjustForOverscan(const GXRenderModeObj* rmin, GXRenderModeObj* rmout, u1
     rmout->viYOrigin = rmin->viYOrigin + ver;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetDispCopySrc(u16 left, u16 top, u16 wd, u16 ht) {
     CHECK_GXBEGIN(1235, "GXSetDispCopySrc");
 
@@ -127,9 +121,6 @@ void GXSetDispCopySrc(u16 left, u16 top, u16 wd, u16 ht) {
 }
 
 
-/**
- * @note Match: 100%
- */
 void GXSetTexCopySrc(u16 left, u16 top, u16 wd, u16 ht) {
     CHECK_GXBEGIN(1263, "GXSetTexCopySrc");
 
@@ -144,9 +135,6 @@ void GXSetTexCopySrc(u16 left, u16 top, u16 wd, u16 ht) {
     SET_REG_FIELD(1272, __GXData->cpTexSize,  8, 24, 0x4A);
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetDispCopyDst(u16 wd, u16 ht) {
     u16 stride;
 
@@ -159,9 +147,6 @@ void GXSetDispCopyDst(u16 wd, u16 ht) {
     SET_REG_FIELD(1300, __GXData->cpDispStride,  8, 24, 0x4D);
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTexCopyDst(u16 wd, u16 ht, GXTexFmt fmt, GXBool mipmap) {
     u32 rowTiles;
     u32 colTiles;
@@ -206,18 +191,12 @@ void GXSetTexCopyDst(u16 wd, u16 ht, GXTexFmt fmt, GXBool mipmap) {
     SET_REG_FIELD(1393, __GXData->cpTex, 3, 4, peTexFmt);
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetDispCopyFrame2Field(GXCopyMode mode) {
     CHECK_GXBEGIN(1410, "GXSetDispCopyFrame2Field");
     SET_REG_FIELD(1411, __GXData->cpDisp, 2, 12, mode);
     SET_REG_FIELD(1411, __GXData->cpTex, 2, 12, 0);
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetCopyClamp(GXFBClamp clamp) {
     u8 clmpB;
     u8 clmpT;
@@ -269,9 +248,6 @@ u16 GXGetNumXfbLines(u16 efbHeight, f32 yScale) {
     return __GXGetNumXfbLines(efbHeight, iScale);
 }
 
-/**
- * @note Match: 100%
- */
 f32 GXGetYScaleFactor(u16 efbHeight, u16 xfbHeight) {
     f32 fScale;
     f32 yScale;
@@ -306,9 +282,6 @@ f32 GXGetYScaleFactor(u16 efbHeight, u16 xfbHeight) {
     return fScale;
 }
 
-/**
- * @note Match: 100%
- */
 u32 GXSetDispCopyYScale(f32 vscale) {
     u8 enable;
     u32 iScale;
@@ -332,9 +305,6 @@ u32 GXSetDispCopyYScale(f32 vscale) {
     return __GXGetNumXfbLines(ht, iScale);
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetCopyClear(GXColor clear_clr, u32 clear_z) {
     u32 reg;
 
@@ -360,9 +330,6 @@ void GXSetCopyClear(GXColor clear_clr, u32 clear_z) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetCopyFilter(GXBool aa, const u8 sample_pattern[12][2], GXBool vf, const u8 vfilter[7]) {
     u32 msLoc[4];
     u32 coeff0;
@@ -446,9 +413,6 @@ void GXSetCopyFilter(GXBool aa, const u8 sample_pattern[12][2], GXBool vf, const
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetDispCopyGamma(GXGamma gamma) {
     CHECK_GXBEGIN(1741, "GXSetDispCopyGamma");
     SET_REG_FIELD(1742, __GXData->cpDisp, 2, 7, gamma);
@@ -493,9 +457,6 @@ static void __GXVerifCopy(void* dest, u8 clear) {
 }
 #endif
 
-/**
- * @note Match: 100%
- */
 void GXCopyDisp(void* dest, GXBool clear) {
     u32 reg;
     u32 tempPeCtrl;
@@ -556,9 +517,6 @@ void GXCopyDisp(void* dest, GXBool clear) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXCopyTex(void* dest, GXBool clear) {
     u32 reg;
     u32 tempPeCtrl;
@@ -626,9 +584,6 @@ void GXCopyTex(void* dest, GXBool clear) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXClearBoundingBox(void) {
     u32 reg;
 

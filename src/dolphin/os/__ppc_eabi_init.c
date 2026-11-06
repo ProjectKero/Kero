@@ -43,16 +43,10 @@ rept:
     blr
 }
 
-/**
- * @note Match: 100%
- */
 void __init_user(void) {
     __init_cpp();
 }
 
-/**
- * @note Match: 100%
- */
 static void __init_cpp(void) {
 	void (* * constructor)();
 
@@ -86,9 +80,6 @@ void exit(int status) {
     _ExitProcess();
 }
 
-/**
- * @note Match: 100%
- */
 void _ExitProcess(void) {
     PPCHalt();
 }

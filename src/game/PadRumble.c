@@ -10,7 +10,6 @@
 /**
  * @note Address: 0x8013FCA0
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Allocates and zeroes the 0x250-byte pad rumble table, sets each of its
  * four channels' padIndex to its own pad (0-3) and returns it (GameStates
@@ -38,7 +37,6 @@ PadRumbleTable *InitPadRumbleChannelTable(void) {
 /**
  * @note Address: 0x8013FC1C
  * @note Size: 0x84
- * @note Match: 100%
  *
  * No-op if `table` is NULL. Otherwise, for each of the table's four channels
  * (g_padRumbleChannels): if its flags are active, clears that and calls
@@ -61,7 +59,6 @@ void StepPadRumbleChannels(PadRumbleTable *table) {
 /**
  * @note Address: 0x8013FC14
  * @note Size: 0x8
- * @note Match: 100%
  *
  * Stores `enabled` into `*enabledFlag`. Callers (ExitPicwickState, the
  * Champion level and the title screen) pass &g_padRumbleChannels->enabled
@@ -82,7 +79,6 @@ void (*g_rumbleWaveformSteps[4])(VibrationWaveformChannel *channel, f32 dt) = {
 /**
  * @note Address: 0x8013FB74
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Vibration-waveform table entry 0 of 4 (g_rumbleWaveformSteps[0]). Ramps +0x10
  * toward a bound: if the "direction" flag (+0x2) is clear, ramps up by
@@ -111,7 +107,6 @@ void RumbleWaveformRamp(VibrationWaveformChannel *channel, f32 dt) {
 /**
  * @note Address: 0x8013FAC8
  * @note Size: 0xAC
- * @note Match: 100%
  *
  * Vibration-waveform table entry 1 of 4 (g_rumbleWaveformSteps[1]). Ramps +0x10
  * down by rate +0x18 each call; once it drops to/below zero, clears
@@ -149,7 +144,6 @@ void RumbleWaveformPulse(VibrationWaveformChannel *channel, f32 dt) {
 /**
  * @note Address: 0x8013F9E8
  * @note Size: 0xE0
- * @note Match: 100%
  *
  * Vibration-waveform table entry 2 of 4 (g_rumbleWaveformSteps[2] - see
  * AdvanceRumbleWaveforms's own doc comment for the table). Decrements the
@@ -194,7 +188,6 @@ void RumbleWaveformDecay(VibrationWaveformChannel *channel, f32 dt) {
 /**
  * @note Address: 0x8013F924
  * @note Size: 0xC4
- * @note Match: 100%
  *
  * Vibration-waveform table entry 3 of 4 (g_rumbleWaveformSteps[3]). Advances the
  * channel's own smoothed level (+0x4, rate +0x14) and a 2nd tracked
@@ -227,7 +220,6 @@ void RumbleWaveformSine(VibrationWaveformChannel *channel, f32 dt) {
 /**
  * @note Address: 0x8013F894
  * @note Size: 0x90
- * @note Match: 100%
  *
  * Per-frame "advance the vibration waveform" driver: for each of the 4
  * channels in `table` (InitRumbleChannelPattern's own array) with a
@@ -255,7 +247,6 @@ void AdvanceRumbleWaveforms(PadRumbleTable *table, f32 dt) {
 /**
  * @note Address: 0x8013F7B8
  * @note Size: 0xDC
- * @note Match: 100%
  *
  * Starts or stops each pad's rumble motor to follow its channel: a channel
  * with a waveform whose output is nonzero starts the motor once (only while
@@ -297,7 +288,6 @@ void DriveRumbleMotor(PadRumbleTable *rumble, s32 vibration) {
 /**
  * @note Address: 0x8013F764
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Starts channel `index` of the pad rumble table (g_padRumbleChannels; its
  * channels follow a 4-byte header) on waveform 1, inactive and ramping

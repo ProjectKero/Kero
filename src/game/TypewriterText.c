@@ -68,7 +68,6 @@ static inline void RevealDueTypewriterGlyphs(TypewriterText *tw, f32 dt) {
 /**
  * @note Address: 0x8008AEE4
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * Allocates a zeroed box with room for `maxGlyphs` glyphs: white text
  * fading in from alpha 0, one character per 1/30 s, fading at 1.0/s.
@@ -91,7 +90,6 @@ TypewriterText *CreateTypewriterText(s32 maxGlyphs) {
 /**
  * @note Address: 0x8008AEBC
  * @note Size: 0x28
- * @note Match: 100%
  */
 void DestroyTypewriterText(TypewriterText *tw) {
     if (tw != NULL) {
@@ -102,7 +100,6 @@ void DestroyTypewriterText(TypewriterText *tw) {
 /**
  * @note Address: 0x8008AE90
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Starts revealing `text` from its first character; NULL clears the box.
  */
@@ -117,7 +114,6 @@ void SetTypewriterTextString(TypewriterText *tw, const char *text) {
 /**
  * @note Address: 0x8008AE7C
  * @note Size: 0x14
- * @note Match: 100%
  */
 void SetTypewriterTextPosition(TypewriterText *tw, f32 x, f32 y) {
     tw->x = x;
@@ -127,7 +123,6 @@ void SetTypewriterTextPosition(TypewriterText *tw, f32 x, f32 y) {
 /**
  * @note Address: 0x8008AE28
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Selects font `fontId` and caches its cell size.
  */
@@ -141,7 +136,6 @@ void SetTypewriterTextFont(TypewriterText *tw, s32 fontId) {
 /**
  * @note Address: 0x8008AE20
  * @note Size: 0x8
- * @note Match: 100%
  */
 void SetTypewriterTextCharSpacing(TypewriterText *tw, u8 value) {
     tw->charSpacing = value;
@@ -150,7 +144,6 @@ void SetTypewriterTextCharSpacing(TypewriterText *tw, u8 value) {
 /**
  * @note Address: 0x8008AE18
  * @note Size: 0x8
- * @note Match: 100%
  */
 void SetTypewriterTextColor(TypewriterText *tw, u32 rgba) {
     *(u32 *) &tw->color = rgba;
@@ -159,7 +152,6 @@ void SetTypewriterTextColor(TypewriterText *tw, u32 rgba) {
 /**
  * @note Address: 0x8008AE10
  * @note Size: 0x8
- * @note Match: 100%
  */
 void SetTypewriterTextCharInterval(TypewriterText *tw, f32 charInterval) {
     tw->charInterval = charInterval;
@@ -168,7 +160,6 @@ void SetTypewriterTextCharInterval(TypewriterText *tw, f32 charInterval) {
 /**
  * @note Address: 0x8008AE08
  * @note Size: 0x8
- * @note Match: 100%
  */
 void SetTypewriterTextFadeSpeed(TypewriterText *tw, f32 fadeSpeed) {
     tw->fadeSpeed = fadeSpeed;
@@ -177,7 +168,6 @@ void SetTypewriterTextFadeSpeed(TypewriterText *tw, f32 fadeSpeed) {
 /**
  * @note Address: 0x8008ADFC
  * @note Size: 0xC
- * @note Match: 100%
  */
 BOOL IsTypewriterTextFinished(TypewriterText *tw) {
     return (tw->flags >> 1) & 1;
@@ -186,7 +176,6 @@ BOOL IsTypewriterTextFinished(TypewriterText *tw) {
 /**
  * @note Address: 0x8008ABF4
  * @note Size: 0x208
- * @note Match: 100%
  *
  * Advances the reveal by `dt` seconds: every `charInterval` it appends
  * the next character's glyph (its atlas UVs and advance from the font's
@@ -224,7 +213,6 @@ void UpdateTypewriterText(TypewriterText *tw, f32 dt) {
 /**
  * @note Address: 0x8008A920
  * @note Size: 0x2D4
- * @note Match: 100%
  *
  * Draws every revealed glyph as one quad, left to right from (x, y).
  * Each quad's left edge takes its own glyph's color and its right edge
@@ -279,7 +267,6 @@ void DrawTypewriterText(TypewriterText *tw) {
 /**
  * @note Address: 0x8008A8B4
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * Accumulates `dt` times the cosine-eased rate pi/3 * cos(pi/2 * t) into
  * `channel[26]`, where t = channel[0] / channel[1]: the derivative of
@@ -294,7 +281,6 @@ s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt) {
 /**
  * @note Address: 0x8008A840
  * @note Size: 0x74
- * @note Match: 100%
  *
  * A ParticleEmitter hook (installed by OpInstallParticleSizeEase):
  * t = SinPoly(pi/2 * particle lifetime / age), then sets the particle's

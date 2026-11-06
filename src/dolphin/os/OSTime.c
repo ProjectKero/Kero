@@ -56,9 +56,6 @@ void __OSSetTime(OSTime time) {
     OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 OSTime __OSGetSystemTime() {
     BOOL enabled;
     OSTime* timeAdjustAddr;

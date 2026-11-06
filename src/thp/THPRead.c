@@ -5,10 +5,7 @@
 
 /* The THP player's read thread: the sample's THPRead.c with its state in
  * the player, reading through the game's stream buffer instead of
- * DVDReadPrio.
- *
- * Deferred code generation emits the functions in reverse definition
- * order; they are defined here in the sample's order. */
+ * DVDReadPrio. */
 #pragma defer_codegen on
 
 static void *Reader(THPPlayer *player);
@@ -18,7 +15,6 @@ static inline void PushReadedBuffer(THPPlayer *player, OSMessage buffer);
 /**
  * @note Address: 0x8007A674
  * @note Size: 0x98
- * @note Match: 100%
  *
  * The thread gets the player rather than NULL.
  */
@@ -38,7 +34,6 @@ BOOL CreateReadThread(THPPlayer *player, OSPriority priority) {
 /**
  * @note Address: 0x8007A644
  * @note Size: 0x30
- * @note Match: 100%
  */
 void ReadThreadStart(THPPlayer *player) {
     if (player->readThreadCreated) {
@@ -49,7 +44,6 @@ void ReadThreadStart(THPPlayer *player) {
 /**
  * @note Address: 0x8007A600
  * @note Size: 0x44
- * @note Match: 100%
  */
 void ReadThreadCancel(THPPlayer *player) {
     if (player->readThreadCreated) {
@@ -61,7 +55,6 @@ void ReadThreadCancel(THPPlayer *player) {
 /**
  * @note Address: 0x8007A4F4
  * @note Size: 0x10C
- * @note Match: 100%
  *
  * Reads the movie one frame at a time into free read buffers, each frame's
  * header giving the size of the next; a looping movie seeks back to its
@@ -108,7 +101,6 @@ static void *Reader(THPPlayer *player) {
 /**
  * @note Address: 0x8007A4C4
  * @note Size: 0x30
- * @note Match: 100%
  */
 OSMessage PopReadedBuffer(THPPlayer *player) {
     OSMessage msg;
@@ -131,7 +123,6 @@ static inline OSMessage PopFreeReadBuffer(THPPlayer *player) {
 /**
  * @note Address: 0x8007A49C
  * @note Size: 0x28
- * @note Match: 100%
  */
 void PushFreeReadBuffer(THPPlayer *player, OSMessage buffer) {
     OSSendMessage(&player->freeReadBufferQueue, buffer, OS_MESSAGE_BLOCK);
@@ -140,7 +131,6 @@ void PushFreeReadBuffer(THPPlayer *player, OSMessage buffer) {
 /**
  * @note Address: 0x8007A46C
  * @note Size: 0x30
- * @note Match: 100%
  */
 OSMessage PopReadedBuffer2(THPPlayer *player) {
     OSMessage msg;
@@ -152,7 +142,6 @@ OSMessage PopReadedBuffer2(THPPlayer *player) {
 /**
  * @note Address: 0x8007A444
  * @note Size: 0x28
- * @note Match: 100%
  */
 void PushReadedBuffer2(THPPlayer *player, OSMessage buffer) {
     OSSendMessage(&player->readedBufferQueue2, buffer, OS_MESSAGE_BLOCK);

@@ -16,9 +16,6 @@ static u32 LatencyTable[8] = {
 static s32 DoMount(s32 chan);
 static void DoUnmount(s32 chan, s32 result);
 
-/**
- * @note Match: 100%
- */
 static BOOL IsCard(u32 id) {
     u32 size;
     s32 sectorSize;
@@ -75,9 +72,6 @@ int CARDProbe(s32 chan) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDProbeEx(s32 chan, s32* memSize, s32* sectorSize) {
     u32 id;
     CARDControl* card;
@@ -132,9 +126,6 @@ s32 CARDProbeEx(s32 chan, s32* memSize, s32* sectorSize) {
     return result;
 }
 
-/**
- * @note Match: 100%
- */
 static s32 DoMount(s32 chan) {
     CARDControl* card;
     u32 id;
@@ -266,9 +257,6 @@ error:
     return result;
 }
 
-/**
- * @note Match: 100%
- */
 void __CARDMountCallback(s32 chan, s32 result) {
     CARDControl* card;
     CARDCallback callback;
@@ -309,9 +297,6 @@ void __CARDMountCallback(s32 chan, s32 result) {
     callback(chan, result);
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDMountAsync(s32 chan, void* workArea, CARDCallback detachCallback, CARDCallback attachCallback) {
     CARDControl* card;
     BOOL enabled;
@@ -369,9 +354,6 @@ s32 CARDMountAsync(s32 chan, void* workArea, CARDCallback detachCallback, CARDCa
     return DoMount(chan);
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDMount(s32 chan, void* workArea, CARDCallback detachCallback) {
     s32 result = CARDMountAsync(chan, workArea, detachCallback, __CARDSyncCallback);
 
@@ -380,9 +362,6 @@ s32 CARDMount(s32 chan, void* workArea, CARDCallback detachCallback) {
     return __CARDSync(chan);
 }
 
-/**
- * @note Match: 100%
- */
 static void DoUnmount(s32 chan, s32 result) {
     CARDControl* card;
     BOOL enabled;
@@ -402,9 +381,6 @@ static void DoUnmount(s32 chan, s32 result) {
     OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDUnmount(s32 chan) {
     CARDControl* card;
     s32 result;

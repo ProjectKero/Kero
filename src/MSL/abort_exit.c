@@ -13,9 +13,6 @@ int __atexit_curr_func;
 
 int __aborting;
 
-/**
- * @note Match: 100%
- */
 void exit(int status)
 {
     void (**dtor)(void);

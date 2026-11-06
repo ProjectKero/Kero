@@ -7,7 +7,6 @@
 /**
  * @note Address: 0x800B7C14
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * The world-space box of `actor`: its local extents moved to its position
  * and grown by `margin` on every side, as box[0] (min) and box[1] (max).

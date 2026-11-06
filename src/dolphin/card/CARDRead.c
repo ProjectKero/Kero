@@ -7,9 +7,6 @@
 // prototypes
 static void ReadCallback(s32 chan, s32 result);
 
-/**
- * @note Match: 100%
- */
 s32 __CARDSeek(CARDFileInfo* fileInfo, s32 length, s32 offset, CARDControl** pcard) {
     CARDControl* card;
     CARDDir* dir;
@@ -61,9 +58,6 @@ s32 __CARDSeek(CARDFileInfo* fileInfo, s32 length, s32 offset, CARDControl** pca
     return CARD_RESULT_READY;
 }
 
-/**
- * @note Match: 100%
- */
 static void ReadCallback(s32 chan, s32 result) {
     CARDControl* card;
     CARDCallback callback;
@@ -113,9 +107,6 @@ error:
     callback(chan, result);
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDReadAsync(CARDFileInfo* fileInfo, void* buf, s32 length, s32 offset, CARDCallback callback) {
     CARDControl* card;
     s32 result;
@@ -150,9 +141,6 @@ s32 CARDReadAsync(CARDFileInfo* fileInfo, void* buf, s32 length, s32 offset, CAR
     return result;
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDRead(CARDFileInfo* fileInfo, void* buf, s32 length, s32 offset) {
     s32 result = CARDReadAsync(fileInfo, buf, length, offset, __CARDSyncCallback);
     if (result < 0) {

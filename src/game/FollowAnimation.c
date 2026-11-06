@@ -12,7 +12,6 @@
 /**
  * @note Address: 0x8008787C
  * @note Size: 0x94
- * @note Match: 100%
  *
  * Allocates a follow motion (animation node, kind 0x1D) under `parent` that places
  * its target at the parent's position plus (x, y, z). Callers hang particle
@@ -35,7 +34,6 @@ Actor *SpawnFollowAnimation(Actor *parent, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x8008786C
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Sets the follow animation's status (extra data +0x10) to 1, waiting.
  * Called by the script native OpSetFollowAnimationWaiting.
@@ -48,7 +46,6 @@ void SetFollowAnimationWaiting(void *actor) {
 /**
  * @note Address: 0x80087868
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing; `arg` is unused. Called by OpApplyActorInitValue35.
  */
@@ -58,7 +55,6 @@ void ApplyActorInitValue35(s32 arg) {
 /**
  * @note Address: 0x80087844
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Starts the follow animation's limit timer: status 3, elapsed 0.0f, limit
  * `value`, and the `onStart`/`isClear` hooks. Called from
@@ -77,7 +73,6 @@ void StartFollowLimitTimer(Actor *ctx, f32 value, SubStateHook onStart, SubState
 /**
  * @note Address: 0x800876C4
  * @note Size: 0x180
- * @note Match: 100%
  *
  * Kind 29 of UpdateAnimationNode: puts the node at its parent's position plus
  * the state's offset (or at the offset alone with no parent), then acts on

@@ -43,7 +43,6 @@ DrawItemList g_scratchDrawItemList;
 /**
  * @note Address: 0x80078628
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Makes `actor` a type-0x2D actor tied to `target`: stores itself, the
  * target, `value` and a copy of its own position in its extra data, with
@@ -68,7 +67,6 @@ Actor *InitMeteorCrater(Actor *actor, Actor *target, f32 value) {
 /**
  * @note Address: 0x80078618
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Stores 2 values into the actor's own extra-data buffer at once - a s16
  * at +0x34 and a f32 at +0x38.
@@ -82,7 +80,6 @@ void SetMeteorCraterLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
 /**
  * @note Address: 0x8007860C
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Reads a s32 from the actor's own extra-data buffer at +0x28.
  * Called by OpGetMeteorCraterMeteor, reached only through
@@ -96,7 +93,6 @@ s32 GetMeteorCraterMeteor(Actor *actor) {
 /**
  * @note Address: 0x800785E4
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Returns 1 if the Meteor Crater `ctx`'s `radius` is at most 1.5f, else 2.
  * Called by OpGetMeteorCraterSize.
@@ -217,7 +213,6 @@ static inline void TickMeteorCraterReset(Scene *scene, Actor *actor, MeteorCrate
 /**
  * @note Address: 0x80078114
  * @note Size: 0x4D0
- * @note Match: 100%
  *
  * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
  * level player, standing (frog state 6), to come within `radius` of `meteor`: event 0 runs,
@@ -255,7 +250,6 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80077F6C
  * @note Size: 0x1A8
- * @note Match: 100%
  *
  * Sets up `actor` as a type 0x33 actor drawn by PreDrawExplosion (its callback):
  * allocates its extra data if it has none, flags it (0x10040000 set,
@@ -307,7 +301,6 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
 /**
  * @note Address: 0x80077EBC
  * @note Size: 0xB0
- * @note Match: 100%
  *
  * Makes `follower` a follower of `owner`: gives it extra data if it has
  * none (code 0x3F), stores it at +0xC0 of the owner's extra data, moves it
@@ -334,7 +327,6 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
 /**
  * @note Address: 0x80077B4C
  * @note Size: 0x370
- * @note Match: 100%
  *
  * Tick callback of a code 0x33 actor, an effect that swells, holds and fades
  * (the actor and its `linked` node). The state byte picks the stage. In 0 the
@@ -441,7 +433,6 @@ void TickExplosion(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80077AB8
  * @note Size: 0x94
- * @note Match: 100%
  *
  * A draw callback for a primitive: finds the explosion that owns `node` (a
  * Meteor Smoke, see LinkAlphaFollower), takes the primitive's draw list,
@@ -464,7 +455,6 @@ BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
 /**
  * @note Address: 0x800779CC
  * @note Size: 0xF4
- * @note Match: 100%
  *
  * A pre-draw callback of the node draw functions: takes the node's matrix at
  * extraData+0x60 as channel 6's, turns on texture coordinate generation,
@@ -497,7 +487,6 @@ BOOL PreDrawExplosion(Actor *node, void *item) {
 /**
  * @note Address: 0x80077818
  * @note Size: 0x1B4
- * @note Match: 100%
  *
  * Draw callback of a type 0x33 actor (see InitExplosion): draws the node with
  * its own matrix, depth writes off, then, if it has a linked node, gives

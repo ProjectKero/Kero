@@ -27,7 +27,6 @@
 /**
  * @note Address: 0x8013CC04
  * @note Size: 0x594
- * @note Match: 100%
  */
 int inflate_fast(bl, bd, tl, td, s, z)
 uInt bl, bd;

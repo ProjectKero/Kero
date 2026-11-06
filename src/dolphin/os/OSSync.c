@@ -23,9 +23,6 @@ entry __OSSystemCallVectorEnd
 }
 #endif
 
-/**
- * @note Match: 100%
- */
 void __OSInitSystemCall(void) {
     void* addr = (void*)OSPhysicalToCached(0xC00);
 

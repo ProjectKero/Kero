@@ -20,9 +20,6 @@ __declspec(section ".init") void* TRK_memset(void* dest, int val, size_t count)
 	return dest;
 }
 
-/**
- * @note Match: 100%
- */
 static void TRK_fill_mem(void* dest, int value, size_t length)
 {
 #define cDest ((u8*)dest)

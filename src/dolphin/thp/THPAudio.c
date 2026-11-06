@@ -1,8 +1,5 @@
 #include <dolphin/thp.h>
 
-/**
- * @note Match: 100%
- */
 u32 THPAudioDecode(s16* audioBuffer, u8* audioFrame, s32 flag)
 {
 	THPAudioRecordHeader* header;
@@ -142,9 +139,6 @@ u32 THPAudioDecode(s16* audioBuffer, u8* audioFrame, s32 flag)
 	return header->sampleSize;
 }
 
-/**
- * @note Match: 100%
- */
 static s32 __THPAudioGetNewSample(THPAudioDecodeInfo* info)
 {
 	s32 sample;
@@ -167,9 +161,6 @@ static s32 __THPAudioGetNewSample(THPAudioDecodeInfo* info)
 	return sample;
 }
 
-/**
- * @note Match: 100%
- */
 static void __THPAudioInitialize(THPAudioDecodeInfo* info, u8* ptr)
 {
 	info->encodeData    = ptr;

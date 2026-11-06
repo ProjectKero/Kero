@@ -3,7 +3,7 @@
 
 OSMutex zoneMutex;
 
-/* The zone allocator's strings are .rodata in retail. */
+/* The zone allocator's strings are read-only. */
 #pragma readonly_strings on
 
 #define ZONEID 0x3A94
@@ -32,7 +32,6 @@ static inline u8 *I_ZoneBase(s32 *size) {
 /**
  * @note Address: 0x8012822C
  * @note Size: 0xB8
- * @note Match: 100%
  *
  * Reserves a chunk of the OS memory arena (from OSGetArenaLo() upward,
  * at most 0x1800000/24MB) for a custom free-list heap, moves the OS's
@@ -40,9 +39,7 @@ static inline u8 *I_ZoneBase(s32 *size) {
  * purpose OSAlloc allocator can't also claim it, then initializes the
  * heap struct's blocklist/first-free-block circular list in place at
  * the reserved address and calls OSInitMutex on the shared heap mutex.
- * `size` is deliberately `s32`, not `u32`, despite always holding a
- * non-negative byte count - this affects MWCC's compare-instruction
- * choice and must not be "corrected" to unsigned.
+ * `size` is signed, like Doom's `int size`.
  */
 void Z_Init(void) {
     memzone_t *zone;
@@ -72,11 +69,8 @@ void Z_Init(void) {
 /**
  * @note Address: 0x80128134
  * @note Size: 0xF8
- * @note Match: 100%
  *
- * Real name: Z_Free, though real retail source calls it Z_Free
- * (per the embedded corruption string "Z_Free: freed a pointer (%08X)
- * without ZONEID\n"). `ptr` is an existing live allocation's data
+ * Doom's Z_Free. `ptr` is an existing live allocation's data
  * pointer, so `block = ptr - sizeof(memblock_t)` is its header. If
  * `block->id` isn't ZONEID, reports corruption via
  * OSReport and returns immediately without locking the mutex or
@@ -127,7 +121,6 @@ void Z_Free(void *ptr) {
 /**
  * @note Address: 0x80128028
  * @note Size: 0x10C
- * @note Match: 100%
  *
  * Doom's Z_Malloc (the heap is Doom's zone allocator with its own zone id,
  * ZONEID): allocates `request` bytes rounded up to 32. The parameter is
@@ -184,7 +177,6 @@ void *Z_Malloc(u32 request) {
 /**
  * @note Address: 0x80127D5C
  * @note Size: 0x2CC
- * @note Match: 100%
  *
  * Resizes an allocation. A big enough shrink splits the tail off in place
  * (merging it with a free successor); a small shrink changes nothing;

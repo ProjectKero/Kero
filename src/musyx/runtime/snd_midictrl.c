@@ -78,9 +78,6 @@ static u32 inpResetGlobalMIDIDirtyFlag(u8 chan, u8 midiSet, u32 flag) {
   return ret;
 }
 
-/**
- * @note Match: 100%
- */
 void inpSetGlobalMIDIDirtyFlag(u8 chan, u8 midiSet, s32 flag) {
   // clang-format off
   MUSY_ASSERT(midiSet!=SYNTH_FX_MIDISET);
@@ -89,9 +86,9 @@ void inpSetGlobalMIDIDirtyFlag(u8 chan, u8 midiSet, s32 flag) {
 }
 
 void inpSetRPNHi(u8 set, u8 channel, u8 value) {
-  u16 rpn;  // r28
-  u32 i;    // r31
-  u8 range; // r29
+  u16 rpn;
+  u32 i;
+  u8 range;
 
   rpn = (midi_ctrl[set][channel][100]) | (midi_ctrl[set][channel][101] << 8);
   switch (rpn) {
@@ -136,8 +133,8 @@ void inpSetRPNHi(u8 set, u8 channel, u8 value) {
 
 void inpSetRPNLo(u8 set, u8 channel, u8 value) {
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
-  u16 rpn; // r28
-  u32 i;   // r31
+  u16 rpn;
+  u32 i;
 
   rpn = (midi_ctrl[set][channel][100]) | (midi_ctrl[set][channel][101] << 8);
   switch (rpn) {
@@ -167,9 +164,9 @@ void inpSetRPNLo(u8 set, u8 channel, u8 value) {
 }
 
 void inpSetRPNDec(u8 set, u8 channel) {
-  u16 rpn;  // r28
-  u32 i;    // r31
-  u8 range; // r30
+  u16 rpn;
+  u32 i;
+  u8 range;
 
   rpn = (midi_ctrl[set][channel][100]) | (midi_ctrl[set][channel][101] << 8);
   switch (rpn) {
@@ -217,9 +214,9 @@ void inpSetRPNDec(u8 set, u8 channel) {
 }
 
 void inpSetRPNInc(u8 set, u8 channel) {
-  u16 rpn;  // r28
-  u32 i;    // r31
-  u8 range; // r30
+  u16 rpn;
+  u32 i;
+  u8 range;
 
   rpn = (midi_ctrl[set][channel][100]) | (midi_ctrl[set][channel][101] << 8);
   switch (rpn) {
@@ -267,9 +264,6 @@ void inpSetRPNInc(u8 set, u8 channel) {
   }
 }
 
-/**
- * @note Match: 100%
- */
 void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value) {
   u32 i;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
@@ -387,9 +381,6 @@ void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value) {
   }
 }
 
-/**
- * @note Match: 100%
- */
 void inpSetMidiCtrl14(u8 ctrl, u8 channel, u8 set, u16 value) {
 
   if (channel == 0xFF) {
@@ -434,13 +425,10 @@ static const u8 inpWarmMIDIDefaults[134] = {
 
 };
 
-/**
- * @note Match: 100%
- */
 void inpResetMidiCtrl(u8 ch, u8 set, u32 coldReset) {
-  const u8* values; // r30
-  u8* dest;         // r29
-  u32 i;            // r31
+  const u8* values;
+  u8* dest;
+  u32 i;
 
   values = (coldReset ? inpColdMIDIDefaults : inpWarmMIDIDefaults);
   dest = set != 0xFF ? midi_ctrl[set][ch] : fx_ctrl[ch];
@@ -458,9 +446,6 @@ void inpResetMidiCtrl(u8 ch, u8 set, u32 coldReset) {
   inpSetMidiLastNote(ch, set, 0xFF);
 }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetMidiCtrl(u8 ctrl, u8 channel, u8 set) {
 
   if (channel != 0xff) {
@@ -508,9 +493,6 @@ u16 inpGetMidiCtrl(u8 ctrl, u8 channel, u8 set) {
   return 0;
 }
 
-/**
- * @note Match: 100%
- */
 CHANNEL_DEFAULTS* inpGetChannelDefaults(u8 midi, u8 midiSet) {
   if (midiSet == 0xFF) {
     return &inpFXChannelDefaults[midi];
@@ -519,11 +501,8 @@ CHANNEL_DEFAULTS* inpGetChannelDefaults(u8 midi, u8 midiSet) {
   return &inpChannelDefaults[midiSet][midi];
 }
 
-/**
- * @note Match: 100%
- */
 void inpResetChannelDefaults(u8 midi, u8 midiSet) {
-  CHANNEL_DEFAULTS* channelDefaults; // r31
+  CHANNEL_DEFAULTS* channelDefaults;
   channelDefaults =
       midiSet != 0xFF ? &inpChannelDefaults[midiSet][midi] : &inpFXChannelDefaults[midi];
   channelDefaults->pbRange = 2;
@@ -536,11 +515,8 @@ void inpResetChannelDefaults(u8 midi, u8 midiSet) {
 #endif
 }
 
-/**
- * @note Match: 100%
- */
 void inpAddCtrl(CTRL_DEST* dest, u8 ctrl, s32 scale, u8 comb, u32 isVar) {
-  u8 n; // r30
+  u8 n;
   if (comb == 0) {
     dest->numSource = 0;
   }
@@ -559,12 +535,9 @@ void inpAddCtrl(CTRL_DEST* dest, u8 ctrl, s32 scale, u8 comb, u32 isVar) {
   }
 }
 
-/**
- * @note Match: 100%
- */
 void inpFXCopyCtrl(u8 ctrl, SYNTH_VOICE* dvoice, SYNTH_VOICE* svoice) {
-  u8 di; // r30
-  u8 si; // r29
+  u8 di;
+  u8 si;
   di = dvoice->id;
   si = svoice->id;
 
@@ -582,9 +555,6 @@ void inpFXCopyCtrl(u8 ctrl, SYNTH_VOICE* dvoice, SYNTH_VOICE* svoice) {
   }
 }
 
-/**
- * @note Match: 100%
- */
 void inpSetMidiLastNote(u8 midi, u8 midiSet, u8 key) {
   if (midiSet != 0xFF) {
     midi_lastNote[midiSet][midi] = key;
@@ -593,9 +563,6 @@ void inpSetMidiLastNote(u8 midi, u8 midiSet, u8 key) {
   }
 }
 
-/**
- * @note Match: 100%
- */
 u8 inpGetMidiLastNote(u8 midi, u8 midiSet) {
   if (midiSet != 0xFF) {
     return midi_lastNote[midiSet][midi];
@@ -603,17 +570,14 @@ u8 inpGetMidiLastNote(u8 midi, u8 midiSet) {
   return fx_lastNote[midi];
 }
 
-/**
- * @note Match: 100%
- */
-static u16 _GetInputValue(struct SYNTH_VOICE* svoice /* r27 */, struct CTRL_DEST* inp /* r24 */,
-                          u8 midi /* r22 */, u8 midiSet /* r23 */) {
-  u32 i;     // r26
-  u32 value; // r29
-  u8 ctrl;   // r28
-  s32 tmp;   // r31
-  s32 vtmp;  // r30
-  bool sign; // r25
+static u16 _GetInputValue(struct SYNTH_VOICE* svoice, struct CTRL_DEST* inp,
+                          u8 midi, u8 midiSet) {
+  u32 i;
+  u32 value;
+  u8 ctrl;
+  s32 tmp;
+  s32 vtmp;
+  bool sign;
 
   for (value = 0, i = 0; i < inp->numSource; ++i) {
     if (inp->source[i].combine & 0x10) {
@@ -762,72 +726,36 @@ static u16 GetGlobalInputValue(CTRL_DEST* inp, u32 dirtyMask, u8 midi, u8 midiSe
   return _GetInputValue(NULL, inp, midi, midiSet);
 }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetVolume(SYNTH_VOICE* svoice) { return GetInputValue(svoice, &svoice->inpVolume, 0x1); }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetPanning(SYNTH_VOICE* svoice) { return GetInputValue(svoice, &svoice->inpPanning, 0x2); }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetSurPanning(SYNTH_VOICE* svoice) {
   return GetInputValue(svoice, &svoice->inpSurroundPanning, 0x4);
 }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetPitchBend(SYNTH_VOICE* svoice) {
   return GetInputValue(svoice, &svoice->inpPitchBend, 0x8);
 }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetDoppler(SYNTH_VOICE* svoice) { return GetInputValue(svoice, &svoice->inpDoppler, 0x10); }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetModulation(SYNTH_VOICE* svoice) {
   return GetInputValue(svoice, &svoice->inpModulation, 0x20);
 }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetPedal(SYNTH_VOICE* svoice) { return GetInputValue(svoice, &svoice->inpPedal, 0x40); }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetPreAuxA(SYNTH_VOICE* svoice) { return GetInputValue(svoice, &svoice->inpPreAuxA, 0x100); }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetReverb(SYNTH_VOICE* svoice) { return GetInputValue(svoice, &svoice->inpReverb, 0x200); }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetPreAuxB(SYNTH_VOICE* svoice) { return GetInputValue(svoice, &svoice->inpPreAuxB, 0x400); }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetPostAuxB(SYNTH_VOICE* svoice) {
   return GetInputValue(svoice, &svoice->inpPostAuxB, 0x800);
 }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetTremolo(SYNTH_VOICE* svoice) {
   return GetInputValue(svoice, &svoice->inpTremolo, 0x1000);
 }
@@ -842,29 +770,20 @@ u16 inpGetFilterParameter(SYNTH_VOICE* svoice) {
 }
 #endif
 
-/**
- * @note Match: 100%
- */
 u16 inpGetAuxA(u8 studio, u8 index, u8 midi, u8 midiSet) {
   static u32 dirtyMask[4] = {0x80000001, 0x80000002, 0x80000004, 0x80000008};
   return GetGlobalInputValue(&inpAuxA[studio][index], dirtyMask[index], midi, midiSet);
 }
 
-/**
- * @note Match: 100%
- */
 u16 inpGetAuxB(u8 studio, u8 index, u8 midi, u8 midiSet) {
   static u32 dirtyMask[4] = {0x80000010, 0x80000020, 0x80000040, 0x80000080};
 
   return GetGlobalInputValue(&inpAuxB[studio][index], dirtyMask[index], midi, midiSet);
 }
 
-/**
- * @note Match: 100%
- */
 void inpInit(SYNTH_VOICE* svoice) {
-  u32 i; // r30
-  u32 s; // r29
+  u32 i;
+  u32 s;
 
   if (svoice != NULL) {
     svoice->inpVolume.source[0].midiCtrl = 7;
@@ -956,9 +875,6 @@ void inpSetLPFDefaultRange(u32 lowFrq, u32 highFrq) {
 }
 #endif
 
-/**
- * @note Match: 100%
- */
 u8 inpTranslateExCtrl(u8 ctrl) {
   switch (ctrl) {
   case 0x80:
@@ -991,11 +907,8 @@ u8 inpTranslateExCtrl(u8 ctrl) {
   }
   return ctrl;
 }
-/**
- * @note Match: 100%
- */
 u16 inpGetExCtrl(SYNTH_VOICE* svoice, u8 ctrl) {
-  u16 v; // r30
+  u16 v;
   switch (inpTranslateExCtrl(ctrl)) {
   case 160:
     v = (svoice->lfo[0].value << 1) + 0x2000;
@@ -1010,9 +923,6 @@ u16 inpGetExCtrl(SYNTH_VOICE* svoice, u8 ctrl) {
 
   return v;
 }
-/**
- * @note Match: 100%
- */
 void inpSetExCtrl(SYNTH_VOICE* svoice, u8 ctrl, s16 v) {
   v = v < 0 ? 0 : v > 0x3fff ? 0x3fff : v;
 

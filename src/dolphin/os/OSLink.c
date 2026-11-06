@@ -486,9 +486,6 @@ BOOL OSUnlink(OSModuleInfo* oldModule) {
     return TRUE;
 }
 
-/**
- * @note Match: 100%
- */
 void __OSModuleInit(void) {
     __OSModuleInfoList.head = __OSModuleInfoList.tail = 0;
     __OSStringTable = 0;

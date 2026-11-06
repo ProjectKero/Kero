@@ -98,9 +98,6 @@ static void DisableWriteGatherPipe(void) {
     PPCMthid2(hid2);
 }
 
-/**
- * @note Match: 100%
- */
 static GXTexRegion*__GXDefaultTexRegionCallback(const GXTexObj* t_obj, GXTexMapID id) {
     GXTexFmt fmt;
     u8 mm;
@@ -127,9 +124,6 @@ static GXTexRegion*__GXDefaultTexRegionCallback(const GXTexObj* t_obj, GXTexMapI
     }
 }
 
-/**
- * @note Match: 100%
- */
 static GXTlutRegion* __GXDefaultTlutRegionCallback(u32 idx) {
     if (idx >= 20) {
         return NULL;
@@ -143,9 +137,6 @@ static void __GXDefaultVerifyCallback(GXWarningLevel level, u32 id, const char* 
 }
 #endif
 
-/**
- * @note Match: 100%
- */
 static int __GXShutdown(BOOL final) {
     u32 reg;
     static u32 peCount;
@@ -254,14 +245,11 @@ void __GXInitRevisionBits(void) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 GXFifoObj* GXInit(void* base, u32 size) {
     static u32 resetFuncRegistered = 0;
     u32 i;
-    u32 pad;  /* for stack matching */
-    u32 pad2; /* for stack matching */
+    u32 pad;  /* Artificial: unused, kept for the stack frame layout. */
+    u32 pad2; /* Artificial: unused, kept for the stack frame layout. */
 
     OSRegisterVersion(__GXVersion);
     __GXData->inDispList = 0;
@@ -429,9 +417,6 @@ GXFifoObj* GXInit(void* base, u32 size) {
     return &FifoObj;
 }
 
-/**
- * @note Match: 100%
- */
 void __GXInitGX(void) {
     GXRenderModeObj* rmode;
     GXTexObj tex_obj;

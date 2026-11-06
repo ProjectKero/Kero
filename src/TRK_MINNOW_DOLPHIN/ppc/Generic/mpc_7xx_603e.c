@@ -4,8 +4,8 @@ asm void TRKSaveExtended1Block()
 {
 #ifdef __MWERKS__ // clang-format off
 	nofralloc
-	lis r2, gTRKCPUState@h /* 0x8044F338@h */
-	ori r2, r2, gTRKCPUState@l /* 0x8044F338@l */
+	lis r2, gTRKCPUState@h
+	ori r2, r2, gTRKCPUState@l
 	mfsr r16, 0
 	mfsr r17, 1
 	mfsr r18, 2
@@ -125,10 +125,10 @@ asm void TRKRestoreExtended1Block()
 {
 #ifdef __MWERKS__ // clang-format off
 	nofralloc
-	lis r2, gTRKCPUState@h /* 0x8044F338@h */
-	ori r2, r2, gTRKCPUState@l /* 0x8044F338@l */
-	lis r5, gTRKRestoreFlags@h /* 0x803D3238@h */
-	ori r5, r5, gTRKRestoreFlags@l /* 0x803D3238@l */
+	lis r2, gTRKCPUState@h
+	ori r2, r2, gTRKCPUState@l
+	lis r5, gTRKRestoreFlags@h
+	ori r5, r5, gTRKRestoreFlags@l
 	lbz r3, 0(r5)
 	lbz r6, 1(r5)
 	li r0, 0
@@ -242,9 +242,6 @@ lbl_8037149C:
 #endif // clang-format on
 }
 
-/**
- * @note Match: 100%
- */
 u8 TRKTargetCPUMinorType(void)
 {
 	return 0x54;

@@ -54,7 +54,6 @@ ParticleTaskKind g_particleTaskKinds[10] = {
 /**
  * @note Address: 0x80088300
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Allocates a task of particle preset `kind` (g_particleTaskKinds) with `count`
  * particles starting at `initPos`, attaches it to `bounds`, and runs the
@@ -75,7 +74,6 @@ ParticleEmitter *AllocParticleTaskFromPreset(Actor *unused, s32 kind, s32 count,
 /**
  * @note Address: 0x80088198
  * @note Size: 0x168
- * @note Match: 100%
  *
  * Called from UpdateLevelState's per-other-player visibility loop once
  * per other active/visible player whose actor has +0x10 bit 0x40 set.

@@ -2,9 +2,6 @@
 
 static DSError TRK_mainError;
 
-/**
- * @note Match: 100%
- */
 DSError TRK_main(void)
 {
 	TRK_mainError = TRKInitializeNub();

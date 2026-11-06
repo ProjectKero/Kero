@@ -64,9 +64,6 @@ const char* const kDvdFatalMessageEurope[6] = {
     },
 };
 
-/**
- * @note Match: 100%
- */
 static void ShowMessage(void) {
     const char* message;
     GXColor bg = {0x00, 0x00, 0x00, 0x00};
@@ -85,9 +82,6 @@ static void ShowMessage(void) {
     OSFatal(fg, bg, message);
 }
 
-/**
- * @note Match: 100%
- */
 int DVDSetAutoFatalMessaging(BOOL enable) {
     BOOL enabled;
     int prev;
@@ -101,9 +95,6 @@ int DVDSetAutoFatalMessaging(BOOL enable) {
     return prev;
 }
 
-/**
- * @note Match: 100%
- */
 void __DVDPrintFatalMessage(void) {
     if (FatalFunc) {
         FatalFunc();

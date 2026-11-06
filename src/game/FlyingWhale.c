@@ -34,7 +34,6 @@
 /**
  * @note Address: 0x80074248
  * @note Size: 0xA4
- * @note Match: 100%
  *
  * Allocates a Flying Whale's extra data (code 0x29) for `owner` (the actor it
  * draws and moves, which is flagged 0x8000000), sets it at `pos` and at its
@@ -67,7 +66,6 @@ Actor *InitFlyingWhale(Actor *owner, const Vec *pos) {
 /**
  * @note Address: 0x800741E8
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Appends point `point` to the gadget's pathA, with time `time`.
  */
@@ -85,7 +83,6 @@ void AppendTimedPoint(Actor *actor, Vec *point, f32 time) {
 /**
  * @note Address: 0x80074188
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Appends point `point` to the gadget's pathB, and `time` as the time of the
  * segment that ends at it (one slot before the point's index).
@@ -104,7 +101,6 @@ void AppendSecondTimedPoint(Actor *actor, Vec *point, f32 time) {
 /**
  * @note Address: 0x80074164
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Stores `radius` into the shared g_flyingWhaleRingRadii table at index
  * `ring`, and `value + 1` (truncated to a byte) into the extra data's
@@ -121,7 +117,6 @@ void SetFlyingWhaleRing(Actor *actor, s32 ring, f32 radius, s32 value) {
 /**
  * @note Address: 0x80074144
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Appends `collider` to the actor's `colliders` (indexed by the byte counter
  * `colliderCount`), then advances the counter.
@@ -149,7 +144,6 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
 /**
  * @note Address: 0x80073D8C
  * @note Size: 0x3B8
- * @note Match: 100%
  *
  * A state handler (returns 1 when the state is over) of a gadget that waits
  * for the level player. When the player is standing (pose 6), not in state
@@ -226,7 +220,6 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, Actor *unused, FlyingWhaleExtraData *
 /**
  * @note Address: 0x80073AFC
  * @note Size: 0x290
- * @note Match: 100%
  *
  * Moves the owner of a type 0x29 actor along its path for `dt` seconds:
  * copies the owner's position into its data (+0xEC), then, by the flags,
@@ -382,7 +375,6 @@ static inline void EndFlyingWhaleRun(Scene *scene, Actor *actor, FlyingWhaleExtr
 /**
  * @note Address: 0x80073530
  * @note Size: 0x5CC
- * @note Match: 100%
  *
  * Per-frame update of the Flying Whale (code 0x29, InitFlyingWhale), which waits for the
  * level's player, catches it and flings it out. 0: waiting for the player
@@ -399,11 +391,9 @@ static inline void EndFlyingWhaleRun(Scene *scene, Actor *actor, FlyingWhaleExtr
  * path (MoveFlyingWhaleOwner, which ends at state 6) and, holding the player, the
  * player is carried between the owner's attach points.
  *
- * The PS2 build calls one function per state and one for the path end
- * (EndFlyingWhaleRun). THROW stays written out here: as a helper its
- * ownerExtra and player swap registers (the oracle wants ownerExtra as a
- * reused variable's split web), and the hold-the-player tail as a helper
- * swaps two stack slots.
+ * Artificial: THROW and the hold-the-player tail are written out here rather
+ * than in helpers like the other states, kept for register allocation and
+ * the stack frame layout.
  */
 void TickFlyingWhale(Scene *scene, Actor *actor) {
     ModelExtraData *ownerExtra;

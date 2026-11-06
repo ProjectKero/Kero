@@ -46,7 +46,6 @@ static inline BOOL IsPlayerInGrabPose(Actor *player) {
 /**
  * @note Address: 0x800874A8
  * @note Size: 0x21C
- * @note Match: 100%
  *
  * Builds the path extra data of `actor` from its shape (the shape table
  * entry its shapeIndex picks): one stretch per point list of the shape, each
@@ -101,7 +100,6 @@ void BuildShapePathExtraData(Actor *actor) {
 /**
  * @note Address: 0x8008748C
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Stores the path's radius, speed and pull (PathExtraData, built just before
  * by BuildShapePathExtraData). Called from OpInitTubePath
@@ -116,7 +114,6 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 100%
  *
  * One step of the player riding `path` (TickTube): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
@@ -269,7 +266,6 @@ static inline void TryGrabPath(PathExtraData *path, Actor *player, f32 radiusSq)
 /**
  * @note Address: 0x80086A24
  * @note Size: 0x36C
- * @note Match: 100%
  *
  * The tick of ACTOR_CODE_TUBE, a path (the stretches BuildShapePathExtraData
  * made from its shape) the player can ride. While nobody is on it

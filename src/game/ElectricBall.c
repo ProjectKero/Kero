@@ -135,7 +135,6 @@ static inline void StopElectricBall(ElectricBallExtraData *extra) {
 /**
  * @note Address: 0x80057210
  * @note Size: 0x110
- * @note Match: 100%
  *
  * Makes an electric ball of `owner` (code 0x18, draw kind 5) and its shell
  * `other`, both hidden until it runs. Its
@@ -167,7 +166,6 @@ void InitElectricBall(Actor *owner, Actor *other) {
 /**
  * @note Address: 0x80057150
  * @note Size: 0xC0
- * @note Match: 100%
  *
  * Starts the electric ball `ctx` (see InitElectricBall) for `duration`
  * seconds: shows its first actor, keeps `link` (may be NULL) and moves both
@@ -204,7 +202,6 @@ void StartElectricBall(Actor *ctx, Actor *link, f32 duration) {
 /**
  * @note Address: 0x80056FC4
  * @note Size: 0x18C
- * @note Match: 100%
  *
  * Per-frame update of an electric ball (code 0x18), the crackling ball
  * around the frog; it runs in state 1. Counts its timer up by the frame time;
@@ -248,7 +245,6 @@ void TickElectricBall(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800566CC
  * @note Size: 0x8F8
- * @note Match: 100%
  *
  * Draws a shape primitive that has no vertex colors (kind 6 of the node-item
  * draw table), its triangles and then its quads, with a shimmering alpha: each
@@ -322,7 +318,6 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
 /**
  * @note Address: 0x800561B0
  * @note Size: 0x51C
- * @note Match: 100%
  *
  * Draws a shape primitive that has no vertex colors and one set of separate
  * texture coordinates (DrawShapePrimitive's SHAPE_PRIMITIVE_SEPARATE_UVS path),

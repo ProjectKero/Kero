@@ -13,9 +13,6 @@ static DVDDiskID* idTmp;
 // prototypes
 static void cb(s32 result, DVDCommandBlock* block);
 
-/**
- * @note Match: 100%
- */
 static void cb(s32 result, DVDCommandBlock* block) {
     if (result > 0) {
         switch(status) {
@@ -40,9 +37,6 @@ static void cb(s32 result, DVDCommandBlock* block) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void __fstLoad(void) {
     OSBootInfo* bootInfo;
     DVDDiskID* id;

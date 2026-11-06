@@ -29,7 +29,6 @@ TexturedRect g_timingCountdownRects[0x3] = {
 /**
  * @note Address: 0x8006E3AC
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Zeroes all 0x10 real bytes of g_timingCountdown.
  */
@@ -40,7 +39,6 @@ void ClearTimingCountdown(void) {
 /**
  * @note Address: 0x8006E37C
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Argument (`value`) is dead. Starts g_timingCountdown: enabled, 4
  * remaining, unmarked, all tick counts 0.
@@ -57,7 +55,6 @@ void StartTimingCountdown(s32 value) {
 /**
  * @note Address: 0x8006E2F4
  * @note Size: 0x88
- * @note Match: 100%
  *
  * First arg (`unused`) is dead. Sets g_timingCountdown.remaining to `remaining`; at 0
  * it also records the tick count as refTicks. Then plays one of 4 UI sound effects selected by `remaining`
@@ -88,7 +85,6 @@ void SetTimingCountdownStep(s32 unused, s32 remaining) {
 /**
  * @note Address: 0x8006E2E4
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Clears g_timingCountdown.enabled. The signature has an s32 argument (see
  * StopTimingCountdown) even though this body never reads it.
@@ -100,7 +96,6 @@ void StopTimingCountdown(s32 value) {
 /**
  * @note Address: 0x8006E288
  * @note Size: 0x5C
- * @note Match: 100%
  *
  * Returns 0 while g_gameStateIndex == GAME_STATE_ATTRACT_MODE, else 0x7fff if
  * g_timingCountdown's own +0x2 byte is 0, else the clamped (to +/-0x7fff) absolute
@@ -133,7 +128,6 @@ s32 GetTimingPressError(s32 unused) {
 /**
  * @note Address: 0x8006E1CC
  * @note Size: 0xBC
- * @note Match: 100%
  *
  * Called as `LatchTimingPress(0, 1, level)` right after
  * `AccumulateStickWiggle(0, 1, level)` by the three per-frame
@@ -178,7 +172,6 @@ void LatchTimingPress(s32 unused, s32 ticks, LevelData *level) {
 /**
  * @note Address: 0x8006DEA4
  * @note Size: 0x328
- * @note Match: 100%
  *
  * Called once per frame from the shared draw-path tail of UpdateLevelState,
  * UpdateLevelStateStrokePlay and UpdateLevelStateAttractMode, right after

@@ -109,9 +109,6 @@ asm void __TRK_set_MSR(register u32 msr) {
 }
 
 #pragma dont_inline on
-/**
- * @note Match: 100%
- */
 DSError TRKValidMemory32(const void* addr, size_t length,
                          ValidMemoryOptions readWriteable)
 {
@@ -240,9 +237,6 @@ out_loop:
 }
 
 #pragma dont_inline on
-/**
- * @note Match: 100%
- */
 DSError TRKTargetAccessMemory(void* data, u32 start, size_t* length,
                               MemoryAccessOptions accessOptions, BOOL read)
 {
@@ -299,9 +293,6 @@ DSError TRKTargetReadInstruction(void* data, u32 start)
     return error;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetAccessDefault(u32 firstRegister, u32 lastRegister,
                                TRKBuffer* b, size_t* registersLengthPtr,
                                BOOL read)
@@ -340,9 +331,6 @@ DSError TRKTargetAccessDefault(u32 firstRegister, u32 lastRegister,
     return error;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetAccessFP(u32 firstRegister, u32 lastRegister, TRKBuffer* b,
                           size_t* registersLengthPtr, BOOL read)
 {
@@ -384,9 +372,6 @@ DSError TRKTargetAccessFP(u32 firstRegister, u32 lastRegister, TRKBuffer* b,
     return error;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetAccessExtended1(u32 firstRegister, u32 lastRegister,
                                  TRKBuffer* b, size_t* registersLengthPtr,
                                  BOOL read)
@@ -434,9 +419,6 @@ DSError TRKTargetAccessExtended1(u32 firstRegister, u32 lastRegister,
     return error;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister,
                                  TRKBuffer* b, size_t* registerStorageSize,
                                  BOOL read)
@@ -493,9 +475,6 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister,
     return err;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetVersions(DSVersions* versions)
 {
     versions->kernelMajor   = 0;
@@ -505,9 +484,6 @@ DSError TRKTargetVersions(DSVersions* versions)
     return DS_NoError;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetSupportMask(u8 mask[32])
 {
     mask[0]    = 0x7a;
@@ -546,9 +522,6 @@ DSError TRKTargetSupportMask(u8 mask[32])
 }
 
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetCPUType(DSCPUType* cpuType)
 {
     cpuType->cpuMajor          = 0;
@@ -719,9 +692,6 @@ LAB_00010bb0:
 #endif // clang-format on
 }
 
-/**
- * @note Match: 100%
- */
 void TRKPostInterruptEvent(void)
 {
     NubEventType eventType;
@@ -837,9 +807,6 @@ asm void TRKInterruptHandlerEnableInterrupts(void)
 #endif // clang-format on
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetInterrupt(TRKEvent* event)
 {
     DSError error = DS_NoError;
@@ -858,9 +825,6 @@ DSError TRKTargetInterrupt(TRKEvent* event)
     return error;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetAddStopInfo(TRKBuffer* buffer)
 {
     DSError error;
@@ -888,9 +852,6 @@ DSError TRKTargetAddStopInfo(TRKBuffer* buffer)
     return error;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetAddExceptionInfo(TRKBuffer* buffer)
 {
     DSError error;
@@ -977,9 +938,6 @@ static BOOL TRKTargetCheckStep()
     return gTRKStepStatus.active;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetSingleStep(u32 count, BOOL stepOver)
 {
     DSError error = DS_NoError;
@@ -995,9 +953,6 @@ DSError TRKTargetSingleStep(u32 count, BOOL stepOver)
     return error;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetStepOutOfRange(u32 rangeStart, u32 rangeEnd, BOOL stepOver)
 {
     DSError error = DS_NoError;
@@ -1016,14 +971,8 @@ DSError TRKTargetStepOutOfRange(u32 rangeStart, u32 rangeEnd, BOOL stepOver)
     return error;
 }
 
-/**
- * @note Match: 100%
- */
 u32 TRKTargetGetPC() { return gTRKCPUState.Default.PC; }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetSupportRequest(void) {
     DSError error;
     u32 spC;
@@ -1073,9 +1022,6 @@ DSError TRKTargetSupportRequest(void) {
     return error;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTargetFlushCache(u8, void* start, void* end)
 {
     if (start < end) {
@@ -1086,22 +1032,13 @@ DSError TRKTargetFlushCache(u8, void* start, void* end)
     return DS_InvalidMemory;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL TRKTargetStopped() { return gTRKState.isStopped; }
 
-/**
- * @note Match: 100%
- */
 void TRKTargetSetStopped(unsigned int stopped)
 {
     gTRKState.isStopped = stopped;
 }
 
-/**
- * @note Match: 100%
- */
 u32 TRKTargetStop()
 {
     TRKTargetSetStopped(1);
@@ -1164,9 +1101,6 @@ DSError TRKPPCAccessPairedSingleRegister(void* srcDestPtr, u32 psr, BOOL read)
 }
 
 #pragma dont_inline on
-/**
- * @note Match: 100%
- */
 DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, BOOL read)
 {
     DSError error = DS_NoError;
@@ -1257,7 +1191,4 @@ DSError TRKPPCAccessSpecialReg(void* value, u32* access_func, BOOL read)
     return DS_NoError;
 }
 
-/**
- * @note Match: 100%
- */
 void TRKTargetSetInputPendingPtr(void* ptr) { gTRKState.inputPendingPtr = ptr; }

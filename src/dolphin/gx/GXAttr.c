@@ -94,9 +94,6 @@ static inline void SETVCDATTR(GXAttr Attr, GXAttrType Type) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetVtxDesc(GXAttr attr, GXAttrType type) {
     CHECK_GXBEGIN(264, "GXSetVtxDesc");
     CHECK_ATTRNAME(267, attr);
@@ -114,18 +111,12 @@ void GXSetVtxDesc(GXAttr attr, GXAttrType type) {
 }
 
 
-/**
- * @note Match: 100%
- */
 void __GXSetVCD(void) {
     GX_WRITE_SOME_REG4(8, 0x50, __GXData->vcdLo, -12);
     GX_WRITE_SOME_REG4(8, 0x60, __GXData->vcdHi, -12);
     __GXXfVtxSpecs();
 }
 
-/**
- * @note Match: 100%
- */
 void __GXCalculateVLim(void) {
     static u8 tbl1[] = { 0, 4, 1, 2 };
     static u8 tbl2[] = { 0, 8, 1, 2 };
@@ -178,9 +169,6 @@ void __GXCalculateVLim(void) {
 
 
 
-/**
- * @note Match: 100%
- */
 void GXClearVtxDesc(void) {
     CHECK_GXBEGIN(543, "GXClearVtxDesc");
     __GXData->vcdLo = 0;
@@ -260,9 +248,6 @@ static inline void SETVAT(u32* va, u32* vb, u32* vc, GXAttr attr, GXCompCnt cnt,
     }
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetVtxAttrFmt(GXVtxFmt vtxfmt, GXAttr attr, GXCompCnt cnt, GXCompType type, u8 frac) {
     u32* va;
     u32* vb;
@@ -286,9 +271,6 @@ void GXSetVtxAttrFmt(GXVtxFmt vtxfmt, GXAttr attr, GXCompCnt cnt, GXCompType typ
     __GXData->dirtyVAT |= (u8)(1 << (u8)vtxfmt);
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetVtxAttrFmtv(GXVtxFmt vtxfmt, const GXVtxAttrFmtList* list) {
     u32* va;
     u32* vb;
@@ -315,9 +297,6 @@ void GXSetVtxAttrFmtv(GXVtxFmt vtxfmt, const GXVtxAttrFmtList* list) {
     __GXData->dirtyVAT |= (u8)(1 << (u8)vtxfmt);
 }
 
-/**
- * @note Match: 100%
- */
 void __GXSetVAT(void) {
     u8 i;
     for (i = 0; i < 8; i++) {
@@ -357,14 +336,11 @@ static inline u8 GetFracForNrm(GXCompType type) {
 
 
 
-/**
- * @note Match: 100%
- */
 void GXSetArray(GXAttr attr, void* base_ptr, u8 stride) {
     GXAttr cpAttr;
     u32 phyAddr;
 
-    attr;  // needed to match
+    attr;  // Artificial: no-op read, kept for code generation.
 
     CHECK_GXBEGIN(963, "GXSetArray");
     if (attr == GX_VA_NBT) {
@@ -379,17 +355,11 @@ void GXSetArray(GXAttr attr, void* base_ptr, u8 stride) {
     GX_WRITE_SOME_REG3(8, cpAttr | 0xB0, stride, cpAttr - 12);
 }
 
-/**
- * @note Match: 100%
- */
 void GXInvalidateVtxCache(void) {
     CHECK_GXBEGIN(988, "GXInvalidateVtxCache");
     GX_WRITE_U8(0x48);
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetTexCoordGen2(GXTexCoordID dst_coord, GXTexGenType func, GXTexGenSrc src_param, u32 mtx, GXBool normalize, u32 pt_texmtx) {
     u32 reg = 0;
     u32 row;
@@ -494,9 +464,6 @@ void GXSetTexCoordGen2(GXTexCoordID dst_coord, GXTexGenType func, GXTexGenSrc sr
     __GXSetMatrixIndex(mtxIdAttr);
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetNumTexGens(u8 nTexGens) {
     CHECK_GXBEGIN(1172, "GXSetNumTexGens");
     SET_REG_FIELD(1174, __GXData->genMode, 4, 0, nTexGens);
@@ -504,9 +471,8 @@ void GXSetNumTexGens(u8 nTexGens) {
     __GXData->dirtyState |= 4;
 }
 
-/* The game never calls the functions below, so the linker strips them;
- * defined last so their jump tables follow the kept ones, as retail's .data
- * shows. */
+/* Artificial: the game never calls the functions below; they are defined
+ * last for the data layout. */
 void GXSetVtxDescv(const GXVtxDescList *attrPtr) {
     CHECK_GXBEGIN(306, "GXSetVtxDescv");
     CHECK_ATTRPTR(307, attrPtr);

@@ -37,7 +37,6 @@ StepTracker g_timedEventPhaseLog;
 /**
  * @note Address: 0x8005ADF4
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Thin forwarder: passes `threshold`/`id` plus the fixed `g_timedEventPhaseLog` base
  * pointer and `time` straight through to AppendTimedEventToLog.
@@ -49,7 +48,6 @@ void AppendTimedEventPhaseLogEntry(f32 time, s32 threshold, s32 id) {
 /**
  * @note Address: 0x8005ADB8
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Clears g_timedEventPhaseLogs, then resets g_timedEventPhaseLog.
  */
@@ -65,7 +63,6 @@ void ResetTimedEventPhaseLogs(void) {
 /**
  * @note Address: 0x8005AD8C
  * @note Size: 0x2C
- * @note Match: 100%
  */
 void AppendTimedEventPhase3(Actor *actor, f32 time) {
     s32 n = g_timedEventPhaseLogs.count3;
@@ -78,7 +75,6 @@ void AppendTimedEventPhase3(Actor *actor, f32 time) {
 /**
  * @note Address: 0x8005AD54
  * @note Size: 0x38
- * @note Match: 100%
  */
 void AppendTimedEventPhase0(Actor *actor, f32 time) {
     s32 n = g_timedEventPhaseLogs.counts[0];
@@ -92,7 +88,6 @@ void AppendTimedEventPhase0(Actor *actor, f32 time) {
 /**
  * @note Address: 0x8005AD1C
  * @note Size: 0x38
- * @note Match: 100%
  */
 void AppendTimedEventPhase1(Actor *actor, f32 time) {
     s32 n = g_timedEventPhaseLogs.counts[1];
@@ -106,7 +101,6 @@ void AppendTimedEventPhase1(Actor *actor, f32 time) {
 /**
  * @note Address: 0x8005ACE4
  * @note Size: 0x38
- * @note Match: 100%
  */
 void AppendTimedEventPhase2(Actor *actor, f32 time) {
     s32 n = g_timedEventPhaseLogs.counts[2];
@@ -192,7 +186,6 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
 /**
  * @note Address: 0x8005AC24
  * @note Size: 0xC0
- * @note Match: 100%
  *
  * Sets `ctx` up as a code 0x1E launcher (ChompExtraData): the actor
  * that records its phase logs, the actor itself and its position as home,
@@ -224,7 +217,6 @@ Actor *InitChomp(Actor *ctx) {
 /**
  * @note Address: 0x8005AC10
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Sets the Chomp's launch yaw, yaw spread and maximum launch speed.
  * Reached only through the script native OpSetChompLaunch, which forwards
@@ -240,7 +232,6 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 100%
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs (TimedEventPhaseLogs). By ChompState: WAITING, after
@@ -406,7 +397,6 @@ void TickChomp(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8005A3CC
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Allocates an animation node (`AllocActor(ACTOR_TYPE_ANIMATION, a, -1)`), sets its
  * extraData's own `kind` field to 0x1A, zeroes its own kind-0x1A data

@@ -23,7 +23,6 @@
 /**
  * @note Address: 0x80074958
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Makes `ctx` an ACTOR_CODE_TARGET actor (InitCtxSubtypeAndAllocExtraData),
  * sets its extra data's `state` to 4 and `table` to 0, then projects its
@@ -42,7 +41,6 @@ void InitTarget(Actor *ctx) {
 /**
  * @note Address: 0x8007494C
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Sets the target's `table` byte. Called by the script native
  * OpSetTargetTable.
@@ -55,7 +53,6 @@ void SetTargetTable(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80074920
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Appends `radius` squared to ring set 0 of g_targetRings. `unused` is unused.
  * Mode 0 of the OpAddTargetRingRadius script op.
@@ -68,7 +65,6 @@ void AddTargetRingRadius0(s32 unused, f32 radius) {
 /**
  * @note Address: 0x800748F0
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Appends `radius` squared (a ring radius) to ring set 1 of g_targetRings.
  * `unused` is unused. Mode 1 of the OpAddTargetRingRadius script op.
@@ -84,7 +80,6 @@ void AddTargetRingRadius1(s32 unused, f32 radius) {
 /**
  * @note Address: 0x800748C0
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Adds a box of half extents `halfX`/`halfZ` as entry `index` of box set
  * `table` (g_targetBoxes) and counts it. Called by the
@@ -101,7 +96,6 @@ void AddTargetBox(s32 table, s32 index, f32 halfX, f32 halfZ) {
 /**
  * @note Address: 0x8007487C
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Empties the target zone sets: the ring sets (g_targetRings) and the box
  * sets (g_targetBoxes) defined in game/Target.c.
@@ -117,7 +111,6 @@ void *g_currentActorExtra;
 /**
  * @note Address: 0x80074860
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Makes `actor` the current bonus bubble, the one a Target raises for the
  * frog it catches, and hides it until then.
@@ -132,7 +125,6 @@ void SetCurrentBonusBubble(Actor *actor) {
 /**
  * @note Address: 0x80074838
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sets the points of the current bonus bubble (SetCurrentBonusBubble).
  */
@@ -144,7 +136,6 @@ void SetCurrentBonusBubblePoints(s32 value) {
 /**
  * @note Address: 0x800747FC
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Sets the current bonus bubble's points (SetCurrentBonusBubble) and marks
  * `dest`, the Target holding it, as armed (TargetExtraData.flags bit 1).
@@ -181,7 +172,6 @@ static inline s32 IsInTargetBox(Actor *actor, Actor *player, f32 sizeX, f32 size
 /**
  * @note Address: 0x80074548
  * @note Size: 0x2B4
- * @note Match: 100%
  *
  * State 0 of a Target: with the level's player on the ground (state
  * 6), not locked out and not flagged 0x80, finds the innermost ring or box of
@@ -323,10 +313,9 @@ static inline void TickTargetReset(Scene *scene, Actor *actor, TargetExtraData *
 /**
  * @note Address: 0x800742EC
  * @note Size: 0x25C
- * @note Match: 100%
  *
- * Per-frame update of a Target (code 0x2A), one helper per state as in the
- * PS2 build. State 0 waits for a frog to
+ * Per-frame update of a Target (code 0x2A), one helper per state. State 0
+ * waits for a frog to
  * land in it (TickTargetIdle), 1 pulls the carried actor in while a timer runs, 2 lets the player go and starts the
  * actor's event, 3 waits for that event and for the player to be gone and 4
  * puts the carried actor back.

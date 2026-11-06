@@ -14,7 +14,6 @@
 /**
  * @note Address: 0x80140FF4
  * @note Size: 0x30
- * @note Match: 100%
  *
  * 4-float multiply-accumulate: `dest4 += src4 * scale`, two lanes at a
  * time. ScaleVec4 (RandomAndFloatSplitUtils.c) is the scale-only sibling.
@@ -50,7 +49,6 @@ void AddScaledVec4(register f32 *dest4, register f32 *src4, register f32 scale) 
 /**
  * @note Address: 0x80140FC4
  * @note Size: 0x30
- * @note Match: 100%
  *
  * RGBA lerp: `out4 = in4 + (end4 - in4) * t`, two lanes at a time.
  *
@@ -84,7 +82,6 @@ void LerpVec4(register f32 *out4, register f32 *in4, register f32 *end4, registe
 /**
  * @note Address: 0x80140FA0
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Component-wise multiplies a 4-float vector (2 paired-single pairs)
  * into `dst` in place: `dst[0..3] *= other[0..3]`.
@@ -116,7 +113,6 @@ void MulVec4InPlace(register f32 *dst, register const f32 *other) {
 /**
  * @note Address: 0x80140F5C
  * @note Size: 0x44
- * @note Match: 100%
  *
  * `sqrt(delta[0]^2 + delta[1]^2 + delta[2]^2)`, the 3D length, by the same
  * refined reciprocal square root as ComputeXZDistance below (the w = 1
@@ -164,7 +160,6 @@ f32 ComputeDistance3D(register f32 *delta) {
 /**
  * @note Address: 0x80140F1C
  * @note Size: 0x40
- * @note Match: 100%
  *
  * `sqrt(delta[0]^2 + delta[2]^2)` - a horizontal/XZ-plane distance
  * (`delta[1]`/y is never read). Computed via the same `x *
@@ -214,7 +209,6 @@ f32 ComputeXZDistance(register f32 *delta) {
 /**
  * @note Address: 0x80140EE0
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * `1 / sqrt(delta[0]^2 + delta[2]^2)` - the reciprocal of the
  * horizontal/XZ-plane distance (`delta[1]`/y is never read).
@@ -258,7 +252,6 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
 /**
  * @note Address: 0x80140E6C
  * @note Size: 0x74
- * @note Match: 100%
  *
  * Scales the 3-float vector at `dir` to unit length and returns its
  * original length. The length is a paired-single rsqrte plus one
@@ -278,7 +271,6 @@ f32 NormalizeVec3(Vec *v) {
 /**
  * @note Address: 0x80140DE4
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Writes `src` scaled to unit length into `dest` and returns its length.
  * The threshold is a bit-pattern test on the length (0x3089705F, about
@@ -301,7 +293,6 @@ f32 NormalizeVec3Into(Vec *dest, Vec *src) {
 /**
  * @note Address: 0x80140D50
  * @note Size: 0x94
- * @note Match: 100%
  *
  * Writes the direction from `from` to `to` into `dir` and returns the
  * distance; `dir` is normalized unless the distance is below
@@ -321,7 +312,6 @@ f32 ComputeNormalizedDelta(Vec *dir, Vec *from, Vec *to) {
 /**
  * @note Address: 0x80140CB4
  * @note Size: 0x9C
- * @note Match: 100%
  *
  * Writes the horizontal (XZ-plane) direction from `from` to `to` into
  * `dir`, with Y zeroed, normalized unless shorter than 1e-07f,
@@ -343,7 +333,6 @@ f32 ComputeNormalizedXZDelta(Vec *dir, Vec *from, Vec *to) {
 /**
  * @note Address: 0x80140C38
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * The cross product of triangle p0,p1,p2's consecutive edges, p1-p0 and
  * p2-p1, into `dst` (ComputeTriangleNormal without the normalize).
@@ -360,7 +349,6 @@ void ComputeTriangleCross(Vec *dst, Vec *p0, Vec *p1, Vec *p2) {
 /**
  * @note Address: 0x80140B4C
  * @note Size: 0xEC
- * @note Match: 100%
  *
  * Writes the normal of triangle p0,p1,p2 to `outNormal`: the cross product
  * of the consecutive edges p1-p0 and p2-p1, normalized as NormalizeVec3

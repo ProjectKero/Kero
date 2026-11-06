@@ -36,9 +36,6 @@ u32 OSGetConsoleSimulatedMemSize(void) {
 #endif
 }
 
-/**
- * @note Match: 100%
- */
 static BOOL OnReset(BOOL final) {
     if (final != FALSE) {
         __MEMRegs[8] = 0xFF;
@@ -49,9 +46,6 @@ static BOOL OnReset(BOOL final) {
 
 void (*__OSErrorTable[])(u16, OSContext*, ...);
 
-/**
- * @note Match: 100%
- */
 static void MEMIntrruptHandler(__OSInterrupt interrupt, OSContext* context) {
     u32 addr;
     u32 cause;
@@ -196,9 +190,6 @@ static asm void RealMode(register u32 addr) {
 }
 #endif
 
-/**
- * @note Match: 100%
- */
 void __OSInitMemoryProtection(void) {
 #ifndef DEBUG
     u32 padding[9];
@@ -225,7 +216,7 @@ void __OSInitMemoryProtection(void) {
 #ifdef DEBUG
     if (OSGetConsoleSimulatedMemSize() < OSGetPhysicalMemSize() && OSGetConsoleSimulatedMemSize() == 0x1800000)
 #else
-    temp = OSGetConsoleSimulatedMemSize();  // not sure how else to get the order right on retail
+    temp = OSGetConsoleSimulatedMemSize();  // Artificial: temp local, kept for instruction order.
     if (temp < OSGetPhysicalMemSize() && temp == 0x1800000)
 #endif
     {

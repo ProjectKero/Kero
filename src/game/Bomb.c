@@ -28,7 +28,6 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
 /**
  * @note Address: 0x8005B3BC
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Subtype-0x1D init. Allocates the extra-data substruct also used by
  * DisableBombHold/ResetBomb (whose reset undoes this
@@ -64,7 +63,6 @@ void InitBomb(Actor *ctx, f32 launchSpeed) {
 /**
  * @note Address: 0x8005B354
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Resets `actor`'s own extraData substruct: clears its own +0x20 byte,
  * copies its own +0x30/+0x34/+0x38 cached-scale words into `actor`'s own
@@ -101,7 +99,6 @@ void ResetBomb(Actor *actor) {
 /**
  * @note Address: 0x8005B340
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Stops the bomb from taking hold of the player: clears its "can take
  * hold" flag (0x2). No caller found yet.
@@ -215,7 +212,6 @@ static inline void TickBombLaunch(Scene *scene, Actor *actor, BombExtraData *ext
 /**
  * @note Address: 0x8005AEE8
  * @note Size: 0x458
- * @note Match: 100%
  *
  * Tick of a Bomb (actor code 0x1D, Bottle Cap #39; InitBomb; the course script runs the timing countdown around it): it takes hold of the level's player
  * when the player gets close (state 0: runs event 1, shows its linked actor,
@@ -225,7 +221,6 @@ static inline void TickBombLaunch(Scene *scene, Actor *actor, BombExtraData *ext
  * hold flag (3: runs event 7, hides itself, state 4). State 4 lets the player
  * go, aimed away from the actor at `launchSpeed` (state 5). The byte at +0x3E
  * is cleared on the way out of every state but 5.
- *
  */
 void TickBomb(Scene *scene, Actor *actor) {
     BombExtraData *extra = actor->extraData;
@@ -255,7 +250,6 @@ void TickBomb(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8005AE5C
  * @note Size: 0x8C
- * @note Match: 100%
  *
  * Makes the bomb `ctx` take hold of `source` (BOMB_STATE_GRABBED, timer 0)
  * through GrabBombTarget, as TickBomb does when the player comes close.
@@ -293,7 +287,6 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
 /**
  * @note Address: 0x8005AE28
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Sets RenderOptionCode RENDER_OPTION_TEV_COLOR0_ALIAS (0x3C, "direct
  * shorthand for RENDER_OPTION_TEV_COLOR0 - writes tevColorCache[0]",

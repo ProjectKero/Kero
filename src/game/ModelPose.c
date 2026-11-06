@@ -84,7 +84,6 @@ static inline void SetFaceFrame(ModelExtraData *extra, s32 frame) {
 /**
  * @note Address: 0x800482D4
  * @note Size: 0xB8
- * @note Match: 100%
  *
  * Sets UpdateHubPosedCharacter's character's pose. Pose 1 starts animation 5. Pose 0
  * starts the idle animation 0, or, from pose 1, queues its closing
@@ -130,7 +129,6 @@ static inline void StartWalkPose(Actor *actor, ModelExtraData *extra) {
 /**
  * @note Address: 0x80047FB8
  * @note Size: 0x31C
- * @note Match: 100%
  *
  * Pose 0 of UpdateHubPosedCharacter's character: idle (animation 0) until
  * `walkRequest` turns positive, then walks (1, then the loop 2) until it
@@ -191,7 +189,6 @@ void UpdateHubCharacterWalkPose(Actor *actor, ModelExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x80047DA8
  * @note Size: 0x210
- * @note Match: 100%
  *
  * Update for the hub character posed by SetHubCharacterPose. Pose 0 walks
  * (UpdateHubCharacterWalkPose). Pose 1 plays animation 5, then loops 7, now and then
@@ -248,7 +245,7 @@ void UpdateHubPosedCharacter(Actor *actor, ModelExtraData *extra, f32 dt) {
             frame = 1;
             break;
         }
-        /* Inline copy of SetFaceFrame: calling it changes this function's code. */
+        /* Artificial: SetFaceFrame written out, kept for code generation. */
         {
             ParsedBlobHeader *link = extra->link;
             DrawItemList *face = GetTextureCacheSlot(g_renderState.texBindingCache, link->recordTable[5]->firstPrimitive.textureId);
@@ -264,7 +261,6 @@ void UpdateHubPosedCharacter(Actor *actor, ModelExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x80047A30
  * @note Size: 0x378
- * @note Match: 100%
  *
  * Walks after the world hub's first model (WorldHubState.models[0]):
  * idle (animation 0) until it is 1.5 away, then starts walking
@@ -326,7 +322,6 @@ void FollowWorldHubLeader(Actor *actor, ModelExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x80047A00
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Update for the hub character that follows the world hub's first
  * model: in pose 0 it walks after it (FollowWorldHubLeader).
@@ -342,7 +337,6 @@ void UpdateHubFollower(Actor *actor, ModelExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x800478EC
  * @note Size: 0x114
- * @note Match: 100%
  *
  * Sets `actor`'s pose, queueing the animation it starts with (and, for
  * the idle variations, a random loop count); poses 10 and 11 switch
@@ -390,7 +384,6 @@ void SetActorPose(Actor *actor, s32 pose) {
 /**
  * @note Address: 0x80047750
  * @note Size: 0x19C
- * @note Match: 100%
  *
  * Idle poses 6-9: each idle variation (animations 8-15) runs its
  * start, loops `poseRepeats` times and ends, then the slot returns to the
@@ -450,7 +443,6 @@ void UpdatePoseIdleLoops(Actor *actor, ModelExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x8004769C
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Advances a posed render slot one frame.
  */

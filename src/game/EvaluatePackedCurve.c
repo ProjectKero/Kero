@@ -7,7 +7,6 @@
 /**
  * @note Address: 0x800A4B30
  * @note Size: 0x17C
- * @note Match: 100%
  *
  * Evaluates a single-value curve given as up to 16 packed keys `seconds`
  * into its animation, expanding the keys into a CurveChannel on the stack

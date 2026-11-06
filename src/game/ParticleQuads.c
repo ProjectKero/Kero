@@ -50,7 +50,6 @@ static inline void DrawParticleQuad(f32 (*quad)[3], u8 *color) {
 /**
  * @note Address: 0x80055D38
  * @note Size: 0x478
- * @note Match: 100%
  *
  * Draw callback of a ParticleEmitter whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
@@ -157,7 +156,6 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x80055CF8
  * @note Size: 0x40
- * @note Match: 100%
  *
  * The pool's callback (FillBurstPoolFromShape installs it): gives the pool's owner
  * the bounds of the shape the pool was filled from. Always returns 0.
@@ -171,7 +169,6 @@ s32 SetBurstPoolOwnerExtents(BurstPool *pool) {
 /**
  * @note Address: 0x80055B60
  * @note Size: 0x198
- * @note Match: 100%
  *
  * Fills the pool `table[index]` (a BurstPool) from the shape of `actor` (its
  * shape table entry), when that shape has bit 0 of its flags set: one
@@ -227,7 +224,6 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
 /**
  * @note Address: 0x800556EC
  * @note Size: 0x474
- * @note Match: 100%
  *
  * Draw callback of a ParticleEmitter whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
@@ -329,7 +325,6 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x80055290
  * @note Size: 0x45C
- * @note Match: 100%
  *
  * Draw callback of a ParticleEmitter whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and

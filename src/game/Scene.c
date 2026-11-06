@@ -116,7 +116,6 @@ static void InitSceneView(SceneView *view);
 /**
  * @note Address: 0x800AD8F8
  * @note Size: 0x26C
- * @note Match: 100%
  *
  * The scene's constructor (MainLoop stores the result in g_scene). Each
  * owned table it allocates is the one ResetScene empties:
@@ -178,7 +177,6 @@ Scene *InitScene(void) {
 /**
  * @note Address: 0x800AD6DC
  * @note Size: 0x21C
- * @note Match: 100%
  *
  * Returns `scene` to a clean baseline; every top-level game state's exit
  * routine calls it on g_scene. Frees the queued spawn lists' resources,
@@ -235,7 +233,6 @@ void ResetScene(Scene *scene) {
 /**
  * @note Address: 0x800AD458
  * @note Size: 0x284
- * @note Match: 100%
  *
  * Loads a state's scene from `path` (a g_stateAssetTable entry):
  * 1) Clears the scene's spawn queues and resolves the course data into
@@ -359,7 +356,6 @@ static void InitSceneView(SceneView *view) {
 /**
  * @note Address: 0x800AD1C4
  * @note Size: 0x294
- * @note Match: 100%
  *
  * Walks the sibling chain `node` and the enabled branches below it, moving
  * each type-3 liquid node (ACTOR_FLAG_LIQUID) onto the scene's detachedLiquids list and each
@@ -401,7 +397,6 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
 /**
  * @note Address: 0x800AD144
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Advances the scene by one frame of `dt`: event records, the sound
  * listener, the node tree's tick handlers, the views and the spawn records.
@@ -424,7 +419,6 @@ void TickSceneFrame(Scene *scene, f32 dt) {
 /**
  * @note Address: 0x800ACD78
  * @note Size: 0x3CC
- * @note Match: 100%
  *
  * Draws the scene through its active view. If the scene has a focus node
  * whose box is not fully outside the view, first points the view's focus
@@ -529,7 +523,6 @@ void DrawSceneFrame(Scene *scene) {
 /**
  * @note Address: 0x800ACA70
  * @note Size: 0x308
- * @note Match: 100%
  *
  * Draws the scene as reflected in `plane`: loads the projection, rebuilds
  * the view matrix with the reflection applied and flips the winding, draws
@@ -604,7 +597,6 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
 /**
  * @note Address: 0x800AC740
  * @note Size: 0x330
- * @note Match: 100%
  *
  * Draws the node tree starting at the sibling chain `node`, dispatching on
  * each node's type: branches are culled against the view planes
@@ -696,7 +688,6 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
 /**
  * @note Address: 0x800AC1A8
  * @note Size: 0x598
- * @note Match: 100%
  *
  * Draws `parent`'s child chain with `parentMtx`, descending into visible
  * branch nodes with their matrices concatenated onto it.
@@ -736,7 +727,6 @@ void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) 
 /**
  * @note Address: 0x800AC024
  * @note Size: 0x184
- * @note Match: 100%
  *
  * Draws the nodes DrawRenderTree deferred (the list starting at `node`,
  * linked through listNext).
@@ -796,10 +786,8 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
 /**
  * @note Address: 0x800ABFE0
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Forwards its own 2nd/3rd arguments (`msfPath`, `name`) to AllocActorFromKey(msfPath, name)
- * (AllocActorFromKey, part of the separate 0x800B1E40-0x800B7B3C cluster),
  * and on a non-NULL result calls SwitchAnimChannel(result, 0) - the same
  * finishing call used by InitActorFromTemplate/HoldModelPose (game/ActorWalker.c). Own 1st
  * argument is dead (never read).
@@ -816,7 +804,6 @@ Actor *SpawnSceneModel(Scene *unused, char **msfPath, char *name) {
 /**
  * @note Address: 0x800ABF8C
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Resets Scene widget slot `index` (the 0x3A0-byte widgets[] array
  * at +0x70): sets the widget's +0x2F2 u16 to 0xFFFF, calls
@@ -832,7 +819,6 @@ SceneView *ActivateSceneView(Scene *scene, s32 index) {
 /**
  * @note Address: 0x800ABF1C
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Starts scene view `index` for the actor `owner`: the view remembers the
  * actor's render slot, takes a copy of the active view's camera (or, when
@@ -852,7 +838,6 @@ SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera)
 /**
  * @note Address: 0x800ABE98
  * @note Size: 0x84
- * @note Match: 100%
  *
  * If the active view belongs to `actor` (its remembered render slot is the
  * actor's), hands it over to view `index`, copying the camera across first
@@ -875,7 +860,6 @@ SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCame
 /**
  * @note Address: 0x800ABE58
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Copies scene view `srcSlot` over scene view `destSlot`.
  */
@@ -886,7 +870,6 @@ void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot) {
 /**
  * @note Address: 0x800ABE0C
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * The lowest bottom (pos.y + extentMin.y) of the actors on the
  * `g_scene->detachedTableNodes` list and of the collision tree root
@@ -917,7 +900,6 @@ f32 FindLowestNodeBottom(void) {
 /**
  * @note Address: 0x800ABDD4
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Copies the sky dome's position into `out` and returns TRUE, or returns
  * FALSE and leaves `out` alone when the scene has no sky dome. Getter

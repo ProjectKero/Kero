@@ -2,9 +2,6 @@
 
 #include "__card.h"
 
-/**
- * @note Match: 100%
- */
 s32 CARDRenameAsync(s32 chan, const char* old, const char* new, CARDCallback callback) {
     CARDControl* card;
     CARDDir* dir;
@@ -64,9 +61,6 @@ s32 CARDRenameAsync(s32 chan, const char* old, const char* new, CARDCallback cal
     return result;
 }
 
-/**
- * @note Match: 100%
- */
 s32 CARDRename(s32 chan, const char* old, const char* new) {
 	s32 result = CARDRenameAsync(chan, old, new, __CARDSyncCallback);
 	if (result < 0)

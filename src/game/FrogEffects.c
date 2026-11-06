@@ -43,7 +43,6 @@ static void InitSmokePuffPool(ParticleEmitter *task, Actor *node);
 /**
  * @note Address: 0x80050788
  * @note Size: 0x378
- * @note Match: 100%
  *
  * Builds the level's effects node for the frog: a particle actor whose four
  * particle items (its `particleTasks`) are pools allocated as tasks. The
@@ -94,7 +93,6 @@ Actor *SpawnFrogEffectsNode(void) {
 /**
  * @note Address: 0x800505F4
  * @note Size: 0x194
- * @note Match: 100%
  *
  * Steps every live particle of `pool` (age not negative) by `dt` seconds:
  * ages it (retiring it with age -1 once it reaches its lifetime), grows its
@@ -182,7 +180,6 @@ static void InitRipplePool(RipplePool *light, Actor *node) {
 /**
  * @note Address: 0x80050470
  * @note Size: 0x184
- * @note Match: 100%
  *
  * Spawns a water ripple at the position `v` points to (a point on the
  * liquid surface): finds the first free slot of
@@ -226,7 +223,6 @@ BOOL SpawnRipple(f32 *v) {
 /**
  * @note Address: 0x8004FEB8
  * @note Size: 0x5B8
- * @note Match: 100%
  *
  * Draw callback of a RipplePool: each live ripple is a quad in its own color,
  * `size` either side of its position, lying flat in the world (turned by
@@ -371,7 +367,6 @@ static void InitSplashPool(ParticleEmitter *task, Actor *node) {
 /**
  * @note Address: 0x8004FE78
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Tick of the effects node's splash task: while its `timer` is positive,
  * counts it down by `dt`; once it runs out, flags the task (bit 0x4) and
@@ -396,7 +391,6 @@ s32 TickSplash(ParticleEmitter *task, f32 dt) {
 /**
  * @note Address: 0x8004FC60
  * @note Size: 0x218
- * @note Match: 100%
  *
  * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
  * `rowIndex` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
@@ -448,7 +442,6 @@ void DrawRingStrip(s32 rowIndex, s32 color, f32 outer, f32 inner, f32 height, f3
 /**
  * @note Address: 0x8004FA60
  * @note Size: 0x200
- * @note Match: 100%
  *
  * The draw handler of a particle item that fades out over its last moments:
  * while the item's timer (+0x44) is positive, it takes the elapsed share of
@@ -513,7 +506,6 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8004FA08
  * @note Size: 0x58
- * @note Match: 100%
  *
  * If the level's effectsNode exists, starts its splash task (particleTasks[1])
  * at `actor`'s position: timer 0.75f, emitAccum 0, bit 0x4 of its flags
@@ -566,7 +558,6 @@ static void InitDustCloudPool(ParticleEmitter *task, Actor *node) {
 /**
  * @note Address: 0x8004F99C
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * Tick of the effects node's dust cloud task (`task`, `dt` the frame time).
  * While its countdown at +0x44 runs (an effect start such as
@@ -603,7 +594,6 @@ s32 TickDustCloud(ParticleEmitter *task, f32 dt) {
 /**
  * @note Address: 0x8004F950
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Lerps `particle`'s velocity toward a quarter of itself by `t`, in place
  * (LerpVec3). `unused` is unused. Always returns 1.
@@ -621,7 +611,6 @@ s32 PullDustCloudParticles(void *unused, void *particle, f32 t) {
 /**
  * @note Address: 0x8004F8B4
  * @note Size: 0x9C
- * @note Match: 100%
  *
  * Like StartDustCloud, but at `pos` with an optional `actor`: if the
  * level's effectsNode exists, starts its dust cloud task (particleTasks[2]) at
@@ -674,7 +663,6 @@ s32 StartDustCloudAt(void *pos, void *actor, f32 duration) {
 /**
  * @note Address: 0x8004F884
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Whether the level effects node's dust cloud (its third particle item) is still
  * running.
@@ -692,7 +680,6 @@ s32 IsDustCloudActive(void) {
 /**
  * @note Address: 0x8004F858
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Stops the level effects node's dust cloud (its third particle item), unless it is
  * already stopped.
@@ -713,7 +700,6 @@ void StopDustCloud(void) {
 /**
  * @note Address: 0x8004F7E4
  * @note Size: 0x74
- * @note Match: 100%
  *
  * If the level's effectsNode exists, starts its dust cloud task (particleTasks[2])
  * at `actor`'s position for `duration` seconds, following `actor`:
@@ -755,7 +741,6 @@ s32 StartDustCloud(Actor *actor, f32 duration) {
 /**
  * @note Address: 0x8004F73C
  * @note Size: 0xA8
- * @note Match: 100%
  *
  * Tick of the effects node's smoke puff task: like TickDustCloud, and while
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
@@ -787,7 +772,6 @@ s32 TickSmokePuffs(ParticleEmitter *task, f32 dt) {
 /**
  * @note Address: 0x8004F704
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Over the last fifth of a particle's life, fades its alpha (color[3])
  * from 1 to 0. Always returns 1.
@@ -831,7 +815,6 @@ static void InitSmokePuffPool(ParticleEmitter *task, Actor *node) {
 /**
  * @note Address: 0x8004F6A4
  * @note Size: 0x60
- * @note Match: 100%
  *
  * If the level's effectsNode exists, starts its burst task (particleTasks[3])
  * at `pos` for `duration` seconds: emitAccum 0, cone 180, bit 0x4 of its
@@ -867,7 +850,6 @@ s32 StartSmokePuffs(void *pos, s32 follow, f32 duration) {
 /**
  * @note Address: 0x8004F678
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * If the level's effectsNode exists, stops its burst task (particleTasks[3])
  * by setting PARTICLE_TASK_PAUSED, unless it is already set.

@@ -30,7 +30,6 @@ static inline void SetShapeVertexArrays(u8 *vertices, u8 stride) {
 /**
  * @note Address: 0x80059F58
  * @note Size: 0x3D4
- * @note Match: 100%
  *
  * DrawShapePrimitive without the reflection centering, for a node whose
  * extra data has a non-zero byte at +0x28: instead of binding the
@@ -122,7 +121,6 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
 /**
  * @note Address: 0x80059F54
  * @note Size: 0x4
- * @note Match: 100%
  *
  * No-op stub.
  */

@@ -9,7 +9,6 @@
 /**
  * @note Address: 0x801397D0
  * @note Size: 0x454
- * @note Match: 100%
  *
  * Writes `channel`'s first `valueCount` values at `frame` to `out`,
  * holding the first and last keys outside their range. Between two keys
@@ -88,7 +87,6 @@ void EvaluateCurveChannel(CurveChannel *channel, s32 valueCount, f32 *out, f32 f
 /**
  * @note Address: 0x801396C0
  * @note Size: 0x110
- * @note Match: 100%
  *
  * Replaces `channel`'s keys with a heap copy of `resource`'s, or empties
  * the channel for a NULL resource (or a failed allocation).

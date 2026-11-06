@@ -210,7 +210,6 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
 /**
  * @note Address: 0x8000D284
  * @note Size: 0x240
- * @note Match: 100%
  *
  * Game state 2 (Champion mode)'s `init`: resets per-level state, allocates
  * and zeroes the 0x86B0-byte `g_levelData` blob, copies the course index
@@ -300,7 +299,6 @@ void InitLevelState(void) {
 /**
  * @note Address: 0x8000D050
  * @note Size: 0x234
- * @note Match: 100%
  *
  * The champion level state's setup once its scene has loaded (called by the
  * results banner sequencer when the load thread finishes): builds the
@@ -359,7 +357,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     scene->activeView->status = SCENE_VIEW_ORBIT_FOLLOW;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
     level->landingViewHeight = 25.0f;
-    /* Inline copy of StartCourseEvent: calling it changes this function's code. */
+    /* Artificial: StartCourseEvent written out, kept for code generation. */
     if (g_resolvedCourseHandle.courseEventId != 0) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
     }
@@ -374,7 +372,6 @@ void FinishChampionLevelLoad(LevelData *level) {
 /**
  * @note Address: 0x8000CDA8
  * @note Size: 0x2A8
- * @note Match: 100%
  *
  * Game state 2 (Champion mode)'s `exit`. Copies each player's score,
  * distances, counts and stocked items into g_levelTransitionParams.players,
@@ -530,7 +527,6 @@ static inline void DrawPlayerMarkers(LevelData *level) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 100%
  *
  * Champion mode's game-state update. For each elapsed frame it refreshes
  * the four pads (pad 0 reuses the frame's g_padStatus on the first
@@ -795,12 +791,11 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done);
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 100%
- * @note The locals' declaration order sets their virtual register numbers,
- *       and so which saved register each gets; the slot colour is read
- *       through three byte pointers set up before the loop, and the retry
- *       flag of the inlined FitShotToTarget lives here (`done`), so all three
- *       colour with retail.
+ *
+ * Artificial: the locals' declaration order, the slot colour read through
+ * three byte pointers set up before the loop, and the retry flag of the
+ * inlined FitShotToTarget living here (`done`), kept for register
+ * allocation.
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
@@ -894,7 +889,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 level->flags |= LEVEL_FLAG_LAUNCH_BOOST;
                 slotRec->launchBoostPending = 0U;
             }
-            /* Inline copy of StartCourseEvent: calling it changes this function's code. */
+            /* Artificial: StartCourseEvent written out, kept for code generation. */
             if (g_resolvedCourseHandle.courseEventId != 0) {
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, COURSE_EVENT_START, level->turnsTaken);
             }
@@ -949,7 +944,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             colorIndex = level->roundsSinceFinish;
             if (g_actorTable[6] != NULL) {
                 Actor *entry = g_actorTable[6];
-                /* Inline copy of GetActorShape: calling it changes this function's code. */
+                /* Artificial: GetActorShape written out, kept for code generation. */
                 shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
 
                 prim = &shape->firstPrimitive;
@@ -1078,7 +1073,6 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000B680
  * @note Size: 0x47C
- * @note Match: 100%
  *
  * Places the player's frog parts (parts[0..2]) at the launcher `child`.
  * The frog takes `child`'s basis, and so does `childB` if given, which is
@@ -1190,7 +1184,6 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 /**
  * @note Address: 0x8000B67C
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Empty hook UpdateLevelStateStrokePlay calls for each pad right after
  * reading it.
@@ -1201,7 +1194,6 @@ void OnLevelPadRead(PadSlot *pad) {
 /**
  * @note Address: 0x8000B678
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Empty hook UpdateLevelStateStrokePlay calls for each player's pad every
  * level tick.
@@ -1225,7 +1217,6 @@ static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 100%
  *
  * Champion state 1, aiming: the active player steers the shot before
  * arming the throw-power meter (state 2, UpdateChampionPowerPhase) and
@@ -1458,7 +1449,6 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000AB0C
  * @note Size: 0x138
- * @note Match: 100%
  *
  * Champion state 2, the power meter: a bar that moves by itself until a
  * button stops it.
@@ -1523,7 +1513,6 @@ static inline void UpdateTargetDistance(LevelData *level, Vec *pos) {
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 100%
  *
  * Champion state 3, the throw. On its first frame it saves the frog's
  * pose (swingStartPos/Rot), follows the frog with the camera and resolves
@@ -1582,8 +1571,6 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 threshold = 0.95f;
             }
 
-            /* Both `>=` comparisons compile as `fcmpo` + `cror eq,gt,eq`
-             * (0x8000A2E8/0x8000A2F4). */
             if ((level->sweep.speed >= level->sweep.maxSpeed) &&
                 (level->shot.power >= threshold)) {
                 /* THE REAL "POWERED-UP" POWER THRESHOLD: power >= 0.98
@@ -1851,7 +1838,6 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009F24
  * @note Size: 0x1E8
- * @note Match: 100%
  *
  * Champion state 4, the wait after a throw. Without a pad (a CPU player)
  * a press on any player's pad counts. A press, level flag 0x800, or more
@@ -1916,7 +1902,6 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
- * @note Match: 100%
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active
@@ -2195,7 +2180,6 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
 /**
  * @note Address: 0x8000942C
  * @note Size: 0x238
- * @note Match: 100%
  *
  * Aims the actor of the level's current player along the sweep's heading: it
  * becomes its third basis row, the first is that crossed with the second and
@@ -2247,7 +2231,6 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
 /**
  * @note Address: 0x8000922C
  * @note Size: 0x200
- * @note Match: 100%
  *
  * The scene-load callback of the course level state: the same pick as
  * PickAttractModeKinds (game/AttractMode.c) - the kind and sub-kind at
@@ -2263,7 +2246,6 @@ void PickCourseKinds(void) {
 /**
  * @note Address: 0x80008FAC
  * @note Size: 0x280
- * @note Match: 100%
  *
  * Turns player `playerIndex` to face the level's target (ctx+0x2DC, at the
  * frog's own height): the frog gets the look-at rotation and
@@ -2302,7 +2284,6 @@ void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
 /**
  * @note Address: 0x80008E08
  * @note Size: 0x1A4
- * @note Match: 100%
  *
  * The callback of the popup kind used by the Champion dialog and the world
  * hub pause menu (InitPadTriggerPopupRecord with kind 0x10). Op 2 (update)
@@ -2352,7 +2333,6 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
 /**
  * @note Address: 0x80008C5C
  * @note Size: 0x1AC
- * @note Match: 100%
  *
  * Champion state 5, the pause dialog. On its first frame it opens a pad
  * trigger popup with the two lines of g_pauseMenuPrompts for the language
@@ -2418,7 +2398,6 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80008A8C
  * @note Size: 0x1D0
- * @note Match: 100%
  *
  * `g_championStateHandlers`'s own state 6 - Champion mode's OWN version of
  * UpdateAttractModeCameraPhase's own Attract Mode sibling (same overall shape: state 0
@@ -2554,7 +2533,6 @@ static s32 FlyIntroCurve(LevelData *level, SceneView *view);
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 100%
  *
  * LEVEL_PHASE_FLYOVER: the camera flies over the hole before the first
  * turn. Its steps (`phaseStep`) all end early when any player's pad holds
@@ -2685,7 +2663,6 @@ s32 UpdateChampionFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800085E0
  * @note Size: 0x104
- * @note Match: 100%
  *
  * LEVEL_PHASE_COMPLETION: the course is complete. Step 0 (`phaseStep`)
  * records the active player's finish (RecordPlayerTurn), sets overlayMode
@@ -2720,7 +2697,6 @@ s32 UpdateChampionCompletionPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800085AC
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Transitions g_levelData's own leading state byte (+0x0) to `newState`:
  * no-op if `newState` is negative, and no-op if it already equals the
@@ -2756,7 +2732,6 @@ void SetLevelSubState(s32 newState) {
 /**
  * @note Address: 0x80008058
  * @note Size: 0x554
- * @note Match: 100%
  *
  * Sets up player `playerIndex` of a golf level from its transition-params
  * entry: copies the character's stats and the frog preset into the
@@ -2864,7 +2839,6 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
 /**
  * @note Address: 0x80007D50
  * @note Size: 0x308
- * @note Match: 100%
  *
  * Spawns the gimmick model attached to `player`'s model of `kind` (10: g_tanb,
  * 13/14: g_poch, both into parts[1]; 20: g_tanr into parts[2]) at the
@@ -2913,7 +2887,6 @@ Actor *SpawnAttachedGimmickModels(PlayerState *player, s32 kind) {
 /**
  * @note Address: 0x80007C20
  * @note Size: 0x130
- * @note Match: 100%
  *
  * Turns the level's slot-7 render slot to a random heading: a turn about Y
  * of up to half a circle either way (pi * (2 * random - 1)). The third row
@@ -2955,7 +2928,6 @@ void RandomizeWind(LevelData *level) {
 /**
  * @note Address: 0x80007B88
  * @note Size: 0x98
- * @note Match: 100%
  *
  * Draws a marker billboard over every other player still in play (active,
  * not finished, frog flag 0x40 set). `scene` is not read.
@@ -2986,7 +2958,6 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
 /**
  * @note Address: 0x80007774
  * @note Size: 0x414
- * @note Match: 100%
  *
  * Called from `UpdateLevelState`'s draw path as part of the camera-
  * relative UI billboard rect group (`GetViewportRect`/
@@ -3102,7 +3073,6 @@ void DrawDebugHighlightRect(ViewportRect *rect, SceneView *actorObj, f32 x0, f32
 /**
  * @note Address: 0x80007700
  * @note Size: 0x74
- * @note Match: 100%
  *
  * Builds an identity matrix, overwrites its [2][0] element with a float read
  * from g_levelData+0x860C, and installs it as channel 6's matrix via
@@ -3127,7 +3097,6 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
 /**
  * @note Address: 0x8000759C
  * @note Size: 0x164
- * @note Match: 100%
  *
  * Draws the camera-target actor (render slot 8) as a small billboard in the
  * corner of the screen once `ctx->0x2F4` has reached 0.1. It places the actor
@@ -3174,7 +3143,6 @@ void DrawCameraTargetBillboard(LevelData *level, Scene *scene) {
 /**
  * @note Address: 0x80007564
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Marks the active player finished and appends them to the finish order.
  */
@@ -3189,7 +3157,6 @@ void RecordPlayerTurn(void) {
 /**
  * @note Address: 0x80007420
  * @note Size: 0x144
- * @note Match: 100%
  *
  * Adds the pose of `actor` to the level's snapshot ring (64 entries) when it
  * is the level's player: SaveActorSnapshot's body written into the entry at
@@ -3238,7 +3205,6 @@ void PushActorSnapshot(Actor *actor, ModelExtraData *extra) {
 /**
  * @note Address: 0x80007310
  * @note Size: 0x110
- * @note Match: 100%
  *
  * Records the actor's pose in `snapshot`; RestoreActorSnapshot's inverse. The
  * basis goes through a matrix whose columns are the actor's basis rows.
@@ -3275,7 +3241,6 @@ void SaveActorSnapshot(ActorSnapshot *snapshot, Actor *actor, ModelExtraData *ex
 /**
  * @note Address: 0x800071FC
  * @note Size: 0x114
- * @note Match: 100%
  *
  * Puts the actor back as `snapshot` recorded it: the render slot's pose,
  * animation, flags and root motion (posing the skeleton at the restored
@@ -3300,7 +3265,6 @@ void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, ModelExtraData 
 /**
  * @note Address: 0x800071AC
  * @note Size: 0x50
- * @note Match: 100%
  *
  * Moves the snapshot ring's tail to `steps` entries (at most snapshotCount)
  * behind its head, so AllocSnapshotRingSlot gives back the pose from `steps`
@@ -3334,14 +3298,13 @@ s32 RewindSnapshotRing(s32 steps) {
 /**
  * @note Address: 0x8000716C
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Takes back the snapshot at snapshotTail and advances it, or returns NULL
  * if there is no ring or the tail has caught up with snapshotHead.
  *
- * The ring pointer comes from its own `static inline` helper, and
- * `g_levelData` is read into `level` right before the `ring != NULL` check;
- * the match needs both.
+ * Artificial: the ring pointer's own `static inline` helper, and reading
+ * `g_levelData` into `level` right before the `ring != NULL` check, kept for
+ * code generation.
  */
 ActorSnapshot *AllocSnapshotRingSlot(void) {
     LevelData *level;
@@ -3364,7 +3327,6 @@ ActorSnapshot *AllocSnapshotRingSlot(void) {
 /**
  * @note Address: 0x80006F3C
  * @note Size: 0x204
- * @note Match: 100%
  *
  * The direction the active player's stick points in the world, flat on the
  * ground: takes the player's pad slot (the one that player record's
@@ -3436,7 +3398,6 @@ s32 GetStickWorldDirection(Vec *out) {
 /**
  * @note Address: 0x80006AA4
  * @note Size: 0x498
- * @note Match: 100%
  *
  * Uses stocked item `kind` (1-18, the g_activeStockedItemTable order: 1 Frog-Fuel
  * ... 6 FlyDar, 11 Fly-Bye ...) on the active player's frog; returns 1 when it
@@ -3602,7 +3563,6 @@ s32 UseStockedItem(s32 kind) {
 /**
  * @note Address: 0x80006A7C
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Ends stocked item `id` if it is the active one (g_levelData->activeItem,
  * set by UseStockedItem): sets it to -1 and returns 1; otherwise returns 0.
@@ -3619,7 +3579,6 @@ s32 CancelActiveItem(s32 id) {
 /**
  * @note Address: 0x80006A30
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Adds `delta` to the active player's counts[index], unless the sum
  * would pass 0xFFFF; an index outside [0, 3) does nothing.
@@ -3645,7 +3604,6 @@ void AddPlayerSlotCounterDelta(s32 index, s32 delta) {
 /**
  * @note Address: 0x800069F4
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Adds `delta` to the active player's distances[index]; an index outside
  * [0, 2) does nothing.
@@ -3666,7 +3624,6 @@ void AddPlayerSlotFloatDelta(s32 index, f32 delta) {
 /**
  * @note Address: 0x80006888
  * @note Size: 0x16C
- * @note Match: 100%
  *
  * A getter over the level data for the event scripts: `kind` picks the
  * value (0-19) and `player` is the player index some of them read.
@@ -3744,7 +3701,6 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
 /**
  * @note Address: 0x8000684C
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Counts a frame the player's frog spends below the course's out-of-bounds
  * height (DispatchFrogMovementState checks it per course); on the third,
@@ -3773,7 +3729,6 @@ void CountFrogOutOfBoundsFrame(void) {
 /**
  * @note Address: 0x800065CC
  * @note Size: 0x284
- * @note Match: 100%
  *
  * Points the active player's aim at `target`: the point is kept as
  * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,
@@ -3796,7 +3751,6 @@ void PointAimAt(Vec *target) {
 /**
  * @note Address: 0x80006414
  * @note Size: 0x1B8
- * @note Match: 100%
  *
  * Swaps `newFrog` in as the active player's frog and returns the old one.
  * The new frog takes the old one's position and orientation, and the
@@ -3852,7 +3806,6 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
 /**
  * @note Address: 0x800063F8
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Sets the active player's launchBoostPending (LevelData +0x92) to 1.
  */
@@ -3864,7 +3817,6 @@ void GrantActivePlayerLaunchBoost(void) {
 /**
  * @note Address: 0x800063B4
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Reads `g_levelData`'s own byte at +0x85f0. Returns 0 if it's exactly 0x1d,
  * 4 if it's exactly 0x1c, otherwise `(byte - 8) / 4` (signed division).
@@ -3884,7 +3836,6 @@ s32 GetCoursePlanetIndex(void) {
 /**
  * @note Address: 0x80006360
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Fades `g_screenFadeOverlay` from `g_messageDimColor` to `g_messageDimClearColor`
  * (Champion mode's fade colors, same pair stroke play's
@@ -3899,7 +3850,6 @@ void StartChampionFade(void) {
 /**
  * @note Address: 0x800062DC
  * @note Size: 0x84
- * @note Match: 100%
  *
  * Whether this frame's per-substate dispatch should wait on the level
  * message: returns 0 (run the dispatch) if the active player (`ctx[0xE]`)
@@ -3928,7 +3878,6 @@ s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000623C
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * If the level message hasn't been shown yet (`ctx[0x8619]` clear) and
  * START was just pressed, clears the message-pending flag `ctx[0x8618]` and
@@ -3954,7 +3903,6 @@ void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad, f32 dt) {
 /**
  * @note Address: 0x80006238
  * @note Size: 0x4
- * @note Match: 100%
  *
  * The init/update/exit target of g_gameStates' sentinel entry
  * (GAME_STATE_COUNT, see include/game/GameState.h) - all three slots.

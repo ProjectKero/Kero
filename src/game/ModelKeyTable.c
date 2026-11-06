@@ -10,7 +10,6 @@
 /**
  * @note Address: 0x8013BB58
  * @note Size: 0x64
- * @note Match: 100%
  *
  * Allocates a `count*0x30+0x88`-byte buffer via Z_Malloc, zeroes
  * it, and on success stores `count` at offset 0.
@@ -29,7 +28,6 @@ ModelKeyTable *AllocModelKeyTable(s32 count) {
 /**
  * @note Address: 0x8013BA7C
  * @note Size: 0xDC
- * @note Match: 100%
  *
  * Teardown/reset counterpart of AllocModelKeyTable. Sole caller:
  * ResetScene, on `g_scene->modelKeyTable` (allocated via
@@ -73,7 +71,6 @@ void ResetModelKeyTable(ModelKeyTable *table) {
 /**
  * @note Address: 0x8013B968
  * @note Size: 0x114
- * @note Match: 100%
  *
  * Takes the table's next node, parses `data` into its bounds with
  * ParseResourceBlobAndComputeBounds and, if that succeeds, links it into
@@ -121,7 +118,6 @@ ParsedBlobHeader *InsertModelKeyRecordFast(ModelKeyTable *table, const char *key
 /**
  * @note Address: 0x8013B860
  * @note Size: 0x108
- * @note Match: 100%
  *
  * Heap-copies `data`, takes the table's next node and builds its skeleton
  * from the copy with BuildAnimSkeleton; if that succeeds, links the node

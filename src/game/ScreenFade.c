@@ -21,7 +21,6 @@
 /**
  * @note Address: 0x801400A0
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Arms the screen-fade overlay: stores `kind`, the start/end RGBA colors,
  * the fade `duration`, and the quad depth `z` (clamped up to a small
@@ -47,7 +46,6 @@ void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 kind, Color4
 /**
  * @note Address: 0x80140098
  * @note Size: 0x8
- * @note Match: 100%
  *
  * Sets the overlay's `easingType` byte, selecting which of the 4 easing
  * curves DrawScreenFadeOverlay applies to the fade's `elapsed/duration`
@@ -60,7 +58,6 @@ void SetScreenFadeOverlayEasingType(ScreenFadeOverlay *overlay, s32 easingType) 
 /**
  * @note Address: 0x8014003C
  * @note Size: 0x5C
- * @note Match: 100%
  *
  * Grows `overlay->elapsed` toward `overlay->duration` by `delta` while
  * `overlay->kind` is 1 or 2, clamping at the target; once it reaches the
@@ -85,7 +82,6 @@ void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta) {
 /**
  * @note Address: 0x8013FD1C
  * @note Size: 0x320
- * @note Match: 100%
  *
  * Draws a screen-fade overlay: eases t = elapsed/duration by the
  * overlay's ScreenFadeOverlayEasing curve, lerps colorStart->colorEnd by

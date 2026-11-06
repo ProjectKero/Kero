@@ -56,7 +56,6 @@ PackedCurveKey g_glowRing3Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 
 /**
  * @note Address: 0x800698DC
  * @note Size: 0x98
- * @note Match: 100%
  *
  * Builds the level's glow-ring node (LevelData.glowRingNode): a particle
  * node whose one item is a paused task drawn by DrawGlowRings (draw kind
@@ -84,7 +83,6 @@ Actor *SpawnGlowRingNode(void) {
 /**
  * @note Address: 0x80069678
  * @note Size: 0x264
- * @note Match: 100%
  *
  * Draws a flat ring as a two-pass (both faces) triangle strip of 13 points,
  * with the same arguments as DrawFadingTube: the outer edge sits at the top
@@ -144,7 +142,6 @@ void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
 /**
  * @note Address: 0x80069340
  * @note Size: 0x338
- * @note Match: 100%
  *
  * Draws a four-sided open tube of quads (both faces) turned 90 degrees per
  * side: `from` and `to` are {top height, outer radius, bottom height, inner
@@ -221,7 +218,6 @@ void DrawFadingTube(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
 /**
  * @note Address: 0x800690F0
  * @note Size: 0x250
- * @note Match: 100%
  *
  * Draws a particle item's four glow rings while its timer (+0x44) is above
  * zero: the timer sets how far each ring's animation has run, and each ring
@@ -276,7 +272,6 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
 /**
  * @note Address: 0x800690C0
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Task tick callback for the fade-out countdown task
  * (SpawnGlowRingNode's SpawnGlowRingNode). While `base`'s timer is above the floor value 0.0f,
@@ -296,7 +291,6 @@ s32 TickFadeOutCountdown(ParticleEmitter *base, f32 delta) {
 /**
  * @note Address: 0x80069084
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * If the level has a glow-ring node, moves its task to `pos` and gives it
  * two seconds to show. Always returns 0. Called by UpdateActorWalker.

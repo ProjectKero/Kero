@@ -108,8 +108,7 @@ void LoadSongBank(void);
 /* The decompressed songs.pack buffer, loaded by LoadSongBank and never freed. */
 extern void *g_songBankBuffer;
 
-/* Real global (.bss, 0x40 bytes = 8 slots * sizeof(AmbientSoundChannelState)).
- * Real storage/definition lives in game/DolphinRuntimeState.c. */
+/* 8 slots, defined in game/DolphinRuntimeState.c. */
 extern AmbientSoundChannelState g_ambientSoundChannelState[8];
 
 void FadeMusicStreamVolume(s32 targetVolume, s32 durationMs);

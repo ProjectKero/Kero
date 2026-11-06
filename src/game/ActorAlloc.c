@@ -30,7 +30,7 @@ static inline void AllocBlendVertexBuffer(Actor *arg) {
     for (colorFlags = sum = i = 0; i < count; i++) {
         sum += prim->vertexCount;
         colorFlags |= prim->flags & SHAPE_PRIMITIVE_HAS_COLOR;
-        /* Inline copy of NextShapePrimitive: calling it changes this function's code. */
+        /* Artificial: NextShapePrimitive written out, kept for code generation. */
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     }
 
@@ -57,7 +57,6 @@ static inline void ClearAnimationFrames(AnimationNodeState *node, f32 blend) {
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 100%
  *
  * Allocates an animation node under `ctx` (a frame-sequence node, ANIMATION_KIND_FRAMES) that
  * animates `ctx`'s shape. For a type 0xC (ACTOR_TYPE_ANIM_BLEND) actor, `ctx`'s extra data starts with an
@@ -119,7 +118,6 @@ Actor *AllocShapeFramesAnimation(Actor *parent) {
 /**
  * @note Address: 0x8002F5C0
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Releases `node` back to the scene's actor pool. When its parent is an
  * anim-blend actor, only that actor's ACTOR_FLAG_ANIM_BLEND is cleared;
@@ -142,7 +140,6 @@ void ReleaseActorPoolNode(Actor *node) {
 /**
  * @note Address: 0x8002F588
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Initializes a record pointed to by actor's own +0x74 field: clears
  * its +5 byte, sets +8/+0xC f32 fields to 0.0f/1.0f (and
@@ -164,7 +161,6 @@ void ResetAnimationPlayback(Actor *actor) {
 /**
  * @note Address: 0x8002F544
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Appends `frame`, held for `duration` seconds, with `mode` to the frame
  * sequence of `actor`'s animation node.
@@ -182,7 +178,6 @@ void AppendAnimationFrame(Actor *actor, u16 frame, f32 duration, s32 mode) {
 /**
  * @note Address: 0x8002F538
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Stores a s16 into the actor's own extra-data buffer at +0x28. Called
  * only by OpSetAnimationFramesRepeats, as (actor, value).
@@ -196,7 +191,6 @@ void *SetAnimationFramesRepeats(Actor *actor, s32 value) {
 /**
  * @note Address: 0x8002F4D0
  * @note Size: 0x68
- * @note Match: 100%
  *
  * Allocates an animation node owned by `owner` and fills its extra data as
  * kind 0x12; returns the actor (its script op stores it as the result).
@@ -223,7 +217,6 @@ Actor *AllocAnimationFrames(Actor *owner) {
 /**
  * @note Address: 0x8002F4A4
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Sole caller is OpReleasePoolNodeFromScene, one of the per-actor-type
  * dispatch table's forwarding wrappers.
@@ -235,7 +228,6 @@ void ReleaseActorFromScene(Actor *actor) {
 /**
  * @note Address: 0x8002F2F0
  * @note Size: 0x1B4
- * @note Match: 100%
  *
  * Returns the vertices of `from` blended toward `to` by `t`: `from`'s or
  * `to`'s own vertices at the ends of the range, otherwise `dst` filled

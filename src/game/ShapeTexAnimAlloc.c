@@ -28,7 +28,6 @@ typedef struct ShapeTexAnimTemplate {
 /**
  * @note Address: 0x8006394C
  * @note Size: 0xBC
- * @note Match: 100%
  *
  * Gives timed shape node `node` its texture animation, read from `tmpl`. The
  * jittered texture coordinates are not allocated yet. Does nothing if the
@@ -59,7 +58,6 @@ void AllocShapeTexAnimFromTemplate(Actor *node, ShapeTexAnimTemplate *tmpl) {
 /**
  * @note Address: 0x800638D4
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Walks the sibling list starting at `node`. For each shape node that is
  * neither a face nor hidden, frees its jittered texture coordinates (if any)

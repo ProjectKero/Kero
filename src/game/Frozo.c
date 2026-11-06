@@ -29,7 +29,6 @@ u8 g_frozoIdlePicks[8] = {1, 2, 3};
 /**
  * @note Address: 0x800675CC
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Allocates a coded actor whose extra data (subtype 0x26, FROZO_STATE_RESET) points
  * back at its owner `model`, and records the owner's position plus twice its
@@ -58,7 +57,6 @@ Actor *SpawnFrozo(Actor *model) {
 /**
  * @note Address: 0x80067514
  * @note Size: 0xB8
- * @note Match: 100%
  *
  * Registers `bubble` as one of the Frozo `actor`'s bonus bubbles, in the
  * first empty slot of bonusBubbles. With all ten taken it is written one
@@ -82,13 +80,10 @@ void AddFrozoBonusBubble(Actor *actor, Actor *bubble) {
 /**
  * @note Address: 0x800672D8
  * @note Size: 0x23C
- * @note Match: 100%
  *
  * Only caller is this file's own `TickFrozo`'s FROZO_STATE_SWING case (tail
  * call, `TickFrozoSwing(a, self, extra)`); `scene`/`actor` (the first 2 params)
- * are both genuinely dead here (never read - same class of gap as this
- * project's other documented dead-argument cases), only `extra` is
- * used. `target` is `extra->0x1c` (cached by the IDLE and GRAB_ANIM handlers).
+ * are unused; only `extra` is used. `target` is `extra->0x1c` (cached by the IDLE and GRAB_ANIM handlers).
  *
  * `owner` is `extra->0x50` (same field as `TickFrozo`'s own); reads
  * `ownerExtra = owner->extraData` and sets bit `0x4000` on its own
@@ -274,7 +269,6 @@ static inline void TickFrozoIdleAnim(Scene *scene, Actor *actor, FrozoExtraData 
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 100%
  *
  * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs

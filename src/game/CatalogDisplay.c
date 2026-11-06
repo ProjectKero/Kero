@@ -95,9 +95,7 @@ static inline TexImageDesc *LoadTexImages(TexObjCache *cache, u8 *src, u32 size,
  * them; `size` comes in as the shape count (the pool nodes' shape index
  * bias). The pragma lets it inline: it is bigger than the default limit.
  *
- * `size` is then reused for each section's byte size, as retail code often
- * reuses a variable (a local of its own, per-section helpers, or passing the
- * field straight to LoadTexImages all reorder the size/offset loads). */
+ * `size` is then reused for each section's byte size. */
 #pragma inline_max_size(1000)
 static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, void *raw, u32 indexBias, u32 size, u32 bindingIndexBias) {
     void *table;
@@ -165,7 +163,6 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 100%
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
@@ -227,7 +224,6 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 /**
  * @note Address: 0x800A14D4
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Clears the catalog's two buffers and lays it out for `mode`; always
  * returns 1. `scene` is never read.
@@ -243,7 +239,6 @@ s32 InitCatalogDisplay(Scene *scene, CatalogDisplay *catalog, s32 mode) {
 /**
  * @note Address: 0x800A145C
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Releases the catalog's pool node tree to g_scene's actor pool and frees
  * its two buffers. `scene` is never read; the pool comes from g_scene.

@@ -56,18 +56,12 @@ lbl_80371C20:
     b TRKInterruptHandler
 #endif // clang-format on
 }
-/**
- * @note Match: 100%
- */
 void TRKEXICallBack(__OSInterrupt param_0, OSContext* ctx)
 {
 	OSEnableScheduler();
 	TRKLoadContext(ctx, 0x500);
 }
 
-/**
- * @note Match: 100%
- */
 int InitMetroTRKCommTable(int hwId)
 {
 	int result;
@@ -99,18 +93,12 @@ int InitMetroTRKCommTable(int hwId)
 	return result;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKInitializeIntDrivenUART(u32 param_0, u32 param_1, u32 param_2, volatile u8** param_3)
 {
 	gDBCommTable.initialize_func(param_3, TRKEXICallBack);
 	return DS_NoError;
 }
 
-/**
- * @note Match: 100%
- */
 void EnableEXI2Interrupts(void)
 {
 	gDBCommTable.init_interrupts_func();
@@ -133,9 +121,6 @@ UARTError TRKWriteUARTN(const void* bytes, u32 length)
 	return writeErr == 0 ? 0 : -1;
 }
 
-/**
- * @note Match: 100%
- */
 UARTError WriteUARTFlush(void)
 {
 	UARTError readErr = 0;
@@ -150,18 +135,12 @@ UARTError WriteUARTFlush(void)
 	}
 	return readErr;
 }
-/**
- * @note Match: 100%
- */
 UARTError WriteUART1(u8 arg0)
 {
 	gWriteBuf[gWritePos++] = arg0;
 	return 0;
 }
 
-/**
- * @note Match: 100%
- */
 UARTError TRKReadUARTPoll(u8* arg0)
 {
 	UARTError readErr = 4;
@@ -187,33 +166,21 @@ UARTError TRKReadUARTPoll(u8* arg0)
 	return readErr;
 }
 
-/**
- * @note Match: 100%
- */
 void ReserveEXI2Port(void)
 {
 	gDBCommTable.open_func();
 }
 
-/**
- * @note Match: 100%
- */
 void UnreserveEXI2Port(void)
 {
 	gDBCommTable.close_func();
 }
 
-/**
- * @note Match: 100%
- */
 void TRK_board_display(char* str)
 {
 	OSReport(str);
 }
 
-/**
- * @note Match: 100%
- */
 void TRKUARTInterruptHandler(void)
 {
 }

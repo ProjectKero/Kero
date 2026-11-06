@@ -15,8 +15,6 @@
 
 
 /**
- * @note Match: 100%
- *
  * Loads the boot language menu's texture, the first image of g_bootImages,
  * into `entry`.
  */
@@ -28,7 +26,6 @@ void LoadLanguageMenuImage(TextureCacheEntry *entry) {
 /**
  * @note Address: 0x800CE738 (LoadSplashImage), 0x800CE770 (LoadLanguageMenuImage)
  * @note Size: 0x38 each
- * @note Match: 100%
  *
  * Loads the boot splash texture, the second image of g_bootImages, into
  * `entry`.
@@ -41,7 +38,6 @@ void LoadSplashImage(TextureCacheEntry *entry) {
 /**
  * @note Address: 0x800CE704
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Resets both font atlases (g_fontAtlas0, g_fontAtlas1) via
  * ResetFontAtlas.
@@ -54,7 +50,6 @@ void ResetFontAtlases(void) {
 /**
  * @note Address: 0x800CE6C4
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Sets g_activeFontAtlas to &g_fontAtlas0/&g_fontAtlas1 for index 0/1
  * respectively (returning that same pointer); leaves g_activeFontAtlas
@@ -73,7 +68,6 @@ FontAtlasContext *SetFontAtlas(s32 atlas) {
 /**
  * @note Address: 0x800CE68C
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Returns &g_fontAtlas0 for index 0, &g_fontAtlas1 for index 1, NULL
  * otherwise.
@@ -92,7 +86,6 @@ FontAtlasContext *GetFontAtlas(s32 atlas) {
 /**
  * @note Address: 0x800CE554
  * @note Size: 0x138
- * @note Match: 100%
  *
  * Same as DrawTextLine above but looks up its text via `textId`
  * (LayoutText's ID-based overload) instead of a raw string, and forwards
@@ -118,7 +111,6 @@ void DrawTextLineById(s32 x, s32 y, char *textId, s32 colorInt) {
 /**
  * @note Address: 0x800CE420
  * @note Size: 0x134
- * @note Match: 100%
  *
  * Lays out `line` via LayoutText into up to 256 glyphs, then - if any
  * glyphs resulted - binds the active font atlas's texture, sets up the
@@ -148,7 +140,6 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
 /**
  * @note Address: 0x800CE25C
  * @note Size: 0x1C4
- * @note Match: 100%
  *
  * Emits one GX_QUADS textured, colored quad per glyph, starting at
  * (fx, fy) and advancing fx by each glyph's `advance`. Called from

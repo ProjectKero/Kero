@@ -207,10 +207,9 @@ void THPGXYuv2RgbDraw(u8 *yImage, u8 *uImage, u8 *vImage, s32 x, s32 y, s32 texW
                       s32 polyWidth, s32 polyHeight);
 
 /* THPPlayerGetAudioInfo, returning the player's own audio info rather than
- * copying it: NULL unless the player is open. Retail reads `open` once more
- * and discards it before the test (most likely a release-build assert that
- * still evaluates its expression); the discarded read of the volatile field
- * reproduces that load. */
+ * copying it: NULL unless the player is open. The discarded read of `open`
+ * before the test is most likely a release-build assert that still
+ * evaluates its expression. */
 static inline THPAudioInfo *THPPlayerGetAudioInfo(THPPlayer *player) {
     (void) player->open;
     if (player->open) {

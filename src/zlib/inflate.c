@@ -68,7 +68,6 @@ z_streamp z;
 /**
  * @note Address: 0x8013CB84
  * @note Size: 0x80
- * @note Match: 100%
  */
 int ZEXPORT inflateEnd(z)
 z_streamp z;
@@ -144,7 +143,6 @@ int stream_size;
 /**
  * @note Address: 0x8013C9AC
  * @note Size: 0x1D8
- * @note Match: 100%
  */
 int ZEXPORT inflateInit_(z, version, stream_size)
 z_streamp z;
@@ -161,7 +159,6 @@ int stream_size;
 /**
  * @note Address: 0x8013C3DC
  * @note Size: 0x5D0
- * @note Match: 100%
  */
 int ZEXPORT inflate(z, f)
 z_streamp z;

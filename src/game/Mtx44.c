@@ -10,7 +10,6 @@ const f32 kZeroFloat;
 /**
  * @note Address: 0x80140570
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Writes a 4x4 identity matrix into `dst`. Not the SDK's PSMTXIdentity
  * (that one writes a 3x4 Mtx); this is the game's own Mtx44 writer, in
@@ -51,14 +50,13 @@ void Mtx44Identity(register Mtx44 dst) {
 /**
  * @note Address: 0x8014052C
  * @note Size: 0x44
- * @note Match: 100%
  *
  * Single-vector version of RotateVectors's per-point math: rotates one
  * packed vec3 direction vector (`src`) by the 3x3 part of `mtx`, with no
  * translation added, writing the result to `dst`. Gekko paired-single asm.
  *
  * Called by OpStartScriptCameraBeside. Part of the same small
- * matrix-transform group (0x8014038C-0x80140570) as TransformPoints,
+ * matrix-transform group as TransformPoints,
  * TransformAndNormalizeVectors, RotateVectors and TransformPoint.
  */
 void RotatePoint(register void *dst, register void *src, register void *mtx) {
@@ -100,7 +98,6 @@ void RotatePoint(register void *dst, register void *src, register void *mtx) {
 /**
  * @note Address: 0x801404E0
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Single-point version of TransformPoints's per-point math:
  * transforms one packed vec3 point (`pt`) by the 4x3 part of `mtx` plus a
@@ -150,7 +147,6 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
 /**
  * @note Address: 0x8014048C
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Same shape as TransformPoints's per-point paired-single
  * multiply-accumulate loop, but only reads the first 3 matrix row-pairs
@@ -159,7 +155,7 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
  * `mtx` only, ignoring any translation row. Gekko paired-single asm.
  *
  * No callers are known. Part of the same small matrix-transform group
- * (0x8014038C-0x80140570) as TransformPoints, TransformAndNormalizeVectors,
+ * as TransformPoints, TransformAndNormalizeVectors,
  * TransformPoint and RotatePoint (game/Mtx44.c).
  */
 void RotateVectors(register void *mtx, register void *dst, register void *src, register s32 count) {
@@ -210,7 +206,6 @@ void RotateVectors(register void *mtx, register void *dst, register void *src, r
 /**
  * @note Address: 0x801403E8
  * @note Size: 0xA4
- * @note Match: 100%
  *
  * Same 4x4-matrix point transform as TransformPoints (game/Mtx44.c), but also
  * re-normalizes each transformed point afterward with the paired-single
@@ -291,7 +286,6 @@ void TransformAndNormalizeVectors(register void *mtx, register void *dst, regist
 /**
  * @note Address: 0x8014038C
  * @note Size: 0x5C
- * @note Match: 100%
  *
  * Transforms `count` packed vec3 points from `src` into `dst` by the 4x4
  * paired-single matrix `mtx` (3 row-pairs used as multiply rows, the 4th
@@ -358,7 +352,6 @@ void TransformPoints(register void *mtx, register void *dst, register void *src,
 /**
  * @note Address: 0x801402A8
  * @note Size: 0xE4
- * @note Match: 100%
  *
  * A 4x4 matrix concatenation: `heldMtx` (read once as 4 paired-single rows)
  * is combined with each row of `rowSrc` (4 floats per output row) with the
@@ -455,7 +448,6 @@ void ConcatMtx44(register void *dst, register void *rowSrc, register void *heldM
 /**
  * @note Address: 0x80140244
  * @note Size: 0x64
- * @note Match: 100%
  *
  * In-place sibling of TransposeMtx44 - the same
  * paired-single 4x4 transpose shuffle, with a single `mtx` argument used as
@@ -510,7 +502,6 @@ void TransposeMtx44InPlace(register Mtx44 mtx) {
 /**
  * @note Address: 0x801401E0
  * @note Size: 0x64
- * @note Match: 100%
  *
  * A 4x4 transpose: reads 4 paired-single rows from `src` and, via
  * ps_merge00 (both ps0 halves) / ps_merge11 (both ps1 halves), interleaves
@@ -573,7 +564,6 @@ void TransposeMtx44(register Mtx44 dst, register Mtx44 src) {
 /**
  * @note Address: 0x80140174
  * @note Size: 0x6C
- * @note Match: 100%
  *
  * Scales all 4 rows of a Mtx44 element-wise by a per-axis vector (col0 *=
  * v.x, col1 *= v.y, col2 *= v.z, col3 untouched). Called by
@@ -627,7 +617,6 @@ void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
 /**
  * @note Address: 0x80140120
  * @note Size: 0x54
- * @note Match: 100%
  *
  * Scales the first 3 rows of a Mtx44 in place by a per-axis scale vector
  * (row0 *= scale.x, row1 *= scale.y, row2 *= scale.z, row3 untouched).

@@ -41,7 +41,6 @@
 /**
  * @note Address: 0x800438AC
  * @note Size: 0x1C8
- * @note Match: 100%
  *
  * Sets up `actor` with extra data code 9: flags 0x100000 set and 0x60000044
  * cleared, the low six bits of byte 0x1B cleared, and a child actor (with
@@ -96,7 +95,6 @@ Actor *InitCloud(Actor *actor, s32 eventCode, s32 order, u16 first, u16 second, 
 /**
  * @note Address: 0x80043898
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1E pause counter. Pairs with ResumeCloud;
  * reached through g_keroNatives.
@@ -109,7 +107,6 @@ void PauseCloud(Actor *actor) {
 /**
  * @note Address: 0x80043884
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1E pause counter. Pairs with PauseCloud;
  * reached through g_keroNatives.
@@ -136,7 +133,6 @@ static inline f32 SegmentLengthSq(Vec *segment) {
 /**
  * @note Address: 0x800432E4
  * @note Size: 0x5A0
- * @note Match: 100%
  *
  * Tick callback of a Cloud (actor code 9, Bottle Cap #36), which takes the level player and
  * sends it along a track. While `busy` is set nothing runs. By CloudPhase:
@@ -259,7 +255,6 @@ s32 TickCloud(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800432D0
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Touch handler of a Cloud (DispatchActorHit, code 9): marks it touched
  * (extra data +0x1D = 1) and returns 1.
@@ -273,7 +268,6 @@ s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800431C0
  * @note Size: 0xF8
- * @note Match: 100%
  *
  * One step of a flickering texture animation on the record `rec`, whose
  * animation state sits at rec+0x2C: a countdown (+0x14) to the next texture
@@ -316,7 +310,6 @@ void StepFlickerTexture(void *owner, FlickerTextureAnimation *rec, f32 dt) {
 /**
  * @note Address: 0x80043000
  * @note Size: 0x1C0
- * @note Match: 100%
  *
  * Makes a coded actor that copies `source`'s vectors, scaled by
  * 1.9499999f, flagged (0x10100000, plus bit 0x08000000 of `model`'s flags) and
@@ -354,7 +347,6 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
 /**
  * @note Address: 0x80042F1C
  * @note Size: 0xE4
- * @note Match: 100%
  *
  * Makes the actor SpawnShapeEffect(2, ...) builds for `owner` and reads three
  * render-slot handles from `handles` (their shape indices, +0x14) into its
@@ -381,7 +373,6 @@ Actor *SpawnCloudLightning(Actor *owner, s32 *handles) {
 /**
  * @note Address: 0x80042B18
  * @note Size: 0x404
- * @note Match: 100%
  *
  * Draw callback of the lightning bolt (a shape effect of kind 2): a
  * hanging strip of 17 steps, unlit and drawn without depth writes. Each step

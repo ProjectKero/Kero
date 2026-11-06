@@ -10,7 +10,6 @@
 /**
  * @note Address: 0x8012A5C4
  * @note Size: 0x64
- * @note Match: 100%
  *
  * Allocates a `count*8+8`-byte buffer via Z_Malloc, zeroes it,
  * and on success stores `count` at offset 0.
@@ -29,7 +28,6 @@ ShapeTable *AllocShapeTable(s32 count) {
 /**
  * @note Address: 0x8012A53C
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Empties the scene's shape table (the sole caller,
  * ResetScene, passes `base->shapeTable`): frees every
@@ -55,7 +53,6 @@ void ResetShapeTable(ShapeTable *table) {
 /**
  * @note Address: 0x8012A508
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Appends `shape` to `table` and returns its index.
  */
@@ -74,7 +71,6 @@ s32 AppendShapeTableEntry(ShapeTable *table, ShapeRecord *shape) {
 /**
  * @note Address: 0x8012A4F8
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Returns the face mesh chain of shape table entry `index`.
  */

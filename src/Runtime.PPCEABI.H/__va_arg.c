@@ -11,9 +11,6 @@ typedef unsigned long uintptr_t;
 
 #define ALIGN(addr, size) (((uintptr_t) (addr) + ((size) - 1)) & ~((size) - 1))
 
-/**
- * @note Match: 100%
- */
 void* __va_arg(va_list v_list, int type)
 {
     char* addr;

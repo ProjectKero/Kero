@@ -66,7 +66,6 @@ static inline BOOL ProjectOntoFace(Vec *point, Vec *vtxTable, Vec *plane, u16 *f
 /**
  * @note Address: 0x800B0888
  * @note Size: 0x60
- * @note Match: 100%
  *
  * The texture binding of the `index`-th primitive of `node`'s shape, or -1
  * if the node has no shape or the shape has fewer primitives. The world hub
@@ -92,7 +91,6 @@ s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
 /**
  * @note Address: 0x800B0384
  * @note Size: 0x504
- * @note Match: 100%
  *
  * Finds the surfaces above and below `probe->pos` across both of g_scene's
  * detached collision-node lists (detachedTableNodes, then detachedLiquids). For each node
@@ -243,7 +241,6 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
 /**
  * @note Address: 0x800AFFB4
  * @note Size: 0x3D0
- * @note Match: 100%
  *
  * Finds the liquid surface at `pos`: the one-hit variant of
  * FindSurfacesAboveAndBelow over g_scene's detachedLiquids list only. The
@@ -336,7 +333,6 @@ found:
 /**
  * @note Address: 0x800AFC50
  * @note Size: 0x364
- * @note Match: 100%
  *
  * Probes one collision node (`probe->node`) straight down/up through
  * `probe->pos`. Converts the point to node-local space into `probe->local`,

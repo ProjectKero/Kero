@@ -7,7 +7,6 @@
 /**
  * @note Address: 0x8008DE7C
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * Normalises `dir` into `basis->dir`, then makes `right` the Y axis crossed
  * with it (normalised) and `up` the direction crossed with `right`

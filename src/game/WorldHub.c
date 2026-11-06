@@ -256,7 +256,6 @@ static inline void ApplyPendingUnlocks(WorldHubState *state) {
 /**
  * @note Address: 0x80047698
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Model-actor update mode 11 (UpdateModelActor): leaves the actor as it is.
  */
@@ -289,7 +288,6 @@ static inline void ShowUnlockedFuvObjects(WorldHubState *state) {
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 100%
  *
  * GAME_STATE_WORLD_HUB (3)'s init. Allocates and zeroes the WorldHubState,
  * resets the scene and font atlases, preloads the state's asset table
@@ -476,7 +474,6 @@ void InitWorldHubState(void) {
 /**
  * @note Address: 0x80046F3C
  * @note Size: 0xD4
- * @note Match: 100%
  *
  * GAME_STATE_WORLD_HUB (3)'s real teardown: frees 5 heap-allocated
  * per-planet-icon handles (state->iconSlots, offset 0x1FC), then runs
@@ -511,7 +508,6 @@ void ExitWorldHubState(void) {
 /**
  * @note Address: 0x80046A8C
  * @note Size: 0x4B0
- * @note Match: 100%
  *
  * GAME_STATE_WORLD_HUB (3)'s per-frame update. Advances pulsePhase, then
  * once per elapsed frame refreshes the 4 pads and either runs the current
@@ -665,7 +661,6 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800467F4
  * @note Size: 0x298
- * @note Match: 100%
  *
  * Steers the hub player with the stick (SteerActorWithStick) and runs
  * its idle timer. The stick counts past a deadzone of 4 per axis. `state`
@@ -799,7 +794,6 @@ static inline void StepPosedModelIdle(WorldHubState *state, f32 dt) {
 /**
  * @note Address: 0x800464E8
  * @note Size: 0x30C
- * @note Match: 100%
  *
  * WORLD_HUB_PHASE_IDLE, walking around. The first frame sets up the three
  * idle timers (player: models[0], spare: models[1], posed: models[2]).
@@ -812,7 +806,6 @@ static inline void StepPosedModelIdle(WorldHubState *state, f32 dt) {
  * and the posed character plays a random idle pose (6-9) every 10-20
  * seconds. A starts the event of the model the player points at, and
  * ends both characters' idle poses.
- *
  */
 s32 UpdateWorldHubIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -886,7 +879,6 @@ static inline void CloseHubPopup(WorldHubState *state) {
 /**
  * @note Address: 0x800463D4
  * @note Size: 0x114
- * @note Match: 100%
  *
  * WORLD_HUB_PHASE_MENU, the hub menu: the first frame opens popup kind 7
  * ("Open Picwick's Menu", "Contact the King (Save Game)", "View Gallery",
@@ -931,7 +923,6 @@ s32 UpdateWorldHubMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800462B0
  * @note Size: 0x124
- * @note Match: 100%
  *
  * WORLD_HUB_PHASE_QUIT_MENU, reached from the hub menu's
  * (WORLD_HUB_PHASE_MENU) "line 3" choice and built the same way. The
@@ -983,7 +974,6 @@ s32 UpdateWorldHubQuitMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80046140
  * @note Size: 0x170
- * @note Match: 100%
  *
  * WORLD_HUB_PHASE_GOODS_BROWSER, reached from the hub menu's
  * (WORLD_HUB_PHASE_MENU) "line 4" choice ("Shopping Goods", a line only the
@@ -1056,7 +1046,6 @@ s32 UpdateWorldHubGoodsBrowser(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80045F50
  * @note Size: 0x1F0
- * @note Match: 100%
  *
  * Toggles FUV object `id` in the save slot's shown-objects mask. Objects
  * 0x1A-0x1C are textures swapped onto the state's cached message texture
@@ -1111,7 +1100,6 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
 /**
  * @note Address: 0x80045E18
  * @note Size: 0x138
- * @note Match: 100%
  *
  * WORLD_HUB_PHASE_TRANSITION_OUT: leaves the world hub for another game
  * state. One-time phase-entry
@@ -1173,7 +1161,6 @@ s32 UpdateWorldHubTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80045D9C
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Starts the world hub's transition out (WORLD_HUB_PHASE_TRANSITION_OUT,
  * `UpdateWorldHubTransitionOut`), which picks the next GAME_STATE
@@ -1209,7 +1196,6 @@ void RequestWorldHubTransitionOut(s32 kind, s32 ctxOrId) {
 /**
  * @note Address: 0x800459BC
  * @note Size: 0x3E0
- * @note Match: 100%
  *
  * WORLD_HUB_PHASE_TILT_IN (pick a world) and WORLD_HUB_PHASE_TILT_BACK (cancel).
  * `orientationBlend` runs 0..1 and, Hermite-eased, slerps the camera
@@ -1338,7 +1324,6 @@ s32 UpdateWorldHubPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8004588C
  * @note Size: 0x130
- * @note Match: 100%
  *
  * Turns the planet carousel (render slot 2's node) `blend` of the way
  * from world `from` to world `to`, eased: the node faces
@@ -1375,7 +1360,6 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
 /**
  * @note Address: 0x800451D4
  * @note Size: 0x6B8
- * @note Match: 100%
  *
  * WORLD_HUB_PHASE_COURSE_SELECT, picking a world and course. The first frame opens
  * the name widget. Holding X only raises the help overlay.
@@ -1506,7 +1490,6 @@ s32 UpdateWorldHubCourseSelect(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800451CC
  * @note Size: 0x8
- * @note Match: 100%
  *
  * WORLD_HUB_PHASE_HOLD: always stays; the event scripts move the hub on.
  */
@@ -1517,7 +1500,6 @@ s32 UpdateWorldHubHold(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80044F3C
  * @note Size: 0x290
- * @note Match: 100%
  *
  * WORLD_HUB_PHASE_START_COURSE: starts the Champion mode course picked on the hub.
  * The first time through (introPlayed clear) it makes the course active:
@@ -1580,7 +1562,6 @@ static inline void OpenUnlockNotice(WorldHubState *state, s32 topic) {
 /**
  * @note Address: 0x80044B74
  * @note Size: 0x3C8
- * @note Match: 100%
  *
  * WORLD_HUB_PHASE_UNLOCK_NOTICES, entered from WORLD_HUB_PHASE_IDLE while the save slot has
  * a notice pending: shows the "New BottleCap!" popup for
@@ -1665,7 +1646,6 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8004484C
  * @note Size: 0x328
- * @note Match: 100%
  *
  * Draws the displayed world's course list (switching to the target world
  * halfway through a carousel turn), slid in from the right as the planet
@@ -1730,7 +1710,6 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 /**
  * @note Address: 0x8004443C
  * @note Size: 0x410
- * @note Match: 100%
  *
  * Draws the world hub's 3D scene through scene view 1, lit by scene light
  * 3 instead of light 0: the displayed planet (and the one the carousel is
@@ -1837,7 +1816,6 @@ static inline SceneView *ActivateSceneViewSlot1(Scene *scene) {
 /**
  * @note Address: 0x80043F9C
  * @note Size: 0x4A0
- * @note Match: 100%
  *
  * Sets up the world hub's 3D scene: scene view 1 as a 512x512 camera
  * looking at the carousel, a camera light, the five planets spaced 72
@@ -1955,7 +1933,6 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
 /**
  * @note Address: 0x80043EB4
  * @note Size: 0xE8
- * @note Match: 100%
  *
  * WORLD_HUB_PHASE_MOVIE, entered by PlayWorldHubMovie: plays movie
  * `movieIndex` (one of Champion mode's cutscenes, started by the hub's
@@ -1988,7 +1965,6 @@ s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80043D68
  * @note Size: 0x14C
- * @note Match: 100%
  *
  * Plays movie `movieIndex` (with its subtitles) on the world hub, which
  * enters WORLD_HUB_PHASE_MOVIE to show it; does nothing if that movie slot is empty or
@@ -2029,7 +2005,6 @@ void PlayWorldHubMovie(s32 movieIndex) {
 /**
  * @note Address: 0x80043D4C
  * @note Size: 0x1C
- * @note Match: 100%
  *
  * Returns g_selectScreenState's own +0x1C field if g_selectScreenState is non-NULL, else
  * NULL. Sole caller is CheckObjectTrigger (CheckObjectTrigger),
@@ -2046,7 +2021,6 @@ void *GetWorldHubPlayer(void) {
 /**
  * @note Address: 0x80043A74
  * @note Size: 0x2D8
- * @note Match: 100%
  *
  * The world hub's pause menu, run instead of the phase handlers while
  * `state->paused` is set. Step 0 is the plain pause screen, which START
@@ -2138,8 +2112,6 @@ static Actor *FindPointedModel(Actor *player) {
 }
 
 /**
- * @note Match: not in retail (the linker strips it)
- *
  * Artificial: never called, kept for the constant layout.
  */
 static f32 PoolHubSigns(s32 n) {
@@ -2150,8 +2122,6 @@ static f32 PoolHubSigns(s32 n) {
 }
 
 /**
- * @note Match: not in retail (the linker strips it)
- *
  * Artificial: never called, kept for the constant layout.
  */
 static f32 PoolHubFirst(s32 n) {

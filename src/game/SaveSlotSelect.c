@@ -192,7 +192,6 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
 /**
  * @note Address: 0x8009DA84
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Loads the save-slot-select screen's own small DVD sub-asset group via
  * LoadDvdAssetEntry(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own
@@ -230,7 +229,6 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
 /**
  * @note Address: 0x8009D864
  * @note Size: 0x220
- * @note Match: 100%
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].init`
  * (include/game/GameState.h) - the real "PLAY WHICH GAME?"/"Delete a saved
@@ -312,7 +310,6 @@ void InitSaveSlotSelectState(void) {
 /**
  * @note Address: 0x8009D74C
  * @note Size: 0x118
- * @note Match: 100%
  *
  * Exit for the save-slot select state. Leaving for the front end (state 0)
  * silences the ambient channel; otherwise, if the chosen slot has a BGM
@@ -353,7 +350,6 @@ void ExitSaveSlotSelectState(void) {
 /**
  * @note Address: 0x8009D3E4
  * @note Size: 0x368
- * @note Match: 100%
  *
  * Per-frame update of the save slot select state. Advances `pulsePhase` by
  * the elapsed time (wrapping at 12*pi), then runs one step per elapsed
@@ -481,11 +477,11 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x8009D334
  * @note Size: 0xB0
- * @note Match: 100%
  *
- * The out-of-line copy of ClassifyCardProbe. Written out rather than as a
- * call to the inline, which puts memSize and sectorSize in the opposite
- * stack slots.
+ * The out-of-line copy of ClassifyCardProbe.
+ *
+ * Artificial: written out rather than calling the inline, kept for the
+ * stack frame layout.
  */
 s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel) {
     s32 memSize;
@@ -511,7 +507,6 @@ s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel) {
 /**
  * @note Address: 0x8009D238
  * @note Size: 0xFC
- * @note Match: 100%
  *
  * First-time init (`subStep` guard byte): masks `flags` with 0xFFF0FFC0,
  * resets the card/slot bookkeeping bytes and `foundFileLength`, zeros a s16
@@ -570,7 +565,6 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009D064
  * @note Size: 0x1D4
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_PROBE_CARD: moves the slot cursor (wrapping over
  * the 4 slots), leaves through SAVE_SLOT_SELECT_PHASE_EXIT_TO_FRONT_END on
@@ -647,7 +641,6 @@ s32 SaveSlotPhaseProbeCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapsed
 /**
  * @note Address: 0x8009CEDC
  * @note Size: 0x188
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW and
  * SAVE_SLOT_SELECT_PHASE_EXIT_TO_FRONT_END: fades to black, unmounts the
@@ -703,7 +696,6 @@ s32 SaveSlotPhaseExit(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSecon
 /**
  * @note Address: 0x8009CDCC
  * @note Size: 0x110
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_MOUNT_CARD: mounts the memory card and goes on to
  * SAVE_SLOT_SELECT_PHASE_SCAN_CARD. On failure it sets a message and goes
@@ -749,7 +741,6 @@ s32 SaveSlotPhaseMountCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009CCE8
  * @note Size: 0xE4
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_SCAN_CARD: lists the card's files; with files goes
  * on to SAVE_SLOT_SELECT_PHASE_READ_SAVE_FILE, else to the slot picker
@@ -793,7 +784,6 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009C960
  * @note Size: 0x388
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_READ_SAVE_FILE: reads the "RibbitKing" save file
  * (by name if the card scan didn't list it). A file of the right length
@@ -892,7 +882,6 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x8009C48C
  * @note Size: 0x4D4
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_PICK_SLOT: picks a save slot with the cursor and
  * points g_currentSaveSlot at it. A changed card starts over
@@ -1064,7 +1053,6 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009C40C
  * @note Size: 0x80
- * @note Match: 100%
  *
  * Shows save-screen message `code` (1-based) in the state's widget right
  * away. Called by several `g_saveScreenStateHandlers` entries
@@ -1097,7 +1085,6 @@ static inline void OpenSaveSlotConfirm(SaveSlotSelectState *state, s32 selected)
 /**
  * @note Address: 0x8009C1A4
  * @note Size: 0x268
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_CONFIRM_SAVE: asks "Do you want to save your game
  * data on the Memory Card?" (message 10) with a yes/no popup (yes
@@ -1151,7 +1138,6 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009BF64
  * @note Size: 0x240
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_CONFIRM_CONTINUE: warns "Once you start the game,
  * you won't be able to save." (message 9) with a yes/no popup; yes goes
@@ -1221,7 +1207,6 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 d
 /**
  * @note Address: 0x8009BC80
  * @note Size: 0x2E4
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_CONFIRM_FORMAT: asks (message 2) whether to format
  * the card; yes formats it (message 8) and starts over
@@ -1321,7 +1306,6 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 /**
  * @note Address: 0x8009B8C4
  * @note Size: 0x3BC
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_CONFIRM_DELETE_FILE: asks whether to delete the
  * card's broken "RibbitKing" save file. Step 0 finds the file (starting
@@ -1427,7 +1411,6 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
 /**
  * @note Address: 0x8009B8AC
  * @note Size: 0x18
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON: waits for A or B, then starts
  * over (SAVE_SLOT_SELECT_PHASE_INIT, which is 0).
@@ -1439,7 +1422,6 @@ s32 SaveSlotPhaseWaitForButton(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 /**
  * @note Address: 0x8009B638
  * @note Size: 0x274
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_CONFIRM_ERASE (delete mode only): asks "Erase
  * Ribbit King save data?" (message 12) about the slot under the cursor;
@@ -1520,7 +1502,6 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x8009B51C
  * @note Size: 0x11C
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_WRITE_SAVE_FILE: writes the save file
  * (PrepareSaveCardFile, then a write by name) and reports the result. On
@@ -1571,7 +1552,6 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 /**
  * @note Address: 0x8009B514
  * @note Size: 0x8
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_HOLD_16: does nothing and stays.
  */
@@ -1584,7 +1564,6 @@ s32 SaveSlotPhaseHold16(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009B50C
  * @note Size: 0x8
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_HOLD_17: does nothing and stays.
  */
@@ -1597,7 +1576,6 @@ s32 SaveSlotPhaseHold17(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009AFFC
  * @note Size: 0x510
- * @note Match: 100%
  *
  * Draws one save slot: the shared slot backdrop and `plate`, both placed
  * relative to `frame`, and `frame` itself. The selected slot draws at full
@@ -1717,11 +1695,8 @@ static inline void DrawScrollingBackdrop(SaveSlotSelectState *state) {
  * GXColor4u8, written through the write-gather pipe's address rather than
  * the GXWGFifo object.
  *
- * @note Stores through the address may alias the caller's colour locals, so
- * the optimizer keeps each argument's load where the argument is bound
- * (last argument first) instead of moving it down to its store. With
- * GXColor4u8 the loads follow the stores and take their registers in the
- * opposite order.
+ * Artificial: used instead of GXColor4u8, kept for instruction order and
+ * register allocation.
  */
 static inline void WriteVertexColor(const u8 r, const u8 g, const u8 b, const u8 a) {
     volatile PPCWGPipe *pipe = (volatile PPCWGPipe *) GXFIFO_ADDR;
@@ -1734,7 +1709,6 @@ static inline void WriteVertexColor(const u8 r, const u8 g, const u8 b, const u8
 /**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
- * @note Match: 100%
  *
  * Draws the save slot select screen: a vertical gradient over the whole
  * screen, the scrolling tiled background, the four slots
@@ -1833,7 +1807,6 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
 /**
  * @note Address: 0x8009AA3C
  * @note Size: 0x8
- * @note Match: 100%
  *
  * SAVE_SLOT_SELECT_PHASE_HOLD_11: does nothing and stays.
  */
@@ -1846,7 +1819,6 @@ s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009A9A8
  * @note Size: 0x94
- * @note Match: 100%
  *
  * Run by InitFrontEndState: clears g_saveDataBuffer, points
  * g_currentSaveSlot at the slot 0x18 bytes into it, and seeds its flags
@@ -1872,7 +1844,6 @@ void ResetSaveData(void) {
 /**
  * @note Address: 0x8009A8D8
  * @note Size: 0xD0
- * @note Match: 100%
  *
  * The text-specific render-state prep called right before DrawText in
  * DrawLanguageSelectMenu: looks up a cache slot via
@@ -1904,7 +1875,6 @@ void BindTextRenderState(void) {
 /**
  * @note Address: 0x8009A59C
  * @note Size: 0x33C
- * @note Match: 100%
  *
  * DrawText's sibling: draws `text` starting at (`x`, `y`) instead of
  * centred, laid out by LayoutText, and when `scale` isn't 1.0f scales each
@@ -1981,7 +1951,6 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
 /**
  * @note Address: 0x8009A1F4
  * @note Size: 0x3A8
- * @note Match: 100%
  *
  * Draws one line of `text` centered horizontally on `centerX`, with its top
  * edge at `y`: lays it out with LayoutTextLine, then emits one textured,
@@ -2065,7 +2034,6 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
 /**
  * @note Address: 0x8009A02C
  * @note Size: 0x1C8
- * @note Match: 100%
  *
  * The confirmation popup's owner hook (PadTriggerPopupCallback). It lets the
  * popup handle its input (op 2) and draws it in place of the kind's draw
@@ -2111,7 +2079,6 @@ s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 ar
 /**
  * @note Address: 0x80099F2C
  * @note Size: 0x100
- * @note Match: 100%
  *
  * Opens the Memory Card Manager's two-item confirmation popup (g_confirmPrompts's
  * line pair for the current language) at (`x`, `y`), with item `selected`
@@ -2125,7 +2092,6 @@ PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s32 x, s32 y, s32 selected) 
 /**
  * @note Address: 0x80099D54
  * @note Size: 0x1D8
- * @note Match: 100%
  *
  * A general render-state-reset-and-draw primitive, not language-select
  * specific: unbinds the current texture, resets a handful of render/
@@ -2170,7 +2136,6 @@ void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
 /**
  * @note Address: 0x80099CA0
  * @note Size: 0xB4
- * @note Match: 100%
  *
  * Draws a scrolling tiled grid of quads covering the full 640x480
  * screen: `uv`'s texture coords are shared by every tile (only

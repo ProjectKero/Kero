@@ -131,9 +131,6 @@ static inline void DoReset(void) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 static void UpdateOrigin(s32 chan) {
     PADStatus* origin;
     u32 chanBit = PAD_CHAN0_BIT >> chan;
@@ -177,9 +174,6 @@ static void UpdateOrigin(s32 chan) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 static void PADOriginCallback(s32 chan, u32 error, OSContext* context) {
     ASSERTLINE(641, 0 <= ResettingChan && ResettingChan < SI_MAX_CHAN);
     ASSERTLINE(642, chan == ResettingChan);
@@ -193,9 +187,6 @@ static void PADOriginCallback(s32 chan, u32 error, OSContext* context) {
     DoReset();
 }
 
-/**
- * @note Match: 100%
- */
 static void PADOriginUpdateCallback(s32 chan, u32 error, OSContext* context) {
     ASSERTLINE(671, 0 <= chan && chan < SI_MAX_CHAN);
     if (!(EnabledBits & (PAD_CHAN0_BIT >> chan)))
@@ -207,9 +198,6 @@ static void PADOriginUpdateCallback(s32 chan, u32 error, OSContext* context) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 static void PADProbeCallback(s32 chan, u32 error, OSContext* context) {
     u32 type;
     ASSERTLINE(710, 0 <= ResettingChan && ResettingChan < SI_MAX_CHAN);
@@ -225,9 +213,6 @@ static void PADProbeCallback(s32 chan, u32 error, OSContext* context) {
     DoReset();
 }
 
-/**
- * @note Match: 100%
- */
 static void PADTypeAndStatusCallback(s32 chan, u32 type) {
     u32 chanBit;
     u32 recalibrate;
@@ -291,9 +276,6 @@ static void PADTypeAndStatusCallback(s32 chan, u32 type) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 static void PADReceiveCheckCallback(s32 chan, u32 type) {
     u32 error;
     u32 chanBit;
@@ -320,9 +302,6 @@ static void PADReceiveCheckCallback(s32 chan, u32 type) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 int PADReset(u32 mask) {
     BOOL enabled;
     u32 disableBits;
@@ -352,9 +331,6 @@ int PADReset(u32 mask) {
     return 1;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL PADRecalibrate(u32 mask) {
     BOOL enabled;
     u32 disableBits;
@@ -382,9 +358,6 @@ BOOL PADRecalibrate(u32 mask) {
     return 1;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL PADInit() {
     s32 chan;
     if (Initialized) {
@@ -417,9 +390,6 @@ BOOL PADInit() {
     return PADReset(PAD_CHAN0_BIT | PAD_CHAN1_BIT | PAD_CHAN2_BIT | PAD_CHAN3_BIT);
 }
 
-/**
- * @note Match: 100%
- */
 u32 PADRead(PADStatus* status) {
     BOOL enabled;
     s32 chan;
@@ -520,9 +490,6 @@ void __PADTestSamplingRate(u32 tvmode) {
 }
 #endif
 
-/**
- * @note Match: 100%
- */
 void PADControlAllMotors(const u32* commandArray) {
     BOOL enabled;
     int chan;
@@ -553,9 +520,6 @@ void PADControlAllMotors(const u32* commandArray) {
     OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 void PADControlMotor(s32 chan, u32 command) {
     BOOL enabled;
     u32 chanBit;
@@ -576,9 +540,6 @@ void PADControlMotor(s32 chan, u32 command) {
     OSRestoreInterrupts(enabled);
 }
 
-/**
- * @note Match: 100%
- */
 void PADSetSpec(u32 spec) {
     ASSERTLINE(1282, !Initialized);
     __PADSpec = 0;
@@ -604,9 +565,6 @@ u32 PADGetSpec(void) {
     return Spec;
 }
 
-/**
- * @note Match: 100%
- */
 static void SPEC0_MakeStatus(s32 chan, PADStatus* status, u32 data[2]) {
     status->button = 0;
     status->button |= ((data[0] >> 16) & 0x0008) ? PAD_BUTTON_A : 0;
@@ -632,9 +590,6 @@ static void SPEC0_MakeStatus(s32 chan, PADStatus* status, u32 data[2]) {
     status->substickY -= 128;
 }
 
-/**
- * @note Match: 100%
- */
 static void SPEC1_MakeStatus(s32 chan, PADStatus* status, u32 data[2]) {
     status->button = 0;
     status->button |= ((data[0] >> 16) & 0x0080) ? PAD_BUTTON_A : 0;
@@ -684,9 +639,6 @@ static inline u8 ClampU8(u8 var, u8 org) {
     return var -= org;
 }
 
-/**
- * @note Match: 100%
- */
 static void SPEC2_MakeStatus(s32 chan, PADStatus* status, u32 data[2]) {
     PADStatus* origin;
 
@@ -800,9 +752,6 @@ void PADSetAnalogMode(u32 mode) {
 
 static void (*SamplingCallback)();
 
-/**
- * @note Match: 100%
- */
 static BOOL OnReset(BOOL final) {
     BOOL sync;
     static BOOL recalibrated = FALSE;
@@ -827,9 +776,6 @@ void __PADDisableXPatch(void) {
     XPatchBits = 0;
 }
 
-/**
- * @note Match: 100%
- */
 static void SamplingHandler(__OSInterrupt interrupt, OSContext* context) {
     OSContext exceptionContext;
 
@@ -842,9 +788,6 @@ static void SamplingHandler(__OSInterrupt interrupt, OSContext* context) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 PADSamplingCallback PADSetSamplingCallback(PADSamplingCallback callback) {
     PADSamplingCallback prev;
 
@@ -859,9 +802,6 @@ PADSamplingCallback PADSetSamplingCallback(PADSamplingCallback callback) {
     return prev;
 }
 
-/**
- * @note Match: 100%
- */
 BOOL __PADDisableRecalibration(BOOL disable) {
     BOOL enabled;
     BOOL prev;

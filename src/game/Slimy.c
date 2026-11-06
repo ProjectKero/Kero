@@ -236,7 +236,6 @@ static inline s32 IsPlayerInHoldReach(Actor *player, Actor *actor) {
 /**
  * @note Address: 0x80036EC0
  * @note Size: 0x278
- * @note Match: 100%
  *
  * Makes `owner` a Slimy (actor code 6, Bottle Cap #30). It gets a copy of itself (flagged 0x40, the
  * 0x60000000 flags cleared) and a child with a shape record buffer, and `slots` (two
@@ -291,7 +290,6 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 eventIndex) {
 /**
  * @note Address: 0x80036EAC
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeSlimy;
  * reached through g_keroNatives.
@@ -304,7 +302,6 @@ void PauseSlimy(Actor *actor) {
 /**
  * @note Address: 0x80036E98
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseSlimy;
  * reached through g_keroNatives.
@@ -317,7 +314,6 @@ void ResumeSlimy(Actor *actor) {
 /**
  * @note Address: 0x80036E50
  * @note Size: 0x48
- * @note Match: 100%
  *
  * The AnimationFrames callback AnimateSlimyToSecondPose installs on the child
  * (onFrameArg is the Slimy actor): clears the child's callback, clears
@@ -345,7 +341,6 @@ void OnSlimySecondPoseReached(AnimationFrames *seq, void *data) {
 /**
  * @note Address: 0x80036DFC
  * @note Size: 0x54
- * @note Match: 100%
  *
  * The AnimationFrames callback AnimateSlimyToFirstPose installs on the child
  * (onFrameArg is the Slimy actor): clears the child's callback, clears flag
@@ -373,7 +368,6 @@ void OnSlimyFirstPoseReached(AnimationFrames *seq, void *data) {
 /**
  * @note Address: 0x80036C98
  * @note Size: 0x164
- * @note Match: 100%
  *
  * A AnimationFrames callback (onFrameArg is the Slimy actor): raises the
  * level's player by a fixed amount above `actor`, starts the actor's event
@@ -418,7 +412,6 @@ void LiftFrogOntoSlimy(AnimationFrames *seq, void *arg) {
 /**
  * @note Address: 0x80036A24
  * @note Size: 0x274
- * @note Match: 100%
  *
  * State handler of TickSlimy for SLIMY_STATE_WAIT_ON_TOP: the same reach test as
  * TickSlimyTryGrabResting, but a player in reach is grabbed at once (PRESSED when the
@@ -484,7 +477,6 @@ static inline void EnterSlimyState(SlimyBody *body, s32 next, Actor *actor, s32 
 /**
  * @note Address: 0x800367B4
  * @note Size: 0x270
- * @note Match: 100%
  *
  * State handler of TickSlimy for SLIMY_STATE_WAIT_ON_TOP_RESTING: with no player the actor
  * goes back to WAIT_ON_TOP and the callbacks of its child are dropped; otherwise
@@ -539,7 +531,6 @@ void TickSlimyTryGrabResting(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x800363A8
  * @note Size: 0x40C
- * @note Match: 100%
  *
  * State handler of TickSlimy: while the level has a player and no
  * input lock, tests whether the player is within a flat radius that depends
@@ -676,7 +667,6 @@ static inline void TickSlimyPulled(Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 100%
  *
  * Per-frame update of a Slimy (code 6) actor while its pause byte
  * (body.pauseCount) is clear: a switch on its state (a SlimyState). Most states count
@@ -915,7 +905,6 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80035574
  * @note Size: 0xDC
- * @note Match: 100%
  *
  * AnimateSlimyToFirstPose's twin for the other state (byte extraData+0x1C not 7): the
  * same hand-over with the history entries in the opposite order (ids from
@@ -948,7 +937,6 @@ void AnimateSlimyToSecondPose(Actor *actor) {
 /**
  * @note Address: 0x80035498
  * @note Size: 0xDC
- * @note Match: 100%
  *
  * When the actor's state byte (extraData+0x1C) is not 0: sets it to 0x15,
  * drops the 0x40 flag of the actor at +0x80 and sets it on this one,
@@ -983,7 +971,6 @@ void AnimateSlimyToFirstPose(Actor *actor) {
 /**
  * @note Address: 0x80035474
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Reads the actor's own extra-data +0x1C byte and returns 1 if it is >= 7,
  * else 0.
@@ -997,7 +984,6 @@ s32 IsSlimyInSecondPose(void *actor) {
 /**
  * @note Address: 0x800353D8
  * @note Size: 0x9C
- * @note Match: 100%
  *
  * Sets up the launch of a Slimy toward (targetX, targetZ) in x and z: the unit
  * direction from `outer` to that point, and the launch's speed, angles
@@ -1028,7 +1014,6 @@ static f32 DecayRelease(f32 t, f32 dt) {
 /**
  * @note Address: 0x800353CC
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Sets the Slimy's bounce speed (body.bounceSpeed, extra data +0x78).
  */
@@ -1072,7 +1057,6 @@ static inline f32 GetPullDepth(SlimyBody *body) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 100%
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
@@ -1202,9 +1186,6 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
     return 0;
 }
 
-/**
- * @note Match: 100%
- */
 s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
 
     return 0;
@@ -1214,7 +1195,6 @@ s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x80033380
  * @note Size: 0x1070
- * @note Match: 100%
  *
  * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
  * primitive of a Slimy's (code 6) model, bent toward the player who is
@@ -1352,9 +1332,6 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
     return 0;
 }
 
-/**
- * @note Match: 100%
- */
 s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {
 
     return 0;
@@ -1390,7 +1367,6 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
- * @note Match: 100%
  *
  * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
  * one per live particle (age >= 0), in the particle's own color (quantized

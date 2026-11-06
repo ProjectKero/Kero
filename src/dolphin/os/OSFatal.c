@@ -33,9 +33,6 @@ static inline void ScreenClear(void* xfb, u16 xfbW, u16 xfbH, GXColor yuv) {
     }
 }
 
-/**
- * @note Match: 100%
- */
 static void ScreenReport(void* xfb, u16 xfbW, u16 xfbH, GXColor yuv, s32 x, s32 y, s32 leading, const char* string) {
     u8* ptr;
     s32 width;
@@ -103,9 +100,6 @@ loop_1:
     }
 }
 
-/**
- * @note Match: 100%
- */
 static void ConfigureVideo(u16 xfbW, u16 xfbH) {
     GXRenderModeObj mode;
     mode.fbWidth = xfbW;
@@ -162,9 +156,6 @@ static inline GXColor RGB2YUV(GXColor rgb) {
     return yuv;
 }
 
-/**
- * @note Match: 100%
- */
 void OSFatal(GXColor fg, GXColor bg, const char* msg) {
     OSBootInfo* bootInfo;
     u32 count;
@@ -227,9 +218,6 @@ void OSFatal(GXColor fg, GXColor bg, const char* msg) {
     OSSwitchFiber((u32)&Halt, (u32)OSGetArenaHi());
 }
 
-/**
- * @note Match: 100%
- */
 static void Halt() {
     u32 count;
     OSFontHeader* fontData;

@@ -59,7 +59,6 @@ static inline void AppendPoint(Actor *actor) {
 /**
  * @note Address: 0x8004A074
  * @note Size: 0x210
- * @note Match: 100%
  *
  * Turns `basis` toward the direction from `b` to `a`: does nothing (returns
  * `basis`) when they are closer than 1e-07f. Otherwise `basis->dir`
@@ -94,7 +93,6 @@ DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b
 /**
  * @note Address: 0x80049ED0
  * @note Size: 0x1A4
- * @note Match: 100%
  *
  * Makes a coded actor for `source` (flagging `source` 0x08000000) with extra
  * data code 0xD: a polyline that starts with two points, remembering `target`
@@ -124,7 +122,6 @@ Actor *InitDinoBird(Actor *source, Actor *target) {
 /**
  * @note Address: 0x80049E48
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Appends `point` to splineA and gives it the knot `knot` past the
  * previous one (the first point's knot is left alone, the second's is
@@ -153,7 +150,6 @@ void AppendDinoBirdPathPoint(Actor *actor, Vec *point, f32 knot) {
 /**
  * @note Address: 0x80049DC0
  * @note Size: 0x88
- * @note Match: 100%
  *
  * Appends `point` to splineB and stores the knot after it: `knot` past the
  * previous knot, or `knot` itself while splineA is empty. Sole caller:
@@ -180,7 +176,6 @@ void AppendDinoBirdSecondPathPoint(Actor *actor, Vec *point, f32 knot) {
 /**
  * @note Address: 0x80049DA0
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Makes `value` the bird's `lastSegment`, and also appends it to
  * `lastSegmentChoices`, counted by `choiceCount`.
@@ -198,7 +193,6 @@ void AddDinoBirdLastSegmentChoice(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80049D80
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Appends `bubble` to the bird's `parts`, then counts it in `partCount`.
  */
@@ -272,7 +266,6 @@ static inline f32 GetCarrierSplineBParam(DinoBirdExtraData *ctx) {
 /**
  * @note Address: 0x800497D4
  * @note Size: 0x5AC
- * @note Match: 100%
  *
  * The Dino-Bird's catching state. It waits for the level player,
  * standing (pose 6) and not in state 0x80, with a rise of at least 0.03f
@@ -376,7 +369,6 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
 /**
  * @note Address: 0x800494A4
  * @note Size: 0x330
- * @note Match: 100%
  *
  * The Dino-Bird's waiting state. Once the owner's timer passes 0x834
  * ticks it starts carrying the rider (flag 2): the rider's animation 0x10, a
@@ -452,7 +444,6 @@ static inline f32 GetCarrierSplineAParam(DinoBirdExtraData *ctx) {
 /**
  * @note Address: 0x80048FF4
  * @note Size: 0x4B0
- * @note Match: 100%
  *
  * The other state handler of the Dino-Bird: while it has a rider and
  * the course has a hazard event slot, it counts 2.0f seconds at a time
@@ -523,7 +514,6 @@ s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
 /**
  * @note Address: 0x80048AF0
  * @note Size: 0x504
- * @note Match: 100%
  *
  * A state handler (returns 1 when the state is over) of a gadget that carries
  * an actor along a looping spline. It advances the spline time; when the
@@ -536,8 +526,8 @@ s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
  * the loop length), the carrier is moved there, and its basis is turned to
  * face along the move once that is long enough. Returns 0.
  *
- * The spline parameter goes through GetCarrierSplineAParam (calling
- * GetCarrierSplineParam directly costs 16 words).
+ * Artificial: the spline parameter goes through GetCarrierSplineAParam
+ * rather than GetCarrierSplineParam, kept for code generation.
  */
 s32 UpdateDinoBirdState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, ModelExtraData *owner) {
     f32 t;
@@ -642,7 +632,6 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
 /**
  * @note Address: 0x8004869C
  * @note Size: 0x454
- * @note Match: 100%
  *
  * Tick callback of a Dino-Bird (actor code 0x0D, Bottle Cap #22), which carries an actor along a
  * looping spline; its extra data is the DinoBirdExtraData the state
@@ -769,7 +758,6 @@ static inline f32 GetPathParam(CameraPathExtra *path, f32 t) {
 /**
  * @note Address: 0x8004838C
  * @note Size: 0x310
- * @note Match: 100%
  *
  * Camera mode 6 (entry 6 of the status table): the followed actor's +8 is
  * a path actor (see CameraPathExtra). While its segment is below its point

@@ -25,9 +25,6 @@ inline BOOL TRK_InitializeEndian(void)
     return res;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKInitializeNub (void){
     int res;
     res = TRK_InitializeEndian();
@@ -67,18 +64,12 @@ DSError TRKInitializeNub (void){
     return res;
 }
 
-/**
- * @note Match: 100%
- */
 DSError TRKTerminateNub(void){
 
     TRKTerminateSerialHandler();
     return DS_NoError;
 } 
 
-/**
- * @note Match: 100%
- */
 void TRKNubWelcome(void){
     TRK_board_display("MetroTRK for GAMECUBE v0.10");
 }

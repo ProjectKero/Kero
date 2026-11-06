@@ -30,16 +30,10 @@ extern int __DSP_rude_task_pending;
 static BOOL __DSP_init_flag;
 
 
-/**
- * @note Match: 100%
- */
 u32 DSPCheckMailToDSP(void) {
     return (__DSPRegs[0] & (1 << 15)) >> 15;
 }
 
-/**
- * @note Match: 100%
- */
 u32 DSPCheckMailFromDSP(void) {
     return (__DSPRegs[2] & (1 << 15)) >> 15;
 }
@@ -48,16 +42,10 @@ u32 DSPReadCPUToDSPMbox(void) {
     return (__DSPRegs[0] << 16) | __DSPRegs[1];
 }
 
-/**
- * @note Match: 100%
- */
 u32 DSPReadMailFromDSP(void) {
     return (__DSPRegs[2] << 16) | __DSPRegs[3];
 }
 
-/**
- * @note Match: 100%
- */
 void DSPSendMailToDSP(u32 mail) {
     __DSPRegs[0] = mail >> 16;
     __DSPRegs[1] = mail & 0xFFFF;
@@ -74,9 +62,6 @@ void DSPAssertInt(void) {
     OSRestoreInterrupts(old);
 }
 
-/**
- * @note Match: 100%
- */
 void DSPInit(void) {
     BOOL old;
     u16 tmp;
@@ -147,9 +132,6 @@ u32 DSPGetDMAStatus(void) {
     return (__DSPRegs[5] & (1 << 9));
 }
 
-/**
- * @note Match: 100%
- */
 DSPTaskInfo* DSPAddTask(DSPTaskInfo* task) {
     BOOL old;
 

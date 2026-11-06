@@ -87,7 +87,6 @@ TexturedRect g_holePreviewMapRects[18] = {
 /**
  * @note Address: 0x800C6708
  * @note Size: 0x180
- * @note Match: 100%
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
  * state's own 0x40-byte context (Z_Malloc, stored to g_holePreviewState,
@@ -98,8 +97,7 @@ TexturedRect g_holePreviewMapRects[18] = {
  * per-state-entry DVD-load pattern InitVsArenaState's own
  * comment already documents), sets up the shared g_screenFadeOverlay
  * fade-in (same SetScreenFadeOverlayThresholds kind=1
- * {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
- * SoundTestState's own InitSoundTestState), then re-syncs
+ * {0,0,0,1}->{0,0,0,0} pattern as InitSoundTestState), then re-syncs
  * live audio to the current save slot's own saved settings
  * (SetSoundMode/SetBgmVolume/SetSeVolume from
  * g_currentSaveSlot's real SaveSlotData fields, matching the options
@@ -145,7 +143,6 @@ void InitHolePreviewState(void) {
 /**
  * @note Address: 0x800C66CC
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Exit handler for game state 19 (hole preview): clears pad-slot 0x1F's
  * flags, resets the scene, then frees and clears this state's own
@@ -165,7 +162,6 @@ void ExitHolePreviewState(void) {
 /**
  * @note Address: 0x800C64B8
  * @note Size: 0x214
- * @note Match: 100%
  *
  * GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw. Called every
  * normal-path frame by UpdateHolePreviewState once frame updates aren't
@@ -240,7 +236,6 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
 /**
  * @note Address: 0x800C6080
  * @note Size: 0x438
- * @note Match: 100%
  *
  * See game/HolePreviewState.h for the full writeup of this function's real
  * mode-dispatch/timer/fade mechanism.
@@ -383,7 +378,6 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
 /**
  * @note Address: 0x800C5E5C
  * @note Size: 0x224
- * @note Match: 100%
  *
  * AdvanceHolePreviewPendingAction - the "not ready yet" one-shot deferred-action
  * state machine UpdateHolePreviewState runs once per catch-up tick while state->pendingAction is nonzero,
@@ -491,7 +485,6 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
 /**
  * @note Address: 0x800C5ABC
  * @note Size: 0x3A0
- * @note Match: 100%
  * GAME_STATE_HOLE_PREVIEW (19)'s per-frame update - see
  * include/game/GameState.h's own enum comment and
  * include/game/HolePreviewState.h.

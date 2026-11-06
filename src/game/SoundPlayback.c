@@ -18,13 +18,12 @@
 #include "game/AmbientSoundChannelState.h"
 
 s8 g_volumeLevels[4] = {0, 60, 100, 127};
-/* Retail inlines this file five levels deep (ReleaseAmbientTrack). */
+/* ReleaseAmbientTrack's helpers inline five levels deep. */
 #pragma inline_depth(5)
 
 /**
  * @note Address: 0x800CD024
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Does nothing; takes (and ignores) the level message argument its caller
  * UpdateLevelState sets up.
@@ -35,7 +34,6 @@ void OnLevelMessageClosed(s32 message) {
 /**
  * @note Address: 0x800CD004
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Returns the applied sound mode byte (GetAppliedSoundMode).
  */
@@ -46,7 +44,6 @@ s32 GetSoundMode(void) {
 /**
  * @note Address: 0x800CCF94
  * @note Size: 0x70
- * @note Match: 100%
  *
  * Called once from MainLoop, at boot. Registers Z_Malloc/
  * Z_Free as the heap-allocator callbacks for InitSoundBankState
@@ -67,7 +64,6 @@ void InitSoundBankAndAmbientChannels(void) {
 /**
  * @note Address: 0x800CCF74
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Forwards to InitMusicStreamState. Called from GameBoot's boot-sequence
  * dispatch table (case 7).
@@ -79,7 +75,6 @@ void InitMusicStream(void) {
 /**
  * @note Address: 0x800CCEAC
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * Which of the 8 ambient channels has `trackId` loaded, or -1.
  */
@@ -97,7 +92,6 @@ s32 FindChannelForTrack(s32 trackId) {
 /**
  * @note Address: 0x800CCDE4
  * @note Size: 0xC8
- * @note Match: 100%
  *
  * Which ambient channel has `trackId` loaded, or -1 if none; callers load
  * the track when it isn't.
@@ -109,7 +103,6 @@ s32 FindAmbientTrackChannel(s32 trackId) {
 /**
  * @note Address: 0x800CC850
  * @note Size: 0x594
- * @note Match: 100%
  *
  * Unloads ambient track `trackId`: first any track whose sound group was
  * pushed on top of it (recursively), then its own group, then frees its
@@ -134,7 +127,6 @@ void ReleaseAmbientTrack(s32 trackId) {
 /**
  * @note Address: 0x800CC804
  * @note Size: 0x4C
- * @note Match: 100%
  *
  * Unloads whatever ambient track channel `channelIndex` has loaded.
  */
@@ -150,7 +142,6 @@ void StopAmbientTrack(s32 channelIndex) {
 /**
  * @note Address: 0x800CC770
  * @note Size: 0x94
- * @note Match: 100%
  *
  * Starts sound bank `trackIndex` on ambient channel `channel` by loading it from the DVD:
  * returns -1 if the channel already has it; otherwise stops the channel's
@@ -184,7 +175,6 @@ s32 LoadAndPlayAmbientTrackFromDvd(s32 channel, s32 trackIndex) {
 /**
  * @note Address: 0x800CC690
  * @note Size: 0xE0
- * @note Match: 100%
  *
  * Loads sound bank g_sfxBanks[trackIndex] onto ambient channel `channel`
  * and pushes it as a MusyX sound group, unless the channel already has
@@ -227,7 +217,6 @@ s32 PlayAmbientTrack(s32 channel, s32 trackIndex) {
 /**
  * @note Address: 0x800CC688
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Always returns 0x84, actor type 13's extra-data buffer size. Its sole
  * caller is ActorTree's per-type size lookup (0 for most types, 0x120 for
@@ -240,7 +229,6 @@ s32 GetSfxEmitterExtraDataSize(void) {
 /**
  * @note Address: 0x800CC658
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Fades the music to Options volume setting `level` over 20 ms.
  */
@@ -251,7 +239,6 @@ void SetBgmVolume(s32 level) {
 /**
  * @note Address: 0x800CC628
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Fades the sound effects to Options volume setting `level` over 20 ms.
  */
@@ -262,7 +249,6 @@ void SetSeVolume(s32 level) {
 /**
  * @note Address: 0x800CC608
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Applies sound mode `mode` (ApplySoundMode). Callers: UpdateSoundOptionsMenu
  * (the Stereo/Mono row), ExitSaveSlotSelectState and
@@ -275,7 +261,6 @@ void SetSoundMode(s32 mode) {
 /**
  * @note Address: 0x800CC5E0
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Plays menu/UI sound `soundId` at full volume, centered - the same call
  * as PlaySfx, without returning the voice. Used by the menus, the aim input and the
@@ -288,7 +273,6 @@ void PlayUISound(s32 soundId) {
 /**
  * @note Address: 0x800CC5BC
  * @note Size: 0x24
- * @note Match: 100%
  *
  * Plays sound effect `sfxId` at `volume` (0-0x7F), centered, through
  * StartSfxVoice, which masks its 3 arguments to u16/u8/u8 and forwards
@@ -302,7 +286,6 @@ void PlaySfxAtVolume(s32 sfxId, s32 volume) {
 /**
  * @note Address: 0x800CC594
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Plays sound effect `sfxId` at full volume, centered, and returns its
  * voice (StartSfxVoice).
@@ -314,7 +297,6 @@ s32 PlaySfx(s32 sfxId) {
 /**
  * @note Address: 0x800CC56C
  * @note Size: 0x28
- * @note Match: 100%
  *
  * Plays sound effect `sfxId` at full volume, panned to `pan` (0x40 is
  * centered) - PlaySfxAtVolume's counterpart for pan.
@@ -326,7 +308,6 @@ void PlaySfxPanned(s32 sfxId, s32 pan) {
 /**
  * @note Address: 0x800CC540
  * @note Size: 0x2C
- * @note Match: 100%
  *
  * Forwards to StartSfxVoice with its last
  * two arguments swapped.
@@ -338,7 +319,6 @@ s32 PlaySfxPannedAtVolume(s32 sfxId, s32 pan, s32 volume) {
 /**
  * @note Address: 0x800CC520
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Stops voice `vid` (forwards to StopSfxVoice).
  */
@@ -349,7 +329,6 @@ BOOL StopSfx(SND_VOICEID vid) {
 /**
  * @note Address: 0x800CC500
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Stops the music stream (forwards to CancelMusicStream).
  * Callers are ExitLevelState (ExitLevelState) and
@@ -362,7 +341,6 @@ void StopMusicStream(void) {
 /**
  * @note Address: 0x800CC4C8
  * @note Size: 0x38
- * @note Match: 100%
  *
  * Starts music track `track` with its table flags unchanged.
  */
@@ -375,7 +353,6 @@ void PlayStreamTrack(s32 track) {
 /**
  * @note Address: 0x800CC488
  * @note Size: 0x40
- * @note Match: 100%
  *
  * Starts music track `track` with its table flags' bit 0 plus bit 1.
  */
@@ -388,7 +365,6 @@ void PlayStreamTrackAsBgm(s32 track) {
 /**
  * @note Address: 0x800CC44C
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Starts music track `track` with only its table flags' bit 0.
  */
@@ -401,7 +377,6 @@ void PlayStreamTrackAsSe(s32 track) {
 /**
  * @note Address: 0x800CC418
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Looks up `g_musicTracks[value]`'s own `filename` field (the 76-track
  * music table, see game/AssetTables.c) and forwards it to
@@ -414,7 +389,6 @@ void PreloadMusicTrack(s32 value) {
 /**
  * @note Address: 0x800CC2D4
  * @note Size: 0x144
- * @note Match: 100%
  *
  * Tick callback of a positioned sound effect actor (the kind
  * SpawnPositionedSfxEmitterActor makes). Works out the emitter's world position (the actor's
@@ -455,7 +429,6 @@ void TickPositionedSoundEmitter(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800CC2B0
  * @note Size: 0x24
- * @note Match: 100%
  *
  * A duplicate of PlaySfxAtPositionA, used throughout the game (130+
  * callers): forwards to PlaySfxAtPosition with a fixed 0x7F as its 3rd
@@ -468,7 +441,6 @@ void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
 /**
  * @note Address: 0x800CC28C
  * @note Size: 0x24
- * @note Match: 100%
  *
  * A forwarding wrapper: `fxId`, `pos` and `maxDistance` pass straight
  * through to PlaySfxAtPosition, with a fixed 0x7F as its 3rd argument.
@@ -483,7 +455,6 @@ void PlaySfxAtPositionA(s32 fxId, Vec *pos, f32 maxDistance, s32 unused) {
 /**
  * @note Address: 0x800CC190
  * @note Size: 0xFC
- * @note Match: 100%
  *
  * Allocates a sound-emitter actor (`initData` is its init data) and starts sound
  * effect `sfxId` on its emitter at full volume, with `maxDistance` as the maximum
@@ -527,7 +498,6 @@ Actor *SpawnSfxEmitterActor(s32 sfxId, Actor *initData, f32 maxDistance) {
 /**
  * @note Address: 0x800CC04C
  * @note Size: 0x10C
- * @note Match: 100%
  *
  * SpawnSfxEmitterActor with a position: allocates a sound-emitter actor for
  * `parent`, puts it at (x, y, z) and starts sound effect `fxid` on its
@@ -573,7 +543,6 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, Actor *parent, f32 x, f32 y, f32
 /**
  * @note Address: 0x800CBF34
  * @note Size: 0xF0
- * @note Match: 100%
  *
  * Spawns a sound-emitter actor for `parent` that plays sound effect `fxid`
  * from a position: the parent's plus the new actor's own, or just the new
@@ -617,7 +586,6 @@ Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
 /**
  * @note Address: 0x800CBDD4
  * @note Size: 0x160
- * @note Match: 100%
  *
  * SpawnSfxActor with a position: spawns a sound-emitter actor for `parent`, puts it
  * at (x, y, z) and plays sound effect `fxid` from it at volume `maxVol`,
@@ -661,23 +629,14 @@ Actor *SpawnPositionedSfxActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32
     return actor;
 }
 
-/**
- * @note Match: 100%
- */
 void KeyOffSfxVoice(SND_VOICEID vid) {
     StopSfxVoice(vid);
 }
 
-/**
- * @note Match: 100%
- */
 void RemoveActorSoundEmitter(Actor *actor) {
     RemoveSfxEmitter(&((SfxEmitterExtraData *) actor->extraData)->emitter);
 }
 
-/**
- * @note Match: 100%
- */
 void UpdateSceneSoundListener(Scene *scene) {
     SceneView *view = scene->activeView;
 
@@ -687,7 +646,6 @@ void UpdateSceneSoundListener(Scene *scene) {
 /**
  * @note Address: 0x800CBD38
  * @note Size: 0xA0 (4 functions)
- * @note Match: 100%
  *
  * Sound wrappers called from script natives and the pool-node release hook:
  *  - RemoveSceneSoundListener from OpRemoveSoundListener;
@@ -717,7 +675,6 @@ static inline void FadeOutAmbientChannel(AmbientSoundChannelState *state) {
 /**
  * @note Address: 0x800CBC44
  * @note Size: 0xF4
- * @note Match: 100%
  *
  * Called once per frame from MainLoop. Runs the same ambient-channel
  * crossfade state machine as UpdateAmbientSoundChannel (acquire -> fade-out
@@ -756,7 +713,6 @@ void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
 /**
  * @note Address: 0x800CBC24
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Called by the script native OpSetMusicStreamVolumeRamp; forwards both
  * values unchanged to SetMusicStreamVolumeRamp.
@@ -780,7 +736,6 @@ u8 g_ambientSoundFadeTimer;
 /**
  * @note Address: 0x800CBB88
  * @note Size: 0x9C
- * @note Match: 100%
  *
  * The music/song-bank loader. See game/SongBank.h for the full writeup. Sole
  * known caller: GameBoot's boot-sequence switch, case 6 (run once at
@@ -809,7 +764,6 @@ void LoadSongBank(void) {
 /**
  * @note Address: 0x800CBB78
  * @note Size: 0x10
- * @note Match: 100%
  *
  * Setter: called with 0 by nearly every game state's exit handler to stop
  * this state's ambient channel request. The first parameter is unused.
@@ -821,7 +775,6 @@ void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
 /**
  * @note Address: 0x800CBB44
  * @note Size: 0x34
- * @note Match: 100%
  *
  * Fades the ambient channel to `volume` over `fadeMs` (see
  * SetSoundChannelVolume). The first parameter is unused.
@@ -833,7 +786,6 @@ void SetAmbientSoundChannelVolume(s32 unused, s32 volume, s32 fadeMs) {
 /**
  * @note Address: 0x800CBA54
  * @note Size: 0xF0
- * @note Match: 100%
  *
  * Called by InitVsSetupState. UpdateAmbientSoundChannelAndMusicStream
  * (MainLoop's per-frame driver) has its own copy of this logic. Drives a single
@@ -870,7 +822,6 @@ void UpdateAmbientSoundChannel(void) {
 /**
  * @note Address: 0x800CBA50
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Does nothing. The *Ex sound-actor natives (OpSpawnSfxActorEx and
  * its siblings) call it as their tail.
@@ -881,7 +832,6 @@ void ConfigureSpawnedSfxActor(Actor *unused1, f32 unused2) {
 /**
  * @note Address: 0x800CBA30
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Called by OpSetSfxVolume; forwards both arguments to SetSfxVoiceVolume.
  */
@@ -892,7 +842,6 @@ void SetSfxVolume(SND_VOICEID vid, s32 value) {
 /**
  * @note Address: 0x800CBA10
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Called by OpSetSfxPanning; forwards both arguments to SetSfxVoicePanning.
  */
@@ -903,7 +852,6 @@ void SetSfxPanning(SND_VOICEID vid, s32 value) {
 /**
  * @note Address: 0x800CB9F0
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Called by OpSetSfxSurroundPanning; forwards both arguments to
  * SetSfxVoiceSurroundPanning.
@@ -915,7 +863,6 @@ void SetSfxSurroundPanning(SND_VOICEID vid, s32 value) {
 /**
  * @note Address: 0x800CB9D0
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Called by OpSetSfxPitchBend; forwards both arguments to
  * SetSfxVoicePitchBend.
@@ -927,7 +874,6 @@ void SetSfxPitchBend(SND_VOICEID vid, s32 value) {
 /**
  * @note Address: 0x800CB9B0
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Called by OpSetSfxModulation; forwards both arguments to
  * SetSfxVoiceModulation.
@@ -939,7 +885,6 @@ void SetSfxModulation(SND_VOICEID vid, s32 value) {
 /**
  * @note Address: 0x800CB990
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Called by OpSetSfxReverb; forwards both arguments to SetSfxVoiceReverb.
  */
@@ -950,7 +895,6 @@ void SetSfxReverb(SND_VOICEID vid, s32 value) {
 /**
  * @note Address: 0x800CB970
  * @note Size: 0x20
- * @note Match: 100%
  *
  * Called by OpSetSfxChorus; forwards both arguments to SetSfxVoiceChorus.
  */

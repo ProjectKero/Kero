@@ -8,7 +8,6 @@ u8 g_pendingLevelKind;
 /**
  * @note Address: 0x80022DAC
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Init for game state 1, a no-op. The state draws nothing and waits for
  * nothing: UpdateNowLoadingState routes to the queued destination on its first
@@ -20,7 +19,6 @@ void InitNowLoadingState(void) {
 /**
  * @note Address: 0x80022DA0
  * @note Size: 0xC
- * @note Match: 100%
  *
  * Resets g_pendingLevelKind (the logo-state routing byte UpdateNowLoadingState
  * reads, see its own comment above) to 0.
@@ -33,7 +31,6 @@ void ExitNowLoadingState(void) {
 /**
  * @note Address: 0x80022CBC
  * @note Size: 0xE4
- * @note Match: 100%
  *
  * Routes to whatever was queued before entering this state: by
  * g_pendingStageIndex to the world hub (0), the save screen (7) or the

@@ -12,7 +12,6 @@
 /**
  * @note Address: 0x8014257C
  * @note Size: 0x1EC
- * @note Match: 100%
  *
  * Inverts an affine row-vector transform matrix (rotation/scale in rows
  * 0-2, translation in row 3, implicit column 3 = (0,0,0,1)): computes
@@ -65,7 +64,6 @@ void InverseAffineMtx44(Mtx44 dst, Mtx44 src) {
 /**
  * @note Address: 0x80142474
  * @note Size: 0x108
- * @note Match: 100%
  *
  * Builds the rotation of `angle` radians about the unit `axis` (the
  * standard axis-angle matrix) into `dst` and returns `dst`.
@@ -109,7 +107,6 @@ Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
 /**
  * @note Address: 0x80142330
  * @note Size: 0x144
- * @note Match: 100%
  *
  * Builds the rotation matrix that turns by `yAngle` about Y, then
  * `xAngle` about X, then `zAngle` about Z (row vectors: RotY * RotX *
@@ -158,7 +155,6 @@ inline f32 MulRotProduct(f32 a, f32 b) {
 /**
  * @note Address: 0x801421E8
  * @note Size: 0x148
- * @note Match: 100%
  *
  * Builds the rotation matrix that turns by `zAngle` about Z, then
  * `xAngle` about X, then `yAngle` about Y (row vectors: RotZ * RotX *
@@ -212,7 +208,6 @@ void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 /**
  * @note Address: 0x80142170
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Single-axis rotation matrix builder: fills the standard X-axis
  * (YZ-plane) rotation submatrix (`dst[1][1]=cos, dst[1][2]=sin,
@@ -236,7 +231,6 @@ void *RotXToMtx44(Mtx44 dst, f32 angle) {
 /**
  * @note Address: 0x801420F8
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Single-axis rotation matrix builder: fills the standard Y-axis
  * (XZ-plane) rotation submatrix (`dst[0][0]=cos, dst[0][2]=-sin,
@@ -260,7 +254,6 @@ void *RotYToMtx44(Mtx44 dst, f32 angle) {
 /**
  * @note Address: 0x80142080
  * @note Size: 0x78
- * @note Match: 100%
  *
  * Single-axis rotation matrix builder: fills the standard Z-axis
  * (XY-plane) rotation submatrix (`dst[0][0]=cos, dst[0][1]=sin,
@@ -284,7 +277,6 @@ void *RotZToMtx44(Mtx44 dst, f32 angle) {
 /**
  * @note Address: 0x80141FA0
  * @note Size: 0xE0
- * @note Match: 100%
  *
  * Builds the rotation about X by `xAngle` followed by the rotation about
  * Y by `yAngle` (RotXToMtx44 times RotYToMtx44, row vectors).
@@ -314,7 +306,6 @@ void *RotXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle) {
 /**
  * @note Address: 0x80141CD0
  * @note Size: 0x2D0
- * @note Match: 100%
  *
  * Builds a view matrix at `eye` facing `target`: the unit forward
  * direction, `up` made perpendicular to it (falling back to the Y axis,
@@ -381,7 +372,6 @@ BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up) {
 /**
  * @note Address: 0x80141AB8
  * @note Size: 0x218
- * @note Match: 100%
  *
  * SetSceneCameraLookAt's twin for a DirectionBasis: `basis->dir` becomes
  * the unit direction from `eye` to `target`, `basis->up` the part of `up`
@@ -427,7 +417,6 @@ BOOL SetDirectionBasisLookAt(DirectionBasis *basis, Vec *eye, Vec *target, Vec *
 /**
  * @note Address: 0x801419A8
  * @note Size: 0x110
- * @note Match: 100%
  *
  * Builds the matrix reflecting points through `plane` (a unit normal and
  * d): I - 2 n n^T in the upper 3x3, -2 d n in the translation row.

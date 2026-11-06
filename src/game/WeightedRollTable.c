@@ -9,7 +9,6 @@ WeightedRollTables g_weightedRollTables;
 /**
  * @note Address: 0x8007D69C
  * @note Size: 0x30
- * @note Match: 100%
  *
  * Clears every weighted roll table.
  */
@@ -20,7 +19,6 @@ void ClearWeightedRollTables(void) {
 /**
  * @note Address: 0x8007D644
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Adds `outcome` (1-17) to `g_weightedRollTables.tables[table]` with `weight` percent: its
  * range starts at the table's running total.
@@ -41,7 +39,6 @@ void AddWeightedRollOutcome(s32 table, s32 outcome, s32 weight) {
 /**
  * @note Address: 0x8007D640
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Empty; the body of script op 348 (OpEmpty348).
  */
@@ -51,7 +48,6 @@ void EmptyOp348Body(void) {
 /**
  * @note Address: 0x8007D5A8
  * @note Size: 0x98
- * @note Match: 100%
  *
  * Rolls 0-99 and returns the outcome (1-17) of `g_weightedRollTables.tables[table]` whose range
  * holds the roll, or -1 if none does.

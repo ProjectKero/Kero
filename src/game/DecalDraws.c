@@ -36,7 +36,6 @@ static inline void SendDecalVertex(ClipVertex *v, OctreeDecal *decal, f32 uvScal
 /**
  * @note Address: 0x8004E574
  * @note Size: 0x51C
- * @note Match: 100%
  *
  * Draws Champion mode's landing marker: the trail texture projected onto
  * the level geometry around `landing`.
@@ -130,7 +129,6 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
 /**
  * @note Address: 0x8004E2DC
  * @note Size: 0x298
- * @note Match: 100%
  *
  * Draws the faces the decal's clip collected (MeshFaceRecords: a vertex
  * count, then the vertices) with the decal's texture, mapping the square

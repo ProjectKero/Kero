@@ -15,7 +15,6 @@ static const double two54 = 1.80143985094819840000e+16; /* 0x43500000, 0x0000000
 /**
  * @note Address: 0x800FE640
  * @note Size: 0x8C
- * @note Match: 100%
  */
 double frexp(double x, int* eptr)
 {

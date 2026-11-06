@@ -22,7 +22,6 @@ TexelRect g_frameTitleTexels[1] = {
 /**
  * @note Address: 0x800C06AC
  * @note Size: 0x150
- * @note Match: 100%
  *
  * Draws the four title-bar ornaments of a DrawNineSliceFrame window: a
  * 24x24 piece at (x0, y0) and (x2, y2) and a 32x32 piece at (x1, y1) and
@@ -75,7 +74,6 @@ void DrawNineSliceTitleOrnaments(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2,
 /**
  * @note Address: 0x800C0294
  * @note Size: 0x418
- * @note Match: 100%
  *
  * Draws a nine-slice window frame filling `rect` from the frame texture:
  * 32x56 top corners, 32x32 bottom corners, stretched edges and centre. With

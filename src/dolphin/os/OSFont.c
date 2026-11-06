@@ -127,8 +127,7 @@ u16 ZenkakuToCode[1224] = {
     0x0314, 0x0315, 0x0316, 0x0317, 0x0318, 0x0319, 0x031A, 0x031B, 0x0000, 0x0000, 0x0000, 0x0000,
 };
 
-/* IsSjisTrailByte has no standalone address of its own (fully inlined into
- * GetFontCode by -inline auto, like dolphin/dvd/dvdlow.c's SetTimeoutAlarm). */
+/* Inlined into GetFontCode. */
 static BOOL IsSjisTrailByte(u8 letter) {
     return letter >= 0x40 && letter <= 0xFC && letter != 0x7F;
 }
@@ -136,7 +135,6 @@ static BOOL IsSjisTrailByte(u8 letter) {
 /**
  * @note Address: 0x800D28B8
  * @note Size: 0x19C
- * @note Match: 100%
  *
  * Maps a raw character code to its real position in the font sheet, via
  * OSGetFontEncode's own SJIS/ANSI switch.
@@ -191,14 +189,9 @@ static int GetFontCode(u16 code) {
 /**
  * @note Address: 0x800D2A54
  * @note Size: 0x174
- * @note Match: 100%
  *
  * An LZ-style decompressor for the font sheet data (mask-bit-driven
- * literal-vs-back-reference chunk stream). The link-length computation (`count`) needs
- * a genuinely separate temp local (computed in each if/else branch,
- * then assigned to `count` once after) rather than assigning `count`
- * directly in each branch - required to match retail's register
- * choice.
+ * literal-vs-back-reference chunk stream).
  */
 static void Decode(u8 *src, u8 *dst) {
     s32 j;
@@ -264,17 +257,11 @@ static u16 g_fontEncode = 0xFFFF;
 /**
  * @note Address: 0x800D2BC8
  * @note Size: 0x58
- * @note Match: 100%
  *
  * Caches the result in g_fontEncode (initialized to 0xFFFF so the first
  * call always recomputes) - NTSC consults the VI hardware's own
  * DTV_STAT bit to distinguish SJIS vs ANSI, every other TV mode is
- * unconditionally ANSI. The
- * switch needs ALL of its case labels written out
- * (VI_PAL/VI_MPAL/VI_DEBUG/VI_DEBUG_PAL/VI_EURGB60 falling through to
- * default), not collapsed to a plain if/else or a 2-case switch -
- * MWCC's switch-lowering shape for the non-NTSC branch depends on the
- * real number of case labels present, not just the logical grouping.
+ * unconditionally ANSI.
  */
 u16 OSGetFontEncode(void) {
     if (g_fontEncode <= 1) {
@@ -299,7 +286,6 @@ u16 OSGetFontEncode(void) {
 /**
  * @note Address: 0x800D2C20
  * @note Size: 0x8C
- * @note Match: 100%
  *
  * Reads `len` bytes from the font ROM at `offset`
  * into `string`, chunked to a max of 0x100 bytes per real
@@ -329,8 +315,7 @@ static s32 CharsInSheet;
  *
  * The font ROM image starts with a 3-byte "Yay" magic followed by a
  * u32 size field; returns 0 (a real decode failure code, not a "no
- * font" edge case) if the magic doesn't match. Fully inlined into
- * OSLoadFont below by -inline auto (single call site).
+ * font" edge case) if the magic doesn't match. Inlined into OSLoadFont.
  */
 static u32 GetFontSize(u8 *in) {
     if (in[0] == 'Y' && in[1] == 'a' && in[2] == 'y') {
@@ -346,11 +331,8 @@ static u32 GetFontSize(u8 *in) {
  *
  * Reads the SJIS or ANSI font ROM image into `img` depending on
  * OSGetFontEncode() vs the caller-supplied `encode`, then returns
- * GetFontSize(img). Fully inlined into OSLoadFont below by -inline
- * auto (single call site, always called with fontInfo=NULL and
- * encode=OS_FONT_ENCODE_SJIS - both fold to compile-time constants,
- * which is why OSLoadFont's real disasm shows a plain `stw 0` for
- * `SheetImage = fontInfo;` and no runtime `encode` comparison).
+ * GetFontSize(img). Inlined into OSLoadFont, whose only call passes
+ * fontInfo=NULL and encode=OS_FONT_ENCODE_SJIS.
  */
 static u32 ReadFont(void *img, u16 encode, void *fontInfo) {
     SheetImage = fontInfo;
@@ -366,7 +348,6 @@ static u32 ReadFont(void *img, u16 encode, void *fontInfo) {
 /**
  * @note Address: 0x800D2CAC
  * @note Size: 0x334
- * @note Match: 100%
  *
  * Reads the SJIS font ROM image into `temp` (via
  * the inlined ReadFont/GetFontSize helpers above), decompresses it
@@ -420,8 +401,7 @@ u32 OSLoadFont(OSFontHeader *fontInfo, void *temp) {
  * @note Address: N/A
  * @note Size: 0x58
  *
- * Fully inlined into OSGetFontTexel
- * below by -inline auto (single call site).
+ * Inlined into OSGetFontTexel.
  */
 static BOOL IsSjisLeadByte(u8 letter) {
     return (0x81 <= letter && letter <= 0x9F) || (0xE0 <= letter && letter <= 0xFC);
@@ -430,7 +410,6 @@ static BOOL IsSjisLeadByte(u8 letter) {
 /**
  * @note Address: 0x800D2FE0
  * @note Size: 0x304
- * @note Match: 100%
  *
  * The SDK's OSGetFontTexel (dolsdk2004 src/os/OSFont.c) in its 2003 form:
  * the character is read inline here, where dolsdk2004 calls ParseString.

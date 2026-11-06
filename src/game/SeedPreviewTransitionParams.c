@@ -7,7 +7,6 @@
 /**
  * @note Address: 0x800767B8
  * @note Size: 0x1DC
- * @note Match: 100%
  *
  * Randomly seeds g_levelTransitionParams for a preview/practice roll,
  * shaped by `mode`:

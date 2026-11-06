@@ -122,7 +122,6 @@ static inline s32 FrogInFlyReach(Actor *actor, Actor *frog) {
 /**
  * @note Address: 0x8004DB48
  * @note Size: 0x14
- * @note Match: 100%
  *
  * Zeroes g_flyKind1Count and g_flyKind2Count. Called by ResetLevelExitState
  * when a level exits.
@@ -135,7 +134,6 @@ void ResetFlyKindCounts(void) {
 /**
  * @note Address: 0x8004D9A8
  * @note Size: 0x1A0
- * @note Match: 100%
  *
  * Sets up `actor` as a fly (actor code 3): flags 0x20020 set, the low six
  * bits of byte 0x1B set to 3. `kind` 3 asks for a random kind: 0 gives 2
@@ -192,7 +190,6 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
 /**
  * @note Address: 0x8004D99C
  * @note Size: 0xC
- * @note Match: 100%
  *
  * The fly's kind (0-2), for the event scripts (OpGetFlyKind).
  */
@@ -204,7 +201,6 @@ s32 GetFlyKind(Actor *actor) {
 /**
  * @note Address: 0x8004D908
  * @note Size: 0x94
- * @note Match: 100%
  *
  * The frog has reached the fly and eats it (UpdateJumpToFlyMovementState,
  * after SFX_EAT_FLY; that caller also counts flies eaten toward Bottle Cap
@@ -283,7 +279,6 @@ static inline s32 TickFlyEaten(Scene *scene, Actor *actor, FlyExtraData *extra) 
 /**
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
- * @note Match: 100%
  *
  * Tick callback of a fly (actor code 3). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
@@ -326,7 +321,6 @@ void TickFly(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8004D4B8
  * @note Size: 0x78
- * @note Match: 100%
  *
  * The frog lost the fly it was jumping for (its movement event 8/0x1E, or
  * UpdateJumpToFlyMovementState leaving pose 0x1F without eating it): stops
@@ -360,7 +354,6 @@ static inline void SendFlyCorner(u16 *face, s32 corner, s16 u, s32 v) {
 /**
  * @note Address: 0x8004D2A0
  * @note Size: 0x218
- * @note Match: 100%
  *
  * Draw callback of a fly: a camera-facing sprite at the fly's position. Binds
  * the texture of `item` and draws one textured quad through indexed vertices

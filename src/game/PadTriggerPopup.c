@@ -126,7 +126,6 @@ static inline void FreePopupManager(PadTriggerPopupManager *mgr) {
 /**
  * @note Address: 0x800BCA38
  * @note Size: 0x10C
- * @note Match: 100%
  *
  * Releases every popup and the old manager, then allocates a zeroed
  * manager for `count` records.
@@ -153,7 +152,6 @@ PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count) {
 /**
  * @note Address: 0x800BC998
  * @note Size: 0xA0
- * @note Match: 100%
  *
  * Runs one frame of every active popup and retires each one that has
  * finished closing (flags bit 0x10).
@@ -182,7 +180,6 @@ void UpdateActivePadTriggerPopupRecords(f32 dt, s32 buttons) {
 /**
  * @note Address: 0x800BC8B8
  * @note Size: 0xE0
- * @note Match: 100%
  *
  * Draws every active popup, first loading its resource slot's texture if
  * that hasn't been done yet, with the kind's draw function unless flags2
@@ -221,7 +218,6 @@ void DrawActivePadTriggerPopupRecords(void) {
 /**
  * @note Address: 0x800BC7EC
  * @note Size: 0xCC
- * @note Match: 100%
  *
  * Releases every active popup's slot and data, whether or not it is
  * closing.
@@ -257,7 +253,6 @@ void ReleaseAllPadTriggerPopupRecords(void) {
 /**
  * @note Address: 0x800BC6D0
  * @note Size: 0x11C
- * @note Match: 100%
  *
  * Claims a free popup record and sets its defaults: closed, opening at
  * rate 2, default colors, and the shared resource slot 0. Returns NULL
@@ -297,7 +292,6 @@ PadTriggerPopupRecord *AllocPadTriggerPopupRecord(void) {
 /**
  * @note Address: 0x800BC618
  * @note Size: 0xB8
- * @note Match: 100%
  *
  * Frees the popup's manager slot unless it is closing, then releases its
  * data: the callback's op 1 (flags2 0x4) and a heap free if owned.
@@ -317,7 +311,6 @@ void ReleasePadTriggerPopupRecord(PadTriggerPopupRecord *record) {
 /**
  * @note Address: 0x800BC59C
  * @note Size: 0x7C
- * @note Match: 100%
  *
  * Installs the popup's callback. With flags2 0x2, `data` becomes a fresh
  * zeroed `dataSize`-byte buffer the popup owns; otherwise `dataSize` is
@@ -341,7 +334,6 @@ void InitPadTriggerPopupRecord(PadTriggerPopupRecord *record, PadTriggerPopupCal
 /**
  * @note Address: 0x800BC53C
  * @note Size: 0x60
- * @note Match: 100%
  *
  * Appends an item and returns its index, or -1 when all 16 are in use.
  */
@@ -371,7 +363,6 @@ s32 AddPadTriggerPopupItem(PadTriggerPopupRecord *record, s32 id, char *text, s3
 /**
  * @note Address: 0x800BC450
  * @note Size: 0xEC
- * @note Match: 100%
  *
  * Changes item `index`'s flags. The low bits set the item flag of the same
  * value: 0x1 disabled, 0x4 hidden, 0x8 highlighted, and 0x2, which has no
@@ -419,7 +410,6 @@ BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 f
 /**
  * @note Address: 0x800BC168
  * @note Size: 0x2E8
- * @note Match: 100%
  *
  * One frame of a popup: opens or closes it (clearing the opening bits once
  * fully open, and setting flags bit 0x10 once fully closed), then, once it
@@ -539,7 +529,6 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
 /**
  * @note Address: 0x800BC158
  * @note Size: 0x10
- * @note Match: 100%
  */
 void SetPadTriggerPopupPos(PadTriggerPopupRecord *record, s32 x, s32 y, s32 z) {
     record->pos.x = x;
@@ -550,7 +539,6 @@ void SetPadTriggerPopupPos(PadTriggerPopupRecord *record, s32 x, s32 y, s32 z) {
 /**
  * @note Address: 0x800BC148
  * @note Size: 0x10
- * @note Match: 100%
  */
 void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s32 x, s32 y, s32 z) {
     record->slidePos.x = x;
@@ -561,7 +549,6 @@ void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s32 x, s32 y, s32
 /**
  * @note Address: 0x800BC10C
  * @note Size: 0x3C
- * @note Match: 100%
  *
  * Reports the confirmed item's id (or -1 if cancelled) once the popup has
  * been answered and isn't closing.
@@ -585,7 +572,6 @@ BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result) {
 /**
  * @note Address: 0x800BBF04
  * @note Size: 0x208
- * @note Match: 100%
  *
  * The explicit-atlas sibling of game/Font.c's DrawGlyphQuads (called
  * by DrawTextGlyphs and DrawTextCenteredInBox above): the
@@ -637,7 +623,6 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
 /**
  * @note Address: 0x800BBE74
  * @note Size: 0x90
- * @note Match: 100%
  *
  * A float-coordinate sibling of DrawTextLine (game/Font.c): lays
  * out `text` via LayoutText, then delegates the actual glyph emission
@@ -658,7 +643,6 @@ void DrawTextGlyphs(f32 x, f32 y, f32 scale, u32 colorInt, char *text, s32 style
 /**
  * @note Address: 0x800BBD58
  * @note Size: 0x11C
- * @note Match: 100%
  *
  * Draws `text` as one line centred in a `boxWidth` x `boxHeight` box whose
  * top-left corner is (`x`, `y`): lays it out with LayoutTextLine, then
@@ -683,7 +667,6 @@ void DrawTextCenteredInBox(u32 colorInt, f32 x, f32 y, f32 depth, char *text, s3
 /**
  * @note Address: 0x800BB8B8
  * @note Size: 0x4A0
- * @note Match: 100%
  *
  * The draw function of popup kind 0 (g_padTriggerPopupDrawFns): draws the record's items
  * as rows of its style's frame, `lineHeight` apart, with each item's text
@@ -758,7 +741,6 @@ void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 opennes
 /**
  * @note Address: 0x800BB8B4
  * @note Size: 0x4
- * @note Match: 100%
  *
  * Draws nothing.
  */

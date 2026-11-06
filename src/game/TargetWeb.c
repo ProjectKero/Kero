@@ -24,7 +24,6 @@
 /**
  * @note Address: 0x80053624
  * @note Size: 0x40
- * @note Match: 100%
  *
  * `radius`/`launchPower` feed InitTrampoline's real
  * collision-scale/polynomial logic there, not dead. `actor->subtype` is
@@ -40,7 +39,6 @@ void InitTargetWeb(Actor *actor, f32 radius, f32 launchPower) {
 /**
  * @note Address: 0x80053310
  * @note Size: 0x314
- * @note Match: 100%
  *
  * TickTargetWeb's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`
@@ -163,7 +161,6 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
 /**
  * @note Address: 0x800530D8
  * @note Size: 0x238
- * @note Match: 100%
  *
  * Per-frame update of a scripted web (code 0x13): state 1 waits for the
  * landing, 2 presses the spoke down along a cosine for 0.8 s carrying the
@@ -242,7 +239,6 @@ static inline void HitTargetWebSide(TrampolineExtraData *targetExtra, s32 side, 
 /**
  * @note Address: 0x80052F14
  * @note Size: 0x1C4
- * @note Match: 100%
  *
  * A frog lands on a target web (code 0x13, Techtron): unless the level is locked or
  * the frog is rewound to a snapshot (MODEL_REWOUND), it is held on the web's nearest spoke (pose 8),

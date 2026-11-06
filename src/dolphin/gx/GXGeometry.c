@@ -4,9 +4,6 @@
 
 #include "__gx.h"
 
-/**
- * @note Match: 100%
- */
 void __GXSetDirtyState(void) {
     u32 dState = __GXData->dirtyState;
 
@@ -32,9 +29,6 @@ void __GXSetDirtyState(void) {
     __GXData->dirtyState = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXBegin(GXPrimitive type, GXVtxFmt vtxfmt, u16 nverts) {
     ASSERTMSGLINE(359, vtxfmt < GX_MAX_VTXFMT,   "GXBegin: Format Index is out of range");
     ASSERTMSGLINE(360, !__GXinBegin, "GXBegin: called inside another GXBegin/GXEnd");
@@ -57,9 +51,6 @@ void GXBegin(GXPrimitive type, GXVtxFmt vtxfmt, u16 nverts) {
     GX_WRITE_U16(nverts);
 }
 
-/**
- * @note Match: 100%
- */
 void __GXSendFlushPrim(void) {
     u32 i;
     u32 numD = __GXData->vNum * __GXData->vLim;
@@ -72,9 +63,6 @@ void __GXSendFlushPrim(void) {
     __GXData->bpSentNot = 1;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetLineWidth(u8 width, GXTexOffset texOffsets) {
     CHECK_GXBEGIN(440, "GXSetLineWidth");
     SET_REG_FIELD(441, __GXData->lpSize, 8, 0, width);
@@ -90,9 +78,6 @@ void GXGetLineWidth(u8* width, GXTexOffset* texOffsets) {
     *texOffsets = GET_REG_FIELD(__GXData->lpSize, 3, 16);
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetPointSize(u8 pointSize, GXTexOffset texOffsets) {
     CHECK_GXBEGIN(484, "GXSetPointSize");
     SET_REG_FIELD(485, __GXData->lpSize, 8, 8, pointSize);
@@ -108,9 +93,6 @@ void GXGetPointSize(u8* pointSize, GXTexOffset* texOffsets) {
     *texOffsets = GET_REG_FIELD(__GXData->lpSize, 3, 19);
 }
 
-/**
- * @note Match: 100%
- */
 void GXEnableTexOffsets(GXTexCoordID coord, u8 line_enable, u8 point_enable) {
     CHECK_GXBEGIN(529, "GXEnableTexOffsets");
 
@@ -122,9 +104,6 @@ void GXEnableTexOffsets(GXTexCoordID coord, u8 line_enable, u8 point_enable) {
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetCullMode(GXCullMode mode) {
     GXCullMode hwMode;
 
@@ -154,15 +133,12 @@ void GXGetCullMode(GXCullMode* mode) {
     default:            *mode = hwMode;        break;
     }
 #else
-    // fake match?
+    // Artificial: kept for code generation.
     GXCullMode hwMode = __GXData->genMode;
     *mode = ((hwMode >> 0xD) & 0x2) | (((((int)hwMode >> 0xE) & 0x2) >> 0x1));
 #endif
 }
 
-/**
- * @note Match: 100%
- */
 void GXSetCoPlanar(GXBool enable) {
     u32 reg;
 
@@ -174,9 +150,6 @@ void GXSetCoPlanar(GXBool enable) {
     GX_WRITE_RAS_REG(__GXData->genMode);
 }
 
-/**
- * @note Match: 100%
- */
 void __GXSetGenMode(void) {
     GX_WRITE_RAS_REG(__GXData->genMode);
     __GXData->bpSentNot = 0;
