@@ -2595,9 +2595,17 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     return 0;
 }
 
-/* Artificial: identity, kept for register allocation. */
-static inline f32 PassReach(f32 reach) {
-    return reach;
+static inline BOOL PushOutOfSphere(Vec *push, Vec *point, Actor *node, f32 reach) {
+    Vec offset;
+    f32 lenSq;
+
+    SubVec(&offset, point, &node->pos);
+    lenSq = DotVec(&offset, &offset);
+    if (lenSq < reach * reach) {
+        ScaleVec(push, &offset, reach * FastInvSqrt(lenSq) - kSegmentIntersectOne);
+        return TRUE;
+    }
+    return FALSE;
 }
 
 /**
@@ -2655,26 +2663,12 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 ra
             case 3:
                 hit = PushPointOutOfCapsule(&ctx, node);
                 break;
-            case 2: {
-                f32 reach;
-                f32 lenSq;
-                BOOL inside;
-
-                SubVec(&offset, &ctx.srcPoints[1], &node->pos);
-                reach = PassReach(g_scene->shapeTable->entries[node->shapeIndex].shape->radius + ctx.threshold);
-                lenSq = DotVec(&offset, &offset);
-                if (lenSq < reach * reach) {
-                    inside = TRUE;
-                    ScaleVec(&ctx.delta0, &offset, reach * FastInvSqrt(lenSq) - kSegmentIntersectOne);
-                } else {
-                    inside = FALSE;
-                }
-                if (inside) {
+            case 2:
+                if (PushOutOfSphere(&ctx.delta0, &ctx.srcPoints[1], node, g_scene->shapeTable->entries[node->shapeIndex].shape->radius + ctx.threshold)) {
                     AddVecInPlace(to, &ctx.delta0);
                     return 1;
                 }
                 break;
-            }
             }
         }
     }
