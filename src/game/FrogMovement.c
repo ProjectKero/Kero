@@ -98,7 +98,7 @@ Plane *g_groundHitPlane;
 f32 g_groundMoveDamping = 0.975f;
 u16 g_trackSegmentPoints[2] = {3, 4};
 
-static void StartHoleCompletionCamera(Actor *actor, ModelExtraData *obj);
+static void StartWallSplatCamera(Actor *actor, ModelExtraData *obj);
 static void TiltTowardUpright(Actor *actor);
 static void StandUpright(Actor *actor);
 
@@ -278,7 +278,7 @@ static inline void StopAgainstWall(Actor *actor, ModelExtraData *obj, Actor *wal
     if (PushSweepEndOutOfNode(wall, actor, &start, &end, obj->collisionRadius) != 0) {
         SubVec(&actor->pos, &end, &obj->probeOffset);
     }
-    SetMovementPose(actor, MOVEMENT_POSE_HOLE_IN);
+    SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
 }
 
 /* The shared end of the trajectory movement states: sweeps the probe box to
@@ -299,29 +299,30 @@ static inline void ProbeForWall(Actor *actor, ModelExtraData *obj) {
         if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->collisionRadius) != 0) {
             SubVec(&actor->pos, &end, &obj->probeOffset);
         }
-        SetMovementPose(actor, MOVEMENT_POSE_HOLE_IN);
+        SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
     }
 }
 
-/* The frog-in sound and score: the course event and the player's
- * counter 2 (unless level flags 0x820 hold them back), then the planet's
- * hole-completion marker sound at the actor. */
-static inline void AnnounceFrogIn(Actor *actor) {
+/* The wall splat's event and count: the course event (the scripts award a
+ * small score and tire the frog unless a Frog Guard is up) and the player's
+ * splat count (unless the round is ending), then the planet's splat sound at
+ * the actor. */
+static inline void AnnounceWallSplat(Actor *actor) {
     s32 markerIdx;
 
     if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-        StartCourseEvent(COURSE_EVENT_FROG_IN, 0);
-        AddPlayerSlotCounterDelta(PLAYER_COUNT_HOLES_IN, 1);
+        StartCourseEvent(COURSE_EVENT_WALL_SPLAT, 0);
+        AddPlayerSlotCounterDelta(PLAYER_COUNT_WALL_SPLATS, 1);
     }
 
-    markerIdx = g_frogInSfxIds[GetCoursePlanetIndex()];
+    markerIdx = g_wallSplatSfxIds[GetCoursePlanetIndex()];
     if (markerIdx >= 0) {
         PlaySfxAtPositionB(markerIdx, &actor->pos, 100.0f);
     }
 }
 
-/* Rumbles the active player's pad for a frog-in and stops the sparkle trail. */
-static inline void RumbleFrogIn(void) {
+/* Rumbles the active player's pad for a wall splat and stops the sparkle trail. */
+static inline void RumbleWallSplat(void) {
     s32 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
 
     if (idx >= 0) {
@@ -535,7 +536,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
     case MOVEMENT_POSE_LANDING_SEARCH:
         flags |= MODEL_ANIM_HOLD;
         break;
-    case MOVEMENT_POSE_HOLE_IN:
+    case MOVEMENT_POSE_WALL_SPLAT:
         flags |= MODEL_ANIM_HOLD;
         newPhase = 9;
         break;
@@ -1000,7 +1001,7 @@ static inline void StepAlongPath(Actor *actor, s32 axis, f32 dist, ModelExtraDat
  * time 0xD8 it puts the track cursor level with the frog on the first frame,
  * walks the track one step, turns the heading onto the motion, is in flight
  * (FLY_RISING) from 0x14D on, and FindGroundHeightWithOctree decides: a
- * downward-leaning face drops it into the hole (HOLE_IN), any other ground lifts it to
+ * downward-leaning face splats it (WALL_SPLAT), any other ground lifts it to
  * that height. Before 0xD8 it moves along its basis and creeps the cursor
  * forward while the next node is closer. Both end in the wall probe.
  */
@@ -1032,7 +1033,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *ext
             if (result == GROUND_HEIGHT_WALL) {
                 extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
-                SetMovementPose(actor, MOVEMENT_POSE_HOLE_IN);
+                SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
             } else if (result >= 0) {
                 actor->pos.y = height + extra->rootPos.z;
             }
@@ -1054,7 +1055,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *ext
  * node level with the frog (SeekTrackCursorToActorHeight), each frame it
  * steps along and turns onto the segment, and from 0x580 it is in flight
  * (FLY_RISING). FindGroundHeightWithOctree under it keeps it above the
- * ground; a downward-leaning face drops it into the hole (HOLE_IN). Walls are probed
+ * ground; a downward-leaning face splats it (WALL_SPLAT). Walls are probed
  * last (ProbeForWall).
  */
 void UpdateLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
@@ -1089,7 +1090,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 
             if (result == GROUND_HEIGHT_WALL) {
                 obj->wallNormal = g_groundHitPlane->normal;
                 obj->supportNode = 0;
-                SetMovementPose(actor, MOVEMENT_POSE_HOLE_IN);
+                SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
             } else if (result >= 0) {
                 actor->pos.y = height + obj->rootPos.z;
             }
@@ -1253,7 +1254,7 @@ void UpdateWhiffTrajectoryMovementState(Actor *actor, ModelExtraData *extra, f32
             if (result == GROUND_HEIGHT_WALL) {
                 extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
-                SetMovementPose(actor, MOVEMENT_POSE_HOLE_IN);
+                SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
             } else if (result >= 0) {
                 actor->pos.y = height + extra->rootPos.z;
             }
@@ -1468,13 +1469,13 @@ static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
  * the cursor passes the apex). At the track's end it lands (LAND_PATH_END).
  * Otherwise FindGroundHeight decides: solid ground lands it (LAND_PATH_END),
  * a liquid splashes it down (SPLASH_DOWN; LAVA_DROP for lava while it plays
- * anim 0x14). With nothing under it, a wall the sweep hits drops it into the hole
- * (HOLE_IN, pushed back out of the wall). Else it looks 0x18 track points
+ * anim 0x14). With nothing under it, a wall the sweep hits splats it
+ * (WALL_SPLAT, pushed back out of the wall). Else it looks 0x18 track points
  * ahead (FindSolidNodeAlongPathAhead, ProbePathGroundAhead): ground there
  * lands it where the probe found it (LAND_PROBED), a liquid ahead sends it
  * down its track probing (DESCEND_PROBING), and past the track's end a face
- * steeper than 75 degrees drops it into the hole (HOLE_IN), unless the face
- * is a cup wall (SURFACE_CUP_WALL), where it keeps flying into the cup.
+ * steeper than 75 degrees splats it (WALL_SPLAT), unless the face is a
+ * hole's cup wall (SURFACE_CUP_WALL), where it keeps flying into the cup.
  */
 void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 atEnd;
@@ -1541,7 +1542,7 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     if (PushSweepEndOutOfNode(hitNode, actor, &start, &trajectoryPos, obj->collisionRadius) != 0) {
                         SubVec(&actor->pos, &trajectoryPos, &obj->probeOffset);
                     }
-                    SetMovementPose(actor, MOVEMENT_POSE_HOLE_IN);
+                    SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
                     return;
                 }
             } else {
@@ -1623,7 +1624,7 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     if (found->normal.y < 0.25881904f) {
                         obj->wallNormal = found->normal;
                         obj->supportNode = NULL;
-                        SetMovementPose(actor, MOVEMENT_POSE_HOLE_IN);
+                        SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
                         return;
                     }
                 }
@@ -1772,7 +1773,7 @@ static inline void PlayLandingSfx(Actor *actor, u16 surface) {
  * The frog has landed (LAND_PROBED, LAND_PATH_END). On entry it ends a lava
  * bounce run that has not used up its bounces. Until animation time 0x4A7 it
  * keeps following its track (taking a steppable node within 0.25 of its top
- * as its contact, dropping into the hole off a wall), stays on the ground under it, seats
+ * as its contact, splatting on a wall), stays on the ground under it, seats
  * itself from 0x443 on, and on octree ground starts sliding on the slide
  * surfaces and plays the touch-down sound once (Wadsworth has his own). From
  * 0x4A7 it aligns to the ground and picks what comes next: LAVA_SINK after
@@ -1826,7 +1827,7 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                         }
                     } else if (ACTOR_IS_WALL(hitNode->flags)) {
                         extra->supportNode = hitNode;
-                        SetMovementPose(actor, MOVEMENT_POSE_HOLE_IN);
+                        SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
                         return;
                     }
                 }
@@ -2701,7 +2702,7 @@ void UpdateSwimMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
  * back under the liquid's surface takes it in again (EnterLiquid); at the
  * track's end it seats itself and slides, skids or picks its ground pose by
  * surface; on the way a steppable node it reaches the top of seats it and a
- * wall drops it into the hole.
+ * wall splats it.
  */
 void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Vec pos;
@@ -2856,7 +2857,7 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     }
                 } else if (ACTOR_IS_WALL(flags)) {
                     obj->supportNode = hitNode;
-                    SetMovementPose(actor, MOVEMENT_POSE_HOLE_IN);
+                    SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
                     return;
                 }
             }
@@ -2984,13 +2985,13 @@ static inline void LandIfProbeHits(Actor *actor, ModelExtraData *obj, Actor *fou
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
  * (the shared helper), moves the actor onto the node and sweeps the probe box
- * (FindNodeHitBySweep); a hit on a steppable node drops it into the hole (HOLE_IN).
+ * (FindNodeHitBySweep); a hit on a steppable node splats it (WALL_SPLAT).
  * Without a hit it looks ahead along the next eight track nodes for a node
  * whose box contains the point (TestPointVsActor). Finding one, it
  * checks the vertical probe on the node the cursor will reach next: when
  * that lands, the node becomes the contact and the actor's basis is turned
  * onto the world up axis (LAND_PROBED); otherwise any node that is neither
- * kind 0xC nor kind 4 drops it into the hole (HOLE_IN). With no node found at
+ * kind 0xC nor kind 4 splats it (WALL_SPLAT). With no node found at
  * all, a cursor that has run off the end falls back to ChooseGroundPose.
  */
 void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
@@ -3014,7 +3015,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *ob
     if (hitNode != NULL) {
         if (!IsStoppedPose(obj) && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
             obj->supportNode = hitNode;
-            SetMovementPose(actor, MOVEMENT_POSE_HOLE_IN);
+            SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
         }
         return;
     }
@@ -3041,7 +3042,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *ob
 
                 if (kind != 0xC && kind != 4) {
                     obj->supportNode = found;
-                    SetMovementPose(actor, MOVEMENT_POSE_HOLE_IN);
+                    SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
                 }
             }
             return;
@@ -3058,7 +3059,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *ob
  *
  * The frog goes into the liquid it is under (FindLiquidSurface's surface
  * above it). It faces away from prevPos, upright; when it has not moved it
- * keeps its facing (turned around after a HOLE_IN that touched ground).
+ * keeps its facing (turned around after a WALL_SPLAT that touched ground).
  * Lava, when the frog is not lava-proof and Insta-Ice is not active, is a
  * lava bounce as in UpdateSplashDownMovementState: returns 2. Otherwise it
  * starts to swim (SWIM, UpdateSwimMovementState): returns 1. Returns 0 when
@@ -3083,7 +3084,7 @@ s32 EnterLiquid(Actor *actor, ModelExtraData *obj, f32 dt) {
                 CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                 NormalizeVec3(&actor->rot[0]);
             } else {
-                if ((obj->pose == MOVEMENT_POSE_HOLE_IN) && (obj->flags & MODEL_GROUND_TOUCHED)) {
+                if ((obj->pose == MOVEMENT_POSE_WALL_SPLAT) && (obj->flags & MODEL_GROUND_TOUCHED)) {
                     actor->rot[2].x = -actor->rot[2].x;
                     actor->rot[2].z = -actor->rot[2].z;
                 }
@@ -3163,11 +3164,11 @@ steered:
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
  *
- * The frog drops into the hole after hitting its steep side
- * (MOVEMENT_POSE_HOLE_IN): the frog-in is announced (AnnounceFrogIn: the
- * course event, the hole-in count and the planet's sound). On its first frame
+ * The frog splats against a wall or steep face and drops
+ * (MOVEMENT_POSE_WALL_SPLAT): the splat is announced (AnnounceWallSplat: the
+ * course event, the splat count and the planet's sound). On its first frame
  * (flag 0x800) it zeroes the slide and walk velocities, sets gravity, and in
- * course mode 3 starts the frog-in camera. Once the animation has ended
+ * course mode 3 starts the splat camera. Once the animation has ended
  * (0x80000000) it copies the active view's camera into view 0 (mode 3),
  * seats the actor on the ground and ends: with no ground, or ground marked
  * 0x8000, it plays SFX_RIBBETOPIA_NO_GROUND_LAND once and takes pose 6, otherwise it abandons
@@ -3175,8 +3176,8 @@ steered:
  *
  * While none of flags 0x1A are set it follows the sweep path: the next path
  * point is pushed out of the floor while the path runs, and at its end the
- * frog-in is announced (sound, score, rumble). With a support node the probe
- * box is swept to the point, and a hit announces the frog-in and pushes the
+ * splat is announced (sound, count, rumble). With a support node the probe
+ * box is swept to the point, and a hit announces the splat and pushes the
  * point back out of the support node. Poses 7 and 8 end the state after a
  * sweep.
  *
@@ -3187,7 +3188,7 @@ steered:
  * path settles on the ground. Finally, until it has landed, FindGroundHeight
  * decides whether it rests on the ground (flag 2).
  */
-void UpdateHoleInMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
+void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     if (obj->flags & MODEL_POSE_SET) {
         obj->flags &= ~(MODEL_CATAPULT_HIT | MODEL_POSE_SET | MODEL_MARKER1_DONE | MODEL_ABOVE_GROUND | MODEL_LANDED);
         ClearMoveInputToGravity(obj);
@@ -3196,7 +3197,7 @@ void UpdateHoleInMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         obj->moveVelocity.z = 0.0f;
 
         if (*(s8 *) g_levelData == 3) {
-            StartHoleCompletionCamera(actor, obj);
+            StartWallSplatCamera(actor, obj);
         }
     }
 
@@ -3257,8 +3258,8 @@ void UpdateHoleInMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
             }
         } else if (obj->supportNode == NULL) {
             obj->flags |= MODEL_GROUND_TOUCHED;
-            AnnounceFrogIn(actor);
-            RumbleFrogIn();
+            AnnounceWallSplat(actor);
+            RumbleWallSplat();
             SweepProbeAt(actor, obj, &nodePos);
             if (IsStoppedPose(obj)) {
                 actor->pos = nodePos;
@@ -3268,7 +3269,7 @@ void UpdateHoleInMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
         if (obj->supportNode != NULL) {
             if (SweepProbeAt(actor, obj, &nodePos) != NULL) {
-                AnnounceFrogIn(actor);
+                AnnounceWallSplat(actor);
                 if (IsStoppedPose(obj)) {
                     actor->pos = nodePos;
                     return;
@@ -3280,7 +3281,7 @@ void UpdateHoleInMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                 if (PushSweepEndOutOfNode(obj->supportNode, actor, &start, &end, obj->collisionRadius) != 0) {
                     SubVec(&nodePos, &end, &obj->probeOffset);
                 }
-                RumbleFrogIn();
+                RumbleWallSplat();
             }
         }
 
@@ -3603,7 +3604,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
  * that surface or hops off (HopOffGround); when the hop finds no landing,
  * ChooseGroundPose. Otherwise it stops (ChooseGroundPose) once nearly still or
  * on full-grip ground. Walls are probed last, except on Techtron 4 right after
- * a HOLE_IN.
+ * a WALL_SPLAT.
  */
 void UpdateSlipMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     s32 surface;
@@ -3705,7 +3706,7 @@ void UpdateSlipMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
         }
     }
 
-    if ((s32) g_levelData->courseIndex != COURSE_TECHTRON_4 || extra->prevPose != MOVEMENT_POSE_HOLE_IN) {
+    if ((s32) g_levelData->courseIndex != COURSE_TECHTRON_4 || extra->prevPose != MOVEMENT_POSE_WALL_SPLAT) {
         ProbeForWall(actor, extra);
     }
 }
@@ -4241,8 +4242,8 @@ void DispatchFrogMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     case MOVEMENT_POSE_LANDING_SEARCH:
         UpdateTrajectoryLandingSearchMovementState(actor, extra, dt);
         break;
-    case MOVEMENT_POSE_HOLE_IN:
-        UpdateHoleInMovementState(actor, extra, dt);
+    case MOVEMENT_POSE_WALL_SPLAT:
+        UpdateWallSplatMovementState(actor, extra, dt);
         break;
 
     case MOVEMENT_POSE_CATAPULT_READY:
@@ -4408,7 +4409,7 @@ static void TiltTowardUpright(Actor *actor) {
  * @note Size: 0x220
  *
  * Finds the actor's ground height at `pos` and eases `pos->y` onto it, for
- * the movement states that follow the ground (skid, slides, hole in, hop
+ * the movement states that follow the ground (skid, slides, wall splat, hop
  * out, resting).
  *
  * If `obj->contact` (a cached collision-node pointer) is set, runs
@@ -5420,9 +5421,10 @@ void SetFrogEnergyTexture(Actor *actor, ModelExtraData *obj) {
     }
 }
 
-/* Stroke play (level mode 3): puts scene view 2 behind the frog sinking into
- * the hole - two units back along its approach - looking at it. */
-static void StartHoleCompletionCamera(Actor *actor, ModelExtraData *obj) {
+/* Stroke play (level mode 3): puts scene view 2 two units out from the wall
+ * the frog splatted on (along the wall's normal, or away from the node it
+ * hit), looking at the frog. */
+static void StartWallSplatCamera(Actor *actor, ModelExtraData *obj) {
     Actor *other = obj->supportNode;
     Scene *scene = g_scene;
     Vec delta;

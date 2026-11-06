@@ -177,7 +177,7 @@ extern ResolvedCourseHandle g_resolvedCourseHandle;
 typedef enum CourseEventMessage {
     COURSE_EVENT_START = 0,                /* a turn starts (value: turns taken); in the world hub, a menu popup closed (value: its result) */
     COURSE_EVENT_SWIM_SECOND = 1,          /* each second swimming (MOVEMENT_POSE_SPLASH_DOWN or MOVEMENT_POSE_SWIM) */
-    COURSE_EVENT_FROG_IN = 2,              /* the frog is in the hole */
+    COURSE_EVENT_WALL_SPLAT = 2,           /* the frog splats on a wall (MOVEMENT_POSE_WALL_SPLAT); the scripts award a small score and tire the frog unless a Frog Guard is up */
     COURSE_EVENT_CONVEYOR_SECOND = 3,      /* each second on a conveyor belt */
     COURSE_EVENT_DINO_BIRD_RIDE = 4,       /* every two seconds riding a dino bird */
     COURSE_EVENT_FLYING_WHALE_SECOND = 5,  /* each second riding a flying whale */

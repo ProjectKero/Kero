@@ -1537,7 +1537,7 @@ s32 AwardRandomBonus(void) {
     s32 value;
     u16 count0;
     u16 shotsLost;
-    u16 holesIn;
+    u16 wallSplats;
 
     bestA = bestB = 0.0f;
     bestShort.b = 0;
@@ -1572,10 +1572,10 @@ s32 AwardRandomBonus(void) {
             bestShort.b = shotsLost;
             found |= 8;
         }
-        holesIn = g_levelTransitionParams.players[i].holesIn;
-        if (bestShortC < holesIn) {
+        wallSplats = g_levelTransitionParams.players[i].wallSplats;
+        if (bestShortC < wallSplats) {
             leader[4] = i;
-            bestShortC = holesIn;
+            bestShortC = wallSplats;
             found |= 0x10;
         }
     }

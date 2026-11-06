@@ -66,7 +66,7 @@ typedef enum GroundHeightKind {
     GROUND_HEIGHT_LIQUID = 2,           /* the surface of an ACTOR_FLAG_LIQUID node */
     GROUND_HEIGHT_STEPPABLE_NODE = 3,   /* a steppable node; FindGroundHeight stores it through `hitOut` */
     GROUND_HEIGHT_LAVA = 4,             /* a liquid that is also ACTOR_FLAG_LAVA */
-    GROUND_HEIGHT_WALL = 5              /* the nearest face leans slightly downward (normal.y < 0): also drops the frog into the hole (HOLE_IN); the plane is left in g_groundHitPlane */
+    GROUND_HEIGHT_WALL = 5              /* the nearest face leans slightly downward (normal.y < 0): also drops the frog into the hole (WALL_SPLAT); the plane is left in g_groundHitPlane */
 } GroundHeightKind;
 
 /* FindGroundHeightForActor for an actor's own position: the ground height under `actor`
@@ -76,7 +76,7 @@ s32 FindGroundHeightFromActorPos(struct Actor *actor, struct ModelExtraData *obj
 
 s32 FindGroundHeightWithOctree(struct Actor *actor, struct ModelExtraData *obj, f32 *heightOut, Actor **hitOut);
 
-/* Writes a pointer through `hitOut`: UpdateHoleInMovementState
+/* Writes a pointer through `hitOut`: UpdateWallSplatMovementState
  * reads it back when the result is GROUND_HEIGHT_STEPPABLE_NODE and stores it in obj->contact;
  * UpdateLandingMovementState and
  * UpdateFlightMovementState pass NULL. */
@@ -139,7 +139,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt);
 
 void UpdateStrikeTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateHoleInMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
+void UpdateWallSplatMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
 s32 EnterLiquid(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 

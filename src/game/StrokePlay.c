@@ -518,7 +518,7 @@ void ExitLevelStateStrokePlay(void) {
         g_levelTransitionParams.players[j].distanceSwum = player->distances[PLAYER_DISTANCE_SWUM];
         g_levelTransitionParams.players[j].count0 = player->counts[PLAYER_COUNT_0];
         g_levelTransitionParams.players[j].shotsLost = player->counts[PLAYER_COUNT_SHOTS_LOST];
-        g_levelTransitionParams.players[j].holesIn = player->counts[PLAYER_COUNT_HOLES_IN];
+        g_levelTransitionParams.players[j].wallSplats = player->counts[PLAYER_COUNT_WALL_SPLATS];
     }
 
     for (count = 0; count < level->playerCount; count++) {

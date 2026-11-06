@@ -405,7 +405,7 @@ void ExitLevelState(void) {
         out->distanceSwum = player->distances[PLAYER_DISTANCE_SWUM];
         out->count0 = player->counts[PLAYER_COUNT_0];
         out->shotsLost = player->counts[PLAYER_COUNT_SHOTS_LOST];
-        out->holesIn = player->counts[PLAYER_COUNT_HOLES_IN];
+        out->wallSplats = player->counts[PLAYER_COUNT_WALL_SPLATS];
         out->stockedItems[0] = player->stockedItems[0];
         out->stockedItems[1] = player->stockedItems[1];
         out->stockedItems[2] = player->stockedItems[2];
@@ -2759,7 +2759,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->usedItemSlot = 0;
     rec->distances[PLAYER_DISTANCE_SWUM] = 0.0f;
     rec->distances[PLAYER_DISTANCE_MOVED] = 0.0f;
-    rec->counts[PLAYER_COUNT_HOLES_IN] = 0;
+    rec->counts[PLAYER_COUNT_WALL_SPLATS] = 0;
     rec->counts[PLAYER_COUNT_SHOTS_LOST] = 0;
     rec->counts[PLAYER_COUNT_0] = 0;
     rec->cpuAiScript = -1;

@@ -265,7 +265,7 @@ typedef enum PlayerDistance {
 typedef enum PlayerCount {
     PLAYER_COUNT_0 = 0,         /* never counted */
     PLAYER_COUNT_SHOTS_LOST = 1, /* shots that ended lost (LEVEL_FLAG_SHOT_LOST, the lost-frog overlay) */
-    PLAYER_COUNT_HOLES_IN = 2   /* frogs dropped into the hole (AnnounceFrogIn) */
+    PLAYER_COUNT_WALL_SPLATS = 2   /* wall splats (AnnounceWallSplat) */
 } PlayerCount;
 
 typedef struct PlayerState {

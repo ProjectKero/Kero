@@ -3417,7 +3417,7 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, s32 *stack) {
         g_levelTransitionParams.players[i].distanceMoved = GetKeroResourceFloat(src, i * 7 + 8);
         g_levelTransitionParams.players[i].count0 = src->players[i].count0;
         g_levelTransitionParams.players[i].shotsLost = src->players[i].shotsLost;
-        g_levelTransitionParams.players[i].holesIn = src->players[i].holesIn;
+        g_levelTransitionParams.players[i].wallSplats = src->players[i].wallSplats;
     }
 
     order[0] = 0;
