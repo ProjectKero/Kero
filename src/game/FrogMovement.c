@@ -4120,9 +4120,7 @@ static inline void UpdateActionAnimMovementState(Actor *actor, ModelExtraData *e
 }
 
 /* Adds `dist` to the player's distance tallies (the swim tally too while
- * swimming).
- * Artificial: split out of the dispatcher along with TallyDistanceMoved,
- * kept for register allocation. */
+ * swimming). */
 static inline void AddDistanceMoved(ModelExtraData *extra, f32 dist) {
     if (dist > kFloatEpsilon) {
         AddPlayerSlotFloatDelta(PLAYER_DISTANCE_MOVED, dist);
