@@ -14,6 +14,13 @@ typedef enum FlyState {
     FLY_STATE_DONE = 4       /* settled: the frog is jumping for it, or it has been eaten */
 } FlyState;
 
+/* The message a fly passes its event script (StartKeroEvent's last argument). */
+typedef enum FlyEvent {
+    FLY_EVENT_GRAB = 1,  /* it grabs the frog */
+    FLY_EVENT_EATEN = 2, /* a frog eats it */
+    FLY_EVENT_GONE = 3   /* it has faded out */
+} FlyEvent;
+
 /* Actor.extraData of a fly (actor code 3), set up by InitFly and ticked by
  * TickFly: it hovers until the level's frog falls past within reach, holds the
  * frog for a second, then the frog jumps to it and eats it (EatFly). */

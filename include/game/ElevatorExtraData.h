@@ -13,13 +13,21 @@ typedef enum ElevatorState {
     ELEVATOR_STATE_WAITING = 0,          /* waits for a frog to land on it */
     ELEVATOR_STATE_BOARDED = 1,          /* three seconds, then the motor sound starts */
     ELEVATOR_STATE_CARRYING = 2,         /* moves from waypoint `cur` to `next`, turning, with the frog on it */
-    ELEVATOR_STATE_ARRIVED = 3,          /* runs event 1 and stops the motor sound */
-    ELEVATOR_STATE_UNLOAD_WAIT = 4,      /* one second, then the frog is launched and event 2 runs */
-    ELEVATOR_STATE_UNLOADED = 5,         /* runs event 3 */
+    ELEVATOR_STATE_ARRIVED = 3,          /* runs ELEVATOR_EVENT_ARRIVED and stops the motor sound */
+    ELEVATOR_STATE_UNLOAD_WAIT = 4,      /* one second, then the frog is launched and ELEVATOR_EVENT_THROWN runs */
+    ELEVATOR_STATE_UNLOADED = 5,         /* runs ELEVATOR_EVENT_UNLOADED */
     ELEVATOR_STATE_WAIT_PLAYER_GONE = 6, /* waits for the level's player to be gone */
     ELEVATOR_STATE_NEXT_WAYPOINT = 7,    /* steps to the next segment (also the state after InitElevator) */
     ELEVATOR_STATE_UNUSED_8 = 8          /* handled by TickElevator, never entered */
 } ElevatorState;
+
+/* The message an elevator passes its event script (StartKeroEvent's last argument). */
+typedef enum ElevatorEvent {
+    ELEVATOR_EVENT_BOARDED = 0,  /* a frog lands on it */
+    ELEVATOR_EVENT_ARRIVED = 1,  /* it reached the end of the segment */
+    ELEVATOR_EVENT_THROWN = 2,   /* the frog is thrown off */
+    ELEVATOR_EVENT_UNLOADED = 3  /* the throw is over; it waits for the player to be gone */
+} ElevatorEvent;
 
 /* Actor.extraData of an Elevator (code 0x3A, space4): a platform with a face
  * that takes hold of the frog landing on it, carries it, spinning, to its

@@ -221,7 +221,7 @@ void EatFly(Actor *fly) {
         sub->emitter = NULL;
     }
     fly->flags |= ACTOR_FLAG_HIDDEN;
-    StartActorEvent(fly, 2);
+    StartActorEvent(fly, FLY_EVENT_EATEN);
     sub->clock = 0.0f;
     sub->state = FLY_STATE_EATEN;
 }
@@ -247,7 +247,7 @@ static inline s32 TickFlyHover(Scene *scene, Actor *actor, FlyExtraData *extra) 
             actor->pos.y += 2.5f;
         }
         extra->home = actor->pos;
-        StartActorEvent(actor, 1);
+        StartActorEvent(actor, FLY_EVENT_GRAB);
         GrabFrog(frog, -1, 1);
         extra->frog = frog;
         extra->holdTimer = 0.0f;
@@ -273,7 +273,7 @@ static inline s32 TickFlyHoldFrog(Scene *scene, Actor *actor, FlyExtraData *extr
 static inline s32 TickFlyEaten(Scene *scene, Actor *actor, FlyExtraData *extra) {
     extra->clock += scene->frameDt;
     if (extra->clock >= 0.5f) {
-        StartActorEvent(actor, 3);
+        StartActorEvent(actor, FLY_EVENT_GONE);
         actor->flags |= ACTOR_FLAG_DISABLED;
         extra->state = FLY_STATE_DONE;
         return 1;

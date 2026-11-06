@@ -83,7 +83,7 @@ static inline void TickSquareTargetWaiting(Scene *scene, Actor *actor, SquareTar
 
         if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & MODEL_REWOUND)) {
             if (SquareTargetContains(actor, player)) {
-                StartActorEventFiber(actor, 0, &extra->event);
+                StartActorEventFiber(actor, SQUARE_TARGET_EVENT_CATCH, &extra->event);
                 extra->state = SQUARE_TARGET_STATE_WAIT_EVENT;
                 GrabFrog(player, -1, 1);
                 extra->held = player;

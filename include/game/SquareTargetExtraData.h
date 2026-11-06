@@ -16,6 +16,11 @@ typedef enum SquareTargetState {
     SQUARE_TARGET_STATE_RESET = 4            /* clears the references, back to WAITING (also the state after Init) */
 } SquareTargetState;
 
+/* The message a square target passes its event script (StartKeroEvent's last argument). */
+typedef enum SquareTargetEvent {
+    SQUARE_TARGET_EVENT_CATCH = 0  /* a resting frog inside it is caught */
+} SquareTargetEvent;
+
 /* Actor.extraData of a square target (code 0x41): a square bullseye that
  * catches the frog landing in its box and raises a bonus bubble under it.
  * Only the fields this unit uses are named. */

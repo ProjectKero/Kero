@@ -13,6 +13,13 @@
 #define FROG_TELEPORTER_LAUNCH 4   /* LaunchFromFrogTeleporter */
 #define FROG_TELEPORTER_COOLDOWN 5
 
+/* The message a frog teleporter passes its event script (StartKeroFiberAt's last argument). */
+typedef enum FrogTeleporterEvent {
+    FROG_TELEPORTER_EVENT_LANDED = 1,      /* the frog lands on it (with the teleport sound) */
+    FROG_TELEPORTER_EVENT_LAUNCH = 2,      /* the spiral is over: the frog is launched */
+    FROG_TELEPORTER_EVENT_COOLED_DOWN = 3  /* the cooldown is over or the player is gone */
+} FrogTeleporterEvent;
+
 /* The state block at Actor.extraData+0x1C of a Frog Teleporter
  * (ACTOR_CODE_FROG_TELEPORTER, set up in pairs by InitFrogTeleporter): the
  * frog lands on it, spirals in and is flung toward `target`, by its partner.

@@ -126,7 +126,7 @@ static inline void TickElevatorCarrying(Scene *scene, Actor *actor, ElevatorExtr
 
 /* TickElevator, ELEVATOR_STATE_ARRIVED. */
 static inline void TickElevatorArrived(Scene *scene, Actor *actor, ElevatorExtraData *extra) {
-    StartActorEvent(actor, 1);
+    StartActorEvent(actor, ELEVATOR_EVENT_ARRIVED);
     if (extra->voice != SND_ID_ERROR) {
         KeyOffSfxVoice(extra->voice);
     }
@@ -150,7 +150,7 @@ static inline void TickElevatorUnloadWait(Scene *scene, Actor *actor, ElevatorEx
         RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
         ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
         extra->held = NULL;
-        StartElevatorStep(actor, 2, extra, ELEVATOR_STATE_UNLOADED);
+        StartElevatorStep(actor, ELEVATOR_EVENT_THROWN, extra, ELEVATOR_STATE_UNLOADED);
     }
 }
 
@@ -230,7 +230,7 @@ void TickElevator(Scene *scene, Actor *actor) {
         TickElevatorUnloadWait(scene, actor, extra);
         break;
     case ELEVATOR_STATE_UNLOADED:
-        StartElevatorStep(actor, 3, extra, ELEVATOR_STATE_WAIT_PLAYER_GONE);
+        StartElevatorStep(actor, ELEVATOR_EVENT_UNLOADED, extra, ELEVATOR_STATE_WAIT_PLAYER_GONE);
         break;
     case ELEVATOR_STATE_WAIT_PLAYER_GONE:
         TickElevatorWaitPlayerGone(scene, actor, extra);
@@ -299,7 +299,7 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
         extra->heldBasis[1] = mover->rot[1];
         extra->heldBasis[2] = mover->rot[2];
         SubVec(&extra->offset, &mover->pos, &target->pos);
-        StartActorEvent(target, 0);
+        StartActorEvent(target, ELEVATOR_EVENT_BOARDED);
         return 1;
     }
     return 0;
