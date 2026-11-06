@@ -52,7 +52,7 @@ s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos,
 #define SURFACE_ROUGH_800 0x800
 #define SURFACE_NO_BOUNCE_900 0x900
 #define SURFACE_ROUGH_A00 0xA00
-#define SURFACE_TEE 0xB00 /* a tee pad: each start zone (ResolvedCourseHandle.zones) sits 0.5 above one. Its steep edges never drop the frog into the hole (HOLE_IN), and a skidding frog stays on it instead of hopping off */
+#define SURFACE_TEE 0xB00 /* a tee pad: each start zone (ResolvedCourseHandle.zones) sits 0.5 above one. Exempt from the flight's hole-wall test and the skid's ledge test; the shipped pads are flat, so neither exemption changes anything */
 
 #define SURFACE_GRIP(surface) ((s8) (u8) (surface))
 #define SURFACE_GRIP_MAX 0x7F
