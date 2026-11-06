@@ -1371,11 +1371,13 @@ static inline void DrawScoreRow(FloatUvRect *digits, s32 *number, f32 rowY, f32 
     s32 place = 0;
 
     do {
-        FloatUvRect rect = *digits;
+        FloatUvRect rect;
+        s16 du = ATLAS_U(*number % 10 * 16);
 
+        rect = *digits;
         rect.y0 += rowY;
         rect.y1 += rowY;
-        ShiftRectU(&rect, ATLAS_U(*number % 10 * 16));
+        ShiftRectU(&rect, du);
         rect.x0 += spacing * (5 - place);
         rect.x1 += spacing * (5 - place);
         DrawFloatUvRectQuad(&rect, 1.0f);
@@ -1432,7 +1434,7 @@ static inline void DrawCourseNumberBanner(LevelData *level, s32 *number) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 99.65% (fuzzy) 90 (objcmp) 90 (rawdiff) equivalent
+ * @note Match: 99.83% (fuzzy) 47 (objcmp) 47 (rawdiff) equivalent
  *
  * The frolf HUD (Champion, Vs Stroke Play and the attract demo), drawn
  * every frame by the level states. Outside
