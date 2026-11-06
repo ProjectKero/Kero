@@ -1888,9 +1888,9 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
         return;
     }
 
-    r = color.b[0];
-    g = color.b[1];
-    b = color.b[2];
+    r = KERO_COLOR_BYTES(color.i)[0];
+    g = KERO_COLOR_BYTES(color.i)[1];
+    b = KERO_COLOR_BYTES(color.i)[2];
 
     FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
@@ -1971,9 +1971,9 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
         return;
     }
 
-    r = color.b[0];
-    g = color.b[1];
-    b = color.b[2];
+    r = KERO_COLOR_BYTES(color.i)[0];
+    g = KERO_COLOR_BYTES(color.i)[1];
+    b = KERO_COLOR_BYTES(color.i)[2];
 
     FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);

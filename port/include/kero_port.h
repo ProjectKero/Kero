@@ -26,5 +26,7 @@ struct TextureCatalog;
 void PortSwapTexturePair(struct TexturePair *pair);
 void PortSwapTexImageDesc(struct TexImageDesc *image);
 void PortSwapTextureCatalog(struct TextureCatalog *catalog);
+void PortSwapCourseFile(void *raw);
+void PortSwapSoundGroupData(void *header);
 
 #endif

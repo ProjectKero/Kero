@@ -20,6 +20,7 @@
 #include "game/SoundPlayback.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ShapeRecord.h"
+#include "game/ByteSwap.h"
 
 /* `offset` bytes past `base` in a loaded blob. */
 static inline void *BlobOffset(void *base, u32 offset) {
@@ -196,6 +197,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     memset(g_actorTable, 0, sizeof(g_actorTable));
 
     raw = LoadDvdAssetEntry(path, &rawSize);
+    KERO_BYTESWAP(CourseFile, raw);
 
     indexBias = scene->texObjCache->count;
 
