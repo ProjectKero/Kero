@@ -31,6 +31,6 @@ void PoolNodeReleaseHook(Actor *actor);
 void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link);
 
 Actor *AllocActorFromKey(char **msfPath, char *key);
-void RecomputePoolBounds(struct ActorPool *base);
+void PrepareLoadedPoolNodes(struct ActorPool *base);
 
 #endif

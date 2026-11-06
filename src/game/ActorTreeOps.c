@@ -94,15 +94,16 @@ void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
  * @note Address: 0x800B2058
  * @note Size: 0x15C
  *
- * Recomputes the bounds of every node in the actor pool `base` (the node
- * count at +8, the 0x80-byte nodes from +0x10, the shape table at +0).
+ * The load-time pass over every node in the actor pool `base` (the node
+ * count at +8, the 0x80-byte nodes from +0x10, the shape table at +0): sets
+ * their bounds and turns flagged boxes into trigger volumes.
  * A shape node (type 3) takes its shape's box; a box flagged
  * ACTOR_FLAG_TRIGGER also becomes a trigger volume (ACTOR_TYPE_TRIGGER) and
  * drops ACTOR_FLAG_HAS_EVENT and ACTOR_FLAG_STEPPABLE. A
  * branch (type 2) starts empty, then every root branch with a child
  * is merged up from its subtree (MergeAabbTreeRecursive).
  */
-void RecomputePoolBounds(ActorPool *base) {
+void PrepareLoadedPoolNodes(ActorPool *base) {
     s32 i;
     Actor *node;
 

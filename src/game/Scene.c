@@ -324,7 +324,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
     if (scene->poolNodeListHead != NULL) {
         DetachFlaggedSceneNodes(scene, scene->poolNodeListHead);
     }
-    RecomputePoolBounds(scene->actorPool);
+    PrepareLoadedPoolNodes(scene->actorPool);
     SetSceneViewDepthRange(g_resolvedCourseHandle.depthNear, g_resolvedCourseHandle.depthFar, scene->activeView, 0,
                            0xFFFFFF);
     UpdateSceneViewProjection(scene->activeView);

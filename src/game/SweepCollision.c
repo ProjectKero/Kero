@@ -1677,7 +1677,7 @@ static inline s32 ResolveSweepPasses(f32 yPad, f32 threshold, Vec *dest, s32 can
  *     just-computed remaining-sweep delta, and writes the new contact
  *     point via TransformPoint.
  *   - the node's low 2 flag bits (a 2-bit type field, same convention as
- *     RecomputePoolBounds) equal 3: a capsule candidate, dispatched to
+ *     PrepareLoadedPoolNodes) equal 3: a capsule candidate, dispatched to
  *     ResolveSweepVsCapsuleNode (passed the whole record as its `sweep` arg, so
  *     it self-manages `+0x08`/`+0x0c`/`+0x154...` on success).
  *   - otherwise (type 0/1/2): a quad/box candidate, dispatched to
