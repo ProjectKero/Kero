@@ -1825,15 +1825,6 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
     return 0;
 }
 
-/* The fraction of the sweep from `ref` to the contact: its offsets
- * (refOffX, refOffZ) and the contact's distance `dist` along the edge normal
- * (nX, nZ), against the sweep radius. */
-static inline f32 SweepContactTime(f32 nX, f32 nZ, f32 refOffX, f32 refOffZ, f32 dist, f32 radius) {
-    f32 projRef = nX * refOffX + nZ * refOffZ;
-
-    return (projRef - radius) / (projRef - dist);
-}
-
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
@@ -1915,7 +1906,9 @@ s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f
 
             dist = nX * dX + nZ * dZ;
             if (dist < radius) {
-                *outT = SweepContactTime(nX, nZ, ref->pos.x - cur->x, ref->pos.z - cur->z, dist, radius);
+                f32 projRef = nX * (ref->pos.x - cur->x) + nZ * (ref->pos.z - cur->z);
+
+                *outT = (projRef - radius) / (projRef - dist);
                 p->x += nX * (radius - dist);
                 p->z += nZ * (radius - dist);
                 return 1;
