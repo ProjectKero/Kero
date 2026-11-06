@@ -327,6 +327,59 @@ static inline ModelExtraData *PlayFlyingWhaleHoldSound(FlyingWhaleExtraData *ext
     return ownerExtra;
 }
 
+/* TickFlyingWhale, FLYING_WHALE_STATE_CATCH. */
+static inline void TickFlyingWhaleCatch(Scene *scene, Actor *actor, FlyingWhaleExtraData *extra) {
+    ModelExtraData *ownerExtra;
+
+    ownerExtra = PlayFlyingWhaleHoldSound(extra);
+    if (ownerExtra->flags & MODEL_ANIM_DONE) {
+        StartActorEvent(extra->owner, 2);
+        extra->pathB[1] = extra->owner->pos;
+        StartFlyingWhaleIndex(extra, 1);
+        extra->flags |= FLYING_WHALE_FLAG_PATH_B;
+        ownerExtra->pendingAnim = 2;
+        ownerExtra->flags &= ~MODEL_ANIM_HOLD;
+        extra->state = FLYING_WHALE_STATE_CARRY;
+    }
+}
+
+/* TickFlyingWhale, FLYING_WHALE_STATE_CARRY. */
+static inline void TickFlyingWhaleCarry(Scene *scene, Actor *actor, FlyingWhaleExtraData *extra) {
+    Actor *player;
+
+    player = GetCarriedPlayer(extra);
+    if (extra->index >= extra->ringValue) {
+        ((ModelExtraData *) extra->owner->extraData)->pendingAnim = 3;
+        extra->state = FLYING_WHALE_STATE_THROW;
+    } else if (player != NULL && g_resolvedCourseHandle.courseEventId != 0) {
+        f32 whole;
+        f32 next = extra->timer + scene->frameDt;
+
+        SplitFloatToFloat(&whole, next);
+        if (whole > extra->timer) {
+            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 5, whole);
+        }
+        extra->timer = next;
+    }
+}
+
+/* TickFlyingWhale, FLYING_WHALE_STATE_RESET. */
+static inline void TickFlyingWhaleReset(Scene *scene, Actor *actor, FlyingWhaleExtraData *extra) {
+    StartFlyingWhaleIndex(extra, 0);
+    extra->state = FLYING_WHALE_STATE_WAITING;
+    extra->flags = FLYING_WHALE_FLAG_PATH_A;
+    ResetFlyingWhaleColliders(actor);
+    SwitchAnimChannel(extra->owner, 0);
+    ((ModelExtraData *) extra->owner->extraData)->flags &= ~MODEL_ANIM_HOLD;
+}
+
+/* The owner has run out of path: fires its event 4 and resets. */
+static inline void EndFlyingWhaleRun(Scene *scene, Actor *actor, FlyingWhaleExtraData *extra) {
+    StartActorEvent(extra->owner, 4);
+    extra->state &= ~FLYING_WHALE_STATE_THROWN;
+    extra->state = FLYING_WHALE_STATE_RESET;
+}
+
 /**
  * @note Address: 0x80073530
  * @note Size: 0x5CC
@@ -346,6 +399,12 @@ static inline ModelExtraData *PlayFlyingWhaleHoldSound(FlyingWhaleExtraData *ext
  * player's bumps into the colliders are tested, the owner is moved along its
  * path (MoveFlyingWhaleOwner, which ends at state 6) and, holding the player, the
  * player is carried between the owner's attach points.
+ *
+ * The PS2 build calls one function per state and one for the path end
+ * (EndFlyingWhaleRun). THROW stays written out here: as a helper its
+ * ownerExtra and player swap registers (the oracle wants ownerExtra as a
+ * reused variable's split web), and the hold-the-player tail as a helper
+ * swaps two stack slots.
  */
 void TickFlyingWhale(Scene *scene, Actor *actor) {
     ModelExtraData *ownerExtra;
@@ -358,32 +417,10 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         UpdateFlyingWhaleWaiting(scene, actor, extra);
         break;
     case FLYING_WHALE_STATE_CATCH:
-        ownerExtra = PlayFlyingWhaleHoldSound(extra);
-        if (ownerExtra->flags & MODEL_ANIM_DONE) {
-            StartActorEvent(extra->owner, 2);
-            extra->pathB[1] = extra->owner->pos;
-            StartFlyingWhaleIndex(extra, 1);
-            extra->flags |= FLYING_WHALE_FLAG_PATH_B;
-            ownerExtra->pendingAnim = 2;
-            ownerExtra->flags &= ~MODEL_ANIM_HOLD;
-            extra->state = FLYING_WHALE_STATE_CARRY;
-        }
+        TickFlyingWhaleCatch(scene, actor, extra);
         break;
     case FLYING_WHALE_STATE_CARRY:
-        player = GetCarriedPlayer(extra);
-        if (extra->index >= extra->ringValue) {
-            ((ModelExtraData *) extra->owner->extraData)->pendingAnim = 3;
-            extra->state = FLYING_WHALE_STATE_THROW;
-        } else if (player != NULL && g_resolvedCourseHandle.courseEventId != 0) {
-            f32 whole;
-            f32 next = extra->timer + scene->frameDt;
-
-            SplitFloatToFloat(&whole, next);
-            if (whole > extra->timer) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.courseEventId, 5, whole);
-            }
-            extra->timer = next;
-        }
+        TickFlyingWhaleCarry(scene, actor, extra);
         break;
     case FLYING_WHALE_STATE_THROW:
         player = GetCarriedPlayer(extra);
@@ -419,15 +456,9 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
             StartActorEvent(extra->owner, 3);
         }
         break;
-    case FLYING_WHALE_STATE_RESET: {
-        StartFlyingWhaleIndex(extra, 0);
-        extra->state = FLYING_WHALE_STATE_WAITING;
-        extra->flags = FLYING_WHALE_FLAG_PATH_A;
-        ResetFlyingWhaleColliders(actor);
-        SwitchAnimChannel(extra->owner, 0);
-        ((ModelExtraData *) extra->owner->extraData)->flags &= ~MODEL_ANIM_HOLD;
+    case FLYING_WHALE_STATE_RESET:
+        TickFlyingWhaleReset(scene, actor, extra);
         break;
-    }
     }
     if (extra->player != NULL) {
         for (i = 0; i < extra->colliderCount; i++) {
@@ -443,9 +474,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
     }
     AdvanceAnimTimerAndEvaluate(extra->owner, scene->frameDt);
     if (MoveFlyingWhaleOwner(scene, actor, extra, scene->frameDt) == 0) {
-        StartActorEvent(extra->owner, 4);
-        extra->state &= ~FLYING_WHALE_STATE_THROWN;
-        extra->state = FLYING_WHALE_STATE_RESET;
+        EndFlyingWhaleRun(scene, actor, extra);
     }
     if (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) {
         player = GetCarriedPlayer(extra);
