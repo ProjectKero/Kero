@@ -1,8 +1,8 @@
-#ifndef GAME_GAMEASSERT_H
-#define GAME_GAMEASSERT_H
+#ifndef GAME_KEROASSERT_H
+#define GAME_KEROASSERT_H
 
 /* Checks a condition the code relies on. Release builds evaluate the condition
  * and discard it. */
-#define GAME_ASSERT(cond) ((void) (cond))
+#define KERO_ASSERT(cond) ((void) (cond))
 
 #endif
