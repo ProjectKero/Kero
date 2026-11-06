@@ -14,6 +14,10 @@ same instruction stream into statements and expressions:
     parameters, locals and return values
   - jumps become if/else and loops where the shape allows, goto otherwise
   - message strings (OpStringEquals, OpShowMessage) are shown from the file's string table
+  - every code word is emitted: functions nothing reaches become
+    `orphan_XXXXX(...)`, and the few words that are not part of any
+    function (dead jumps, module markers) are listed in an
+    `/* unreachable ... */` disassembly comment where they sit
 
 Usage:
     python tools/kerovm_decompile.py orig/GKREB2/files/city1.db [-o out.c]
@@ -35,7 +39,8 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kerovm_sim import LOW_OPS, load_blob, simulate  # noqa: E402
+from kerovm_sim import (LOW_OPS, covered_words, format_insn, frame_starts, linear_decode,  # noqa: E402
+                        load_blob, load_high_op_names, simulate, uncovered_spans)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -566,6 +571,14 @@ class Decompiler:
             if r not in funcs:
                 f = funcs[r] = Func(r, 'sub', 'script_%05X' % r)
                 f.nparams = 2  # StartScript's two arguments
+        # functions nothing reaches; their parameter count is the deepest
+        # parameter slot the body reads
+        for r in sorted(getattr(self, 'orphan_roots', ())):
+            if r not in funcs:
+                f = funcs[r] = Func(r, 'sub', 'orphan_%05X' % r)
+                slots = [self.codes[p + 1] for p in self.body(r)
+                         if self.codes[p] in (27, 50) and p + 1 < len(self.codes)]
+                f.nparams = max([-k - 1 for k in slots if k <= -2] + [0])
         # subroutines: every call target in the body of an event or of a subroutine found so far
         argc = {}
         todo = list(funcs)
@@ -978,9 +991,17 @@ class Decompiler:
         lines.append('}')
         return '\n'.join(lines)
 
-    def decompile(self, out):
+    def discover(self):
+        """Finds every function root: the entry table, then (to a fixed point)
+        script starts named by StartScript and the gadget inits' code-index
+        arguments, and functions nothing reaches (frame_starts in the spans
+        no function covers). An unreached function called from another one
+        is that one's subroutine, not a root of its own. Sets script_roots,
+        orphan_roots and dead (instruction positions outside every
+        function), and returns (funcs, texts)."""
         self.script_roots = set()
-        for _ in range(20):
+        self.orphan_roots = set()
+        for _ in range(100):
             funcs = self.functions()
             texts = [self.render(f) for f in funcs]
             found = {int(m) for t in texts for m in re.findall(r'StartScript\((\d+),', t)}
@@ -994,13 +1015,52 @@ class Decompiler:
                             found.add(int(args[pos]))
             starts = {f.start for f in funcs}
             new = {r for r in found if 0 < r < len(self.codes) and r not in starts and r not in self.script_roots}
-            if not new:
+            if new:
+                self.script_roots |= new
+                continue
+            spans = uncovered_spans(len(self.codes), self.covered(funcs))
+            cands = {q for lo, hi in spans for q in frame_starts(self.codes, lo, hi)}
+            if not cands:
                 break
-            self.script_roots |= new
-        out.write('// %s: %d events, %d subroutines (tools/kerovm_decompile.py)\n'
+            called = {self.call_target(p) for c in cands for p in self.body(c)
+                      if self.codes[p] == 23 and p + 2 < len(self.codes) and self.call_target(p) != c}
+            self.orphan_roots |= (cands - called) or {min(cands)}
+        else:
+            raise RuntimeError('%s: root discovery did not settle' % self.path)
+        self.dead = [q for lo, hi in spans for q in linear_decode(self.codes, lo, hi)]
+        return funcs, texts
+
+    def covered(self, funcs):
+        """Every code word of the functions' bodies."""
+        words = set()
+        for f in funcs:
+            words |= covered_words(self.codes, self.body(f.start))
+        return words
+
+    def decompile(self, out):
+        funcs, texts = self.discover()
+        n = len(self.codes)
+        emitted = self.covered(funcs) | covered_words(self.codes, self.dead)
+        out.write('// %s: %d events, %d subroutines (%d script starts, %d orphan functions);'
+                  ' %d code words, %d emitted (%d unreachable) (tools/kerovm_decompile.py)\n'
                   % (os.path.basename(self.path), sum(f.kind == 'event' for f in funcs),
-                     sum(f.kind == 'sub' for f in funcs)))
-        for f, text in zip(funcs, texts):
+                     sum(f.kind == 'sub' for f in funcs), len(self.script_roots),
+                     len(self.orphan_roots), n, len(emitted & set(range(n))),
+                     len(covered_words(self.codes, self.dead))))
+        # the unreachable words, as disassembly runs placed by address
+        high = load_high_op_names(os.path.join(ROOT, 'src/game/KeroNativeTable.c'))
+        runs = []
+        for q in self.dead:
+            if runs and runs[-1][-1] + len(covered_words(self.codes, [runs[-1][-1]])) == q:
+                runs[-1].append(q)
+            else:
+                runs.append([q])
+        items = [(f.start, 1, f, t) for f, t in zip(funcs, texts)]
+        items += [(r[0], 0, None, r) for r in runs]
+        for _, _, f, text in sorted(items, key=lambda it: it[:2]):
+            if f is None:
+                out.write('\n/* unreachable:\n%s\n*/\n' % '\n'.join(format_insn(self.codes, q, high) for q in text))
+                continue
             text = re.sub(r'StartScript\((\d+),', lambda m: ('StartScript(script_%05X,' % int(m.group(1))) if int(m.group(1)) in self.script_roots else m.group(0), text)
             for name, pos in CODE_INDEX_ARGS.items():
                 text = rename_code_index_args(text, name, pos, self.script_roots)

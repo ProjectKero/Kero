@@ -1,4 +1,8 @@
-// save.db: 4 events, 1 subroutines (tools/kerovm_decompile.py)
+// save.db: 4 events, 1 subroutines (0 script starts, 0 orphan functions); 1440 code words, 1440 emitted (3 unreachable) (tools/kerovm_decompile.py)
+
+/* unreachable:
+  00000  0x002a  OpNop
+*/
 
 sub_00001(arg0) {
     var local_2;
@@ -22,6 +26,10 @@ sub_00001(arg0) {
     }
     return local_2;
 }
+
+/* unreachable:
+  0004C  0x0016  OpJumpRelative -> L0006C
+*/
 
 event_0(arg0, arg1) {
     var local_2;

@@ -1,4 +1,1065 @@
-; orig/GKREB2/files/ship.db: 7 entries, 3190 code words, 1118 reachable
+; orig/GKREB2/files/ship.db: 7 entries, 3190 code words, 1118 reachable from the entries, 3190 emitted (0 script starts, 17 orphan functions, 1 unreachable words)
+  ; unreachable
+  00000  0x002a  OpNop
+  ; end unreachable
+
+orphan_00001:
+  00001  0x001f  OpEnterFrame 2
+  00003  0x001b  OpPushLocalRef 2
+  00005  0x0019  OpPushImmediate16 8
+  00007  0x0019  OpPushImmediate16 0
+  00009  0x0019  OpPushImmediate16 2
+  0000B  0x0154  native OpGetLevelDataValue
+  0000C  0x001d  OpDrop 2
+  0000E  0x001c  OpPop
+  0000F  0x002c  OpPushResult
+  00010  0x0023  OpStoreTopToIndirect
+  00011  0x0032  OpPushLocal 2
+  00013  0x0019  OpPushImmediate16 0
+  00015  0x0011  OpEqual
+  00016  0x0032  OpPushLocal 2
+  00018  0x0019  OpPushImmediate16 1
+  0001A  0x0011  OpEqual
+  0001B  0x000a  OpLogicalOr
+  0001C  0x0014  OpJumpRelativeIfZero -> L00051
+  0001E  0x0019  OpPushImmediate16 0
+  00020  0x0019  OpPushImmediate16 1
+  00022  0x0032  OpPushLocal -2
+  00024  0x0035  OpShiftLeft
+  00025  0x0019  OpPushImmediate16 2
+  00027  0x02ae  native OpSetGimmickSeenBits
+  00028  0x001d  OpDrop 2
+  0002A  0x001c  OpPop
+  0002B  0x0019  OpPushImmediate16 0
+  0002D  0x0019  OpPushImmediate16 1
+  0002F  0x02af  native OpGetGimmickSeenBits
+  00030  0x001c  OpPop
+  00031  0x001c  OpPop
+  00032  0x002c  OpPushResult
+  00033  0x0019  OpPushImmediate16 1
+  00035  0x0019  OpPushImmediate16 0
+  00037  0x0035  OpShiftLeft
+  00038  0x0007  OpBitwiseAnd
+  00039  0x0019  OpPushImmediate16 0
+  0003B  0x0019  OpPushImmediate16 1
+  0003D  0x02af  native OpGetGimmickSeenBits
+  0003E  0x001c  OpPop
+  0003F  0x001c  OpPop
+  00040  0x002c  OpPushResult
+  00041  0x0019  OpPushImmediate16 1
+  00043  0x0019  OpPushImmediate16 1
+  00045  0x0035  OpShiftLeft
+  00046  0x0007  OpBitwiseAnd
+  00047  0x000b  OpLogicalAnd
+  00048  0x0014  OpJumpRelativeIfZero -> L00051
+  0004A  0x0019  OpPushImmediate16 29
+  0004C  0x0019  OpPushImmediate16 1
+  0004E  0x02ab  native OpUnlockBottleCap
+  0004F  0x001c  OpPop
+  00050  0x001c  OpPop
+L00051:
+  00051  0x0020  OpRestoreFrame
+  00052  0x0018  OpReturn
+
+orphan_00053:
+  00053  0x001f  OpEnterFrame 2
+  00055  0x001b  OpPushLocalRef 2
+  00057  0x0019  OpPushImmediate16 8
+  00059  0x0019  OpPushImmediate16 0
+  0005B  0x0019  OpPushImmediate16 2
+  0005D  0x0154  native OpGetLevelDataValue
+  0005E  0x001d  OpDrop 2
+  00060  0x001c  OpPop
+  00061  0x002c  OpPushResult
+  00062  0x0023  OpStoreTopToIndirect
+  00063  0x0032  OpPushLocal 2
+  00065  0x0019  OpPushImmediate16 0
+  00067  0x0011  OpEqual
+  00068  0x0032  OpPushLocal 2
+  0006A  0x0019  OpPushImmediate16 1
+  0006C  0x0011  OpEqual
+  0006D  0x000a  OpLogicalOr
+  0006E  0x0014  OpJumpRelativeIfZero -> L000B2
+  00070  0x0019  OpPushImmediate16 1
+  00072  0x0019  OpPushImmediate16 1
+  00074  0x0032  OpPushLocal -2
+  00076  0x0035  OpShiftLeft
+  00077  0x0019  OpPushImmediate16 2
+  00079  0x02ae  native OpSetGimmickSeenBits
+  0007A  0x001d  OpDrop 2
+  0007C  0x001c  OpPop
+  0007D  0x0019  OpPushImmediate16 1
+  0007F  0x0019  OpPushImmediate16 1
+  00081  0x02af  native OpGetGimmickSeenBits
+  00082  0x001c  OpPop
+  00083  0x001c  OpPop
+  00084  0x002c  OpPushResult
+  00085  0x0019  OpPushImmediate16 1
+  00087  0x0019  OpPushImmediate16 0
+  00089  0x0035  OpShiftLeft
+  0008A  0x0007  OpBitwiseAnd
+  0008B  0x0019  OpPushImmediate16 1
+  0008D  0x0019  OpPushImmediate16 1
+  0008F  0x02af  native OpGetGimmickSeenBits
+  00090  0x001c  OpPop
+  00091  0x001c  OpPop
+  00092  0x002c  OpPushResult
+  00093  0x0019  OpPushImmediate16 1
+  00095  0x0019  OpPushImmediate16 1
+  00097  0x0035  OpShiftLeft
+  00098  0x0007  OpBitwiseAnd
+  00099  0x000b  OpLogicalAnd
+  0009A  0x0019  OpPushImmediate16 1
+  0009C  0x0019  OpPushImmediate16 1
+  0009E  0x02af  native OpGetGimmickSeenBits
+  0009F  0x001c  OpPop
+  000A0  0x001c  OpPop
+  000A1  0x002c  OpPushResult
+  000A2  0x0019  OpPushImmediate16 1
+  000A4  0x0019  OpPushImmediate16 2
+  000A6  0x0035  OpShiftLeft
+  000A7  0x0007  OpBitwiseAnd
+  000A8  0x000b  OpLogicalAnd
+  000A9  0x0014  OpJumpRelativeIfZero -> L000B2
+  000AB  0x0019  OpPushImmediate16 25
+  000AD  0x0019  OpPushImmediate16 1
+  000AF  0x02ab  native OpUnlockBottleCap
+  000B0  0x001c  OpPop
+  000B1  0x001c  OpPop
+L000B2:
+  000B2  0x0020  OpRestoreFrame
+  000B3  0x0018  OpReturn
+
+orphan_000B4:
+  000B4  0x001f  OpEnterFrame 2
+  000B6  0x001b  OpPushLocalRef 2
+  000B8  0x0019  OpPushImmediate16 8
+  000BA  0x0019  OpPushImmediate16 0
+  000BC  0x0019  OpPushImmediate16 2
+  000BE  0x0154  native OpGetLevelDataValue
+  000BF  0x001d  OpDrop 2
+  000C1  0x001c  OpPop
+  000C2  0x002c  OpPushResult
+  000C3  0x0023  OpStoreTopToIndirect
+  000C4  0x0032  OpPushLocal 2
+  000C6  0x0019  OpPushImmediate16 0
+  000C8  0x0011  OpEqual
+  000C9  0x0032  OpPushLocal 2
+  000CB  0x0019  OpPushImmediate16 1
+  000CD  0x0011  OpEqual
+  000CE  0x000a  OpLogicalOr
+  000CF  0x0014  OpJumpRelativeIfZero -> L00122
+  000D1  0x0019  OpPushImmediate16 2
+  000D3  0x0019  OpPushImmediate16 1
+  000D5  0x0032  OpPushLocal -2
+  000D7  0x0035  OpShiftLeft
+  000D8  0x0019  OpPushImmediate16 2
+  000DA  0x02ae  native OpSetGimmickSeenBits
+  000DB  0x001d  OpDrop 2
+  000DD  0x001c  OpPop
+  000DE  0x0019  OpPushImmediate16 2
+  000E0  0x0019  OpPushImmediate16 1
+  000E2  0x02af  native OpGetGimmickSeenBits
+  000E3  0x001c  OpPop
+  000E4  0x001c  OpPop
+  000E5  0x002c  OpPushResult
+  000E6  0x0019  OpPushImmediate16 1
+  000E8  0x0019  OpPushImmediate16 0
+  000EA  0x0035  OpShiftLeft
+  000EB  0x0007  OpBitwiseAnd
+  000EC  0x0019  OpPushImmediate16 2
+  000EE  0x0019  OpPushImmediate16 1
+  000F0  0x02af  native OpGetGimmickSeenBits
+  000F1  0x001c  OpPop
+  000F2  0x001c  OpPop
+  000F3  0x002c  OpPushResult
+  000F4  0x0019  OpPushImmediate16 1
+  000F6  0x0019  OpPushImmediate16 1
+  000F8  0x0035  OpShiftLeft
+  000F9  0x0007  OpBitwiseAnd
+  000FA  0x000b  OpLogicalAnd
+  000FB  0x0019  OpPushImmediate16 2
+  000FD  0x0019  OpPushImmediate16 1
+  000FF  0x02af  native OpGetGimmickSeenBits
+  00100  0x001c  OpPop
+  00101  0x001c  OpPop
+  00102  0x002c  OpPushResult
+  00103  0x0019  OpPushImmediate16 1
+  00105  0x0019  OpPushImmediate16 2
+  00107  0x0035  OpShiftLeft
+  00108  0x0007  OpBitwiseAnd
+  00109  0x000b  OpLogicalAnd
+  0010A  0x0019  OpPushImmediate16 2
+  0010C  0x0019  OpPushImmediate16 1
+  0010E  0x02af  native OpGetGimmickSeenBits
+  0010F  0x001c  OpPop
+  00110  0x001c  OpPop
+  00111  0x002c  OpPushResult
+  00112  0x0019  OpPushImmediate16 1
+  00114  0x0019  OpPushImmediate16 3
+  00116  0x0035  OpShiftLeft
+  00117  0x0007  OpBitwiseAnd
+  00118  0x000b  OpLogicalAnd
+  00119  0x0014  OpJumpRelativeIfZero -> L00122
+  0011B  0x0019  OpPushImmediate16 23
+  0011D  0x0019  OpPushImmediate16 1
+  0011F  0x02ab  native OpUnlockBottleCap
+  00120  0x001c  OpPop
+  00121  0x001c  OpPop
+L00122:
+  00122  0x0020  OpRestoreFrame
+  00123  0x0018  OpReturn
+
+orphan_00124:
+  00124  0x001f  OpEnterFrame 2
+  00126  0x001b  OpPushLocalRef 2
+  00128  0x0019  OpPushImmediate16 8
+  0012A  0x0019  OpPushImmediate16 0
+  0012C  0x0019  OpPushImmediate16 2
+  0012E  0x0154  native OpGetLevelDataValue
+  0012F  0x001d  OpDrop 2
+  00131  0x001c  OpPop
+  00132  0x002c  OpPushResult
+  00133  0x0023  OpStoreTopToIndirect
+  00134  0x0032  OpPushLocal 2
+  00136  0x0019  OpPushImmediate16 0
+  00138  0x0011  OpEqual
+  00139  0x0032  OpPushLocal 2
+  0013B  0x0019  OpPushImmediate16 1
+  0013D  0x0011  OpEqual
+  0013E  0x000a  OpLogicalOr
+  0013F  0x0014  OpJumpRelativeIfZero -> L00162
+  00141  0x0019  OpPushImmediate16 3
+  00143  0x0019  OpPushImmediate16 1
+  00145  0x0032  OpPushLocal -2
+  00147  0x0035  OpShiftLeft
+  00148  0x0019  OpPushImmediate16 2
+  0014A  0x02ae  native OpSetGimmickSeenBits
+  0014B  0x001d  OpDrop 2
+  0014D  0x001c  OpPop
+  0014E  0x0019  OpPushImmediate16 3
+  00150  0x0019  OpPushImmediate16 1
+  00152  0x02af  native OpGetGimmickSeenBits
+  00153  0x001c  OpPop
+  00154  0x001c  OpPop
+  00155  0x002c  OpPushResult
+  00156  0x0019  OpPushImmediate16 15
+  00158  0x0011  OpEqual
+  00159  0x0014  OpJumpRelativeIfZero -> L00162
+  0015B  0x0019  OpPushImmediate16 27
+  0015D  0x0019  OpPushImmediate16 1
+  0015F  0x02ab  native OpUnlockBottleCap
+  00160  0x001c  OpPop
+  00161  0x001c  OpPop
+L00162:
+  00162  0x0020  OpRestoreFrame
+  00163  0x0018  OpReturn
+
+orphan_00164:
+  00164  0x001f  OpEnterFrame 2
+  00166  0x001b  OpPushLocalRef 2
+  00168  0x0019  OpPushImmediate16 8
+  0016A  0x0019  OpPushImmediate16 0
+  0016C  0x0019  OpPushImmediate16 2
+  0016E  0x0154  native OpGetLevelDataValue
+  0016F  0x001d  OpDrop 2
+  00171  0x001c  OpPop
+  00172  0x002c  OpPushResult
+  00173  0x0023  OpStoreTopToIndirect
+  00174  0x0032  OpPushLocal 2
+  00176  0x0019  OpPushImmediate16 0
+  00178  0x0011  OpEqual
+  00179  0x0032  OpPushLocal 2
+  0017B  0x0019  OpPushImmediate16 1
+  0017D  0x0011  OpEqual
+  0017E  0x000a  OpLogicalOr
+  0017F  0x0014  OpJumpRelativeIfZero -> L001A2
+  00181  0x0019  OpPushImmediate16 4
+  00183  0x0019  OpPushImmediate16 1
+  00185  0x0032  OpPushLocal -2
+  00187  0x0035  OpShiftLeft
+  00188  0x0019  OpPushImmediate16 2
+  0018A  0x02ae  native OpSetGimmickSeenBits
+  0018B  0x001d  OpDrop 2
+  0018D  0x001c  OpPop
+  0018E  0x0019  OpPushImmediate16 4
+  00190  0x0019  OpPushImmediate16 1
+  00192  0x02af  native OpGetGimmickSeenBits
+  00193  0x001c  OpPop
+  00194  0x001c  OpPop
+  00195  0x002c  OpPushResult
+  00196  0x0019  OpPushImmediate16 511
+  00198  0x0011  OpEqual
+  00199  0x0014  OpJumpRelativeIfZero -> L001A2
+  0019B  0x0019  OpPushImmediate16 22
+  0019D  0x0019  OpPushImmediate16 1
+  0019F  0x02ab  native OpUnlockBottleCap
+  001A0  0x001c  OpPop
+  001A1  0x001c  OpPop
+L001A2:
+  001A2  0x0020  OpRestoreFrame
+  001A3  0x0018  OpReturn
+
+orphan_001A4:
+  001A4  0x001f  OpEnterFrame 2
+  001A6  0x001b  OpPushLocalRef 2
+  001A8  0x0019  OpPushImmediate16 8
+  001AA  0x0019  OpPushImmediate16 0
+  001AC  0x0019  OpPushImmediate16 2
+  001AE  0x0154  native OpGetLevelDataValue
+  001AF  0x001d  OpDrop 2
+  001B1  0x001c  OpPop
+  001B2  0x002c  OpPushResult
+  001B3  0x0023  OpStoreTopToIndirect
+  001B4  0x0032  OpPushLocal 2
+  001B6  0x0019  OpPushImmediate16 0
+  001B8  0x0011  OpEqual
+  001B9  0x0032  OpPushLocal 2
+  001BB  0x0019  OpPushImmediate16 1
+  001BD  0x0011  OpEqual
+  001BE  0x000a  OpLogicalOr
+  001BF  0x0014  OpJumpRelativeIfZero -> L001E2
+  001C1  0x0019  OpPushImmediate16 5
+  001C3  0x0019  OpPushImmediate16 1
+  001C5  0x0032  OpPushLocal -2
+  001C7  0x0035  OpShiftLeft
+  001C8  0x0019  OpPushImmediate16 2
+  001CA  0x02ae  native OpSetGimmickSeenBits
+  001CB  0x001d  OpDrop 2
+  001CD  0x001c  OpPop
+  001CE  0x0019  OpPushImmediate16 5
+  001D0  0x0019  OpPushImmediate16 1
+  001D2  0x02af  native OpGetGimmickSeenBits
+  001D3  0x001c  OpPop
+  001D4  0x001c  OpPop
+  001D5  0x002c  OpPushResult
+  001D6  0x0019  OpPushImmediate16 7
+  001D8  0x0011  OpEqual
+  001D9  0x0014  OpJumpRelativeIfZero -> L001E2
+  001DB  0x0019  OpPushImmediate16 24
+  001DD  0x0019  OpPushImmediate16 1
+  001DF  0x02ab  native OpUnlockBottleCap
+  001E0  0x001c  OpPop
+  001E1  0x001c  OpPop
+L001E2:
+  001E2  0x0020  OpRestoreFrame
+  001E3  0x0018  OpReturn
+
+orphan_001E4:
+  001E4  0x001f  OpEnterFrame 2
+  001E6  0x001b  OpPushLocalRef 2
+  001E8  0x0019  OpPushImmediate16 8
+  001EA  0x0019  OpPushImmediate16 0
+  001EC  0x0019  OpPushImmediate16 2
+  001EE  0x0154  native OpGetLevelDataValue
+  001EF  0x001d  OpDrop 2
+  001F1  0x001c  OpPop
+  001F2  0x002c  OpPushResult
+  001F3  0x0023  OpStoreTopToIndirect
+  001F4  0x0032  OpPushLocal 2
+  001F6  0x0019  OpPushImmediate16 0
+  001F8  0x0011  OpEqual
+  001F9  0x0032  OpPushLocal 2
+  001FB  0x0019  OpPushImmediate16 1
+  001FD  0x0011  OpEqual
+  001FE  0x000a  OpLogicalOr
+  001FF  0x0014  OpJumpRelativeIfZero -> L00222
+  00201  0x0019  OpPushImmediate16 6
+  00203  0x0019  OpPushImmediate16 1
+  00205  0x0032  OpPushLocal -2
+  00207  0x0035  OpShiftLeft
+  00208  0x0019  OpPushImmediate16 2
+  0020A  0x02ae  native OpSetGimmickSeenBits
+  0020B  0x001d  OpDrop 2
+  0020D  0x001c  OpPop
+  0020E  0x0019  OpPushImmediate16 6
+  00210  0x0019  OpPushImmediate16 1
+  00212  0x02af  native OpGetGimmickSeenBits
+  00213  0x001c  OpPop
+  00214  0x001c  OpPop
+  00215  0x002c  OpPushResult
+  00216  0x0019  OpPushImmediate16 255
+  00218  0x0011  OpEqual
+  00219  0x0014  OpJumpRelativeIfZero -> L00222
+  0021B  0x0019  OpPushImmediate16 26
+  0021D  0x0019  OpPushImmediate16 1
+  0021F  0x02ab  native OpUnlockBottleCap
+  00220  0x001c  OpPop
+  00221  0x001c  OpPop
+L00222:
+  00222  0x0020  OpRestoreFrame
+  00223  0x0018  OpReturn
+
+orphan_00224:
+  00224  0x001f  OpEnterFrame 2
+  00226  0x001b  OpPushLocalRef 2
+  00228  0x0019  OpPushImmediate16 8
+  0022A  0x0019  OpPushImmediate16 0
+  0022C  0x0019  OpPushImmediate16 2
+  0022E  0x0154  native OpGetLevelDataValue
+  0022F  0x001d  OpDrop 2
+  00231  0x001c  OpPop
+  00232  0x002c  OpPushResult
+  00233  0x0023  OpStoreTopToIndirect
+  00234  0x0032  OpPushLocal 2
+  00236  0x0019  OpPushImmediate16 0
+  00238  0x0011  OpEqual
+  00239  0x0032  OpPushLocal 2
+  0023B  0x0019  OpPushImmediate16 1
+  0023D  0x0011  OpEqual
+  0023E  0x000a  OpLogicalOr
+  0023F  0x0014  OpJumpRelativeIfZero -> L00262
+  00241  0x0019  OpPushImmediate16 7
+  00243  0x0019  OpPushImmediate16 1
+  00245  0x0032  OpPushLocal -2
+  00247  0x0035  OpShiftLeft
+  00248  0x0019  OpPushImmediate16 2
+  0024A  0x02ae  native OpSetGimmickSeenBits
+  0024B  0x001d  OpDrop 2
+  0024D  0x001c  OpPop
+  0024E  0x0019  OpPushImmediate16 7
+  00250  0x0019  OpPushImmediate16 1
+  00252  0x02af  native OpGetGimmickSeenBits
+  00253  0x001c  OpPop
+  00254  0x001c  OpPop
+  00255  0x002c  OpPushResult
+  00256  0x0019  OpPushImmediate16 15
+  00258  0x0011  OpEqual
+  00259  0x0014  OpJumpRelativeIfZero -> L00262
+  0025B  0x0019  OpPushImmediate16 28
+  0025D  0x0019  OpPushImmediate16 1
+  0025F  0x02ab  native OpUnlockBottleCap
+  00260  0x001c  OpPop
+  00261  0x001c  OpPop
+L00262:
+  00262  0x0020  OpRestoreFrame
+  00263  0x0018  OpReturn
+
+orphan_00264:
+  00264  0x001f  OpEnterFrame 2
+  00266  0x001b  OpPushLocalRef 2
+  00268  0x0019  OpPushImmediate16 8
+  0026A  0x0019  OpPushImmediate16 0
+  0026C  0x0019  OpPushImmediate16 2
+  0026E  0x0154  native OpGetLevelDataValue
+  0026F  0x001d  OpDrop 2
+  00271  0x001c  OpPop
+  00272  0x002c  OpPushResult
+  00273  0x0023  OpStoreTopToIndirect
+  00274  0x0032  OpPushLocal 2
+  00276  0x0019  OpPushImmediate16 0
+  00278  0x0011  OpEqual
+  00279  0x0032  OpPushLocal 2
+  0027B  0x0019  OpPushImmediate16 1
+  0027D  0x0011  OpEqual
+  0027E  0x000a  OpLogicalOr
+  0027F  0x0014  OpJumpRelativeIfZero -> L002A2
+  00281  0x0019  OpPushImmediate16 8
+  00283  0x0019  OpPushImmediate16 1
+  00285  0x0032  OpPushLocal -2
+  00287  0x0035  OpShiftLeft
+  00288  0x0019  OpPushImmediate16 2
+  0028A  0x02ae  native OpSetGimmickSeenBits
+  0028B  0x001d  OpDrop 2
+  0028D  0x001c  OpPop
+  0028E  0x0019  OpPushImmediate16 8
+  00290  0x0019  OpPushImmediate16 1
+  00292  0x02af  native OpGetGimmickSeenBits
+  00293  0x001c  OpPop
+  00294  0x001c  OpPop
+  00295  0x002c  OpPushResult
+  00296  0x0019  OpPushImmediate16 3
+  00298  0x0011  OpEqual
+  00299  0x0014  OpJumpRelativeIfZero -> L002A2
+  0029B  0x0019  OpPushImmediate16 36
+  0029D  0x0019  OpPushImmediate16 1
+  0029F  0x02ab  native OpUnlockBottleCap
+  002A0  0x001c  OpPop
+  002A1  0x001c  OpPop
+L002A2:
+  002A2  0x0020  OpRestoreFrame
+  002A3  0x0018  OpReturn
+
+orphan_002A4:
+  002A4  0x001f  OpEnterFrame 2
+  002A6  0x001b  OpPushLocalRef 2
+  002A8  0x0019  OpPushImmediate16 8
+  002AA  0x0019  OpPushImmediate16 0
+  002AC  0x0019  OpPushImmediate16 2
+  002AE  0x0154  native OpGetLevelDataValue
+  002AF  0x001d  OpDrop 2
+  002B1  0x001c  OpPop
+  002B2  0x002c  OpPushResult
+  002B3  0x0023  OpStoreTopToIndirect
+  002B4  0x0032  OpPushLocal 2
+  002B6  0x0019  OpPushImmediate16 0
+  002B8  0x0011  OpEqual
+  002B9  0x0032  OpPushLocal 2
+  002BB  0x0019  OpPushImmediate16 1
+  002BD  0x0011  OpEqual
+  002BE  0x000a  OpLogicalOr
+  002BF  0x0014  OpJumpRelativeIfZero -> L00361
+  002C1  0x0032  OpPushLocal -2
+  002C3  0x0019  OpPushImmediate16 15
+  002C5  0x000f  OpLessThan
+  002C6  0x0014  OpJumpRelativeIfZero -> L002D7
+  002C8  0x0019  OpPushImmediate16 9
+  002CA  0x0019  OpPushImmediate16 1
+  002CC  0x0032  OpPushLocal -2
+  002CE  0x0035  OpShiftLeft
+  002CF  0x0019  OpPushImmediate16 2
+  002D1  0x02ae  native OpSetGimmickSeenBits
+  002D2  0x001d  OpDrop 2
+  002D4  0x001c  OpPop
+  002D5  0x0016  OpJumpRelative -> L002F3
+L002D7:
+  002D7  0x0032  OpPushLocal -2
+  002D9  0x0019  OpPushImmediate16 15
+  002DB  0x000e  OpGreaterOrEqual
+  002DC  0x0014  OpJumpRelativeIfZero -> L002F3
+  002DE  0x001b  OpPushLocalRef -2
+  002E0  0x0032  OpPushLocal -2
+  002E2  0x0019  OpPushImmediate16 5
+  002E4  0x0003  OpSubtract
+  002E5  0x0023  OpStoreTopToIndirect
+  002E6  0x0019  OpPushImmediate16 0
+  002E8  0x0019  OpPushImmediate16 1
+  002EA  0x0032  OpPushLocal -2
+  002EC  0x0035  OpShiftLeft
+  002ED  0x0019  OpPushImmediate16 2
+  002EF  0x02ae  native OpSetGimmickSeenBits
+  002F0  0x001d  OpDrop 2
+  002F2  0x001c  OpPop
+L002F3:
+  002F3  0x0019  OpPushImmediate16 9
+  002F5  0x0019  OpPushImmediate16 1
+  002F7  0x02af  native OpGetGimmickSeenBits
+  002F8  0x001c  OpPop
+  002F9  0x001c  OpPop
+  002FA  0x002c  OpPushResult
+  002FB  0x0019  OpPushImmediate16 32767
+  002FD  0x0011  OpEqual
+  002FE  0x0019  OpPushImmediate16 0
+  00300  0x0019  OpPushImmediate16 1
+  00302  0x02af  native OpGetGimmickSeenBits
+  00303  0x001c  OpPop
+  00304  0x001c  OpPop
+  00305  0x002c  OpPushResult
+  00306  0x0019  OpPushImmediate16 1
+  00308  0x0019  OpPushImmediate16 15
+  0030A  0x0035  OpShiftLeft
+  0030B  0x0007  OpBitwiseAnd
+  0030C  0x000b  OpLogicalAnd
+  0030D  0x0019  OpPushImmediate16 0
+  0030F  0x0019  OpPushImmediate16 1
+  00311  0x02af  native OpGetGimmickSeenBits
+  00312  0x001c  OpPop
+  00313  0x001c  OpPop
+  00314  0x002c  OpPushResult
+  00315  0x0019  OpPushImmediate16 1
+  00317  0x0019  OpPushImmediate16 14
+  00319  0x0035  OpShiftLeft
+  0031A  0x0007  OpBitwiseAnd
+  0031B  0x000b  OpLogicalAnd
+  0031C  0x0019  OpPushImmediate16 0
+  0031E  0x0019  OpPushImmediate16 1
+  00320  0x02af  native OpGetGimmickSeenBits
+  00321  0x001c  OpPop
+  00322  0x001c  OpPop
+  00323  0x002c  OpPushResult
+  00324  0x0019  OpPushImmediate16 1
+  00326  0x0019  OpPushImmediate16 13
+  00328  0x0035  OpShiftLeft
+  00329  0x0007  OpBitwiseAnd
+  0032A  0x000b  OpLogicalAnd
+  0032B  0x0019  OpPushImmediate16 0
+  0032D  0x0019  OpPushImmediate16 1
+  0032F  0x02af  native OpGetGimmickSeenBits
+  00330  0x001c  OpPop
+  00331  0x001c  OpPop
+  00332  0x002c  OpPushResult
+  00333  0x0019  OpPushImmediate16 1
+  00335  0x0019  OpPushImmediate16 12
+  00337  0x0035  OpShiftLeft
+  00338  0x0007  OpBitwiseAnd
+  00339  0x000b  OpLogicalAnd
+  0033A  0x0019  OpPushImmediate16 0
+  0033C  0x0019  OpPushImmediate16 1
+  0033E  0x02af  native OpGetGimmickSeenBits
+  0033F  0x001c  OpPop
+  00340  0x001c  OpPop
+  00341  0x002c  OpPushResult
+  00342  0x0019  OpPushImmediate16 1
+  00344  0x0019  OpPushImmediate16 11
+  00346  0x0035  OpShiftLeft
+  00347  0x0007  OpBitwiseAnd
+  00348  0x000b  OpLogicalAnd
+  00349  0x0019  OpPushImmediate16 0
+  0034B  0x0019  OpPushImmediate16 1
+  0034D  0x02af  native OpGetGimmickSeenBits
+  0034E  0x001c  OpPop
+  0034F  0x001c  OpPop
+  00350  0x002c  OpPushResult
+  00351  0x0019  OpPushImmediate16 1
+  00353  0x0019  OpPushImmediate16 10
+  00355  0x0035  OpShiftLeft
+  00356  0x0007  OpBitwiseAnd
+  00357  0x000b  OpLogicalAnd
+  00358  0x0014  OpJumpRelativeIfZero -> L00361
+  0035A  0x0019  OpPushImmediate16 38
+  0035C  0x0019  OpPushImmediate16 1
+  0035E  0x02ab  native OpUnlockBottleCap
+  0035F  0x001c  OpPop
+  00360  0x001c  OpPop
+L00361:
+  00361  0x0020  OpRestoreFrame
+  00362  0x0018  OpReturn
+
+orphan_00363:
+  00363  0x001f  OpEnterFrame 2
+  00365  0x001b  OpPushLocalRef 2
+  00367  0x0019  OpPushImmediate16 8
+  00369  0x0019  OpPushImmediate16 0
+  0036B  0x0019  OpPushImmediate16 2
+  0036D  0x0154  native OpGetLevelDataValue
+  0036E  0x001d  OpDrop 2
+  00370  0x001c  OpPop
+  00371  0x002c  OpPushResult
+  00372  0x0023  OpStoreTopToIndirect
+  00373  0x0032  OpPushLocal 2
+  00375  0x0019  OpPushImmediate16 0
+  00377  0x0011  OpEqual
+  00378  0x0032  OpPushLocal 2
+  0037A  0x0019  OpPushImmediate16 1
+  0037C  0x0011  OpEqual
+  0037D  0x000a  OpLogicalOr
+  0037E  0x0014  OpJumpRelativeIfZero -> L003A1
+  00380  0x0019  OpPushImmediate16 10
+  00382  0x0019  OpPushImmediate16 1
+  00384  0x0032  OpPushLocal -2
+  00386  0x0035  OpShiftLeft
+  00387  0x0019  OpPushImmediate16 2
+  00389  0x02ae  native OpSetGimmickSeenBits
+  0038A  0x001d  OpDrop 2
+  0038C  0x001c  OpPop
+  0038D  0x0019  OpPushImmediate16 10
+  0038F  0x0019  OpPushImmediate16 1
+  00391  0x02af  native OpGetGimmickSeenBits
+  00392  0x001c  OpPop
+  00393  0x001c  OpPop
+  00394  0x002c  OpPushResult
+  00395  0x0019  OpPushImmediate16 3
+  00397  0x0011  OpEqual
+  00398  0x0014  OpJumpRelativeIfZero -> L003A1
+  0039A  0x0019  OpPushImmediate16 21
+  0039C  0x0019  OpPushImmediate16 1
+  0039E  0x02ab  native OpUnlockBottleCap
+  0039F  0x001c  OpPop
+  003A0  0x001c  OpPop
+L003A1:
+  003A1  0x0020  OpRestoreFrame
+  003A2  0x0018  OpReturn
+
+orphan_003A3:
+  003A3  0x001f  OpEnterFrame 2
+  003A5  0x001b  OpPushLocalRef 2
+  003A7  0x0019  OpPushImmediate16 8
+  003A9  0x0019  OpPushImmediate16 0
+  003AB  0x0019  OpPushImmediate16 2
+  003AD  0x0154  native OpGetLevelDataValue
+  003AE  0x001d  OpDrop 2
+  003B0  0x001c  OpPop
+  003B1  0x002c  OpPushResult
+  003B2  0x0023  OpStoreTopToIndirect
+  003B3  0x0032  OpPushLocal 2
+  003B5  0x0019  OpPushImmediate16 0
+  003B7  0x0011  OpEqual
+  003B8  0x0032  OpPushLocal 2
+  003BA  0x0019  OpPushImmediate16 1
+  003BC  0x0011  OpEqual
+  003BD  0x000a  OpLogicalOr
+  003BE  0x0014  OpJumpRelativeIfZero -> L003E1
+  003C0  0x0019  OpPushImmediate16 11
+  003C2  0x0019  OpPushImmediate16 1
+  003C4  0x0032  OpPushLocal -2
+  003C6  0x0035  OpShiftLeft
+  003C7  0x0019  OpPushImmediate16 2
+  003C9  0x02ae  native OpSetGimmickSeenBits
+  003CA  0x001d  OpDrop 2
+  003CC  0x001c  OpPop
+  003CD  0x0019  OpPushImmediate16 11
+  003CF  0x0019  OpPushImmediate16 1
+  003D1  0x02af  native OpGetGimmickSeenBits
+  003D2  0x001c  OpPop
+  003D3  0x001c  OpPop
+  003D4  0x002c  OpPushResult
+  003D5  0x0019  OpPushImmediate16 15
+  003D7  0x0011  OpEqual
+  003D8  0x0014  OpJumpRelativeIfZero -> L003E1
+  003DA  0x0019  OpPushImmediate16 37
+  003DC  0x0019  OpPushImmediate16 1
+  003DE  0x02ab  native OpUnlockBottleCap
+  003DF  0x001c  OpPop
+  003E0  0x001c  OpPop
+L003E1:
+  003E1  0x0020  OpRestoreFrame
+  003E2  0x0018  OpReturn
+
+orphan_003E3:
+  003E3  0x001f  OpEnterFrame 2
+  003E5  0x001b  OpPushLocalRef 2
+  003E7  0x0019  OpPushImmediate16 8
+  003E9  0x0019  OpPushImmediate16 0
+  003EB  0x0019  OpPushImmediate16 2
+  003ED  0x0154  native OpGetLevelDataValue
+  003EE  0x001d  OpDrop 2
+  003F0  0x001c  OpPop
+  003F1  0x002c  OpPushResult
+  003F2  0x0023  OpStoreTopToIndirect
+  003F3  0x0032  OpPushLocal 2
+  003F5  0x0019  OpPushImmediate16 0
+  003F7  0x0011  OpEqual
+  003F8  0x0032  OpPushLocal 2
+  003FA  0x0019  OpPushImmediate16 1
+  003FC  0x0011  OpEqual
+  003FD  0x000a  OpLogicalOr
+  003FE  0x0014  OpJumpRelativeIfZero -> L0044D
+  00400  0x0032  OpPushLocal -2
+  00402  0x0019  OpPushImmediate16 15
+  00404  0x000f  OpLessThan
+  00405  0x0014  OpJumpRelativeIfZero -> L00416
+  00407  0x0019  OpPushImmediate16 12
+  00409  0x0019  OpPushImmediate16 1
+  0040B  0x0032  OpPushLocal -2
+  0040D  0x0035  OpShiftLeft
+  0040E  0x0019  OpPushImmediate16 2
+  00410  0x02ae  native OpSetGimmickSeenBits
+  00411  0x001d  OpDrop 2
+  00413  0x001c  OpPop
+  00414  0x0016  OpJumpRelative -> L0042A
+L00416:
+  00416  0x0032  OpPushLocal -2
+  00418  0x0019  OpPushImmediate16 15
+  0041A  0x0011  OpEqual
+  0041B  0x0014  OpJumpRelativeIfZero -> L0042A
+  0041D  0x0019  OpPushImmediate16 2
+  0041F  0x0019  OpPushImmediate16 1
+  00421  0x0032  OpPushLocal -2
+  00423  0x0035  OpShiftLeft
+  00424  0x0019  OpPushImmediate16 2
+  00426  0x02ae  native OpSetGimmickSeenBits
+  00427  0x001d  OpDrop 2
+  00429  0x001c  OpPop
+L0042A:
+  0042A  0x0019  OpPushImmediate16 12
+  0042C  0x0019  OpPushImmediate16 1
+  0042E  0x02af  native OpGetGimmickSeenBits
+  0042F  0x001c  OpPop
+  00430  0x001c  OpPop
+  00431  0x002c  OpPushResult
+  00432  0x0019  OpPushImmediate16 32767
+  00434  0x0011  OpEqual
+  00435  0x0019  OpPushImmediate16 2
+  00437  0x0019  OpPushImmediate16 1
+  00439  0x02af  native OpGetGimmickSeenBits
+  0043A  0x001c  OpPop
+  0043B  0x001c  OpPop
+  0043C  0x002c  OpPushResult
+  0043D  0x0019  OpPushImmediate16 1
+  0043F  0x0019  OpPushImmediate16 15
+  00441  0x0035  OpShiftLeft
+  00442  0x0007  OpBitwiseAnd
+  00443  0x000b  OpLogicalAnd
+  00444  0x0014  OpJumpRelativeIfZero -> L0044D
+  00446  0x0019  OpPushImmediate16 32
+  00448  0x0019  OpPushImmediate16 1
+  0044A  0x02ab  native OpUnlockBottleCap
+  0044B  0x001c  OpPop
+  0044C  0x001c  OpPop
+L0044D:
+  0044D  0x0020  OpRestoreFrame
+  0044E  0x0018  OpReturn
+
+orphan_0044F:
+  0044F  0x001f  OpEnterFrame 2
+  00451  0x001b  OpPushLocalRef 2
+  00453  0x0019  OpPushImmediate16 8
+  00455  0x0019  OpPushImmediate16 0
+  00457  0x0019  OpPushImmediate16 2
+  00459  0x0154  native OpGetLevelDataValue
+  0045A  0x001d  OpDrop 2
+  0045C  0x001c  OpPop
+  0045D  0x002c  OpPushResult
+  0045E  0x0023  OpStoreTopToIndirect
+  0045F  0x0032  OpPushLocal 2
+  00461  0x0019  OpPushImmediate16 0
+  00463  0x0011  OpEqual
+  00464  0x0032  OpPushLocal 2
+  00466  0x0019  OpPushImmediate16 1
+  00468  0x0011  OpEqual
+  00469  0x000a  OpLogicalOr
+  0046A  0x0014  OpJumpRelativeIfZero -> L0048D
+  0046C  0x0019  OpPushImmediate16 13
+  0046E  0x0019  OpPushImmediate16 1
+  00470  0x0032  OpPushLocal -2
+  00472  0x0035  OpShiftLeft
+  00473  0x0019  OpPushImmediate16 2
+  00475  0x02ae  native OpSetGimmickSeenBits
+  00476  0x001d  OpDrop 2
+  00478  0x001c  OpPop
+  00479  0x0019  OpPushImmediate16 13
+  0047B  0x0019  OpPushImmediate16 1
+  0047D  0x02af  native OpGetGimmickSeenBits
+  0047E  0x001c  OpPop
+  0047F  0x001c  OpPop
+  00480  0x002c  OpPushResult
+  00481  0x0019  OpPushImmediate16 3
+  00483  0x0011  OpEqual
+  00484  0x0014  OpJumpRelativeIfZero -> L0048D
+  00486  0x0019  OpPushImmediate16 39
+  00488  0x0019  OpPushImmediate16 1
+  0048A  0x02ab  native OpUnlockBottleCap
+  0048B  0x001c  OpPop
+  0048C  0x001c  OpPop
+L0048D:
+  0048D  0x0020  OpRestoreFrame
+  0048E  0x0018  OpReturn
+
+orphan_0048F:
+  0048F  0x001f  OpEnterFrame 2
+  00491  0x001b  OpPushLocalRef 2
+  00493  0x0019  OpPushImmediate16 8
+  00495  0x0019  OpPushImmediate16 0
+  00497  0x0019  OpPushImmediate16 2
+  00499  0x0154  native OpGetLevelDataValue
+  0049A  0x001d  OpDrop 2
+  0049C  0x001c  OpPop
+  0049D  0x002c  OpPushResult
+  0049E  0x0023  OpStoreTopToIndirect
+  0049F  0x0032  OpPushLocal 2
+  004A1  0x0019  OpPushImmediate16 0
+  004A3  0x0011  OpEqual
+  004A4  0x0032  OpPushLocal 2
+  004A6  0x0019  OpPushImmediate16 1
+  004A8  0x0011  OpEqual
+  004A9  0x000a  OpLogicalOr
+  004AA  0x0014  OpJumpRelativeIfZero -> L004CD
+  004AC  0x0019  OpPushImmediate16 14
+  004AE  0x0019  OpPushImmediate16 1
+  004B0  0x0032  OpPushLocal -2
+  004B2  0x0035  OpShiftLeft
+  004B3  0x0019  OpPushImmediate16 2
+  004B5  0x02ae  native OpSetGimmickSeenBits
+  004B6  0x001d  OpDrop 2
+  004B8  0x001c  OpPop
+  004B9  0x0019  OpPushImmediate16 14
+  004BB  0x0019  OpPushImmediate16 1
+  004BD  0x02af  native OpGetGimmickSeenBits
+  004BE  0x001c  OpPop
+  004BF  0x001c  OpPop
+  004C0  0x002c  OpPushResult
+  004C1  0x0019  OpPushImmediate16 127
+  004C3  0x0011  OpEqual
+  004C4  0x0014  OpJumpRelativeIfZero -> L004CD
+  004C6  0x0019  OpPushImmediate16 31
+  004C8  0x0019  OpPushImmediate16 1
+  004CA  0x02ab  native OpUnlockBottleCap
+  004CB  0x001c  OpPop
+  004CC  0x001c  OpPop
+L004CD:
+  004CD  0x0020  OpRestoreFrame
+  004CE  0x0018  OpReturn
+
+orphan_004CF:
+  004CF  0x001f  OpEnterFrame 2
+  004D1  0x001b  OpPushLocalRef 2
+  004D3  0x0019  OpPushImmediate16 8
+  004D5  0x0019  OpPushImmediate16 0
+  004D7  0x0019  OpPushImmediate16 2
+  004D9  0x0154  native OpGetLevelDataValue
+  004DA  0x001d  OpDrop 2
+  004DC  0x001c  OpPop
+  004DD  0x002c  OpPushResult
+  004DE  0x0023  OpStoreTopToIndirect
+  004DF  0x0032  OpPushLocal 2
+  004E1  0x0019  OpPushImmediate16 0
+  004E3  0x0011  OpEqual
+  004E4  0x0032  OpPushLocal 2
+  004E6  0x0019  OpPushImmediate16 1
+  004E8  0x0011  OpEqual
+  004E9  0x000a  OpLogicalOr
+  004EA  0x0014  OpJumpRelativeIfZero -> L0050D
+  004EC  0x0019  OpPushImmediate16 15
+  004EE  0x0019  OpPushImmediate16 1
+  004F0  0x0032  OpPushLocal -2
+  004F2  0x0035  OpShiftLeft
+  004F3  0x0019  OpPushImmediate16 2
+  004F5  0x02ae  native OpSetGimmickSeenBits
+  004F6  0x001d  OpDrop 2
+  004F8  0x001c  OpPop
+  004F9  0x0019  OpPushImmediate16 15
+  004FB  0x0019  OpPushImmediate16 1
+  004FD  0x02af  native OpGetGimmickSeenBits
+  004FE  0x001c  OpPop
+  004FF  0x001c  OpPop
+  00500  0x002c  OpPushResult
+  00501  0x0019  OpPushImmediate16 15
+  00503  0x0011  OpEqual
+  00504  0x0014  OpJumpRelativeIfZero -> L0050D
+  00506  0x0019  OpPushImmediate16 34
+  00508  0x0019  OpPushImmediate16 1
+  0050A  0x02ab  native OpUnlockBottleCap
+  0050B  0x001c  OpPop
+  0050C  0x001c  OpPop
+L0050D:
+  0050D  0x0020  OpRestoreFrame
+  0050E  0x0018  OpReturn
+
+orphan_0050F:
+  0050F  0x001f  OpEnterFrame 2
+  00511  0x001b  OpPushLocalRef 2
+  00513  0x0019  OpPushImmediate16 8
+  00515  0x0019  OpPushImmediate16 0
+  00517  0x0019  OpPushImmediate16 2
+  00519  0x0154  native OpGetLevelDataValue
+  0051A  0x001d  OpDrop 2
+  0051C  0x001c  OpPop
+  0051D  0x002c  OpPushResult
+  0051E  0x0023  OpStoreTopToIndirect
+  0051F  0x0032  OpPushLocal 2
+  00521  0x0019  OpPushImmediate16 0
+  00523  0x0011  OpEqual
+  00524  0x0032  OpPushLocal 2
+  00526  0x0019  OpPushImmediate16 1
+  00528  0x0011  OpEqual
+  00529  0x000a  OpLogicalOr
+  0052A  0x0014  OpJumpRelativeIfZero -> L005DB
+  0052C  0x0032  OpPushLocal -2
+  0052E  0x0019  OpPushImmediate16 15
+  00530  0x000f  OpLessThan
+  00531  0x0014  OpJumpRelativeIfZero -> L00542
+  00533  0x0019  OpPushImmediate16 16
+  00535  0x0019  OpPushImmediate16 1
+  00537  0x0032  OpPushLocal -2
+  00539  0x0035  OpShiftLeft
+  0053A  0x0019  OpPushImmediate16 2
+  0053C  0x02ae  native OpSetGimmickSeenBits
+  0053D  0x001d  OpDrop 2
+  0053F  0x001c  OpPop
+  00540  0x0016  OpJumpRelative -> L0055E
+L00542:
+  00542  0x0032  OpPushLocal -2
+  00544  0x0019  OpPushImmediate16 15
+  00546  0x000e  OpGreaterOrEqual
+  00547  0x0014  OpJumpRelativeIfZero -> L0055E
+  00549  0x001b  OpPushLocalRef -2
+  0054B  0x0032  OpPushLocal -2
+  0054D  0x0019  OpPushImmediate16 6
+  0054F  0x0003  OpSubtract
+  00550  0x0023  OpStoreTopToIndirect
+  00551  0x0019  OpPushImmediate16 1
+  00553  0x0019  OpPushImmediate16 1
+  00555  0x0032  OpPushLocal -2
+  00557  0x0035  OpShiftLeft
+  00558  0x0019  OpPushImmediate16 2
+  0055A  0x02ae  native OpSetGimmickSeenBits
+  0055B  0x001d  OpDrop 2
+  0055D  0x001c  OpPop
+L0055E:
+  0055E  0x0019  OpPushImmediate16 16
+  00560  0x0019  OpPushImmediate16 1
+  00562  0x02af  native OpGetGimmickSeenBits
+  00563  0x001c  OpPop
+  00564  0x001c  OpPop
+  00565  0x002c  OpPushResult
+  00566  0x0019  OpPushImmediate16 32767
+  00568  0x0011  OpEqual
+  00569  0x0019  OpPushImmediate16 1
+  0056B  0x0019  OpPushImmediate16 1
+  0056D  0x02af  native OpGetGimmickSeenBits
+  0056E  0x001c  OpPop
+  0056F  0x001c  OpPop
+  00570  0x002c  OpPushResult
+  00571  0x0019  OpPushImmediate16 1
+  00573  0x0019  OpPushImmediate16 15
+  00575  0x0035  OpShiftLeft
+  00576  0x0007  OpBitwiseAnd
+  00577  0x000b  OpLogicalAnd
+  00578  0x0019  OpPushImmediate16 1
+  0057A  0x0019  OpPushImmediate16 1
+  0057C  0x02af  native OpGetGimmickSeenBits
+  0057D  0x001c  OpPop
+  0057E  0x001c  OpPop
+  0057F  0x002c  OpPushResult
+  00580  0x0019  OpPushImmediate16 1
+  00582  0x0019  OpPushImmediate16 14
+  00584  0x0035  OpShiftLeft
+  00585  0x0007  OpBitwiseAnd
+  00586  0x000b  OpLogicalAnd
+  00587  0x0019  OpPushImmediate16 1
+  00589  0x0019  OpPushImmediate16 1
+  0058B  0x02af  native OpGetGimmickSeenBits
+  0058C  0x001c  OpPop
+  0058D  0x001c  OpPop
+  0058E  0x002c  OpPushResult
+  0058F  0x0019  OpPushImmediate16 1
+  00591  0x0019  OpPushImmediate16 13
+  00593  0x0035  OpShiftLeft
+  00594  0x0007  OpBitwiseAnd
+  00595  0x000b  OpLogicalAnd
+  00596  0x0019  OpPushImmediate16 1
+  00598  0x0019  OpPushImmediate16 1
+  0059A  0x02af  native OpGetGimmickSeenBits
+  0059B  0x001c  OpPop
+  0059C  0x001c  OpPop
+  0059D  0x002c  OpPushResult
+  0059E  0x0019  OpPushImmediate16 1
+  005A0  0x0019  OpPushImmediate16 12
+  005A2  0x0035  OpShiftLeft
+  005A3  0x0007  OpBitwiseAnd
+  005A4  0x000b  OpLogicalAnd
+  005A5  0x0019  OpPushImmediate16 1
+  005A7  0x0019  OpPushImmediate16 1
+  005A9  0x02af  native OpGetGimmickSeenBits
+  005AA  0x001c  OpPop
+  005AB  0x001c  OpPop
+  005AC  0x002c  OpPushResult
+  005AD  0x0019  OpPushImmediate16 1
+  005AF  0x0019  OpPushImmediate16 11
+  005B1  0x0035  OpShiftLeft
+  005B2  0x0007  OpBitwiseAnd
+  005B3  0x000b  OpLogicalAnd
+  005B4  0x0019  OpPushImmediate16 1
+  005B6  0x0019  OpPushImmediate16 1
+  005B8  0x02af  native OpGetGimmickSeenBits
+  005B9  0x001c  OpPop
+  005BA  0x001c  OpPop
+  005BB  0x002c  OpPushResult
+  005BC  0x0019  OpPushImmediate16 1
+  005BE  0x0019  OpPushImmediate16 10
+  005C0  0x0035  OpShiftLeft
+  005C1  0x0007  OpBitwiseAnd
+  005C2  0x000b  OpLogicalAnd
+  005C3  0x0019  OpPushImmediate16 1
+  005C5  0x0019  OpPushImmediate16 1
+  005C7  0x02af  native OpGetGimmickSeenBits
+  005C8  0x001c  OpPop
+  005C9  0x001c  OpPop
+  005CA  0x002c  OpPushResult
+  005CB  0x0019  OpPushImmediate16 1
+  005CD  0x0019  OpPushImmediate16 9
+  005CF  0x0035  OpShiftLeft
+  005D0  0x0007  OpBitwiseAnd
+  005D1  0x000b  OpLogicalAnd
+  005D2  0x0014  OpJumpRelativeIfZero -> L005DB
+  005D4  0x0019  OpPushImmediate16 35
+  005D6  0x0019  OpPushImmediate16 1
+  005D8  0x02ab  native OpUnlockBottleCap
+  005D9  0x001c  OpPop
+  005DA  0x001c  OpPop
+L005DB:
+  005DB  0x0020  OpRestoreFrame
+  005DC  0x0018  OpReturn
 L005DD:
   005DD  0x001f  OpEnterFrame 5
   005DF  0x001b  OpPushLocalRef 2

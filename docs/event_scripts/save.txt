@@ -1,4 +1,7 @@
-; orig/GKREB2/files/save.db: 4 entries, 1440 code words, 376 reachable
+; orig/GKREB2/files/save.db: 4 entries, 1440 code words, 376 reachable from the entries, 1440 emitted (0 script starts, 0 orphan functions, 3 unreachable words)
+  ; unreachable
+  00000  0x002a  OpNop
+  ; end unreachable
 L00001:
   00001  0x001f  OpEnterFrame 2
 L00003:
@@ -53,6 +56,9 @@ L00045:
   00047  0x001b  OpPushLocalRef 2
   00049  0x0021  OpStoreBelowToIndirect
   0004A  0x0013  OpJumpRelativeFromOpcode -> L0006C
+  ; unreachable
+  0004C  0x0016  OpJumpRelative -> L0006C
+  ; end unreachable
 L0004E:
   0004E  0x0019  OpPushImmediate16 0
   00050  0x010d  native OpGetMappedPressedButtonValue
@@ -135,6 +141,8 @@ entry_0:
   000C2  0x001c  OpPop
   000C3  0x0019  OpPushImmediate16 90
   000C5  0x0017  OpCall -> L00001
+  000C8  0x001c  OpPop
+  000C9  0x0016  OpJumpRelative -> L00198
 L000CB:
   000CB  0x0019  OpPushImmediate16 21
   000CD  0x0019  OpPushImmediate16 1
@@ -144,6 +152,8 @@ L000CB:
   000D2  0x002c  OpPushResult
   000D3  0x0014  OpJumpRelativeIfZero -> L000DB
   000D5  0x0017  OpCall -> L002CF
+  000D8  0x002e  OpEnd
+  000D9  0x0016  OpJumpRelative -> L00198
 L000DB:
   000DB  0x0019  OpPushImmediate16 22
   000DD  0x0019  OpPushImmediate16 1
@@ -153,6 +163,8 @@ L000DB:
   000E2  0x002c  OpPushResult
   000E3  0x0014  OpJumpRelativeIfZero -> L000EB
   000E5  0x0017  OpCall -> L00393
+  000E8  0x002e  OpEnd
+  000E9  0x0016  OpJumpRelative -> L00198
 L000EB:
   000EB  0x0019  OpPushImmediate16 23
   000ED  0x0019  OpPushImmediate16 1
@@ -162,6 +174,8 @@ L000EB:
   000F2  0x002c  OpPushResult
   000F3  0x0014  OpJumpRelativeIfZero -> L000FB
   000F5  0x0017  OpCall -> L00457
+  000F8  0x002e  OpEnd
+  000F9  0x0016  OpJumpRelative -> L00198
 L000FB:
   000FB  0x001b  OpPushLocalRef 2
   000FD  0x0019  OpPushImmediate16 0
@@ -224,6 +238,239 @@ L00141:
 L0015C:
   0015C  0x0019  OpPushImmediate16 90
   0015E  0x0017  OpCall -> L00001
+  00161  0x001c  OpPop
+L00162:
+  00162  0x0019  OpPushImmediate16 0
+  00164  0x0101  native OpRandom
+  00165  0x001c  OpPop
+  00166  0x002c  OpPushResult
+  00167  0x0019  OpPushImmediate16 1
+  00169  0x0007  OpBitwiseAnd
+  0016A  0x0014  OpJumpRelativeIfZero -> L00180
+  0016C  0x0019  OpPushImmediate16 24
+  0016E  0x0019  OpPushImmediate16 24
+  00170  0x0019  OpPushImmediate16 25
+  00172  0x0019  OpPushImmediate16 26
+  00174  0x0019  OpPushImmediate16 27
+  00176  0x0019  OpPushImmediate16 28
+  00178  0x0019  OpPushImmediate16 6
+  0017A  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  0017B  0x001d  OpDrop 6
+  0017D  0x001c  OpPop
+  0017E  0x0016  OpJumpRelative -> L00192
+L00180:
+  00180  0x0019  OpPushImmediate16 25
+  00182  0x0019  OpPushImmediate16 5
+  00184  0x0019  OpPushImmediate16 29
+  00186  0x0019  OpPushImmediate16 30
+  00188  0x0019  OpPushImmediate16 8
+  0018A  0x0019  OpPushImmediate16 9
+  0018C  0x0019  OpPushImmediate16 6
+  0018E  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  0018F  0x001d  OpDrop 6
+  00191  0x001c  OpPop
+L00192:
+  00192  0x0019  OpPushImmediate16 90
+  00194  0x0017  OpCall -> L00001
+  00197  0x001c  OpPop
+L00198:
+  00198  0x0019  OpPushImmediate16 4096
+  0019A  0x0019  OpPushImmediate16 1
+  0019C  0x0023  OpStoreTopToIndirect
+L0019D:
+  0019D  0x0019  OpPushImmediate16 1
+  0019F  0x0019  OpPushImmediate16 1
+  001A1  0x0107  native OpWait
+  001A2  0x001c  OpPop
+  001A3  0x001c  OpPop
+  001A4  0x0031  OpPushGlobal 4096
+  001A6  0x0019  OpPushImmediate16 1
+  001A8  0x0011  OpEqual
+  001A9  0x0015  OpJumpRelativeIfNonZero -> L0019D
+  001AB  0x0031  OpPushGlobal 4097
+  001AD  0x0019  OpPushImmediate16 1
+  001AF  0x0011  OpEqual
+  001B0  0x0014  OpJumpRelativeIfZero -> L00216
+  001B2  0x0019  OpPushImmediate16 4096
+  001B4  0x0019  OpPushImmediate16 20
+  001B6  0x0023  OpStoreTopToIndirect
+L001B7:
+  001B7  0x0019  OpPushImmediate16 1
+  001B9  0x0019  OpPushImmediate16 1
+  001BB  0x0107  native OpWait
+  001BC  0x001c  OpPop
+  001BD  0x001c  OpPop
+  001BE  0x0031  OpPushGlobal 4096
+  001C0  0x0019  OpPushImmediate16 20
+  001C2  0x0011  OpEqual
+  001C3  0x0015  OpJumpRelativeIfNonZero -> L001B7
+  001C5  0x0031  OpPushGlobal 4097
+  001C7  0x0019  OpPushImmediate16 0
+  001C9  0x0011  OpEqual
+  001CA  0x0014  OpJumpRelativeIfZero -> L001CE
+  001CC  0x0013  OpJumpRelativeFromOpcode -> L00162
+L001CE:
+  001CE  0x0031  OpPushGlobal 4097
+  001D0  0x0019  OpPushImmediate16 2
+  001D2  0x0011  OpEqual
+  001D3  0x0014  OpJumpRelativeIfZero -> L001D7
+  001D5  0x0013  OpJumpRelativeFromOpcode -> L00162
+L001D7:
+  001D7  0x0031  OpPushGlobal 4097
+  001D9  0x0019  OpPushImmediate16 1
+  001DB  0x0011  OpEqual
+  001DC  0x0014  OpJumpRelativeIfZero -> L00214
+  001DE  0x0019  OpPushImmediate16 0
+  001E0  0x0101  native OpRandom
+  001E1  0x001c  OpPop
+  001E2  0x002c  OpPushResult
+  001E3  0x0019  OpPushImmediate16 1
+  001E5  0x0007  OpBitwiseAnd
+  001E6  0x0014  OpJumpRelativeIfZero -> L001FC
+  001E8  0x0019  OpPushImmediate16 31
+  001EA  0x0019  OpPushImmediate16 31
+  001EC  0x0019  OpPushImmediate16 32
+  001EE  0x0019  OpPushImmediate16 33
+  001F0  0x0019  OpPushImmediate16 34
+  001F2  0x0019  OpPushImmediate16 35
+  001F4  0x0019  OpPushImmediate16 6
+  001F6  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  001F7  0x001d  OpDrop 6
+  001F9  0x001c  OpPop
+  001FA  0x0016  OpJumpRelative -> L0020E
+L001FC:
+  001FC  0x0019  OpPushImmediate16 32
+  001FE  0x0019  OpPushImmediate16 36
+  00200  0x0019  OpPushImmediate16 37
+  00202  0x0019  OpPushImmediate16 38
+  00204  0x0019  OpPushImmediate16 39
+  00206  0x0019  OpPushImmediate16 40
+  00208  0x0019  OpPushImmediate16 6
+  0020A  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  0020B  0x001d  OpDrop 6
+  0020D  0x001c  OpPop
+L0020E:
+  0020E  0x0019  OpPushImmediate16 90
+  00210  0x0017  OpCall -> L00001
+  00213  0x001c  OpPop
+L00214:
+  00214  0x0016  OpJumpRelative -> L0024C
+L00216:
+  00216  0x0019  OpPushImmediate16 0
+  00218  0x0101  native OpRandom
+  00219  0x001c  OpPop
+  0021A  0x002c  OpPushResult
+  0021B  0x0019  OpPushImmediate16 1
+  0021D  0x0007  OpBitwiseAnd
+  0021E  0x0014  OpJumpRelativeIfZero -> L00234
+  00220  0x0019  OpPushImmediate16 29
+  00222  0x0019  OpPushImmediate16 41
+  00224  0x0019  OpPushImmediate16 42
+  00226  0x0019  OpPushImmediate16 43
+  00228  0x0019  OpPushImmediate16 44
+  0022A  0x0019  OpPushImmediate16 45
+  0022C  0x0019  OpPushImmediate16 6
+  0022E  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  0022F  0x001d  OpDrop 6
+  00231  0x001c  OpPop
+  00232  0x0016  OpJumpRelative -> L00246
+L00234:
+  00234  0x0019  OpPushImmediate16 30
+  00236  0x0019  OpPushImmediate16 46
+  00238  0x0019  OpPushImmediate16 47
+  0023A  0x0019  OpPushImmediate16 48
+  0023C  0x0019  OpPushImmediate16 49
+  0023E  0x0019  OpPushImmediate16 50
+  00240  0x0019  OpPushImmediate16 6
+  00242  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  00243  0x001d  OpDrop 6
+  00245  0x001c  OpPop
+L00246:
+  00246  0x0019  OpPushImmediate16 90
+  00248  0x0017  OpCall -> L00001
+  0024B  0x001c  OpPop
+L0024C:
+  0024C  0x0019  OpPushImmediate16 0
+  0024E  0x0101  native OpRandom
+  0024F  0x001c  OpPop
+  00250  0x002c  OpPushResult
+  00251  0x0019  OpPushImmediate16 1
+  00253  0x0007  OpBitwiseAnd
+  00254  0x0014  OpJumpRelativeIfZero -> L0026A
+  00256  0x0019  OpPushImmediate16 33
+  00258  0x0019  OpPushImmediate16 51
+  0025A  0x0019  OpPushImmediate16 52
+  0025C  0x0019  OpPushImmediate16 53
+  0025E  0x0019  OpPushImmediate16 54
+  00260  0x0019  OpPushImmediate16 55
+  00262  0x0019  OpPushImmediate16 6
+  00264  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  00265  0x001d  OpDrop 6
+  00267  0x001c  OpPop
+  00268  0x0016  OpJumpRelative -> L0027C
+L0026A:
+  0026A  0x0019  OpPushImmediate16 34
+  0026C  0x0019  OpPushImmediate16 56
+  0026E  0x0019  OpPushImmediate16 57
+  00270  0x0019  OpPushImmediate16 58
+  00272  0x0019  OpPushImmediate16 59
+  00274  0x0019  OpPushImmediate16 60
+  00276  0x0019  OpPushImmediate16 6
+  00278  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  00279  0x001d  OpDrop 6
+  0027B  0x001c  OpPop
+L0027C:
+  0027C  0x0019  OpPushImmediate16 90
+  0027E  0x0017  OpCall -> L00001
+  00281  0x001c  OpPop
+  00282  0x0019  OpPushImmediate16 4096
+  00284  0x0019  OpPushImmediate16 3
+  00286  0x0023  OpStoreTopToIndirect
+L00287:
+  00287  0x0019  OpPushImmediate16 1
+  00289  0x0019  OpPushImmediate16 1
+  0028B  0x0107  native OpWait
+  0028C  0x001c  OpPop
+  0028D  0x001c  OpPop
+  0028E  0x0031  OpPushGlobal 4096
+  00290  0x0019  OpPushImmediate16 3
+  00292  0x0011  OpEqual
+  00293  0x0015  OpJumpRelativeIfNonZero -> L00287
+  00295  0x0031  OpPushGlobal 4097
+  00297  0x0019  OpPushImmediate16 1
+  00299  0x0011  OpEqual
+  0029A  0x0014  OpJumpRelativeIfZero -> L002B0
+  0029C  0x0019  OpPushImmediate16 0
+  0029E  0x0019  OpPushImmediate16 61
+  002A0  0x0019  OpPushImmediate16 62
+  002A2  0x0019  OpPushImmediate16 63
+  002A4  0x0019  OpPushImmediate16 64
+  002A6  0x0019  OpPushImmediate16 65
+  002A8  0x0019  OpPushImmediate16 6
+  002AA  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  002AB  0x001d  OpDrop 6
+  002AD  0x001c  OpPop
+  002AE  0x0016  OpJumpRelative -> L002C2
+L002B0:
+  002B0  0x0019  OpPushImmediate16 0
+  002B2  0x0019  OpPushImmediate16 66
+  002B4  0x0019  OpPushImmediate16 67
+  002B6  0x0019  OpPushImmediate16 68
+  002B8  0x0019  OpPushImmediate16 69
+  002BA  0x0019  OpPushImmediate16 70
+  002BC  0x0019  OpPushImmediate16 6
+  002BE  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  002BF  0x001d  OpDrop 6
+  002C1  0x001c  OpPop
+L002C2:
+  002C2  0x0019  OpPushImmediate16 90
+  002C4  0x0017  OpCall -> L00001
+  002C7  0x001c  OpPop
+  002C8  0x0019  OpPushImmediate16 4096
+  002CA  0x0019  OpPushImmediate16 5
+  002CC  0x0023  OpStoreTopToIndirect
+  002CD  0x0020  OpRestoreFrame
+  002CE  0x0018  OpReturn
 
 entry_1:
   002CF  0x002a  OpNop
@@ -249,6 +496,7 @@ entry_1:
   002F0  0x0019  OpPushImmediate16 90
   002F2  0x0017  OpCall -> L00001
   002F5  0x001c  OpPop
+L002F6:
   002F6  0x0019  OpPushImmediate16 67
   002F8  0x0019  OpPushImmediate16 76
   002FA  0x0019  OpPushImmediate16 77
@@ -261,6 +509,92 @@ entry_1:
   00307  0x001c  OpPop
   00308  0x0019  OpPushImmediate16 90
   0030A  0x0017  OpCall -> L00001
+  0030D  0x001c  OpPop
+  0030E  0x0019  OpPushImmediate16 4096
+  00310  0x0019  OpPushImmediate16 1
+  00312  0x0023  OpStoreTopToIndirect
+L00313:
+  00313  0x0019  OpPushImmediate16 1
+  00315  0x0019  OpPushImmediate16 1
+  00317  0x0107  native OpWait
+  00318  0x001c  OpPop
+  00319  0x001c  OpPop
+  0031A  0x0031  OpPushGlobal 4096
+  0031C  0x0019  OpPushImmediate16 1
+  0031E  0x0011  OpEqual
+  0031F  0x0015  OpJumpRelativeIfNonZero -> L00313
+  00321  0x0031  OpPushGlobal 4097
+  00323  0x0019  OpPushImmediate16 1
+  00325  0x0011  OpEqual
+  00326  0x0014  OpJumpRelativeIfZero -> L0036E
+  00328  0x0019  OpPushImmediate16 4096
+  0032A  0x0019  OpPushImmediate16 20
+  0032C  0x0023  OpStoreTopToIndirect
+L0032D:
+  0032D  0x0019  OpPushImmediate16 1
+  0032F  0x0019  OpPushImmediate16 1
+  00331  0x0107  native OpWait
+  00332  0x001c  OpPop
+  00333  0x001c  OpPop
+  00334  0x0031  OpPushGlobal 4096
+  00336  0x0019  OpPushImmediate16 20
+  00338  0x0011  OpEqual
+  00339  0x0015  OpJumpRelativeIfNonZero -> L0032D
+  0033B  0x0031  OpPushGlobal 4097
+  0033D  0x0019  OpPushImmediate16 0
+  0033F  0x0011  OpEqual
+  00340  0x0014  OpJumpRelativeIfZero -> L00344
+  00342  0x0013  OpJumpRelativeFromOpcode -> L002F6
+L00344:
+  00344  0x0031  OpPushGlobal 4097
+  00346  0x0019  OpPushImmediate16 2
+  00348  0x0011  OpEqual
+  00349  0x0014  OpJumpRelativeIfZero -> L0034D
+  0034B  0x0013  OpJumpRelativeFromOpcode -> L002F6
+L0034D:
+  0034D  0x0031  OpPushGlobal 4097
+  0034F  0x0019  OpPushImmediate16 1
+  00351  0x0011  OpEqual
+  00352  0x0014  OpJumpRelativeIfZero -> L0036C
+  00354  0x0019  OpPushImmediate16 0
+  00356  0x0019  OpPushImmediate16 81
+  00358  0x0019  OpPushImmediate16 82
+  0035A  0x0019  OpPushImmediate16 83
+  0035C  0x0019  OpPushImmediate16 84
+  0035E  0x0019  OpPushImmediate16 85
+  00360  0x0019  OpPushImmediate16 6
+  00362  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  00363  0x001d  OpDrop 6
+  00365  0x001c  OpPop
+  00366  0x0019  OpPushImmediate16 90
+  00368  0x0017  OpCall -> L00001
+  0036B  0x001c  OpPop
+L0036C:
+  0036C  0x0016  OpJumpRelative -> L00386
+L0036E:
+  0036E  0x0019  OpPushImmediate16 0
+  00370  0x0019  OpPushImmediate16 86
+  00372  0x0019  OpPushImmediate16 87
+  00374  0x0019  OpPushImmediate16 88
+  00376  0x0019  OpPushImmediate16 89
+  00378  0x0019  OpPushImmediate16 90
+  0037A  0x0019  OpPushImmediate16 6
+  0037C  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  0037D  0x001d  OpDrop 6
+  0037F  0x001c  OpPop
+  00380  0x0019  OpPushImmediate16 90
+  00382  0x0017  OpCall -> L00001
+  00385  0x001c  OpPop
+L00386:
+  00386  0x0019  OpPushImmediate16 4097
+  00388  0x0019  OpPushImmediate16 1
+  0038A  0x0023  OpStoreTopToIndirect
+  0038B  0x0019  OpPushImmediate16 4096
+  0038D  0x0019  OpPushImmediate16 5
+  0038F  0x0023  OpStoreTopToIndirect
+  00390  0x002e  OpEnd
+  00391  0x0020  OpRestoreFrame
+  00392  0x0018  OpReturn
 
 entry_2:
   00393  0x002a  OpNop
@@ -286,6 +620,7 @@ entry_2:
   003B4  0x0019  OpPushImmediate16 120
   003B6  0x0017  OpCall -> L00001
   003B9  0x001c  OpPop
+L003BA:
   003BA  0x0019  OpPushImmediate16 71
   003BC  0x0019  OpPushImmediate16 96
   003BE  0x0019  OpPushImmediate16 97
@@ -298,6 +633,92 @@ entry_2:
   003CB  0x001c  OpPop
   003CC  0x0019  OpPushImmediate16 90
   003CE  0x0017  OpCall -> L00001
+  003D1  0x001c  OpPop
+  003D2  0x0019  OpPushImmediate16 4096
+  003D4  0x0019  OpPushImmediate16 1
+  003D6  0x0023  OpStoreTopToIndirect
+L003D7:
+  003D7  0x0019  OpPushImmediate16 1
+  003D9  0x0019  OpPushImmediate16 1
+  003DB  0x0107  native OpWait
+  003DC  0x001c  OpPop
+  003DD  0x001c  OpPop
+  003DE  0x0031  OpPushGlobal 4096
+  003E0  0x0019  OpPushImmediate16 1
+  003E2  0x0011  OpEqual
+  003E3  0x0015  OpJumpRelativeIfNonZero -> L003D7
+  003E5  0x0031  OpPushGlobal 4097
+  003E7  0x0019  OpPushImmediate16 1
+  003E9  0x0011  OpEqual
+  003EA  0x0014  OpJumpRelativeIfZero -> L00432
+  003EC  0x0019  OpPushImmediate16 4096
+  003EE  0x0019  OpPushImmediate16 20
+  003F0  0x0023  OpStoreTopToIndirect
+L003F1:
+  003F1  0x0019  OpPushImmediate16 1
+  003F3  0x0019  OpPushImmediate16 1
+  003F5  0x0107  native OpWait
+  003F6  0x001c  OpPop
+  003F7  0x001c  OpPop
+  003F8  0x0031  OpPushGlobal 4096
+  003FA  0x0019  OpPushImmediate16 20
+  003FC  0x0011  OpEqual
+  003FD  0x0015  OpJumpRelativeIfNonZero -> L003F1
+  003FF  0x0031  OpPushGlobal 4097
+  00401  0x0019  OpPushImmediate16 0
+  00403  0x0011  OpEqual
+  00404  0x0014  OpJumpRelativeIfZero -> L00408
+  00406  0x0013  OpJumpRelativeFromOpcode -> L003BA
+L00408:
+  00408  0x0031  OpPushGlobal 4097
+  0040A  0x0019  OpPushImmediate16 2
+  0040C  0x0011  OpEqual
+  0040D  0x0014  OpJumpRelativeIfZero -> L00411
+  0040F  0x0013  OpJumpRelativeFromOpcode -> L003BA
+L00411:
+  00411  0x0031  OpPushGlobal 4097
+  00413  0x0019  OpPushImmediate16 1
+  00415  0x0011  OpEqual
+  00416  0x0014  OpJumpRelativeIfZero -> L00430
+  00418  0x0019  OpPushImmediate16 0
+  0041A  0x0019  OpPushImmediate16 101
+  0041C  0x0019  OpPushImmediate16 102
+  0041E  0x0019  OpPushImmediate16 103
+  00420  0x0019  OpPushImmediate16 104
+  00422  0x0019  OpPushImmediate16 105
+  00424  0x0019  OpPushImmediate16 6
+  00426  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  00427  0x001d  OpDrop 6
+  00429  0x001c  OpPop
+  0042A  0x0019  OpPushImmediate16 90
+  0042C  0x0017  OpCall -> L00001
+  0042F  0x001c  OpPop
+L00430:
+  00430  0x0016  OpJumpRelative -> L0044A
+L00432:
+  00432  0x0019  OpPushImmediate16 0
+  00434  0x0019  OpPushImmediate16 106
+  00436  0x0019  OpPushImmediate16 107
+  00438  0x0019  OpPushImmediate16 108
+  0043A  0x0019  OpPushImmediate16 109
+  0043C  0x0019  OpPushImmediate16 110
+  0043E  0x0019  OpPushImmediate16 6
+  00440  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  00441  0x001d  OpDrop 6
+  00443  0x001c  OpPop
+  00444  0x0019  OpPushImmediate16 90
+  00446  0x0017  OpCall -> L00001
+  00449  0x001c  OpPop
+L0044A:
+  0044A  0x0019  OpPushImmediate16 4097
+  0044C  0x0019  OpPushImmediate16 1
+  0044E  0x0023  OpStoreTopToIndirect
+  0044F  0x0019  OpPushImmediate16 4096
+  00451  0x0019  OpPushImmediate16 5
+  00453  0x0023  OpStoreTopToIndirect
+  00454  0x002e  OpEnd
+  00455  0x0020  OpRestoreFrame
+  00456  0x0018  OpReturn
 
 entry_3:
   00457  0x002a  OpNop
@@ -372,6 +793,7 @@ L004C7:
   004C7  0x0019  OpPushImmediate16 90
   004C9  0x0017  OpCall -> L00001
   004CC  0x001c  OpPop
+L004CD:
   004CD  0x0019  OpPushImmediate16 0
   004CF  0x0101  native OpRandom
   004D0  0x001c  OpPop
@@ -404,3 +826,102 @@ L004EB:
 L004FD:
   004FD  0x0019  OpPushImmediate16 90
   004FF  0x0017  OpCall -> L00001
+  00502  0x001c  OpPop
+  00503  0x0019  OpPushImmediate16 4096
+  00505  0x0019  OpPushImmediate16 1
+  00507  0x0023  OpStoreTopToIndirect
+L00508:
+  00508  0x0019  OpPushImmediate16 1
+  0050A  0x0019  OpPushImmediate16 1
+  0050C  0x0107  native OpWait
+  0050D  0x001c  OpPop
+  0050E  0x001c  OpPop
+  0050F  0x0031  OpPushGlobal 4096
+  00511  0x0019  OpPushImmediate16 1
+  00513  0x0011  OpEqual
+  00514  0x0015  OpJumpRelativeIfNonZero -> L00508
+  00516  0x0031  OpPushGlobal 4097
+  00518  0x0019  OpPushImmediate16 1
+  0051A  0x0011  OpEqual
+  0051B  0x0014  OpJumpRelativeIfZero -> L00563
+  0051D  0x0019  OpPushImmediate16 4096
+  0051F  0x0019  OpPushImmediate16 20
+  00521  0x0023  OpStoreTopToIndirect
+L00522:
+  00522  0x0019  OpPushImmediate16 1
+  00524  0x0019  OpPushImmediate16 1
+  00526  0x0107  native OpWait
+  00527  0x001c  OpPop
+  00528  0x001c  OpPop
+  00529  0x0031  OpPushGlobal 4096
+  0052B  0x0019  OpPushImmediate16 20
+  0052D  0x0011  OpEqual
+  0052E  0x0015  OpJumpRelativeIfNonZero -> L00522
+  00530  0x0031  OpPushGlobal 4097
+  00532  0x0019  OpPushImmediate16 0
+  00534  0x0011  OpEqual
+  00535  0x0014  OpJumpRelativeIfZero -> L00539
+  00537  0x0013  OpJumpRelativeFromOpcode -> L004CD
+L00539:
+  00539  0x0031  OpPushGlobal 4097
+  0053B  0x0019  OpPushImmediate16 2
+  0053D  0x0011  OpEqual
+  0053E  0x0014  OpJumpRelativeIfZero -> L00542
+  00540  0x0013  OpJumpRelativeFromOpcode -> L004CD
+L00542:
+  00542  0x0031  OpPushGlobal 4097
+  00544  0x0019  OpPushImmediate16 1
+  00546  0x0011  OpEqual
+  00547  0x0014  OpJumpRelativeIfZero -> L00561
+  00549  0x0019  OpPushImmediate16 39
+  0054B  0x0019  OpPushImmediate16 112
+  0054D  0x0019  OpPushImmediate16 113
+  0054F  0x0019  OpPushImmediate16 112
+  00551  0x0019  OpPushImmediate16 112
+  00553  0x0019  OpPushImmediate16 112
+  00555  0x0019  OpPushImmediate16 6
+  00557  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  00558  0x001d  OpDrop 6
+  0055A  0x001c  OpPop
+  0055B  0x0019  OpPushImmediate16 90
+  0055D  0x0017  OpCall -> L00001
+  00560  0x001c  OpPop
+L00561:
+  00561  0x0016  OpJumpRelative -> L0057B
+L00563:
+  00563  0x0019  OpPushImmediate16 40
+  00565  0x0019  OpPushImmediate16 114
+  00567  0x0019  OpPushImmediate16 115
+  00569  0x0019  OpPushImmediate16 116
+  0056B  0x0019  OpPushImmediate16 117
+  0056D  0x0019  OpPushImmediate16 116
+  0056F  0x0019  OpPushImmediate16 6
+  00571  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  00572  0x001d  OpDrop 6
+  00574  0x001c  OpPop
+  00575  0x0019  OpPushImmediate16 90
+  00577  0x0017  OpCall -> L00001
+  0057A  0x001c  OpPop
+L0057B:
+  0057B  0x0019  OpPushImmediate16 35
+  0057D  0x0019  OpPushImmediate16 118
+  0057F  0x0019  OpPushImmediate16 62
+  00581  0x0019  OpPushImmediate16 63
+  00583  0x0019  OpPushImmediate16 64
+  00585  0x0019  OpPushImmediate16 65
+  00587  0x0019  OpPushImmediate16 6
+  00589  0x02f9  native OpPlayStreamTrackAndShowLocalizedMessage
+  0058A  0x001d  OpDrop 6
+  0058C  0x001c  OpPop
+  0058D  0x0019  OpPushImmediate16 90
+  0058F  0x0017  OpCall -> L00001
+  00592  0x001c  OpPop
+  00593  0x0019  OpPushImmediate16 4097
+  00595  0x0019  OpPushImmediate16 1
+  00597  0x0023  OpStoreTopToIndirect
+  00598  0x0019  OpPushImmediate16 4096
+  0059A  0x0019  OpPushImmediate16 5
+  0059C  0x0023  OpStoreTopToIndirect
+  0059D  0x002e  OpEnd
+  0059E  0x0020  OpRestoreFrame
+  0059F  0x0018  OpReturn

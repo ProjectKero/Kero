@@ -1,4 +1,110 @@
-// ice4.db: 50 events, 124 subroutines (tools/kerovm_decompile.py)
+// ice4.db: 50 events, 258 subroutines (66 script starts, 134 orphan functions); 50236 code words, 50236 emitted (15 unreachable) (tools/kerovm_decompile.py)
+
+/* unreachable:
+  00000  0x002a  OpNop
+*/
+
+orphan_00001(arg0) {
+    var local_2, local_3, local_4;
+    local_3 = AllocActor(5, arg0, 1 | HI);
+    if (local_3) {
+        SetActorPos(local_3, 0, 1.0f, 0);
+        local_4 = AllocAnimationNode(arg0, 9, 0);
+        if (!local_4) {
+            ReleaseActor(local_3);
+            local_3 = 0;
+        } else {
+            SetAnimationTarget(local_4, local_3);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 32, 1);
+            SetTaskSpeedSpread(local_3, 0, 0.1f);
+            SetTaskSizeSpread(local_3, 0, 0.1f);
+            SetTaskColorSpread(local_3, 0, 0.1f, 0, 0, 0);
+            SetTaskRadius(local_3, 0, 1.0f);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 128, 2);
+            SetTaskSpeedSpread(local_3, 1, 0.1f);
+            SetTaskSizeSpread(local_3, 1, 0.1f);
+            SetTaskColorSpread(local_3, 1, 0.1f, 0, 0, 0);
+            SetTaskRadius(local_3, 1, 1.0f);
+            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            SetParticleRotateHook(local_3, 1);
+        }
+    }
+    local_2 = local_3;
+    return local_2;
+}
+
+orphan_00114(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = AllocActor(5, arg0, -1);
+    if (local_2) {
+        local_3 = AllocAnimationNode(arg0, 9, 0);
+        if (!local_3) {
+            ReleaseActor(local_2);
+            local_2 = 0;
+        } else {
+            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(local_3, local_2);
+            SetAnimationPlacePoint(local_3, 0, 1.2f, 0);
+            SpawnQuadParticleTask(local_2, 0, 40, 3, GetActor(632));
+            SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED | PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SetTaskCone(0, local_2, 0, 1.0f);
+            SetTaskParticleSpin(local_2, 0, 60.0f);
+            Wait(3);
+            ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            Wait(5);
+            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            Wait(150);
+            ReleaseActor(local_3);
+            ReleaseActor(local_2);
+        }
+    }
+    return;
+}
+
+orphan_00200(arg0) {
+    var local_2, local_3, local_4;
+    local_3 = AllocActor(5, arg0, 1 | HI);
+    if (local_3) {
+        local_4 = AllocAnimationNode(arg0, 9, 0);
+        if (!local_4) {
+            ReleaseActor(local_3);
+            local_3 = 0;
+        } else {
+            SetAnimationTarget(local_4, local_3);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 256, 4);
+            SetTaskSpeedSpread(local_3, 0, 0.05f);
+            SetTaskSizeSpread(local_3, 0, 0.05f);
+            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+        }
+    }
+    local_2 = local_3;
+    return local_2;
+}
+
+orphan_00292(arg0) {
+    var local_2, local_3, local_4;
+    SpawnPositionedSfxEmitterActor(356, arg0, 0, -10.0f, 0, 30.0f);
+    local_3 = AllocActor(5, arg0, 1 | HI);
+    if (local_3) {
+        local_4 = AllocAnimationNode(arg0, 9, 0);
+        if (!local_4) {
+            ReleaseActor(local_3);
+            local_3 = 0;
+        } else {
+            SetAnimationTarget(local_4, local_3);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 256, 5);
+            SetTaskSpeedSpread(local_3, 0, 0.05f);
+            SetTaskSizeSpread(local_3, 0, 0.05f);
+            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+        }
+    }
+    local_2 = local_3;
+    return local_2;
+}
 
 sub_00339(arg0, arg1, arg2, arg3, arg4) {
     var local_4;
@@ -46,6 +152,17 @@ sub_0035F(arg0) {
     return local_2;
 }
 
+orphan_004ED(arg0, arg1) {
+    var local_2;
+    local_2 = FindNthChildOfType(arg0, 5, 1);
+    if (local_2) {
+        ClearTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED);
+        Wait(arg1);
+        SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED);
+    }
+    return;
+}
+
 sub_00524(arg0, arg1) {
     var local_2, local_3;
     local_2 = FindNthChildOfType(arg0, 5, 0);
@@ -69,6 +186,59 @@ sub_00568(arg0, arg1) {
     if (local_3) {
         SetTaskFlags(local_3, 1, PARTICLE_TASK_PAUSED);
     }
+    return;
+}
+
+orphan_005AC(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_3 = AllocActor(5, arg0, -1);
+    if (local_3) {
+        local_4 = AllocAnimationNode(arg0, 9, 0);
+        SetAnimationPlacePoint(local_4, 0, 0.6f, -1.0f);
+        if (!local_4) {
+            ReleaseActor(local_3);
+            local_3 = 0;
+        } else {
+            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(local_4, local_3);
+            SpawnQuadParticleTask(local_3, 0, 25, 14, GetActor(638));
+            SetTaskFlags(local_3, -1, PARTICLE_TASK_LOCAL_SPACE);
+            Wait(30);
+            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            Wait(150);
+            ReleaseActor(local_4);
+            ReleaseActor(local_3);
+        }
+    }
+    local_2 = local_3;
+    return local_2;
+}
+
+orphan_00670(arg0) {
+    var local_2, local_3;
+    local_3 = AllocActor(5, arg0, 1 | HI);
+    if (local_3) {
+        ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+        SpawnQuadParticleTask(local_3, 0, 30, 15, GetActor(28));
+        SetTaskCone(0, local_3, 0, 0.7f);
+        SetTaskParticleSpin(local_3, 0, 60.0f);
+        SetTaskFlags(local_3, -1, PARTICLE_TASK_CONE_EDGE);
+        SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+    }
+    local_2 = local_3;
+    return local_2;
+}
+
+orphan_006F7(arg0, arg1) {
+    var local_2;
+    local_2 = FindNthChildOfType(arg0, 5, 0);
+    SetActorFlags(local_2, ACTOR_FLAG_HIDDEN);
+    ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+    Wait(3);
+    ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
+    SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
     return;
 }
 
@@ -126,6 +296,38 @@ sub_00848(arg0, arg1) {
     return;
 }
 
+orphan_008A5(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = AllocActor(5, arg0, 1 | HI);
+    if (local_2) {
+        local_3 = AllocAnimationNode(arg0, 9, 0);
+        if (!local_3) {
+            ReleaseActor(local_2);
+            local_2 = 0;
+        } else {
+            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(local_3, local_2);
+            SetAnimationPlacePoint(local_3, 0, 1.2f, 0);
+            AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 1, 25);
+            SetTaskFlags(local_2, 0, PARTICLE_TASK_LOCAL_SPACE);
+            SpawnQuadParticleTask(local_2, 1, 64, 23, GetActor(632));
+            SetTaskCone(0, local_2, 1, 1.0f);
+            SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SpawnQuadParticleTask(local_2, 2, 5, 24, GetActor(638));
+            SetTaskFlags(local_2, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            Wait(2);
+            SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED);
+            Wait(10);
+            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            Wait(120);
+            ReleaseActor(local_3);
+            ReleaseActor(local_2);
+        }
+    }
+    return;
+}
+
 sub_009BD(arg0) {
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
@@ -172,6 +374,212 @@ sub_00A85(arg0) {
     return local_2;
 }
 
+orphan_00B29(arg0) {
+    var local_2, local_3;
+    local_3 = AllocActor(5, arg0, -1);
+    if (local_3) {
+        SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+        ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
+        SpawnQuadParticleTask(local_3, 0, 10, 31, GetActor(631));
+        SetTaskDrawFlags(local_3, 0, 2);
+    }
+    local_2 = local_3;
+    return local_2;
+}
+
+orphan_00B83(arg0, arg1, arg2, arg3) {
+    var local_2, local_3, local_4, local_5;
+    local_5 = InitExplosion(arg0, arg2, 35, 0, -0.5f, 0);
+    LinkAlphaFollower(local_5, arg3);
+    local_3 = AllocActor(5, arg0, -1);
+    if (local_3) {
+        local_4 = AllocAnimationNode(arg0, 9, 0);
+        if (!local_4) {
+            ReleaseActor(local_3);
+            local_3 = 0;
+        } else {
+            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetAnimationTarget(local_4, local_3);
+            SetAnimationPlacePoint(local_4, 0.1f, 0.1f, 0.1f);
+            SpawnQuadParticleTask(local_3, 2, 65, 33, GetActor(638));
+            SpawnAnimatedQuadParticleTask(local_3, 0, 60, 32, GetActor(630));
+            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            SetTaskCone(0, local_3, 0, 5.0f);
+            SetTaskFlags(local_3, 0, PARTICLE_TASK_LOCAL_SPACE);
+            SetTaskCone(0, local_3, 2, 3.0f);
+            SetTaskFlags(local_3, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            Wait(3);
+            ClearTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            ReleaseActor(local_4);
+            Wait(15);
+            Wait(30);
+            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            Wait(90);
+            ReleaseActor(local_3);
+        }
+    }
+    local_2 = local_3;
+    return local_2;
+}
+
+orphan_00CD2(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = AllocActor(5, arg0, 1 | HI);
+    if (local_2) {
+        local_3 = AllocAnimationNode(arg0, 9, 0);
+        if (!local_3) {
+            ReleaseActor(local_2);
+            local_2 = 0;
+        } else {
+            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(local_3, local_2);
+            SetAnimationPlacePoint(local_3, 0, 0, 0);
+            SpawnQuadParticleTask(local_2, 0, 25, 37, GetActor(27));
+            SpawnQuadParticleTask(local_2, 1, 20, 38, GetActor(27));
+            SetTaskCone(0, local_2, 1, 1.5f);
+            SetTaskFlags(local_2, 1, PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SetTaskFlags(local_2, -1, PARTICLE_TASK_LOCAL_SPACE);
+            SetTaskParticleSpin(local_2, 0, 60.0f);
+            SetTaskParticleSpin(local_2, 1, 30.0f);
+            Wait(10);
+            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            Wait(120);
+            ReleaseActor(local_3);
+            ReleaseActor(local_2);
+        }
+    }
+    return;
+}
+
+orphan_00DD3(arg0) {
+    var local_2, local_3;
+    local_3 = AllocActor(5, arg0, -1);
+    if (local_3) {
+        AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 3, 39);
+        ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+        SetTaskParticleSpin(local_3, 0, 60.0f);
+        PlaceActorAtOffset(local_3, arg0, 0, -0.2f, 0);
+        SetTaskFlags(local_3, -1, PARTICLE_TASK_LOCAL_SPACE);
+    }
+    local_2 = local_3;
+    return local_2;
+}
+
+orphan_00E48(arg0, arg1, arg2) {
+    var local_2, local_3, local_4;
+    local_4 = InitExplosion(GetMeteorCraterMeteor(arg0), arg1, 40, 0, 0.5f, 0);
+    LinkAlphaFollower(local_4, arg2);
+    local_2 = AllocActor(5, GetMeteorCraterMeteor(arg0), 1 | HI);
+    if (local_2) {
+        local_3 = AllocAnimationNode(GetMeteorCraterMeteor(arg0), 9, 0);
+        if (!local_3) {
+            ReleaseActor(local_2);
+            local_2 = 0;
+        } else {
+            SetAnimationTarget(local_3, local_2);
+            SetAnimationPlacePoint(local_3, 0, 0, 0);
+            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            StepTrailPool(local_2, 2, 3, 41);
+            SpawnQuadParticleTask(local_2, 1, 30, 42, GetActor(638));
+            SetTaskCone(0, local_2, 1, 1.0f);
+            SetTaskParticleSpin(local_2, 1, 60.0f);
+            SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
+            Wait(10);
+            Wait(30);
+            SetTaskFlags(local_2, 1, PARTICLE_TASK_PAUSED);
+            Wait(30);
+            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            Wait(90);
+            ReleaseActor(local_3);
+            ReleaseActor(local_2);
+        }
+    }
+    return;
+}
+
+orphan_00F79(arg0, arg1) {
+    var local_2, local_3, local_4;
+    if (arg0) {
+        local_2 = AllocActor(5, arg0, -1);
+        if (local_2) {
+            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            local_3 = GetMeteorCraterMeteor(arg0);
+            PlaceActorAtOffset(local_2, local_3, 0, 0.3f, 0);
+            local_4 = GetMeteorCraterSize(arg0);
+            if (local_4 == 1) {
+                StepTrailPool(local_2, 0, 4, 43);
+            } else {
+                StepTrailPool(local_2, 0, 4, 44);
+            }
+            Wait(150);
+            ReleaseActor(local_2);
+        } else {
+            Wait(60);
+        }
+    }
+    return;
+}
+
+orphan_01009(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = AllocActor(5, arg0, -1);
+    if (local_2) {
+        local_3 = AllocAnimationNode(arg0, 9, 0);
+        if (!local_3) {
+            ReleaseActor(local_2);
+            local_2 = 0;
+        } else {
+            SetAnimationTarget(local_3, local_2);
+            SetAnimationPlacePoint(local_3, 0, 0, 0.4f);
+            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 512, 45);
+            SetTaskRadius(local_2, 0, 0.2f);
+            SetTaskColorSpread(local_2, 0, 0.1f, 0.1f, 0.2f, 0.1f);
+            SetTaskFlags(local_2, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            AllocTaskAndApplySpawnTemplateInline1(local_2, 1, 512, 46);
+            SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
+            SetTaskRadius(local_2, 1, 0.2f);
+            Wait(20);
+            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            Wait(60);
+            ReleaseActor(local_3);
+            ReleaseActor(local_2);
+        }
+    }
+    return;
+}
+
+orphan_01108(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_3 = AllocActor(5, arg0, -1);
+    if (local_3) {
+        local_4 = AllocAnimationNode(arg0, 9, 0);
+        if (!local_4) {
+            ReleaseActor(local_3);
+            local_3 = 0;
+        } else {
+            SetAnimationTarget(local_4, local_3);
+            SetAnimationPlacePoint(local_4, 0, 0, 0);
+            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SpawnQuadParticleTask(local_3, 0, 8, 48, GetActor(638));
+            SetTaskCone(0, local_3, 0, 1.2f);
+            SetTaskFlags(local_3, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            Wait(10);
+            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            Wait(120);
+            ReleaseActor(local_4);
+            ReleaseActor(local_3);
+        }
+    }
+    return local_2;
+}
+
 sub_011D4(arg0) {
     var local_2, local_3;
     local_2 = GetActor(arg0);
@@ -197,8 +605,127 @@ sub_0121C(arg0) {
     return;
 }
 
+orphan_01261(arg0, arg1) {
+    ResetAimArcBuffer();
+    AppendAimArcEntry(arg0 + 0, 3);
+    AppendAimArcEntry(arg0 + 1, 3);
+    AppendAimArcEntry(arg0 + 1, 3);
+    AppendAimArcEntry(arg0 + 2, 6);
+    AppendAimArcEntry(arg0 + 2, 3);
+    AppendAimArcEntry(arg0 + 1, 3);
+    AppendAimArcEntry(arg0 + 1, 4);
+    AppendAimArcEntry(arg0 + 0, 3);
+    AppendAimArcEntry(arg0 + 3, 3);
+    AppendAimArcEntry(arg0 + 0, 79);
+    AppendAimArcEntry(arg0 + 4, 10);
+    AppendAimArcEntry(arg0 + 4, 2);
+    AppendAimArcEntry(arg0 + 5, 10);
+    AppendAimArcEntry(arg0 + 4, 8);
+    AppendAimArcEntry(arg0 + 0, 0);
+    SetAimArcPairKinds(arg1 + 0, arg1 + 1);
+    AppendAimArcColorAndDecalKeys(158, 123, 161, 15, arg0 + 0, 31);
+    AppendAimArcColorAndDecalKeys(158, 123, 161, 120, arg0 + 1, 60);
+    AppendAimArcColorAndDecalKeys(232, 34, 122, 130, arg0 + 2, 90);
+    AppendAimArcColorAndDecalKeys(158, 123, 161, 15, arg0 + 3, 134);
+    AppendAimArcColorAndDecalKeys(158, 123, 161, 147, arg0 + 0, 135);
+    return;
+}
+
+orphan_013A5(arg0, arg1) {
+    AppendAimArcActor(arg0, 9);
+    AppendAimArcActor(arg1 + 0, 11);
+    AppendAimArcActor(arg1 + 2, 15);
+    AppendAimArcActor(arg0, 21);
+    AppendAimArcActor(arg0, 10);
+    AppendAimArcActor(arg1 + 1, 14);
+    AppendAimArcActor(arg1 + 2, 16);
+    AppendAimArcActor(arg0, 24);
+    AppendAimArcActor(arg0, 1);
+    return;
+}
+
+orphan_0140F(arg0, arg1, arg2, arg3, arg4) {
+    InitSpinSwitchConfig(arg0, arg1, 0.3f, arg2, arg3, arg4, 0.3f);
+    return;
+}
+
+orphan_01429(arg0) {
+    var local_2;
+    ResetTimedEventPhaseLogs();
+    AppendTimedEventPhase3(arg0 + 0, 30);
+    AppendTimedEventPhase3(arg0 + 1, 30);
+    AppendTimedEventPhase3(arg0 + 2, 30);
+    AppendTimedEventPhase3(arg0 + 0, 1);
+    local_2 = arg0 + 3 - 1;
+    AppendTimedEventPhase0(arg0 + 0, 4);
+    AppendTimedEventPhase0(local_2 + 4, 3);
+    AppendTimedEventPhase0(local_2 + 2, 3);
+    AppendTimedEventPhase0(local_2 + 1, 7);
+    AppendTimedEventPhase0(local_2 + 1, 0);
+    AppendTimedEventPhase1(local_2 + 2, 5);
+    AppendTimedEventPhase1(local_2 + 1, 5);
+    AppendTimedEventPhase1(local_2 + 3, 5);
+    AppendTimedEventPhase1(local_2 + 2, 5);
+    AppendTimedEventPhase2(local_2 + 1, 5);
+    AppendTimedEventPhase2(local_2 + 3, 5);
+    AppendTimedEventPhase2(local_2 + 1, 4);
+    AppendTimedEventPhase2(local_2 + 5, 3);
+    AppendTimedEventPhase2(local_2 + 4, 11);
+    AppendTimedEventPhase2(local_2 + 4, 6);
+    AppendTimedEventPhase2(local_2 + 1, 10);
+    AppendTimedEventPhase2(arg0 + 0, 0);
+    return;
+}
+
+orphan_0154D(arg0) {
+    var local_2;
+    ResetTimedEventLogSet();
+    AppendTimedEventLog0(arg0 + 0, 12);
+    AppendTimedEventLog0(arg0 + 1, 12);
+    AppendTimedEventLog0(arg0 + 2, 12);
+    AppendTimedEventLog0(arg0 + 3, 8);
+    local_2 = arg0 + 4 - 1;
+    AppendTimedEventLog1(arg0 + 0, 3);
+    AppendTimedEventLog1(local_2 + 1, 7);
+    AppendTimedEventLog1(local_2 + 1, 4);
+    AppendTimedEventLog1(local_2 + 2, 4);
+    AppendTimedEventLog1(local_2 + 3, 5);
+    AppendTimedEventLog1(local_2 + 4, 1);
+    AppendTimedEventLog2(local_2 + 4, 5);
+    AppendTimedEventLog2(local_2 + 3, 5);
+    AppendTimedEventLog2(local_2 + 4, 1);
+    AppendTimedEventLog3(local_2 + 4, 10);
+    AppendTimedEventLog3(local_2 + 5, 10);
+    AppendTimedEventLog3(local_2 + 6, 0);
+    SetBubbleGhostTimes(4.4f, 4.4f, 1.46f);
+    return;
+}
+
+orphan_0163F(arg0, arg1) {
+    ResetTimedEventLog();
+    AddBlackHoleIdleFramePair(arg0 + 0, arg1 + 0, 15);
+    AddBlackHoleIdleFramePair(arg0 + 1, arg1 + 1, 15);
+    AddBlackHoleIdleFramePair(arg0 + 2, arg1 + 2, 15);
+    return;
+}
+
 sub_0167D(arg0) {
     SetMysterySpaceBobMode(arg0, 1);
+    return;
+}
+
+orphan_0168B(arg0) {
+    SetMysterySpaceBobMode(arg0, 2);
+    return;
+}
+
+orphan_01699(arg0, arg1) {
+    var local_2;
+    local_2 = FindNthChildOfType(arg0, 5, 0);
+    ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+    Wait(arg1);
+    ClearActorFlags(GetActor(175), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
     return;
 }
 
@@ -212,13 +739,143 @@ sub_016FA(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
     return;
 }
 
+orphan_0171E(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+    StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
+    return;
+}
+
+orphan_01738(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+    StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
+    return;
+}
+
+orphan_01752(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+    StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 1);
+    return;
+}
+
+orphan_0176C(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+    StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
+    return;
+}
+
+orphan_01786(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+    StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 1);
+    return;
+}
+
 sub_017A0(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 1);
     return;
 }
 
+orphan_017BA(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+    StartSceneViewDuel(arg1, arg0, arg2, arg3, arg4, arg5, arg6, 0);
+    return;
+}
+
 sub_017D4(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
+    return;
+}
+
+orphan_017EE() {
+    return;
+}
+
+orphan_017F2(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(0, 1 << arg0);
+        if (GetGimmickSeenBits(0) & 1 << 0 && GetGimmickSeenBits(0) & 1 << 1) {
+            UnlockBottleCap(29);
+        }
+    }
+    return;
+}
+
+orphan_01844(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(1, 1 << arg0);
+        if (GetGimmickSeenBits(1) & 1 << 0 && GetGimmickSeenBits(1) & 1 << 1 && GetGimmickSeenBits(1) & 1 << 2) {
+            UnlockBottleCap(25);
+        }
+    }
+    return;
+}
+
+orphan_018A5(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(2, 1 << arg0);
+        if (GetGimmickSeenBits(2) & 1 << 0 && GetGimmickSeenBits(2) & 1 << 1 && GetGimmickSeenBits(2) & 1 << 2 && GetGimmickSeenBits(2) & 1 << 3) {
+            UnlockBottleCap(23);
+        }
+    }
+    return;
+}
+
+orphan_01915(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(3, 1 << arg0);
+        if (GetGimmickSeenBits(3) == 15) {
+            UnlockBottleCap(27);
+        }
+    }
+    return;
+}
+
+orphan_01955(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(4, 1 << arg0);
+        if (GetGimmickSeenBits(4) == 511) {
+            UnlockBottleCap(22);
+        }
+    }
+    return;
+}
+
+orphan_01995(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(5, 1 << arg0);
+        if (GetGimmickSeenBits(5) == 7) {
+            UnlockBottleCap(24);
+        }
+    }
+    return;
+}
+
+orphan_019D5(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(6, 1 << arg0);
+        if (GetGimmickSeenBits(6) == 255) {
+            UnlockBottleCap(26);
+        }
+    }
+    return;
+}
+
+orphan_01A15(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(7, 1 << arg0);
+        if (GetGimmickSeenBits(7) == 15) {
+            UnlockBottleCap(28);
+        }
+    }
     return;
 }
 
@@ -234,6 +891,35 @@ sub_01A55(arg0) {
     return;
 }
 
+orphan_01A95(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        if (arg0 < 15) {
+            SetGimmickSeenBits(9, 1 << arg0);
+        } else if (arg0 >= 15) {
+            arg0 = arg0 - 5;
+            SetGimmickSeenBits(0, 1 << arg0);
+        }
+        if (GetGimmickSeenBits(9) == 32767 && GetGimmickSeenBits(0) & 1 << 15 && GetGimmickSeenBits(0) & 1 << 14 && GetGimmickSeenBits(0) & 1 << 13 && GetGimmickSeenBits(0) & 1 << 12 && GetGimmickSeenBits(0) & 1 << 11 && GetGimmickSeenBits(0) & 1 << 10) {
+            UnlockBottleCap(38);
+        }
+    }
+    return;
+}
+
+orphan_01B54(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(10, 1 << arg0);
+        if (GetGimmickSeenBits(10) == 3) {
+            UnlockBottleCap(21);
+        }
+    }
+    return;
+}
+
 sub_01B94(arg0) {
     var local_2;
     local_2 = PlayMode();
@@ -241,6 +927,58 @@ sub_01B94(arg0) {
         SetGimmickSeenBits(11, 1 << arg0);
         if (GetGimmickSeenBits(11) == 15) {
             UnlockBottleCap(37);
+        }
+    }
+    return;
+}
+
+orphan_01BD4(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        if (arg0 < 15) {
+            SetGimmickSeenBits(12, 1 << arg0);
+        } else if (arg0 == 15) {
+            SetGimmickSeenBits(2, 1 << arg0);
+        }
+        if (GetGimmickSeenBits(12) == 32767 && GetGimmickSeenBits(2) & 1 << 15) {
+            UnlockBottleCap(32);
+        }
+    }
+    return;
+}
+
+orphan_01C40(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(13, 1 << arg0);
+        if (GetGimmickSeenBits(13) == 3) {
+            UnlockBottleCap(39);
+        }
+    }
+    return;
+}
+
+orphan_01C80(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(14, 1 << arg0);
+        if (GetGimmickSeenBits(14) == 127) {
+            UnlockBottleCap(31);
+        }
+    }
+    return;
+}
+
+orphan_01CC0(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(15, 1 << arg0);
+        if (GetGimmickSeenBits(15) == 15) {
+            UnlockBottleCap(34);
         }
     }
     return;
@@ -420,6 +1158,27 @@ sub_0231D(arg0, arg1) {
     return;
 }
 
+orphan_02376(arg0) {
+    var local_2, local_3, local_4;
+    local_4 = ActiveFrog();
+    local_2 = ScoreComboEvent(5, arg0);
+    local_3 = SpawnNumberPopup(0, 2, 0, local_2, local_4);
+    SetNumberPopupMode(local_3, 1, 3.0f, 0);
+    SetActorPos(local_3, 0, 0.5f, 0);
+    AddToScore(local_2);
+    return;
+}
+
+orphan_023CF(arg0, arg1) {
+    var local_2, local_3;
+    local_2 = ScoreComboEvent(21, arg1);
+    local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
+    SetNumberPopupMode(local_3, 1, 3.0f, 0);
+    SetActorPos(local_3, 0, 1.5f, 0);
+    AddToScore(local_2);
+    return;
+}
+
 sub_0241A(arg0, arg1) {
     var local_2, local_3;
     local_2 = ScoreComboEvent(11, arg1);
@@ -437,6 +1196,116 @@ sub_02465(arg0, arg1) {
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
     SetActorPos(local_3, 0, 1.0f, 0);
     AddToScore(local_2);
+    return;
+}
+
+orphan_024B0(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(19, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02509(arg0) {
+    var local_2, local_3, local_4;
+    local_4 = ActiveFrog();
+    local_2 = ScoreComboEvent(18, arg0);
+    local_3 = SpawnNumberPopup(0, 2, 0, local_2, local_4);
+    SetNumberPopupMode(local_3, 1, 3.0f, 0);
+    SetActorPos(local_3, 0, 1.0f, 0);
+    AddToScore(local_2);
+    return;
+}
+
+orphan_02562(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(39, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_025BB(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(16, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02614(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(27, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 2.5f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_0266D(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(6, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_026C6(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(19, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_0271F(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(20, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02778(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(26, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_027D1(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(29, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
     return;
 }
 
@@ -473,6 +1342,17 @@ sub_028DC(arg0, arg1) {
     return;
 }
 
+orphan_02935(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(32, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 1.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
 sub_0298E(arg0, arg1) {
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
@@ -480,6 +1360,138 @@ sub_0298E(arg0, arg1) {
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 2.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_029E7(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(15, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 1.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02A40(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(7, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 1.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02A99(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(10, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 1.0f, 0);
+    SetActorPos(local_4, 0, 2.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02AF2(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(9, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 1.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02B4B(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(38, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02BA4(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(22, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02BFD(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(45, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02C56(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(8, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 1.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02CAF(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(30, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 1.5f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02D08(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(14, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 2.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02D61(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(34, arg1);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, arg0);
+    SetNumberPopupMode(local_4, 1, 2.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, -1.0f);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02DBC(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(35, arg1);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, arg0);
+    SetNumberPopupMode(local_4, 1, 2.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, -1.0f);
     AddToScore(local_3);
     return;
 }
@@ -524,6 +1536,46 @@ sub_02F26(arg0, arg1) {
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 0.5f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02F7F(arg0) {
+    var local_2;
+    local_2 = ScoreComboEvent(25, arg0);
+    AddToScore(local_2);
+    return;
+}
+
+orphan_02F98(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(23, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_02FF1(arg0) {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(24, arg0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
+    AddToScore(local_3);
+    return;
+}
+
+orphan_0304A() {
+    var local_2, local_3, local_4;
+    local_2 = ActiveFrog();
+    local_3 = ScoreComboEvent(24, 1);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
     AddToScore(local_3);
     return;
 }
@@ -1216,6 +2268,709 @@ script_040E8(arg0, arg1) {
     Wait(157);
     SetShapePrimitiveTexture(arg0, 0, 0, 6);
     Wait(162);
+    end_event();
+    return;
+}
+
+orphan_04128(arg0, arg1) {
+    var local_2;
+L0412A:
+    local_2 = Random() % 2;
+    Wait(60);
+    SetShapePrimitiveTexture(arg0, 5, 0, 12);
+    Wait(4);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    if (local_2 == 0) {
+        Wait(90);
+    } else {
+        Wait(60);
+    }
+    goto L0412A;
+}
+
+/* unreachable:
+  04178  0x0020  OpRestoreFrame
+  04179  0x0018  OpReturn
+*/
+
+orphan_0417A(arg0, arg1) {
+    PlayUISound(arg1 + 196);
+    Wait(13);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(68);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_041B3(arg0, arg1) {
+    PlayUISound(arg1 + 197);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 5, 0, 3);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(39);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_04201(arg0, arg1) {
+    PlayUISound(arg1 + 198);
+    Wait(23);
+    SetShapePrimitiveTexture(arg0, 5, 0, 3);
+    Wait(35);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_0423A(arg0, arg1) {
+    PlayUISound(arg1 + 199);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 5, 0, 4);
+    Wait(129);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_04273(arg0, arg1) {
+    PlayUISound(arg1 + 199);
+    Wait(7);
+    SetShapePrimitiveTexture(arg0, 5, 0, 5);
+    Wait(139);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_042AC(arg0, arg1) {
+    PlayUISound(arg1 + 173);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 1, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 5, 1, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 5, 1, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 5, 1, 2);
+    Wait(38);
+    SetShapePrimitiveTexture(arg0, 5, 1, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 5, 1, 1);
+    end_event();
+    return;
+}
+
+orphan_04339(arg0, arg1) {
+    PlayUISound(arg1 + 174);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 1, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 5, 1, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 5, 1, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 5, 1, 2);
+    Wait(25);
+    SetShapePrimitiveTexture(arg0, 5, 1, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 5, 1, 1);
+    end_event();
+    return;
+}
+
+orphan_043C6(arg0, arg1) {
+    PlayUISound(arg1 + 175);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 5, 1, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 5, 1, 1);
+    end_event();
+    return;
+}
+
+orphan_043FF(arg0, arg1) {
+    PlayUISound(arg1 + 176);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 5, 1, 7);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 5, 1, 8);
+    Wait(34);
+    SetShapePrimitiveTexture(arg0, 5, 1, 1);
+    end_event();
+    return;
+}
+
+orphan_0444D(arg0, arg1) {
+    PlayUISound(arg1 + 173);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 3, 0, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 3, 0, 2);
+    Wait(38);
+    SetShapePrimitiveTexture(arg0, 3, 0, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_044DA(arg0, arg1) {
+    PlayUISound(arg1 + 174);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 3, 0, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 3, 0, 2);
+    Wait(25);
+    SetShapePrimitiveTexture(arg0, 3, 0, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_04567(arg0, arg1) {
+    PlayUISound(arg1 + 175);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 3, 0, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_045A0(arg0, arg1) {
+    PlayUISound(arg1 + 176);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(34);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_045EE(arg0, arg1) {
+    PlayUISound(arg1 + 182);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(23);
+    SetShapePrimitiveTexture(arg0, 5, 0, 3);
+    Wait(43);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 5, 0, 0);
+    end_event();
+    return;
+}
+
+orphan_04651(arg0, arg1) {
+    PlayUISound(arg1 + 183);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(51);
+    SetShapePrimitiveTexture(arg0, 5, 0, 0);
+    end_event();
+    return;
+}
+
+orphan_0468A(arg0, arg1) {
+    PlayUISound(arg1 + 184);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 0, 10);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 5, 0, 12);
+    Wait(27);
+    SetShapePrimitiveTexture(arg0, 5, 0, 0);
+    end_event();
+    return;
+}
+
+orphan_046ED(arg0, arg1) {
+    PlayUISound(arg1 + 185);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 5, 0, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 5, 0, 5);
+    Wait(17);
+    SetShapePrimitiveTexture(arg0, 5, 0, 6);
+    end_event();
+    return;
+}
+
+orphan_0473B(arg0, arg1) {
+    PlayUISound(arg1 + 135);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(52);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_04774(arg0, arg1) {
+    PlayUISound(arg1 + 136);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_047AD(arg0, arg1) {
+    PlayUISound(arg1 + 137);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_047E6(arg0, arg1) {
+    PlayUISound(arg1 + 138);
+    Wait(26);
+    SetShapePrimitiveTexture(arg0, 0, 0, 3);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_0481F(arg0, arg1) {
+    PlayUISound(arg1 + 135);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(52);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_04858(arg0, arg1) {
+    PlayUISound(arg1 + 136);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_04891(arg0, arg1) {
+    PlayUISound(arg1 + 137);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_048CA(arg0, arg1) {
+    PlayUISound(arg1 + 138);
+    Wait(26);
+    SetShapePrimitiveTexture(arg0, 0, 0, 3);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_04903(arg0, arg1) {
+    PlayUISound(arg1 + 163);
+    Wait(17);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(41);
+    SetShapePrimitiveTexture(arg0, 2, 0, 3);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 2, 0, 4);
+    Wait(144);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_04966(arg0, arg1) {
+    PlayUISound(arg1 + 164);
+    Wait(4);
+    SetShapePrimitiveTexture(arg0, 2, 0, 5);
+    Wait(47);
+    SetShapePrimitiveTexture(arg0, 2, 0, 6);
+    Wait(29);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_049B4(arg0, arg1) {
+    PlayUISound(arg1 + 165);
+    SetShapePrimitiveTexture(arg0, 2, 0, 7);
+    Wait(32);
+    SetShapePrimitiveTexture(arg0, 2, 0, 13);
+    Wait(31);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_049FB(arg0, arg1) {
+    PlayUISound(arg1 + 166);
+    Wait(2);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 2, 0, 8);
+    Wait(48);
+    SetShapePrimitiveTexture(arg0, 2, 0, 9);
+    end_event();
+    return;
+}
+
+orphan_04A49(arg0, arg1) {
+    PlayUISound(arg1 + 163);
+    Wait(17);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(41);
+    SetShapePrimitiveTexture(arg0, 2, 0, 3);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 2, 0, 4);
+    Wait(144);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_04AAC(arg0, arg1) {
+    PlayUISound(arg1 + 164);
+    Wait(4);
+    SetShapePrimitiveTexture(arg0, 2, 0, 5);
+    Wait(47);
+    SetShapePrimitiveTexture(arg0, 2, 0, 6);
+    Wait(29);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_04AFA(arg0, arg1) {
+    PlayUISound(arg1 + 165);
+    SetShapePrimitiveTexture(arg0, 2, 0, 7);
+    Wait(32);
+    SetShapePrimitiveTexture(arg0, 2, 0, 13);
+    Wait(31);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_04B41(arg0, arg1) {
+    PlayUISound(arg1 + 166);
+    Wait(2);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 2, 0, 8);
+    Wait(48);
+    SetShapePrimitiveTexture(arg0, 2, 0, 9);
+    end_event();
+    return;
+}
+
+orphan_04B8F(arg0, arg1) {
+    PlayUISound(arg1 + 84);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 3, 1, 1);
+    Wait(16);
+    SetShapePrimitiveTexture(arg0, 3, 1, 0);
+    Wait(45);
+    SetShapePrimitiveTexture(arg0, 3, 1, 1);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 3, 1, 0);
+    end_event();
+    return;
+}
+
+orphan_04BF2(arg0) {
+    PlayUISound(arg0 + 85);
+    end_event();
+    return;
+}
+
+orphan_04C01(arg0, arg1) {
+    PlayUISound(arg1 + 86);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 3, 1, 1);
+    Wait(10);
+    SetShapePrimitiveTexture(arg0, 3, 1, 0);
+    end_event();
+    return;
+}
+
+orphan_04C3A(arg0, arg1) {
+    PlayUISound(arg1 + 87);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 3, 1, 1);
+    Wait(111);
+    SetShapePrimitiveTexture(arg0, 3, 1, 0);
+    end_event();
+    return;
+}
+
+orphan_04C73(arg0, arg1) {
+    PlayUISound(arg1 + 154);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(50);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+orphan_04CAC(arg0, arg1) {
+    PlayUISound(arg1 + 155);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+orphan_04CE5(arg0, arg1) {
+    PlayUISound(arg1 + 156);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+orphan_04D1E(arg0, arg1) {
+    PlayUISound(arg1 + 157);
+    Wait(25);
+    SetActorShapeHidden(arg0, 6, 1);
+    Wait(45);
+    SetActorShapeHidden(arg0, 6, 0);
+    end_event();
+    return;
+}
+
+orphan_04D53(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_2 = GetResultsCharacterPart(arg0, 0);
+    local_3 = GetResultsCharacterPart(arg0, 1);
+    local_4 = GetResultsCharacterPart(arg0, 2);
+    PlayUISound(arg1 + 145);
+    Wait(1);
+    SetShapePrimitiveTexture(local_2, 3, 0, 8);
+    SetShapePrimitiveTexture(local_3, 3, 0, 8);
+    SetShapePrimitiveTexture(local_4, 3, 0, 8);
+    Wait(50);
+    SetShapePrimitiveTexture(local_2, 3, 0, 7);
+    SetShapePrimitiveTexture(local_3, 3, 0, 7);
+    SetShapePrimitiveTexture(local_4, 3, 0, 7);
+    end_event();
+    return;
+}
+
+orphan_04DEE(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_2 = GetResultsCharacterPart(arg0, 0);
+    local_3 = GetResultsCharacterPart(arg0, 1);
+    local_4 = GetResultsCharacterPart(arg0, 2);
+    PlayUISound(arg1 + 146);
+    Wait(6);
+    SetShapePrimitiveTexture(local_2, 3, 0, 8);
+    SetShapePrimitiveTexture(local_3, 3, 0, 8);
+    SetShapePrimitiveTexture(local_4, 3, 0, 8);
+    Wait(40);
+    SetShapePrimitiveTexture(local_2, 3, 0, 7);
+    SetShapePrimitiveTexture(local_3, 3, 0, 7);
+    SetShapePrimitiveTexture(local_4, 3, 0, 7);
+    end_event();
+    return;
+}
+
+orphan_04E89(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_2 = GetResultsCharacterPart(arg0, 0);
+    local_3 = GetResultsCharacterPart(arg0, 1);
+    local_4 = GetResultsCharacterPart(arg0, 2);
+    PlayUISound(arg1 + 147);
+    Wait(5);
+    SetShapePrimitiveTexture(local_2, 3, 0, 8);
+    SetShapePrimitiveTexture(local_3, 3, 0, 8);
+    SetShapePrimitiveTexture(local_4, 3, 0, 8);
+    Wait(30);
+    SetShapePrimitiveTexture(local_2, 3, 0, 7);
+    SetShapePrimitiveTexture(local_3, 3, 0, 7);
+    SetShapePrimitiveTexture(local_4, 3, 0, 7);
+    end_event();
+    return;
+}
+
+orphan_04F24(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_2 = GetResultsCharacterPart(arg0, 0);
+    local_3 = GetResultsCharacterPart(arg0, 1);
+    local_4 = GetResultsCharacterPart(arg0, 2);
+    PlayUISound(arg1 + 148);
+    Wait(25);
+    SetActorShapeHidden(local_2, 6, 1);
+    SetActorShapeHidden(local_3, 6, 1);
+    SetActorShapeHidden(local_4, 6, 1);
+    Wait(45);
+    SetActorShapeHidden(local_2, 6, 0);
+    SetActorShapeHidden(local_3, 6, 0);
+    SetActorShapeHidden(local_4, 6, 0);
+    end_event();
+    return;
+}
+
+orphan_04FB3(arg0, arg1) {
+    PlayUISound(arg1 + 93);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 0, 0, 6);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 0, 0, 6);
+    Wait(20);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    Wait(98);
+    SetShapePrimitiveTexture(arg0, 0, 0, 0);
+    end_event();
+    return;
+}
+
+orphan_0502B(arg0, arg1) {
+    PlayUISound(arg1 + 94);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 0, 0, 7);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    Wait(155);
+    SetShapePrimitiveTexture(arg0, 0, 0, 0);
+    end_event();
+    return;
+}
+
+orphan_05079(arg0, arg1) {
+    PlayUISound(arg1 + 95);
+    Wait(4);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    Wait(45);
+    SetShapePrimitiveTexture(arg0, 0, 0, 0);
+    end_event();
+    return;
+}
+
+orphan_050B2(arg0, arg1) {
+    PlayUISound(arg1 + 96);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 0, 0, 6);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 0, 0, 5);
+    Wait(60);
+    SetShapePrimitiveTexture(arg0, 0, 0, 0);
+    end_event();
+    return;
+}
+
+orphan_05100(arg0, arg1) {
+    PlayUISound(arg1 + 12);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 3, 0, 2);
+    Wait(135);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_05139(arg0, arg1) {
+    PlayUISound(arg1 + 13);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 3);
+    Wait(151);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_05172(arg0, arg1) {
+    PlayUISound(arg1 + 14);
+    Wait(24);
+    SetShapePrimitiveTexture(arg0, 3, 0, 4);
+    Wait(111);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_051AB(arg0, arg1) {
+    PlayUISound(arg1 + 15);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 3, 0, 5);
+    Wait(474);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+orphan_051E4(arg0, arg1) {
+    PlayUISound(arg1 + 4);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 0, 0, 3);
+    Wait(59);
+    SetShapePrimitiveTexture(arg0, 0, 0, 4);
+    Wait(80);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    end_event();
+    return;
+}
+
+orphan_05232(arg0, arg1) {
+    PlayUISound(arg1 + 5);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 0, 0, 4);
+    Wait(145);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    end_event();
+    return;
+}
+
+orphan_0526B(arg0, arg1) {
+    PlayUISound(arg1 + 6);
+    Wait(11);
+    SetShapePrimitiveTexture(arg0, 0, 0, 4);
+    Wait(168);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    end_event();
+    return;
+}
+
+orphan_052A4(arg0, arg1) {
+    PlayUISound(arg1 + 7);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 0, 0, 3);
+    Wait(157);
+    SetShapePrimitiveTexture(arg0, 0, 0, 6);
+    Wait(162);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
     end_event();
     return;
 }
@@ -2540,6 +4295,15 @@ event_24(arg0, arg1) {
     end;
 }
 
+/* unreachable:
+  07661  0x0019  OpPushImmediate16 64
+  07663  0x0019  OpPushImmediate16 65
+  07665  0x0019  OpPushImmediate16 66
+  07667  0x0019  OpPushImmediate16 67
+  07669  0x0019  OpPushImmediate16 68
+  0766B  0x0019  OpPushImmediate16 69
+*/
+
 sub_0766D() {
     var local_2, local_3;
     local_3 = GetActor(606);
@@ -3113,6 +4877,35 @@ sub_09147(arg0) {
                 local_7 = AimDistanceXZ();
                 if (local_6 >= local_7 && local_7 > local_5) {
                     if (sub_09418()) {
+                        local_4 = local_3;
+                        local_5 = local_7;
+                    }
+                }
+            }
+            local_3 = NextTableSearchHit();
+        } while (local_3);
+    }
+    local_2 = local_4;
+    return local_2;
+}
+
+orphan_09209(arg0) {
+    var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
+    local_4 = 1 | HI;
+    local_6 = ShotRange();
+    local_5 = local_6;
+    local_3 = StartTableSearch(g_aimPointTable, 4, arg0, local_6);
+    if (local_3) {
+        do {
+            local_3 -= 1;
+            if (!(local_3 == CpuAimPoint())) {
+                local_8 = ReadSearchTableWord(local_3, 0);
+                local_9 = ReadSearchTableWord(local_3, 1);
+                local_10 = ReadSearchTableWord(local_3, 2);
+                AimAt(local_8, local_9, local_10);
+                local_7 = AimDistanceXZ();
+                if (local_6 >= local_7) {
+                    if (local_7 < local_5) {
                         local_4 = local_3;
                         local_5 = local_7;
                     }

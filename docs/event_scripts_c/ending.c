@@ -1,4 +1,8 @@
-// ending.db: 1 events, 0 subroutines (tools/kerovm_decompile.py)
+// ending.db: 1 events, 0 subroutines (0 script starts, 0 orphan functions); 38 code words, 38 emitted (1 unreachable) (tools/kerovm_decompile.py)
+
+/* unreachable:
+  00000  0x002a  OpNop
+*/
 
 event_0(arg0, arg1) {
     while (!IsEndingFinished()) {

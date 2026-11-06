@@ -1,4 +1,7 @@
-; orig/GKREB2/files/rk_green_en.db: 1 entries, 6 code words, 4 reachable
+; orig/GKREB2/files/rk_green_en.db: 1 entries, 6 code words, 4 reachable from the entries, 6 emitted (0 script starts, 0 orphan functions, 1 unreachable words)
+  ; unreachable
+  00000  0x002a  OpNop
+  ; end unreachable
 
 entry_0:
   00001  0x002a  OpNop

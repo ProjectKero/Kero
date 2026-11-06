@@ -23,8 +23,8 @@ Usage as a library:
 Usage from the command line:
     python tools/kerovm_sim.py <path.db> <off30> <off34> [target_opcode_hex]
     python tools/kerovm_sim.py --disasm <path.db> [off30 off34]
-        (disassembles every reachable instruction with native handler names;
-        the container offsets default to the u32s at +0x30/+0x34)
+        (disassembles every code word with native handler names; the
+        container offsets default to the u32s at +0x30/+0x34)
 
 `off30`/`off34` are the decompressed blob's own byte offset/length for
 the actor-script container (found by tracing the writer of
@@ -226,52 +226,154 @@ def load_high_op_names(table_src='src/game/KeroNativeTable.c'):
             for m in re.finditer(r'(\w+),\s*/\*\s*0x([0-9A-Fa-f]+)\s*\*/', body)}
 
 
+def insn_size(codes, pos):
+    """Words taken by the instruction at pos (opcode plus inline operands),
+    clipped to the end of the stream."""
+    cls = classify(codes[pos])
+    extra = cls[1] if cls and cls[0] != 'syscall' else 0
+    return min(1 + extra, len(codes) - pos)
+
+
+def covered_words(codes, positions):
+    """Every word of the instructions starting at `positions`."""
+    words = set()
+    for p in positions:
+        words.update(range(p, p + insn_size(codes, p)))
+    return words
+
+
+def uncovered_spans(n, covered):
+    """Maximal [lo, hi) runs of the stream's n words not in `covered`."""
+    spans, i = [], 0
+    while i < n:
+        if i in covered:
+            i += 1
+            continue
+        j = i
+        while j < n and j not in covered:
+            j += 1
+        spans.append((i, j))
+        i = j
+    return spans
+
+
+def linear_decode(codes, lo, hi):
+    """Instruction start positions of [lo, hi) decoded one after another."""
+    out, q = [], lo
+    while q < hi:
+        out.append(q)
+        q += insn_size(codes, q)
+    return out
+
+
+# Words after which a new function can begin: the script magic / module
+# marker (OpNop 0x2A), OpReturn, and OpEnd.
+FUNCTION_BOUNDARY_OPS = (42, 24, 46)
+
+
+def frame_starts(codes, lo, hi):
+    """Functions in a span nothing reaches: each OpEnterFrame at the span's
+    start or right after OpNop/OpReturn/OpEnd in its linear decoding. The
+    compiler emits every script function as OpEnterFrame ... OpRestoreFrame,
+    OpReturn, and starts each module with OpNop, so these are the starts of
+    script functions no event, script start or call reaches."""
+    starts, prev = [], None
+    for q in linear_decode(codes, lo, hi):
+        if codes[q] == 31 and (prev is None or prev in FUNCTION_BOUNDARY_OPS):
+            starts.append(q)
+        prev = codes[q]
+    return starts
+
+
+def format_insn(codes, pos, high):
+    """One disassembly line for the instruction at pos."""
+    op = codes[pos]
+    cls = classify(op)
+    if cls is None:
+        return f"  {pos:05X}  .word {op}"
+    kind, extra = cls
+    if op >= 0x100:
+        name = "native " + high.get(op, f"op_{op:#x}")
+        operands = ''
+    else:
+        name = LOW_OPS.get(op, UNKNOWN_LOW_DEFAULT)[2] or f"low_{op}"
+        words = codes[pos + 1:pos + 1 + extra]
+        if len(words) < extra:  # operands cut off by the end of the stream
+            operands = ''.join(f" {w}" for w in words) + ' <truncated>'
+        elif kind in ('jmp_rel', 'jmp_cond'):
+            operands = f" -> L{pos + words[0] + 1:05X}"
+        elif kind == 'jmp_rel2':
+            operands = f" -> L{pos + words[0]:05X}"
+        elif kind == 'call':
+            operands = f" -> L{(words[0] & 0xFFFF) | ((words[1] & 0xFFFF) << 16):05X}"
+        else:
+            operands = ''.join(f" {w}" for w in words)
+    return f"  {pos:05X}  {op:#06x}  {name}{operands}"
+
+
 def disassemble(path, off30=None, off34=None, out=sys.stdout):
-    """Print every instruction reachable from the file's entry points, in
-    address order, with low ops and native handler names, operands, jump and
-    call targets."""
+    """Print every code word of the file, in address order, with low ops and
+    native handler names, operands, jump and call targets.
+
+    Code is what the entry table reaches through jumps, calls and returns,
+    plus every function kerovm_decompile.py finds (subroutines, script
+    starts named by StartScript and the gadget inits' code-index arguments,
+    and orphan functions nothing reaches). Whatever is still left over (dead jumps after a jump,
+    the OpNop module markers, a module's trailing pushes) is decoded in place
+    under an `; unreachable` line."""
     table, codes = load_container(path, off30, off34)
     high = load_high_op_names()
-    visited = set()
+    n = len(codes)
+    reach = set()
     for entry in table:
-        visited |= simulate(codes, [entry], -1)[1]
+        reach |= simulate(codes, [entry], -1)[1]
+    visited = set(reach)
+    scripts, orphans = set(), set()
+    if off30 is None:
+        # the decompiler's functions: a call also falls through, even into
+        # code after a call that never returns
+        from kerovm_decompile import Decompiler
+        d = Decompiler(path)
+        for f in d.discover()[0]:
+            visited |= d.body(f.start)
+        scripts, orphans = d.script_roots, d.orphan_roots
+    # Leftovers: decode each uncovered span linearly
+    dead = set()
+    for lo, hi in uncovered_spans(n, covered_words(codes, visited)):
+        dead.update(linear_decode(codes, lo, hi))
+    emitted = covered_words(codes, visited | dead)
     entries = {pos: i for i, pos in enumerate(table)}
     targets = set()
-    for pos in visited:
+    for pos in visited | dead:
         kind, extra = classify(codes[pos]) or (None, 0)
-        if kind in ('jmp_rel', 'jmp_cond') and pos + 1 < len(codes):
+        if pos + insn_size(codes, pos) <= pos + extra:
+            continue
+        if kind in ('jmp_rel', 'jmp_cond'):
             targets.add(pos + codes[pos + 1] + 1)
-        elif kind == 'jmp_rel2' and pos + 1 < len(codes):
+        elif kind == 'jmp_rel2':
             targets.add(pos + codes[pos + 1])
-        elif kind == 'call' and pos + 2 < len(codes):
+        elif kind == 'call':
             targets.add((codes[pos + 1] & 0xFFFF) | ((codes[pos + 2] & 0xFFFF) << 16))
-    print(f"; {path}: {len(table)} entries, {len(codes)} code words, {len(visited)} reachable", file=out)
-    for pos in sorted(visited):
-        op = codes[pos]
+    print(f"; {path}: {len(table)} entries, {n} code words, {len(reach)} reachable from the entries,"
+          f" {len(emitted & set(range(n)))} emitted ({len(scripts)} script starts,"
+          f" {len(orphans)} orphan functions, {len(covered_words(codes, dead))} unreachable words)", file=out)
+    prev_dead = False
+    for pos in sorted(visited | dead):
+        is_dead = pos in dead
+        if prev_dead and not is_dead:
+            print("  ; end unreachable", file=out)
         if pos in entries:
             print(f"\nentry_{entries[pos]}:", file=out)
+        elif pos in scripts:
+            print(f"\nscript_{pos:05X}:", file=out)
+        elif pos in orphans:
+            print(f"\norphan_{pos:05X}:", file=out)
         elif pos in targets:
             print(f"L{pos:05X}:", file=out)
-        cls = classify(op)
-        if cls is None:
-            print(f"  {pos:05X}  .word {op}", file=out)
-            continue
-        kind, extra = cls
-        if op >= 0x100:
-            name = "native " + high.get(op, f"op_{op:#x}")
-            operands = ''
-        else:
-            name = LOW_OPS.get(op, UNKNOWN_LOW_DEFAULT)[2] or f"low_{op}"
-            words = codes[pos + 1:pos + 1 + extra]
-            if kind in ('jmp_rel', 'jmp_cond'):
-                operands = f" -> L{pos + words[0] + 1:05X}" if words else ''
-            elif kind == 'jmp_rel2':
-                operands = f" -> L{pos + words[0]:05X}" if words else ''
-            elif kind == 'call' and len(words) == 2:
-                operands = f" -> L{(words[0] & 0xFFFF) | ((words[1] & 0xFFFF) << 16):05X}"
-            else:
-                operands = ''.join(f" {w}" for w in words)
-        print(f"  {pos:05X}  {op:#06x}  {name}{operands}", file=out)
+        if is_dead and not prev_dead:
+            print("  ; unreachable", file=out)
+        prev_dead = is_dead
+        print(format_insn(codes, pos, high), file=out)
 
 
 def analyze(path, off30, off34, target_opcode=0x21F):

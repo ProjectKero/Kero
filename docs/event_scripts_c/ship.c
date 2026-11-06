@@ -1,4 +1,226 @@
-// ship.db: 7 events, 4 subroutines (tools/kerovm_decompile.py)
+// ship.db: 7 events, 21 subroutines (0 script starts, 17 orphan functions); 3190 code words, 3190 emitted (1 unreachable) (tools/kerovm_decompile.py)
+
+/* unreachable:
+  00000  0x002a  OpNop
+*/
+
+orphan_00001(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(0, 1 << arg0);
+        if (GetGimmickSeenBits(0) & 1 << 0 && GetGimmickSeenBits(0) & 1 << 1) {
+            UnlockBottleCap(29);
+        }
+    }
+    return;
+}
+
+orphan_00053(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(1, 1 << arg0);
+        if (GetGimmickSeenBits(1) & 1 << 0 && GetGimmickSeenBits(1) & 1 << 1 && GetGimmickSeenBits(1) & 1 << 2) {
+            UnlockBottleCap(25);
+        }
+    }
+    return;
+}
+
+orphan_000B4(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(2, 1 << arg0);
+        if (GetGimmickSeenBits(2) & 1 << 0 && GetGimmickSeenBits(2) & 1 << 1 && GetGimmickSeenBits(2) & 1 << 2 && GetGimmickSeenBits(2) & 1 << 3) {
+            UnlockBottleCap(23);
+        }
+    }
+    return;
+}
+
+orphan_00124(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(3, 1 << arg0);
+        if (GetGimmickSeenBits(3) == 15) {
+            UnlockBottleCap(27);
+        }
+    }
+    return;
+}
+
+orphan_00164(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(4, 1 << arg0);
+        if (GetGimmickSeenBits(4) == 511) {
+            UnlockBottleCap(22);
+        }
+    }
+    return;
+}
+
+orphan_001A4(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(5, 1 << arg0);
+        if (GetGimmickSeenBits(5) == 7) {
+            UnlockBottleCap(24);
+        }
+    }
+    return;
+}
+
+orphan_001E4(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(6, 1 << arg0);
+        if (GetGimmickSeenBits(6) == 255) {
+            UnlockBottleCap(26);
+        }
+    }
+    return;
+}
+
+orphan_00224(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(7, 1 << arg0);
+        if (GetGimmickSeenBits(7) == 15) {
+            UnlockBottleCap(28);
+        }
+    }
+    return;
+}
+
+orphan_00264(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(8, 1 << arg0);
+        if (GetGimmickSeenBits(8) == 3) {
+            UnlockBottleCap(36);
+        }
+    }
+    return;
+}
+
+orphan_002A4(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        if (arg0 < 15) {
+            SetGimmickSeenBits(9, 1 << arg0);
+        } else if (arg0 >= 15) {
+            arg0 = arg0 - 5;
+            SetGimmickSeenBits(0, 1 << arg0);
+        }
+        if (GetGimmickSeenBits(9) == 32767 && GetGimmickSeenBits(0) & 1 << 15 && GetGimmickSeenBits(0) & 1 << 14 && GetGimmickSeenBits(0) & 1 << 13 && GetGimmickSeenBits(0) & 1 << 12 && GetGimmickSeenBits(0) & 1 << 11 && GetGimmickSeenBits(0) & 1 << 10) {
+            UnlockBottleCap(38);
+        }
+    }
+    return;
+}
+
+orphan_00363(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(10, 1 << arg0);
+        if (GetGimmickSeenBits(10) == 3) {
+            UnlockBottleCap(21);
+        }
+    }
+    return;
+}
+
+orphan_003A3(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(11, 1 << arg0);
+        if (GetGimmickSeenBits(11) == 15) {
+            UnlockBottleCap(37);
+        }
+    }
+    return;
+}
+
+orphan_003E3(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        if (arg0 < 15) {
+            SetGimmickSeenBits(12, 1 << arg0);
+        } else if (arg0 == 15) {
+            SetGimmickSeenBits(2, 1 << arg0);
+        }
+        if (GetGimmickSeenBits(12) == 32767 && GetGimmickSeenBits(2) & 1 << 15) {
+            UnlockBottleCap(32);
+        }
+    }
+    return;
+}
+
+orphan_0044F(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(13, 1 << arg0);
+        if (GetGimmickSeenBits(13) == 3) {
+            UnlockBottleCap(39);
+        }
+    }
+    return;
+}
+
+orphan_0048F(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(14, 1 << arg0);
+        if (GetGimmickSeenBits(14) == 127) {
+            UnlockBottleCap(31);
+        }
+    }
+    return;
+}
+
+orphan_004CF(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        SetGimmickSeenBits(15, 1 << arg0);
+        if (GetGimmickSeenBits(15) == 15) {
+            UnlockBottleCap(34);
+        }
+    }
+    return;
+}
+
+orphan_0050F(arg0) {
+    var local_2;
+    local_2 = PlayMode();
+    if (local_2 == 0 || local_2 == 1) {
+        if (arg0 < 15) {
+            SetGimmickSeenBits(16, 1 << arg0);
+        } else if (arg0 >= 15) {
+            arg0 = arg0 - 6;
+            SetGimmickSeenBits(1, 1 << arg0);
+        }
+        if (GetGimmickSeenBits(16) == 32767 && GetGimmickSeenBits(1) & 1 << 15 && GetGimmickSeenBits(1) & 1 << 14 && GetGimmickSeenBits(1) & 1 << 13 && GetGimmickSeenBits(1) & 1 << 12 && GetGimmickSeenBits(1) & 1 << 11 && GetGimmickSeenBits(1) & 1 << 10 && GetGimmickSeenBits(1) & 1 << 9) {
+            UnlockBottleCap(35);
+        }
+    }
+    return;
+}
 
 sub_005DD() {
     var local_2, local_3, local_4, local_5;
