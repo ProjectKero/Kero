@@ -30,8 +30,7 @@ static inline void AllocBlendVertexBuffer(Actor *arg) {
     for (colorFlags = sum = i = 0; i < count; i++) {
         sum += prim->vertexCount;
         colorFlags |= prim->flags & SHAPE_PRIMITIVE_HAS_COLOR;
-        /* Artificial: NextShapePrimitive written out, kept for code generation. */
-        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+        prim = NextShapePrimitive(prim);
     }
 
     if (sum > 0) {

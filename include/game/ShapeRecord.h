@@ -130,9 +130,8 @@ static inline void SetShapeNormalGQR(void) {
 #endif
 }
 
-/* The primitive packed after `prim`. */
-static inline ShapePrimitive *NextShapePrimitive(ShapePrimitive *prim) {
-    return (ShapePrimitive *) ((u8 *) prim + prim->size);
-}
+/* The primitive packed after `prim`. A macro, like GetActorShape: as a static
+ * inline it changes AllocBlendVertexBuffer's loop. */
+#define NextShapePrimitive(prim) ((ShapePrimitive *) ((u8 *) (prim) + (prim)->size))
 
 #endif
