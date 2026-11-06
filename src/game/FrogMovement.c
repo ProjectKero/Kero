@@ -1905,6 +1905,10 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
         }
     }
 }
+
+/* Whether `face` exists and is at least 45 degrees steep. */
+#define IS_STEEP_FACE(face) ((face) != NULL && (face)->normal.y <= 0.70710677f)
+
 /* Launches `actor` off the nearest steep face within half a unit of it, as
  * LaunchRandomHop does with no angle. Returns 1 once launched. */
 static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *actorNode, Vec *boxMin, Vec *boxMax) {
@@ -1912,19 +1916,17 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *
     if (boxList != NULL) {
         f32 ledgeDist;
         Plane *ledge = FindNearestFaceInLeaves(actorNode, boxList, &actor->pos, &ledgeDist);
-        /* Artificial: repeated NULL test, kept for the branch layout. */
-        if (ledge != NULL)
-        if (ledge != NULL
-            && ledge->normal.y <= 0.70710677f
-            && ledgeDist < 0.5f) {
-            obj->moveDir.x = ledge->normal.x;
-            obj->moveDir.y = 0.0f;
-            obj->moveDir.z = ledge->normal.z;
-            NormalizeVec3(&obj->moveDir);
+        if (ledge != NULL) {
+            if (IS_STEEP_FACE(ledge) && ledgeDist < 0.5f) {
+                obj->moveDir.x = ledge->normal.x;
+                obj->moveDir.y = 0.0f;
+                obj->moveDir.z = ledge->normal.z;
+                NormalizeVec3(&obj->moveDir);
 
-            if (LaunchSweepAlongMoveDir(actor, obj, 0.5f * MTRandomFloat() + 0.5f, 0.0f)) {
-                SetMovementPose(actor, MOVEMENT_POSE_LAUNCH);
-                return 1;
+                if (LaunchSweepAlongMoveDir(actor, obj, 0.5f * MTRandomFloat() + 0.5f, 0.0f)) {
+                    SetMovementPose(actor, MOVEMENT_POSE_LAUNCH);
+                    return 1;
+                }
             }
         }
     }
