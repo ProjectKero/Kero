@@ -573,8 +573,6 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
     f32 turnedZ;
     Actor *target;
     Actor *player;
-    void **effect;
-    Actor *levelPlayer;
 
     record->lifetime = 0.7f;
     record->size = 0.07f * MTRandomFloat() + 0.02f;
@@ -587,13 +585,9 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
     record->colorStep[2] = 0.0f;
     record->color[3] = 1.0f;
     record->colorStep[3] = 0.0f;
-    levelPlayer = g_levelData->player;
-    effect = *owner;
-    /* Artificial: dead test, kept for register allocation. */
-    if (effect && effect && effect) {
-    }
-    target = *effect;
-    player = levelPlayer;
+    player = g_levelData->player;
+    target = *owner;
+    target = *(Actor **) target;
     spin = 1.3f * (MTRandomFloat() - 0.5f);
     reach = 0.3f + 2.2f * MTRandomFloat();
     record->gravityScale = spin;
