@@ -368,6 +368,14 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
     }
 }
 
+/* Whether the step from `from` to `to` crosses `plane`. */
+static inline s32 StepCrossesPlane(Plane *plane, Vec *to, Vec *from) {
+    Vec d;
+
+    SubVec(&d, to, from);
+    return SegmentHitsPlane(plane, from, &d, NULL);
+}
+
 /**
  * @note Address: 0x80040FEC
  * @note Size: 0x624
@@ -394,14 +402,12 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     Vec axis;
     Vec side;
     Vec hitPoint;
-    Vec delta;
     f32 dist;
     f32 floorHeight;
     AlignedMtx44 mtx;
     OctreeRoot *world;
     Plane *plane;
     u32 planeBits;
-    Vec *d;
     Plane *ground;
     OctreeNode *leaf;
     s32 step;
@@ -480,16 +486,13 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
                 s32 j;
                 s8 crossed = 0;
 
-                d = &delta;
-
                 for (j = 0; j < step && j < 4; j++) {
                     Vec *point = GetIndexedElement(sweep->path, step - j);
 
                     if (point == NULL) {
                         break;
                     }
-                    SubVec(d, &next, point);
-                    if (SegmentHitsPlane(ground, point, d, NULL)) {
+                    if (StepCrossesPlane(ground, &next, point)) {
                         crossed = 1;
                         break;
                     }
