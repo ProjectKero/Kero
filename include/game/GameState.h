@@ -264,7 +264,7 @@ typedef enum PlayerDistance {
  * go to. */
 typedef enum PlayerCount {
     PLAYER_COUNT_JUMPS = 0,      /* Jump King's count; nothing counts it, so that bonus never goes to anyone */
-    PLAYER_COUNT_SHOTS_LOST = 1, /* shots that ended lost, LEVEL_FLAG_SHOT_LOST (OB King) */
+    PLAYER_COUNT_SHOTS_LOST = 1, /* shots that ended lost, LEVEL_FLAG_SHOT_LOST (OB King); its only increments are unreachable, so it stays 0 */
     PLAYER_COUNT_CRASHES = 2     /* wall splats, AnnounceWallSplat (Crash King) */
 } PlayerCount;
 

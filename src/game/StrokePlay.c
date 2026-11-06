@@ -1750,6 +1750,8 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             if (actor->status != 1) {
                 StartSceneViewFollow(actor, anim, 1);
             } else if (lv->flags & LEVEL_FLAG_SHOT_LOST) {
+                /* Never true: the shot-lost check above has already set overlayMode to 3,
+                 * so the lost shot is never counted and OB King is never awarded. */
                 if (level->overlayMode != 3) {
                     level->overlayMode = 3;
                     AddPlayerSlotCounterDelta(PLAYER_COUNT_SHOTS_LOST, 1);

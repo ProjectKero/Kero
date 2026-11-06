@@ -1680,6 +1680,8 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     } else {
                         s32 flags3 = level->flags;
                         if (flags3 & LEVEL_FLAG_SHOT_LOST) {
+                            /* Never true: the shot-lost check above has already set overlayMode to 3,
+                             * so the lost shot is never counted and OB King is never awarded. */
                             if (level->overlayMode != 3) {
                                 level->overlayMode = 3U;
                                 AddPlayerSlotCounterDelta(PLAYER_COUNT_SHOTS_LOST, 1);
