@@ -1,0 +1,31 @@
+// Load a built page in headless Chromium (WebGPU on SwiftShader), print the
+// console, and screenshot it. Usage: node run_web.js <dir> <page.html> <out.png> [seconds]
+const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const [dir, page, out, secs = '10'] = process.argv.slice(2);
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.data': 'application/octet-stream' };
+const server = http.createServer((req, res) => {
+  const p = path.join(dir, decodeURIComponent(req.url.split('?')[0]));
+  fs.readFile(p, (err, data) => {
+    if (err) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream',
+                         'Cross-Origin-Opener-Policy': 'same-origin',
+                         'Cross-Origin-Embedder-Policy': 'require-corp' });
+    res.end(data);
+  });
+}).listen(0, async () => {
+  const port = server.address().port;
+  const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan',
+    '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader'] });
+  const tab = await browser.newPage({ viewport: { width: 800, height: 600 } });
+  tab.on('console', m => console.log(`[${m.type()}] ${m.text()}`));
+  tab.on("pageerror", e => console.log(`[pageerror] ${e.stack || e.message}`));
+  await tab.goto(`http://localhost:${port}/${page}`);
+  await tab.waitForTimeout(parseFloat(secs) * 1000);
+  await tab.screenshot({ path: out });
+  await browser.close();
+  server.close();
+});
