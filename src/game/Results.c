@@ -1444,9 +1444,6 @@ s32 GetResultsValue(s32 kind) {
  * when two players share the best time. Then orders the players by time,
  * best first, and hands their 1-based places to the event scripts through
  * the four step/choice slots at vm+0x14..+0x20.
- *
- * Artificial: `firstPlace` rather than `order[0] = 0` and `for (a = 0; ...)`,
- * kept for code generation.
  */
 s32 FindBestTimePlayer(void) {
     s32 t;
@@ -1454,7 +1451,6 @@ s32 FindBestTimePlayer(void) {
     KeroVM *records;
     s32 best;
     s32 i;
-    s32 firstPlace;
     s32 bestTime;
     s32 tied;
     s32 count;
@@ -1483,9 +1479,9 @@ s32 FindBestTimePlayer(void) {
         return -1;
     }
     g_resultsScreenContext->bestTimePlayer = best;
-    firstPlace = (a = 0);
+    i = a = 0;
     order[1] = 1;
-    order[0] = firstPlace;
+    order[0] = i;
     order[2] = 2;
     order[3] = 3;
     for (; a < g_levelTransitionParams.playerCount; a++) {
