@@ -32,7 +32,7 @@ s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos,
  * its speed the frog loses each frame (the speed scale is 0.9 - 0.1 * grip / 128),
  * and at SURFACE_GRIP_MAX it stops dead. */
 #define SURFACE_TYPE_MASK 0xFF00
-#define SURFACE_NO_GROUND 0x8000 /* set by the code, never by level data: nothing under the frog */
+#define SURFACE_OUT_OF_BOUNDS 0x8000 /* loses the shot: the kill planes 15 courses lay under the course (lava, water, the outer field), and what the code sets when there is nothing under the frog */
 
 /* The upper byte of `surface`, by what the code does with each kind. What the ground is in the
  * game is not known; the names say how it behaves.
@@ -42,7 +42,9 @@ s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos,
  *  - the ROUGH_* kinds play the rough-ground landing sound, damp the frog's slide more and raise
  *    dust; ROUGH_800 and ROUGH_A00 bounce once, ROUGH_200 not at all;
  *  - BOUNCE_COUNTS_TWICE uses up two bounces of the allowance and has its own landing sound on
- *    Ribbetopia; NO_BOUNCE_900 never bounces and lands silently. */
+ *    Ribbetopia; NO_BOUNCE_900 never bounces and lands silently.
+ * No course uses SLIDE_SLOPE (0x500) or 0x600. A few stray faces carry upper bytes 0x39, 0x4A and
+ * 0xFB, which no code tests, so they act as ordinary ground. */
 #define SURFACE_BOUNCE_COUNTS_TWICE 0x100
 #define SURFACE_ROUGH_200 0x200
 #define SURFACE_SLIPPERY_300 0x300

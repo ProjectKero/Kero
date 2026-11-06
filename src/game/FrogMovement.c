@@ -843,7 +843,7 @@ static inline s32 GetActiveItem(u32 levelFlags) {
  * LEVEL_FLAG_FORCE_ADVANCE, with De-Bouncer active, or once bounceCount
  * reaches bounceLimit. SURFACE_ROUGH_200, the slide and slope surfaces and
  * SURFACE_NO_BOUNCE_900 never bounce (SURFACE_SLIPPERY_300/700 do with Rock);
- * SURFACE_ROUGH_800/A00 bounce only the first time; SURFACE_NO_GROUND loses
+ * SURFACE_ROUGH_800/A00 bounce only the first time; SURFACE_OUT_OF_BOUNDS loses
  * the shot (LEVEL_FLAG_SHOT_LOST); SURFACE_BOUNCE_COUNTS_TWICE counts two.
  *
  * A bounce restarts the sweep from the frog with its speed scaled by 0.9
@@ -899,7 +899,7 @@ s32 TryLandingBounce(Actor *actor, ModelExtraData *obj, u16 surface) {
                 return 0;
             }
             break;
-        case SURFACE_NO_GROUND:
+        case SURFACE_OUT_OF_BOUNDS:
             g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             return 0;
         case SURFACE_ROUGH_A00:
@@ -1735,7 +1735,7 @@ static inline void PlayLandingSfx(Actor *actor, u16 surface) {
     case SURFACE_BOUNCE_COUNTS_TWICE:
         code = 1;
         break;
-    case SURFACE_NO_GROUND:
+    case SURFACE_OUT_OF_BOUNDS:
         if (GetCoursePlanetIndex() == PLANET_LAVATRON) {
             code = -1;
         } else {
@@ -2087,7 +2087,7 @@ ledge_search:
             }
         }
     } else {
-        extra->surface = SURFACE_NO_GROUND;
+        extra->surface = SURFACE_OUT_OF_BOUNDS;
     }
 
     {
@@ -3217,7 +3217,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         switch (SeatOnGround(actor, obj)) {
         case 1:
             obj->surface = g_scene->octree->cachedKind;
-            if (obj->surface != SURFACE_NO_GROUND) {
+            if (obj->surface != SURFACE_OUT_OF_BOUNDS) {
                 break;
             }
             /* fallthrough */
@@ -3600,7 +3600,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
  * surface's grip, the octree face under the next position sets its height,
  * and the frog leans onto it and is pulled downhill on slopes past about 26.6
  * degrees; a liquid over it makes it swim (SWIM); with no face it is
- * SURFACE_NO_GROUND. Leaving its slide surface ends the slide: off 0x300 it
+ * SURFACE_OUT_OF_BOUNDS. Leaving its slide surface ends the slide: off 0x300 it
  * hops (LaunchRandomHop), off 0x700 it slides on as HALFPIPE onto
  * that surface or hops off (HopOffGround); when the hop finds no landing,
  * ChooseGroundPose. Otherwise it stops (ChooseGroundPose) once nearly still or
@@ -3678,7 +3678,7 @@ void UpdateSlipMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
 
         AimAlongMotion(actor, extra);
     } else {
-        extra->surface = SURFACE_NO_GROUND;
+        extra->surface = SURFACE_OUT_OF_BOUNDS;
     }
 
     extra->velocity = extra->moveVelocity;
@@ -3720,7 +3720,7 @@ void UpdateSlipMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
  * the slope's pull and is damped by the surface's grip, and the octree face
  * under the next position sets its height. A liquid over it makes it swim
  * (SWIM); otherwise it leans onto the face and the pull becomes gravity less
- * its part along the normal. With no face it is SURFACE_NO_GROUND. Leaving the
+ * its part along the normal. With no face it is SURFACE_OUT_OF_BOUNDS. Leaving the
  * slope surface hops it off (LaunchRandomHop, with up to 30 degrees of
  * jitter), else ChooseGroundPose; on the slope it stops (ChooseGroundPose)
  * once nearly still or on full-grip ground. Walls are probed last.
@@ -3792,7 +3792,7 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
 
         AimAlongMotion(actor, extra);
     } else {
-        extra->surface = SURFACE_NO_GROUND;
+        extra->surface = SURFACE_OUT_OF_BOUNDS;
     }
 
     extra->velocity = extra->moveVelocity;
@@ -3826,7 +3826,7 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
  * pull becomes gravity along the face (halved when it points up) with the
  * velocity damped (g_groundMoveDamping) next frame; otherwise it falls under
  * gravity. The face pushes are added to the pull. With no face it is
- * SURFACE_NO_GROUND. Off the 0x400 surface, after climbing a face, it hops
+ * SURFACE_OUT_OF_BOUNDS. Off the 0x400 surface, after climbing a face, it hops
  * off (HopOffGround, else ChooseGroundPose); on it, it stops
  * (ChooseGroundPose) once nearly still or on full-grip ground. Walls are
  * probed last.
@@ -3958,7 +3958,7 @@ void UpdateHalfpipeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     AimAlongMotion(actor, obj);
                 }
             } else {
-                obj->surface = SURFACE_NO_GROUND;
+                obj->surface = SURFACE_OUT_OF_BOUNDS;
             }
         }
 
@@ -4599,7 +4599,7 @@ void *FindGroundUnderActor(Actor *actor, ModelExtraData *obj, Vec *pos, Vec *out
  * belt's node and RESTING on any other (nothing on a non-conveyor animation
  * node); with a contact it is RESTING. Otherwise the surface decides: the
  * slide surfaces start their slide (RESTING when already in it), keeping
- * half the velocity along the facing; SURFACE_NO_GROUND plays the hazard
+ * half the velocity along the facing; SURFACE_OUT_OF_BOUNDS plays the hazard
  * sound once (LEVEL_FLAG_SHOT_LOST) and rests; on anything else it rests
  * when the ground is within about 26.6 degrees of level, else skids down it
  * under gravity (SKID).
@@ -4655,7 +4655,7 @@ void ChooseGroundPose(Actor *actor, ModelExtraData *obj) {
             case SURFACE_SLIPPERY_300:
                 idx = MOVEMENT_POSE_SLIP_300;
                 break;
-            case SURFACE_NO_GROUND:
+            case SURFACE_OUT_OF_BOUNDS:
                 goto sel2_no_ground;
             default:
                 goto sel2_unrecognized;
