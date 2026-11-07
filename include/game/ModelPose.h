@@ -9,21 +9,22 @@
  * set by SetHubCharacterPose. */
 typedef enum HubPlayerPose {
     HUB_PLAYER_POSE_WALK = 0, /* standing or walking with the stick */
-    HUB_PLAYER_POSE_DOZE = 1  /* left alone, it nods off until woken */
+    HUB_PLAYER_POSE_SLEEP = 1 /* left alone, it falls asleep until woken */
 } HubPlayerPose;
 
-/* Animation channels of the world hub's characters. The walk set (0-4) is
- * shared with the follower; 5-8 are the player's dozing set. */
+/* Animation channels of the world hub's characters, named as in the hub
+ * player's model (s_puri.msf). The run set (0-4) is shared with the
+ * follower; 5-8 are the player's sleeping set. */
 typedef enum HubCharacterAnim {
-    HUB_ANIM_IDLE = 0,           /* standing */
-    HUB_ANIM_WALK_START = 1,     /* setting off */
-    HUB_ANIM_WALK = 2,           /* the walk loop */
-    HUB_ANIM_WALK_STOP = 3,      /* coming to a stop */
-    HUB_ANIM_WALK_STOP_ALT = 4,  /* a second stop, never queued */
-    HUB_ANIM_DOZE_OFF = 5,       /* nodding off */
-    HUB_ANIM_DOZE_STIR = 6,      /* stirring in its sleep, with SFX_HUB_IDLE */
-    HUB_ANIM_DOZE = 7,           /* the sleep loop */
-    HUB_ANIM_WAKE_UP = 8         /* waking up */
+    HUB_ANIM_STAND = 0,        /* mc_stand */
+    HUB_ANIM_STAND_RUN = 1,    /* mc_stand_run: setting off */
+    HUB_ANIM_RUN_LOOP = 2,     /* mc_run_loop */
+    HUB_ANIM_RUN_STOP = 3,     /* mc_run_stop */
+    HUB_ANIM_RUN_STOP_2 = 4,   /* mc_run_stop again (same name and length); never queued */
+    HUB_ANIM_FALL_ASLEEP = 5,  /* man_stand_sleep */
+    HUB_ANIM_SLEEP = 6,        /* man_sleep, followed by SFX_HUB_IDLE */
+    HUB_ANIM_SLEEP_2 = 7,      /* man_sleep_2: the sleep loop */
+    HUB_ANIM_WAKE_UP = 8       /* man_sleep2stand */
 } HubCharacterAnim;
 
 /* Face textures of the hub player's model (s_puri.msf texture numbers),

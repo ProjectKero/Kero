@@ -669,9 +669,9 @@ void UpdateWorldHubState(s32 elapsedFrames) {
  * END_IDLE_POSE ignore the stick and play at speed 2.5. The timer restarts.
  *
  * Idle: WAIT waits `threshold`, then starts the idle pose
- * (SetHubCharacterPose HUB_PLAYER_POSE_DOZE, IDLE_POSE) for 5-15 seconds;
+ * (SetHubCharacterPose HUB_PLAYER_POSE_SLEEP, IDLE_POSE) for 5-15 seconds;
  * IDLE_POSE then wakes it (END_IDLE_POSE). WALK and END_IDLE_POSE wait
- * until the player is back in HUB_PLAYER_POSE_WALK playing HUB_ANIM_IDLE,
+ * until the player is back in HUB_PLAYER_POSE_WALK playing HUB_ANIM_STAND,
  * then re-arm a 7.5-22.5 second wait and go back to WAIT.
  */
 void SteerWorldHubPlayer(WorldHubState *state, WorldHubIdleTimer *player, SceneView *view, PadSlot *pad,
@@ -731,7 +731,7 @@ void SteerWorldHubPlayer(WorldHubState *state, WorldHubIdleTimer *player, SceneV
             player->timer += dt;
             if (player->timer >= player->threshold) {
                 player->phase = WORLD_HUB_IDLE_PHASE_IDLE_POSE;
-                SetHubCharacterPose(player->actor, HUB_PLAYER_POSE_DOZE);
+                SetHubCharacterPose(player->actor, HUB_PLAYER_POSE_SLEEP);
                 player->timer = 0.0f;
                 player->threshold = (1e+01f * MTRandomFloat()) + 5.0f;
             }
@@ -746,7 +746,7 @@ void SteerWorldHubPlayer(WorldHubState *state, WorldHubIdleTimer *player, SceneV
             /* fallthrough */
         case WORLD_HUB_IDLE_PHASE_END_IDLE_POSE:
         case WORLD_HUB_IDLE_PHASE_WALK:
-            if (extra->pose == HUB_PLAYER_POSE_WALK && extra->animIndex == HUB_ANIM_IDLE) {
+            if (extra->pose == HUB_PLAYER_POSE_WALK && extra->animIndex == HUB_ANIM_STAND) {
                 player->timer = 0.0f;
                 player->threshold = (15.0f * MTRandomFloat()) + 7.5f;
                 player->phase = WORLD_HUB_IDLE_PHASE_WAIT;
