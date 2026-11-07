@@ -357,7 +357,7 @@ void SetActorPose(Actor *actor, s32 pose) {
         extra->poseRepeats = (MTRandomSmall() & 7) + 4;
         break;
     case 7:
-        extra->pendingAnim = HUB_SLUGGY_ANIM_TUME;
+        extra->pendingAnim = HUB_SLUGGY_ANIM_FINGERNAILS;
         break;
     case 8:
         extra->pendingAnim = HUB_SLUGGY_ANIM_BORED_IN;
@@ -386,7 +386,7 @@ void SetActorPose(Actor *actor, s32 pose) {
  * @note Size: 0x19C
  *
  * Idle poses 6-9: Sluggy's idle variations. Up-down loops `poseRepeats`
- * times; tume plays once; bored and annoyed each play their start, loop
+ * times; fingernails plays once; bored and annoyed each play their start, loop
  * `poseRepeats` times and end. Then the slot returns to the plain idle
  * loop (HUB_SLUGGY_ANIM_STAND, pose 0).
  */
@@ -401,7 +401,7 @@ void UpdatePoseIdleLoops(Actor *actor, ModelExtraData *extra, f32 dt) {
                 }
             }
             break;
-        case HUB_SLUGGY_ANIM_TUME:
+        case HUB_SLUGGY_ANIM_FINGERNAILS:
             extra->pendingAnim = HUB_SLUGGY_ANIM_STAND;
             break;
         case HUB_SLUGGY_ANIM_BORED_IN:

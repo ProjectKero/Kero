@@ -77,7 +77,7 @@ typedef enum HubSluggyAnim {
     HUB_SLUGGY_ANIM_SHAKE = 6,        /* re_shake */
     HUB_SLUGGY_ANIM_SURPRISE = 7,     /* re_surprise */
     HUB_SLUGGY_ANIM_UP_DOWN = 8,      /* re_up_down */
-    HUB_SLUGGY_ANIM_TUME = 9,         /* re_tume */
+    HUB_SLUGGY_ANIM_FINGERNAILS = 9,  /* re_tume (爪): looking at its fingernails */
     HUB_SLUGGY_ANIM_BORED_IN = 10,    /* re_hima_in */
     HUB_SLUGGY_ANIM_BORED = 11,       /* re_hima_loop */
     HUB_SLUGGY_ANIM_BORED_OUT = 12,   /* re_hima_out */
