@@ -206,7 +206,7 @@ index 8b224f7..9e6c129 100644
  }
  } // namespace aurora::gfx::clear
 diff --git a/lib/gfx/frame.cpp b/lib/gfx/frame.cpp
-index 82e25ea..40733e1 100644
+index 82e25ea..6f1e4bb 100644
 --- a/lib/gfx/frame.cpp
 +++ b/lib/gfx/frame.cpp
 @@ -1,5 +1,9 @@
@@ -219,7 +219,21 @@ index 82e25ea..40733e1 100644
  #include "pipeline_cache.hpp"
  #include "readback/readback.hpp"
  #include "recording.hpp"
-@@ -179,7 +183,13 @@ void wait_for_gpu_progress(std::chrono::nanoseconds sleepDuration) {
+@@ -49,6 +53,13 @@ enum class BufferMapState {
+ 
+ std::array<wgpu::Buffer, StagingBufferCount> g_stagingBuffers;
+ std::array<std::atomic<BufferMapState>, StagingBufferCount> g_mappingStates;
++#ifdef __EMSCRIPTEN__
++// The browser can't hand out wasm memory for a mapped buffer, so every
++// GetMappedRange is a fresh heap block. Mapping the staging buffers each
++// frame fragments the heap until it runs out; record into one heap block
++// instead and upload the bytes each frame used.
++uint8_t* g_stagingCpu = nullptr;
++#endif
+ uint32_t g_frameIndex = UINT32_MAX;
+ 
+ std::array<FramePacket, FrameSlotCount> g_framePackets;
+@@ -179,7 +190,13 @@ void wait_for_gpu_progress(std::chrono::nanoseconds sleepDuration) {
    if (render_worker::is_idle()) {
      enqueue_process_events();
    }
@@ -233,7 +247,41 @@ index 82e25ea..40733e1 100644
  }
  
  void pace_frame_start() {
-@@ -496,6 +506,19 @@ void initialize() {
+@@ -219,6 +236,13 @@ void map_staging_buffer(size_t slot, bool releaseSlotOnCompletion = false) {
+                                                      std::memory_order_acquire)) {
+     return;
+   }
++#ifdef __EMSCRIPTEN__
++  g_mappingStates[slot].store(BufferMapState::Mapped, std::memory_order_release);
++  if (releaseSlotOnCompletion) {
++    g_stagingSlots.release(slot);
++  }
++  return;
++#endif
+ 
+   g_stagingBuffers[slot].MapAsync(
+       wgpu::MapMode::Write, 0, StagingBufferSize, wgpu::CallbackMode::AllowSpontaneous,
+@@ -428,9 +452,19 @@ void initialize() {
+                "Shared Storage Buffer");
+   for (size_t i = 0; i < g_stagingBuffers.size(); ++i) {
+     const auto label = fmt::format("Staging Buffer {}", i);
++#ifdef __EMSCRIPTEN__
++    createBuffer(g_stagingBuffers[i], wgpu::BufferUsage::CopyDst | wgpu::BufferUsage::CopySrc, StagingBufferSize,
++                 label.c_str());
++#else
+     createBuffer(g_stagingBuffers[i], wgpu::BufferUsage::MapWrite | wgpu::BufferUsage::CopySrc, StagingBufferSize,
+                  label.c_str());
++#endif
+   }
++#ifdef __EMSCRIPTEN__
++  if (g_stagingCpu == nullptr) {
++    g_stagingCpu = static_cast<uint8_t*>(aligned_alloc(16, StagingBufferSize));
++  }
++#endif
+   for (auto& state : g_mappingStates) {
+     state.store(BufferMapState::Unmapped, std::memory_order_release);
+   }
+@@ -496,6 +530,19 @@ void initialize() {
                      .hasDynamicOffset = true,
                  },
          },
@@ -253,7 +301,7 @@ index 82e25ea..40733e1 100644
      };
      const wgpu::BindGroupLayoutDescriptor layoutDesc{
          .label = "Uniform bind group layout",
-@@ -509,6 +532,13 @@ void initialize() {
+@@ -509,6 +556,13 @@ void initialize() {
              .buffer = g_resources.uniformBuffer,
              .size = gx::MaxUniformSize,
          },
@@ -267,6 +315,46 @@ index 82e25ea..40733e1 100644
      };
      const wgpu::BindGroupDescriptor bindGroupDescriptor{
          .label = "Uniform bind group",
+@@ -645,7 +699,11 @@ bool begin_frame() {
+     if (size <= 0) {
+       return;
+     }
++#ifdef __EMSCRIPTEN__
++    buf = ByteBuffer{g_stagingCpu + bufferOffset, static_cast<size_t>(size)};
++#else
+     buf = ByteBuffer{static_cast<u8*>(stagingBuf.GetMappedRange(bufferOffset, size)), static_cast<size_t>(size)};
++#endif
+     bufferOffset += size;
+   };
+   mapBuffer(frame.verts, VertexBufferSize);
+@@ -685,7 +743,27 @@ void end_frame(EndFrameCallback callback) {
+   const size_t stagingSlot = frame.stagingBuffer;
+   render_worker::enqueue_end_frame(frameId, [frameSlot, stagingSlot, callback = std::move(callback)]() mutable {
+     auto& packet = g_framePackets[frameSlot];
++#ifdef __EMSCRIPTEN__
++    {
++      const auto& stats = packet.stats;
++      const std::array<std::pair<uint64_t, uint64_t>, 5> used{{
++          {VertexBufferSize, stats.lastVertSize},
++          {UniformBufferSize, stats.lastUniformSize},
++          {IndexBufferSize, stats.lastIndexSize},
++          {StorageBufferSize, stats.lastStorageSize},
++          {UseTextureBuffer ? TextureUploadSize : 0, UseTextureBuffer ? stats.lastTextureUploadSize : 0},
++      }};
++      uint64_t offset = 0;
++      for (const auto& [capacity, size] : used) {
++        if (size != 0) {
++          g_queue.WriteBuffer(g_stagingBuffers[stagingSlot], offset, g_stagingCpu + offset, AURORA_ALIGN(size, 4));
++        }
++        offset += capacity;
++      }
++    }
++#else
+     g_stagingBuffers[stagingSlot].Unmap();
++#endif
+     g_mappingStates[stagingSlot].store(BufferMapState::Unmapped, std::memory_order_release);
+     auto encoder = std::move(packet.encoder);
+     const auto stats = packet.stats;
 diff --git a/lib/gfx/pipeline_cache.cpp b/lib/gfx/pipeline_cache.cpp
 index 46a9903..a13954c 100644
 --- a/lib/gfx/pipeline_cache.cpp
@@ -383,6 +471,49 @@ index 672fb8f..307cbbb 100644
    }
    if (status) {
      target.status = PresentTargetStatus::Ready;
+diff --git a/lib/gfx/recording.cpp b/lib/gfx/recording.cpp
+index c2e51f5..eac3572 100644
+--- a/lib/gfx/recording.cpp
++++ b/lib/gfx/recording.cpp
+@@ -831,6 +831,30 @@ void queue_texture_upload_data(const uint8_t* data, uint32_t bytesPerRow, uint32
+   }
+ 
+   const uint64_t uploadSize = copyBytesPerRow * rowsPerImage;
++#ifdef __EMSCRIPTEN__
++  // A mapped range is a fresh heap block on the web; write the rows instead.
++  const wgpu::BufferDescriptor descriptor{
++      .label = "Overflow Texture Upload Buffer",
++      .usage = wgpu::BufferUsage::CopyDst | wgpu::BufferUsage::CopySrc,
++      .size = uploadSize,
++  };
++  auto buffer = webgpu::g_device.CreateBuffer(&descriptor);
++  if (bytesPerRow == copyBytesPerRow) {
++    webgpu::g_queue.WriteBuffer(buffer, 0, data, uploadSize);
++  } else if (bytesPerRow % 4 == 0) {
++    for (uint32_t row = 0; row < rowsPerImage; ++row) {
++      webgpu::g_queue.WriteBuffer(buffer, row * copyBytesPerRow, data, bytesPerRow);
++      data += bytesPerRow;
++    }
++  } else {
++    std::vector<uint8_t> rows(uploadSize);
++    for (uint32_t row = 0; row < rowsPerImage; ++row) {
++      memcpy(rows.data() + row * copyBytesPerRow, data, bytesPerRow);
++      data += bytesPerRow;
++    }
++    webgpu::g_queue.WriteBuffer(buffer, 0, rows.data(), uploadSize);
++  }
++#else
+   const wgpu::BufferDescriptor descriptor{
+       .label = "Overflow Texture Upload Buffer",
+       .usage = wgpu::BufferUsage::MapWrite | wgpu::BufferUsage::CopySrc,
+@@ -845,6 +869,7 @@ void queue_texture_upload_data(const uint8_t* data, uint32_t bytesPerRow, uint32
+     dst += copyBytesPerRow;
+   }
+   buffer.Unmap();
++#endif
+ 
+   const wgpu::TexelCopyBufferLayout layout{
+       .offset = 0,
 diff --git a/lib/gfx/render_worker.cpp b/lib/gfx/render_worker.cpp
 index 8a56d78..aea6f5f 100644
 --- a/lib/gfx/render_worker.cpp

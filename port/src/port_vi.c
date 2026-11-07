@@ -72,6 +72,7 @@ void PortIdleTick(void) {
         PortLog("retrace %u (state %d): %u prims total, %u draws, %u pipelines queued, %u created", sRetraceCount, g_gameStateIndex, g_auroraDrawPrims, stats->drawCallCount,
                 stats->queuedPipelines, stats->createdPipelines);
     }
+    PortAiRetrace();
     if (sPostRetrace != NULL) {
         sPostRetrace(sRetraceCount);
     }

@@ -23,5 +23,6 @@ void PortRunPendingCallbacks(void);
 void PortLog(const char *fmt, ...);
 double PortQueryNumber(const char *name, double fallback);
 void PortInitOptions(void);
+void PortAiRetrace(void);
 
 #endif
