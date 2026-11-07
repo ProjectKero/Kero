@@ -445,7 +445,8 @@ typedef struct LevelData {
 /* LevelData.flags: never set; cleared with the other per-turn bits */
 #define LEVEL_FLAG_UNUSED_40 0x40
 
-/* LevelData.flags: the shot was weak (power under 0.25) */
+/* LevelData.flags: the shot was weak (power under 0.25), in effect a whiff:
+ * the frog only flops a short random way (StartRandomLob) */
 #define LEVEL_FLAG_WEAK_LAUNCH 0x80
 
 /* LevelData.flags: the shot was a perfect one (full power at the top speed) */

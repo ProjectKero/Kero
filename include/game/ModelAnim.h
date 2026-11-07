@@ -44,9 +44,9 @@ typedef enum CourseCharacterAnim {
     CHARACTER_ANIM_STAND = 0,      /* *_stand */
     CHARACTER_ANIM_WALK = 1,       /* *_walk_loop */
     CHARACTER_ANIM_HOLD = 2,       /* *_hold */
-    CHARACTER_ANIM_N_SHOT = 3,     /* *_n_shot */
-    CHARACTER_ANIM_S_SHOT = 4,     /* *_s_shot */
-    CHARACTER_ANIM_M_SHOT = 5,     /* *_m_shot */
+    CHARACTER_ANIM_N_SHOT = 3,     /* *_n_shot: a normal launch */
+    CHARACTER_ANIM_S_SHOT = 4,     /* *_s_shot: a perfect launch */
+    CHARACTER_ANIM_M_SHOT = 5,     /* *_m_shot: a weak launch (a whiff, LEVEL_FLAG_WEAK_LAUNCH) */
     CHARACTER_ANIM_PUTT = 6,       /* *_p_shot: a putt (LEVEL_FLAG_PUTT) */
     CHARACTER_ANIM_HAPPY = 7,      /* *_happy */
     CHARACTER_ANIM_VERY_HAPPY = 8, /* *_veryhappy */
