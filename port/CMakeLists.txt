@@ -118,10 +118,16 @@ set_source_files_properties("${KERO_ROOT}/src/game/main.c" PROPERTIES COMPILE_DE
 # For local testing only: bundle a directory of disc files (orig/GKREB2/files)
 # into the build as /disc/files. Never set this for a build you publish.
 set(KERO_PRELOAD_DISC_DIR "" CACHE PATH "Local disc files to bundle for testing (never publish)")
+set(KERO_PRELOAD_MOVIE_DIR "" CACHE PATH "The disc's movie directory, for the menu background movie (never publish)")
 if (EMSCRIPTEN)
   set_target_properties(kero PROPERTIES SUFFIX ".html")
   target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog" "SHELL:-Wl,--undefined=OSReport")
   if (KERO_PRELOAD_DISC_DIR)
     target_link_options(kero PRIVATE "SHELL:--preload-file ${KERO_PRELOAD_DISC_DIR}@/disc/files")
+  endif ()
+  # The menus loop a small movie behind them; it goes in the bundle so the
+  # menus look right without the (streamed) movie files next to the page.
+  if (KERO_PRELOAD_MOVIE_DIR AND EXISTS "${KERO_PRELOAD_MOVIE_DIR}/30.thp")
+    target_link_options(kero PRIVATE "SHELL:--preload-file ${KERO_PRELOAD_MOVIE_DIR}/30.thp@/disc/files/movie/30.thp")
   endif ()
 endif ()
