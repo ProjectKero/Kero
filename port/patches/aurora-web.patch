@@ -914,7 +914,7 @@ index 54456ed..31eac40 100644
    uint32_t indexCount;
    uint32_t instanceCount;
 diff --git a/lib/gx/shader.cpp b/lib/gx/shader.cpp
-index 2d10095..0da9b59 100644
+index 2d10095..201fc3d 100644
 --- a/lib/gx/shader.cpp
 +++ b/lib/gx/shader.cpp
 @@ -568,6 +568,10 @@ std::string vtx_attr(const ShaderConfig& config, GXAttr attr) {
@@ -937,6 +937,15 @@ index 2d10095..0da9b59 100644
  
  struct Uniform {{
      render_viewport_size: vec2f,
+@@ -1990,7 +1994,7 @@ var<storage, read> abuf: array<u32>;
+ var<uniform> ubuf: Uniform;{1}
+ 
+ struct VertexOutput {{
+-    @builtin(position) pos: vec4f,{2}
++    @invariant @builtin(position) pos: vec4f,{2}
+ }};
+ 
+ @vertex
 @@ -2007,7 +2011,13 @@ fn fs_main(in: VertexOutput) -> {10} {{{6}{5}{11}
  }}
  )""",
