@@ -29,8 +29,8 @@ EM_JS(int, PortAutopressButtons, (void), {
 #define AUTOPRESS_HOLD 4    /* reads each press is held */
 
 /* Keyboard play on controller 1, on top of any gamepad: arrows are the
- * control stick, IJKL the C stick, X/Space A, Z B, C X, V Y, Enter START,
- * Q/W the L/R triggers. */
+ * control stick, IJKL the C stick, TFGH the d-pad, X/Space A, Z B, C X, V Y,
+ * Enter START, Q/W the L/R triggers, E Z. */
 static void ReadKeyboard(PADStatus *pad) {
     static const struct {
         SDL_Scancode key;
@@ -41,6 +41,8 @@ static void ReadKeyboard(PADStatus *pad) {
         {SDL_SCANCODE_V, PAD_BUTTON_Y},      {SDL_SCANCODE_RETURN, PAD_BUTTON_START},
         {SDL_SCANCODE_Q, PAD_TRIGGER_L},     {SDL_SCANCODE_W, PAD_TRIGGER_R},
         {SDL_SCANCODE_E, PAD_TRIGGER_Z},
+        {SDL_SCANCODE_T, PAD_BUTTON_UP},     {SDL_SCANCODE_G, PAD_BUTTON_DOWN},
+        {SDL_SCANCODE_F, PAD_BUTTON_LEFT},   {SDL_SCANCODE_H, PAD_BUTTON_RIGHT},
     };
     const bool *keys = SDL_GetKeyboardState(NULL);
     u16 buttons = 0;
