@@ -23,4 +23,14 @@ headless Chromium (WebGPU on SwiftShader) and screenshots it.
   inline on the main thread, canvas surface, yield to the browser each frame).
 - `patches/imgui-web.patch`: lets imgui's Dawn backend build against emdawnwebgpu.
 
-Game data never goes in the repository: the page loads the player's own files.
+## The disc
+
+Game data never goes in the repository or the page. On the first visit the page
+asks for the player's Ribbit King disc image (a plain .iso/.gcm of GKREB2),
+checks every file on it against `web/disc_manifest.js` (sizes and CRC32s, from
+`tools/make_disc_manifest.py`), refuses anything else, and keeps it in the
+browser's origin private file system. Later visits start straight away; the game
+reads its files out of the saved image (`src/port_dvd.c`).
+
+For headless runs, `DISC_ISO=<image>` hands run_web.js's page the image and
+`PROFILE=<dir>` keeps the browser profile, saved disc included, between runs.

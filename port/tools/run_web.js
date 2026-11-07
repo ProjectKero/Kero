@@ -1,5 +1,7 @@
 // Load a built page in headless Chromium (WebGPU on SwiftShader), print the
 // console, and screenshot it. Usage: node run_web.js <dir> <page.html> <out.png> [seconds]
+// DISC_ISO=<path> gives the page the disc image when it asks for one;
+// PROFILE=<dir> keeps the browser profile (and the saved disc) between runs.
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -21,15 +23,28 @@ const server = http.createServer((req, res) => {
     if (req.method === 'HEAD') { res.end(); return; }
     fs.createReadStream(p, { start, end }).pipe(res);
   });
-}).listen(0, async () => {
+}).listen(process.env.PROFILE ? 8765 : 0, async () => {  // the saved disc belongs to the origin, so a kept profile needs a fixed port
   const port = server.address().port;
-  const browser = await chromium.launch({ args: ['--js-flags=--no-wasm-trap-handler', '--enable-unsafe-webgpu', '--enable-features=Vulkan',
-    '--use-vulkan=swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader'] });
-  const tab = await browser.newPage({ viewport: { width: 1400, height: 1200 } });
+  const launch = { args: ['--js-flags=--no-wasm-trap-handler', '--enable-unsafe-webgpu', '--enable-features=Vulkan',
+    '--use-vulkan=swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader'] };
+  const viewport = { width: 1400, height: 1200 };
+  const browser = process.env.PROFILE ? await chromium.launchPersistentContext(process.env.PROFILE, { ...launch, viewport })
+                                      : await chromium.launch(launch);
+  const tab = process.env.PROFILE ? browser.pages()[0] || await browser.newPage() : await browser.newPage({ viewport });
   tab.on('console', m => console.log(`[${m.type()}] ${m.text()}`));
   tab.on("pageerror", e => console.log(`[pageerror] ${e.stack || e.message}`));
   if (process.env.AUDIO_WAV) await tab.addInitScript(() => { globalThis.keroAudioCapture = []; });
   await tab.goto(`http://localhost:${port}/${page}`);
+  if (process.env.DISC_ISO) {
+    const input = await tab.waitForSelector('#kero-disc-file', { timeout: 5000 }).catch(() => null);
+    if (input) {
+      const t0 = Date.now();
+      await input.setInputFiles(process.env.DISC_ISO);
+      await tab.waitForFunction(() => !document.querySelector('#kero-disc') || /match|not|no |cut|could/.test(document.querySelector('#kero-disc-status').textContent), null, { timeout: 600000 });
+      const refused = await tab.evaluate(() => document.querySelector('#kero-disc-status')?.textContent);
+      console.log(refused ? `[run_web] disc refused: ${refused}` : `[run_web] disc imported in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+    }
+  }
   if (process.env.PAGE_BG) await tab.evaluate((bg) => { document.body.style.background = bg; document.querySelectorAll('canvas').forEach((c) => c.style.background = bg); }, process.env.PAGE_BG);
   if (process.env.RESIZE_AT) { await tab.waitForTimeout(parseFloat(process.env.RESIZE_AT) * 1000); await tab.setViewportSize({ width: 1900, height: 1100 }); await tab.evaluate(() => { const c = document.querySelector('canvas'); c.style.width = '1800px'; c.style.height = '1000px'; }); }
   if (process.env.PRESS_KEY) { for (let i = 0; i < 20; i++) { await tab.waitForTimeout(1000); await tab.keyboard.down(process.env.PRESS_KEY); await tab.waitForTimeout(150); await tab.keyboard.up(process.env.PRESS_KEY); } }

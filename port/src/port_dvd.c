@@ -1,16 +1,13 @@
-/* DVD for the port: files come from the Emscripten file system under
- * /disc/files (the player's own disc data, never shipped with the page).
- * Reads complete immediately; "asynchronous" ones report completion the
- * next time a thread blocks, like a drive interrupt arriving later. Disc
- * audio streaming hands the file to the AI (port_ai.c). */
+/* DVD for the port: files are read out of the player's own disc image, which
+ * the page asked for and keeps in browser storage (port/web/disc.js). Reads
+ * complete immediately; "asynchronous" ones report completion the next time
+ * a thread blocks, like a drive interrupt arriving later. Disc audio
+ * streaming hands the file to the AI (port_ai.c). */
 #include <dolphin/dvd.h>
 #include <emscripten.h>
-#include <stdio.h>
 #include <string.h>
 
 #include "port.h"
-
-#define DISC_ROOT "/disc/files"
 
 typedef struct PendingRead {
     DVDFileInfo *file;
@@ -27,127 +24,65 @@ int DVDSetAutoFatalMessaging(BOOL enable) {
     return 0;
 }
 
-/* Files left out of the page's bundle (the movies, over a gigabyte) are
- * read from the server next to the page, at disc/files/<name>, a range
- * request per read. Their handles live in sRemote, so they can be told apart
- * from the bundled files' FILE handles. */
-typedef struct RemoteFile {
-    char url[128];
-    s32 length;
-    BOOL used;
-} RemoteFile;
+/* The length of the disc file at `path`, with its offset in the image stored
+ * at `offset`, or -1 if the disc has no such file. */
+EM_JS(int, PortDiscFind, (const char *path, u32 *offset), {
+    const entry = Module.keroDisc.files[UTF8ToString(path)];
+    if (!entry) {
+        return -1;
+    }
+    HEAPU32[offset >> 2] = entry.offset;
+    return entry.length;
+});
 
-static RemoteFile sRemote[4];
-
-static BOOL IsRemote(void *handle) {
-    return (RemoteFile *) handle >= &sRemote[0] && (RemoteFile *) handle < &sRemote[4];
-}
-
-/* The length of the file at `url`, or -1 if the server has none. */
-EM_ASYNC_JS(int, PortFetchLength, (const char *url), {
+/* Reads `length` bytes at `offset` in the disc image into `addr`. Returns the
+ * count read, or -1. */
+EM_ASYNC_JS(int, PortDiscRead, (void *addr, int length, u32 offset), {
     try {
-        const response = await fetch(UTF8ToString(url), { method: 'HEAD' });
-        if (!response.ok) {
-            return -1;
-        }
-        return Number(response.headers.get('Content-Length') ?? -1);
+        const data = await Module.keroDisc.file.slice(offset, offset + length).arrayBuffer();
+        HEAPU8.set(new Uint8Array(data), addr);
+        return data.byteLength;
     } catch (e) {
         return -1;
     }
 });
-
-/* Reads `length` bytes at `offset` of the file at `url` into `addr`.
- * Returns the count read, or -1. */
-EM_ASYNC_JS(int, PortFetchRange, (const char *url, void *addr, int length, int offset), {
-    try {
-        const response = await fetch(UTF8ToString(url), { headers: { Range: `bytes=${offset}-${offset + length - 1}` } });
-        if (!response.ok) {
-            return -1;
-        }
-        let data = new Uint8Array(await response.arrayBuffer());
-        if (response.status === 200) {
-            data = data.subarray(offset, offset + length); /* the server ignored the range */
-        }
-        HEAPU8.set(data.subarray(0, length), addr);
-        return Math.min(data.length, length);
-    } catch (e) {
-        return -1;
-    }
-});
-
-static RemoteFile *OpenRemote(const char *fileName) {
-    s32 i;
-
-    for (i = 0; i < 4; i++) {
-        RemoteFile *remote = &sRemote[i];
-
-        if (!remote->used) {
-            snprintf(remote->url, sizeof(remote->url), "disc/files/%s", fileName);
-            remote->length = PortFetchLength(remote->url);
-            if (remote->length < 0) {
-                return NULL;
-            }
-            remote->used = TRUE;
-            return remote;
-        }
-    }
-    return NULL;
-}
 
 BOOL DVDOpen(const char *fileName, DVDFileInfo *fileInfo) {
-    char path[256];
-    FILE *f;
-    RemoteFile *remote;
+    u32 offset;
+    s32 length;
 
     while (*fileName == '/') {
         fileName++;
     }
-    snprintf(path, sizeof(path), DISC_ROOT "/%s", fileName);
     memset(fileInfo, 0, sizeof(*fileInfo));
-    f = fopen(path, "rb");
-    if (f != NULL) {
-        fseek(f, 0, SEEK_END);
-        fileInfo->length = (u32) ftell(f);
-        fileInfo->auroraHandle = f;
-    } else if ((remote = OpenRemote(fileName)) != NULL) {
-        PortLog("DVDOpen: streaming %s (%d bytes)", remote->url, remote->length);
-        fileInfo->length = (u32) remote->length;
-        fileInfo->auroraHandle = remote;
-    } else {
-        PortLog("DVDOpen: %s not found", path);
+    length = PortDiscFind(fileName, &offset);
+    if (length < 0) {
+        PortLog("DVDOpen: %s not found", fileName);
         return FALSE;
     }
+    fileInfo->startAddr = offset;
+    fileInfo->length = (u32) length;
     fileInfo->cb.state = DVD_STATE_END;
     return TRUE;
 }
 
 BOOL DVDClose(DVDFileInfo *fileInfo) {
-    if (IsRemote(fileInfo->auroraHandle)) {
-        ((RemoteFile *) fileInfo->auroraHandle)->used = FALSE;
-        fileInfo->auroraHandle = NULL;
-    } else if (fileInfo->auroraHandle != NULL) {
-        fclose((FILE *) fileInfo->auroraHandle);
-        fileInfo->auroraHandle = NULL;
-    }
+    (void) fileInfo;
     return TRUE;
 }
 
 static s32 ReadNow(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset) {
-    FILE *f = fileInfo->auroraHandle;
-    size_t got;
+    s32 read;
 
-    if (IsRemote(f)) {
-        s32 read = PortFetchRange(((RemoteFile *) f)->url, addr, length, offset);
-
-        fileInfo->cb.transferredSize = read < 0 ? 0 : (u32) read;
-        return read < 0 ? DVD_RESULT_FATAL_ERROR : read;
-    }
-    if (f == NULL || fseek(f, offset, SEEK_SET) != 0) {
+    if (offset < 0 || (u32) offset > fileInfo->length) {
         return DVD_RESULT_FATAL_ERROR;
     }
-    got = fread(addr, 1, (size_t) length, f);
-    fileInfo->cb.transferredSize = (u32) got;
-    return (s32) got;
+    if ((u32) length > fileInfo->length - (u32) offset) {
+        length = (s32) (fileInfo->length - (u32) offset);
+    }
+    read = PortDiscRead(addr, length, fileInfo->startAddr + (u32) offset);
+    fileInfo->cb.transferredSize = read < 0 ? 0 : (u32) read;
+    return read < 0 ? DVD_RESULT_FATAL_ERROR : read;
 }
 
 s32 DVDReadPrio(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset, s32 prio) {

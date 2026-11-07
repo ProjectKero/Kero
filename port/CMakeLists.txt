@@ -115,19 +115,11 @@ target_link_libraries(kero PRIVATE aurora::core aurora::gx aurora::main aurora::
 # The game's main() becomes kero_main(); port_main.c's aurora_main() calls it.
 set_source_files_properties("${KERO_ROOT}/src/game/main.c" PROPERTIES COMPILE_DEFINITIONS "main=kero_main")
 
-# For local testing only: bundle a directory of disc files (orig/GKREB2/files)
-# into the build as /disc/files. Never set this for a build you publish.
-set(KERO_PRELOAD_DISC_DIR "" CACHE PATH "Local disc files to bundle for testing (never publish)")
-set(KERO_PRELOAD_MOVIE_DIR "" CACHE PATH "The disc's movie directory, for the menu background movie (never publish)")
 if (EMSCRIPTEN)
   set_target_properties(kero PROPERTIES SUFFIX ".html")
   target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog" "SHELL:-Wl,--undefined=OSReport")
-  if (KERO_PRELOAD_DISC_DIR)
-    target_link_options(kero PRIVATE "SHELL:--preload-file ${KERO_PRELOAD_DISC_DIR}@/disc/files")
-  endif ()
-  # The menus loop a small movie behind them; it goes in the bundle so the
-  # menus look right without the (streamed) movie files next to the page.
-  if (KERO_PRELOAD_MOVIE_DIR AND EXISTS "${KERO_PRELOAD_MOVIE_DIR}/30.thp")
-    target_link_options(kero PRIVATE "SHELL:--preload-file ${KERO_PRELOAD_MOVIE_DIR}/30.thp@/disc/files/movie/30.thp")
-  endif ()
+  # The page asks for the player's disc image; it ships no game data.
+  target_link_options(kero PRIVATE "SHELL:--pre-js ${CMAKE_CURRENT_SOURCE_DIR}/web/disc_manifest.js"
+                                   "SHELL:--pre-js ${CMAKE_CURRENT_SOURCE_DIR}/web/disc.js")
+  set_property(TARGET kero APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/disc_manifest.js;${CMAKE_CURRENT_SOURCE_DIR}/web/disc.js")
 endif ()
