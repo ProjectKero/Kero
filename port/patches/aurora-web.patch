@@ -290,6 +290,28 @@ index 8b224f7..9e6c129 100644
    pass.Draw(3);
  }
  } // namespace aurora::gfx::clear
+diff --git a/lib/gfx/efb.cpp b/lib/gfx/efb.cpp
+index 6764311..6e44155 100644
+--- a/lib/gfx/efb.cpp
++++ b/lib/gfx/efb.cpp
+@@ -15,7 +15,7 @@ std::mutex g_configMutex;
+ AuroraWindowSize g_displaySize{};
+ std::optional<State> g_applied;
+ float g_scale = 0.f;
+-bool g_aspectFit = false;
++bool g_aspectFit = true;
+ 
+ uint32_t extent(double value) {
+   return static_cast<uint32_t>(std::clamp(std::round(value), 1.0, static_cast<double>(UINT32_MAX)));
+@@ -83,7 +83,7 @@ void initialize(const AuroraSurfaceDesc& desc) {
+   g_displaySize = display_size(desc.width, desc.height, desc.scale);
+   g_applied.reset();
+   g_scale = 0.f;
+-  g_aspectFit = false;
++  g_aspectFit = true;
+ }
+ 
+ void shutdown() {
 diff --git a/lib/gfx/frame.cpp b/lib/gfx/frame.cpp
 index 82e25ea..6f1e4bb 100644
 --- a/lib/gfx/frame.cpp
