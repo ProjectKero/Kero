@@ -267,6 +267,33 @@ index 895ba49..197ffad 100644
    u32 i;
  
    std::memset(&sGXData, 0, sizeof(sGXData));
+diff --git a/lib/dolphin/os/OSMemory.cpp b/lib/dolphin/os/OSMemory.cpp
+index 2a963a5..15cd28f 100644
+--- a/lib/dolphin/os/OSMemory.cpp
++++ b/lib/dolphin/os/OSMemory.cpp
+@@ -7,6 +7,8 @@
+ #include "fmt/base.h"
+ 
+ #include <cassert>
++#include <cstdlib>
++#include <cstring>
+ 
+ #include "internal.hpp"
+ #include <dolphin/os.h>
+@@ -138,7 +140,12 @@ static void* AllocMEM1(u32 size) {
+ }
+ #else
+ static void* AllocMEM1(u32 size) {
+-  return calloc(1, size);
++  // Games assume MEM1 starts on a large boundary (it is at 0x80000000), so
++  // memory carved from the arena keeps the alignment it would have on hardware.
++  void* mem1 = aligned_alloc(0x10000, (size + 0xFFFF) & ~0xFFFFu);
++  assert(mem1 != nullptr);
++  memset(mem1, 0, size);
++  return mem1;
+ }
+ #endif
+ 
 diff --git a/lib/gfx/clear.cpp b/lib/gfx/clear.cpp
 index 8b224f7..9e6c129 100644
 --- a/lib/gfx/clear.cpp
