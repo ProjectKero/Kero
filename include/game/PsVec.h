@@ -985,8 +985,12 @@ PSVEC_INLINE PsPair UnpackColor4f(register f32 *dst, register void *src, f32 *sc
     }
     return k;
 #else // clang-format on
-    const u8 *rgba = KERO_COLOR_BYTES(*(u32 *) src);
+    u32 packed;
+    const u8 *rgba;
     PsPair k;
+
+    __builtin_memcpy(&packed, src, 4); /* `src` may be a GXColor */
+    rgba = KERO_COLOR_BYTES(packed);
 
     k.ps0 = scale[0];
     k.ps1 = scale[1];
@@ -1014,8 +1018,11 @@ PSVEC_INLINE void UnpackColor4fK(register f32 *dst, register void *src, register
         psq_st   ba, 8(dst), 0, 0
     }
 #else // clang-format on
-    const u8 *rgba = KERO_COLOR_BYTES(*(u32 *) src);
+    u32 packed;
+    const u8 *rgba;
 
+    __builtin_memcpy(&packed, src, 4); /* `src` may be a GXColor */
+    rgba = KERO_COLOR_BYTES(packed);
     dst[0] = rgba[0] * k.ps0;
     dst[1] = rgba[1] * k.ps1;
     dst[2] = rgba[2] * k.ps0;
@@ -1050,7 +1057,11 @@ PSVEC_INLINE void QuantizeColor4f(register void *dst, register f32 *color) {
 
         rgba[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
     }
-    *(u32 *) dst = (u32) rgba[0] << 24 | (u32) rgba[1] << 16 | (u32) rgba[2] << 8 | rgba[3];
+    {
+        u32 packed = (u32) rgba[0] << 24 | (u32) rgba[1] << 16 | (u32) rgba[2] << 8 | rgba[3];
+
+        __builtin_memcpy(dst, &packed, 4);
+    }
 #endif
 }
 
@@ -1086,7 +1097,11 @@ PSVEC_INLINE void QuantizeColor4fK(register void *dst, register f32 *color, regi
 
         rgba[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
     }
-    *(u32 *) dst = (u32) rgba[0] << 24 | (u32) rgba[1] << 16 | (u32) rgba[2] << 8 | rgba[3];
+    {
+        u32 packed = (u32) rgba[0] << 24 | (u32) rgba[1] << 16 | (u32) rgba[2] << 8 | rgba[3];
+
+        __builtin_memcpy(dst, &packed, 4);
+    }
 #endif
 }
 
