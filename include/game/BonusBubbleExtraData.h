@@ -46,9 +46,19 @@ typedef struct BonusBubbleExtraData {
     s16 points;           /* 0x1C: what popping it awards: HitBonusBubble scales it by the combo and passes
                            * it to the bubble's event (SetBonusBubblePoints); a random 0-70 by default */
     u8 state;             /* 0x1E: a BonusBubbleState */
+    /* A bubble tower's bubble is drawn as a billboard number, which reads
+     * this byte as BillboardNumber.flags, so the bits must sit where the
+     * GameCube puts them. Clang on a little-endian target allocates bit
+     * fields from the low bit, so the port declares them in reverse. */
+#ifdef KERO_PORT
+    u8 multiplier : 1;    /* 0x1F bit 0: popping it raises the combo by `points` instead of scoring */
+    u8 mode : 7;          /* 0x1F, upper seven bits: 8 keeps the position still, 0x10 one-shot (stays
+                           * cleared after a hit, OpSetBonusBubbleOneShot), 0x20 has been hit */
+#else
     u8 mode : 7;          /* 0x1F, upper seven bits: 8 keeps the position still, 0x10 one-shot (stays
                            * cleared after a hit, OpSetBonusBubbleOneShot), 0x20 has been hit */
     u8 multiplier : 1;    /* 0x1F bit 0: popping it raises the combo by `points` instead of scoring */
+#endif
     Vec base;             /* 0x20: the position it started at */
     f32 timer;            /* 0x2C */
     Vec scaleBase;        /* 0x30: the scale it started with */

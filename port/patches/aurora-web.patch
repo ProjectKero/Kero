@@ -41,6 +41,34 @@ index a4adc13..4d84358 100644
  
  if (AURORA_ENABLE_RMLUI)
      target_sources(aurora_gx PRIVATE
+diff --git a/include/dolphin/gx/GXStruct.h b/include/dolphin/gx/GXStruct.h
+index 3a4e3ec..200f361 100644
+--- a/include/dolphin/gx/GXStruct.h
++++ b/include/dolphin/gx/GXStruct.h
+@@ -54,12 +54,23 @@ typedef struct {
+   u8 vfilter[7];
+ } GXRenderModeObj;
+ 
++#if defined(AURORA_GXCOLOR_WORD_ORDER) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
++// Games that move colors around as packed 0xRRGGBBAA words can ask for the
++// fields in the order that keeps that word and the struct in agreement.
++typedef struct {
++  u8 a;
++  u8 b;
++  u8 g;
++  u8 r;
++} GXColor;
++#else
+ typedef struct {
+   u8 r;
+   u8 g;
+   u8 b;
+   u8 a;
+ } GXColor;
++#endif
+ 
+ typedef struct {
+ #ifdef TARGET_PC
 diff --git a/lib/aurora.cpp b/lib/aurora.cpp
 index 0806828..3deaea0 100644
 --- a/lib/aurora.cpp
@@ -78,6 +106,23 @@ index 0806828..3deaea0 100644
  bool aurora_begin_frame() { return aurora::begin_frame(); }
  void aurora_end_frame() { aurora::end_frame(); }
  SDL_Window* aurora_get_window() { return aurora::window::get_sdl_window(); }
+diff --git a/lib/dolphin/gx/GXManage.cpp b/lib/dolphin/gx/GXManage.cpp
+index 895ba49..197ffad 100644
+--- a/lib/dolphin/gx/GXManage.cpp
++++ b/lib/dolphin/gx/GXManage.cpp
+@@ -16,9 +16,9 @@ extern "C" {
+ GXFifoObj* GXInit(void* base, u32 size) {
+   GXRenderModeObj* rmode;
+   f32 identity_mtx[3][4];
+-  GXColor clear = {64, 64, 64, 255};
+-  GXColor black = {0, 0, 0, 0};
+-  GXColor white = {255, 255, 255, 255};
++  GXColor clear = {.r = 64, .g = 64, .b = 64, .a = 255};
++  GXColor black = {.r = 0, .g = 0, .b = 0, .a = 0};
++  GXColor white = {.r = 255, .g = 255, .b = 255, .a = 255};
+   u32 i;
+ 
+   std::memset(&sGXData, 0, sizeof(sGXData));
 diff --git a/lib/gfx/frame.cpp b/lib/gfx/frame.cpp
 index 82e25ea..40733e1 100644
 --- a/lib/gfx/frame.cpp
@@ -271,10 +316,29 @@ index 03dda46..5af0f94 100644
    uint64_t o = 0;
    const auto append = [&](const ByteBuffer& d) noexcept -> bool {
 diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
-index e846a89..4655d01 100644
+index e846a89..87e044a 100644
 --- a/lib/gx/command_processor.cpp
 +++ b/lib/gx/command_processor.cpp
-@@ -468,6 +468,9 @@ static void push_gx_draw(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, gfx::Rang
+@@ -263,7 +263,7 @@ ProcessResult process(const u8* data, u32 size) noexcept {
+       const u32 srcOffset = static_cast<u32>(srcArrayIdx) * array.stride;
+       const u32 srcSize = static_cast<u32>(len) * sizeof(u32);
+       AURORA_ASSERT(array.data != nullptr, "indexed XF load from unmapped array {}", arrayType);
+-      AURORA_ASSERT(srcOffset <= array.size && srcSize <= array.size - srcOffset,
++      AURORA_ASSERT(array.size == 0 || (srcOffset <= array.size && srcSize <= array.size - srcOffset),
+                     "indexed XF load outside array {}: offset={}, size={}, array size={}", arrayType, srcOffset,
+                     srcSize, array.size);
+       auto const* srcData = static_cast<const u8*>(array.data) + srcOffset;
+@@ -391,7 +391,8 @@ static void push_gx_draw(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, gfx::Rang
+     }
+     auto& array = state.arrays[i];
+     if (array.cachedRange.size == 0) {
+-      array.cachedRange = gfx::push_storage(static_cast<const uint8_t*>(array.data), array.size);
++      array.cachedRange = gfx::push_storage(static_cast<const uint8_t*>(array.data),
++                                            array.size != 0 ? array.size : array.sizedFromIndices);
+     }
+     immediates.arrayStart[i - GX_VA_POS] = array.cachedRange.offset;
+   }
+@@ -468,6 +469,9 @@ static void push_gx_draw(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, gfx::Rang
        .idxRange = idxRange,
        .uniformRange = cache.uniformRange,
        .immediateData = immediates,
@@ -284,6 +348,115 @@ index e846a89..4655d01 100644
        .vtxCount = vtxCount,
        .indexCount = numIndices,
        .instanceCount = instanceCount,
+@@ -510,8 +514,71 @@ static constexpr u16 trunc_vtx_count(GXPrimitive prim, u16 vtxCount) noexcept {
+   }
+ }
+ 
++// GXSetArray callers that don't know an array's size pass 0. Size those arrays from the largest index
++// the draw uses, growing them as later draws reach further.
++static void size_unsized_arrays(GXVtxFmt fmt, const u8* data, u16 vtxCount, u32 vtxSize) noexcept {
++  auto& state = g_gxState;
++  const auto& vtxFmt = state.vtxFmts[fmt];
++  u32 maxIdx[GX_VA_TEX7 + 1] = {};
++  bool any = false;
++  u32 offsets[GX_VA_TEX7 + 1] = {};
++  u32 offset = 0;
++  for (int i = GX_VA_PNMTXIDX; i <= GX_VA_TEX7; ++i) {
++    const auto& attrFmt = vtxFmt.attrs[i];
++    offsets[i] = offset;
++    switch (state.vtxDesc[i]) {
++    case GX_NONE:
++      break;
++    case GX_DIRECT:
++      offset += comp_type_size(static_cast<GXAttr>(i), attrFmt.type) * comp_cnt_count(static_cast<GXAttr>(i), attrFmt.cnt);
++      break;
++    case GX_INDEX8:
++      offset += i == GX_VA_NRM && attrFmt.cnt == GX_NRM_NBT3 ? 3 : 1;
++      any |= i >= GX_VA_POS && state.arrays[i].size == 0 && state.arrays[i].data != nullptr;
++      break;
++    case GX_INDEX16:
++      offset += i == GX_VA_NRM && attrFmt.cnt == GX_NRM_NBT3 ? 6 : 2;
++      any |= i >= GX_VA_POS && state.arrays[i].size == 0 && state.arrays[i].data != nullptr;
++      break;
++    }
++  }
++  if (!any) {
++    return;
++  }
++  for (int i = GX_VA_POS; i <= GX_VA_TEX7; ++i) {
++    const auto desc = state.vtxDesc[i];
++    auto& array = state.arrays[i];
++    if ((desc != GX_INDEX8 && desc != GX_INDEX16) || array.data == nullptr || array.size != 0) {
++      continue;
++    }
++    const auto& attrFmt = vtxFmt.attrs[i];
++    const u32 count = i == GX_VA_NRM && attrFmt.cnt == GX_NRM_NBT3 ? 3 : 1;
++    u32 maxIndex = 0;
++    for (u32 v = 0; v < vtxCount; ++v) {
++      const u8* p = data + v * vtxSize + offsets[i];
++      for (u32 c = 0; c < count; ++c) {
++        const u32 idx = desc == GX_INDEX8 ? p[c] : (static_cast<u32>(p[c * 2]) << 8 | p[c * 2 + 1]);
++        maxIndex = std::max(maxIndex, idx);
++      }
++    }
++    const u32 elemSize = comp_type_size(static_cast<GXAttr>(i), attrFmt.type) *
++                         comp_cnt_count(static_cast<GXAttr>(i), attrFmt.cnt);
++    const u32 stride = array.stride != 0 ? array.stride : elemSize;
++    const u32 needed = (maxIndex + 1) * std::max<u32>(stride, elemSize);
++    if (needed > array.sizedFromIndices) {
++      array.sizedFromIndices = needed;
++      array.cachedRange = {};
++      state.dirty |= DirtyImmediates;
++    }
++  }
++  (void)maxIdx;
++}
++
++extern "C" uint32_t g_auroraDrawPrims;
++uint32_t g_auroraDrawPrims;
+ static void draw_prim(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, ByteReader& reader) noexcept {
+   ZoneScoped;
++  ++g_auroraDrawPrims;
+   u32 vtxSize;
+   if (g_gxState.lastVtxFmt == fmt)
+     LIKELY { vtxSize = g_gxState.lastVtxSize; }
+@@ -522,6 +589,7 @@ static void draw_prim(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, ByteReader&
+   if (totalVtxBytes > reader.remaining())
+     UNLIKELY { handle_draw_overrun(totalVtxBytes, reader); }
+   const auto vertexData = reader.take(totalVtxBytes);
++  size_unsized_arrays(fmt, vertexData.data(), vtxCount, vtxSize);
+ 
+   vtxCount = trunc_vtx_count(prim, vtxCount);
+   if (vtxCount == 0)
+@@ -631,6 +699,7 @@ void handle_aurora(ByteReader& reader) noexcept {
+       }
+       array.data = newData;
+       array.size = arraySize;
++      array.sizedFromIndices = 0;
+       array.le = le;
+       array.cachedRange = {};
+       g_gxState.dirty |= DirtyImmediates;
+@@ -795,6 +864,7 @@ void handle_aurora(ByteReader& reader) noexcept {
+     }
+     const u32 totalVtxBytes = vtxCount * vtxSize;
+     const auto vertexData = reader.take(totalVtxBytes);
++    size_unsized_arrays(fmt, vertexData.data(), vtxCount, vtxSize);
+     const gfx::Range vertRange = gfx::push_verts(vertexData.data(), vertexData.size(), 4);
+     if (indexCount != 0) {
+       push_gx_draw(prim, fmt, vtxCount, vertRange, idxRange, indexCount);
+@@ -815,7 +885,11 @@ void handle_aurora(ByteReader& reader) noexcept {
+         .width = static_cast<int32_t>(reader.read<u32>()),
+         .height = static_cast<int32_t>(reader.read<u32>()),
+     };
+-    const GXColor color{reader.read<u8>(), reader.read<u8>(), reader.read<u8>(), reader.read<u8>()};
++    GXColor color;
++    color.r = reader.read<u8>();
++    color.g = reader.read<u8>();
++    color.b = reader.read<u8>();
++    color.a = reader.read<u8>();
+     const auto z = reader.read<u32>();
+     clear_efb(rect, (flags & 0x08) != 0, (flags & 0x01) != 0, (flags & 0x02) != 0, (flags & 0x04) != 0, color, z);
+   }
 diff --git a/lib/gx/gx.cpp b/lib/gx/gx.cpp
 index 490de4c..86a3013 100644
 --- a/lib/gx/gx.cpp
@@ -298,6 +471,18 @@ index 490de4c..86a3013 100644
      };
      sPipelineLayout = g_device.CreatePipelineLayout(&desc);
    }
+diff --git a/lib/gx/gx.hpp b/lib/gx/gx.hpp
+index 257f127..aad50d9 100644
+--- a/lib/gx/gx.hpp
++++ b/lib/gx/gx.hpp
+@@ -298,6 +298,7 @@ struct AttrArray {
+   u32 size;
+   u8 stride;
+   bool le = true;
++  u32 sizedFromIndices = 0; // the size draws need, when size is 0 (unknown)
+   gfx::Range cachedRange;
+ };
+ inline bool operator==(const AttrArray& lhs, const AttrArray& rhs) {
 diff --git a/lib/gx/pipeline.cpp b/lib/gx/pipeline.cpp
 index aaf7c60..c553d6b 100644
 --- a/lib/gx/pipeline.cpp
@@ -330,10 +515,21 @@ index 54456ed..31eac40 100644
    uint32_t indexCount;
    uint32_t instanceCount;
 diff --git a/lib/gx/shader.cpp b/lib/gx/shader.cpp
-index 2d10095..5b5977d 100644
+index 2d10095..0da9b59 100644
 --- a/lib/gx/shader.cpp
 +++ b/lib/gx/shader.cpp
-@@ -1976,7 +1976,7 @@ struct Immediate {{
+@@ -568,6 +568,10 @@ std::string vtx_attr(const ShaderConfig& config, GXAttr attr) {
+     if (attr == GX_VA_CLR0 || attr == GX_VA_CLR1) {
+       return "vec4f(0.0, 0.0, 0.0, 0.0)"s;
+     }
++    if (attr >= GX_VA_TEX0 && attr <= GX_VA_TEX7) {
++      // A texgen reading coordinates the vertex doesn't carry; hardware reads zeros.
++      return "vec2f(0.0, 0.0)"s;
++    }
+     UNLIKELY FATAL("unmapped vtx attr {}", underlying(attr));
+   }
+   if (attr == GX_VA_POS) {
+@@ -1976,7 +1980,7 @@ struct Immediate {{
      array_start1: vec4u,
      array_start2: vec4u,
  }};
@@ -342,7 +538,7 @@ index 2d10095..5b5977d 100644
  
  struct Uniform {{
      render_viewport_size: vec2f,
-@@ -2007,7 +2007,13 @@ fn fs_main(in: VertexOutput) -> {10} {{{6}{5}{11}
+@@ -2007,7 +2011,13 @@ fn fs_main(in: VertexOutput) -> {10} {{{6}{5}{11}
  }}
  )""",
                    uniBufAttrs, texBindings, vtxOutAttrs, vtxInAttrs, vtxXfrAttrs, fragmentFn, fragmentFnPre,
@@ -388,39 +584,3 @@ index 97f886f..f78ee14 100644
    }
    g_queue = g_device.GetQueue();
  
-diff --git a/lib/webgpu/surface_emscripten.cpp b/lib/webgpu/surface_emscripten.cpp
-new file mode 100644
-index 0000000..1479b17
---- /dev/null
-+++ b/lib/webgpu/surface_emscripten.cpp
-@@ -0,0 +1,30 @@
-+// Browser surfaces: everything renders to the page's #canvas element.
-+#ifdef __EMSCRIPTEN__
-+#include <aurora/webgpu.hpp>
-+#include <webgpu/webgpu_cpp.h>
-+
-+#include "../dawn/BackendBinding.hpp"
-+
-+namespace aurora::webgpu {
-+static wgpu::Surface create_canvas_surface(const wgpu::Instance& instance, const char* label) {
-+  if (!instance) {
-+    return nullptr;
-+  }
-+  wgpu::EmscriptenSurfaceSourceCanvasHTMLSelector canvas{};
-+  canvas.selector = "#canvas";
-+  wgpu::SurfaceDescriptor desc{
-+      .nextInChain = &canvas,
-+      .label = label,
-+  };
-+  return instance.CreateSurface(&desc);
-+}
-+
-+wgpu::Surface create_window_surface(const wgpu::Instance& instance, SDL_Window* /*window*/, const char* label) {
-+  return create_canvas_surface(instance, label);
-+}
-+
-+wgpu::Surface create_surface(const wgpu::Instance& instance, const AuroraSurfaceDesc& /*desc*/, const char* label) {
-+  return create_canvas_surface(instance, label);
-+}
-+} // namespace aurora::webgpu
-+#endif
