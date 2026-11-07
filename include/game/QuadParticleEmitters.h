@@ -33,7 +33,7 @@ s32 SetParticleQuadBlendState(void *ctx);
 s32 UpdateDelayedEmitter(struct ParticleEmitter *emitter, f32 dt);
 
 /* Steps every live particle by `dt` seconds; returns how many were live. */
-s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt);
+s32 UpdateEmitterParticles(ParticleEmitter *emitter, struct TaskParticle *unused, f32 dt);
 
 /* (0, -9.8, 0): the direction a QuadParticle's gravity pulls its direction toward. */
 extern Vec g_quadParticleGravity;

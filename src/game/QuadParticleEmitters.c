@@ -56,7 +56,7 @@ s16 g_quadParticleCellUvs[32][2] = {
  * advances both colors (AddScaledVec4) and the four value channels by their
  * rates, and counts it. Returns the number of particles stepped.
  */
-s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
+s32 UpdateEmitterParticles(ParticleEmitter *emitter, TaskParticle *unused, f32 dt) {
     f32 zero = 0.0f;
     s32 i;
     s32 live = 0;
@@ -110,7 +110,7 @@ s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
         return 0;
     }
     emitter->delay = emitter->delay; /* Artificial: self-assignment, kept for register allocation. */
-    emitter->liveCount = UpdateEmitterParticles(emitter, dt);
+    emitter->liveCount = UpdateEmitterParticles(emitter, NULL, dt);
 
     spawn = emitter->header.count;
     owed = emitter->emitRate * dt + emitter->emitAccum;

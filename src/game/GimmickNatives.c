@@ -680,7 +680,7 @@ void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, s32 *stack) {
     s32 idx3 = stack[-3];
     ParticleEmitter *task;
 
-    task = AllocParticleTask(stack[-2], &owner->pos, (ParticleTaskTickFn) UpdateDelayedEmitter, (ParticleHookFn) UpdateEmitterParticles, 0x70);
+    task = AllocParticleTask(stack[-2], &owner->pos, (ParticleTaskTickFn) UpdateDelayedEmitter, UpdateEmitterParticles, 0x70);
     SetParticleTask(owner, idx3, &task->header);
 
     if (task != NULL) {
@@ -1651,7 +1651,7 @@ void OpSetTaskParticleSpin(KeroFiber *record, s32 *stack) {
     }
 
     task->rollSpread = DEG_TO_RAD(*(f32 *) &stack[-1]);
-    task->header.hook = (void *) SpinParticleEaseOut;
+    task->header.hook = SpinParticleEaseOut;
 }
 
 /**

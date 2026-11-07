@@ -55,6 +55,6 @@ TypewriterText *CreateTypewriterText(s32 maxGlyphs);
 struct ParticleEmitter;
 struct TaskParticle;
 s32 EaseParticleSize(struct ParticleEmitter *emitter, struct TaskParticle *particle, f32 dt);
-s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt);
+s32 SpinParticleEaseOut(struct ParticleEmitter *unused, struct TaskParticle *particle, f32 dt);
 
 #endif
