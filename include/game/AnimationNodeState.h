@@ -75,8 +75,9 @@ typedef struct LocalAnimationTarget {
 
 struct AnimationCallback;
 
-/* Called by a kind 26 motion each frame with the target's first word and the block. */
-typedef void (*AnimationCallbackFn)(void *arg, struct AnimationCallback *block);
+/* Called by a kind 26 motion each frame with the target's first word, the
+ * block and the frame time. */
+typedef void (*AnimationCallbackFn)(void *arg, struct AnimationCallback *block, f32 dt);
 
 /* The block of a callback (kind 26) motion at AnimationNodeState + 0x10. */
 typedef struct AnimationCallback {
