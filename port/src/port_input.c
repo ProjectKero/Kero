@@ -5,6 +5,8 @@
 #include <emscripten.h>
 #include <string.h>
 
+#include <SDL3/SDL_keyboard.h>
+
 #include "port.h"
 
 u32 __real_PADRead(PADStatus *status);
@@ -25,10 +27,69 @@ EM_JS(int, PortAutopressButtons, (void), {
 #define AUTOPRESS_PERIOD 30 /* reads between presses */
 #define AUTOPRESS_HOLD 4    /* reads each press is held */
 
+/* Keyboard play on controller 1, on top of any gamepad: arrows are the
+ * control stick, IJKL the C stick, X/Space A, Z B, C X, V Y, Enter START,
+ * Q/W the L/R triggers. */
+static void ReadKeyboard(PADStatus *pad) {
+    static const struct {
+        SDL_Scancode key;
+        u16 button;
+    } kButtons[] = {
+        {SDL_SCANCODE_X, PAD_BUTTON_A},      {SDL_SCANCODE_SPACE, PAD_BUTTON_A},
+        {SDL_SCANCODE_Z, PAD_BUTTON_B},      {SDL_SCANCODE_C, PAD_BUTTON_X},
+        {SDL_SCANCODE_V, PAD_BUTTON_Y},      {SDL_SCANCODE_RETURN, PAD_BUTTON_START},
+        {SDL_SCANCODE_Q, PAD_TRIGGER_L},     {SDL_SCANCODE_W, PAD_TRIGGER_R},
+        {SDL_SCANCODE_E, PAD_TRIGGER_Z},
+    };
+    const bool *keys = SDL_GetKeyboardState(NULL);
+    u16 buttons = 0;
+    s32 stickX = 0;
+    s32 stickY = 0;
+    s32 substickX = 0;
+    s32 substickY = 0;
+    u32 i;
+
+    if (keys == NULL) {
+        return;
+    }
+    for (i = 0; i < sizeof(kButtons) / sizeof(kButtons[0]); i++) {
+        if (keys[kButtons[i].key]) {
+            buttons |= kButtons[i].button;
+        }
+    }
+    stickX = (keys[SDL_SCANCODE_RIGHT] ? 100 : 0) - (keys[SDL_SCANCODE_LEFT] ? 100 : 0);
+    stickY = (keys[SDL_SCANCODE_UP] ? 100 : 0) - (keys[SDL_SCANCODE_DOWN] ? 100 : 0);
+    substickX = (keys[SDL_SCANCODE_L] ? 100 : 0) - (keys[SDL_SCANCODE_J] ? 100 : 0);
+    substickY = (keys[SDL_SCANCODE_I] ? 100 : 0) - (keys[SDL_SCANCODE_K] ? 100 : 0);
+    if (buttons == 0 && stickX == 0 && stickY == 0 && substickX == 0 && substickY == 0) {
+        return;
+    }
+    if (pad->err == PAD_ERR_NO_CONTROLLER) {
+        memset(pad, 0, sizeof(*pad));
+    }
+    pad->button |= buttons;
+    if (buttons & PAD_TRIGGER_L) {
+        pad->triggerLeft = 255;
+    }
+    if (buttons & PAD_TRIGGER_R) {
+        pad->triggerRight = 255;
+    }
+    if (stickX != 0 || stickY != 0) {
+        pad->stickX = (s8) stickX;
+        pad->stickY = (s8) stickY;
+    }
+    if (substickX != 0 || substickY != 0) {
+        pad->substickX = (s8) substickX;
+        pad->substickY = (s8) substickY;
+    }
+}
+
 u32 __wrap_PADRead(PADStatus *status) {
     static int sButtons = -1;
     static u32 sReads;
     u32 result = __real_PADRead(status);
+
+    ReadKeyboard(&status[0]);
 
     if (sButtons < 0) {
         sButtons = PortAutopressButtons();

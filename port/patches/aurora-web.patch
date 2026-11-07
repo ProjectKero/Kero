@@ -123,6 +123,29 @@ index 895ba49..197ffad 100644
    u32 i;
  
    std::memset(&sGXData, 0, sizeof(sGXData));
+diff --git a/lib/gfx/clear.cpp b/lib/gfx/clear.cpp
+index 8b224f7..9e6c129 100644
+--- a/lib/gfx/clear.cpp
++++ b/lib/gfx/clear.cpp
+@@ -1,3 +1,4 @@
++#include <algorithm>
+ #include "clear.hpp"
+ 
+ #include "encoding.hpp"
+@@ -146,7 +147,12 @@ void render(const DrawData& data, const wgpu::RenderPassEncoder& pass, const wgp
+   pass.SetBlendConstant(&data.color);
+   pass.SetViewport(0.f, 0.f, static_cast<float>(targetSize.width), static_cast<float>(targetSize.height), data.depth,
+                    data.depth);
+-  pass.SetScissorRect(data.rect.x, data.rect.y, data.rect.width, data.rect.height);
++  // The rect can come from a framebuffer size the target hasn't caught up with yet (a resize).
++  const auto x = std::min(static_cast<uint32_t>(data.rect.x), targetSize.width);
++  const auto y = std::min(static_cast<uint32_t>(data.rect.y), targetSize.height);
++  const auto w = std::min(static_cast<uint32_t>(data.rect.width), targetSize.width - x);
++  const auto h = std::min(static_cast<uint32_t>(data.rect.height), targetSize.height - y);
++  pass.SetScissorRect(x, y, w, h);
+   pass.Draw(3);
+ }
+ } // namespace aurora::gfx::clear
 diff --git a/lib/gfx/frame.cpp b/lib/gfx/frame.cpp
 index 82e25ea..40733e1 100644
 --- a/lib/gfx/frame.cpp
@@ -203,7 +226,7 @@ index 46a9903..a13954c 100644
    rebuild_pipeline_cache();
    if (!g_pipelineCacheBroken && loadedCount > 0) {
 diff --git a/lib/gfx/present_target.cpp b/lib/gfx/present_target.cpp
-index 672fb8f..02d94a6 100644
+index 672fb8f..307cbbb 100644
 --- a/lib/gfx/present_target.cpp
 +++ b/lib/gfx/present_target.cpp
 @@ -50,6 +50,21 @@ struct TargetState {
@@ -252,7 +275,44 @@ index 672fb8f..02d94a6 100644
      return InvalidPresentTarget;
    }
  
-@@ -451,7 +468,11 @@ void submit(const Request& request) {
+@@ -385,6 +402,10 @@ void submit(const Request& request) {
+   }
+ 
+   auto view = surfaceTexture.texture.CreateView();
++  // On the web the canvas's own size can lag the configured size during a resize, so clip to the
++  // texture actually acquired.
++  const auto texWidth = surfaceTexture.texture.GetWidth();
++  const auto texHeight = surfaceTexture.texture.GetHeight();
+   const auto encoderLabel = target.label + " encoder";
+   const wgpu::CommandEncoderDescriptor encoderDesc{
+       .label = encoderLabel.c_str(),
+@@ -404,10 +425,10 @@ void submit(const Request& request) {
+   auto pass = encoder.BeginRenderPass(&passDesc);
+   const auto& viewport = request.viewport;
+   pass.SetViewport(viewport.left, viewport.top, viewport.width, viewport.height, 0.f, 1.f);
+-  const auto x = scissor_coord(std::floor(viewport.left), width);
+-  const auto y = scissor_coord(std::floor(viewport.top), height);
+-  pass.SetScissorRect(x, y, scissor_coord(std::ceil(viewport.left + viewport.width), width) - x,
+-                      scissor_coord(std::ceil(viewport.top + viewport.height), height) - y);
++  const auto x = scissor_coord(std::floor(viewport.left), texWidth);
++  const auto y = scissor_coord(std::floor(viewport.top), texHeight);
++  pass.SetScissorRect(x, y, scissor_coord(std::ceil(viewport.left + viewport.width), texWidth) - x,
++                      scissor_coord(std::ceil(viewport.top + viewport.height), texHeight) - y);
+ 
+   pass.SetPipeline(webgpu::copy_pipeline(snapshot.format));
+   pass.SetBindGroup(0, request.rmlBindGroup && !request.rmlOverlay ? request.rmlBindGroup
+@@ -433,8 +454,8 @@ void submit(const Request& request) {
+         .timestampWrites = webgpu::gpu_prof::pass_writes("ImGui"),
+     };
+     const auto imguiPass = encoder.BeginRenderPass(&imguiPassDesc);
+-    imguiPass.SetViewport(0.f, 0.f, static_cast<float>(width), static_cast<float>(height), 0.f, 1.f);
+-    imguiPass.SetScissorRect(0, 0, width, height);
++    imguiPass.SetViewport(0.f, 0.f, static_cast<float>(texWidth), static_cast<float>(texHeight), 0.f, 1.f);
++    imguiPass.SetScissorRect(0, 0, texWidth, texHeight);
+     imgui::render(imguiPass, request.imguiDrawData);
+     imguiPass.End();
+   }
+@@ -451,7 +472,11 @@ void submit(const Request& request) {
    wgpu::ConvertibleStatus status = wgpu::Status::Error;
    {
      ZoneScopedN("Present");
