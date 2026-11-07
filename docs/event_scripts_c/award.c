@@ -1621,8 +1621,8 @@ sub_027BC(arg0, arg1) {
     while (GetActorAnimIndex(arg0) != arg1) {
         Wait(1);
     }
-    SetModelPendingAnim(arg0, 5);
-    while (GetActorAnimIndex(arg0) != 5) {
+    SetModelPendingAnim(arg0, AWARD_SLUGGY_ANIM_STAND_N);
+    while (GetActorAnimIndex(arg0) != AWARD_SLUGGY_ANIM_STAND_N) {
         Wait(1);
     }
     return;
@@ -1637,7 +1637,7 @@ event_0(arg0, arg1) {
     SetCameraFov(35.0f);
     SetCameraEye(0, 1.2f, -16.5f);
     local_4 = GetResultsCharacterPart(0, 0);
-    SwitchAnimAndLoop(local_4, 5);
+    SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_STAND_N);
     local_3 = 1;
     local_17 = 0;
     do {
@@ -1672,11 +1672,11 @@ event_0(arg0, arg1) {
         while (!GetResultsValue(1)) {
             Wait(1);
         }
-        SwitchAnimAndLoop(local_4, 6);
-        SetModelPendingAnim(local_4, 7);
+        SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+        SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
         PlayUISoundAndShowLocalizedMessage(25, 55, 56, 57, 58, 59);
         Wait(30);
-        sub_027BC(local_4, 8);
+        sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
         Wait(30);
         PlayUISoundAndShowLocalizedMessage(39, 60, 61, 62, 63, 64);
         Wait(60);
@@ -1690,11 +1690,11 @@ event_0(arg0, arg1) {
         Wait(90);
         local_3 = GetResultsValue(3);
         if (local_3 < 0) {
-            SwitchAnimAndLoop(local_4, 12);
-            SetModelPendingAnim(local_4, 13);
+            SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_DRAW_IN);
+            SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_DRAW);
             PlayUISoundAndShowLocalizedMessage(32, 66, 67, 68, 69, 70);
             Wait(120);
-            sub_027BC(local_4, 14);
+            sub_027BC(local_4, AWARD_SLUGGY_ANIM_DRAW_OUT);
         } else {
             PlayUISoundAndShowLocalizedMessage(33, 71, 72, 73, 74, 75);
             Wait(90);
@@ -1705,98 +1705,98 @@ event_0(arg0, arg1) {
             Wait(1);
             AssignResultsPlaceBanners(1);
             if (local_3 == 0) {
-                SwitchAnimAndLoop(local_4, 6);
-                SetModelPendingAnim(local_4, 7);
+                SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+                SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
             } else {
-                SwitchAnimAndLoop(local_4, 9);
-                SetModelPendingAnim(local_4, 10);
+                SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
+                SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT);
             }
             local_7 = GetResultsCharacterPart(local_3 + 1, 0);
             local_10 = 0;
             local_14 = GetModelKind(local_7);
             switch (local_14) {
             case 0:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_015D3, local_7, local_10);
                 break;
             case 1:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01A47, local_7, local_10);
                 break;
             case 2:
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_0204B, local_7, local_10);
                 break;
             case 3:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01705, local_7, local_10);
                 break;
             case 4:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_018A6, local_7, local_10);
                 break;
             case 7:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01B94, local_7, local_10);
                 break;
             case 8:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01C78, local_7, local_10);
                 break;
             case 5:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01D5C, local_7, local_10);
                 break;
             case 6:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01EA2, local_7, local_10);
                 break;
             case 9:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_020CC, local_7, local_10);
                 break;
             case 10:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_021AC, local_3 + 1, local_10);
                 break;
             case 15:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_10 + 126, 100);
                 break;
             case 16:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_10 + 126, 100);
                 break;
             case 13:
                 PlayUISound(local_10 + 104);
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 break;
             case 14:
                 PlayUISound(local_10 + 104);
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 break;
             case 11:
                 PlayUISound(local_10 + 116);
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 break;
             case 12:
                 PlayUISound(local_10 + 116);
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 break;
             case 17:
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_02484, local_7, local_10);
                 break;
             case 18:
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_02592, local_7, local_10);
                 break;
             case 19:
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_0268B, local_7, local_10);
                 break;
             }
-            SetModelPendingAnim(local_7, 0);
+            SetModelPendingAnim(local_7, AWARD_ANIM_STAND);
             Wait(30);
             local_12 = GetResultsCharacterPart((local_3 == 0) + 1, 0);
             if (local_3 == 0) {
@@ -1808,111 +1808,111 @@ event_0(arg0, arg1) {
             local_16 = GetModelKind(local_12);
             switch (local_16) {
             case 0:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01693, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 1:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01B46, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 2:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02093, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 3:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01858, local_12, local_10);
-                SetModelPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
             case 4:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_019F9, local_12, local_10);
-                SetModelPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
             case 7:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01C3F, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 8:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01D23, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 5:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01E54, local_12, local_10);
-                SetModelPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
             case 6:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01F9A, local_12, local_10);
-                SetModelPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
             case 9:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02177, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 10:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_0237D, (local_3 == 0) + 1, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 15:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartSfx(local_10 + 129, 100);
-                SetModelPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
             case 16:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartSfx(local_10 + 129, 100);
-                SetModelPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
             case 13:
                 PlayUISound(local_10 + 107);
-                SwitchAnimAndLoop(local_12, 3);
-                SetModelPendingAnim(local_12, 5);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
+                SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
             case 14:
                 PlayUISound(local_10 + 107);
-                SwitchAnimAndLoop(local_12, 3);
-                SetModelPendingAnim(local_12, 5);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
+                SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
             case 11:
                 PlayUISound(local_10 + 117);
-                SwitchAnimAndLoop(local_12, 3);
-                SetModelPendingAnim(local_12, 5);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
+                SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
             case 12:
                 PlayUISound(local_10 + 117);
-                SwitchAnimAndLoop(local_12, 3);
-                SetModelPendingAnim(local_12, 5);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
+                SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
             case 17:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_0250B, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 18:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02604, local_12, local_10);
-                SetModelPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
             case 19:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_026FD, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             }
             Wait(120);
             if (local_3 == 0) {
-                sub_027BC(local_4, 8);
+                sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
             } else {
-                sub_027BC(local_4, 11);
+                sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
             }
         }
         SetAmbientSoundChannelVolume(127, 1000);
@@ -1931,11 +1931,11 @@ event_0(arg0, arg1) {
         while (!GetResultsValue(1)) {
             Wait(1);
         }
-        SwitchAnimAndLoop(local_4, 6);
-        SetModelPendingAnim(local_4, 7);
+        SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+        SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
         PlayUISoundAndShowLocalizedMessage(25, 84, 56, 57, 58, 59);
         Wait(30);
-        sub_027BC(local_4, 8);
+        sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
         Wait(30);
         PlayUISoundAndShowLocalizedMessage(26, 85, 86, 87, 88, 89);
         local_5 = GetResultsCharacterPart(6, 0);
@@ -1952,18 +1952,18 @@ event_0(arg0, arg1) {
         PlayUISoundAndShowLocalizedMessage(27, 90, 91, 92, 93, 94);
         CreateResultsWidget(224, 80, 30, 2);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
-        SwitchAnimAndLoop(local_4, 6);
-        SetModelPendingAnim(local_4, 7);
+        SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+        SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
         SetResultsWidgetText(1, 0, GetScriptResourceEntry(1, local_3 + GetLanguage() * 5));
         Wait(60);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
-        sub_027BC(local_4, 8);
+        sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
         PlayUISoundAndShowLocalizedMessage(28, 95, 96, 97, 98, 99);
         Wait(60);
         PlayUISoundAndShowLocalizedMessage(29, 100, 101, 102, 103, 104);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
-        SwitchAnimAndLoop(local_4, 9);
-        SetModelPendingAnim(local_4, 10);
+        SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
+        SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT);
         local_18 = GetLanguage();
         switch (local_18) {
         case 1:
@@ -1984,24 +1984,24 @@ event_0(arg0, arg1) {
         }
         Wait(60);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
-        sub_027BC(local_4, 11);
+        sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
         PlayUISoundAndShowLocalizedMessage(30, 105, 106, 107, 108, 109);
         Wait(60);
         SetActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         FreeResultsWidget();
         SetResultsPhase(4);
         if (local_6 == 0) {
-            SwitchAnimAndLoop(local_4, 6);
-            SetModelPendingAnim(local_4, 7);
+            SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+            SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
         } else {
-            SwitchAnimAndLoop(local_4, 9);
-            SetModelPendingAnim(local_4, 10);
+            SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
+            SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT);
         }
         PlayUISoundAndShowLocalizedMessage(31, 110, 111, 112, 113, 114);
         Wait(10);
         local_7 = GetResultsCharacterPart(local_6 + 1, 0);
-        SwitchAnimAndLoop(local_7, 2);
-        SetModelPendingAnim(local_7, 0);
+        SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
+        SetModelPendingAnim(local_7, AWARD_ANIM_STAND);
         local_14 = GetModelKind(local_7);
         local_10 = 0;
         switch (local_14) {
@@ -2070,17 +2070,17 @@ event_0(arg0, arg1) {
         PlayUISound(62);
         Wait(50);
         if (local_6 == 0) {
-            sub_027BC(local_4, 8);
+            sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
         } else {
-            sub_027BC(local_4, 11);
+            sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
         }
         local_3 = GetResultsValue(3);
         if (local_3 < 0) {
-            SwitchAnimAndLoop(local_4, 12);
-            SetModelPendingAnim(local_4, 13);
+            SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_DRAW_IN);
+            SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_DRAW);
             PlayUISoundAndShowLocalizedMessage(32, 66, 67, 68, 69, 70);
             Wait(120);
-            sub_027BC(local_4, 14);
+            sub_027BC(local_4, AWARD_SLUGGY_ANIM_DRAW_OUT);
         } else {
             PlayUISoundAndShowLocalizedMessage(33, 71, 72, 73, 74, 75);
             Wait(90);
@@ -2091,98 +2091,98 @@ event_0(arg0, arg1) {
             Wait(1);
             AssignResultsPlaceBanners(1);
             if (local_3 == 0) {
-                SwitchAnimAndLoop(local_4, 6);
-                SetModelPendingAnim(local_4, 7);
+                SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+                SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
             } else {
-                SwitchAnimAndLoop(local_4, 9);
-                SetModelPendingAnim(local_4, 10);
+                SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
+                SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT);
             }
             local_7 = GetResultsCharacterPart(g[0], 0);
             local_14 = GetModelKind(local_7);
             local_10 = 0;
             switch (local_14) {
             case 0:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_015D3, local_7, local_10);
                 break;
             case 1:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01A47, local_7, local_10);
                 break;
             case 2:
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_0204B, local_7, local_10);
                 break;
             case 3:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01705, local_7, local_10);
                 break;
             case 4:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_018A6, local_7, local_10);
                 break;
             case 7:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01B94, local_7, local_10);
                 break;
             case 8:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01C78, local_7, local_10);
                 break;
             case 5:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01D5C, local_7, local_10);
                 break;
             case 6:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01EA2, local_7, local_10);
                 break;
             case 9:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_020CC, local_7, local_10);
                 break;
             case 10:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_021AC, local_3 + 1, local_10);
                 break;
             case 15:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_10 + 126, 100);
                 break;
             case 16:
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_10 + 126, 100);
                 break;
             case 13:
                 PlayUISound(local_10 + 104);
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 break;
             case 14:
                 PlayUISound(local_10 + 104);
-                SwitchAnimAndLoop(local_7, 1);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 break;
             case 11:
                 PlayUISound(local_10 + 116);
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 break;
             case 12:
                 PlayUISound(local_10 + 116);
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 break;
             case 17:
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_02484, local_7, local_10);
                 break;
             case 18:
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_02592, local_7, local_10);
                 break;
             case 19:
-                SwitchAnimAndLoop(local_7, 2);
+                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_0268B, local_7, local_10);
                 break;
             }
-            SetModelPendingAnim(local_7, 0);
+            SetModelPendingAnim(local_7, AWARD_ANIM_STAND);
             Wait(30);
             if (GetResultsValue(0) == 2) {
                 local_12 = GetResultsCharacterPart(g_aimDistance, 0);
@@ -2197,111 +2197,111 @@ event_0(arg0, arg1) {
             local_16 = GetModelKind(local_12);
             switch (local_16) {
             case 0:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01693, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 1:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01B46, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 2:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02093, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 3:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01858, local_12, local_10);
                 SetModelPendingAnim(local_12, 5);
                 break;
             case 4:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_019F9, local_12, local_10);
                 SetModelPendingAnim(local_12, 5);
                 break;
             case 7:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01C3F, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 8:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01D23, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 5:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01E54, local_12, local_10);
                 SetModelPendingAnim(local_12, 5);
                 break;
             case 6:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01F9A, local_12, local_10);
                 SetModelPendingAnim(local_12, 5);
                 break;
             case 9:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02177, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 10:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_0237D, (local_3 == 0) + 1, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 15:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartSfx(local_10 + 129, 100);
                 SetModelPendingAnim(local_12, 5);
                 break;
             case 16:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartSfx(local_10 + 129, 100);
                 SetModelPendingAnim(local_12, 5);
                 break;
             case 13:
                 PlayUISound(local_10 + 107);
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, 5);
                 break;
             case 14:
                 PlayUISound(local_10 + 107);
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, 5);
                 break;
             case 11:
                 PlayUISound(local_10 + 117);
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, 5);
                 break;
             case 12:
                 PlayUISound(local_10 + 117);
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, 5);
                 break;
             case 17:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_0250B, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             case 18:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02604, local_12, local_10);
                 SetModelPendingAnim(local_12, 5);
                 break;
             case 19:
-                SwitchAnimAndLoop(local_12, 3);
+                SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_026FD, local_12, local_10);
-                SetModelPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
             }
             Wait(120);
             if (local_3 == 0) {
-                sub_027BC(local_4, 8);
+                sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
             } else {
-                sub_027BC(local_4, 11);
+                sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
             }
             AssignResultsPlaceBanners(0);
         }
@@ -2319,10 +2319,10 @@ event_0(arg0, arg1) {
                 SetResultsPhase(5);
                 local_11 = 1;
             }
-            SwitchAnimAndLoop(local_4, 12);
-            SetModelPendingAnim(local_4, 13);
+            SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_DRAW_IN);
+            SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_DRAW);
             Wait(60);
-            sub_027BC(local_4, 14);
+            sub_027BC(local_4, AWARD_SLUGGY_ANIM_DRAW_OUT);
             if (local_3 < 0) {
                 PlayUISoundAndShowLocalizedMessage(38, 130, 131, 132, 133, 134);
             } else {
@@ -2392,11 +2392,11 @@ sub_03F9B() {
     SetCameraEye(-5.5232f, 0.8905f, -14.014f);
     SetCameraAxisAngle(0, 0, 0, 0);
     SetCameraFov(15.5f);
-    SwitchAnimAndLoop(local_3, 32768);
-    SetModelPendingAnim(local_3, 32769);
+    SwitchAnimAndLoop(local_3, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(local_3, ANIM_INDEX_SECOND_SKELETON | 1);
     StartScript(script_01581, local_3, 0);
-    SwitchAnimAndLoop(local_4, 32768);
-    SetModelPendingAnim(local_4, 32769);
+    SwitchAnimAndLoop(local_4, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(local_4, ANIM_INDEX_SECOND_SKELETON | 1);
     SetShapePrimitiveTexture(local_4, 5, 1, 1);
     SwitchAnimAndLoop(local_5, 0);
     SetModelPendingAnim(local_5, 1);
@@ -2419,8 +2419,8 @@ L0412B:
     } while (local_6 + 2 == 0);
     if (local_6 == 0) {
         if (TrySpendResultsMoney(800)) {
-            SwitchAnimAndHold(local_3, 32770);
-            SwitchAnimAndHold(local_4, 32770);
+            SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 2);
+            SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 2);
             SwitchAnimAndHold(local_5, 2);
             AddItemToInventory(17);
             PlayUISoundAndShowLocalizedMessage(40, 152, 153, 154, 155, 156);
@@ -2436,8 +2436,8 @@ L0412B:
         PlayStreamTrackAndShowLocalizedMessage(0, 167, 168, 169, 170, 171);
     } else if (local_6 == 1) {
         PlayUISoundAndShowLocalizedMessage(41, 172, 173, 174, 175, 176);
-        SwitchAnimAndHold(local_3, 32771);
-        SwitchAnimAndHold(local_4, 32771);
+        SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 3);
+        SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 3);
         SwitchAnimAndHold(local_5, 3);
         Wait(60);
         PlayUISoundAndShowLocalizedMessage(43, 177, 178, 179, 180, 181);
@@ -2474,11 +2474,11 @@ sub_04274() {
     SetCameraEye(-5.5232f, 0.8905f, -14.014f);
     SetCameraAxisAngle(-1.0f, 0, 0, 0.025f);
     SetCameraFov(15.5f);
-    SwitchAnimAndLoop(local_3, 32768);
-    SetModelPendingAnim(local_3, 32769);
+    SwitchAnimAndLoop(local_3, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(local_3, ANIM_INDEX_SECOND_SKELETON | 1);
     StartScript(script_01581, local_3, 0);
-    SwitchAnimAndLoop(local_4, 32768);
-    SetModelPendingAnim(local_4, 32769);
+    SwitchAnimAndLoop(local_4, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(local_4, ANIM_INDEX_SECOND_SKELETON | 1);
     SwitchAnimAndLoop(local_5, 0);
     SetModelPendingAnim(local_5, 1);
     PreloadMusicTrack(47);
@@ -2497,8 +2497,8 @@ L043CF:
     if (local_6 == 0) {
         if (TrySpendResultsMoney(1200)) {
             AddItemToInventory(5);
-            SwitchAnimAndHold(local_3, 32770);
-            SwitchAnimAndHold(local_4, 32770);
+            SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 2);
+            SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 2);
             SwitchAnimAndHold(local_5, 2);
             PlayUISoundAndShowLocalizedMessage(40, 192, 193, 194, 155, 156);
             Wait(60);
@@ -2511,8 +2511,8 @@ L043CF:
     } else if (local_6 == 1) {
         AddItemToInventory(5);
         PlayUISoundAndShowLocalizedMessage(41, 172, 202, 174, 203, 176);
-        SwitchAnimAndHold(local_3, 32771);
-        SwitchAnimAndHold(local_4, 32771);
+        SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 3);
+        SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 3);
         SwitchAnimAndHold(local_5, 3);
         Wait(60);
         PlayUISoundAndShowLocalizedMessage(45, 204, 205, 206, 207, 208);
@@ -2552,11 +2552,11 @@ sub_04511() {
     SetCameraEye(-5.4072f, 0.9905f, -14.514f);
     SetCameraAxisAngle(0, 0, 0, 0);
     SetCameraFov(15.5f);
-    SwitchAnimAndLoop(local_3, 32768);
-    SetModelPendingAnim(local_3, 32769);
+    SwitchAnimAndLoop(local_3, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(local_3, ANIM_INDEX_SECOND_SKELETON | 1);
     StartScript(script_01581, local_3, 0);
-    SwitchAnimAndLoop(local_4, 32768);
-    SetModelPendingAnim(local_4, 32769);
+    SwitchAnimAndLoop(local_4, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(local_4, ANIM_INDEX_SECOND_SKELETON | 1);
     SwitchAnimAndLoop(local_5, 0);
     SetModelPendingAnim(local_5, 1);
     PreloadMusicTrack(60);
@@ -2575,8 +2575,8 @@ L04677:
     if (local_6 == 0) {
         if (TrySpendResultsMoney(1600)) {
             AddItemToInventory(16);
-            SwitchAnimAndHold(local_3, 32770);
-            SwitchAnimAndHold(local_4, 32770);
+            SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 2);
+            SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 2);
             SwitchAnimAndHold(local_5, 2);
             PlayUISoundAndShowLocalizedMessage(40, 224, 225, 226, 155, 156);
             Wait(73);
@@ -2588,8 +2588,8 @@ L04677:
         PlayStreamTrackAndShowLocalizedMessage(0, 232, 168, 169, 170, 233);
     } else if (local_6 == 1) {
         PlayUISoundAndShowLocalizedMessage(41, 172, 234, 174, 235, 176);
-        SwitchAnimAndHold(local_3, 32771);
-        SwitchAnimAndHold(local_4, 32771);
+        SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 3);
+        SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 3);
         SwitchAnimAndHold(local_5, 3);
         Wait(73);
         PlayUISoundAndShowLocalizedMessage(48, 236, 237, 238, 239, 240);

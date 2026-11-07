@@ -168,4 +168,39 @@ typedef enum ShopHandAnim {
     SHOP_HAND_ANIM_PUSH = 3     /* push1 */
 } ShopHandAnim;
 
+/* The characters on the results screens (a_*.msf). A few add a sixth,
+ * *_bad_loop. */
+typedef enum AwardAnim {
+    AWARD_ANIM_STAND = 0,      /* *_stand */
+    AWARD_ANIM_VERY_HAPPY = 1, /* *_veryhappy */
+    AWARD_ANIM_HAPPY = 2,      /* *_happy */
+    AWARD_ANIM_BAD = 3,        /* *_bad */
+    AWARD_ANIM_VERY_BAD = 4,   /* *_verybad */
+    AWARD_ANIM_BAD_LOOP = 5    /* *_bad_loop */
+} AwardAnim;
+
+/* Sluggy as the results screens' referee (a_nulp.msf): the award set,
+ * then calling the winner. */
+typedef enum AwardSluggyAnim {
+    AWARD_SLUGGY_ANIM_STAND = 0,           /* re_stand */
+    AWARD_SLUGGY_ANIM_VERY_HAPPY = 1,      /* re_veryhappy */
+    AWARD_SLUGGY_ANIM_HAPPY = 2,           /* re_happy */
+    AWARD_SLUGGY_ANIM_BAD = 3,             /* re_bad */
+    AWARD_SLUGGY_ANIM_VERY_BAD = 4,        /* re_verybad */
+    AWARD_SLUGGY_ANIM_STAND_N = 5,         /* re_stand_n */
+    AWARD_SLUGGY_ANIM_WIN_RIGHT_IN = 6,    /* re_stand_win_R */
+    AWARD_SLUGGY_ANIM_WIN_RIGHT = 7,       /* re_win_R_loop */
+    AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT = 8,   /* re_win_R_stand */
+    AWARD_SLUGGY_ANIM_WIN_LEFT_IN = 9,     /* re_stand_win_L */
+    AWARD_SLUGGY_ANIM_WIN_LEFT = 10,       /* re_win_L_loop */
+    AWARD_SLUGGY_ANIM_WIN_LEFT_OUT = 11,   /* re_win_L_stand */
+    AWARD_SLUGGY_ANIM_DRAW_IN = 12,        /* re_stand_draw */
+    AWARD_SLUGGY_ANIM_DRAW = 13,           /* re_draw_loop */
+    AWARD_SLUGGY_ANIM_DRAW_OUT = 14,       /* re_draw_stand */
+    AWARD_SLUGGY_ANIM_HIDE_IN = 15,        /* re_hide_stand */
+    AWARD_SLUGGY_ANIM_HIDE_IN_LOOP = 16,   /* re_hide_stand_loop */
+    AWARD_SLUGGY_ANIM_HIDE = 17,           /* re_hide_loop */
+    AWARD_SLUGGY_ANIM_HIDE_OUT = 18        /* re_hide_loop_stand */
+} AwardSluggyAnim;
+
 #endif

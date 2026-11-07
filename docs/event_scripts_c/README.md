@@ -24,6 +24,14 @@ into C-like code:
   `SetTaskFlags` / `ClearTaskFlags` print by name, read from the
   `ACTOR_FLAG_*` / `PARTICLE_TASK_*` defines in the headers; a bit with no
   define prints in hex.
+- Animation channels print by name (the enums in `include/game/ModelAnim.h`,
+  from the models' own animation tables) where the script shows which model
+  the actor is: `ActiveFrog()` is a frog, `ActivePlayerCharacter()` and
+  `ActivePlayerGimmickN()` a course character, `GetResultsCharacterPart(0, 0)`
+  the results screens' referee (Sluggy) and the other parts the players. This
+  covers the animation natives, subroutines that only pass a channel on, and
+  locals that only hold channels. `ANIM_INDEX_SECOND_SKELETON | N` is channel N
+  of the demo archive's skeleton.
 - `local_N` are frame slots. `g_name` / `g[N]` are the scene's script
   globals (`KeroVM.globals`, refs of 0x1000 and up); the 16
   the stage AI uses are named (`SCRIPT_GLOBALS` in the tool). Native code

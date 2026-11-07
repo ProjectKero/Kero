@@ -3050,7 +3050,7 @@ sub_05452() {
     local_8 = PlayerScore(local_9);
     local_5 = ActivePlayerStrokeIndex();
     if (local_5 == 0) {
-        local_14 = 8;
+        local_14 = CHARACTER_ANIM_VERY_HAPPY;
     } else {
         local_10 = PlayerCount();
         while (local_2 < local_10) {
@@ -3069,17 +3069,17 @@ sub_05452() {
             local_2 += 1;
         }
         if (local_10 - 1 == local_4) {
-            local_14 = 9;
+            local_14 = CHARACTER_ANIM_GOOD;
         } else if (local_3 == 2) {
-            local_14 = 9;
+            local_14 = CHARACTER_ANIM_GOOD;
         } else if (local_3 == 1) {
             if (local_17 == 0 || local_17 == 13 || local_17 == 14) {
-                local_14 = 11;
+                local_14 = CHARACTER_ANIM_VERY_BAD;
             } else {
-                local_14 = 10;
+                local_14 = CHARACTER_ANIM_BAD;
             }
         } else if (local_3 == 0) {
-            local_14 = 7;
+            local_14 = CHARACTER_ANIM_HAPPY;
         }
     }
     ClearActorFlags(local_7, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
@@ -3142,7 +3142,7 @@ sub_05452() {
         SetActorShapeHidden(local_7, 6, 0);
     }
     local_6 = 0;
-    if (local_14 == 8) {
+    if (local_14 == CHARACTER_ANIM_VERY_HAPPY) {
         switch (local_17) {
         case 0:
             StartScript(script_03184, local_7, local_6);
@@ -3211,7 +3211,7 @@ sub_05452() {
             StartScript(script_04052, local_7, local_6);
             break;
         }
-    } else if (local_14 == 7) {
+    } else if (local_14 == CHARACTER_ANIM_HAPPY) {
         switch (local_17) {
         case 0:
             StartScript(script_031BD, local_7, local_6);
@@ -3280,7 +3280,7 @@ sub_05452() {
             StartScript(script_04092, local_7, local_6);
             break;
         }
-    } else if (local_14 == 9) {
+    } else if (local_14 == CHARACTER_ANIM_GOOD) {
         switch (local_17) {
         case 0:
             StartScript(script_0320B, local_7, local_6);
@@ -3349,7 +3349,7 @@ sub_05452() {
             StartScript(script_040BD, local_7, local_6);
             break;
         }
-    } else if (local_14 == 10) {
+    } else if (local_14 == CHARACTER_ANIM_BAD) {
         switch (local_17) {
         case 0:
             StartScript(script_03244, local_7, local_6);
