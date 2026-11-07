@@ -19,3 +19,8 @@ bool __wrap_sndPushGroup(void *prj_data, SND_GROUPID gid, void *samples, void *s
     }
     return false;
 }
+
+/* No group was pushed, so there is none to pop. */
+bool __wrap_sndPopGroup(void) {
+    return true;
+}

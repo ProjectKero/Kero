@@ -51,7 +51,18 @@ void PortIdleTick(void) {
     if (sPreRetrace != NULL) {
         sPreRetrace(sRetraceCount + 1);
     }
-    WaitAnimationFrame();
+    /* ?turbo=N runs N retraces per browser frame. */
+    static s32 sTurbo;
+
+    if (sTurbo == 0) {
+        sTurbo = (s32) PortQueryNumber("turbo", 1.0);
+        if (sTurbo < 1) {
+            sTurbo = 1;
+        }
+    }
+    if (sRetraceCount % sTurbo == 0) {
+        WaitAnimationFrame();
+    }
     sRetraceCount++;
     if (sRetraceCount % 120 == 0) {
         const AuroraStats *stats = aurora_get_stats();

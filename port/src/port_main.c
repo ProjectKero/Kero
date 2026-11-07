@@ -31,6 +31,7 @@ int aurora_main(int argc, char *argv[]) {
     };
 
     aurora_initialize(argc, argv, &config);
+    PortInitOptions();
     PortInitThreads();
     PortBeginFrame();
     kero_main();

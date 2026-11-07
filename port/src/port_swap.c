@@ -1,10 +1,14 @@
 /* Converts the game's big-endian data files to native byte order after
  * they are loaded. Each function handles one file format, in place. */
 #include <dolphin/types.h>
+#include <stddef.h>
 
 #include "game/DrawItemList.h"
 #include "game/Font.h"
 #include "game/LoadPoolNodeTree.h"
+#include "game/ModelKeyLookup.h"
+#include "game/AnimSkeleton.h"
+#include "game/AttachPoint.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/ShapeRecord.h"
 #include "game/TexBindingCache.h"
@@ -15,6 +19,11 @@ static inline u32 Swap32(u32 v) { return __builtin_bswap32(v); }
 
 #define SWAP16(field) ((field) = Swap16(field))
 #define SWAP32(field) ((field) = Swap32(field))
+
+/* Swaps `count` consecutive 16-bit or 32-bit values starting at `first`
+ * (a field, an array, or a run of same-sized fields). */
+#define SWAP16_ARRAY(first, count) SwapWords16((first), (count))
+#define SWAP32_ARRAY(first, count) SwapWords32((first), (count))
 
 /* Swaps `count` 16-bit or 32-bit words starting at `p`. */
 static void SwapWords16(void *p, u32 count) {
@@ -36,7 +45,7 @@ static void SwapWords32(void *p, u32 count) {
 }
 
 static inline void SwapVec(Vec *v) {
-    SwapWords32(v, 3);
+    SWAP32_ARRAY(v, 3);
 }
 
 void PortSwapTexImageDesc(TexImageDesc *image) {
@@ -91,11 +100,11 @@ static DrawItemListDesc *SwapDrawItemListDesc(DrawItemListDesc *desc) {
     DrawItemRecord *item = &desc->item;
     s32 i;
 
-    SwapWords32(desc, 0x1C / 4); /* colors, transparency: all words */
+    SWAP32_ARRAY(desc, 0x1C / 4); /* colors, transparency: all words */
     SWAP16(desc->flags);
     for (i = 0; i < desc->itemCount; i++, item++) {
         SWAP16(item->texIndex);
-        SwapWords32(&item->lodBias, 5);
+        SWAP32_ARRAY(&item->lodBias, 5);
     }
     return (DrawItemListDesc *) item;
 }
@@ -111,7 +120,7 @@ static void SwapPoolNodeInitRecord(PoolNodeInitRecord *record) {
     SWAP16(record->flags);
     SWAP16(record->eventIndex);
     SWAP16(record->actorSlot);
-    SwapWords32(&record->pos, 15);
+    SWAP32_ARRAY(&record->pos, 15);
 }
 
 /* Each vertex is a position, a normal and its fourth component, an optional
@@ -150,20 +159,22 @@ static void SwapShapePrimitive(ShapePrimitive *prim) {
 
     v = (u8 *) prim->vertices;
     for (i = 0; i < prim->vertexCount; i++, v += stride) {
-        SwapWords32(v, 3);
-        SwapWords16(v + 0xC, 4);
+        SWAP32_ARRAY(v, 3);
+        SWAP16_ARRAY(v + 0xC, 4);
         if (!(flags & SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER)) {
             u32 uvStart = (flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 0x18 : 0x14;
 
-            SwapWords16(v + uvStart, (stride - uvStart) / 2);
+            SWAP16_ARRAY(v + uvStart, (stride - uvStart) / 2);
         }
     }
     end = (u8 *) prim + prim->size;
-    SwapWords16(v, (end - v) / 2);
+    SWAP16_ARRAY(v, (end - v) / 2);
 }
 
-/* A shape and its primitives, or its collision mesh, ending at `end`. */
-static void SwapShapeRecord(ShapeRecord *shape, u8 *end) {
+/* A shape and its primitives, or its collision mesh: the positions, then
+ * either the 16-bit blend streams (skinned) or the face normals, then the
+ * faces, each a 16-bit index count and that many indices. */
+static void SwapShapeRecord(ShapeRecord *shape) {
     SwapVec(&shape->min);
     SWAP16(shape->primitiveCount);
     SwapVec(&shape->max);
@@ -171,19 +182,29 @@ static void SwapShapeRecord(ShapeRecord *shape, u8 *end) {
 
     if (shape->flags & SHAPE_RECORD_COLLISION_MESH) {
         ShapeFaceMesh *mesh = &shape->faceMesh;
-        SkinnedMeshEntry *skinned = &shape->skinnedMesh;
+        u16 blendStreamByteLen;
+        u16 *face;
         u8 *p;
+        s32 i;
 
-        SwapWords16(mesh, 6);
+        SWAP16_ARRAY(mesh, 6);
         SWAP32(*(u32 *) &mesh->next);
-        SwapWords32(mesh->vertices, mesh->vertexCount * 3);
+        SWAP32_ARRAY(mesh->vertices, mesh->vertexCount * 3);
         p = (u8 *) &mesh->vertices[mesh->vertexCount];
-        if (skinned->blendStreamByteLen == 0) {
-            SwapWords32(p, mesh->normalCount * 3);
+        blendStreamByteLen = shape->skinnedMesh.blendStreamByteLen;
+        if (blendStreamByteLen != 0) {
+            SWAP16_ARRAY(p, blendStreamByteLen / 2);
+            p += blendStreamByteLen;
+        } else {
+            SWAP32_ARRAY(p, mesh->normalCount * 3);
             p += mesh->normalCount * sizeof(Vec);
         }
-        /* The blend streams and the faces are 16-bit. */
-        SwapWords16(p, (end - p) / 2);
+        face = (u16 *) p;
+        for (i = 0; i < mesh->faceCount; i++) {
+            SWAP16(*face);
+            SWAP16_ARRAY(face + 1, *face);
+            face += 1 + *face;
+        }
     } else {
         ShapePrimitive *prim = &shape->firstPrimitive;
         s32 i;
@@ -202,12 +223,12 @@ static void SwapShapeSection(u8 *section, s32 count) {
     u8 *shape;
     s32 i;
 
-    SwapWords32(offsets, count + 1);
+    SWAP32_ARRAY(offsets, count + 1);
     shape = section + (((count + 1) * 4 + 0xF) & ~0xF);
     for (i = 0; i < count; i++) {
         u8 *next = shape + (offsets[i + 1] - offsets[i]);
 
-        SwapShapeRecord((ShapeRecord *) shape, next);
+        SwapShapeRecord((ShapeRecord *) shape);
         shape = next;
     }
 }
@@ -223,29 +244,56 @@ static void SwapTexImageChain(TexImageDesc *image, s32 count) {
     }
 }
 
+/* A script resource: either text, left as bytes, or a block of 32-bit
+ * words whose first word is the count of words after it (particle and
+ * light templates, curves, transition scripts), padded to 8 bytes. */
+static void SwapKeroResource(u8 *resource, u32 size) {
+    u32 count;
+
+    if (size < 4) {
+        return;
+    }
+    count = Swap32(*(u32 *) resource);
+    if (count != 0 && 4 + count * 4 <= size && size - (4 + count * 4) < 8) {
+        SWAP32_ARRAY(resource, 1 + count);
+    }
+}
+
 /* A script blob (LoadKeroScripts): the entry count and offsets, the code
  * count and 16-bit codes (padded to a word), a word, then the resource
- * table: offsets from the table's start. The resources themselves are
- * typed by the scripts that use them, so their contents are swapped where
- * they are read. */
+ * table: offsets from the table's start, each resource running to the next
+ * one (the last to the end of the blob). */
 static void SwapKeroScripts(u32 *scripts, u32 size) {
-    u8 *start = (u8 *) scripts;
+    u8 *end = (u8 *) scripts + size;
     u32 count;
     u32 *table;
+    u32 i;
 
     SWAP32(scripts[0]);
     count = scripts[0];
-    SwapWords32(scripts + 1, count);
+    SWAP32_ARRAY(scripts + 1, count);
     scripts += 1 + count;
     SWAP32(scripts[0]);
     count = scripts[0];
-    SwapWords16(scripts + 1, count);
+    /* The pad code that rounds the codes to a whole word is a Return the
+     * last script falls through to, so it is swapped too. */
+    SWAP16_ARRAY(scripts + 1, (count + 1) & ~1);
+    /* The loader skips the codes in whole words counted from the code
+     * count's own word, landing on the last code word; the word after it
+     * is the resource section's size. */
     scripts = (u32 *) ((u8 *) scripts + ((count + 1) / 2) * 4);
-    SwapWords32(scripts, 2);
+    SWAP32(scripts[1]);
     table = scripts + 2;
-    if ((u8 *) table < start + size) {
-        SWAP32(table[0]);
-        SwapWords32(table + 1, table[0] / 4 - 1);
+    if ((u8 *) table >= end) {
+        return;
+    }
+    count = Swap32(table[0]) / 4;
+    SWAP32_ARRAY(table, count);
+    for (i = 0; i < count; i++) {
+        u8 *resource = (u8 *) table + table[i];
+        u8 *next = i + 1 < count ? (u8 *) table + table[i + 1] : end;
+
+        SwapKeroResource(resource, next - resource);
     }
 }
 
@@ -256,21 +304,21 @@ void PortSwapCourseFile(void *raw) {
     u8 *base = raw;
     u32 i;
 
-    SwapWords32(ch, 0x50 / 4);
+    SWAP32_ARRAY(ch, 0x50 / 4);
     SWAP16(ch->startEventId);
-    SwapWords16(ch->slotIds, 5);
+    SWAP16_ARRAY(ch->slotIds, 5);
     SWAP16(ch->ambientTrackSlot2);
     SWAP16(ch->ambientTrackSlot3);
     SWAP16(ch->courseEventId);
     SWAP32(ch->sceneRenderParam);
-    SwapWords32(ch->lights, (0x180 - 0x70) / 4); /* lights, depth, fog, zones */
+    SWAP32_ARRAY(ch->lights, (0x180 - 0x70) / 4); /* lights, depth, fog, zones */
     for (i = 0; i < 24; i++) {
         CourseTemplateEntry *entry = &ch->templates[i];
 
         SWAP16(entry->packedSlot);
         SWAP16(entry->actorFlags);
         SWAP16(entry->actorEventIndex);
-        SwapWords32(&entry->x, 4);
+        SWAP32_ARRAY(&entry->x, 4);
     }
 
     for (i = 0; i < ch->poolNodeInitRecordCount; i++) {
@@ -297,5 +345,81 @@ void PortSwapCourseFile(void *raw) {
 /* An ambient track's header: five words, the last four the offsets of the
  * MusyX project, sample directory, pool and samples. */
 void PortSwapSoundGroupData(void *header) {
-    SwapWords32(header, 5);
+    SWAP32_ARRAY(header, 5);
+}
+
+/* A model (ResourceBlob): textures, texture bindings, a table of shape
+ * offsets and the attach points packed after it. */
+void PortSwapResourceBlob(void *data) {
+    ResourceBlob *blob = data;
+    u8 *base = data;
+    u32 *table;
+    AttachPoint *point;
+    s32 i;
+
+    SWAP32_ARRAY(blob, sizeof(ResourceBlob) / 4);
+    if (blob->texCount != 0) {
+        SwapTexImageChain((TexImageDesc *) (base + blob->texOffset), blob->texCount);
+    }
+    if (blob->bindingCount != 0) {
+        DrawItemListDesc *desc = (DrawItemListDesc *) (base + blob->bindingOffset);
+
+        for (i = 0; i < (s32) blob->bindingCount; i++) {
+            desc = SwapDrawItemListDesc(desc);
+        }
+    }
+    table = (u32 *) (base + blob->shapeTableOffset);
+    SWAP32_ARRAY(table, blob->shapeCount);
+    for (i = 0; i < blob->shapeCount; i++) {
+        SwapShapeRecord((ShapeRecord *) (base + table[i]));
+    }
+    point = (AttachPoint *) (table + blob->shapeCount);
+    for (i = 0; i < (s32) blob->attachPointCount; i++) {
+        SwapVec(&point->pos);
+        SWAP16(point->influenceCount);
+        SWAP16_ARRAY(point->influences, point->influenceCount * 2);
+        point = (AttachPoint *) &point->influences[point->influenceCount];
+    }
+}
+
+/* Skeleton data (AnimSkeletonData): the animations, then per bone its
+ * parent and child indices (padded to 16 bytes) and one track per
+ * animation, each a key count, a matrix and its 16-bit keyframes. */
+void PortSwapAnimSkeletonData(void *data) {
+    AnimSkeletonData *skeleton = data;
+    u8 *cursor;
+    s32 i;
+    s32 j;
+
+    SWAP32_ARRAY(skeleton, 4);
+    SWAP32_ARRAY(skeleton->anims, skeleton->animCount * sizeof(AnimChannelDesc) / 4);
+    cursor = (u8 *) &skeleton->anims[skeleton->animCount];
+    for (i = 0; i < skeleton->boneCount; i++) {
+        AnimBoneDesc *bone = (AnimBoneDesc *) cursor;
+
+        SWAP32_ARRAY(bone, 2);
+        SWAP32_ARRAY(bone->children, bone->childCount);
+        cursor += (offsetof(AnimBoneDesc, children) + bone->childCount * 4 + 0xF) & ~0xF;
+        for (j = 0; j < skeleton->animCount; j++) {
+            AnimTrackDesc *track = (AnimTrackDesc *) cursor;
+
+            SWAP32_ARRAY(track, sizeof(AnimTrackDesc) / 4);
+            SWAP16_ARRAY(track + 1, track->keyCount * sizeof(AnimKeyframe) / 2);
+            cursor += sizeof(AnimTrackDesc) + track->keyCount * sizeof(AnimKeyframe);
+        }
+    }
+}
+
+/* A .msf file: a header of offsets, the model, then its skeleton. */
+void PortSwapMsfFile(void *data) {
+    u32 *header = data;
+
+    if (data == NULL) {
+        return;
+    }
+    SWAP32_ARRAY(header, 4);
+    PortSwapResourceBlob((u8 *) data + header[1]);
+    if (header[3] != header[2]) {
+        PortSwapAnimSkeletonData((u8 *) data + header[2]);
+    }
 }

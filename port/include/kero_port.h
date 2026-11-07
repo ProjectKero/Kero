@@ -28,5 +28,8 @@ void PortSwapTexImageDesc(struct TexImageDesc *image);
 void PortSwapTextureCatalog(struct TextureCatalog *catalog);
 void PortSwapCourseFile(void *raw);
 void PortSwapSoundGroupData(void *header);
+void PortSwapMsfFile(void *data);
+void PortSwapResourceBlob(void *data);
+void PortSwapAnimSkeletonData(void *data);
 
 #endif
