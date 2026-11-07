@@ -158,12 +158,17 @@ typedef struct AnimationKeyframes {
 /* The block of a follow motion (ANIMATION_KIND_FOLLOW) at
  * AnimationNodeState + 0x10: places the node at its parent plus an offset, and
  * ends it by callback or timer. */
+struct AnimationFollow;
+
+/* A follow motion's hook, given the node and its follow block. */
+typedef s32 (*FollowHook)(Actor *node, struct AnimationFollow *follow);
+
 typedef struct AnimationFollow {
     u8 status;       /* 0x00: 0 idle, 1 waits for canFinish, 2 and 3 count up to limit */
     f32 elapsed;     /* 0x04 */
     f32 limit;       /* 0x08 */
-    void (*onLimit)(Actor *, void *); /* 0x0C: called when the limit is reached */
-    s32 (*canFinish)(Actor *, void *); /* 0x10: status 1 releases the node when this returns nonzero */
+    FollowHook onLimit;   /* 0x0C: called when the limit is reached; its result is unused */
+    FollowHook canFinish; /* 0x10: status 1 releases the node when this returns nonzero */
     u8 pad14[4];
     Vec offset;      /* 0x18: from the parent's position */
 } AnimationFollow;

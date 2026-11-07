@@ -549,11 +549,11 @@ void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
 }
 
 /* The body of StopTeleportEntryParticles, StopTeleportMarkerParticles, StopTeleporterFollowerParticles. */
-static inline s32 SharedStopTeleportEntryParticles(void *ctx) {
+static inline s32 SharedStopTeleportEntryParticles(Actor *node) {
     Actor *owner;
     ParticleEmitter *sub;
 
-    owner = ((Actor *) ctx)->child;
+    owner = node->child;
     if (owner == NULL) {
         return 0;
     }
@@ -575,16 +575,16 @@ static inline s32 SharedStopTeleportEntryParticles(void *ctx) {
  * Identical to StopTeleportMarkerParticles, StopTeleporterFollowerParticles; the game keeps the copies as
  * separate functions.
  */
-s32 StopTeleportEntryParticles(void *ctx) {
-    return SharedStopTeleportEntryParticles(ctx);
+s32 StopTeleportEntryParticles(Actor *node, AnimationFollow *follow) {
+    return SharedStopTeleportEntryParticles(node);
 }
 
 /* The body of AreTeleportEntryParticlesDone, AreTeleportMarkerParticlesDone, AreTeleporterFollowerParticlesDone. */
-static inline s32 SharedAreTeleportEntryParticlesDone(void *ctx) {
+static inline s32 SharedAreTeleportEntryParticlesDone(Actor *node) {
     Actor *owner;
     ParticleEmitter *sub;
 
-    owner = ((Actor *) ctx)->child;
+    owner = node->child;
     if (owner == NULL) {
         return TRUE;
     }
@@ -606,8 +606,8 @@ static inline s32 SharedAreTeleportEntryParticlesDone(void *ctx) {
  * Identical to AreTeleportMarkerParticlesDone, AreTeleporterFollowerParticlesDone; the game keeps the copies
  * as separate functions.
  */
-s32 AreTeleportEntryParticlesDone(void *ctx) {
-    return SharedAreTeleportEntryParticlesDone(ctx);
+s32 AreTeleportEntryParticlesDone(Actor *node, AnimationFollow *follow) {
+    return SharedAreTeleportEntryParticlesDone(node);
 }
 
 /**
@@ -621,8 +621,8 @@ s32 AreTeleportEntryParticlesDone(void *ctx) {
  * Identical to StopTeleportEntryParticles, StopTeleporterFollowerParticles; the game keeps the copies as
  * separate functions.
  */
-s32 StopTeleportMarkerParticles(void *ctx) {
-    return SharedStopTeleportEntryParticles(ctx);
+s32 StopTeleportMarkerParticles(Actor *node, AnimationFollow *follow) {
+    return SharedStopTeleportEntryParticles(node);
 }
 
 /**
@@ -636,8 +636,8 @@ s32 StopTeleportMarkerParticles(void *ctx) {
  * Identical to AreTeleportEntryParticlesDone, AreTeleporterFollowerParticlesDone; the game keeps the copies
  * as separate functions.
  */
-s32 AreTeleportMarkerParticlesDone(void *ctx) {
-    return SharedAreTeleportEntryParticlesDone(ctx);
+s32 AreTeleportMarkerParticlesDone(Actor *node, AnimationFollow *follow) {
+    return SharedAreTeleportEntryParticlesDone(node);
 }
 
 /**
@@ -651,8 +651,8 @@ s32 AreTeleportMarkerParticlesDone(void *ctx) {
  * Identical to StopTeleportEntryParticles, StopTeleportMarkerParticles; the game keeps the copies as separate
  * functions.
  */
-s32 StopTeleporterFollowerParticles(void *ctx) {
-    return SharedStopTeleportEntryParticles(ctx);
+s32 StopTeleporterFollowerParticles(Actor *node, AnimationFollow *follow) {
+    return SharedStopTeleportEntryParticles(node);
 }
 
 /**
@@ -666,8 +666,8 @@ s32 StopTeleporterFollowerParticles(void *ctx) {
  * Identical to AreTeleportEntryParticlesDone, AreTeleportMarkerParticlesDone; the game keeps the copies as
  * separate functions.
  */
-s32 AreTeleporterFollowerParticlesDone(void *ctx) {
-    return SharedAreTeleportEntryParticlesDone(ctx);
+s32 AreTeleporterFollowerParticlesDone(Actor *node, AnimationFollow *follow) {
+    return SharedAreTeleportEntryParticlesDone(node);
 }
 
 /**

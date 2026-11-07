@@ -348,8 +348,8 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
  *
  * Pauses the owner's child's first two particle tasks (PARTICLE_TASK_PAUSED).
  */
-s32 PauseEmitterTasks(void *ctx) {
-    Actor *emitter = ((Actor *) ctx)->child;
+s32 PauseEmitterTasks(Actor *node, AnimationFollow *follow) {
+    Actor *emitter = node->child;
     ParticleEmitter *item;
 
     if (emitter == NULL) {
@@ -374,8 +374,8 @@ s32 PauseEmitterTasks(void *ctx) {
  * two particleTasks) still have live. Returns 1 if there is no child or the
  * total is 0, else 0.
  */
-s32 AreEmitterTasksIdle(void *owner) {
-    Actor *emitter = ((Actor *) owner)->child;
+s32 AreEmitterTasksIdle(Actor *node, AnimationFollow *follow) {
+    Actor *emitter = node->child;
     ParticleEmitter *a;
     ParticleEmitter *b;
     s32 total = 0;

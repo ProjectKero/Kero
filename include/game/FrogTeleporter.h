@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/AnimationNodeState.h"
 #include "game/Scene.h"
 #include "game/FrogTeleporterState.h"
 #include "game/ParticleEmitter.h"
@@ -15,17 +16,17 @@ void DrawParticleColorQuads(struct SceneView *view, Actor *node, void *item);
 void AddPerpendicularXZ(struct Actor *origin, Vec *point, Vec *out);
 struct TaskParticle;
 void SetSplashParticleFade(struct Actor *actor, struct TaskParticle *particle, f32 rate);
-s32 AreTeleporterFollowerParticlesDone(void *ctx);
+s32 AreTeleporterFollowerParticlesDone(Actor *node, AnimationFollow *follow);
 
 /* The hook pairs StartFollowLimitTimer is given: the Set* function starts the
  * effect on the chained actors, the AreTeleporterFollowerParticlesDone* function reports
  * whether it has cleared. */
-s32 StopTeleporterFollowerParticles(void *ctx);
+s32 StopTeleporterFollowerParticles(Actor *node, AnimationFollow *follow);
 
-s32 AreTeleportMarkerParticlesDone(void *ctx);
-s32 StopTeleportMarkerParticles(void *ctx);
-s32 AreTeleportEntryParticlesDone(void *ctx);
-s32 StopTeleportEntryParticles(void *ctx);
+s32 AreTeleportMarkerParticlesDone(Actor *node, AnimationFollow *follow);
+s32 StopTeleportMarkerParticles(Actor *node, AnimationFollow *follow);
+s32 AreTeleportEntryParticlesDone(Actor *node, AnimationFollow *follow);
+s32 StopTeleportEntryParticles(Actor *node, AnimationFollow *follow);
 void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots);
 void SetFrogTeleporterOrbitRadius(Actor *actor, f32 value);
 void SetFrogTeleporterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);

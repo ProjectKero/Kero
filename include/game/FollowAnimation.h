@@ -8,12 +8,7 @@
 
 void UpdateFollowAnimation(Actor *node, AnimationNodeState *state, f32 dt);
 
-/* The two hooks a sub-state type 3 carries: the first starts the state's
- * effect on the chained actors (StopTeleporterFollowerParticles*), the second asks
- * whether it has cleared (AreTeleporterFollowerParticlesDone*). */
-typedef s32 (*SubStateHook)(void *ctx);
-
-void StartFollowLimitTimer(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear);
+void StartFollowLimitTimer(Actor *ctx, f32 value, FollowHook onLimit, FollowHook canFinish);
 
 /* Does nothing; `arg` is unused, but its caller passes one. */
 void ApplyActorInitValue35(s32 arg);
