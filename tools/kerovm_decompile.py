@@ -1233,6 +1233,8 @@ class Decompiler:
                 runs.append([q])
         labels = {f.start: f.label for f in funcs}
         ai_users = cpu_ai_users([name_code_refs(t, labels) for t in texts])
+        # the CPU players' AI scripts, named for it: cpu_ai_N for event N
+        ai_names = {l: re.sub(r'^event_', 'cpu_ai_', l) if l.startswith('event_') else 'cpu_ai_' + l for l in ai_users}
         items = [(f.start, 1, f, t) for f, t in zip(funcs, texts)]
         items += [(r[0], 0, None, r) for r in runs]
         for _, _, f, text in sorted(items, key=lambda it: it[:2]):
@@ -1243,9 +1245,8 @@ class Decompiler:
             for name, pos in CODE_INDEX_ARGS.items():
                 text = rename_code_index_args(text, name, pos, self.script_roots)
             text = name_code_refs(text, labels)
-            if f.label in ai_users:
-                head, rest = text.split('\n', 1)
-                text = '/* CPU AI script */\n%s\n%s' % (head, rest)
+            if ai_names:
+                text = re.sub(r'\b(%s)\b' % '|'.join(map(re.escape, ai_names)), lambda m: ai_names[m.group(1)], text)
             out.write('\n' + text + '\n')
 
 
