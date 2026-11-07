@@ -1644,13 +1644,13 @@ event_0(arg0, arg1) {
         local_17 = GetResultsCharacterPart(0 + local_3, 0);
         if (local_17 != 0) {
             local_14 = GetModelKind(local_17);
-            if (local_14 == 9 || local_14 == 10) {
+            if (local_14 == CHARACTER_PAPPY || local_14 == CHARACTER_PEPE_PAPPY_PAPOO) {
                 SetActorShapeHidden(local_17, 6, 0);
             }
-            if (local_14 == 2 && GetResultsValue(0) >= 3) {
+            if (local_14 == CHARACTER_SLUGGY && GetResultsValue(0) >= 3) {
                 SetActorShapeHidden(local_17, 6, 1);
             }
-            if (local_14 == 19) {
+            if (local_14 == CHARACTER_CAPTAIN_OINKA) {
                 SetShapePrimitiveTexture(local_17, 0, 0, 2);
             }
         }
@@ -1715,83 +1715,83 @@ event_0(arg0, arg1) {
             local_10 = 0;
             local_14 = GetModelKind(local_7);
             switch (local_14) {
-            case 0:
+            case CHARACTER_SCOOTER:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_015D3, local_7, local_10);
                 break;
-            case 1:
+            case CHARACTER_PICWICK:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01A47, local_7, local_10);
                 break;
-            case 2:
+            case CHARACTER_SLUGGY:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_0204B, local_7, local_10);
                 break;
-            case 3:
+            case CHARACTER_PAN_PAN_1:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01705, local_7, local_10);
                 break;
-            case 4:
+            case CHARACTER_PAN_PAN_2:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_018A6, local_7, local_10);
                 break;
-            case 7:
+            case CHARACTER_LUNK_1:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01B94, local_7, local_10);
                 break;
-            case 8:
+            case CHARACTER_LUNK_2:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01C78, local_7, local_10);
                 break;
-            case 5:
+            case CHARACTER_TIPPI_1:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01D5C, local_7, local_10);
                 break;
-            case 6:
+            case CHARACTER_TIPPI_2:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01EA2, local_7, local_10);
                 break;
-            case 9:
+            case CHARACTER_PAPPY:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_020CC, local_7, local_10);
                 break;
-            case 10:
+            case CHARACTER_PEPE_PAPPY_PAPOO:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_021AC, local_3 + 1, local_10);
                 break;
-            case 15:
+            case CHARACTER_KOSMO_1:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_10 + 126, 100);
                 break;
-            case 16:
+            case CHARACTER_KOSMO_2:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_10 + 126, 100);
                 break;
-            case 13:
+            case CHARACTER_SPARKY_WHOOSH_1:
                 PlayUISound(local_10 + 104);
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 break;
-            case 14:
+            case CHARACTER_SPARKY_WHOOSH_2:
                 PlayUISound(local_10 + 104);
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 break;
-            case 11:
+            case CHARACTER_WADDLELOT_1:
                 PlayUISound(local_10 + 116);
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 break;
-            case 12:
+            case CHARACTER_WADDLELOT_2:
                 PlayUISound(local_10 + 116);
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 break;
-            case 17:
+            case CHARACTER_GUMBAH_GOO:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_02484, local_7, local_10);
                 break;
-            case 18:
+            case CHARACTER_KING_HIPPITY_HOP:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_02592, local_7, local_10);
                 break;
-            case 19:
+            case CHARACTER_CAPTAIN_OINKA:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_0268B, local_7, local_10);
                 break;
@@ -1807,102 +1807,102 @@ event_0(arg0, arg1) {
             local_10 = 0;
             local_16 = GetModelKind(local_12);
             switch (local_16) {
-            case 0:
+            case CHARACTER_SCOOTER:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01693, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 1:
+            case CHARACTER_PICWICK:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01B46, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 2:
+            case CHARACTER_SLUGGY:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02093, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 3:
+            case CHARACTER_PAN_PAN_1:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01858, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
-            case 4:
+            case CHARACTER_PAN_PAN_2:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_019F9, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
-            case 7:
+            case CHARACTER_LUNK_1:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01C3F, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 8:
+            case CHARACTER_LUNK_2:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01D23, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 5:
+            case CHARACTER_TIPPI_1:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01E54, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
-            case 6:
+            case CHARACTER_TIPPI_2:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01F9A, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
-            case 9:
+            case CHARACTER_PAPPY:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02177, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 10:
+            case CHARACTER_PEPE_PAPPY_PAPOO:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_0237D, (local_3 == 0) + 1, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 15:
+            case CHARACTER_KOSMO_1:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartSfx(local_10 + 129, 100);
                 SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
-            case 16:
+            case CHARACTER_KOSMO_2:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartSfx(local_10 + 129, 100);
                 SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
-            case 13:
+            case CHARACTER_SPARKY_WHOOSH_1:
                 PlayUISound(local_10 + 107);
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
-            case 14:
+            case CHARACTER_SPARKY_WHOOSH_2:
                 PlayUISound(local_10 + 107);
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
-            case 11:
+            case CHARACTER_WADDLELOT_1:
                 PlayUISound(local_10 + 117);
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
-            case 12:
+            case CHARACTER_WADDLELOT_2:
                 PlayUISound(local_10 + 117);
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
-            case 17:
+            case CHARACTER_GUMBAH_GOO:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_0250B, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 18:
+            case CHARACTER_KING_HIPPITY_HOP:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02604, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_BAD_LOOP);
                 break;
-            case 19:
+            case CHARACTER_CAPTAIN_OINKA:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_026FD, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
@@ -2005,64 +2005,64 @@ event_0(arg0, arg1) {
         local_14 = GetModelKind(local_7);
         local_10 = 0;
         switch (local_14) {
-        case 0:
+        case CHARACTER_SCOOTER:
             StartScript(script_0160C, local_7, local_10);
             break;
-        case 1:
+        case CHARACTER_PICWICK:
             StartScript(script_01AAA, local_7, local_10);
             break;
-        case 2:
+        case CHARACTER_SLUGGY:
             StartScript(script_0204B, local_7, local_10);
             break;
-        case 3:
+        case CHARACTER_PAN_PAN_1:
             StartScript(script_01792, local_7, local_10);
             break;
-        case 4:
+        case CHARACTER_PAN_PAN_2:
             StartScript(script_01933, local_7, local_10);
             break;
-        case 7:
+        case CHARACTER_LUNK_1:
             StartScript(script_01BCD, local_7, local_10);
             break;
-        case 8:
+        case CHARACTER_LUNK_2:
             StartScript(script_01CB1, local_7, local_10);
             break;
-        case 5:
+        case CHARACTER_TIPPI_1:
             StartScript(script_01DBF, local_7, local_10);
             break;
-        case 6:
+        case CHARACTER_TIPPI_2:
             StartScript(script_01F05, local_7, local_10);
             break;
-        case 9:
+        case CHARACTER_PAPPY:
             StartScript(script_02105, local_7, local_10);
             break;
-        case 10:
+        case CHARACTER_PEPE_PAPPY_PAPOO:
             StartScript(script_02247, local_6 + 1, local_10);
             break;
-        case 15:
+        case CHARACTER_KOSMO_1:
             StartSfx(local_10 + 127, 100);
             break;
-        case 16:
+        case CHARACTER_KOSMO_2:
             StartSfx(local_10 + 127, 100);
             break;
-        case 13:
+        case CHARACTER_SPARKY_WHOOSH_1:
             PlayUISound(local_10 + 105);
             break;
-        case 14:
+        case CHARACTER_SPARKY_WHOOSH_2:
             PlayUISound(local_10 + 105);
             break;
-        case 11:
+        case CHARACTER_WADDLELOT_1:
             PlayUISound(local_10 + 116);
             break;
-        case 12:
+        case CHARACTER_WADDLELOT_2:
             PlayUISound(local_10 + 116);
             break;
-        case 17:
+        case CHARACTER_GUMBAH_GOO:
             StartScript(script_02484, local_7, local_10);
             break;
-        case 18:
+        case CHARACTER_KING_HIPPITY_HOP:
             StartScript(script_02592, local_7, local_10);
             break;
-        case 19:
+        case CHARACTER_CAPTAIN_OINKA:
             StartScript(script_0268B, local_7, local_10);
             break;
         }
@@ -2101,83 +2101,83 @@ event_0(arg0, arg1) {
             local_14 = GetModelKind(local_7);
             local_10 = 0;
             switch (local_14) {
-            case 0:
+            case CHARACTER_SCOOTER:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_015D3, local_7, local_10);
                 break;
-            case 1:
+            case CHARACTER_PICWICK:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01A47, local_7, local_10);
                 break;
-            case 2:
+            case CHARACTER_SLUGGY:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_0204B, local_7, local_10);
                 break;
-            case 3:
+            case CHARACTER_PAN_PAN_1:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01705, local_7, local_10);
                 break;
-            case 4:
+            case CHARACTER_PAN_PAN_2:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_018A6, local_7, local_10);
                 break;
-            case 7:
+            case CHARACTER_LUNK_1:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01B94, local_7, local_10);
                 break;
-            case 8:
+            case CHARACTER_LUNK_2:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01C78, local_7, local_10);
                 break;
-            case 5:
+            case CHARACTER_TIPPI_1:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01D5C, local_7, local_10);
                 break;
-            case 6:
+            case CHARACTER_TIPPI_2:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_01EA2, local_7, local_10);
                 break;
-            case 9:
+            case CHARACTER_PAPPY:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_020CC, local_7, local_10);
                 break;
-            case 10:
+            case CHARACTER_PEPE_PAPPY_PAPOO:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartScript(script_021AC, local_3 + 1, local_10);
                 break;
-            case 15:
+            case CHARACTER_KOSMO_1:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_10 + 126, 100);
                 break;
-            case 16:
+            case CHARACTER_KOSMO_2:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_10 + 126, 100);
                 break;
-            case 13:
+            case CHARACTER_SPARKY_WHOOSH_1:
                 PlayUISound(local_10 + 104);
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 break;
-            case 14:
+            case CHARACTER_SPARKY_WHOOSH_2:
                 PlayUISound(local_10 + 104);
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
                 break;
-            case 11:
+            case CHARACTER_WADDLELOT_1:
                 PlayUISound(local_10 + 116);
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 break;
-            case 12:
+            case CHARACTER_WADDLELOT_2:
                 PlayUISound(local_10 + 116);
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 break;
-            case 17:
+            case CHARACTER_GUMBAH_GOO:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_02484, local_7, local_10);
                 break;
-            case 18:
+            case CHARACTER_KING_HIPPITY_HOP:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_02592, local_7, local_10);
                 break;
-            case 19:
+            case CHARACTER_CAPTAIN_OINKA:
                 SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
                 StartScript(script_0268B, local_7, local_10);
                 break;
@@ -2196,102 +2196,102 @@ event_0(arg0, arg1) {
             }
             local_16 = GetModelKind(local_12);
             switch (local_16) {
-            case 0:
+            case CHARACTER_SCOOTER:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01693, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 1:
+            case CHARACTER_PICWICK:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01B46, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 2:
+            case CHARACTER_SLUGGY:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02093, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 3:
+            case CHARACTER_PAN_PAN_1:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01858, local_12, local_10);
                 SetModelPendingAnim(local_12, 5);
                 break;
-            case 4:
+            case CHARACTER_PAN_PAN_2:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_019F9, local_12, local_10);
                 SetModelPendingAnim(local_12, 5);
                 break;
-            case 7:
+            case CHARACTER_LUNK_1:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01C3F, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 8:
+            case CHARACTER_LUNK_2:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01D23, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 5:
+            case CHARACTER_TIPPI_1:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01E54, local_12, local_10);
                 SetModelPendingAnim(local_12, 5);
                 break;
-            case 6:
+            case CHARACTER_TIPPI_2:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_01F9A, local_12, local_10);
                 SetModelPendingAnim(local_12, 5);
                 break;
-            case 9:
+            case CHARACTER_PAPPY:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02177, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 10:
+            case CHARACTER_PEPE_PAPPY_PAPOO:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_0237D, (local_3 == 0) + 1, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 15:
+            case CHARACTER_KOSMO_1:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartSfx(local_10 + 129, 100);
                 SetModelPendingAnim(local_12, 5);
                 break;
-            case 16:
+            case CHARACTER_KOSMO_2:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartSfx(local_10 + 129, 100);
                 SetModelPendingAnim(local_12, 5);
                 break;
-            case 13:
+            case CHARACTER_SPARKY_WHOOSH_1:
                 PlayUISound(local_10 + 107);
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, 5);
                 break;
-            case 14:
+            case CHARACTER_SPARKY_WHOOSH_2:
                 PlayUISound(local_10 + 107);
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, 5);
                 break;
-            case 11:
+            case CHARACTER_WADDLELOT_1:
                 PlayUISound(local_10 + 117);
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, 5);
                 break;
-            case 12:
+            case CHARACTER_WADDLELOT_2:
                 PlayUISound(local_10 + 117);
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 SetModelPendingAnim(local_12, 5);
                 break;
-            case 17:
+            case CHARACTER_GUMBAH_GOO:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_0250B, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
                 break;
-            case 18:
+            case CHARACTER_KING_HIPPITY_HOP:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_02604, local_12, local_10);
                 SetModelPendingAnim(local_12, 5);
                 break;
-            case 19:
+            case CHARACTER_CAPTAIN_OINKA:
                 SwitchAnimAndLoop(local_12, AWARD_ANIM_BAD);
                 StartScript(script_026FD, local_12, local_10);
                 SetModelPendingAnim(local_12, AWARD_ANIM_STAND);
@@ -2337,21 +2337,21 @@ event_0(arg0, arg1) {
                 local_12 = GetModelKind(local_12);
                 GrowFrogs();
                 switch (local_12) {
-                case 0:
+                case CHARACTER_SCOOTER:
                     break;
-                case 3:
+                case CHARACTER_PAN_PAN_1:
                     UnlockBottleCap(2);
                     sub_03F9B();
                     break;
-                case 9:
+                case CHARACTER_PAPPY:
                     UnlockBottleCap(14);
                     sub_04274();
                     break;
-                case 8:
+                case CHARACTER_LUNK_2:
                     UnlockBottleCap(13);
                     sub_04511();
                     break;
-                case 14:
+                case CHARACTER_SPARKY_WHOOSH_2:
                     UnlockBottleCap(0);
                     break;
                 }

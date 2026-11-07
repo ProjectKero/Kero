@@ -406,7 +406,7 @@ COMPARE_ENUMS = {
     'GetActorPose': enum_names('include/game/ModelExtraData.h', 'MOVEMENT_POSE_'),
     'ActiveFrogKind': enum_names('include/game/FrogKind.h', 'FROG_KIND_'),
     'GetFlyKind': enum_names('include/game/Fly.h', 'FLY_KIND_'),
-    'ActivePlayerCharacter': enum_names('include/game/Character.h', 'CHARACTER_'),
+    'PlayerCharacterKind': enum_names('include/game/Character.h', 'CHARACTER_'),
 }
 
 
@@ -527,6 +527,30 @@ def anim_value(v, names):
     return names.get(n)
 
 
+CHARACTER_MODELS = ('character', 'award', 'award_common', 'award_sluggy')
+CHARACTER_NAMES = enum_names('include/game/Character.h', 'CHARACTER_')
+
+
+def rename_enum_compares(lines, var, names):
+    """`var == N`, `var != N` and the cases of `switch (var)` by enumerator name."""
+    cmp = re.compile(r'\b%s (==|!=) (\d+)\b' % var)
+    switch_indent = None
+    for k, l in enumerate(lines):
+        if re.match(r'^(\s*)switch \(%s\) \{$' % var, l):
+            switch_indent = len(l) - len(l.lstrip())
+            continue
+        if switch_indent is not None:
+            ind = len(l) - len(l.lstrip())
+            if ind == switch_indent and l.strip() == '}':
+                switch_indent = None
+            elif ind == switch_indent:
+                cm = re.match(r'^(\s*)case (\d+):$', l)
+                if cm and int(cm.group(2)) in names:
+                    lines[k] = '%scase %s:' % (cm.group(1), names[int(cm.group(2))])
+                continue
+        lines[k] = cmp.sub(lambda m: '%s %s %s' % (var, m.group(1), names.get(int(m.group(2)), m.group(2))), l)
+
+
 def name_anim_channels(texts):
     """Names the channel arguments of the animation natives (and of script
     subroutines that only pass them on) where the actor's model is known."""
@@ -542,10 +566,14 @@ def name_anim_channels(texts):
             params = [p.strip() for p in fm.group(2).split(',')] if fm and fm.group(2) else []
             model = {p: param_model[(fname, i)] for i, p in enumerate(params) if (fname, i) in param_model}
             const_locals = {}  # local -> set of models whose channel it is passed as
+            kind_of = {}  # (line, actor) -> its model, for GetModelKind
+            kind_locals = set()
             lines = text.split('\n')
             for k, line in enumerate(lines):
                 if k == 0:  # the function's own head
                     continue
+                for km in re.finditer(r'\bGetModelKind\((\w+)\)', line):
+                    kind_of[(k, km.group(1))] = model.get(km.group(1))
                 am = re.match(r'^\s*(local_\d+|arg\d+) = (.*);$', line)
                 if am:
                     mm = actor_model(am.group(2))
@@ -586,6 +614,11 @@ def name_anim_channels(texts):
                     lead = len(old) - len(old.lstrip())
                     line = line[:off + lead] + new + line[off + lead + len(old.strip()):]
                 lines[k] = line
+            # GetModelKind of a character (course or results): its Character
+            for k, line in enumerate(lines):
+                km = re.match(r'^(\s*)(local_\d+) = GetModelKind\((\w+)\);$', line)
+                if km and kind_of.get((k, km.group(3))) in CHARACTER_MODELS:
+                    kind_locals.add(km.group(2))
             # a local that only carries one model's channel numbers
             for var, mdls in const_locals.items():
                 if len(mdls) != 1 or None in mdls:
@@ -603,6 +636,8 @@ def name_anim_channels(texts):
                             lines[k] = cm.group(1) + v + ';'
                     else:
                         lines[k] = cmp.sub(lambda m: '%s %s %s' % (var, m.group(1), anim_value(m.group(2), names) or m.group(2)), l)
+            for var in kind_locals:
+                rename_enum_compares(lines, var, CHARACTER_NAMES)
             new_texts.append('\n'.join(lines))
         # subroutines that pass their parameters straight to an animation call
         for text in new_texts:
