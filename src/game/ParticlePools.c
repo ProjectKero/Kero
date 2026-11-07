@@ -236,7 +236,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocParticleTask(params->count, NULL, (ParticleTaskTickFn) StepNoisePool, 0, 0x18);
+    pool = AllocParticleTask(params->count, NULL, (ParticleTaskTickFn) StepNoisePool, NULL, 0x18);
     if (pool != NULL) {
         ((NoisePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
@@ -585,7 +585,7 @@ void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
     GXColor packed5;
     PsPair scale;
 
-    pool = AllocParticleTask(params->taskCount, NULL, (ParticleTaskTickFn) UpdateRibbonPool, 0, 0x80);
+    pool = AllocParticleTask(params->taskCount, NULL, (ParticleTaskTickFn) UpdateRibbonPool, NULL, 0x80);
     if (pool != NULL) {
         ((RibbonPool **) owner->particleTasks)[index] = pool;
         pool->bounds = owner;
@@ -1049,7 +1049,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocParticleTask(params->count, NULL, (ParticleTaskTickFn) StepWavePool, 0, 0x18);
+    pool = AllocParticleTask(params->count, NULL, (ParticleTaskTickFn) StepWavePool, NULL, 0x18);
     if (pool != NULL) {
         ((WavePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
@@ -1169,7 +1169,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
         BuildRibbonPool(owner, index, params);
         break;
     case 3:
-        pool = AllocParticleTask(p->taskCount, NULL, (ParticleTaskTickFn) UpdateTrailPoolEmitter, 0, 0x50);
+        pool = AllocParticleTask(p->taskCount, NULL, (ParticleTaskTickFn) UpdateTrailPoolEmitter, NULL, 0x50);
         if (pool != NULL) {
             ((TrailPool **) owner->particleTasks)[index] = pool;
             pool->bounds = owner;

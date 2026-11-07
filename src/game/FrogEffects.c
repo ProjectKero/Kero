@@ -61,25 +61,25 @@ Actor *SpawnFrogEffectsNode(void) {
     ParticleEmitter *task;
 
     if (node != NULL) {
-        light = AllocParticleTask(0x20, NULL, (ParticleTaskTickFn) StepRipplePool, 0, 0x50);
+        light = AllocParticleTask(0x20, NULL, (ParticleTaskTickFn) StepRipplePool, NULL, 0x50);
         if (light != NULL) {
             InitRipplePool(light, node);
         }
         node->particleTasks[0] = light;
 
-        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickSplash, 0, 0x70);
+        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickSplash, NULL, 0x70);
         if (task != NULL) {
             InitSplashPool(task, node);
         }
         node->particleTasks[1] = task;
 
-        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickDustCloud, (s32) PullDustCloudParticles, 0x70);
+        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickDustCloud, PullDustCloudParticles, 0x70);
         if (task != NULL) {
             InitDustCloudPool(task, node);
         }
         node->particleTasks[2] = task;
 
-        task = AllocParticleTask(0x40, NULL, (ParticleTaskTickFn) TickSmokePuffs, (s32) FadeSmokePuffTail, 0x70);
+        task = AllocParticleTask(0x40, NULL, (ParticleTaskTickFn) TickSmokePuffs, FadeSmokePuffTail, 0x70);
         if (task != NULL) {
             InitSmokePuffPool(task, node);
         }
@@ -600,8 +600,8 @@ s32 TickDustCloud(ParticleEmitter *task, f32 dt) {
  * Lerps `particle`'s velocity toward a quarter of itself by `t`, in place
  * (LerpVec3). `unused` is unused. Always returns 1.
  */
-s32 PullDustCloudParticles(void *unused, void *particle, f32 t) {
-    Vec *pos = &((TaskParticle *) particle)->velocity;
+s32 PullDustCloudParticles(ParticleEmitter *unused, TaskParticle *particle, f32 t) {
+    Vec *pos = &particle->velocity;
     Vec scaled;
 
     ScaleVec(&scaled, pos, 0.25f);

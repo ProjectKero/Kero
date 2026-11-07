@@ -22,7 +22,7 @@ s32 StartDustCloud(Actor *actor, f32 duration);
 void StopDustCloud(void);
 s32 IsDustCloudActive(void);
 s32 StartDustCloudAt(void *pos, void *actor, f32 duration);
-s32 PullDustCloudParticles(void *unused, void *particle, f32 t);
+s32 PullDustCloudParticles(struct ParticleEmitter *unused, struct TaskParticle *particle, f32 t);
 s32 TickDustCloud(struct ParticleEmitter *task, f32 dt);
 s32 StartSplash(Actor *actor);
 void DrawFadingParticleItem(SceneView *view, Actor *node, void *item);

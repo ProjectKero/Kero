@@ -18,11 +18,11 @@
 #include "game/VertexFormats.h"
 
 /* One particle effect preset: its tick, the configure hook run on the new
- * task, and the task's userData. */
+ * task, and the task's per-particle hook. */
 typedef struct ParticleTaskKind {
     void (*configure)(void *task);
-    s32 (*tick)(void *task, f32 dt);
-    s32 userData;
+    ParticleTaskTickFn tick;
+    ParticleHookFn hook;
 } ParticleTaskKind;
 
 /* The quads DrawPlayerMarkerBillboard draws through DrawFloatUvRectQuad:
@@ -39,16 +39,16 @@ FloatUvRect g_playerMarkerUvRects[5] = {
 
 /* The particle effect presets, by AllocParticleTaskFromPreset kind. */
 ParticleTaskKind g_particleTaskKinds[10] = {
-    { ConfigureSmushySmokeEffect, TickSmushySmokePreset, 0 },
-    { ConfigureSmushyFlashEffect, TickSmushyFlashPreset, 0 },
-    { ConfigureInwardHalfScatterEffect, TickInwardHalfScatterPreset, 0 },
-    { ConfigureOutwardScatterEffect, TickOutwardScatterPreset, 0 },
-    { ConfigureInwardScatterEffect, TickInwardScatterPreset, 0 },
-    { ConfigurePlayerChaseEffect, TickPlayerChasePreset, 0 },
-    { ConfigureDirtClodDustEffect, TickDirtClodDustPreset, 0 },
-    { ConfigureUnusedDirtClodDustEffect, TickUnusedDirtClodDustPreset, 0 },
-    { ConfigureTexturedDirtClodDustEffect, TickDirtClodDustPreset, 0 },
-    { ConfigureUnusedTexturedDirtClodDustEffect, TickUnusedDirtClodDustPreset, 0 },
+    { ConfigureSmushySmokeEffect, TickSmushySmokePreset, NULL },
+    { ConfigureSmushyFlashEffect, TickSmushyFlashPreset, NULL },
+    { ConfigureInwardHalfScatterEffect, TickInwardHalfScatterPreset, NULL },
+    { ConfigureOutwardScatterEffect, TickOutwardScatterPreset, NULL },
+    { ConfigureInwardScatterEffect, TickInwardScatterPreset, NULL },
+    { ConfigurePlayerChaseEffect, TickPlayerChasePreset, NULL },
+    { ConfigureDirtClodDustEffect, TickDirtClodDustPreset, NULL },
+    { ConfigureUnusedDirtClodDustEffect, TickUnusedDirtClodDustPreset, NULL },
+    { ConfigureTexturedDirtClodDustEffect, TickDirtClodDustPreset, NULL },
+    { ConfigureUnusedTexturedDirtClodDustEffect, TickUnusedDirtClodDustPreset, NULL },
 };
 
 /**
@@ -60,7 +60,7 @@ ParticleTaskKind g_particleTaskKinds[10] = {
  * preset's configure hook on it.
  */
 ParticleEmitter *AllocParticleTaskFromPreset(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
-    ParticleEmitter *task = AllocParticleTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);
+    ParticleEmitter *task = AllocParticleTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].hook, 0x70);
 
     task->header.bounds = bounds;
 

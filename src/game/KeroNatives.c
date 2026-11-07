@@ -2199,7 +2199,7 @@ void ApplySpawnTemplateToTask(ParticleEmitter *task, ParticleTemplate *tmpl) {
 void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
     Actor *owner = (Actor *) stack[-4];
     s32 slotIdx = stack[-3];
-    ParticleEmitter *task = AllocParticleTask(stack[-2], &owner->pos, NULL, 0, 0x70);
+    ParticleEmitter *task = AllocParticleTask(stack[-2], &owner->pos, NULL, NULL, 0x70);
     SetParticleTask(owner, slotIdx, &task->header);
 
     if (task != NULL) {
@@ -2224,7 +2224,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
 void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *stack) {
     Actor *owner = (Actor *) stack[-5];
     s32 slotIdx = stack[-4];
-    ParticleEmitter *task = AllocParticleTask(stack[-3], &owner->pos, NULL, 0, 0x70);
+    ParticleEmitter *task = AllocParticleTask(stack[-3], &owner->pos, NULL, NULL, 0x70);
     SetParticleTask(owner, slotIdx, &task->header);
 
     if (task != NULL) {

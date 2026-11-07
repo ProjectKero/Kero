@@ -448,7 +448,7 @@ static inline void MarkParticlesUnborn(s32 count, ParticleEmitter *task) {
 
 /* A new task of `count` elements of `stride` bytes after its 0x110-byte header, cleared and set up to
  * run `tick`, or NULL when the heap is full. */
-static inline ParticleEmitter *NewParticleTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, u32 stride) {
+static inline ParticleEmitter *NewParticleTask(s32 count, void *initVec, ParticleTaskTickFn tick, ParticleHookFn hook, u32 stride) {
     ParticleEmitter *task;
     u32 size = count * stride + 0x110;
 
@@ -457,7 +457,7 @@ static inline ParticleEmitter *NewParticleTask(s32 count, void *initVec, s32 (*t
     if (task != NULL) {
         memset(task, 0, size);
         task->header.tick = tick;
-        task->header.hook = (void *) userData;
+        task->header.hook = hook;
         task->header.texture = -1;
 
         if (initVec != NULL) {
@@ -487,12 +487,12 @@ static inline ParticleEmitter *NewParticleTask(s32 count, void *initVec, s32 (*t
  * entry (without allocating), or if the allocation fails (leaving the entry
  * free).
  *
- * The zeroed task gets `tick` at +0x10, `userData` at +0x14 and -1 at +0x4;
+ * The zeroed task gets `tick` at +0x10, `hook` at +0x14 and -1 at +0x4;
  * `initVec`, if given, is copied to both +0x88 and +0x7C. `count` and
  * `stride` are stored at +0xE/+0x1A, 0x70-byte elements have their first
  * float set to -1.0f, and +0xA0 is set to the identity matrix.
  */
-void *AllocParticleTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, u32 stride) {
+void *AllocParticleTask(s32 count, void *initVec, ParticleTaskTickFn tick, ParticleHookFn hook, u32 stride) {
     ParticleTaskManager *manager = g_particleTaskManager;
     s32 maxSlots;
     s32 index;
@@ -502,7 +502,7 @@ void *AllocParticleTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 
 
         for (index = 0; index < maxSlots; index++) {
             if (manager->tasks[index] == NULL) {
-                ParticleEmitter *task = NewParticleTask(count, initVec, tick, userData, stride);
+                ParticleEmitter *task = NewParticleTask(count, initVec, tick, hook, stride);
 
                 manager->tasks[index] = task;
 

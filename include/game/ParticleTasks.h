@@ -12,7 +12,7 @@
  * cast to this type where the task is allocated. */
 typedef s32 (*ParticleTaskTickFn)(void *task, f32 dt);
 
-void *AllocParticleTask(s32 count, void *initVec, ParticleTaskTickFn tick, s32 userData, u32 stride);
+void *AllocParticleTask(s32 count, void *initVec, ParticleTaskTickFn tick, ParticleHookFn hook, u32 stride);
 
 void ResetParticleTaskManager(void);
 

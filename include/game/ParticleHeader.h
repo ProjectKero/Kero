@@ -7,6 +7,9 @@
 struct ParticleEmitter;
 struct TaskParticle;
 
+/* A task's per-particle hook (see ParticleHeader.hook). */
+typedef s32 (*ParticleHookFn)(struct ParticleEmitter *task, struct TaskParticle *particle, f32 dt);
+
 /* What every particle task starts with (ParticleEmitter, QuadParticleTask,
  * RipplePool): the words AllocParticleTask fills, the task manager steps, and the
  * particle-item draw table dispatches on (`kind`). */
@@ -18,7 +21,7 @@ typedef struct ParticleHeader {
     u16 kind;               /* 0x0C: g_particleItemDrawFns index; the event script ops that spawn the task set it */
     s16 count;              /* 0x0E: particle slots after the body */
     s32 (*tick)(void *task, f32 dt); /* 0x10 */
-    s32 (*hook)(struct ParticleEmitter *task, struct TaskParticle *particle, f32 dt); /* 0x14: returns 0 to retire the particle */
+    ParticleHookFn hook;    /* 0x14: returns 0 to retire the particle */
     u16 flags;              /* 0x18: PARTICLE_TASK_* */
     u16 stride;             /* 0x1A: size of a particle */
 } ParticleHeader; /* 0x1C */
