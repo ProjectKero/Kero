@@ -1231,6 +1231,7 @@ class Decompiler:
                 runs[-1].append(q)
             else:
                 runs.append([q])
+        labels = {f.start: f.label for f in funcs}
         items = [(f.start, 1, f, t) for f, t in zip(funcs, texts)]
         items += [(r[0], 0, None, r) for r in runs]
         for _, _, f, text in sorted(items, key=lambda it: it[:2]):
@@ -1240,8 +1241,47 @@ class Decompiler:
             text = re.sub(r'StartScript\((\d+),', lambda m: ('StartScript(script_%05X,' % int(m.group(1))) if int(m.group(1)) in self.script_roots else m.group(0), text)
             for name, pos in CODE_INDEX_ARGS.items():
                 text = rename_code_index_args(text, name, pos, self.script_roots)
+            text = name_code_refs(text, labels)
             out.write('\n' + text + '\n')
 
+
+
+# Natives that store a code index the game starts later, by the 0-based
+# position of that argument: printed as the function there.
+CODE_REF_ARGS = {'SetCpuAiScript': 1}
+
+
+def name_code_refs(text, labels):
+    """A code index passed to a CODE_REF_ARGS native, directly or through a
+    local that only carries code indices, by the label of the function at it."""
+    out = []
+    for func in re.split(r'(?m)^(?=\S.*\) \{$)', text):
+        lines = func.split('\n')
+        carriers = set()
+        for k, line in enumerate(lines):
+            for name, pos in CODE_REF_ARGS.items():
+                for m in re.finditer(r'\b%s\(' % name, line):
+                    args = split_call_args(line, m.end())
+                    if len(args) <= pos:
+                        continue
+                    a = args[pos].strip()
+                    if re.fullmatch(r'\d+', a) and int(a) in labels:
+                        off = m.end() + sum(len(x) + 1 for x in args[:pos])
+                        lead = len(args[pos]) - len(args[pos].lstrip())
+                        line = line[:off + lead] + labels[int(a)] + line[off + lead + len(a):]
+                    elif re.fullmatch(r'local_\d+', a):
+                        carriers.add(a)
+            lines[k] = line
+        for var in carriers:
+            uses = [l for l in lines if re.search(r'\b%s\b' % var, l) and not re.match(r'^\s*(%s = |var )' % var, l)]
+            if not all(re.search(r'\b(%s)\([^;]*\b%s\)' % ('|'.join(CODE_REF_ARGS), var), l) for l in uses):
+                continue
+            for k, l in enumerate(lines):
+                cm = re.match(r'^(\s*%s = )(\d+);$' % var, l)
+                if cm and int(cm.group(2)) in labels:
+                    lines[k] = cm.group(1) + labels[int(cm.group(2))] + ';'
+        out.append('\n'.join(lines))
+    return ''.join(out)
 
 
 # Natives that take a code index (a script entry the game starts later with

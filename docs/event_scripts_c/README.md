@@ -33,6 +33,8 @@ into C-like code:
   covers the animation natives, subroutines that only pass a channel on, and
   locals that only hold channels. `ANIM_INDEX_SECOND_SKELETON | N` is channel N
   of the demo archive's skeleton.
+- A code index given to `SetCpuAiScript` (the CPU player's per-turn AI
+  script), directly or through a local, prints as the function it starts.
 - `local_N` are frame slots. `g_name` / `g[N]` are the scene's script
   globals (`KeroVM.globals`, refs of 0x1000 and up); the 16
   the stage AI uses are named (`SCRIPT_GLOBALS` in the tool). Native code

@@ -5261,7 +5261,7 @@ event_29(arg0, arg1) {
     local_3 = ActivePlayerStrokeIndex();
     if (local_3 >= 2) {
         if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
-            SetCpuAiScript(arg0, 35039);
+            SetCpuAiScript(arg0, event_22);
             sub_088DF(arg0, arg1);
             end_event();
         }
@@ -5498,7 +5498,7 @@ event_33(arg0, arg1) {
     local_3 = ActivePlayerStrokeIndex();
     if (local_3 >= 2) {
         if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
-            SetCpuAiScript(arg0, 35039);
+            SetCpuAiScript(arg0, event_22);
             sub_088DF(arg0, arg1);
             end_event();
         }
@@ -5622,7 +5622,7 @@ event_35(arg0, arg1) {
     local_3 = ActivePlayerStrokeIndex();
     if (local_3 >= 2) {
         if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
-            SetCpuAiScript(arg0, 35039);
+            SetCpuAiScript(arg0, event_22);
             sub_088DF(arg0, arg1);
             end_event();
         }
@@ -5747,7 +5747,7 @@ event_37(arg0, arg1) {
     local_3 = ActivePlayerStrokeIndex();
     if (local_3 >= 2) {
         if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
-            SetCpuAiScript(arg0, 35039);
+            SetCpuAiScript(arg0, event_22);
             sub_088DF(arg0, arg1);
             end_event();
         }
@@ -5871,7 +5871,7 @@ event_39(arg0, arg1) {
     local_3 = ActivePlayerStrokeIndex();
     if (local_3 >= 2) {
         if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
-            SetCpuAiScript(arg0, 35039);
+            SetCpuAiScript(arg0, event_22);
             sub_088DF(arg0, arg1);
             end_event();
         }
@@ -6043,64 +6043,64 @@ sub_0A57A() {
                 local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case CHARACTER_SCOOTER:
-                    local_5 = 36118;
+                    local_5 = event_25;
                     break;
                 case CHARACTER_PICWICK:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_SLUGGY:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PAN_PAN_1:
-                    local_5 = 35729;
+                    local_5 = event_24;
                     break;
                 case CHARACTER_PAN_PAN_2:
-                    local_5 = 35729;
+                    local_5 = event_24;
                     break;
                 case CHARACTER_TIPPI_1:
-                    local_5 = 35729;
+                    local_5 = event_24;
                     break;
                 case CHARACTER_TIPPI_2:
-                    local_5 = 36118;
+                    local_5 = event_25;
                     break;
                 case CHARACTER_LUNK_1:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_LUNK_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PAPPY:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_PEPE_PAPPY_PAPOO:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_WADDLELOT_1:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_WADDLELOT_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_1:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_2:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_KOSMO_1:
-                    local_5 = 36118;
+                    local_5 = event_25;
                     break;
                 case CHARACTER_KOSMO_2:
-                    local_5 = 35729;
+                    local_5 = event_24;
                     break;
                 case CHARACTER_GUMBAH_GOO:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_KING_HIPPITY_HOP:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_CAPTAIN_OINKA:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 }
                 SetCpuAiScript(local_2, local_5);
@@ -6115,64 +6115,64 @@ sub_0A57A() {
                 local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case CHARACTER_SCOOTER:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_PICWICK:
-                    local_5 = 38632;
+                    local_5 = event_32;
                     break;
                 case CHARACTER_SLUGGY:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PAN_PAN_1:
-                    local_5 = 38300;
+                    local_5 = event_31;
                     break;
                 case CHARACTER_PAN_PAN_2:
-                    local_5 = 38300;
+                    local_5 = event_31;
                     break;
                 case CHARACTER_TIPPI_1:
-                    local_5 = 38632;
+                    local_5 = event_32;
                     break;
                 case CHARACTER_TIPPI_2:
-                    local_5 = 38300;
+                    local_5 = event_31;
                     break;
                 case CHARACTER_LUNK_1:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_LUNK_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PAPPY:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_PEPE_PAPPY_PAPOO:
-                    local_5 = 38632;
+                    local_5 = event_32;
                     break;
                 case CHARACTER_WADDLELOT_1:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_WADDLELOT_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_1:
-                    local_5 = 37924;
+                    local_5 = event_30;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_2:
-                    local_5 = 37924;
+                    local_5 = event_30;
                     break;
                 case CHARACTER_KOSMO_1:
-                    local_5 = 38632;
+                    local_5 = event_32;
                     break;
                 case CHARACTER_KOSMO_2:
-                    local_5 = 38300;
+                    local_5 = event_31;
                     break;
                 case CHARACTER_GUMBAH_GOO:
-                    local_5 = 37924;
+                    local_5 = event_30;
                     break;
                 case CHARACTER_KING_HIPPITY_HOP:
-                    local_5 = 38300;
+                    local_5 = event_31;
                     break;
                 case CHARACTER_CAPTAIN_OINKA:
-                    local_5 = 37924;
+                    local_5 = event_30;
                     break;
                 }
                 SetCpuAiScript(local_2, local_5);
@@ -6187,64 +6187,64 @@ sub_0A57A() {
                 local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case CHARACTER_SCOOTER:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PICWICK:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_SLUGGY:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PAN_PAN_1:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_PAN_PAN_2:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_TIPPI_1:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_TIPPI_2:
-                    local_5 = 39404;
+                    local_5 = event_34;
                     break;
                 case CHARACTER_LUNK_1:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_LUNK_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PAPPY:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_PEPE_PAPPY_PAPOO:
-                    local_5 = 39404;
+                    local_5 = event_34;
                     break;
                 case CHARACTER_WADDLELOT_1:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_WADDLELOT_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_1:
-                    local_5 = 39404;
+                    local_5 = event_34;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_2:
-                    local_5 = 39404;
+                    local_5 = event_34;
                     break;
                 case CHARACTER_KOSMO_1:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_KOSMO_2:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_GUMBAH_GOO:
-                    local_5 = 39404;
+                    local_5 = event_34;
                     break;
                 case CHARACTER_KING_HIPPITY_HOP:
-                    local_5 = 39404;
+                    local_5 = event_34;
                     break;
                 case CHARACTER_CAPTAIN_OINKA:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 }
                 SetCpuAiScript(local_2, local_5);
@@ -6259,64 +6259,64 @@ sub_0A57A() {
                 local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case CHARACTER_SCOOTER:
-                    local_5 = 40174;
+                    local_5 = event_36;
                     break;
                 case CHARACTER_PICWICK:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_SLUGGY:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PAN_PAN_1:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_PAN_PAN_2:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_TIPPI_1:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_TIPPI_2:
-                    local_5 = 40174;
+                    local_5 = event_36;
                     break;
                 case CHARACTER_LUNK_1:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_LUNK_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PAPPY:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_PEPE_PAPPY_PAPOO:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_WADDLELOT_1:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_WADDLELOT_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_1:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_2:
-                    local_5 = 40174;
+                    local_5 = event_36;
                     break;
                 case CHARACTER_KOSMO_1:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_KOSMO_2:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_GUMBAH_GOO:
-                    local_5 = 40174;
+                    local_5 = event_36;
                     break;
                 case CHARACTER_KING_HIPPITY_HOP:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_CAPTAIN_OINKA:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 }
                 SetCpuAiScript(local_2, local_5);
@@ -6331,64 +6331,64 @@ sub_0A57A() {
                 local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case CHARACTER_SCOOTER:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_PICWICK:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_SLUGGY:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PAN_PAN_1:
-                    local_5 = 40517;
+                    local_5 = event_37;
                     break;
                 case CHARACTER_PAN_PAN_2:
-                    local_5 = 40517;
+                    local_5 = event_37;
                     break;
                 case CHARACTER_TIPPI_1:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_TIPPI_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_LUNK_1:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_LUNK_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PAPPY:
-                    local_5 = 40517;
+                    local_5 = event_37;
                     break;
                 case CHARACTER_PEPE_PAPPY_PAPOO:
-                    local_5 = 40517;
+                    local_5 = event_37;
                     break;
                 case CHARACTER_WADDLELOT_1:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_WADDLELOT_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_1:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_KOSMO_1:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_KOSMO_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_GUMBAH_GOO:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_KING_HIPPITY_HOP:
-                    local_5 = 36487;
+                    local_5 = event_26;
                     break;
                 case CHARACTER_CAPTAIN_OINKA:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 }
                 SetCpuAiScript(local_2, local_5);
@@ -6403,64 +6403,64 @@ sub_0A57A() {
                 local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case CHARACTER_SCOOTER:
-                    local_5 = 42040;
+                    local_5 = event_41;
                     break;
                 case CHARACTER_PICWICK:
-                    local_5 = 42040;
+                    local_5 = event_41;
                     break;
                 case CHARACTER_SLUGGY:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PAN_PAN_1:
-                    local_5 = 42040;
+                    local_5 = event_41;
                     break;
                 case CHARACTER_PAN_PAN_2:
-                    local_5 = 42040;
+                    local_5 = event_41;
                     break;
                 case CHARACTER_TIPPI_1:
-                    local_5 = 42040;
+                    local_5 = event_41;
                     break;
                 case CHARACTER_TIPPI_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_LUNK_1:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_LUNK_2:
-                    local_5 = 41268;
+                    local_5 = event_39;
                     break;
                 case CHARACTER_PAPPY:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_PEPE_PAPPY_PAPOO:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_WADDLELOT_1:
-                    local_5 = 41268;
+                    local_5 = event_39;
                     break;
                 case CHARACTER_WADDLELOT_2:
-                    local_5 = 41268;
+                    local_5 = event_39;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_1:
-                    local_5 = 41268;
+                    local_5 = event_39;
                     break;
                 case CHARACTER_SPARKY_WHOOSH_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_KOSMO_1:
-                    local_5 = 42040;
+                    local_5 = event_41;
                     break;
                 case CHARACTER_KOSMO_2:
-                    local_5 = 37172;
+                    local_5 = event_28;
                     break;
                 case CHARACTER_GUMBAH_GOO:
-                    local_5 = 41268;
+                    local_5 = event_39;
                     break;
                 case CHARACTER_KING_HIPPITY_HOP:
-                    local_5 = 42040;
+                    local_5 = event_41;
                     break;
                 case CHARACTER_CAPTAIN_OINKA:
-                    local_5 = 41268;
+                    local_5 = event_39;
                     break;
                 }
                 SetCpuAiScript(local_2, local_5);
