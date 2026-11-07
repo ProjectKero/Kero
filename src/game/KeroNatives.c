@@ -956,7 +956,7 @@ void OpClearCollisionTreeFlags(KeroFiber *dest, s32 *stack) {
  * (TransformAndNormalizeVectors) and sets its flag 0x08000000.
  */
 void OpRotateActorBasis(KeroFiber *record, s32 *stack) {
-    f32 angle = (PI_F * *(f32 *) &stack[-1]) / 180.0f;
+    f32 angle = DEG_TO_RAD(*(f32 *) &stack[-1]);
     Actor *base = (Actor *) stack[-3];
     AlignedMtx44 mtx;
 
@@ -1131,7 +1131,7 @@ void OpStartTurnAnimationByAxisAngle(KeroFiber *record, s32 *stack) {
 
         inner->u.turn.last = inner->u.turn.from;
 
-        angle = (PI_F * *(f32 *) &stack[-1]) / 180.0f;
+        angle = DEG_TO_RAD(*(f32 *) &stack[-1]);
         AxisAngleToMtx44(mtx.m, &g_unitAxes[stack[-2]], angle);
 
         RotateVectors(mtx.m, buf2, hdr->rot, 3);
@@ -1383,7 +1383,7 @@ void OpSetAnimationDuration(KeroFiber *dest, s32 *stack) {
  */
 void OpSetAnimationPlaceRotation(KeroFiber *record, s32 *stack) {
     Vec *axis = &g_unitAxes[stack[-2]];
-    f32 angle = (PI_F * *(f32 *) &stack[-1]) / 180.0f;
+    f32 angle = DEG_TO_RAD(*(f32 *) &stack[-1]);
     AnimationNodeState *inner = ((Actor *) stack[-3])->extraData;
     AlignedMtx44 mtx;
 
@@ -1473,7 +1473,7 @@ void OpSetSpinAnimationAxisAndTurn(KeroFiber *record, s32 *stack) {
     vec3.z = *(f32 *) &stack[-2];
     NormalizeVec3Into(&inner->u.spin.axis, &vec3);
 
-    inner->u.spin.angle = (3.1415927f * *(f32 *) &stack[-1]) / 180.0f;
+    inner->u.spin.angle = DEG_TO_RAD(*(f32 *) &stack[-1]);
 }
 
 /**
@@ -2086,8 +2086,8 @@ void OpSetCameraEulerAngles(KeroFiber *record, s32 *stack) {
     AlignedMtx44 mtx;
     SceneView *rot = g_scene->activeView;
 
-    RotZXYToMtx44(mtx.m, PI_F * listF[-3] / 180.0f, PI_F * listF[-2] / 180.0f,
-                PI_F * listF[-1] / 180.0f);
+    RotZXYToMtx44(mtx.m, DEG_TO_RAD(listF[-3]), DEG_TO_RAD(listF[-2]),
+                DEG_TO_RAD(listF[-1]));
 
     rot->camera.basis[0][0] = mtx.m[0][0];
     rot->camera.basis[0][1] = mtx.m[1][0];
@@ -3652,10 +3652,10 @@ void OpQueryShot(KeroFiber *record, s32 *stack) {
 
     switch (code) {
     case 4:
-        sweep->angle = (PI_F * *(f32 *) &stack[-1]) / 180.0f;
+        sweep->angle = DEG_TO_RAD(*(f32 *) &stack[-1]);
         return;
     case 7:
-        sweep->angle += (PI_F * *(f32 *) &stack[-1]) / 180.0f;
+        sweep->angle += DEG_TO_RAD(*(f32 *) &stack[-1]);
         /* fallthrough */
     case 1:
         value = (180.0f * sweep->angle) / PI_F;
@@ -3687,7 +3687,7 @@ void OpQueryShot(KeroFiber *record, s32 *stack) {
     case 6: {
         /* Turns the heading about Y by the argument (degrees). */
         AlignedMtx44 rotMtx;
-        RotYToMtx44(rotMtx.m, (PI_F * *(f32 *) &stack[-1]) / 180.0f);
+        RotYToMtx44(rotMtx.m, DEG_TO_RAD(*(f32 *) &stack[-1]));
         RotatePoint(&sweep->anchor, &sweep->anchor, rotMtx.m);
         NormalizeVec3(&sweep->anchor);
         AimLevelPlayerAlongDirection(level, sweep);
@@ -3855,7 +3855,7 @@ void OpStartTableSearch(KeroFiber *dest, s32 *stack) {
     dest->result = StartTableSearch(g_levelData,
         GetKeroResource(dest->vm, stack[-4]),
         stack[-3],
-        (PI_F * *(f32 *) &stack[-2]) / 180.0f,
+        DEG_TO_RAD(*(f32 *) &stack[-2]),
         *(f32 *) &stack[-1]);
 }
 
@@ -4018,7 +4018,7 @@ void OpStartScriptCameraBeside(KeroFiber *record, s32 *stack) {
             newActor = ActivateSceneView(pool, 2);
             g_levelData->flags |= LEVEL_FLAG_SCRIPT_CAMERA;
 
-            randAngle = (MTRandomSmall() & 1) ? -0.5235988f : 0.5235988f;
+            randAngle = (MTRandomSmall() & 1) ? -DEG_TO_RAD(30.0f) : DEG_TO_RAD(30.0f);
 
             RotYToMtx44(mtx.m, randAngle);
             RotatePoint(&dir.x, &dir.x, mtx.m);

@@ -36,6 +36,7 @@
 #include "dolphin/os/OSCache.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
 
 Actor *g_gimmickModelActors[18];
 
@@ -327,7 +328,7 @@ static inline void TickMysterySpaceSpin(Scene *scene, Actor *actor, MysterySpace
             PlaySfxAtPositionB(SFX_MYSTERY_SPACE_TURN, &actor->pos, 20.0f);
             extra->flags |= MYSTERY_SPACE_FLAG_POP_SOUND_PLAYED;
         }
-        RotYToMtx44(turn.m, 1.0471976f * scene->frameDt);
+        RotYToMtx44(turn.m, DEG_TO_RAD(60.0f) * scene->frameDt);
         RotateVectors(turn.m, &extra->model->rot[0], &extra->model->rot[0], 3);
     }
 }
@@ -527,7 +528,7 @@ void TickCraneArm(Scene *scene, Actor *node) {
         {
             Mtx44 turn;
 
-            AxisAngleToMtx44(turn, &state->savedBasis[0], -1.5707964f * EvaluateEasingCurve(0, state->elapsed, 2.0f));
+            AxisAngleToMtx44(turn, &state->savedBasis[0], -DEG_TO_RAD(90.0f) * EvaluateEasingCurve(0, state->elapsed, 2.0f));
             RotateVectors(turn, &node->rot[0], &state->savedBasis[0], 3);
         }
         break;

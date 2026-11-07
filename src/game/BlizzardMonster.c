@@ -763,7 +763,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
     body->wigglePhase += step;
     oldDirX = body->dirX;
     oldDirZ = body->dirZ;
-    SinCosPoly(&sinV, &cosV, 6.2831855f * step);
+    SinCosPoly(&sinV, &cosV, 2.0f * PI_F * step);
     body->dirX = oldDirX * cosV + oldDirZ * sinV;
     body->dirZ = oldDirZ * cosV - oldDirX * sinV;
     body->swirlTurns += step;

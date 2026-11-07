@@ -17,6 +17,7 @@
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/AlphaBlend.h"
+#include "game/MathConstants.h"
 
 
 /* The header copy FadeTargetDrawCallback edits before installing it. */
@@ -241,7 +242,7 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
  * +0x14.
  */
 void SetYawSpinRate(Actor *actor, f32 degrees) {
-    f32 radians = 3.1415927f * degrees / 180.0f;
+    f32 radians = DEG_TO_RAD(degrees);
     AnimationNodeState *extraData = actor->extraData;
 
     extraData->u.yawSpin.unused10 = 0;

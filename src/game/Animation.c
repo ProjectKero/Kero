@@ -683,7 +683,7 @@ void InitUvRotateAnimation(AnimationNodeState *state, Actor *node, s32 entry, f3
     state->u.uv.m[2] = texture->items[entry].indMtx01;
     state->u.uv.m[3] = texture->items[entry].indMtx11;
     state->u.uv.angle = 0.0f;
-    state->u.uv.rate = PI_F * degreesPerSecond / 180.0f;
+    state->u.uv.rate = DEG_TO_RAD(degreesPerSecond);
 }
 
 /* The node's clock in motion ticks (4800 a second). */
@@ -959,7 +959,7 @@ static inline void UpdateCurveAnimation(AnimationNodeState *state, f32 dt) {
                 frame = state->u.curve.lastFrame;
             }
             EvaluateCurveChannel(&state->u.curve, 6, values, frame);
-            RotZXYToMtx44(mtx, PI_F * values[4] / 180.0f, PI_F * values[3] / 180.0f, PI_F * values[5] / 180.0f);
+            RotZXYToMtx44(mtx, DEG_TO_RAD(values[4]), DEG_TO_RAD(values[3]), DEG_TO_RAD(values[5]));
             if (target == ANIMATION_TARGET_VIEW) {
                 SceneCamera *camera = &g_scene->activeView->camera;
 

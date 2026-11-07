@@ -30,6 +30,7 @@
 #include "game/GrabberFlags.h"
 #include "game/StepTracker.h"
 #include "game/TimedEventPhaseLogs.h"
+#include "game/MathConstants.h"
 
 TimedEventPhaseLogs g_timedEventPhaseLogs;
 StepTracker g_timedEventPhaseLog;
@@ -352,10 +353,10 @@ void TickChomp(Scene *scene, Actor *actor) {
                 speed = Fmodf(random, spread);
                 speed = reach + speed;
                 jitter = RollLaunchJitter(extra);
-                RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
+                RotYToMtx44(yawMtx.m, DEG_TO_RAD(jitter + extra->launchYaw));
                 RotatePoint(&launchDir, &launchDir, yawMtx.m);
                 part->anchor = launchDir;
-                LaunchFrog(extra->carried, 0, speed, -0.7853982f);
+                LaunchFrog(extra->carried, 0, speed, -DEG_TO_RAD(45.0f));
                 extra->carried = NULL;
                 extra->flags &= ~GRABBER_FLAG_HOLDING;
                 PlaySfxAtPositionB(SFX_CHOMP_THROW, &actor->pos, 100.0f);

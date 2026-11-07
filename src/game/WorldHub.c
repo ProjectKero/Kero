@@ -124,7 +124,7 @@ u16 g_worldHubButtonOrder[8] = {
 
 /* pi/12, -pi/6, pi/12, -pi/9, pi/9; also read by DrawPlanetSelectScene. */
 f32 g_worldHubPlanetTilts[5] = {
-    DEG_TO_RAD(15.0f), -DEG_TO_RAD(30.0f), DEG_TO_RAD(15.0f), -0.34906587f, 0.34906587f,
+    DEG_TO_RAD(15.0f), -DEG_TO_RAD(30.0f), DEG_TO_RAD(15.0f), -DEG_TO_RAD(20.0f), DEG_TO_RAD(20.0f),
 };
 
 TexturedRect g_worldHubCourseListPromptRect = {0x51, 0x3B, 0xB5, 0x5B, 0x0000, 0x3000, 0x3200, 0x4000};
@@ -1939,7 +1939,7 @@ static Actor *FindPointedModel(Actor *player) {
 
         if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
             SubVecXZ(&toModel, &model->pos, &player->pos);
-            if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->rot[2]) > 0.8660254f) {
+            if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->rot[2]) > COS_30_DEG) {
                 return model;
             }
         }

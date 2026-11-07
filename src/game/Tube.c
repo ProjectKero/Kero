@@ -25,6 +25,7 @@
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
 
 /* Whether the player is in one of the walking poses (9 to 0x1D) a path can be grabbed from. */
 static inline BOOL IsPlayerInGrabPose(Actor *player) {
@@ -195,7 +196,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     path->previous = path->current;
     path->current = player->pos;
     if (ComputeNormalizedDelta(&direction, &path->previous, &path->current) > 1e-07f) {
-        if (DotVec(&direction, &player->rot[2]) < 0.9961947f) {
+        if (DotVec(&direction, &player->rot[2]) < COS_5_DEG) {
             if (index < path->count - 2) {
                 ComputeTriangleCross(&normal, &path->stretches[index].center, &path->stretches[index + 1].center,
                                      &path->stretches[index + 2].center);

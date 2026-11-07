@@ -38,6 +38,7 @@
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
 #include "game/ItemId.h"
+#include "game/MathConstants.h"
 
 Mtx44 g_rotatingTexMtx;
 
@@ -266,7 +267,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             SplitFloatToInt(&half, 2.5f * extra->flickerTime);
             if (!(half & 1)) {
                 if (!(extra->bits & BONUS_BUBBLE_BITS_FLICKER_ODD)) {
-                    extra->flickerAngle = 3.1415927f * MTRandomFloat();
+                    extra->flickerAngle = PI_F * MTRandomFloat();
                 }
                 extra->bits |= BONUS_BUBBLE_BITS_FLICKER_ODD;
             } else {

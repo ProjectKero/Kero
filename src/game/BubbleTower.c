@@ -181,7 +181,7 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
         shift.m[3][0] = -extra->center->pos.x;
         shift.m[3][1] = 3.8f - extra->center->pos.y;
         shift.m[3][2] = 2.364f - extra->center->pos.z;
-        RotYToMtx44(turn.m, 1.0471976f * i + angle);
+        RotYToMtx44(turn.m, DEG_TO_RAD(60.0f) * i + angle);
         base.m[3][0] = extra->center->pos.x;
         base.m[3][1] = extra->center->pos.y;
         base.m[3][2] = extra->center->pos.z;
@@ -195,7 +195,7 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
         RotateVectors(turn.m, &extra->ring[i]->rot[0], g_unitAxes, 3);
         extra->ring[i]->flags |= ACTOR_FLAG_ROTATED;
         if (!(extra->bubble[i]->flags & ACTOR_FLAG_DISABLED)) {
-            RotYToMtx44(tilt.m, 3.1415927f * (60.0f * i + 180.0f) / 180.0f);
+            RotYToMtx44(tilt.m, DEG_TO_RAD(60.0f * i + 180.0f));
             RotateVectors(tilt.m, basis, g_unitAxes, 3);
             TransformPoint(&extra->bubble[i]->pos, &point, orbit.m);
             extra->bubble[i]->pos.y += 0.48f;
@@ -402,7 +402,7 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
 
             SubVecXZ(drop, &held->pos, &extra->center->pos);
             NormalizeVec3(drop);
-            LaunchFrog(held, 0, 4.2000003f, -1.0471976f);
+            LaunchFrog(held, 0, 4.2000003f, -DEG_TO_RAD(60.0f));
             extra->held = NULL;
         }
     }
@@ -498,8 +498,8 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     switch (extra->state) {
     case BUBBLE_TOWER_STATE_IDLE:
         extra->angle += g_bubbleTowerParams[0] * scene->frameDt;
-        if (extra->angle > 6.2831855f) {
-            extra->baseAngle = extra->angle -= 6.2831855f;
+        if (extra->angle > 2.0f * PI_F) {
+            extra->baseAngle = extra->angle -= 2.0f * PI_F;
         }
         if (!(extra->top->flags & ACTOR_FLAG_STEPPABLE)) {
             extra->delay += scene->frameDt;
@@ -583,8 +583,8 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             extra->state = BUBBLE_TOWER_STATE_RESET;
         } else {
             extra->angle += g_bubbleTowerParams[0] * scene->frameDt;
-            if (extra->angle > 6.2831855f) {
-                extra->baseAngle = extra->angle -= 6.2831855f;
+            if (extra->angle > 2.0f * PI_F) {
+                extra->baseAngle = extra->angle -= 2.0f * PI_F;
             }
             TurnBubbleTower(extra, extra->angle);
         }

@@ -49,10 +49,10 @@ static inline f32 StepAnimationProgress(AnimationNodeState *state, f32 dt) {
         progress = (3.0f - 2.0f * progress) * (progress * progress);
         break;
     case ANIMATION_EASING_EASE_OUT:
-        progress = SinPoly(3.14159274f * progress / 2.0f);
+        progress = SinPoly(PI_F * progress / 2.0f);
         break;
     case ANIMATION_EASING_EASE_IN:
-        progress = 1.0f - CosPoly(3.14159274f * progress / 2.0f);
+        progress = 1.0f - CosPoly(PI_F * progress / 2.0f);
         break;
     }
     return progress;

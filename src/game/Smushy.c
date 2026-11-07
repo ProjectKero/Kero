@@ -25,6 +25,7 @@
 #include "game/DispatchActorHit.h"
 #include "game/MotionSweep.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
 
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 
@@ -429,7 +430,7 @@ Actor *SpawnSmushyEmitter(Actor *owner, f32 value) {
  * `angleDeg` (degrees, negated and stored in radians).
  */
 void SetSmushyLaunch(Actor *actor, f32 launchSpeed, f32 angleDeg) {
-    f32 launchAngle = 0.017453292f * -angleDeg;
+    f32 launchAngle = DEG_TO_RAD(1.0f) * -angleDeg;
     SmushyExtraData *extraData = actor->extraData;
 
     extraData->state.launchSpeed = launchSpeed;
@@ -441,12 +442,12 @@ void SetSmushyLaunch(Actor *actor, f32 launchSpeed, f32 angleDeg) {
  * @note Size: 0x20
  *
  * Sets actor's extra-data buffer's own +0x44/+0x48/+0x4C fields to
- * `pitchDeg*0.017453292f`, `value`, and `yawDeg*0.017453292f` respectively.
+ * `pitchDeg` in radians, `value`, and `yawDeg` in radians.
  */
 void SetSmushySpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     SmushyExtraData *sub = ctx->extraData;
 
-    sub->state.spreadDir = 0.017453292f * pitchDeg;
+    sub->state.spreadDir = DEG_TO_RAD(1.0f) * pitchDeg;
     sub->state.spreadSpeed = value;
-    sub->state.spreadAngle = 0.017453292f * yawDeg;
+    sub->state.spreadAngle = DEG_TO_RAD(1.0f) * yawDeg;
 }

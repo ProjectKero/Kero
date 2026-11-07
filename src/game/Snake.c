@@ -33,6 +33,7 @@
 #include "game/QuadBatchExtraData.h"
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
+#include "game/MathConstants.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
@@ -729,8 +730,8 @@ static void SpawnGrassBurst(Actor *target, s32 value) {
     grass->timer = 3.0f;
     piece = grass->pieces;
     for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
-        SinCosPoly(&piece->headingSin, &piece->headingCos, 6.2831855f * MTRandomFloat());
-        SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 6.2831855f * MTRandomFloat());
+        SinCosPoly(&piece->headingSin, &piece->headingCos, 2.0f * PI_F * MTRandomFloat());
+        SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 2.0f * PI_F * MTRandomFloat());
         SinCosPoly(&piece->pitchSin, &piece->pitchCos, 0.5236f * MTRandomFloat() + 1.04f);
         SinCosPoly(&piece->spinSin, &piece->spinCos, 2.0f * (MTRandomFloat() - 0.5f));
         piece->pos.x = 0.5f * piece->headingCos;

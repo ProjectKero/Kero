@@ -27,6 +27,7 @@
 #include "game/MotionSweep.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
 
 f32 g_launchPadPitchScale = 15.0f;
 f32 g_launchPadAimEaseRange = 2.5f;
@@ -66,8 +67,8 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
     extra->pitch = pitch;
     storedPitch = extra->pitch;
     storedYaw = extra->yaw;
-    RotXToMtx44(pitchMtx, 3.1415927f * -storedPitch / 180.0f);
-    RotYToMtx44(yawMtx, 3.1415927f * storedYaw / 180.0f);
+    RotXToMtx44(pitchMtx, DEG_TO_RAD(-storedPitch));
+    RotYToMtx44(yawMtx, DEG_TO_RAD(storedYaw));
     ConcatMtx44(combined, pitchMtx, yawMtx);
     RotatePoint(&extra->aim, &g_unitAxes[2], combined);
     return actor;
@@ -157,8 +158,8 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
                     SeekAnimChannel(player, 4, 0x2D4);
                     pitchDeg = ctx->pitch;
                     yawDeg = ctx->yaw;
-                    RotXToMtx44(pitch.m, 3.1415927f * -pitchDeg / 180.0f);
-                    RotYToMtx44(yaw.m, 3.1415927f * yawDeg / 180.0f);
+                    RotXToMtx44(pitch.m, DEG_TO_RAD(-pitchDeg));
+                    RotYToMtx44(yaw.m, DEG_TO_RAD(yawDeg));
                     ConcatMtx44(turn.m, pitch.m, yaw.m);
                     RotatePoint(&ctx->aim, &g_unitAxes[2], turn.m);
                     BuildSideBasisFromDirection((DirectionBasis *) &player->rot[0], &ctx->aim);
@@ -207,8 +208,8 @@ static inline void EaseLaunchPadAim(f32 left, f32 *scale, LaunchPadExtraData *ct
     }
     (*scale) = (*scale) * (frac / 2.0f) + 0.5f * (*scale);
     yawDeg = ctx->yaw;
-    RotXToMtx44(pitch->m, 3.1415927f * (s32) (-ctx->pitch * frac) / 180.0f);
-    RotYToMtx44(yaw->m, 3.1415927f * yawDeg / 180.0f);
+    RotXToMtx44(pitch->m, DEG_TO_RAD((s32) (-ctx->pitch * frac)));
+    RotYToMtx44(yaw->m, DEG_TO_RAD(yawDeg));
 }
 
 /* Inside the ease range, turns the held actor's basis onto the eased aim direction. */
@@ -267,7 +268,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             length = factor * ComputeDistance3D(&fire.x);
             NormalizeVec3(&fire);
             LaunchFrogAlong(held, &fire, 1.5f * length, -(factor * dot));
-            ((ModelExtraData *) held->extraData)->sweep->angle = 3.1415927f * -ctx->pitch / 180.0f;
+            ((ModelExtraData *) held->extraData)->sweep->angle = DEG_TO_RAD(-ctx->pitch);
             StartLaunchPadStep(actor, LAUNCH_PAD_EVENT_FIRE, ctx, LAUNCH_PAD_STATE_LET_GO);
             return 0;
         }

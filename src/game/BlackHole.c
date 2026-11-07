@@ -31,6 +31,7 @@
 #include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
 
 PairedTimedEventLogs g_pairedTimedEventLogs;
 
@@ -254,7 +255,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
         object->rot[2].x = -object->rot[2].x;
         object->rot[2].y = -object->rot[2].y;
         object->rot[2].z = -object->rot[2].z;
-        LaunchFrog(object, 0, speed, -0.5235988f);
+        LaunchFrog(object, 0, speed, -DEG_TO_RAD(30.0f));
         ctx->object = NULL;
         StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_LAUNCH);
         StartActorEvent(ctx->dest, BLACK_HOLE_EVENT_BURST);

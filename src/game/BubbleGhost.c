@@ -44,6 +44,7 @@
 #include "game/GrabberFlags.h"
 #include "game/StepTracker.h"
 #include "game/TimedEventLogSet.h"
+#include "game/MathConstants.h"
 
 TimedEventLogSet g_timedEventLogSet;
 StepTracker g_timedEventLog;
@@ -366,7 +367,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
 
             launchDir = g_unitAxes[2];
             minSpeed = extra->minSpeed;
-            reach = CalcProjectileSpeed(2.4f, -0.87266463f, part->gravityScale);
+            reach = CalcProjectileSpeed(2.4f, -DEG_TO_RAD(50.0f), part->gravityScale);
             spread = extra->maxSpeed - extra->minSpeed;
             random = MTRandomFloat();
             if (minSpeed < reach) {
@@ -380,10 +381,10 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
             if (actor->eventIndex != 0) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BUBBLE_GHOST_EVENT_LAUNCH);
             }
-            RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
+            RotYToMtx44(yawMtx.m, DEG_TO_RAD(jitter + extra->launchYaw));
             RotatePoint(&launchDir, &launchDir, yawMtx.m);
             part->anchor = launchDir;
-            LaunchFrog(extra->carried, 0, speed, -0.87266463f);
+            LaunchFrog(extra->carried, 0, speed, -DEG_TO_RAD(50.0f));
             extra->carried = NULL;
             StartActorEvent(actor, BUBBLE_GHOST_EVENT_LAUNCHED);
             id = GetTimedEventLogId(&g_timedEventLog, GetTrackerStep(&g_timedEventLog));
@@ -409,7 +410,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
     Mtx44Identity(negMtx.m);
     Mtx44Identity(posMtx.m);
     extra->liftY = 0.5f;
-    extra->spin = 10.0f * (1.5707964f * scene->frameDt) + extra->spin;
+    extra->spin = 10.0f * (DEG_TO_RAD(90.0f) * scene->frameDt) + extra->spin;
     negMtx.m[3][0] = -actor->pos.x;
     negMtx.m[3][1] = -actor->pos.y + extra->liftY;
     negMtx.m[3][2] = -actor->pos.z;

@@ -147,7 +147,7 @@ s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
         p->colorB[3] = RandomSpreadClamped(emitter->colorBStart[3], emitter->colorBSpread[3], 0.0f, 1.0f);
         SubScaleFloat4(p->colorAStep, emitter->colorEnd, p->colorA, invLife);
         SubScaleFloat4(p->colorBStep, emitter->colorBEnd, p->colorB, invLife);
-        p->channel[3].value = RandomSpreadClamped(emitter->channel3Start, emitter->channel3Spread, 0.0f, 1.5707964f);
+        p->channel[3].value = RandomSpreadClamped(emitter->channel3Start, emitter->channel3Spread, 0.0f, DEG_TO_RAD(90.0f));
         spawn--;
         p->channel[3].rate = invLife * (emitter->channel3End - emitter->channel3Start);
         p->channel[2].value = emitter->channel2Start;
@@ -394,7 +394,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
         ScaleAddVec(&p->velocity, &g_quadParticleGravity, gravityPull, &p->velocity);
         NormalizeVec3(&p->velocity);
         base = task->speed;
-        p->speed = (task->speedEnd - (base + p->speedRate)) * CosPoly(1.5707964f * (1.0f - p->age / p->lifetime)) + base;
+        p->speed = (task->speedEnd - (base + p->speedRate)) * CosPoly(PI_F / 2.0f * (1.0f - p->age / p->lifetime)) + base;
 
         if (task->header.flags & PARTICLE_TASK_NOISE_DRIFT) {
             Vec drift;
@@ -559,14 +559,14 @@ s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
         p->sizeRate = invLife * (task->sizeEnd - p->size);
         p->gravityScale = 9.8f * RandomSpreadClamped(task->gravity, task->gravitySpread, -5.0f, 5.0f);
         p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
-        p->angle = RandomSpreadClamped(task->roll, task->rollSpread, -3.1415927f, 3.1415927f);
+        p->angle = RandomSpreadClamped(task->roll, task->rollSpread, -PI_F, PI_F);
         p->angleRate = task->rollSpread / 2.0f + task->rollSpread * MTRandomFloat();
 
         ScaleAddVec(&p->pos, &emitVel, dt * MTRandomFloat(), &task->prevPos);
         p->prevPos = task->pos;
 
-        azimuth = 2.0f * (3.1415927f * MTRandomFloat());
-        elevation = (3.1415927f * fabsf(task->cone)) / 180.0f;
+        azimuth = 2.0f * (PI_F * MTRandomFloat());
+        elevation = DEG_TO_RAD(fabsf(task->cone));
         if (!(task->header.flags & PARTICLE_TASK_CONE_EDGE)) {
             elevation *= MTRandomFloat();
         }
@@ -771,7 +771,7 @@ s32 UpdateParticleBoxEmitter(ParticleEmitter *task, f32 dt) {
         p->sizeRate = scale * (task->sizeEnd - p->size);
         p->gravityScale = 9.8f * RandomSpreadClamped(task->gravity, task->gravitySpread, -5.0f, 5.0f);
         p->gravityRate = scale * (9.8f * task->gravityEnd - p->gravityScale);
-        p->roll = RandomSpreadClamped(task->roll, task->rollSpread, -3.1415927f, 3.1415927f);
+        p->roll = RandomSpreadClamped(task->roll, task->rollSpread, -PI_F, PI_F);
         p->rollRate = task->rollSpread / 2.0f + task->rollSpread * MTRandomFloat();
 
         {
@@ -784,8 +784,8 @@ s32 UpdateParticleBoxEmitter(ParticleEmitter *task, f32 dt) {
         }
         p->prevPos = task->pos;
 
-        azimuth = 2.0f * (3.1415927f * MTRandomFloat());
-        elevation = (3.1415927f * fabsf(task->cone)) / 180.0f;
+        azimuth = 2.0f * (PI_F * MTRandomFloat());
+        elevation = DEG_TO_RAD(fabsf(task->cone));
         if (!(task->header.flags & PARTICLE_TASK_CONE_EDGE)) {
             elevation *= MTRandomFloat();
         }

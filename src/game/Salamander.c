@@ -33,6 +33,7 @@
 #include "game/fabsf.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
 
 /* The attach points a held rider is carried between. */
 u16 kRiderAttachPoints[2] = {0, 1};
@@ -259,9 +260,9 @@ static s32 StepSalamanderPutDown(Scene *scene, Actor *actor, SalamanderExtraData
     {
       pair.itemIcon->flags &= ~ACTOR_FLAG_HIDDEN;
     }
-    LaunchFrog(child, 0, 3.0f, -0.43633232f);
+    LaunchFrog(child, 0, 3.0f, -DEG_TO_RAD(25.0f));
     state->rider = 0;
-    ((ModelExtraData *) child->extraData)->sweep->angle = -1.0471976f;
+    ((ModelExtraData *) child->extraData)->sweep->angle = -DEG_TO_RAD(60.0f);
     state->flags &= ~SALAMANDER_FLAG_CARRYING;
     ownerExtra->flags |= MODEL_ANIM_HOLD;
     owner = state->owner;

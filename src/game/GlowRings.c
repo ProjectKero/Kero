@@ -19,6 +19,7 @@
 #include "game/Scene.h"
 #include "game/ActorTreeOps.h"
 #include "game/ParticleTasks.h"
+#include "game/MathConstants.h"
 
 
 /* The four glow rings' shapes and animation curves. */
@@ -133,7 +134,7 @@ void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
             /* Artificial: identity mask, kept for register allocation. */
             GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3] & 0xFFFFFFFFFFFFFFFFu);
             GXTexCoord2s16(uv[2], uv[3]);
-            angle += 0.5235988f;
+            angle += DEG_TO_RAD(30.0f);
         }
         GXEnd();
     }
@@ -173,7 +174,7 @@ void DrawFadingTube(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
-    angle = 0.7853982f;
+    angle = DEG_TO_RAD(45.0f);
     GXBegin(GX_QUADS, GX_VTXFMT0, 0x20);
     for (side = 0; side < 4; side++) {
         f32 outerSin;
@@ -210,7 +211,7 @@ void DrawFadingTube(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
         GXPosition3f32(innerSin, bottomY, innerCos);
         GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
         GXTexCoord2s16(row[2], row[3]);
-        angle += 1.5707964f;
+        angle += DEG_TO_RAD(90.0f);
     }
     GXEnd();
 }

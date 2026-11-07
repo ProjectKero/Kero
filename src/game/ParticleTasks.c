@@ -130,7 +130,7 @@ s32 UpdateParticleEmitter(ParticleEmitter *task, f32 dt) {
         p->prevPos = task->pos;
 
         azimuth = 2.0f * (PI_F * MTRandomFloat());
-        elevation = (PI_F * fabsf(task->cone)) / 180.0f;
+        elevation = DEG_TO_RAD(fabsf(task->cone));
         if (!(task->header.flags & PARTICLE_TASK_CONE_EDGE)) {
             elevation *= MTRandomFloat();
         }

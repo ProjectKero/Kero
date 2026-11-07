@@ -40,6 +40,7 @@
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
 
 /* Sets the alpha of a colour, writing the whole packed colour back. */
 static inline void SetGlowAlpha(GXColor *color, s32 alpha) {
@@ -203,8 +204,8 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
         break;
     }
 
-    extra->spin = 1.0471976f * scene->frameDt + extra->spin;
-    if (extra->spin > 6.2831855f) {
+    extra->spin = DEG_TO_RAD(60.0f) * scene->frameDt + extra->spin;
+    if (extra->spin > 2.0f * PI_F) {
         extra->spin = 0.0f;
     }
     RotYToMtx44(turn.m, extra->spin);
@@ -292,7 +293,7 @@ static inline void TickUfoBeamOn(Scene *scene, Actor *actor, UfoExtraData *extra
         extra->state = UFO_STATE_PULL;
         extra->holdSfx = SpawnSfxEmitterActor(SFX_UFO_HOLD, extra->dome, 30.0f);
         SwitchAnimChannel(held, 0x10);
-        AxisAngleToMtx44(mtx, &held->rot[0], 0.69813174f);
+        AxisAngleToMtx44(mtx, &held->rot[0], DEG_TO_RAD(40.0f));
         RotateVectors(mtx, &held->rot[0], &held->rot[0], 3);
     }
 }
@@ -360,10 +361,10 @@ static inline void TickUfoLaunch(Scene *scene, Actor *actor, UfoExtraData *extra
             {
                 Mtx44 rot;
 
-                RotYToMtx44(rot, 3.1415927f * extra->launchYaw / 180.0f);
+                RotYToMtx44(rot, DEG_TO_RAD(extra->launchYaw));
                 RotatePoint(&walkerMtx->anchor, &g_unitAxes[2], rot);
             }
-            LaunchFrog(held, 0, extra->launchSpeed, -0.7853982f);
+            LaunchFrog(held, 0, extra->launchSpeed, -DEG_TO_RAD(45.0f));
             extra->held = NULL;
             extra->timer = 0.0f;
             extra->state = UFO_STATE_RESPAWN_WAIT;
@@ -407,7 +408,7 @@ static inline void TickUfoBlownUp(Scene *scene, Actor *actor, UfoExtraData *extr
 
         extra->dome->flags &= ~ACTOR_FLAG_SOLID;
         extra->saucer->flags &= ~ACTOR_FLAG_SOLID;
-        LaunchFrog(extra->held, 0, speed, -0.7853982f);
+        LaunchFrog(extra->held, 0, speed, -DEG_TO_RAD(45.0f));
         extra->held = NULL;
     }
 }
@@ -636,12 +637,12 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
     {
         f32 dt = scene->frameDt;
 
-        extra->spinA = 0.5235988f * dt + extra->spinA;
-        if (extra->spinA > 6.2831855f) {
+        extra->spinA = DEG_TO_RAD(30.0f) * dt + extra->spinA;
+        if (extra->spinA > 2.0f * PI_F) {
             extra->spinA = 0.0f;
         }
-        extra->spinB = 0.7853982f * dt + extra->spinB;
-        if (extra->spinB > 6.2831855f) {
+        extra->spinB = DEG_TO_RAD(45.0f) * dt + extra->spinB;
+        if (extra->spinB > 2.0f * PI_F) {
             extra->spinB = 0.0f;
         }
     }

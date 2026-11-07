@@ -206,7 +206,7 @@ void OpIsSpiderUnderWeb(KeroFiber *dest, s32 *stack) {
  * stack[-4..-1], converting stack[-3] from degrees to radians.
  */
 void OpInitLilyPad(KeroFiber *dest, s32 *stack) {
-    f32 scaled = (PI_F * *(f32 *) &stack[-3]) / 180.0f;
+    f32 scaled = DEG_TO_RAD(*(f32 *) &stack[-3]);
 
     InitLilyPad(g_actorTable[stack[-5] - 1], *(f32 *) &stack[-4], scaled, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -632,9 +632,9 @@ void InitTaskFromSpawnTemplate(ParticleEmitter *task, EmitterTemplate *tmpl) {
     t->channel1Spread = tmpl->channel1Spread;
     t->channel2Start = tmpl->channel2Start;
     t->channel2End = tmpl->channel2End;
-    t->channel3Start = (3.1415927f * tmpl->channel3Start) / 180.0f;
-    t->channel3Spread = (3.1415927f * tmpl->channel3Spread) / 180.0f;
-    t->channel3End = (3.1415927f * tmpl->channel3End) / 180.0f;
+    t->channel3Start = DEG_TO_RAD(tmpl->channel3Start);
+    t->channel3Spread = DEG_TO_RAD(tmpl->channel3Spread);
+    t->channel3End = DEG_TO_RAD(tmpl->channel3End);
     t->colorStart[0] = tmpl->colorAStart[0];
     t->colorStart[1] = tmpl->colorAStart[1];
     t->colorStart[2] = tmpl->colorAStart[2];
@@ -1008,8 +1008,8 @@ void OpInitBubbleTower(KeroFiber *record, s32 *stack) {
  */
 void OpSetBubbleTowerParams(KeroFiber *record, s32 *stack) {
 
-    SetBubbleTowerParams(PI_F * *(f32 *) &stack[-5] / 180.0f, *(f32 *) &stack[-4],
-                PI_F * *(f32 *) &stack[-3] / 180.0f, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetBubbleTowerParams(DEG_TO_RAD(*(f32 *) &stack[-5]), *(f32 *) &stack[-4],
+                DEG_TO_RAD(*(f32 *) &stack[-3]), *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1650,7 +1650,7 @@ void OpSetTaskParticleSpin(KeroFiber *record, s32 *stack) {
         return;
     }
 
-    task->rollSpread = 3.1415927f * *(f32 *) &stack[-1] / 180.0f;
+    task->rollSpread = DEG_TO_RAD(*(f32 *) &stack[-1]);
     task->header.hook = (void *) SpinParticleEaseOut;
 }
 
@@ -1698,11 +1698,11 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
                 task = iterBase->particleTasks[i];
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[0], PI_F * *(f32 *) &stack[-3] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[0], DEG_TO_RAD(*(f32 *) &stack[-3]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[1], PI_F * *(f32 *) &stack[-2] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[1], DEG_TO_RAD(*(f32 *) &stack[-2]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[2], PI_F * *(f32 *) &stack[-1] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[2], DEG_TO_RAD(*(f32 *) &stack[-1]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
                     task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
                 }
@@ -1712,11 +1712,11 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
                 task = iterBase->particleTasks[i];
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[0], PI_F * *(f32 *) &stack[-3] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[0], DEG_TO_RAD(*(f32 *) &stack[-3]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[1], PI_F * *(f32 *) &stack[-2] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[1], DEG_TO_RAD(*(f32 *) &stack[-2]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[2], PI_F * *(f32 *) &stack[-1] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[2], DEG_TO_RAD(*(f32 *) &stack[-1]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
                     task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
                 }
@@ -1729,9 +1729,9 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
         task = iterBase->particleTasks[selector];
 
         if (task != NULL) {
-            RotXToMtx44(mtx.m, PI_F * *(f32 *) &stack[-3] / 180.0f);
-            RotYToMtx44(mtx.m, PI_F * *(f32 *) &stack[-2] / 180.0f);
-            RotZToMtx44(mtx.m, PI_F * *(f32 *) &stack[-1] / 180.0f);
+            RotXToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-3]));
+            RotYToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-2]));
+            RotZToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-1]));
             ConcatMtx44(task->transform, task->transform, mtx.m);
             task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
         }
@@ -1739,9 +1739,9 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
         task = iterBase->particleTasks[selector];
 
         if (task != NULL) {
-            RotXToMtx44(mtx.m, PI_F * *(f32 *) &stack[-3] / 180.0f);
-            RotYToMtx44(mtx.m, PI_F * *(f32 *) &stack[-2] / 180.0f);
-            RotZToMtx44(mtx.m, PI_F * *(f32 *) &stack[-1] / 180.0f);
+            RotXToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-3]));
+            RotYToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-2]));
+            RotZToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-1]));
             ConcatMtx44(task->transform, task->transform, mtx.m);
             task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
         }

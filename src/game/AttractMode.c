@@ -1491,7 +1491,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     dir.z = anim->rot[2].z;
                     NormalizeVec3(&dir);
                     dot = DotVec(&delta, &dir);
-                    if (dot < 0.9848077f) {
+                    if (dot < COS_10_DEG) {
                         CrossVec(&delta, &dir, &delta);
                         NormalizeVec3(&delta);
                         AxisAngleToMtx44(rotMtx.m, &delta, ArcCosPoly(dot) / 16.0f);
@@ -1684,7 +1684,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
         if (0.0f != delta) {
             angleDelta = delta;
             delta += levelData->sweep.angle;
-            if (delta < -DEG_TO_RAD(85.0f) || delta > -0.17453294f) {
+            if (delta < -DEG_TO_RAD(85.0f) || delta > -DEG_TO_RAD(10.0f)) {
                 angleDelta = 0.0f;
             }
             if (fabsf(angleDelta) > kFloatEpsilon) {
@@ -1845,7 +1845,7 @@ static void FitShotToTarget(LevelData *level) {
                     level->sweep.speed = level->sweep.maxSpeed;
                     break;
                 }
-                if (level->sweep.angle < -1.4835298f) {
+                if (level->sweep.angle < -DEG_TO_RAD(85.0f)) {
                     u16 hitSteps[16];
 
                     if (level->sweep.path == NULL) {
@@ -1853,7 +1853,7 @@ static void FitShotToTarget(LevelData *level) {
                     }
                     if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
                         done = 0;
-                        level->sweep.angle -= 0.17453294f;
+                        level->sweep.angle -= DEG_TO_RAD(10.0f);
                     }
                 }
             }

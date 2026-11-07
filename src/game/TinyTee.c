@@ -421,7 +421,7 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
 void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 targetZ, register f32 value, register f32 angleDeg) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
     register const f32 *pNRCoef = kRsqrtNRCoeffs;
-    register f32 degToRad = 0.017453292f;
+    register f32 degToRad = DEG_TO_RAD(1.0f);
     register void *sub;
 
 #ifdef __MWERKS__ // clang-format off
@@ -480,9 +480,9 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
 void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     TinyTeeExtraData *sub = ctx->extraData;
 
-    sub->body.aimSpread = 0.017453292f * pitchDeg;
+    sub->body.aimSpread = DEG_TO_RAD(1.0f) * pitchDeg;
     sub->body.speedSpread = value;
-    sub->body.angleSpread = 0.017453292f * yawDeg;
+    sub->body.angleSpread = DEG_TO_RAD(1.0f) * yawDeg;
 }
 
 /**

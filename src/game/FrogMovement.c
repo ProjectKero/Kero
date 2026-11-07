@@ -219,7 +219,7 @@ static inline BOOL HopOffGround(Actor *actor, ModelExtraData *obj) {
         speed = 1.0f;
     }
     JitterHeading(obj, 0.0f);
-    return LaunchRandomHop(actor, obj, -1.0471976f, 2.0f * speed, 1.0f);
+    return LaunchRandomHop(actor, obj, -DEG_TO_RAD(60.0f), 2.0f * speed, 1.0f);
 }
 
 /* Sweeps the probe box from the previous position to `pos` and lets the node
@@ -699,9 +699,9 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     extra->bounceLimit = 0;
     extra->sweep = sweep;
     extra->prevPos = actor->pos;
-    RotYToMtx44(rot.m, 3.1415927f * (45.0f * (MTRandomFloat() - 0.5f)) / 180.0f);
+    RotYToMtx44(rot.m, DEG_TO_RAD(45.0f * (MTRandomFloat() - 0.5f)));
     RotatePoint(&extra->moveDir, &sweep->anchor, rot.m);
-    sweep->angle = -(0.17453294f * MTRandomFloat() + 1.2217306f);
+    sweep->angle = -(DEG_TO_RAD(10.0f) * MTRandomFloat() + DEG_TO_RAD(70.0f));
     sweep->speed = CalcProjectileSpeed(1.5f + MTRandomFloat(), sweep->angle, extra->scale);
     SimulateSweepPath(sweep, 0);
 }
@@ -781,8 +781,8 @@ void StartJumpToFly(Actor *actor, Actor *target) {
         if (flat > 1e-07f) {
             part->angle = -Atan2Poly(vy, flat);
         } else {
-            part->angle = -1.553343f;
-            flat = 0.017455066f * vy;
+            part->angle = -DEG_TO_RAD(89.0f);
+            flat = TAN_1_DEG * vy;
         }
         part->speed = FastSqrt(vy * vy + flat * flat);
         if (part->speed < 1e-07f) {
@@ -1104,10 +1104,10 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 
 }
 
 /* Aims the frog's hop off lava: from the actor along moveDir at 60 degrees
- * (-1.0471976), with the speed that carries it 2 + `distance` units (the
+ * up, with the speed that carries it 2 + `distance` units (the
  * callers pass a random fraction). */
 static inline void AimLavaBounceHop(MotionSweep *marker, f32 distance, ModelExtraData *obj, Actor *actor) {
-    marker->speed = CalcProjectileSpeed(2.0f + distance, -1.0471976f, obj->scale);
+    marker->speed = CalcProjectileSpeed(2.0f + distance, -DEG_TO_RAD(60.0f), obj->scale);
     marker->anchor = obj->moveDir;
     marker->origin = actor->pos;
     marker->sideAccel = 0.0f;
@@ -1182,7 +1182,7 @@ void UpdateLavaBounceMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                         goto steered;
                     }
                 }
-                RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                RotYToMtx44(rotMtx, DEG_TO_RAD(90.0f) * (MTRandomFloat() - 0.5f));
                 RotatePoint(&obj->moveDir, &obj->moveDir, rotMtx);
 steered:
 
@@ -1193,7 +1193,7 @@ steered:
 
                 angle = MTRandomFloat();
                 marker = obj->sweep;
-                marker->angle = -1.0471976f;
+                marker->angle = -DEG_TO_RAD(60.0f);
                 AimLavaBounceHop(marker, angle, obj, actor);
 
                 if (TryCollectMotionSweep(marker)) {
@@ -1610,7 +1610,7 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     if ((actorNode->cachedKind & SURFACE_TYPE_MASK) == SURFACE_CUP_WALL) {
                         return;
                     }
-                    if (found->normal.y < 0.25881904f) {
+                    if (found->normal.y < COS_75_DEG) {
                         obj->wallNormal = found->normal;
                         obj->supportNode = NULL;
                         SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
@@ -1896,7 +1896,7 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
 }
 
 /* Whether `face` exists and is at least 45 degrees steep. */
-#define IS_STEEP_FACE(face) ((face) != NULL && (face)->normal.y <= 0.70710677f)
+#define IS_STEEP_FACE(face) ((face) != NULL && (face)->normal.y <= COS_45_DEG)
 
 /* Launches `actor` off the nearest steep face within half a unit of it, as
  * LaunchRandomHop does with no angle. Returns 1 once launched. */
@@ -1978,7 +1978,7 @@ void UpdateSkidMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     ClearMoveInput(extra);
 
     if (found != NULL) {
-        if (((extra->surface & SURFACE_TYPE_MASK) != SURFACE_CUP_WALL) && (found->normal.y < 0.17364818f)) {
+        if (((extra->surface & SURFACE_TYPE_MASK) != SURFACE_CUP_WALL) && (found->normal.y < COS_80_DEG)) {
             goto ledge_search;
         }
 
@@ -2018,7 +2018,7 @@ ledge_search:
 
                     JitterHeading(extra, 0.0f);
 
-                    if (!LaunchRandomHop(actor, extra, -1.0471976f, 0.5f, 0.5f)) {
+                    if (!LaunchRandomHop(actor, extra, -DEG_TO_RAD(60.0f), 0.5f, 0.5f)) {
                         ChooseGroundPose(actor, extra);
                     }
                     return;
@@ -2148,7 +2148,7 @@ collision_tail:
  * the ground: the point is probed (FindLiquidSurface) and its height eased a
  * quarter of the way onto the floor under it (or the ceiling over it, or the
  * nearer of the two when both are found). On a surface steeper than
- * 0.9659258f the actor is also pushed down the slope by `dt` (a random way
+ * 15 degrees the actor is also pushed down the slope by `dt` (a random way
  * when it is flat), and turns to face down it (the facing is mixed a quarter
  * of the way, the basis rebuilt around the surface normal). Returns 1 when it
  * is on such a slope, 0 otherwise.
@@ -2200,7 +2200,7 @@ s32 StepRootMotionOnGround(Actor *actor, ModelExtraData *obj, f32 dt) {
         break;
     }
     }
-    if (hit != 0 && normal.y <= 0.9659258f) {
+    if (hit != 0 && normal.y <= COS_15_DEG) {
         slide.x = 0.0f;
         slide.y = -4.905f;
         slide.z = 0.0f;
@@ -2372,7 +2372,7 @@ void UpdateSplashDownMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
                                     goto steered;
                                 }
                             }
-                            RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                            RotYToMtx44(rotMtx, DEG_TO_RAD(90.0f) * (MTRandomFloat() - 0.5f));
                             RotatePoint(&extra->moveDir, &extra->moveDir, rotMtx);
 steered:
 
@@ -2383,7 +2383,7 @@ steered:
 
                             angle = MTRandomFloat();
                             marker = extra->sweep;
-                            marker->angle = -1.0471976f;
+                            marker->angle = -DEG_TO_RAD(60.0f);
                             AimLavaBounceHop(marker, angle, extra, actor);
 
                             {
@@ -2535,7 +2535,7 @@ void UpdateLavaDropMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     goto steered;
                 }
             }
-            RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+            RotYToMtx44(rotMtx, DEG_TO_RAD(90.0f) * (MTRandomFloat() - 0.5f));
             RotatePoint(&obj->moveDir, &obj->moveDir, rotMtx);
 steered:
 
@@ -2546,7 +2546,7 @@ steered:
 
             angle = MTRandomFloat();
             marker = obj->sweep;
-            marker->angle = -1.0471976f;
+            marker->angle = -DEG_TO_RAD(60.0f);
             AimLavaBounceHop(marker, angle, obj, actor);
 
             {
@@ -2727,7 +2727,7 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
             }
             obj->flags |= MODEL_ANIM_HOLD;
 
-            dur = IsSteepHopOutCourse() ? -1.0471976f : -0.7853982f;
+            dur = IsSteepHopOutCourse() ? -DEG_TO_RAD(60.0f) : -DEG_TO_RAD(45.0f);
 
             {
                 f32 launchRadius = 1.5f * g_frogKindMovementParams[obj->modelKind].swimReach;
@@ -3109,7 +3109,7 @@ s32 EnterLiquid(Actor *actor, ModelExtraData *obj, f32 dt) {
                         goto steered;
                     }
                 }
-                RotYToMtx44(mtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                RotYToMtx44(mtx, DEG_TO_RAD(90.0f) * (MTRandomFloat() - 0.5f));
                 RotatePoint(&obj->moveDir, &obj->moveDir, mtx);
 steered:
                 bound = LiquidSurfaceAt(&landingProbe, &actor->pos);
@@ -3119,7 +3119,7 @@ steered:
 
                 dur = MTRandomFloat();
                 marker = obj->sweep;
-                markerAngle = -1.0471976f;
+                markerAngle = -DEG_TO_RAD(60.0f);
                 marker->angle = markerAngle;
                 AimLavaBounceHop(marker, dur, obj, actor);
 
@@ -3294,7 +3294,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                 {
                     Vec *tangent = &actor->rot[2];
 
-                    if (fabsf(tangent->y) > 0.9396926f) {
+                    if (fabsf(tangent->y) > COS_20_DEG) {
                         tangent = &actor->rot[1];
                     }
                     dot = DotVec(&obj->moveDir, tangent);
@@ -3370,7 +3370,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         s32 kind = FindGroundHeight(actor, obj, &hitOut);
         switch (kind) {
         case GROUND_HEIGHT_COURSE_MESH:
-            if (g_scene->courseMesh->cachedPlane.normal.y >= 0.25881904f) {
+            if (g_scene->courseMesh->cachedPlane.normal.y >= COS_75_DEG) {
                 obj->flags |= MODEL_LANDED;
                 return;
             }
@@ -3453,7 +3453,7 @@ static inline void CarryAndTurnAlongScroll(Actor *actor, Vec *total, f32 dt, s32
     ScaleAddVec(&actor->pos, total, dt / count, &actor->pos);
     NormalizeVec3(total);
     *cosine = DotVec(&actor->rot[2], total);
-    if (*cosine < 0.99939084f) {
+    if (*cosine < COS_2_DEG) {
         CrossVec(&actor->rot[2], total, velocity);
         NormalizeVec3(velocity);
         AxisAngleToMtx44(turn->m, velocity, ArcCosPoly(*cosine));
@@ -3514,7 +3514,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
                         RotatePoint(&total, &velocity, mtx.m);
                         RotatePoint(&probe.normal, &probe.normal, mtx.m);
                         cosine = DotVec(&actor->rot[1], &probe.normal);
-                        if (cosine < 0.99939084f) {
+                        if (cosine < COS_2_DEG) {
                             CrossVec(&actor->rot[1], &probe.normal, &velocity);
                             NormalizeVec3(&velocity);
                             AxisAngleToMtx44(mtx.m, &velocity, ArcCosPoly(cosine));
@@ -3566,7 +3566,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
     }
     obj->groundNode = NULL;
     JitterHeading(obj, 0.0f);
-    if (!LaunchRandomHop(actor, obj, -1.0471976f, 1.0f, 2.0f)) {
+    if (!LaunchRandomHop(actor, obj, -DEG_TO_RAD(60.0f), 1.0f, 2.0f)) {
         ChooseGroundPose(actor, obj);
         if (obj->sfxEmitter != NULL) {
             ReleaseActor(actor->poolBackLink, obj->sfxEmitter);
@@ -3671,7 +3671,7 @@ void UpdateSlipMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     surface = extra->surface & SURFACE_TYPE_MASK;
     if (kind == MOVEMENT_POSE_SLIP_300 && surface != SURFACE_SLIPPERY_300) {
         JitterHeading(extra, 0.0f);
-        if (!LaunchRandomHop(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
+        if (!LaunchRandomHop(actor, extra, -DEG_TO_RAD(60.0f), 0.5f, 1.0f)) {
             ChooseGroundPose(actor, extra);
         }
     } else if (kind == MOVEMENT_POSE_SLIP_700 && surface != SURFACE_SLIPPERY_700) {
@@ -3782,8 +3782,8 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
     extra->velocity = extra->moveVelocity;
 
     if ((extra->surface & SURFACE_TYPE_MASK) != SURFACE_SLIDE_SLOPE) {
-        JitterHeading(extra, 0.5235988f);
-        if (!LaunchRandomHop(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
+        JitterHeading(extra, DEG_TO_RAD(30.0f));
+        if (!LaunchRandomHop(actor, extra, -DEG_TO_RAD(60.0f), 0.5f, 1.0f)) {
             ChooseGroundPose(actor, extra);
         }
     } else {
@@ -4356,7 +4356,7 @@ static void StandUpright(Actor *actor) {
 static void TiltTowardUpright(Actor *actor) {
     f32 dot = DotVec(&g_unitAxes[1], &actor->rot[1]);
 
-    if (dot < 0.9961947f) {
+    if (dot < COS_5_DEG) {
         Vec axis;
 
         CrossVec(&g_unitAxes[1], &actor->rot[1], &axis);
@@ -5084,7 +5084,7 @@ s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
  * surface (code 5) and stays inside the state `obj`'s reach: the course mesh gives
  * the starting height (or -1 when it holds nothing there), and the surface
  * face under `actor` is recorded in g_groundHitPlane when it is within
- * obj->collisionRadius and its normal's y is below 0.087155744f. Steppable nodes near `actor` (code 3), then the
+ * obj->collisionRadius and it is steeper than 85 degrees. Steppable nodes near `actor` (code 3), then the
  * ground probe's floor and ceiling (code 1) and liquid (code 2) surfaces
  * replace it when higher and below the reach in obj+0xF0. Fails (-1) unless
  * the best height is at or above `actor`'s own and within 0.25f of it;
@@ -5112,7 +5112,7 @@ s32 FindGroundHeightWithCourseMesh(Actor *actor, ModelExtraData *obj, f32 *heigh
     leaves = CollectLeavesInBox(root, &obj->prevPos, &probe.pos);
     if (leaves != NULL) {
         surface = FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
-        if (surface != NULL && fabsf(dist) < obj->collisionRadius && surface->normal.y < 0.087155744f) {
+        if (surface != NULL && fabsf(dist) < obj->collisionRadius && surface->normal.y < COS_85_DEG) {
             g_groundHitPlane = surface;
             code = 5;
         }

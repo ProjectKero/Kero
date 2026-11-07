@@ -325,7 +325,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->activeItem = -1;
     level->finishedCount = 0;
     level->activePlayer = 0;
-    RotYToMtx44(rotation, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
+    RotYToMtx44(rotation, PI_F * (2.0f * MTRandomFloat() - 1.0f));
     level->windDir.x = rotation[2][0];
     level->windDir.y = rotation[2][1];
     level->windDir.z = rotation[2][2];
@@ -1007,7 +1007,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         f32 dist;
 
                         level->sweep.gravityScale = animLink->scale;
-                        level->sweep.angle = -0.7853982f;
+                        level->sweep.angle = -DEG_TO_RAD(45.0f);
                         level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
                         level->sweep.speed = (level->sweep.speed * g_launchSpeedScales[rec->preset.energy]);
                         {
@@ -1702,8 +1702,8 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             }
                             {
                                 f32 trailFade2 = view->goalPitch;
-                                if (trailFade2 > -0.7853982f) {
-                                    view->goalPitch = (trailFade2 - 0.017453292f);
+                                if (trailFade2 > -DEG_TO_RAD(45.0f)) {
+                                    view->goalPitch = (trailFade2 - DEG_TO_RAD(1.0f));
                                 }
                             }
 
@@ -1724,7 +1724,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                                 } else {
                                     f32 dot = DotVec(&delta, &dir);
 
-                                    if (dot < 0.9848077f) {
+                                    if (dot < COS_10_DEG) {
                                         AlignedMtx44 rotMtx;
 
                                         CrossVec(&delta, &dir, &delta);
@@ -2010,7 +2010,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         } else {
             powerDelta -= power;
         }
-        turnDelta = 2.0f * (3.1415927f * (rate * stick.x) / 8.0f);
+        turnDelta = 2.0f * (PI_F * (rate * stick.x) / 8.0f);
         if (fabsf(powerDelta) > kFloatEpsilon || fabsf(turnDelta) > kFloatEpsilon) {
             changed = TRUE;
         }
@@ -2022,15 +2022,15 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         f32 delta = 0.0f;
 
         if (buttons & PAD_BUTTON_UP) {
-            delta = -((2.0f * (0.06981317f * dt)) - delta);
+            delta = -((2.0f * (DEG_TO_RAD(4.0f) * dt)) - delta);
         }
         if (buttons & PAD_BUTTON_DOWN) {
-            delta += 2.0f * (0.06981317f * dt);
+            delta += 2.0f * (DEG_TO_RAD(4.0f) * dt);
         }
         if (0.0f != delta) {
             pitchDelta = delta;
             delta += levelData->sweep.angle;
-            if (delta < -1.4835298f || delta > -0.17453294f) {
+            if (delta < -DEG_TO_RAD(85.0f) || delta > -DEG_TO_RAD(10.0f)) {
                 pitchDelta = 0.0f;
             }
             if (fabsf(pitchDelta) > kFloatEpsilon) {
@@ -2500,7 +2500,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done) {
                     level->sweep.speed = level->sweep.maxSpeed;
                     break;
                 }
-                if (level->sweep.angle < -1.4835298f) {
+                if (level->sweep.angle < -DEG_TO_RAD(85.0f)) {
                     u16 hitSteps[16];
 
                     if (level->sweep.path == NULL) {
@@ -2508,7 +2508,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done) {
                     }
                     if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
                         *done = 0;
-                        level->sweep.angle -= 0.17453294f;
+                        level->sweep.angle -= DEG_TO_RAD(10.0f);
                     }
                 }
             }
@@ -2890,7 +2890,7 @@ void RandomizeWind(LevelData *level) {
     AlignedMtx44 turn;
     Actor *slot;
 
-    RotYToMtx44(turn.m, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
+    RotYToMtx44(turn.m, PI_F * (2.0f * MTRandomFloat() - 1.0f));
     level->windDir.x = turn.m[2][0];
     level->windDir.y = turn.m[2][1];
     level->windDir.z = turn.m[2][2];

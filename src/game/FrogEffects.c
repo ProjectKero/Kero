@@ -22,6 +22,7 @@
 #include "game/RipplePool.h"
 #include "game/Vec3Math.h"
 #include "game/ActorTreeOps.h"
+#include "game/MathConstants.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXStruct.h"
@@ -205,7 +206,7 @@ BOOL SpawnRipple(f32 *v) {
             }
             p->age = 0.0f;
             p->pos = *(Vec *) v;
-            p->angle = 2.0f * (3.1415927f * MTRandomFloat());
+            p->angle = 2.0f * (PI_F * MTRandomFloat());
             p->lifetime = RandomSpreadClamped(pool->life, pool->lifeSpread, 0.01f, 30.0f);
             rate = 1.0f / p->lifetime;
             p->size = RandomSpreadClamped(pool->size, pool->sizeSpread, 0.001f, 10.0f);
@@ -359,7 +360,7 @@ static void InitSplashPool(ParticleEmitter *task, Actor *node) {
     task->colorEnd[1] = 1.0f;
     task->colorEnd[2] = 1.0f;
     task->colorEnd[3] = 0.5f;
-    task->rollSpread = 0.7853982f;
+    task->rollSpread = DEG_TO_RAD(45.0f);
     task->header.vertexArray = 0x1E;
     task->header.flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
     task->header.kind = 0xC;
@@ -429,7 +430,7 @@ void DrawRingStrip(s32 rowIndex, s32 color, f32 outer, f32 inner, f32 height, f3
             SinCosPoly(&sine, &cosine, angle);
                         GXPosition3f32(outer * sine, height, outer * cosine);
             GXColor4u8(rgba[0], rgba[1], rgba[2], rgba[3]);
-            angle += 0.3926991f;
+            angle += DEG_TO_RAD(22.5f);
             GXTexCoord2s16(u, row[1]);
             GXPosition3f32(inner * sine, 0.0f, inner * cosine);
             GXColor4u8(rgba[0], rgba[1], rgba[2], rgba[3]);
@@ -551,7 +552,7 @@ static void InitDustCloudPool(ParticleEmitter *task, Actor *node) {
     task->colorEnd[1] = 0.827451f;
     task->colorEnd[2] = 0.627451f;
     task->colorEnd[3] = 0.0f;
-    task->rollSpread = 0.7853982f;
+    task->rollSpread = DEG_TO_RAD(45.0f);
     task->header.vertexArray = 0xD;
     task->header.flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
 }
@@ -764,7 +765,7 @@ s32 TickSmokePuffs(ParticleEmitter *task, f32 dt) {
             task->pos = other->pos;
         }
 
-        task->roll = 2.0f * (3.1415927f * MTRandomFloat());
+        task->roll = 2.0f * (PI_F * MTRandomFloat());
         task->rollSpread = -task->rollSpread;
     }
 
@@ -809,7 +810,7 @@ static void InitSmokePuffPool(ParticleEmitter *task, Actor *node) {
     task->colorEnd[1] = 0.78431374f;
     task->colorEnd[2] = 0.78431374f;
     task->colorEnd[3] = 1.0f;
-    task->rollSpread = 0.5235988f;
+    task->rollSpread = DEG_TO_RAD(30.0f);
     task->header.vertexArray = 0x1F;
     task->header.flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
 }

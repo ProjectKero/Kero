@@ -348,7 +348,7 @@ void UpdateFollowSceneViewCamera(SceneView *view, f32 dt) {
          * from the eye's height. */
         SubVecSingleXZ(&dir, &goal, &view->camera.eye);
         dist = NormalizeVec3(&dir);
-        if (DotVec(&dir, &g_unitAxes[2]) < 0.9659258f) {
+        if (DotVec(&dir, &g_unitAxes[2]) < COS_15_DEG) {
             CrossVec(&dir, &g_unitAxes[2], &axis);
             NormalizeVec3(&axis);
             AxisAngleToMtx44(rot.m, &axis, -DEG_TO_RAD(15.0f));
@@ -605,8 +605,8 @@ void ResetSceneViewOrbit(SceneView *view) {
     view->distance = 3.8f;
     view->savedDistance = 3.8f;
     view->goalDistance = 3.8f;
-    view->goalPitch = -0.17453294f;
-    view->pitch = -0.17453294f;
+    view->goalPitch = -DEG_TO_RAD(10.0f);
+    view->pitch = -DEG_TO_RAD(10.0f);
     view->springStiffness = 2.5f;
     view->springDamping = 0.5f;
     view->orbitFlags = 0;
@@ -896,7 +896,7 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
         SubVec(&away, &away, &heading);
     }
 
-    RotYToMtx44(turn.m, (MTRandomSmall() & 1) ? 0.5235988f : -0.5235988f);
+    RotYToMtx44(turn.m, (MTRandomSmall() & 1) ? DEG_TO_RAD(30.0f) : -DEG_TO_RAD(30.0f));
     RotatePoint(&away, &away, turn.m);
     ScaleAddVec(&view->camera.eye, &away, 1.5f, &target->pos);
     if (FindNearestNodeAndStoreResult(g_scene->courseMesh, view, &dist) != 0) {
@@ -924,8 +924,8 @@ void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {
     view->distance = 2.5f;
     view->savedDistance = 2.5f;
     view->goalDistance = 2.5f;
-    view->goalPitch = -0.69813174f;
-    view->pitch = -0.69813174f;
+    view->goalPitch = -DEG_TO_RAD(40.0f);
+    view->pitch = -DEG_TO_RAD(40.0f);
     view->springStiffness = 2.5f;
     view->springDamping = 0.5f;
     if (!atTarget) {
@@ -947,7 +947,7 @@ void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {
  */
 void StartSceneViewCloseOrbit(SceneView *view, Actor *target) {
     view->goalDistance = 1.5f;
-    view->goalPitch = -0.5235988f;
+    view->goalPitch = -DEG_TO_RAD(30.0f);
     view->springStiffness = 2.5f;
     view->springDamping = 0.5f;
     SetFollowTarget(view, target, 0.5f);
