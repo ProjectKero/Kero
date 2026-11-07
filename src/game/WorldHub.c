@@ -191,7 +191,7 @@ static inline void ShowWorldName(WorldHubState *state) {
     SetWidgetRecordText(state->cursorWidget, SELECTIONDESCRIPTION(state->currentWorldIndex));
 }
 
-static Actor *FindPointedModel(Actor *player);
+static Actor *FindPointedModel(Actor *player, f32 radius);
 static void DrawWorldHubReflection(WorldHubState *state, Scene *scene);
 
 /* Pad 0 connected, WORLD_HUB_PHASE_IDLE and the pause menu up. UpdateWorldHubState
@@ -839,7 +839,7 @@ s32 UpdateWorldHubIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     StepPosedModelIdle(state, dt);
 
     if (pad->trg & PAD_BUTTON_A) {
-        Actor *pointed = FindPointedModel(state->player.actor);
+        Actor *pointed = FindPointedModel(state->player.actor, 1.5f);
 
         if (pointed != NULL && (pointed->flags & ACTOR_FLAG_HAS_EVENT)) {
             StartKeroEvent(g_scene->vm, pointed->eventIndex, 0, 0);
@@ -1926,9 +1926,9 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
 }
 
 /* The model (other than the player) the player is pointing at: within
- * 1.5 on the ground and within 30 degrees of the player's facing. Called by
- * UpdateWorldHubIdle. */
-static Actor *FindPointedModel(Actor *player) {
+ * `radius` on the ground and within 30 degrees of the player's facing. Called
+ * by UpdateWorldHubIdle. */
+static Actor *FindPointedModel(Actor *player, f32 radius) {
     s32 i;
     Actor *model;
 
@@ -1939,7 +1939,7 @@ static Actor *FindPointedModel(Actor *player) {
 
         if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
             SubVecXZ(&toModel, &model->pos, &player->pos);
-            if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->rot[2]) > COS_30_DEG) {
+            if (NormalizeVec3(&toModel) <= radius && DotVec(&toModel, &player->rot[2]) > COS_30_DEG) {
                 return model;
             }
         }
