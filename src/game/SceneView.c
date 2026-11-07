@@ -18,6 +18,7 @@
 #include "game/fabsf.h"
 #include "game/TrigPoly.h"
 #include "game/JitteredWaves.h"
+#include "game/MathConstants.h"
 
 /**
  * @note Address: 0x80083E58
@@ -101,7 +102,7 @@ void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f3
     AlignedMtx44 rot;
 
     ComputeNormalizedDelta(&dir, &from->pos, &target->pos);
-    RotYToMtx44(rot.m, 0.2617994f);
+    RotYToMtx44(rot.m, DEG_TO_RAD(15.0f));
     RotatePoint(&dir, &dir, rot.m);
     ScaleAddVec(&view->blendFrom, &dir, nearDistance, &from->pos);
     ScaleAddVec(&view->blendTo, &dir, farDistance, &from->pos);
@@ -143,7 +144,7 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
     if (target != NULL) {
         if (view->blendTime < view->blendDuration) {
             view->blendTime += dt;
-            LerpVec3(&mid, &view->blendTo, &view->blendFrom, CosPoly(1.5707964f * (view->blendTime / view->blendDuration)));
+            LerpVec3(&mid, &view->blendTo, &view->blendFrom, CosPoly(PI_F / 2.0f * (view->blendTime / view->blendDuration)));
             SubVec(&w, &view->camera.eye, &mid);
             SubVec(&step, &view->lookTargetStart, &mid);
             ScaleVec(&step, &step, dt);
@@ -209,7 +210,7 @@ void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, f32 radi
     NormalizeVec3(&side);
     CrossVec(&g_unitAxes[1], &side, &axis);
     NormalizeVec3(&axis);
-    RotYToMtx44(rot.m, 3.1415927f * angle / 180.0f);
+    RotYToMtx44(rot.m, DEG_TO_RAD(angle));
     RotatePoint(&side, &axis, rot.m);
     ScaleAddVec(&p, &side, radius, &partner->pos);
     p.y = partner->pos.y + height;
@@ -279,7 +280,7 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
         NormalizeVec3(&side);
         CrossVec(&g_unitAxes[1], &side, &axis);
         NormalizeVec3(&axis);
-        RotYToMtx44(rot.m, 3.1415927f * view->duelAngle / 180.0f);
+        RotYToMtx44(rot.m, DEG_TO_RAD(view->duelAngle));
         RotatePoint(&side, &axis, rot.m);
         ScaleAddVec(&p, &side, view->duelRadius, &partner->pos);
         p.y = (view->partner)->pos.y + view->duelHeight;

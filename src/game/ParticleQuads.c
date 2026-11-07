@@ -24,6 +24,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/ActorShape.h"
+#include "game/MathConstants.h"
 
 /* The texture cell of each flipbook frame. */
 u8 g_flipbookTexCoordIndex[8] = {12, 22, 23, 23};
@@ -88,7 +89,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
         TransposeMtx44InPlace(cameraMtx.m);
         BuildNodeWorldToLocalMtx(worldMtx.m, node);
         TransformPoint(&eyeLocal, &view->camera.eye, worldMtx.m);
-        RotYToMtx44(worldMtx.m, 0.34906587f);
+        RotYToMtx44(worldMtx.m, DEG_TO_RAD(20.0f));
         RotatePoint(&eyeLocal, &eyeLocal, worldMtx.m);
         if (emitter->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
@@ -118,7 +119,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             fade *= fade;
             *(u32 *) color = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
                 | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
-            SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + facing)));
+            SinCosPoly(&sinA, &cosA, 2.0f * (PI_F * (p->roll + facing)));
             size = p->size * fade;
             a = size * (cosA + sinA);
             b = size * (cosA - sinA);
@@ -289,7 +290,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
             fade *= fade;
             *(u32 *) color = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
                 | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
-            SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + facing)));
+            SinCosPoly(&sinA, &cosA, 2.0f * (PI_F * (p->roll + facing)));
             size = p->size * fade;
             a = size * (cosA + sinA);
             b = size * (cosA - sinA);
@@ -389,7 +390,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
             fade *= fade;
             *(u32 *) color = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
                 | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
-            SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + facing)));
+            SinCosPoly(&sinA, &cosA, 2.0f * (PI_F * (p->roll + facing)));
             size = p->size * fade;
             a = size * (cosA + sinA);
             b = size * (cosA - sinA);

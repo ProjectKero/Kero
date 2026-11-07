@@ -48,6 +48,8 @@
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
 #include "game/ModelExtraData.h"
+#include "game/MathConstants.h"
+#include "game/ModelAnim.h"
 
 GashaponState *g_gashaponState;
 
@@ -296,15 +298,15 @@ void InitGashaponState(void) {
     if (child != NULL) {
         u32 mask = child->flags;
         u32 *animFlags = child->extraData;
-        f32 cos10 = 0.9848077f; /* turned 10 degrees about Y */
+        f32 cos10 = COS_10_DEG; /* turned 10 degrees about Y */
 
         mask &= 0x97FFFFBF;
         child->flags = mask;
         child->pos.x = -0.25f;
         child->pos.z = 0.31f;
         child->rot[0].x = cos10;
-        child->rot[0].z = 0.17364818f;
-        child->rot[2].x = -0.17364818f;
+        child->rot[0].z = SIN_10_DEG;
+        child->rot[2].x = -SIN_10_DEG;
         child->rot[2].z = cos10;
         *animFlags |= 0xC0000000;
     }
@@ -344,7 +346,7 @@ void InitGashaponState(void) {
     view = scene->activeView;
     view->status = SCENE_VIEW_IDLE;
     SetVec3(&view->camera.eye, scrollPitch, 0.5f, -1.4f);
-    view->fovY = 0.9599311f;
+    view->fovY = DEG_TO_RAD(55.0f);
     UpdateSceneViewProjection(view);
     {
         f32 v088 = 1.0f;
@@ -569,7 +571,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                     state->phase = GASHAPON_PHASE_IDLE;
                 }
             } else if (GASHAPON_ANIM_DONE(state)) {
-                SwitchAnimChannel(state->machine, 1);
+                SwitchAnimChannel(state->machine, GASHAPON_ANIM_SHAKE);
                 PlayUISound(SFX_GASHAPON_TILT);
             }
             break;
@@ -594,7 +596,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             if (state->timer > 0.0f) {
                 state->timer -= 0.033333335f;
             } else if (GASHAPON_ANIM_DONE(state)) {
-                SwitchAnimChannel(state->machine, 2);
+                SwitchAnimChannel(state->machine, GASHAPON_ANIM_AC);
                 state->timer = 0.16666667f;
                 state->phase = GASHAPON_PHASE_DROP;
             }
@@ -649,7 +651,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             AlignedMtx44 both;
 
             Mtx33ToMtx44Alt(rot33.m, capsule->rotMtx);
-            RotYXZToMtx44(turn.m, -0.83775806f, 0.0f, 0.0f);
+            RotYXZToMtx44(turn.m, -DEG_TO_RAD(48.0f), 0.0f, 0.0f);
             ConcatMtx44(both.m, rot33.m, turn.m);
             Mtx44ToMtx33(both.m, capsule->rotMtx);
             state->capsuleSpeed -= 0.002f;
@@ -670,7 +672,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             AlignedMtx44 both;
 
             Mtx33ToMtx44Alt(rot33.m, capsule->rotMtx);
-            RotYXZToMtx44(turn.m, -0.83775806f, 0.0f, 0.0f);
+            RotYXZToMtx44(turn.m, -DEG_TO_RAD(48.0f), 0.0f, 0.0f);
             ConcatMtx44(both.m, rot33.m, turn.m);
             Mtx44ToMtx33(both.m, capsule->rotMtx);
             state->popupY += 8.0f;

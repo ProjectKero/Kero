@@ -26,6 +26,7 @@
 #include "game/DispatchActorHit.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
 
 SpinSwitchConfig g_spinSwitchConfig;
 
@@ -151,7 +152,7 @@ static inline void TickSpinSwitchRise(Scene *scene, Actor *actor, SpinSwitchExtr
         sweep->anchor.y = 0.0f;
         sweep->anchor.z = hitter->rot[2].z;
         NormalizeVec3(&sweep->anchor);
-        LaunchFrog(hitter, 0, extra->launchSpeed, -1.2217306f);
+        LaunchFrog(hitter, 0, extra->launchSpeed, -DEG_TO_RAD(70.0f));
     }
     if (t >= 1.0f) {
         StartActorEvent(actor, SPIN_SWITCH_EVENT_RISEN);
@@ -393,7 +394,7 @@ void InitSpinSwitchConfig(Actor *actor0, Actor *actor1, f32 scale, Actor *actor2
     g_spinSwitchConfig.turnDuration = 1.0f;
     g_spinSwitchConfig.riseDuration = 0.2f;
     g_spinSwitchConfig.turnBackDuration = 1.5f;
-    g_spinSwitchConfig.swingAngles[2] = g_spinSwitchConfig.swingAngles[1] = g_spinSwitchConfig.swingAngles[0] = 1.5707964f;
+    g_spinSwitchConfig.swingAngles[2] = g_spinSwitchConfig.swingAngles[1] = g_spinSwitchConfig.swingAngles[0] = DEG_TO_RAD(90.0f);
     g_spinSwitchConfig.actors[0] = actor0;
     g_spinSwitchConfig.actors[1] = actor1;
     g_spinSwitchConfig.actors[2] = actor2;

@@ -206,7 +206,7 @@ void OpIsSpiderUnderWeb(KeroFiber *dest, s32 *stack) {
  * stack[-4..-1], converting stack[-3] from degrees to radians.
  */
 void OpInitLilyPad(KeroFiber *dest, s32 *stack) {
-    f32 scaled = (PI_F * *(f32 *) &stack[-3]) / 180.0f;
+    f32 scaled = DEG_TO_RAD(*(f32 *) &stack[-3]);
 
     InitLilyPad(g_actorTable[stack[-5] - 1], *(f32 *) &stack[-4], scaled, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -632,9 +632,9 @@ void InitTaskFromSpawnTemplate(ParticleEmitter *task, EmitterTemplate *tmpl) {
     t->channel1Spread = tmpl->channel1Spread;
     t->channel2Start = tmpl->channel2Start;
     t->channel2End = tmpl->channel2End;
-    t->channel3Start = (3.1415927f * tmpl->channel3Start) / 180.0f;
-    t->channel3Spread = (3.1415927f * tmpl->channel3Spread) / 180.0f;
-    t->channel3End = (3.1415927f * tmpl->channel3End) / 180.0f;
+    t->channel3Start = DEG_TO_RAD(tmpl->channel3Start);
+    t->channel3Spread = DEG_TO_RAD(tmpl->channel3Spread);
+    t->channel3End = DEG_TO_RAD(tmpl->channel3End);
     t->colorStart[0] = tmpl->colorAStart[0];
     t->colorStart[1] = tmpl->colorAStart[1];
     t->colorStart[2] = tmpl->colorAStart[2];
@@ -680,7 +680,7 @@ void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, s32 *stack) {
     s32 idx3 = stack[-3];
     ParticleEmitter *task;
 
-    task = AllocParticleTask(stack[-2], &owner->pos, (ParticleTaskTickFn) UpdateDelayedEmitter, (s32) UpdateEmitterParticles, 0x70);
+    task = AllocParticleTask(stack[-2], &owner->pos, UpdateDelayedEmitter, UpdateEmitterParticles, 0x70);
     SetParticleTask(owner, idx3, &task->header);
 
     if (task != NULL) {
@@ -1008,8 +1008,8 @@ void OpInitBubbleTower(KeroFiber *record, s32 *stack) {
  */
 void OpSetBubbleTowerParams(KeroFiber *record, s32 *stack) {
 
-    SetBubbleTowerParams(PI_F * *(f32 *) &stack[-5] / 180.0f, *(f32 *) &stack[-4],
-                PI_F * *(f32 *) &stack[-3] / 180.0f, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetBubbleTowerParams(DEG_TO_RAD(*(f32 *) &stack[-5]), *(f32 *) &stack[-4],
+                DEG_TO_RAD(*(f32 *) &stack[-3]), *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1650,8 +1650,8 @@ void OpSetTaskParticleSpin(KeroFiber *record, s32 *stack) {
         return;
     }
 
-    task->rollSpread = 3.1415927f * *(f32 *) &stack[-1] / 180.0f;
-    task->header.hook = (void *) SpinParticleEaseOut;
+    task->rollSpread = DEG_TO_RAD(*(f32 *) &stack[-1]);
+    task->header.hook = SpinParticleEaseOut;
 }
 
 /**
@@ -1698,11 +1698,11 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
                 task = iterBase->particleTasks[i];
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[0], PI_F * *(f32 *) &stack[-3] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[0], DEG_TO_RAD(*(f32 *) &stack[-3]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[1], PI_F * *(f32 *) &stack[-2] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[1], DEG_TO_RAD(*(f32 *) &stack[-2]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[2], PI_F * *(f32 *) &stack[-1] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[2], DEG_TO_RAD(*(f32 *) &stack[-1]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
                     task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
                 }
@@ -1712,11 +1712,11 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
                 task = iterBase->particleTasks[i];
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[0], PI_F * *(f32 *) &stack[-3] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[0], DEG_TO_RAD(*(f32 *) &stack[-3]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[1], PI_F * *(f32 *) &stack[-2] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[1], DEG_TO_RAD(*(f32 *) &stack[-2]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
-                    AxisAngleToMtx44(mtx.m, &axisBase->rot[2], PI_F * *(f32 *) &stack[-1] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[2], DEG_TO_RAD(*(f32 *) &stack[-1]));
                     ConcatMtx44(task->transform, task->transform, mtx.m);
                     task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
                 }
@@ -1729,9 +1729,9 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
         task = iterBase->particleTasks[selector];
 
         if (task != NULL) {
-            RotXToMtx44(mtx.m, PI_F * *(f32 *) &stack[-3] / 180.0f);
-            RotYToMtx44(mtx.m, PI_F * *(f32 *) &stack[-2] / 180.0f);
-            RotZToMtx44(mtx.m, PI_F * *(f32 *) &stack[-1] / 180.0f);
+            RotXToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-3]));
+            RotYToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-2]));
+            RotZToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-1]));
             ConcatMtx44(task->transform, task->transform, mtx.m);
             task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
         }
@@ -1739,9 +1739,9 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
         task = iterBase->particleTasks[selector];
 
         if (task != NULL) {
-            RotXToMtx44(mtx.m, PI_F * *(f32 *) &stack[-3] / 180.0f);
-            RotYToMtx44(mtx.m, PI_F * *(f32 *) &stack[-2] / 180.0f);
-            RotZToMtx44(mtx.m, PI_F * *(f32 *) &stack[-1] / 180.0f);
+            RotXToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-3]));
+            RotYToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-2]));
+            RotZToMtx44(mtx.m, DEG_TO_RAD(*(f32 *) &stack[-1]));
             ConcatMtx44(task->transform, task->transform, mtx.m);
             task->header.flags |= PARTICLE_TASK_ROTATE_VELOCITY;
         }
@@ -1988,7 +1988,7 @@ void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, s32 *stack) {
     Actor *actor = (Actor *) stack[-1];
 
     if (actor != NULL) {
-        ParticleEmitter *task = AllocParticleTask(stack[-3], &base->pos, NULL, 0, 0x70);
+        ParticleEmitter *task = AllocParticleTask(stack[-3], &base->pos, NULL, NULL, 0x70);
         SetParticleTask(base, index, &task->header);
 
         if (task != NULL) {
@@ -2024,7 +2024,10 @@ void OpSpawnQuadParticleTask(KeroFiber *record, s32 *stack) {
 
     if (actor != NULL) {
         f32 k2;
-        QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
+        /* StepQuadParticles isn't really a hook (it takes no particle), but it is
+         * never called through the hook slot: only StepParticleTask calls hooks,
+         * and UpdateQuadParticleEmitter calls StepQuadParticles directly. */
+        QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, UpdateQuadParticleEmitter, (ParticleHookFn) StepQuadParticles, 0x5C);
         SetParticleTask(base, index, &task->header);
 
         if (task != NULL) {
@@ -2119,7 +2122,10 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
 
     if (actor != NULL) {
         f32 k2;
-        QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
+        /* StepQuadParticles isn't really a hook (it takes no particle), but it is
+         * never called through the hook slot: only StepParticleTask calls hooks,
+         * and UpdateQuadParticleEmitter calls StepQuadParticles directly. */
+        QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, UpdateQuadParticleEmitter, (ParticleHookFn) StepQuadParticles, 0x5C);
         SetParticleTask(base, index, &task->header);
 
         if (task != NULL) {
@@ -2211,7 +2217,7 @@ void OpSetTaskCone(KeroFiber *dest, s32 *stack) {
 void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, s32 *stack) {
     Actor *base = (Actor *) stack[-4];
     s32 index = stack[-3];
-    ParticleEmitter *task = AllocParticleTask(stack[-2], &base->pos, (ParticleTaskTickFn) UpdateParticleBoxEmitter, 0, 0x70);
+    ParticleEmitter *task = AllocParticleTask(stack[-2], &base->pos, UpdateParticleBoxEmitter, NULL, 0x70);
     Actor *src;
     SetParticleTask(base, index, &task->header);
 

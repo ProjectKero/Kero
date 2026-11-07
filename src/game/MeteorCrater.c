@@ -37,6 +37,7 @@
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
 #include "game/GrabberFlags.h"
+#include "game/MathConstants.h"
 
 DrawItemList g_scratchDrawItemList;
 
@@ -184,14 +185,14 @@ static inline void TickMeteorCraterLaunch(Scene *scene, Actor *actor, MeteorCrat
             return;
         }
         if (extra->launchAngle == -1) {
-            LaunchFrog(held, 0, 3.0f, -1.0471976f);
+            LaunchFrog(held, 0, 3.0f, -DEG_TO_RAD(60.0f));
         } else {
             Mtx44 rot;
 
             sweep = ((ModelExtraData *) held->extraData)->sweep;
-            RotYToMtx44(rot, 3.1415927f * extra->launchAngle / 180.0f);
+            RotYToMtx44(rot, DEG_TO_RAD(extra->launchAngle));
             RotatePoint(&sweep->anchor, &g_unitAxes[2], rot);
-            LaunchFrog(held, 0, extra->launchSpeed, -1.0471976f);
+            LaunchFrog(held, 0, extra->launchSpeed, -DEG_TO_RAD(60.0f));
         }
         extra->held = NULL;
         extra->state = METEOR_CRATER_STATE_EVENT_6;
@@ -359,7 +360,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
             break;
         }
         t = extra->stateTime / extra->v[2];
-        t = 1.0f - CosPoly(3.1415927f * t / 2.0f);
+        t = 1.0f - CosPoly(PI_F * t / 2.0f);
         extra->alpha = 1.0f;
         LerpColor(&extra->color, (GXColor *) &extra->words[1], (GXColor *) &extra->words[2], t);
         {
@@ -380,7 +381,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
             extra->state = EXPLOSION_STATE_FADE;
             break;
         }
-        angle = 3.1415927f * (extra->stateTime / extra->v[3]);
+        angle = PI_F * (extra->stateTime / extra->v[3]);
         extra->color = *(GXColor *) &extra->words[2];
         SinPoly(angle / 2.0f);
         break;
@@ -411,7 +412,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
 
         extra->linkedTime += scene->frameDt;
         pulse = extra->linkedTime / (extra->v[4] + (extra->v[2] + extra->v[3]));
-        pulse = SinPoly(3.1415927f * pulse / 2.0f);
+        pulse = SinPoly(PI_F * pulse / 2.0f);
         pulseScale = -0.48f;
         extra->linkedAlpha = pulse * pulseScale + 0.5f;
         extra->linkedScale = 1.5f * extra->owner->scale.x * pulse + extra->owner->scale.x;

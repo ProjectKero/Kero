@@ -794,7 +794,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             ((IndexedElementArray *) trail)->count = 0;
         }
 
-        if (level->flags & (LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED)) {
+        if (level->flags & (LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED)) {
             if (level->fadeTime < 1.0f) {
                 level->fadeTime += 0.033333335f;
                 if (level->fadeTime > 1.0f) {
@@ -1022,7 +1022,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             SetCharacterReaction(rec, 0);
             SetMovementPose(anim, MOVEMENT_POSE_IDLE);
-            lv->flags &= ~(LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING);
+            lv->flags &= ~(LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING);
             view = ActivateSceneView(scene, 0);
             view->status = SCENE_VIEW_ORBIT_FOLLOW;
             ResetSceneViewOrbit(view);
@@ -1055,7 +1055,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
 
             level->sweep.gravityScale = ((ModelExtraData *) anim->extraData)->scale;
-            level->sweep.angle = -0.7853982f;
+            level->sweep.angle = -DEG_TO_RAD(45.0f);
             level->sweep.speed = BaseShotSpeed(level, rec);
             level->sweep.speed *= g_launchSpeedScales[rec->preset.energy];
             if (level->activeItem == ITEM_FROCKET) {
@@ -1590,10 +1590,10 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         SetSceneViewFollowTarget(actor, anim, 0.0f, 1.0f, 0.0f);
         actor->status = 4;
 
-        if (lv->flags & LEVEL_FLAG_WHIFF) {
+        if (lv->flags & LEVEL_FLAG_PUTT) {
             SetCharacterReaction(rec, 5);
             kind = 6;
-            StartWhiffShot(anim, &level->sweep, &level->shot);
+            StartPutt(anim, &level->sweep, &level->shot);
             soundEvent = SFX_LAUNCH;
         } else if (level->shot.power < 0.25f) {
             lv->flags |= LEVEL_FLAG_WEAK_LAUNCH;
@@ -1686,9 +1686,9 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 level->snapshotHead = 0;
                 level->player = anim;
                 HoldModelPose(childB, 1);
-                if (lv->flags & LEVEL_FLAG_WHIFF) {
-                    SetMovementPose(anim, MOVEMENT_POSE_CATAPULT_WHIFF);
-                    PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 20.0f);
+                if (lv->flags & LEVEL_FLAG_PUTT) {
+                    SetMovementPose(anim, MOVEMENT_POSE_PUTT);
+                    PlaySfxAtPositionB(SFX_PUTT, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
@@ -1733,8 +1733,8 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 if (actor->goalDistance > 1.75f) {
                     actor->goalDistance -= 0.1f;
                 }
-                if (actor->goalPitch > -0.7853982f) {
-                    actor->goalPitch -= 0.017453292f;
+                if (actor->goalPitch > -DEG_TO_RAD(45.0f)) {
+                    actor->goalPitch -= DEG_TO_RAD(1.0f);
                 }
 
                 {
@@ -1748,7 +1748,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                         AddVec(&actor->camera.eye, &dir, &anim->pos);
                     } else {
                         dot = DotVec(&delta, &dir);
-                        if (dot < 0.9848077f) {
+                        if (dot < COS_10_DEG) {
                             CrossVec(&delta, &dir, &delta);
                             NormalizeVec3(&delta);
                             AxisAngleToMtx44(rotMtx.m, &delta, ArcCosPoly(dot) / 16.0f);
@@ -2011,7 +2011,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
         } else {
             powerDelta -= power;
         }
-        turnDelta = 2.0f * (3.1415927f * (rate * stick.x) / 8.0f);
+        turnDelta = 2.0f * (PI_F * (rate * stick.x) / 8.0f);
         if (fabsf(powerDelta) > kFloatEpsilon || fabsf(turnDelta) > kFloatEpsilon) {
             changed = TRUE;
         }
@@ -2023,15 +2023,15 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
         f32 delta = 0.0f;
 
         if (buttons & PAD_BUTTON_UP) {
-            delta = -((2.0f * (0.06981317f * dt)) - delta);
+            delta = -((2.0f * (DEG_TO_RAD(4.0f) * dt)) - delta);
         }
         if (buttons & PAD_BUTTON_DOWN) {
-            delta += 2.0f * (0.06981317f * dt);
+            delta += 2.0f * (DEG_TO_RAD(4.0f) * dt);
         }
         if (0.0f != delta) {
             pitchDelta = delta;
             delta += levelData->sweep.angle;
-            if (delta < -1.4835298f || delta > -0.17453294f) {
+            if (delta < -DEG_TO_RAD(85.0f) || delta > -DEG_TO_RAD(10.0f)) {
                 pitchDelta = 0.0f;
             }
             if (fabsf(pitchDelta) > kFloatEpsilon) {
@@ -2135,7 +2135,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
                 NormalizeVec3(&actor->rot[0]);
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
-                if (!(levelData->flags & LEVEL_FLAG_WHIFF)) {
+                if (!(levelData->flags & LEVEL_FLAG_PUTT)) {
                     PlaceAimTurnChildActors(rec, actor, GetCatapult(rec));
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
@@ -2169,7 +2169,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
     }
 }
 
-/* Sets LEVEL_FLAG_WHIFF when the aim target is under 2.0f away on the
+/* Sets LEVEL_FLAG_PUTT when the aim target is under 2.0f away on the
  * ground, then lowers the shot until its arc reaches the target: the speed
  * that lands it there, capped at the maximum; a steep shot that would hit the
  * ground before its apex is flattened by ten degrees and solved again.
@@ -2182,9 +2182,9 @@ static void FitShotToTarget(LevelData *level) {
 
     dist = DistanceXZBetween(&level->aimFrom, &level->aimTarget);
     if (dist < 2.0f) {
-        level->flags |= LEVEL_FLAG_WHIFF;
+        level->flags |= LEVEL_FLAG_PUTT;
     } else {
-        level->flags &= ~LEVEL_FLAG_WHIFF;
+        level->flags &= ~LEVEL_FLAG_PUTT;
     }
 
     teePos = (u8 *) &level->sweep.landing;
@@ -2202,14 +2202,14 @@ static void FitShotToTarget(LevelData *level) {
             gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
             if (gate > 0.0f) {
                 level->sweep.speed = dist * FastSqrt((9.81f * level->sweep.gravityScale) / gate);
-                if (level->flags & LEVEL_FLAG_WHIFF) {
+                if (level->flags & LEVEL_FLAG_PUTT) {
                     break;
                 }
                 if (level->sweep.speed > level->sweep.maxSpeed) {
                     level->sweep.speed = level->sweep.maxSpeed;
                     break;
                 }
-                if (level->sweep.angle < -1.4835298f) {
+                if (level->sweep.angle < -DEG_TO_RAD(85.0f)) {
                     u16 hitSteps[16];
 
                     if (level->sweep.path == NULL) {
@@ -2217,7 +2217,7 @@ static void FitShotToTarget(LevelData *level) {
                     }
                     if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
                         done = 0;
-                        level->sweep.angle -= 0.17453294f;
+                        level->sweep.angle -= DEG_TO_RAD(10.0f);
                     }
                 }
             }

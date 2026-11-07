@@ -45,7 +45,8 @@
  * cycles the hue (its value wraps at 1.0f) and stores the color
  * packed into the pool. Returns 0.
  */
-s32 StepNoisePool(NoisePool *pool, f32 dt) {
+s32 StepNoisePool(void *data, f32 dt) {
+    NoisePool *pool = data;
     NoiseParticle *particle;
     Actor *owner = pool->owner;
     s32 i;
@@ -86,10 +87,10 @@ s32 StepNoisePool(NoisePool *pool, f32 dt) {
     }
     pool->spin += pool->spinRate;
     spin = pool->spin;
-    if (spin > 6.2831855f) {
-        pool->spin = spin - 6.2831855f;
-    } else if (spin < -6.2831855f) {
-        pool->spin += 6.2831855f;
+    if (spin > 2.0f * PI_F) {
+        pool->spin = spin - 2.0f * PI_F;
+    } else if (spin < -2.0f * PI_F) {
+        pool->spin += 2.0f * PI_F;
     }
     if (pool->mode == POOL_MODE_CYCLE_COLOR) {
         hsvV = pool->hsv.v;
@@ -236,7 +237,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocParticleTask(params->count, NULL, (ParticleTaskTickFn) StepNoisePool, 0, 0x18);
+    pool = AllocParticleTask(params->count, NULL, StepNoisePool, NULL, 0x18);
     if (pool != NULL) {
         ((NoisePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
@@ -245,7 +246,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
         pool->active = params->count;
         pool->time = 0.0f;
         pool->spin = 0.0f;
-        pool->spinRate = 3.1415927f * params->spinSpeed / 5400.0f;
+        pool->spinRate = PI_F * params->spinSpeed / 5400.0f;
         pool->base = params->base;
         pool->scale = params->scale;
         pool->mode = params->mode;
@@ -266,7 +267,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
         pool->hsv = hsvA;
         radius = params->radius;
         hueStep = 1.0f / params->count;
-        angleStep = 6.2831855f / params->count;
+        angleStep = 2.0f * PI_F / params->count;
         for (i = 0; i < (s32) params->count; i++, particle++) {
             SinCosPoly(&sinA, &cosA, angle);
             particle->pos.x = radius * cosA;
@@ -336,7 +337,8 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
  * emitter's position as its origin and a direction in the xy plane. Always
  * returns 0.
  */
-s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
+s32 UpdateRibbonPool(void *data, f32 dt) {
+    RibbonPool *pool = data;
     Actor *bounds = pool->bounds;
     RibbonParticle *particles = pool->particles;
     s32 spawn;
@@ -432,8 +434,8 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
         slot->widthRate = invLife * (pool->widthEnd - slot->width);
         slot->length = RandomSpreadClamped(pool->length, pool->lengthSpread, 0.0f, 100.0f);
         slot->lengthRate = invLife * (pool->lengthEnd - slot->length);
-        azimuth = 2.0f * (3.1415927f * MTRandomFloat());
-        SinCosPoly(&elevationSin, &elevationCos, 3.1415927f * MTRandomFloat());
+        azimuth = 2.0f * (PI_F * MTRandomFloat());
+        SinCosPoly(&elevationSin, &elevationCos, PI_F * MTRandomFloat());
         SinCosPoly(&azimuthSin, &azimuthCos, azimuth);
         slot->velocity.x = elevationSin * azimuthSin;
         slot->velocity.y = elevationCos;
@@ -585,7 +587,7 @@ void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
     GXColor packed5;
     PsPair scale;
 
-    pool = AllocParticleTask(params->taskCount, NULL, (ParticleTaskTickFn) UpdateRibbonPool, 0, 0x80);
+    pool = AllocParticleTask(params->taskCount, NULL, UpdateRibbonPool, NULL, 0x80);
     if (pool != NULL) {
         ((RibbonPool **) owner->particleTasks)[index] = pool;
         pool->bounds = owner;
@@ -704,7 +706,8 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
  * to their end values over the lifetime, an origin at the emitter and a
  * direction picked inside the spawn cone. Always returns 0.
  */
-s32 UpdateTrailPoolEmitter(TrailPool *pool, f32 dt) {
+s32 UpdateTrailPoolEmitter(void *data, f32 dt) {
+    TrailPool *pool = data;
     s32 spawn;
     s32 i;
     f32 owed;
@@ -747,8 +750,8 @@ s32 UpdateTrailPoolEmitter(TrailPool *pool, f32 dt) {
         p->size = RandomSpreadClamped(pool->size, pool->sizeSpread, 0.001f, 10.0f);
         p->sizeRate = invLife * (pool->sizeEnd - p->size);
         p->t = RandomSpreadClamped(pool->tStart, pool->tSpread, 0.0f, 100.0f);
-        azimuth = 2.0f * (3.1415927f * MTRandomFloat());
-        elevation = (3.1415927f * (pool->coneAngle * MTRandomFloat())) / 180.0f;
+        azimuth = 2.0f * (PI_F * MTRandomFloat());
+        elevation = DEG_TO_RAD(pool->coneAngle * MTRandomFloat());
         SinCosPoly(&elevationSin, &elevationCos, elevation);
         SinCosPoly(&azimuthSin, &azimuthCos, azimuth);
         p->velocity.x = elevationSin * azimuthSin;
@@ -850,7 +853,8 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
  * between two limits, and in mode 4 cycles the hue and stores the color
  * packed into the pool. Returns 0. Written like StepNoisePool.
  */
-s32 StepWavePool(WavePool *pool, f32 dt) {
+s32 StepWavePool(void *data, f32 dt) {
+    WavePool *pool = data;
     NoiseParticle *particle;
     Actor *owner = pool->owner;
     s32 i;
@@ -871,7 +875,7 @@ s32 StepWavePool(WavePool *pool, f32 dt) {
             if (ratio > 1.0f) {
                 ratio = 1.0f;
             }
-            shape = SinPoly(3.1415927f * ratio / 2.0f);
+            shape = SinPoly(PI_F * ratio / 2.0f);
             shape = shape * (pool->peak - pool->base) + pool->base;
             particle->height = pool->amplitude * noise3(particle->pos.x, pool->time, particle->pos.z) + shape;
             if (owner != NULL) {
@@ -899,10 +903,10 @@ s32 StepWavePool(WavePool *pool, f32 dt) {
     }
     pool->spin += pool->spinRate;
     spin = pool->spin;
-    if (spin > 6.2831855f) {
-        pool->spin = spin - 6.2831855f;
-    } else if (spin < -6.2831855f) {
-        pool->spin += 6.2831855f;
+    if (spin > 2.0f * PI_F) {
+        pool->spin = spin - 2.0f * PI_F;
+    } else if (spin < -2.0f * PI_F) {
+        pool->spin += 2.0f * PI_F;
     }
     if ((pool->mode & 7) == POOL_MODE_CYCLE_COLOR) {
         hsvV = pool->hsv.v;
@@ -1049,7 +1053,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocParticleTask(params->count, NULL, (ParticleTaskTickFn) StepWavePool, 0, 0x18);
+    pool = AllocParticleTask(params->count, NULL, StepWavePool, NULL, 0x18);
     if (pool != NULL) {
         ((WavePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
@@ -1058,7 +1062,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
         pool->active = params->count;
         pool->time = 0.0f;
         pool->spin = 0.0f;
-        pool->spinRate = 3.1415927f * params->spinSpeed / 5400.0f;
+        pool->spinRate = PI_F * params->spinSpeed / 5400.0f;
         pool->base = params->base;
         pool->peak = params->peak;
         pool->duration = params->duration;
@@ -1081,7 +1085,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
         pool->hsv = hsvA;
         radius = params->radius;
         hueStep = 1.0f / params->count;
-        angleStep = 6.2831855f / params->count;
+        angleStep = 2.0f * PI_F / params->count;
         for (i = 0; i < (s32) params->count; i++, particle++) {
             SinCosPoly(&sinA, &cosA, angle);
             particle->pos.x = radius * cosA;
@@ -1169,7 +1173,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
         BuildRibbonPool(owner, index, params);
         break;
     case 3:
-        pool = AllocParticleTask(p->taskCount, NULL, (ParticleTaskTickFn) UpdateTrailPoolEmitter, 0, 0x50);
+        pool = AllocParticleTask(p->taskCount, NULL, UpdateTrailPoolEmitter, NULL, 0x50);
         if (pool != NULL) {
             ((TrailPool **) owner->particleTasks)[index] = pool;
             pool->bounds = owner;

@@ -23,6 +23,7 @@
 #include "game/RipplePool.h"
 #include "game/Vec3Math.h"
 #include "game/ActorTreeOps.h"
+#include "game/MathConstants.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXStruct.h"
@@ -61,25 +62,25 @@ Actor *SpawnFrogEffectsNode(void) {
     ParticleEmitter *task;
 
     if (node != NULL) {
-        light = AllocParticleTask(0x20, NULL, (ParticleTaskTickFn) StepRipplePool, 0, 0x50);
+        light = AllocParticleTask(0x20, NULL, StepRipplePool, NULL, 0x50);
         if (light != NULL) {
             InitRipplePool(light, node);
         }
         node->particleTasks[0] = light;
 
-        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickSplash, 0, 0x70);
+        task = AllocParticleTask(0x80, NULL, TickSplash, NULL, 0x70);
         if (task != NULL) {
             InitSplashPool(task, node);
         }
         node->particleTasks[1] = task;
 
-        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickDustCloud, (s32) PullDustCloudParticles, 0x70);
+        task = AllocParticleTask(0x80, NULL, TickDustCloud, PullDustCloudParticles, 0x70);
         if (task != NULL) {
             InitDustCloudPool(task, node);
         }
         node->particleTasks[2] = task;
 
-        task = AllocParticleTask(0x40, NULL, (ParticleTaskTickFn) TickSmokePuffs, (s32) FadeSmokePuffTail, 0x70);
+        task = AllocParticleTask(0x40, NULL, TickSmokePuffs, FadeSmokePuffTail, 0x70);
         if (task != NULL) {
             InitSmokePuffPool(task, node);
         }
@@ -101,7 +102,8 @@ Actor *SpawnFrogEffectsNode(void) {
  * pool's bounds to hold the particle's box (x and z by the size, y by the
  * point alone). `liveCount` becomes how many were stepped. Returns 0.
  */
-s32 StepRipplePool(RipplePool *pool, f32 dt) {
+s32 StepRipplePool(void *data, f32 dt) {
+    RipplePool *pool = data;
     f32 zero;
     RippleParticle *p;
     s32 i;
@@ -206,7 +208,7 @@ BOOL SpawnRipple(f32 *v) {
             }
             p->age = 0.0f;
             p->pos = *(Vec *) v;
-            p->angle = 2.0f * (3.1415927f * MTRandomFloat());
+            p->angle = 2.0f * (PI_F * MTRandomFloat());
             p->lifetime = RandomSpreadClamped(pool->life, pool->lifeSpread, 0.01f, 30.0f);
             rate = 1.0f / p->lifetime;
             p->size = RandomSpreadClamped(pool->size, pool->sizeSpread, 0.001f, 10.0f);
@@ -360,7 +362,7 @@ static void InitSplashPool(ParticleEmitter *task, Actor *node) {
     task->colorEnd[1] = 1.0f;
     task->colorEnd[2] = 1.0f;
     task->colorEnd[3] = 0.5f;
-    task->rollSpread = 0.7853982f;
+    task->rollSpread = DEG_TO_RAD(45.0f);
     task->header.vertexArray = 0x1E;
     task->header.flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
     task->header.kind = 0xC;
@@ -374,7 +376,8 @@ static void InitSplashPool(ParticleEmitter *task, Actor *node) {
  * counts it down by `dt`; once it runs out, flags the task (bit 0x4) and
  * clamps the timer at 0. Always returns 1.
  */
-s32 TickSplash(ParticleEmitter *task, f32 dt) {
+s32 TickSplash(void *data, f32 dt) {
+    ParticleEmitter *task = data;
     f32 current = task->timer;
     f32 threshold = 0.0f;
 
@@ -430,7 +433,7 @@ void DrawRingStrip(s32 rowIndex, s32 color, f32 outer, f32 inner, f32 height, f3
             SinCosPoly(&sine, &cosine, angle);
                         GXPosition3f32(outer * sine, height, outer * cosine);
             GXColor4u8(rgba[0], rgba[1], rgba[2], rgba[3]);
-            angle += 0.3926991f;
+            angle += DEG_TO_RAD(22.5f);
             GXTexCoord2s16(u, row[1]);
             GXPosition3f32(inner * sine, 0.0f, inner * cosine);
             GXColor4u8(rgba[0], rgba[1], rgba[2], rgba[3]);
@@ -552,7 +555,7 @@ static void InitDustCloudPool(ParticleEmitter *task, Actor *node) {
     task->colorEnd[1] = 0.827451f;
     task->colorEnd[2] = 0.627451f;
     task->colorEnd[3] = 0.0f;
-    task->rollSpread = 0.7853982f;
+    task->rollSpread = DEG_TO_RAD(45.0f);
     task->header.vertexArray = 0xD;
     task->header.flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
 }
@@ -570,7 +573,8 @@ static void InitDustCloudPool(ParticleEmitter *task, Actor *node) {
  * Idle tasks hold AllocParticleTask's identity matrix at +0xA0, so the followed
  * actor is only read while the countdown runs.
  */
-s32 TickDustCloud(ParticleEmitter *task, f32 dt) {
+s32 TickDustCloud(void *data, f32 dt) {
+    ParticleEmitter *task = data;
     f32 current = task->timer;
     f32 threshold = 0.0f;
     Actor *other;
@@ -600,8 +604,8 @@ s32 TickDustCloud(ParticleEmitter *task, f32 dt) {
  * Lerps `particle`'s velocity toward a quarter of itself by `t`, in place
  * (LerpVec3). `unused` is unused. Always returns 1.
  */
-s32 PullDustCloudParticles(void *unused, void *particle, f32 t) {
-    Vec *pos = &((TaskParticle *) particle)->velocity;
+s32 PullDustCloudParticles(ParticleEmitter *unused, TaskParticle *particle, f32 t) {
+    Vec *pos = &particle->velocity;
     Vec scaled;
 
     ScaleVec(&scaled, pos, 0.25f);
@@ -748,7 +752,8 @@ s32 StartDustCloud(Actor *actor, f32 duration) {
  * Tick of the effects node's smoke puff task: like TickDustCloud, and while
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
  */
-s32 TickSmokePuffs(ParticleEmitter *task, f32 dt) {
+s32 TickSmokePuffs(void *data, f32 dt) {
+    ParticleEmitter *task = data;
     f32 current = task->timer;
     f32 threshold = 0.0f;
     Actor *other;
@@ -765,7 +770,7 @@ s32 TickSmokePuffs(ParticleEmitter *task, f32 dt) {
             task->pos = other->pos;
         }
 
-        task->roll = 2.0f * (3.1415927f * MTRandomFloat());
+        task->roll = 2.0f * (PI_F * MTRandomFloat());
         task->rollSpread = -task->rollSpread;
     }
 
@@ -810,7 +815,7 @@ static void InitSmokePuffPool(ParticleEmitter *task, Actor *node) {
     task->colorEnd[1] = 0.78431374f;
     task->colorEnd[2] = 0.78431374f;
     task->colorEnd[3] = 1.0f;
-    task->rollSpread = 0.5235988f;
+    task->rollSpread = DEG_TO_RAD(30.0f);
     task->header.vertexArray = 0x1F;
     task->header.flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
 }

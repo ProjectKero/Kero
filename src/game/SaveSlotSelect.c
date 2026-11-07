@@ -1873,9 +1873,7 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
         u8 b[4];
     } color;
     DrawGlyphParams params;
-    struct {
-        f32 x0, y0, x1, y1;
-    } quad ATTRIBUTE_ALIGN(8);
+    FloatRect quad ATTRIBUTE_ALIGN(8);
     GlyphMetric glyphs[256];
     s32 count;
     s32 r, g, b;
@@ -1906,8 +1904,7 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
         quad.y1 = y + params.cellHeight;
 
         if (scale != 1.0f) {
-            ScalePointAboutPivot(&quad.x0, pivot, scale);
-            ScalePointAboutPivot(&quad.x1, pivot, scale);
+            ScaleFloatRect(&quad, pivot, scale);
         }
 
         GXPosition3f32(quad.x0, quad.y0, 1.0f);
@@ -1949,9 +1946,7 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
     } color;
     f32 pivot[2];
     DrawGlyphParams params;
-    struct {
-        f32 x0, y0, x1, y1;
-    } quad ATTRIBUTE_ALIGN(8);
+    FloatRect quad ATTRIBUTE_ALIGN(8);
     GlyphMetric glyphs[256];
     FontAtlasContext *atlas = g_activeFontAtlas;
     s32 count;
@@ -1990,8 +1985,7 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
         x += advance;
 
         if (scale != 1.0f) {
-            ScalePointAboutPivot(&quad.x0, pivot, scale);
-            ScalePointAboutPivot(&quad.x1, pivot, scale);
+            ScaleFloatRect(&quad, pivot, scale);
         }
 
         GXPosition3f32(quad.x0, quad.y0, 1.0f);

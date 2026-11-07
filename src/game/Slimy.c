@@ -46,6 +46,7 @@
 #include "game/SpunQuadCorners.h"
 #include "game/AlphaBlend.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
 
 static f32 DecayRelease(f32 t, f32 dt);
 
@@ -457,7 +458,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
             playerExtra->pose = MOVEMENT_POSE_CARRIED;
             body->holdingPlayer = 1;
             playerExtra->flags |= MODEL_PIN_ROOT;
-            SwitchAnimChannel(player, 0);
+            SwitchAnimChannel(player, FROG_ANIM_STAND);
             body->unused4C = 1.5f;
             body->state = SLIMY_STATE_SINKING;
             body->stateTimer = 0.5f;
@@ -519,7 +520,7 @@ void TickSlimyTryGrabResting(Scene *scene, Actor *actor, SlimyBody *body) {
             playerExtra->pose = MOVEMENT_POSE_CARRIED;
             body->holdingPlayer = 1;
             playerExtra->flags |= MODEL_PIN_ROOT;
-            SwitchAnimChannel(player, 0);
+            SwitchAnimChannel(player, FROG_ANIM_STAND);
             body->unused4C = 1.5f;
             body->state = SLIMY_STATE_SINKING;
             body->stateTimer = 0.5f;

@@ -10,9 +10,7 @@
  * header so that each file includes it where it needs it; needs the scene, shape and texture cache
  * headers the including file already has. */
 
-/* Tints the slot marker with slot `slot`'s colour (clamped to the last one).
- * Artificial: the colour is read through byte pointers declared out of order (blue and
- * green first), kept for register allocation. */
+/* Tints the slot marker with slot `slot`'s colour (clamped to the last one). */
 static inline void TintSlotMarker(Actor *marker, s32 slot, GXColor *colors) {
     if (marker != NULL) {
         u8 *blue;

@@ -52,6 +52,7 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
 
 ShopState *g_shopState;
 
@@ -179,7 +180,7 @@ static inline void StockShopItems(ShopState *ctx, SaveSlotData *slot) {
  *
  * Init handler for game state 5 (the shop). Allocates and clears the
  * ShopState, loads the shop scene, sets up the catalog display and its
- * pointing hand (scaled to 0.7, animation channel 2), configures the pad
+ * pointing hand (scaled to 0.7, SHOP_HAND_ANIM_STAND_2), configures the pad
  * repeat, makes the first actor's texture 10% transparent, gives the two
  * text lists copies of the font binding with their own colors, copies the
  * save slot's item counts and stock (empty stock slots read 0xFF), and
@@ -219,7 +220,7 @@ void InitShopState(void) {
         hand->flags = ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED;
         extra->flags |= MODEL_ANIM_HOLD;
     }
-    SwitchAnimChannel(hand, 2);
+    SwitchAnimChannel(hand, SHOP_HAND_ANIM_STAND_2);
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
@@ -717,7 +718,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                     state->mode = SHOP_GRID_MODE_PURCHASE_START;
                     state->stepTimer = 0.23333335f;
                     state->popupEase = 0.0f;
-                    SwitchAnimChannel(state->catalog.hand, 3);
+                    SwitchAnimChannel(state->catalog.hand, SHOP_HAND_ANIM_PUSH);
                 } else {
                     PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }

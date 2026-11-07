@@ -8,6 +8,7 @@
 #include "game/ChampionLevel.h"
 #include "game/ShapeSkinning.h"
 #include "game/ActorWalker.h"
+#include "game/ModelAnim.h"
 
 /* The pieces of the aim phase that stroke play's SetupStrokePlayAimTurnState
  * and attract mode's SetupAimTurnState both repeat. */
@@ -59,7 +60,7 @@ static inline void RefreshAimReticle(LevelData *level) {
         PlaceAimTurnChildActors(rec, frog, NULL);
         marker->flags |= 0x20000000 | 0x40;
         SetMovementPose(frog, 1);
-        SwitchAnimChannel(frog, 0);
+        SwitchAnimChannel(frog, FROG_ANIM_STAND);
     }
 }
 

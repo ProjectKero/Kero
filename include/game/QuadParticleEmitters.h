@@ -14,14 +14,15 @@ struct QuadParticleTask;
 
 /* The emitter callback of the boxed ParticleEmitter the event handlers build with
  * AllocParticleTask (see UpdateParticleEmitter for the usual one). */
-s32 UpdateParticleBoxEmitter(struct ParticleEmitter *task, f32 dt);
+s32 UpdateParticleBoxEmitter(void *data, f32 dt);
 
 void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item);
 
 /* The emitter tick of a QuadParticleTask (see AllocParticleTask). */
-s32 UpdateQuadParticleEmitter(struct QuadParticleTask *task, f32 dt);
+s32 UpdateQuadParticleEmitter(void *data, f32 dt);
 
-/* Steps its particles; AllocParticleTask takes it as userData too. */
+/* Steps its particles. The quad emitter natives also store it as the task's
+ * hook, but nothing calls it from there. */
 s32 StepQuadParticles(struct QuadParticleTask *task, f32 dt);
 
 void DrawParticleTaskQuads(struct SceneView *view, Actor *node, void *item);
@@ -30,10 +31,10 @@ s32 SetParticleQuadBlendState(void *ctx);
 
 /* The emitter callback of the delayed emitters the event handlers build
  * (steps the particles and starts new ones once `delay` has run out). */
-s32 UpdateDelayedEmitter(struct ParticleEmitter *emitter, f32 dt);
+s32 UpdateDelayedEmitter(void *data, f32 dt);
 
 /* Steps every live particle by `dt` seconds; returns how many were live. */
-s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt);
+s32 UpdateEmitterParticles(ParticleEmitter *emitter, struct TaskParticle *unused, f32 dt);
 
 /* (0, -9.8, 0): the direction a QuadParticle's gravity pulls its direction toward. */
 extern Vec g_quadParticleGravity;

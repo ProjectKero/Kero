@@ -25,6 +25,7 @@
 #include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
 
 /**
  * @note Address: 0x8006312C
@@ -185,7 +186,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
             StartActorEvent(extra->trigger, CLOD_EVENT_EXIT_RELEASE);
             PlaySfxAtPositionB(SFX_HOLD_RELEASE, &extra->trigger->pos, 60.0f);
             SetMovementPose(carried, MOVEMENT_POSE_CARRIED);
-            SwitchAnimChannel(carried, 0x15);
+            SwitchAnimChannel(carried, FROG_ANIM_FACEDOWN_RE);
             carried->pos.y -= 0.1f;
         }
         if (anim->animTime >= 0x44C) {
@@ -242,7 +243,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
  * The tick of a Clod (actor code 0x21, Bottle Cap #40; fire3 places 2), dispatched on extraData+0x24: 0 and 1
  * run TickClodWaitForFrog and TickClodCrush. 2 runs the trigger's event 0xA (when it
  * has events) and moves to 3. 3 runs its event 0xB, switches the carried
- * actor to animation 0x15 and clears and sets flags in its state, then moves
+ * actor to FROG_ANIM_FACEDOWN_RE and clears and sets flags in its state, then moves
  * to 4. 4 waits for the carried actor to finish (flag 0x80000000), then hands
  * it back (state -1) and moves to 6. 5 restarts at 0. 6 waits for the trigger
  * (or for its `event` to reach a condition), runs event 0xC, lets the
@@ -273,7 +274,7 @@ void TickClod(Scene *scene, Actor *actor) {
         carried = extra->carried;
         carriedExtra = carried->extraData;
         StartActorEventFiber(trigger, CLOD_EVENT_CARRY, &extra->event);
-        SwitchAnimChannel(carried, 0x15);
+        SwitchAnimChannel(carried, FROG_ANIM_FACEDOWN_RE);
         carriedExtra->flags &= ~MODEL_PIN_ROOT;
         carriedExtra->flags |= MODEL_ANIM_HOLD;
         extra->state = CLOD_STATE_CARRIED_ANIM;
@@ -283,7 +284,7 @@ void TickClod(Scene *scene, Actor *actor) {
         carriedExtra = carried->extraData;
         if (carriedExtra->flags & MODEL_ANIM_DONE) {
             carriedExtra->flags &= MODEL_ANIM_HOLD;
-            GrabFrog(carried, 0, -1);
+            GrabFrog(carried, FROG_ANIM_STAND, -1);
             extra->state = CLOD_STATE_LET_GO_WAIT;
         } else {
             AdvanceAnimTimerAndEvaluate(carried, scene->frameDt);

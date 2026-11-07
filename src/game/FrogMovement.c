@@ -75,6 +75,7 @@
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/ItemId.h"
+#include "game/ModelAnim.h"
 
 /* Aims moveDir along the actor's flat motion since the last frame, reversed
  * when it moves against its facing while sinking. */
@@ -219,7 +220,7 @@ static inline BOOL HopOffGround(Actor *actor, ModelExtraData *obj) {
         speed = 1.0f;
     }
     JitterHeading(obj, 0.0f);
-    return LaunchRandomHop(actor, obj, -1.0471976f, 2.0f * speed, 1.0f);
+    return LaunchRandomHop(actor, obj, -DEG_TO_RAD(60.0f), 2.0f * speed, 1.0f);
 }
 
 /* Sweeps the probe box from the previous position to `pos` and lets the node
@@ -460,11 +461,11 @@ void SetMovementPose(Actor *actor, s32 pose) {
     case MOVEMENT_POSE_RESTED:
     case MOVEMENT_POSE_CONVEYOR:
     case MOVEMENT_POSE_JUMP_TO_FLY:
-        newPhase = 0;
+        newPhase = FROG_ANIM_STAND;
         break;
     case MOVEMENT_POSE_LAUNCH_LOCKED:
         PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
-        newPhase = 4;
+        newPhase = FROG_ANIM_JUMP;
         flags |= MODEL_ANIM_HOLD | MODEL_RISING;
         break;
     case MOVEMENT_POSE_FLY_RISING:
@@ -483,21 +484,21 @@ void SetMovementPose(Actor *actor, s32 pose) {
         break;
     }
     case MOVEMENT_POSE_LAND_PATH_END:
-        SeekAnimChannel(actor, 4, 0x443);
+        SeekAnimChannel(actor, FROG_ANIM_JUMP, 0x443);
         flags |= MODEL_ANIM_HOLD | MODEL_LANDED;
         break;
     case MOVEMENT_POSE_LAND_PROBED:
-        SeekAnimChannel(actor, 4, 0x400);
+        SeekAnimChannel(actor, FROG_ANIM_JUMP, 0x400);
         flags |= MODEL_ANIM_HOLD | MODEL_LANDED;
         break;
     case MOVEMENT_POSE_LAVA_BOUNCE:
         flags |= MODEL_RISING;
-        if (sub->animIndex != 0x14) {
-            newPhase = 0x14;
+        if (sub->animIndex != FROG_ANIM_HOT) {
+            newPhase = FROG_ANIM_HOT;
         }
         break;
     case MOVEMENT_POSE_LAUNCH:
-        SeekAnimChannel(actor, 4, 0x50C);
+        SeekAnimChannel(actor, FROG_ANIM_JUMP, 0x50C);
         flags |= MODEL_ANIM_HOLD | MODEL_RISING;
         PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
         break;
@@ -508,14 +509,14 @@ void SetMovementPose(Actor *actor, s32 pose) {
     case MOVEMENT_POSE_SLIDE_SLOPE:
     case MOVEMENT_POSE_HALFPIPE:
     case MOVEMENT_POSE_SLIP_700:
-        newPhase = 0xC;
+        newPhase = FROG_ANIM_ROLL_V;
         break;
     case MOVEMENT_POSE_DESCEND_PROBING:
         flags |= MODEL_ANIM_HOLD | MODEL_FALLING;
         break;
     case MOVEMENT_POSE_SPLASH_DOWN:
         flags |= MODEL_ANIM_HOLD;
-        newPhase = 0xD;
+        newPhase = FROG_ANIM_JUMP_SWIM;
         sub->stateTime = 0.0f;
         break;
     case MOVEMENT_POSE_LAVA_DROP:
@@ -523,37 +524,37 @@ void SetMovementPose(Actor *actor, s32 pose) {
         break;
     case MOVEMENT_POSE_SWIM:
         flags |= MODEL_ANIM_HOLD;
-        newPhase = 0xE;
+        newPhase = FROG_ANIM_SWIM;
         break;
     case MOVEMENT_POSE_HOP_OUT:
-        newPhase = 0xF;
+        newPhase = FROG_ANIM_SWIM_UP;
         flags |= MODEL_ANIM_HOLD | MODEL_RISING;
         break;
     case MOVEMENT_POSE_HOP_OUT_RISE:
         flags |= MODEL_ANIM_HOLD | MODEL_RISING;
-        SeekAnimChannel(actor, 0xF, 0x1F4);
+        SeekAnimChannel(actor, FROG_ANIM_SWIM_UP, 0x1F4);
         break;
     case MOVEMENT_POSE_LANDING_SEARCH:
         flags |= MODEL_ANIM_HOLD;
         break;
     case MOVEMENT_POSE_WALL_SPLAT:
         flags |= MODEL_ANIM_HOLD;
-        newPhase = 9;
+        newPhase = FROG_ANIM_CRASH;
         break;
-    case MOVEMENT_POSE_CATAPULT_WHIFF:
+    case MOVEMENT_POSE_PUTT:
         flags |= MODEL_CATAPULT_HIT;
-        newPhase = 6;
+        newPhase = FROG_ANIM_PUTT_JUMP;
         break;
     case MOVEMENT_POSE_CATAPULT_STRIKE:
         flags |= MODEL_CATAPULT_HIT;
         /* fallthrough */
     case MOVEMENT_POSE_CATAPULT_READY:
         flags |= MODEL_ANIM_HOLD;
-        newPhase = 3;
+        newPhase = FROG_ANIM_SHOT_JUMP;
         break;
     case MOVEMENT_POSE_ACTION_ANIM:
         flags |= MODEL_ANIM_HOLD;
-        newPhase = 0x18;
+        newPhase = FROG_ANIM_DIVE;
         break;
     }
 
@@ -639,11 +640,11 @@ void StartFrogShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * @note Address: 0x8002226C
  * @note Size: 0xFC
  *
- * Starts the frog's whiffed shot (LEVEL_FLAG_WHIFF) along `sweep`: as
- * StartFrogShot, but the frog gets only a random bit of bounces and the
- * sweep then flies at a tenth of its speed.
+ * Starts a putt (LEVEL_FLAG_PUTT) along `sweep`: as StartFrogShot, but the
+ * frog gets only a random bit of bounces and the sweep then flies at a
+ * tenth of its speed.
  */
-void StartWhiffShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
+void StartPutt(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     ModelExtraData *extra = actor->extraData;
 
     extra->bounceCount = 0;
@@ -663,7 +664,7 @@ void StartWhiffShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * sweep's direction, as the gadgets that throw it do: the bounces it gets are
  * the preset's plus a random bit, the path is simulated and the frog takes
  * pose LAUNCH (LAUNCH_LOCKED when `flag` is set; every caller passes 0).
- * Super Spring is used up and LEVEL_FLAG_WHIFF cleared.
+ * Super Spring is used up and LEVEL_FLAG_PUTT cleared.
  */
 void LaunchFrog(Actor *actor, s32 flag, f32 speed, f32 angle) {
     ModelExtraData *extra = actor->extraData;
@@ -680,7 +681,7 @@ void LaunchFrog(Actor *actor, s32 flag, f32 speed, f32 angle) {
     SimulateSweepPath(sweep, 0);
     SetMovementPose(actor, flag != 0 ? 9 : 10);
     CancelActiveItem(ITEM_SUPER_SPRING);
-    g_levelData->flags &= ~LEVEL_FLAG_WHIFF;
+    g_levelData->flags &= ~LEVEL_FLAG_PUTT;
 }
 /**
  * @note Address: 0x80021FE8
@@ -699,9 +700,9 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     extra->bounceLimit = 0;
     extra->sweep = sweep;
     extra->prevPos = actor->pos;
-    RotYToMtx44(rot.m, 3.1415927f * (45.0f * (MTRandomFloat() - 0.5f)) / 180.0f);
+    RotYToMtx44(rot.m, DEG_TO_RAD(45.0f * (MTRandomFloat() - 0.5f)));
     RotatePoint(&extra->moveDir, &sweep->anchor, rot.m);
-    sweep->angle = -(0.17453294f * MTRandomFloat() + 1.2217306f);
+    sweep->angle = -(DEG_TO_RAD(10.0f) * MTRandomFloat() + DEG_TO_RAD(70.0f));
     sweep->speed = CalcProjectileSpeed(1.5f + MTRandomFloat(), sweep->angle, extra->scale);
     SimulateSweepPath(sweep, 0);
 }
@@ -781,8 +782,8 @@ void StartJumpToFly(Actor *actor, Actor *target) {
         if (flat > 1e-07f) {
             part->angle = -Atan2Poly(vy, flat);
         } else {
-            part->angle = -1.553343f;
-            flat = 0.017455066f * vy;
+            part->angle = -DEG_TO_RAD(89.0f);
+            flat = TAN_1_DEG * vy;
         }
         part->speed = FastSqrt(vy * vy + flat * flat);
         if (part->speed < 1e-07f) {
@@ -1104,10 +1105,10 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 
 }
 
 /* Aims the frog's hop off lava: from the actor along moveDir at 60 degrees
- * (-1.0471976), with the speed that carries it 2 + `distance` units (the
+ * up, with the speed that carries it 2 + `distance` units (the
  * callers pass a random fraction). */
 static inline void AimLavaBounceHop(MotionSweep *marker, f32 distance, ModelExtraData *obj, Actor *actor) {
-    marker->speed = CalcProjectileSpeed(2.0f + distance, -1.0471976f, obj->scale);
+    marker->speed = CalcProjectileSpeed(2.0f + distance, -DEG_TO_RAD(60.0f), obj->scale);
     marker->anchor = obj->moveDir;
     marker->origin = actor->pos;
     marker->sideAccel = 0.0f;
@@ -1182,7 +1183,7 @@ void UpdateLavaBounceMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                         goto steered;
                     }
                 }
-                RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                RotYToMtx44(rotMtx, DEG_TO_RAD(90.0f) * (MTRandomFloat() - 0.5f));
                 RotatePoint(&obj->moveDir, &obj->moveDir, rotMtx);
 steered:
 
@@ -1193,7 +1194,7 @@ steered:
 
                 angle = MTRandomFloat();
                 marker = obj->sweep;
-                marker->angle = -1.0471976f;
+                marker->angle = -DEG_TO_RAD(60.0f);
                 AimLavaBounceHop(marker, angle, obj, actor);
 
                 if (TryCollectMotionSweep(marker)) {
@@ -1219,12 +1220,12 @@ steered:
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
  *
- * The frog flies off after a whiff (MOVEMENT_POSE_CATAPULT_WHIFF): as
+ * The frog flies off after a putt (MOVEMENT_POSE_PUTT): as
  * UpdateLockedLaunchTrajectoryMovementState, with an entry sound
  * (SFX_LANDING_BOUNCE, Wadsworth's own for him) and flight (FLY_RISING) from
  * animation time 0xE9 on.
  */
-void UpdateWhiffTrajectoryMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+void UpdatePuttTrajectoryMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (extra->animTime >= 0xD8U) {
@@ -1290,10 +1291,10 @@ static inline s32 ProbeDownOnto(Actor *node, Actor *actor, ModelExtraData *obj, 
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
  * on animIndex (+0xBC):
- * - 0: the crouch. Plays the anim until poseParam reaches crouchDuration (0.7f), then
- *   switches to the jump anim (0x17), sets the sweep's landing and the
+ * - FROG_ANIM_STAND: the crouch. Plays the anim until poseParam reaches crouchDuration (0.7f), then
+ *   switches to FROG_ANIM_FLY_JUMP (FROG_ANIM_JUMP when the sweep finds no landing), sets the sweep's landing and the
  *   jump is under way.
- * - 5 or 23 (the jump): until animTime (+0xB8) reaches 0xE9 the jump plays on
+ * - FROG_ANIM_RUN_JUMP or FROG_ANIM_FLY_JUMP (the jump): until animTime (+0xB8) reaches 0xE9 the jump plays on
  *   as in default below. After that the frog follows its sweep path,
  *   testing what it passes (FindNodeHitBySweep/DispatchActorHit); reaching
  *   the fly, or dropping below where it started with a fly still targeted,
@@ -1321,13 +1322,13 @@ void UpdateJumpToFlyMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     }
 
     switch (obj->animIndex) {
-    case 0:
+    case FROG_ANIM_STAND:
         AdvanceAnimTimerAndEvaluate(actor, dt);
         obj->poseParam = obj->poseParam + dt;
         if (obj->poseParam >= obj->crouchDuration) {
             MotionSweep *marker;
 
-            SwitchAnimChannel(actor, 0x17);
+            SwitchAnimChannel(actor, FROG_ANIM_FLY_JUMP);
             obj->flags &= ~(MODEL_LANDED | MODEL_FALLING);
 
             marker = obj->sweep;
@@ -1335,7 +1336,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                 obj->moveDir = marker->anchor;
 
                 if (SimulateProjectileLanding(marker, &marker->landing, 0) == 0) {
-                    SwitchAnimChannel(actor, 4);
+                    SwitchAnimChannel(actor, FROG_ANIM_JUMP);
                 } else {
                     CollectSweepHits(marker);
                 }
@@ -1345,8 +1346,8 @@ void UpdateJumpToFlyMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         }
         break;
 
-    case 5:
-    case 23:
+    case FROG_ANIM_RUN_JUMP:
+    case FROG_ANIM_FLY_JUMP:
         if (obj->animTime >= 0xE9U) {
             Vec *node;
             Actor *hitNode;
@@ -1379,7 +1380,7 @@ finish_hit_reaction:
                         obj->pose = MOVEMENT_POSE_FLY_FALLING;
                     }
                     obj->flags |= MODEL_GROUND_TOUCHED;
-                    obj->animIndex = 5;
+                    obj->animIndex = FROG_ANIM_RUN_JUMP;
                 }
             } else {
                 hitNode = FindSolidNodeAlongPathAhead(actor, obj, 0x18);
@@ -1457,7 +1458,7 @@ static inline void StandUprightInPose(Actor *actor, s32 pose) {
  * the cursor passes the apex). At the track's end it lands (LAND_PATH_END).
  * Otherwise FindGroundHeight decides: solid ground lands it (LAND_PATH_END),
  * a liquid splashes it down (SPLASH_DOWN; LAVA_DROP for lava while it plays
- * anim 0x14). With nothing under it, a wall the sweep hits splats it
+ * FROG_ANIM_HOT). With nothing under it, a wall the sweep hits splats it
  * (WALL_SPLAT, pushed back out of the wall). Else it looks 0x18 track points
  * ahead (FindSolidNodeAlongPathAhead, ProbePathGroundAhead): ground there
  * lands it where the probe found it (LAND_PROBED), a liquid ahead sends it
@@ -1507,7 +1508,7 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         case GROUND_HEIGHT_STEPPABLE_NODE:
             SetMovementPose(actor, MOVEMENT_POSE_LAND_PATH_END); return;
         case GROUND_HEIGHT_LAVA:
-            if (obj->animIndex == 0x14) {
+            if (obj->animIndex == FROG_ANIM_HOT) {
                 SetMovementPose(actor, MOVEMENT_POSE_LAVA_DROP);
                 return;
             }
@@ -1610,7 +1611,7 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     if ((actorNode->cachedKind & SURFACE_TYPE_MASK) == SURFACE_CUP_WALL) {
                         return;
                     }
-                    if (found->normal.y < 0.25881904f) {
+                    if (found->normal.y < COS_75_DEG) {
                         obj->wallNormal = found->normal;
                         obj->supportNode = NULL;
                         SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
@@ -1900,7 +1901,7 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
 }
 
 /* Whether `face` exists and is at least 45 degrees steep. */
-#define IS_STEEP_FACE(face) ((face) != NULL && (face)->normal.y <= 0.70710677f)
+#define IS_STEEP_FACE(face) ((face) != NULL && (face)->normal.y <= COS_45_DEG)
 
 /* Launches `actor` off the nearest steep face within half a unit of it, as
  * LaunchRandomHop does with no angle. Returns 1 once launched. */
@@ -1982,7 +1983,7 @@ void UpdateSkidMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     ClearMoveInput(extra);
 
     if (found != NULL) {
-        if (((extra->surface & SURFACE_TYPE_MASK) != SURFACE_CUP_WALL) && (found->normal.y < 0.17364818f)) {
+        if (((extra->surface & SURFACE_TYPE_MASK) != SURFACE_CUP_WALL) && (found->normal.y < COS_80_DEG)) {
             goto ledge_search;
         }
 
@@ -2022,7 +2023,7 @@ ledge_search:
 
                     JitterHeading(extra, 0.0f);
 
-                    if (!LaunchRandomHop(actor, extra, -1.0471976f, 0.5f, 0.5f)) {
+                    if (!LaunchRandomHop(actor, extra, -DEG_TO_RAD(60.0f), 0.5f, 0.5f)) {
                         ChooseGroundPose(actor, extra);
                     }
                     return;
@@ -2152,7 +2153,7 @@ collision_tail:
  * the ground: the point is probed (FindLiquidSurface) and its height eased a
  * quarter of the way onto the floor under it (or the ceiling over it, or the
  * nearer of the two when both are found). On a surface steeper than
- * 0.9659258f the actor is also pushed down the slope by `dt` (a random way
+ * 15 degrees the actor is also pushed down the slope by `dt` (a random way
  * when it is flat), and turns to face down it (the facing is mixed a quarter
  * of the way, the basis rebuilt around the surface normal). Returns 1 when it
  * is on such a slope, 0 otherwise.
@@ -2204,7 +2205,7 @@ s32 StepRootMotionOnGround(Actor *actor, ModelExtraData *obj, f32 dt) {
         break;
     }
     }
-    if (hit != 0 && normal.y <= 0.9659258f) {
+    if (hit != 0 && normal.y <= COS_15_DEG) {
         slide.x = 0.0f;
         slide.y = -4.905f;
         slide.z = 0.0f;
@@ -2376,7 +2377,7 @@ void UpdateSplashDownMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
                                     goto steered;
                                 }
                             }
-                            RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                            RotYToMtx44(rotMtx, DEG_TO_RAD(90.0f) * (MTRandomFloat() - 0.5f));
                             RotatePoint(&extra->moveDir, &extra->moveDir, rotMtx);
 steered:
 
@@ -2387,7 +2388,7 @@ steered:
 
                             angle = MTRandomFloat();
                             marker = extra->sweep;
-                            marker->angle = -1.0471976f;
+                            marker->angle = -DEG_TO_RAD(60.0f);
                             AimLavaBounceHop(marker, angle, extra, actor);
 
                             {
@@ -2539,7 +2540,7 @@ void UpdateLavaDropMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     goto steered;
                 }
             }
-            RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+            RotYToMtx44(rotMtx, DEG_TO_RAD(90.0f) * (MTRandomFloat() - 0.5f));
             RotatePoint(&obj->moveDir, &obj->moveDir, rotMtx);
 steered:
 
@@ -2550,7 +2551,7 @@ steered:
 
             angle = MTRandomFloat();
             marker = obj->sweep;
-            marker->angle = -1.0471976f;
+            marker->angle = -DEG_TO_RAD(60.0f);
             AimLavaBounceHop(marker, angle, obj, actor);
 
             {
@@ -2682,11 +2683,12 @@ void UpdateSwimMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
  * @note Size: 0x15E4
  *
  * The frog hops out of a liquid onto the ground ahead (HOP_OUT,
- * HOP_OUT_RISE). Anim 15 is the climb: spray from hopOutRippleFrame, and at
+ * HOP_OUT_RISE). FROG_ANIM_SWIM_UP is the climb: spray from hopOutRippleFrame, and at
  * hopOutLaunchFrame the hop is launched 1.5 times swimReach away (at -60
- * degrees on IsSteepHopOutCourse courses, -45 elsewhere) and anim 5 follows
- * its track; when the hop finds no landing it switches to anim 4 instead.
- * Before that the root motion moves it. Anim 5 follows the track: dropping
+ * degrees on IsSteepHopOutCourse courses, -45 elsewhere) and FROG_ANIM_RUN_JUMP
+ * follows its track; when the hop finds no landing it switches to
+ * FROG_ANIM_JUMP instead. Before that the root motion moves it.
+ * FROG_ANIM_RUN_JUMP follows the track: dropping
  * back under the liquid's surface takes it in again (EnterLiquid); at the
  * track's end it seats itself and slides, skids or picks its ground pose by
  * surface; on the way a steppable node it reaches the top of seats it and a
@@ -2704,7 +2706,7 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     }
 
     switch (obj->animIndex) {
-    case 15: {
+    case FROG_ANIM_SWIM_UP: {
         AdvanceAnimTimerAndEvaluate(actor, dt);
 
         {
@@ -2731,15 +2733,15 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
             }
             obj->flags |= MODEL_ANIM_HOLD;
 
-            dur = IsSteepHopOutCourse() ? -1.0471976f : -0.7853982f;
+            dur = IsSteepHopOutCourse() ? -DEG_TO_RAD(60.0f) : -DEG_TO_RAD(45.0f);
 
             {
                 f32 launchRadius = 1.5f * g_frogKindMovementParams[obj->modelKind].swimReach;
 
                 if (!LaunchSweepAlongMoveDir(actor, obj, launchRadius, dur)) {
-                    SwitchAnimChannel(actor, 4);
+                    SwitchAnimChannel(actor, FROG_ANIM_JUMP);
                 } else {
-                    SeekAnimChannel(actor, 5, 0x64);
+                    SeekAnimChannel(actor, FROG_ANIM_RUN_JUMP, 0x64);
 
                     {
                         Vec *node;
@@ -2774,7 +2776,7 @@ void UpdateHopOutMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         return;
     }
 
-    case 5: {
+    case FROG_ANIM_RUN_JUMP: {
         Vec *node;
         s32 atEnd;
 
@@ -3113,7 +3115,7 @@ s32 EnterLiquid(Actor *actor, ModelExtraData *obj, f32 dt) {
                         goto steered;
                     }
                 }
-                RotYToMtx44(mtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                RotYToMtx44(mtx, DEG_TO_RAD(90.0f) * (MTRandomFloat() - 0.5f));
                 RotatePoint(&obj->moveDir, &obj->moveDir, mtx);
 steered:
                 bound = LiquidSurfaceAt(&landingProbe, &actor->pos);
@@ -3123,7 +3125,7 @@ steered:
 
                 dur = MTRandomFloat();
                 marker = obj->sweep;
-                markerAngle = -1.0471976f;
+                markerAngle = -DEG_TO_RAD(60.0f);
                 marker->angle = markerAngle;
                 AimLavaBounceHop(marker, dur, obj, actor);
 
@@ -3298,7 +3300,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                 {
                     Vec *tangent = &actor->rot[2];
 
-                    if (fabsf(tangent->y) > 0.9396926f) {
+                    if (fabsf(tangent->y) > COS_20_DEG) {
                         tangent = &actor->rot[1];
                     }
                     dot = DotVec(&obj->moveDir, tangent);
@@ -3374,7 +3376,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         s32 kind = FindGroundHeight(actor, obj, &hitOut);
         switch (kind) {
         case GROUND_HEIGHT_COURSE_MESH:
-            if (g_scene->courseMesh->cachedPlane.normal.y >= 0.25881904f) {
+            if (g_scene->courseMesh->cachedPlane.normal.y >= COS_75_DEG) {
                 obj->flags |= MODEL_LANDED;
                 return;
             }
@@ -3457,7 +3459,7 @@ static inline void CarryAndTurnAlongScroll(Actor *actor, Vec *total, f32 dt, s32
     ScaleAddVec(&actor->pos, total, dt / count, &actor->pos);
     NormalizeVec3(total);
     *cosine = DotVec(&actor->rot[2], total);
-    if (*cosine < 0.99939084f) {
+    if (*cosine < COS_2_DEG) {
         CrossVec(&actor->rot[2], total, velocity);
         NormalizeVec3(velocity);
         AxisAngleToMtx44(turn->m, velocity, ArcCosPoly(*cosine));
@@ -3518,7 +3520,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
                         RotatePoint(&total, &velocity, mtx.m);
                         RotatePoint(&probe.normal, &probe.normal, mtx.m);
                         cosine = DotVec(&actor->rot[1], &probe.normal);
-                        if (cosine < 0.99939084f) {
+                        if (cosine < COS_2_DEG) {
                             CrossVec(&actor->rot[1], &probe.normal, &velocity);
                             NormalizeVec3(&velocity);
                             AxisAngleToMtx44(mtx.m, &velocity, ArcCosPoly(cosine));
@@ -3570,7 +3572,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) 
     }
     obj->groundNode = NULL;
     JitterHeading(obj, 0.0f);
-    if (!LaunchRandomHop(actor, obj, -1.0471976f, 1.0f, 2.0f)) {
+    if (!LaunchRandomHop(actor, obj, -DEG_TO_RAD(60.0f), 1.0f, 2.0f)) {
         ChooseGroundPose(actor, obj);
         if (obj->sfxEmitter != NULL) {
             ReleaseActor(actor->poolBackLink, obj->sfxEmitter);
@@ -3675,7 +3677,7 @@ void UpdateSlipMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     surface = extra->surface & SURFACE_TYPE_MASK;
     if (kind == MOVEMENT_POSE_SLIP_300 && surface != SURFACE_SLIPPERY_300) {
         JitterHeading(extra, 0.0f);
-        if (!LaunchRandomHop(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
+        if (!LaunchRandomHop(actor, extra, -DEG_TO_RAD(60.0f), 0.5f, 1.0f)) {
             ChooseGroundPose(actor, extra);
         }
     } else if (kind == MOVEMENT_POSE_SLIP_700 && surface != SURFACE_SLIPPERY_700) {
@@ -3786,8 +3788,8 @@ void UpdateSlopeSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
     extra->velocity = extra->moveVelocity;
 
     if ((extra->surface & SURFACE_TYPE_MASK) != SURFACE_SLIDE_SLOPE) {
-        JitterHeading(extra, 0.5235988f);
-        if (!LaunchRandomHop(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
+        JitterHeading(extra, DEG_TO_RAD(30.0f));
+        if (!LaunchRandomHop(actor, extra, -DEG_TO_RAD(60.0f), 0.5f, 1.0f)) {
             ChooseGroundPose(actor, extra);
         }
     } else {
@@ -4170,8 +4172,8 @@ void DispatchFrogMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     case MOVEMENT_POSE_LAVA_BOUNCE:
         UpdateLavaBounceMovementState(actor, extra, dt);
         break;
-    case MOVEMENT_POSE_CATAPULT_WHIFF:
-        UpdateWhiffTrajectoryMovementState(actor, extra, dt);
+    case MOVEMENT_POSE_PUTT:
+        UpdatePuttTrajectoryMovementState(actor, extra, dt);
         break;
     case MOVEMENT_POSE_FLY_RISING:
     case MOVEMENT_POSE_FLY_FALLING:
@@ -4360,7 +4362,7 @@ static void StandUpright(Actor *actor) {
 static void TiltTowardUpright(Actor *actor) {
     f32 dot = DotVec(&g_unitAxes[1], &actor->rot[1]);
 
-    if (dot < 0.9961947f) {
+    if (dot < COS_5_DEG) {
         Vec axis;
 
         CrossVec(&g_unitAxes[1], &actor->rot[1], &axis);
@@ -5088,7 +5090,7 @@ s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
  * surface (code 5) and stays inside the state `obj`'s reach: the course mesh gives
  * the starting height (or -1 when it holds nothing there), and the surface
  * face under `actor` is recorded in g_groundHitPlane when it is within
- * obj->collisionRadius and its normal's y is below 0.087155744f. Steppable nodes near `actor` (code 3), then the
+ * obj->collisionRadius and it is steeper than 85 degrees. Steppable nodes near `actor` (code 3), then the
  * ground probe's floor and ceiling (code 1) and liquid (code 2) surfaces
  * replace it when higher and below the reach in obj+0xF0. Fails (-1) unless
  * the best height is at or above `actor`'s own and within 0.25f of it;
@@ -5116,7 +5118,7 @@ s32 FindGroundHeightWithCourseMesh(Actor *actor, ModelExtraData *obj, f32 *heigh
     leaves = CollectLeavesInBox(root, &obj->prevPos, &probe.pos);
     if (leaves != NULL) {
         surface = FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
-        if (surface != NULL && fabsf(dist) < obj->collisionRadius && surface->normal.y < 0.087155744f) {
+        if (surface != NULL && fabsf(dist) < obj->collisionRadius && surface->normal.y < COS_85_DEG) {
             g_groundHitPlane = surface;
             code = 5;
         }

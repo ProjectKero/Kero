@@ -22,9 +22,10 @@
 #include "game/ActorCode.h"
 #include "game/ActorTreeOps.h"
 #include "game/DispatchActorHit.h"
+#include "game/ModelAnim.h"
 
 /* The candidate states, picked by MTRandomSmall() % 3. */
-u8 g_frozoIdlePicks[8] = {1, 2, 3};
+u8 g_frozoIdlePicks[8] = {FROZO_ANIM_STAND_A, FROZO_ANIM_STAND_B, FROZO_ANIM_RADIO};
 
 /**
  * @note Address: 0x800675CC
@@ -214,7 +215,7 @@ static inline void TickFrozoIdle(Scene *scene, Actor *actor, FrozoExtraData *ext
 static inline void TickFrozoReset(Scene *scene, Actor *actor, FrozoExtraData *extra) {
     ModelExtraData *ownerExtra = extra->model->extraData;
 
-    ownerExtra->pendingAnim = 0;
+    ownerExtra->pendingAnim = FROZO_ANIM_STAND;
     ownerExtra->flags &= ~MODEL_ANIM_HOLD;
     extra->model->flags |= ACTOR_FLAG_SOLID;
     extra->swingEvents = 0;
@@ -226,11 +227,11 @@ static inline void TickFrozoReset(Scene *scene, Actor *actor, FrozoExtraData *ex
 static inline void TickFrozoGrabAnim(Scene *scene, Actor *actor, FrozoExtraData *extra) {
     ModelExtraData *ownerExtra = extra->model->extraData;
 
-    if (ownerExtra->animIndex == 4) {
+    if (ownerExtra->animIndex == FROZO_ANIM_STAND_AC) {
         ownerExtra->flags |= MODEL_ANIM_HOLD;
         if (ownerExtra->flags & MODEL_ANIM_DONE) {
             StartActorEvent(extra->model, FROZO_EVENT_SWING);
-            SetFrozoAnim(ownerExtra, 5, extra, FROZO_STATE_SWING);
+            SetFrozoAnim(ownerExtra, FROZO_ANIM_AC, extra, FROZO_STATE_SWING);
         }
     }
 }
@@ -238,7 +239,7 @@ static inline void TickFrozoGrabAnim(Scene *scene, Actor *actor, FrozoExtraData 
 /* TickFrozo's FROZO_STATE_WAIT_PLAYER_GONE: waits for the level's player to leave. */
 static inline void TickFrozoWaitPlayerGone(Scene *scene, Actor *actor, FrozoExtraData *extra) {
     if (g_levelData->player == NULL) {
-        ((ModelExtraData *) extra->model->extraData)->pendingAnim = 0;
+        ((ModelExtraData *) extra->model->extraData)->pendingAnim = FROZO_ANIM_STAND;
         ((ModelExtraData *) extra->model->extraData)->flags &= ~MODEL_ANIM_HOLD;
         extra->state = FROZO_STATE_RESET;
     }
@@ -255,9 +256,9 @@ static inline void TickFrozoIdleAnim(Scene *scene, Actor *actor, FrozoExtraData 
 
     if (msb != 0) {
         extra->timer = 0.0f;
-        SetFrozoAnim(ownerExtra, 0, extra, FROZO_STATE_IDLE);
+        SetFrozoAnim(ownerExtra, FROZO_ANIM_STAND, extra, FROZO_STATE_IDLE);
     } else if (g_levelData->player != NULL) {
-        SwitchAnimChannel(extra->model, 0);
+        SwitchAnimChannel(extra->model, FROZO_ANIM_STAND);
         extra->timer = 0.0f;
         ownerExtra->flags &= ~MODEL_ANIM_HOLD;
         extra->state = FROZO_STATE_IDLE;
@@ -370,7 +371,7 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
     if (targetExtra->pose == MOVEMENT_POSE_RESTING) {
         if (SquareDistXZ(&target->pos, &extra->grabPoint) <= 56.25f) {
             PlayUISound(SFX_FROZO_GRAB);
-            SwitchAnimChannel(extra->model, 4);
+            SwitchAnimChannel(extra->model, FROZO_ANIM_STAND_AC);
             extra->target = target;
             extra->state = FROZO_STATE_GRAB_ANIM;
             return 1;

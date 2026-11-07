@@ -23,7 +23,7 @@ typedef struct CarrierSpline {
  * and brings it back. */
 typedef enum DinoBirdState {
     DINO_BIRD_STATE_CATCH = 0,       /* waits for a player to catch (UpdateDinoBirdCatchState) */
-    DINO_BIRD_STATE_HOOK = 1,        /* switches the carrier to animation 1 */
+    DINO_BIRD_STATE_HOOK = 1,        /* switches the carrier to DINO_BIRD_ANIM_AC */
     DINO_BIRD_STATE_WAIT = 2,        /* UpdateDinoBirdWaitState; falls through into RIDE when it ends */
     DINO_BIRD_STATE_RIDE = 3,        /* carries the rider along the spline (UpdateDinoBirdRideState) */
     DINO_BIRD_STATE_FINISH_ANIM = 5, /* the final animation plays (UpdateDinoBirdState) */

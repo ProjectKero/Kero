@@ -22,6 +22,7 @@
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/GrabberFlags.h"
+#include "game/MathConstants.h"
 
 static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *extra);
 
@@ -202,7 +203,7 @@ static inline void TickBombLaunch(Scene *scene, Actor *actor, BombExtraData *ext
 
     SubVecXZ(&part->anchor, &extra->target->pos, &actor->pos);
     NormalizeVec3(&part->anchor);
-    LaunchFrog(extra->target, 0, extra->launchSpeed, -0.7853982f);
+    LaunchFrog(extra->target, 0, extra->launchSpeed, -DEG_TO_RAD(45.0f));
     extra->target = NULL;
     actor->flags |= ACTOR_FLAG_DISABLED;
     extra->flags &= ~GRABBER_FLAG_HOLDING;

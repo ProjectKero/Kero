@@ -37,6 +37,7 @@
 #include "game/MotionSweep.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
 
 /**
  * @note Address: 0x800438AC
@@ -139,8 +140,8 @@ static inline f32 SegmentLengthSq(Vec *segment) {
  * WAITING waits for a standing (pose 6) player within 3.0f on the ground
  * (kinds other than 0) or, failing that, within 0.8f in 3D: either puts the
  * player in pose 7 and holds it; the near grab goes to GRAB_EVENTS (the
- * special kind 2 also switches the player to animation 0x16 and flags it
- * 0x40000000; script event 1), the far one to LAUNCH (animation 0x10, a
+ * special kind 2 also switches the player to FROG_ANIM_THUNDER and flags it
+ * 0x40000000; script event 1), the far one to LAUNCH (FROG_ANIM_AWAY, a
  * sound by the kind, event 3). LAUNCH launches the player along the track
  * segment its walker is on, at 20.0f times the segment length
  * (LaunchFrogAlong), and lets go of it (LAUNCHED). LAUNCHED returns to
@@ -169,7 +170,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                         extra->phase = CLOUD_PHASE_GRAB_EVENTS;
                         extra->held = 1;
                         if (extra->order == 2) {
-                            SwitchAnimChannel(player, 0x16);
+                            SwitchAnimChannel(player, FROG_ANIM_THUNDER);
                             grabbed->flags |= MODEL_ANIM_HOLD;
                         }
                         StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, CLOUD_EVENT_GRAB);
@@ -177,7 +178,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                 } else if (IsLevelPlayerWithin(actor, 0.8f)) {
                     extra->phase = CLOUD_PHASE_LAUNCH;
                     anim->pose = MOVEMENT_POSE_GRABBED;
-                    SwitchAnimChannel(player, 0x10);
+                    SwitchAnimChannel(player, FROG_ANIM_AWAY);
                     extra->held = 1;
                     if (extra->order == 2) {
                         PlaySfxAtPositionB(SFX_CLOUD_CATCH_2, &actor->pos, 20.0f);
@@ -221,7 +222,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                     extra->phase = CLOUD_PHASE_GRAB_EVENTS;
                     extra->held = 1;
                     if (extra->order == 2) {
-                        SwitchAnimChannel(player, 0x16);
+                        SwitchAnimChannel(player, FROG_ANIM_THUNDER);
                         grabbed->flags |= MODEL_ANIM_HOLD;
                     }
                     StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, CLOUD_EVENT_GRAB);

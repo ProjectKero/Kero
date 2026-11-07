@@ -276,7 +276,7 @@ void InitBottleCapState(void) {
 
         view->status = SCENE_VIEW_IDLE;
         SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
-        view->fovY = 0.9599311f;
+        view->fovY = DEG_TO_RAD(55.0f);
         UpdateSceneViewProjection(view);
         view->camera.right.x = 1.0f;
         view->camera.right.y = 0.0f;

@@ -19,7 +19,7 @@ void DrawIndexedLevelBox(u32 index, s32 unused);
 
 void DrawTurnIntro(struct LevelData *ctx, struct PlayerState *rec);
 
-void DrawTextBannerQuadRuns(struct LevelData *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth);
+void DrawTextBannerQuadRuns(struct LevelData *ctx, s32 texture, UvRect *uvA, s32 countA, UvRect *uvB, s32 countB, f32 depth);
 
 void DrawFrolfHud(struct LevelData *level);
 
@@ -50,7 +50,7 @@ extern FloatUvRect g_characterIconRects[20];
 extern FloatUvRect g_frogPortraitRects[8];
 
 /* The course name banner's quad tables and their quad counts, [language][planet]. */
-extern FloatUvUvCorners *g_nameBannerUvRects[6][5];
+extern UvRect *g_nameBannerUvRects[6][5];
 extern u8 g_nameBannerQuadCounts[6][5];
 #define NAMEBANNERUVRECTS(planet) (g_nameBannerUvRects[GetLanguage()][planet])
 #define NAMEBANNERQUADCOUNT(planet) (g_nameBannerQuadCounts[GetLanguage()][planet])

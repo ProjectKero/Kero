@@ -24,6 +24,7 @@
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
 #include "game/VsArenaIcon.h"
+#include "game/MathConstants.h"
 
 u8 g_endingVariant;
 EndingState *g_endingState;
@@ -198,7 +199,7 @@ void InitEndingState(void) {
     view = scene->activeView;
     view->status = SCENE_VIEW_IDLE;
     SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
-    view->fovY = 0.9599310755729675f;
+    view->fovY = DEG_TO_RAD(55.0f);
     UpdateSceneViewProjection(view);
 
     view->camera.right.x = 1.0f;

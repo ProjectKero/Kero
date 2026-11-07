@@ -20,6 +20,7 @@
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
 
 /**
  * @note Address: 0x80053624
@@ -128,10 +129,10 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
 
             angle = ctx->angle;
             if (angle >= -1e-07f) {
-                angle = -1.0471976f;
+                angle = -DEG_TO_RAD(60.0f);
                 speed1 = CalcProjectileSpeed(2.0f * sub->radius, angle, sub->mass);
-            } else if (angle < -1.308997f) {
-                angle = -1.308997f;
+            } else if (angle < -DEG_TO_RAD(75.0f)) {
+                angle = -DEG_TO_RAD(75.0f);
             }
 
             speed2 = sub->launchPower * g_levelData->shot.power;

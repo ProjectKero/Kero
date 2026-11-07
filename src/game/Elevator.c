@@ -28,6 +28,8 @@
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
+#include "game/ModelAnim.h"
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 
@@ -115,7 +117,7 @@ static inline void TickElevatorCarrying(Scene *scene, Actor *actor, ElevatorExtr
         return;
     }
     LerpVec3(&actor->pos, &extra->waypoints[extra->cur], &extra->waypoints[extra->next], extra->timer / extra->segmentTime);
-    RotYToMtx44(turn.m, 0.5235988f * extra->timer);
+    RotYToMtx44(turn.m, DEG_TO_RAD(30.0f) * extra->timer);
     RotateVectors(turn.m, &actor->rot[0], &extra->startBasis[0], 3);
     RotatePoint(&offset, &extra->offset, turn.m);
     AddVec(&held->pos, &offset, &actor->pos);
@@ -144,9 +146,9 @@ static inline void TickElevatorUnloadWait(Scene *scene, Actor *actor, ElevatorEx
 
         part = ((ModelExtraData *) held->extraData)->sweep;
 
-        RotYToMtx44(launch.m, 3.1415927f * extra->launchAngle / 180.0f);
+        RotYToMtx44(launch.m, DEG_TO_RAD(extra->launchAngle));
         RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
-        LaunchFrog(held, 0, extra->launchSpeed, -0.7853982f);
+        LaunchFrog(held, 0, extra->launchSpeed, -DEG_TO_RAD(45.0f));
         extra->held = NULL;
         StartElevatorStep(actor, ELEVATOR_EVENT_THROWN, extra, ELEVATOR_STATE_UNLOADED);
     }
@@ -190,7 +192,7 @@ static inline void TickElevatorNextWaypoint(Scene *scene, Actor *actor, Elevator
  * `age` passes 3.0f seconds it raises flag 0x100 on itself. BOARDED
  * waits 3.0f seconds, starts its motor sound (SFX_ELEVATOR_RUN) and goes to CARRYING.
  * CARRYING: the elevator moves from waypoint `cur` to `next` over
- * `segmentTime` seconds while it turns about the up axis by 0.5235988f (30 degrees) per
+ * `segmentTime` seconds while it turns about the up axis by 30 degrees per
  * second and the held actor keeps its offset, turned the same way; at the end
  * ARRIVED runs event 1, keys the voice off and plays a sound (UNLOAD_WAIT).
  * UNLOAD_WAIT waits 1.0f seconds and then lets go of the held actor with a
@@ -283,7 +285,7 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
         extra->startBasis[0] = target->rot[0];
         extra->startBasis[1] = target->rot[1];
         extra->startBasis[2] = target->rot[2];
-        GrabFrog(mover, 0, 1);
+        GrabFrog(mover, FROG_ANIM_STAND, 1);
         extra->held = mover;
         mover->pos.y = target->pos.y;
         mover->rot[2].y = 0.0f;

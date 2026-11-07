@@ -37,6 +37,7 @@
 #include "game/ActorShape.h"
 #include "game/SplatVec.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
 
 s32 g_ringShapeIndex = -1;
 s32 g_ringTargetShapeIndex = -1;
@@ -131,7 +132,7 @@ void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
     {
         f32 storedB = extra->radius;
 
-        extra->normalY = storedB / 4.0f + 3.1415927f * storedB / 8.0f;
+        extra->normalY = storedB / 4.0f + PI_F * storedB / 8.0f;
     }
 }
 
@@ -313,13 +314,13 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
         NormalizeVec3(&part->anchor);
         angle = part->angle;
         if (angle >= -1e-07f) {
-            angle = -1.0471976f;
+            angle = -DEG_TO_RAD(60.0f);
             speed = CalcProjectileSpeed(2.0f * web->radius, angle, web->mass);
         } else {
             f32 projected;
 
-            if (angle < -1.308997f) {
-                angle = -1.308997f;
+            if (angle < -DEG_TO_RAD(75.0f)) {
+                angle = -DEG_TO_RAD(75.0f);
             }
             speed = web->launchPower * g_levelData->shot.power;
             projected = CalcProjectileSpeed(2.0f * web->radius, angle, web->mass);
@@ -606,7 +607,7 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     Vec *primMax;
     Vec *zeroVec;
     f32 diag;
-    f32 angleStep = 0.7853982f;
+    f32 angleStep = DEG_TO_RAD(45.0f);
 
     raw = Z_Malloc(0x45C);
     entry = raw;

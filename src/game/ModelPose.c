@@ -23,7 +23,8 @@
 #include "game/SfxIds.h"
 
 /*
- * Posed render slots: a hub character's current pose picks its animation.
+ * Posed render slots (Sluggy in the world hub): the current pose picks its
+ * animation (HubSluggyAnim).
  * Pose 0 is the plain idle loop, 6-9 play an idle variation a random
  * number of loops before returning to it, 10 and 11 hold a one-shot
  * animation (11 then drops back to pose 0).
@@ -85,9 +86,9 @@ static inline void SetFaceFrame(ModelExtraData *extra, s32 frame) {
  * @note Address: 0x800482D4
  * @note Size: 0xB8
  *
- * Sets UpdateHubPosedCharacter's character's pose. Pose 1 starts animation 5. Pose 0
- * starts the idle animation 0, or, from pose 1, queues its closing
- * animation 8 unless 0 or 8 is already playing. Either way the walk
+ * Sets the hub player's pose. HUB_PLAYER_POSE_SLEEP falls asleep.
+ * HUB_PLAYER_POSE_WALK stands it up, or, while it is asleep, queues waking
+ * up unless it is already waking or standing. Either way the walk
  * request is cleared, and an animation already playing isn't restarted.
  */
 void SetHubCharacterPose(Actor *actor, s32 pose) {
@@ -95,19 +96,19 @@ void SetHubCharacterPose(Actor *actor, s32 pose) {
     ModelExtraData *extra = actor->extraData;
 
     switch (pose) {
-    case 0:
-        if (extra->pose == 1) {
+    case HUB_PLAYER_POSE_WALK:
+        if (extra->pose == HUB_PLAYER_POSE_SLEEP) {
             s32 current = extra->animIndex;
 
-            if (current != 8 && current != 0) {
-                extra->pendingAnim = 8;
+            if (current != HUB_ANIM_WAKE_UP && current != HUB_ANIM_STAND) {
+                extra->pendingAnim = HUB_ANIM_WAKE_UP;
             }
         } else {
-            anim = 0;
+            anim = HUB_ANIM_STAND;
         }
         break;
-    case 1:
-        anim = 5;
+    case HUB_PLAYER_POSE_SLEEP:
+        anim = HUB_ANIM_FALL_ASLEEP;
         extra->flags |= MODEL_POSE_SET;
         extra->pose = pose;
         break;
@@ -119,10 +120,10 @@ void SetHubCharacterPose(Actor *actor, s32 pose) {
     }
 }
 
-/* Puts the model on its walk channel (1) with the next anim pending. */
+/* Sets a hub character off running, with the run loop to follow. */
 static inline void StartWalkPose(Actor *actor, ModelExtraData *extra) {
-    SwitchAnimChannel(actor, 1);
-    extra->pendingAnim = 2;
+    SwitchAnimChannel(actor, HUB_ANIM_STAND_RUN);
+    extra->pendingAnim = HUB_ANIM_RUN_LOOP;
     extra->flags &= ~(MODEL_STEP2_PLAYED | MODEL_STEP1_PLAYED | MODEL_MARKER1_DONE);
 }
 
@@ -130,9 +131,10 @@ static inline void StartWalkPose(Actor *actor, ModelExtraData *extra) {
  * @note Address: 0x80047FB8
  * @note Size: 0x31C
  *
- * Pose 0 of UpdateHubPosedCharacter's character: idle (animation 0) until
- * `walkRequest` turns positive, then walks (1, then the loop 2) until it
- * returns to zero, ending the walk with 3 or 4. The walk plays footstep
+ * The hub player's HUB_PLAYER_POSE_WALK: stands (HUB_ANIM_STAND) until
+ * `walkRequest` turns positive, then walks (HUB_ANIM_STAND_RUN, then the
+ * HUB_ANIM_RUN_LOOP) until it returns to zero, ending the walk with
+ * HUB_ANIM_RUN_STOP (or HUB_ANIM_RUN_STOP_2). The walk plays footstep
  * sounds SFX_HUB_STEP_1 and SFX_HUB_STEP_2, flags 0x1000 and 0x2000 marking which step was
  * played.
  */
@@ -141,16 +143,16 @@ void UpdateHubCharacterWalkPose(Actor *actor, ModelExtraData *extra, f32 dt) {
     s32 sfx = -1;
 
     switch (self->animIndex) {
-    case 0:
+    case HUB_ANIM_STAND:
         if (extra->walkRequest > 0.0f) {
             StartWalkPose(actor, extra);
         }
         break;
-    case 2:
+    case HUB_ANIM_RUN_LOOP:
         if (0.0f == extra->walkRequest) {
-            extra->pendingAnim = 3;
+            extra->pendingAnim = HUB_ANIM_RUN_STOP;
         } else {
-            extra->pendingAnim = 2;
+            extra->pendingAnim = HUB_ANIM_RUN_LOOP;
         }
         if (!(extra->flags & MODEL_STEP1_PLAYED)) {
             if (extra->animTime >= 0x74 && extra->animTime < 0x17F) {
@@ -162,10 +164,10 @@ void UpdateHubCharacterWalkPose(Actor *actor, ModelExtraData *extra, f32 dt) {
             extra->flags = (extra->flags & ~MODEL_STEP1_PLAYED) | MODEL_STEP2_PLAYED;
         }
         break;
-    case 3:
-    case 4:
+    case HUB_ANIM_RUN_STOP:
+    case HUB_ANIM_RUN_STOP_2:
         if (extra->pendingAnim == -1) {
-            extra->pendingAnim = 0;
+            extra->pendingAnim = HUB_ANIM_STAND;
             extra->flags &= MODEL_STEP2_PLAYED | MODEL_STEP1_PLAYED;
         }
         if (!(extra->flags & MODEL_STEP1_PLAYED) && extra->animTime >= 0x42) {
@@ -180,27 +182,26 @@ void UpdateHubCharacterWalkPose(Actor *actor, ModelExtraData *extra, f32 dt) {
     }
     AdvanceAnimTimerAndEvaluate(actor, dt);
     WalkAlongFacing(actor, extra);
-    SetFaceFrame(extra, 1);
+    SetFaceFrame(extra, HUB_FACE_AWAKE);
     if (sfx >= 0) {
         PlaySfxAtPositionB(sfx, &actor->pos, 20.0f);
     }
 }
 
-/* Face texture for each of the posed character's animations: 9 while
- * striking or leaving the pose (5, 8), 11 while holding it (6, 7), and
- * the plain face 1 otherwise. */
+/* The hub player's face for each animation: drowsy while falling asleep
+ * or waking up, asleep while sleeping, and awake otherwise. */
 static inline s32 PosedFaceFrame(s32 anim) {
     switch (anim) {
-    case 5:
-        return 9;
-    case 6:
-    case 7:
-        return 11;
-    case 8:
-        return 9;
-    case 0:
+    case HUB_ANIM_FALL_ASLEEP:
+        return HUB_FACE_DROWSY;
+    case HUB_ANIM_SLEEP:
+    case HUB_ANIM_SLEEP_2:
+        return HUB_FACE_ASLEEP;
+    case HUB_ANIM_WAKE_UP:
+        return HUB_FACE_DROWSY;
+    case HUB_ANIM_STAND:
     default:
-        return 1;
+        return HUB_FACE_AWAKE;
     }
 }
 
@@ -208,41 +209,43 @@ static inline s32 PosedFaceFrame(s32 anim) {
  * @note Address: 0x80047DA8
  * @note Size: 0x210
  *
- * Update for the hub character posed by SetHubCharacterPose. Pose 0 walks
- * (UpdateHubCharacterWalkPose). Pose 1 plays animation 5, then loops 7, now and then
- * breaking into 6 (with SFX_HUB_IDLE), until SetHubCharacterPose queues 8 to end
- * it; animation 0 then returns it to pose 0. Each animation shows its
- * own face texture, and the root motion moves the character along its
+ * Update for the world hub's player, posed by SetHubCharacterPose.
+ * HUB_PLAYER_POSE_WALK walks (UpdateHubCharacterWalkPose).
+ * HUB_PLAYER_POSE_SLEEP falls asleep, then loops HUB_ANIM_SLEEP_2, now and
+ * then playing HUB_ANIM_SLEEP (followed by SFX_HUB_IDLE), until
+ * SetHubCharacterPose queues HUB_ANIM_WAKE_UP; once
+ * standing again it goes back to HUB_PLAYER_POSE_WALK. Each animation
+ * shows its own face, and the root motion moves the character along its
  * facing direction.
  */
 void UpdateHubPosedCharacter(Actor *actor, ModelExtraData *extra, f32 dt) {
     s32 frame;
 
     switch (extra->pose) {
-    case 0:
+    case HUB_PLAYER_POSE_WALK:
         UpdateHubCharacterWalkPose(actor, extra, dt);
         break;
-    case 1:
+    case HUB_PLAYER_POSE_SLEEP:
         if (extra->pendingAnim == -1) {
             switch (extra->animIndex) {
-            case 5:
-                extra->pendingAnim = 7;
+            case HUB_ANIM_FALL_ASLEEP:
+                extra->pendingAnim = HUB_ANIM_SLEEP_2;
                 break;
-            case 6:
+            case HUB_ANIM_SLEEP:
                 PlaySfxAtPositionB(SFX_HUB_IDLE, &actor->pos, 20.0f);
-                extra->pendingAnim = 7;
+                extra->pendingAnim = HUB_ANIM_SLEEP_2;
                 break;
-            case 7:
+            case HUB_ANIM_SLEEP_2:
                 if (AnimEndsThisFrame(extra, dt) && !(MTRandomSmall() & 0x180)) {
-                    extra->pendingAnim = 6;
+                    extra->pendingAnim = HUB_ANIM_SLEEP;
                 }
                 break;
-            case 8:
+            case HUB_ANIM_WAKE_UP:
                 extra->flags |= MODEL_POSE_SET;
-                extra->pendingAnim = 0;
+                extra->pendingAnim = HUB_ANIM_STAND;
                 break;
-            case 0:
-                extra->pose = 0;
+            case HUB_ANIM_STAND:
+                extra->pose = HUB_PLAYER_POSE_WALK;
                 extra->animSpeed = 1.0f;
                 break;
             }
@@ -260,9 +263,9 @@ void UpdateHubPosedCharacter(Actor *actor, ModelExtraData *extra, f32 dt) {
  * @note Size: 0x378
  *
  * Walks after the world hub's first model (WorldHubState.models[0]):
- * idle (animation 0) until it is 1.5 away, then starts walking
- * (animation 1, then the walk loop 2 at speed 1.25), and ends the walk
- * (animation 3) once within 1.0. The walk plays footstep sounds SFX_FOLLOWER_STEP_1 and
+ * stands (HUB_ANIM_STAND) until it is 1.5 away, then starts walking
+ * (HUB_ANIM_STAND_RUN, then HUB_ANIM_RUN_LOOP at speed 1.25), and
+ * stops (HUB_ANIM_RUN_STOP) once within 1.0. The walk plays footstep sounds SFX_FOLLOWER_STEP_1 and
  * SFX_FOLLOWER_STEP_2, flags 0x1000 and 0x2000 marking which step was played. The
  * character always turns to face the model.
  */
@@ -273,17 +276,17 @@ void FollowWorldHubLeader(Actor *actor, ModelExtraData *extra, f32 dt) {
     s32 sfx = -1;
 
     switch (self->animIndex) {
-    case 0:
+    case HUB_ANIM_STAND:
         if (SquareDistXZ(&actor->pos, &leader->pos) >= 2.25f) {
             StartWalkPose(actor, extra);
             extra->animSpeed = 1.25f;
         }
         break;
-    case 2:
+    case HUB_ANIM_RUN_LOOP:
         if (SquareDistXZ(&actor->pos, &leader->pos) >= 1.0f) {
             extra->flags &= ~MODEL_MARKER1_DONE;
         } else {
-            extra->pendingAnim = 3;
+            extra->pendingAnim = HUB_ANIM_RUN_STOP;
             extra->flags |= MODEL_MARKER1_DONE;
         }
         if (!(extra->flags & MODEL_STEP1_PLAYED)) {
@@ -296,9 +299,9 @@ void FollowWorldHubLeader(Actor *actor, ModelExtraData *extra, f32 dt) {
             extra->flags = (extra->flags & ~MODEL_STEP1_PLAYED) | 0x2000;
         }
         break;
-    case 3:
+    case HUB_ANIM_RUN_STOP:
         extra->animSpeed = 1.0f;
-        extra->pendingAnim = 0;
+        extra->pendingAnim = HUB_ANIM_STAND;
         if (extra->animTime == 0x84) {
             sfx = SFX_FOLLOWER_STEP_1;
         } else if (extra->animTime == 0xA5) {
@@ -347,29 +350,29 @@ void SetActorPose(Actor *actor, s32 pose) {
     extra->flags |= MODEL_POSE_SET;
     switch (pose) {
     case 0:
-        extra->pendingAnim = 0;
+        extra->pendingAnim = HUB_SLUGGY_ANIM_STAND;
         break;
     case 6:
-        extra->pendingAnim = 8;
+        extra->pendingAnim = HUB_SLUGGY_ANIM_UP_DOWN;
         extra->poseRepeats = (MTRandomSmall() & 7) + 4;
         break;
     case 7:
-        extra->pendingAnim = 9;
+        extra->pendingAnim = HUB_SLUGGY_ANIM_FINGERNAILS;
         break;
     case 8:
-        extra->pendingAnim = 10;
+        extra->pendingAnim = HUB_SLUGGY_ANIM_BORED_IN;
         extra->poseRepeats = (MTRandomSmall() & 0xF) + 4;
         break;
     case 9:
-        extra->pendingAnim = 13;
+        extra->pendingAnim = HUB_SLUGGY_ANIM_ANNOYED_IN;
         extra->poseRepeats = (MTRandomSmall() & 0xF) + 4;
         break;
     case 10:
-        anim = 0x10;
+        anim = HUB_SLUGGY_ANIM_DODGE;
         extra->flags |= MODEL_ANIM_HOLD;
         break;
     case 11:
-        anim = 0x11;
+        anim = HUB_SLUGGY_ANIM_DODGE_RETURN;
         extra->flags |= MODEL_ANIM_HOLD;
         break;
     }
@@ -382,53 +385,54 @@ void SetActorPose(Actor *actor, s32 pose) {
  * @note Address: 0x80047750
  * @note Size: 0x19C
  *
- * Idle poses 6-9: each idle variation (animations 8-15) runs its
- * start, loops `poseRepeats` times and ends, then the slot returns to the
- * plain idle loop (animation 0, pose 0).
+ * Idle poses 6-9: Sluggy's idle variations. Up-down loops `poseRepeats`
+ * times; fingernails plays once; bored and annoyed each play their start, loop
+ * `poseRepeats` times and end. Then the slot returns to the plain idle
+ * loop (HUB_SLUGGY_ANIM_STAND, pose 0).
  */
 void UpdatePoseIdleLoops(Actor *actor, ModelExtraData *extra, f32 dt) {
     if (extra->pendingAnim == -1) {
         switch (extra->animIndex) {
-        case 8:
+        case HUB_SLUGGY_ANIM_UP_DOWN:
             if (AnimEndsThisFrame(extra, dt)) {
                 extra->poseRepeats--;
                 if (extra->poseRepeats == 0) {
-                    extra->pendingAnim = 0;
+                    extra->pendingAnim = HUB_SLUGGY_ANIM_STAND;
                 }
             }
             break;
-        case 9:
-            extra->pendingAnim = 0;
+        case HUB_SLUGGY_ANIM_FINGERNAILS:
+            extra->pendingAnim = HUB_SLUGGY_ANIM_STAND;
             break;
-        case 10:
-            extra->pendingAnim = 11;
+        case HUB_SLUGGY_ANIM_BORED_IN:
+            extra->pendingAnim = HUB_SLUGGY_ANIM_BORED;
             break;
-        case 11:
+        case HUB_SLUGGY_ANIM_BORED:
             if (AnimEndsThisFrame(extra, dt)) {
                 extra->poseRepeats--;
                 if (extra->poseRepeats == 0) {
-                    extra->pendingAnim = 12;
+                    extra->pendingAnim = HUB_SLUGGY_ANIM_BORED_OUT;
                 }
             }
             break;
-        case 12:
-            extra->pendingAnim = 0;
+        case HUB_SLUGGY_ANIM_BORED_OUT:
+            extra->pendingAnim = HUB_SLUGGY_ANIM_STAND;
             break;
-        case 13:
-            extra->pendingAnim = 14;
+        case HUB_SLUGGY_ANIM_ANNOYED_IN:
+            extra->pendingAnim = HUB_SLUGGY_ANIM_ANNOYED;
             break;
-        case 14:
+        case HUB_SLUGGY_ANIM_ANNOYED:
             if (AnimEndsThisFrame(extra, dt)) {
                 extra->poseRepeats--;
                 if (extra->poseRepeats == 0) {
-                    extra->pendingAnim = 15;
+                    extra->pendingAnim = HUB_SLUGGY_ANIM_ANNOYED_OUT;
                 }
             }
             break;
-        case 15:
-            extra->pendingAnim = 0;
+        case HUB_SLUGGY_ANIM_ANNOYED_OUT:
+            extra->pendingAnim = HUB_SLUGGY_ANIM_STAND;
             break;
-        case 0:
+        case HUB_SLUGGY_ANIM_STAND:
             extra->flags |= MODEL_POSE_SET;
             extra->pose = 0;
             break;

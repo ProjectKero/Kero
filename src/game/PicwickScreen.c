@@ -40,6 +40,7 @@
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
 #include "game/GameSettings.h"
+#include "game/MathConstants.h"
 
 /* Set by ShopMenuGrid when leaving the Shop into Picwick via PAD_BUTTON_X;
  * gates whether PAD_BUTTON_B returns to the Shop or to the course/hub screen. */
@@ -355,7 +356,7 @@ void InitPicwickState(void) {
     view = scene->activeView;
     view->status = SCENE_VIEW_IDLE;
     SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
-    view->fovY = 0.9599311f;
+    view->fovY = DEG_TO_RAD(55.0f);
     UpdateSceneViewProjection(view);
     view->camera.right.x = 1.0f;
     view->camera.right.y = 0.0f;

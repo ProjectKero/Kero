@@ -207,7 +207,7 @@ TexturedRect g_resultsRects[16] = {
     { 505, 403, 537, 443, 0, 0, 1024, 1706 },
 };
 
-FloatUvUvCorners g_resultsAwardUvs[6] = {
+UvRect g_resultsAwardUvs[6] = {
     { 0, 1706, 5376, 4778 },
     { 5376, 1706, 12288, 4778 },
     { 12288, 1706, 16128, 4778 },

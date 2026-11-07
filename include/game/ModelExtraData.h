@@ -21,7 +21,7 @@ typedef enum MovementPose {
     MOVEMENT_POSE_IDLE = 0,             /* standing at its spot, idle animation */
     MOVEMENT_POSE_CATAPULT_READY = 1,   /* aiming at the catapult, ready to swing */
     MOVEMENT_POSE_CATAPULT_STRIKE = 2,  /* striking the catapult; the strike launches the frog */
-    MOVEMENT_POSE_CATAPULT_WHIFF = 3,   /* falls over and bonks into the catapult: a whiff */
+    MOVEMENT_POSE_PUTT = 3,             /* putted (LEVEL_FLAG_PUTT): tapped a short way without the catapult */
     MOVEMENT_POSE_RESTED = 4,           /* a second after coming to rest on a textured surface; idle animation */
     MOVEMENT_POSE_PATH_REPLAY = 5,      /* replays a recorded path node by node (script) */
     MOVEMENT_POSE_RESTING = 6,          /* has come to rest on the ground; what gadgets wait for before they take hold */
@@ -128,7 +128,7 @@ typedef struct ModelExtraData {
     Vec prevPos;     /* 0xEC: position at the start of this frame's movement step (DispatchFrogMovementState) */
     Vec moveDir;     /* 0xF8: the direction the actor is moving; launches aim along it */
     Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
-    struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartWhiffShot, StartJumpToFly) */
+    struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartPutt, StartJumpToFly) */
     union {
         u16 markerSfx; /* 0x114: the sound played when the animation reaches markerTime, 0xFFFF once it has */
         u16 surface;   /* the ground state under the actor: SURFACE_* in the upper byte, a signed blend selector in the low byte */
@@ -157,7 +157,7 @@ typedef struct ModelExtraData {
 #define MODEL_GROUND_AHEAD 0x00001000   /* FindGroundReachFraction or FindSteppableNodeAhead found ground within reach: a swimming frog hops out (HOP_OUT) (shares STEP1_PLAYED's bit) */
 #define MODEL_PROBE_OFFSET 0x00002000 /* probeOffset is computed for this frame (EnsureProbeOffset) */
 #define MODEL_UNUSED_200 0x00000200 /* never set; only cleared with the pose bits */
-#define MODEL_CATAPULT_HIT 0x00004000 /* the frog struck (or whiffed on) the catapult; cleared when the pose changes, never read */
+#define MODEL_CATAPULT_HIT 0x00004000 /* the frog struck the catapult or was putted; cleared when the pose changes, never read */
 #define MODEL_ANIM_DONE 0x80000000 /* the animation reached its end */
 #define MODEL_ANIM_HOLD 0x40000000 /* stop at the end instead of looping */
 /* How PoseActorSkeleton keeps the animated root in place: */

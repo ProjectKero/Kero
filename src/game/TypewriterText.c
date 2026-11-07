@@ -268,13 +268,13 @@ void DrawTypewriterText(TypewriterText *tw) {
  * @note Address: 0x8008A8B4
  * @note Size: 0x6C
  *
- * Accumulates `dt` times the cosine-eased rate pi/3 * cos(pi/2 * t) into
- * `channel[26]`, where t = channel[0] / channel[1]: the derivative of
- * EaseParticleSize's sine ease. Always returns 1. Installed
- * into a task's callback slot by OpSetTaskParticleSpin.
+ * A ParticleEmitter hook (installed by OpSetTaskParticleSpin): accumulates
+ * `dt` times the cosine-eased rate pi/3 * cos(pi/2 * t) into the particle's
+ * roll, where t = age / lifetime: the derivative of EaseParticleSize's sine
+ * ease. Always returns 1.
  */
-s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt) {
-    channel[26] += dt * (DEG_TO_RAD(60.0f) * CosPoly((PI_F / 2.0f) * (channel[0] / channel[1])));
+s32 SpinParticleEaseOut(ParticleEmitter *unused, TaskParticle *particle, f32 dt) {
+    particle->roll += dt * (DEG_TO_RAD(60.0f) * CosPoly((PI_F / 2.0f) * (particle->age / particle->lifetime)));
     return 1;
 }
 

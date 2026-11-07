@@ -350,12 +350,12 @@ LEVEL_CMDS = {  # OpQueryShot(code, value): the current shot
 }
 LEVEL_VALUES = {  # GetLevelDataValue(kind, player)
     0: ('FinishBonus', False), 1: ('LevelSubState', False), 2: ('PhaseStep', False),
-    3: ('TurnNumber', False), 4: ('ActivePlayerCharacter', False), 5: ('ActiveFrog', False),
+    3: ('TurnNumber', False), 4: ('ActivePlayerModel', False), 5: ('ActiveFrog', False),
     6: ('PlayerCharacterKind', True), 7: ('ActiveFrogKind', False), 8: ('PlayMode', False),
     9: ('StartZone', False), 10: ('AimZone', False), 11: ('ActivePlayerStrokeIndex', False),
     12: ('PlayerFinished', True), 13: ('PlayerScore', True), 14: ('PlayerCount', False),
-    15: ('ActivePlayer', False), 16: ('PlayerIsCpu', True), 17: ('ActivePlayerGimmick1', False),
-    18: ('ActivePlayerGimmick2', False), 19: ('PlayerControlScheme', True),
+    15: ('ActivePlayer', False), 16: ('PlayerIsCpu', True), 17: ('ActivePlayerModel2', False),
+    18: ('ActivePlayerModel3', False), 19: ('PlayerControlScheme', True),
 }
 SELECTORS = {'QueryShot': LEVEL_CMDS, 'GetLevelDataValue': LEVEL_VALUES}
 INFIX = {'FloatAdd': '+', 'FloatSub': '-', 'FloatMul': '*', 'FloatDiv': '/', 'IntMul': '*', 'IntDiv': '/'}
@@ -406,7 +406,7 @@ COMPARE_ENUMS = {
     'GetActorPose': enum_names('include/game/ModelExtraData.h', 'MOVEMENT_POSE_'),
     'ActiveFrogKind': enum_names('include/game/FrogKind.h', 'FROG_KIND_'),
     'GetFlyKind': enum_names('include/game/Fly.h', 'FLY_KIND_'),
-    'ActivePlayerCharacter': enum_names('include/game/Character.h', 'CHARACTER_'),
+    'PlayerCharacterKind': enum_names('include/game/Character.h', 'CHARACTER_'),
 }
 
 
@@ -478,6 +478,181 @@ def native_call(name, args):
         n, takes = sel[args[0].val]
         return E('%s(%s)' % (n, args[1] if takes else ''), kind='call')
     return E('%s(%s)' % (name, ', '.join(map(str, args))), kind='call')
+
+
+# --- animation channel names ------------------------------------------------
+# Every .msf model names its animations; include/game/ModelAnim.h has them as
+# enums. An actor whose model the script's own code shows (where the local was
+# last assigned from) gets its channel numbers printed by name.
+
+ANIM_ENUMS = {
+    'frog': enum_names('include/game/ModelAnim.h', 'FROG_ANIM_'),
+    'character': enum_names('include/game/ModelAnim.h', 'CHARACTER_ANIM_'),
+    'award': enum_names('include/game/ModelAnim.h', 'AWARD_ANIM_'),
+    'award_sluggy': enum_names('include/game/ModelAnim.h', 'AWARD_SLUGGY_ANIM_'),
+}
+ANIM_ENUMS['award_common'] = {k: v for k, v in ANIM_ENUMS['award'].items() if k <= 4}
+# native: (position of the actor, position of the channel)
+ANIM_CALLS = {'SwitchAnimAndLoop': (0, 1), 'SwitchAnimAndHold': (0, 1), 'SetModelPendingAnim': (0, 1)}
+ANIM_GETTERS = ('GetActorAnimIndex',)
+
+
+def actor_model(expr):
+    """Which ANIM_ENUMS set an actor expression's model uses, or None."""
+    expr = expr.strip()
+    m = re.fullmatch(r'GetResultsCharacterPart\((.*), (\d+)\)', expr)
+    if m:
+        who = m.group(1)
+        if who == '0':
+            return 'award_sluggy' if m.group(2) == '0' else None
+        if re.fullmatch(r'\d+', who) and int(who) >= 5:  # the item and box props
+            return None
+        if re.fullmatch(r'\d+', who) or re.search(r'\+ [1-9]\d*$', who):
+            return 'award'
+        return 'award_common'  # a player or the referee: the channels they share
+    if expr == 'ActiveFrog()':
+        return 'frog'
+    if re.fullmatch(r'ActivePlayerModel\d?\(\)', expr):
+        return 'character'
+    return None
+
+
+def anim_value(v, names):
+    v = v.strip()
+    if not re.fullmatch(r'\d+', v):
+        return None
+    n = int(v)
+    if n & 0x8000:  # a channel of the demo archive's skeleton, not the model's own
+        return 'ANIM_INDEX_SECOND_SKELETON | %d' % (n & 0x7FFF)
+    return names.get(n)
+
+
+CHARACTER_MODELS = ('character', 'award', 'award_common', 'award_sluggy')
+CHARACTER_NAMES = enum_names('include/game/Character.h', 'CHARACTER_')
+
+
+def rename_enum_compares(lines, var, names):
+    """`var == N`, `var != N` and the cases of `switch (var)` by enumerator name."""
+    cmp = re.compile(r'\b%s (==|!=) (\d+)\b' % var)
+    switch_indent = None
+    for k, l in enumerate(lines):
+        if re.match(r'^(\s*)switch \(%s\) \{$' % var, l):
+            switch_indent = len(l) - len(l.lstrip())
+            continue
+        if switch_indent is not None:
+            ind = len(l) - len(l.lstrip())
+            if ind == switch_indent and l.strip() == '}':
+                switch_indent = None
+            elif ind == switch_indent:
+                cm = re.match(r'^(\s*)case (\d+):$', l)
+                if cm and int(cm.group(2)) in names:
+                    lines[k] = '%scase %s:' % (cm.group(1), names[int(cm.group(2))])
+                continue
+        lines[k] = cmp.sub(lambda m: '%s %s %s' % (var, m.group(1), names.get(int(m.group(2)), m.group(2))), l)
+
+
+def name_anim_channels(texts):
+    """Names the channel arguments of the animation natives (and of script
+    subroutines that only pass them on) where the actor's model is known."""
+    calls = dict(ANIM_CALLS)
+    param_model = {}  # (sub, param index) -> model
+    for _ in range(3):
+        site_models = {}
+        new_texts = []
+        for text in texts:
+            head = text.split('\n', 1)[0]
+            fm = re.match(r'(\w+)\((.*)\) \{', head)
+            fname = fm.group(1) if fm else None
+            params = [p.strip() for p in fm.group(2).split(',')] if fm and fm.group(2) else []
+            model = {p: param_model[(fname, i)] for i, p in enumerate(params) if (fname, i) in param_model}
+            const_locals = {}  # local -> set of models whose channel it is passed as
+            kind_of = {}  # (line, actor) -> its model, for GetModelKind
+            kind_locals = set()
+            lines = text.split('\n')
+            for k, line in enumerate(lines):
+                if k == 0:  # the function's own head
+                    continue
+                for km in re.finditer(r'\bGetModelKind\((\w+)\)', line):
+                    kind_of[(k, km.group(1))] = model.get(km.group(1))
+                am = re.match(r'^\s*(local_\d+|arg\d+) = (.*);$', line)
+                if am:
+                    mm = actor_model(am.group(2))
+                    if mm:
+                        model[am.group(1)] = mm
+                    else:
+                        model.pop(am.group(1), None)
+                    continue
+
+                def sub_call(m):
+                    name = m.group(1)
+                    args = split_call_args(m.string, m.end())
+                    a, c = calls[name]
+                    if len(args) <= max(a, c):
+                        return None
+                    who = args[a].strip()
+                    mdl = model.get(who)
+                    if name not in ANIM_CALLS:
+                        site_models.setdefault((name, a), set()).add(mdl)
+                    if mdl is None:
+                        return None
+                    chan = args[c].strip()
+                    if re.fullmatch(r'local_\d+', chan):
+                        const_locals.setdefault(chan, set()).add(mdl)
+                    return (m.end() + sum(len(x) + 1 for x in args[:c]), args[c], anim_value(chan, ANIM_ENUMS[mdl]))
+                edits = []
+                for m in re.finditer(r'\b(%s)\(' % '|'.join(map(re.escape, calls)), line):
+                    r = sub_call(m)
+                    if r and r[2]:
+                        edits.append(r)
+                for g in ANIM_GETTERS:
+                    for m in re.finditer(r'\b%s\((\w+)\) (==|!=) (\d+)\b' % g, line):
+                        mdl = model.get(m.group(1))
+                        v = anim_value(m.group(3), ANIM_ENUMS[mdl]) if mdl else None
+                        if v:
+                            edits.append((m.start(3), m.group(3), v))
+                for off, old, new in sorted(edits, reverse=True):
+                    lead = len(old) - len(old.lstrip())
+                    line = line[:off + lead] + new + line[off + lead + len(old.strip()):]
+                lines[k] = line
+            # GetModelKind of a character (course or results): its Character
+            for k, line in enumerate(lines):
+                km = re.match(r'^(\s*)(local_\d+) = GetModelKind\((\w+)\);$', line)
+                if km and kind_of.get((k, km.group(3))) in CHARACTER_MODELS:
+                    kind_locals.add(km.group(2))
+            # a local that only carries one model's channel numbers
+            for var, mdls in const_locals.items():
+                if len(mdls) != 1 or None in mdls:
+                    continue
+                names = ANIM_ENUMS[next(iter(mdls))]
+                uses = [l for l in lines if re.search(r'\b%s\b' % var, l) and not re.match(r'^\s*(%s = |var )' % var, l)]
+                cmp = re.compile(r'\b%s (==|!=) (\d+)\b' % var)
+                if not all(re.search(r'\b(%s)\([^;]*\b%s\)' % ('|'.join(calls), var), l) or cmp.search(l) for l in uses):
+                    continue
+                for k, l in enumerate(lines):
+                    cm = re.match(r'^(\s*%s = )(\d+);$' % var, l)
+                    if cm:
+                        v = anim_value(cm.group(2), names)
+                        if v:
+                            lines[k] = cm.group(1) + v + ';'
+                    else:
+                        lines[k] = cmp.sub(lambda m: '%s %s %s' % (var, m.group(1), anim_value(m.group(2), names) or m.group(2)), l)
+            for var in kind_locals:
+                rename_enum_compares(lines, var, CHARACTER_NAMES)
+            new_texts.append('\n'.join(lines))
+        # subroutines that pass their parameters straight to an animation call
+        for text in new_texts:
+            head = text.split('\n', 1)[0]
+            fm = re.match(r'(sub_\w+)\((.*)\) \{', head)
+            if not fm:
+                continue
+            params = [p.strip() for p in fm.group(2).split(',')] if fm.group(2) else []
+            for m in re.finditer(r'\b(%s)\((arg\d+), (arg\d+)\)' % '|'.join(ANIM_CALLS), text):
+                if m.group(2) in params and m.group(3) in params:
+                    calls[fm.group(1)] = (params.index(m.group(2)), params.index(m.group(3)))
+        for (name, a), mdls in site_models.items():
+            if len(mdls) == 1 and None not in mdls:
+                param_model[(name, a)] = next(iter(mdls))
+    return new_texts
 
 
 # --- per-function decompilation --------------------------------------------
@@ -1039,6 +1214,7 @@ class Decompiler:
 
     def decompile(self, out):
         funcs, texts = self.discover()
+        texts = name_anim_channels(texts)
         n = len(self.codes)
         emitted = self.covered(funcs) | covered_words(self.codes, self.dead)
         out.write('// %s: %d events, %d subroutines (%d script starts, %d orphan functions);'
@@ -1055,6 +1231,10 @@ class Decompiler:
                 runs[-1].append(q)
             else:
                 runs.append([q])
+        labels = {f.start: f.label for f in funcs}
+        ai_users = cpu_ai_users([name_code_refs(t, labels) for t in texts])
+        # the CPU players' AI scripts, named for it: cpu_ai_N for event N
+        ai_names = {l: re.sub(r'^event_', 'cpu_ai_', l) if l.startswith('event_') else 'cpu_ai_' + l for l in ai_users}
         items = [(f.start, 1, f, t) for f, t in zip(funcs, texts)]
         items += [(r[0], 0, None, r) for r in runs]
         for _, _, f, text in sorted(items, key=lambda it: it[:2]):
@@ -1064,8 +1244,77 @@ class Decompiler:
             text = re.sub(r'StartScript\((\d+),', lambda m: ('StartScript(script_%05X,' % int(m.group(1))) if int(m.group(1)) in self.script_roots else m.group(0), text)
             for name, pos in CODE_INDEX_ARGS.items():
                 text = rename_code_index_args(text, name, pos, self.script_roots)
+            text = name_code_refs(text, labels)
+            if ai_names:
+                text = re.sub(r'\b(%s)\b' % '|'.join(map(re.escape, ai_names)), lambda m: ai_names[m.group(1)], text)
             out.write('\n' + text + '\n')
 
+
+
+# Natives that store a code index the game starts later, by the 0-based
+# position of that argument: printed as the function there.
+CODE_REF_ARGS = {'SetCpuAiScript': 1}
+
+
+def name_code_refs(text, labels):
+    """A code index passed to a CODE_REF_ARGS native, directly or through a
+    local that only carries code indices, by the label of the function at it."""
+    out = []
+    for func in re.split(r'(?m)^(?=\S.*\) \{$)', text):
+        lines = func.split('\n')
+        carriers = set()
+        for k, line in enumerate(lines):
+            for name, pos in CODE_REF_ARGS.items():
+                for m in re.finditer(r'\b%s\(' % name, line):
+                    args = split_call_args(line, m.end())
+                    if len(args) <= pos:
+                        continue
+                    a = args[pos].strip()
+                    if re.fullmatch(r'\d+', a) and int(a) in labels:
+                        off = m.end() + sum(len(x) + 1 for x in args[:pos])
+                        lead = len(args[pos]) - len(args[pos].lstrip())
+                        line = line[:off + lead] + labels[int(a)] + line[off + lead + len(a):]
+                    elif re.fullmatch(r'local_\d+', a):
+                        carriers.add(a)
+            lines[k] = line
+        for var in carriers:
+            uses = [l for l in lines if re.search(r'\b%s\b' % var, l) and not re.match(r'^\s*(%s = |var )' % var, l)]
+            if not all(re.search(r'\b(%s)\([^;]*\b%s\)' % ('|'.join(CODE_REF_ARGS), var), l) for l in uses):
+                continue
+            for k, l in enumerate(lines):
+                cm = re.match(r'^(\s*%s = )(\d+);$' % var, l)
+                if cm and int(cm.group(2)) in labels:
+                    lines[k] = cm.group(1) + labels[int(cm.group(2))] + ';'
+        out.append('\n'.join(lines))
+    return ''.join(out)
+
+
+def cpu_ai_users(texts):
+    """label -> the characters (or 'any') whose CPU AI script it is, from the
+    code indices given to SetCpuAiScript: a local set in a `case CHARACTER_X:`
+    of a switch counts for those characters."""
+    users = {}
+    for text in texts:
+        lines = text.split('\n')
+        carriers = set(re.findall(r'\bSetCpuAiScript\([^;]*?, (local_\d+)\)', text))
+        for m in re.finditer(r'\bSetCpuAiScript\([^;]*?, ((?:event|sub|script|orphan)_\w+)\)', text):
+            users.setdefault(m.group(1), set()).add('any character')
+        for k, l in enumerate(lines):
+            am = re.match(r'^(\s*)(local_\d+) = ((?:event|sub|script|orphan)_\w+);$', l)
+            if not am or am.group(2) not in carriers:
+                continue
+            ind = len(am.group(1))
+            chars = []
+            j = k - 1
+            while j >= 0 and (len(lines[j]) - len(lines[j].lstrip()) >= ind or not lines[j].strip()):
+                j -= 1
+            while j >= 0 and re.match(r'^\s*case (CHARACTER_\w+):$', lines[j]):
+                chars.append(re.match(r'^\s*case (CHARACTER_\w+):$', lines[j]).group(1))
+                j -= 1
+            users.setdefault(am.group(3), set()).update(chars or ['any character'])
+    order = enum_names('include/game/Character.h', 'CHARACTER_')
+    rank = {v: k for k, v in order.items()}
+    return {k: sorted(v, key=lambda c: rank.get(c, 99)) for k, v in users.items()}
 
 
 # Natives that take a code index (a script entry the game starts later with

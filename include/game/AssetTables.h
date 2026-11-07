@@ -68,7 +68,8 @@ extern ModelAsset g_gimmickModels[23];
 extern ModelAsset g_characterModels[23];
 /* The frog model of each preset. */
 extern ModelAsset g_playerModelPresets[FROG_KIND_COUNT];
-/* Course entity models, by entity kind - 1. */
+/* Course entity models, by entity kind - 1. The level loader's debug message
+ * calls this table monsters[] and the kind "who". */
 extern ModelAsset g_courseEntityModels[16];
 
 extern char *g_catapultMsfPath;

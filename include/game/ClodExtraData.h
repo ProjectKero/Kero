@@ -15,7 +15,7 @@ typedef enum ClodState {
     CLOD_STATE_WAIT_FOR_FROG = 0, /* TickClodWaitForFrog */
     CLOD_STATE_CRUSH = 1,         /* TickClodCrush */
     CLOD_STATE_EVENT_A = 2,       /* runs the trigger's event 0xA */
-    CLOD_STATE_EVENT_B = 3,       /* runs event 0xB and switches the carried actor to animation 0x15 */
+    CLOD_STATE_EVENT_B = 3,       /* runs event 0xB and switches the carried frog to FROG_ANIM_FACEDOWN_RE */
     CLOD_STATE_CARRIED_ANIM = 4,  /* waits for the carried actor's animation to end, then hands it back */
     CLOD_STATE_RESET = 5,         /* restarts at WAIT_FOR_FROG (also the state after Init) */
     CLOD_STATE_LET_GO_WAIT = 6,   /* waits for the trigger's event, then runs event 0xC and lets the actor go */

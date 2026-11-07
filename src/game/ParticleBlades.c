@@ -44,6 +44,7 @@
 #include "dolphin/gx/GXStruct.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/SpunQuadCorners.h"
+#include "game/MathConstants.h"
 
 s16 g_ringUvRows[38][4] = {
     {0x0000, 0x0000, 0x0000, 0x1000},
@@ -411,7 +412,7 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
                 in[3][1] = 0.0f;
                 in[3][2] = -half;
                 RotZToMtx44(rollMtx.m, p->roll);
-                RotYToMtx44(cameraMtx.m, 3.1415927f * (360.0f / count) / 180.0f * i);
+                RotYToMtx44(cameraMtx.m, DEG_TO_RAD(360.0f / count) * i);
                 offset.x = p->radius;
                 offset.y = 0.0f;
                 offset.z = 0.0f;

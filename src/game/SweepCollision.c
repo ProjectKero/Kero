@@ -1485,8 +1485,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  * round value that inlines it without changing the other functions in this file. */
 #pragma inline_max_size(600)
 /* Runs sweep passes over `head`'s nodes until a pass finds no winner; returns 1 if any pass committed a hit.
- * Artificial: the declaration and parameter order below and the per-pass `found` copy of `result`,
- * kept for register allocation. */
+ * Artificial: the per-pass `found` copy of `result`, kept for register allocation. */
 static inline s32 ResolveSweepPasses(f32 yPad, f32 threshold, Vec *dest, s32 canStepUp, Actor *actor, SweepQueryContext *sweep, void *head) {
     Actor *node;
     s32 result;

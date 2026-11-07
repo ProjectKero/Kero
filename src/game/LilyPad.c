@@ -155,11 +155,11 @@ s32 TickLilyPadWobble(Scene *scene, Actor *actor, LilyPadExtraData *rec) {
 
     {
         f32 t = rec->timer / rec->settleDuration;
-        f32 angle = 3.1415927f * t / 2.0f + 1.5707964f;
+        f32 angle = PI_F * t / 2.0f + PI_F / 2.0f;
 
         linked = rec->rider;
 
-        if (angle > 3.1415927f && (rec->flags & LILY_PAD_FLAG_RIDER_ATTACHED) != 0) {
+        if (angle > PI_F && (rec->flags & LILY_PAD_FLAG_RIDER_ATTACHED) != 0) {
             MotionSweep *sub;
 
             StartActorEvent(actor, LILY_PAD_EVENT_RELEASE);
@@ -168,7 +168,7 @@ s32 TickLilyPadWobble(Scene *scene, Actor *actor, LilyPadExtraData *rec) {
             sub->anchor.x = linked->rot[2].x;
             sub->anchor.y = 0.0f;
             sub->anchor.z = linked->rot[2].z;
-            LaunchFrog(linked, 0, rec->launchSpeed, -0.7853982f);
+            LaunchFrog(linked, 0, rec->launchSpeed, -DEG_TO_RAD(45.0f));
             rec->flags &= ~LILY_PAD_FLAG_RIDER_ATTACHED;
             rec->rider = NULL;
         }
@@ -178,7 +178,7 @@ s32 TickLilyPadWobble(Scene *scene, Actor *actor, LilyPadExtraData *rec) {
         AlignedMtx44 axisMtx;
         f32 t2 = rec->timer / rec->settleDuration;
         f32 s1 = SinPoly(t2);
-        f32 s2 = SinPoly(3.1415927f * s1 / 2.0f + 1.5707964f);
+        f32 s2 = SinPoly(PI_F * s1 / 2.0f + PI_F / 2.0f);
         f32 progress = rec->timer / threshold;
         f32 rotAngle = 2.0f * (s2 - 0.5f);
 
@@ -280,7 +280,7 @@ static inline void TickLilyPadRelease(Scene *scene, Actor *actor, LilyPadExtraDa
         riderRecord->anchor.x = rider->rot[2].x;
         riderRecord->anchor.y = 0.0f;
         riderRecord->anchor.z = rider->rot[2].z;
-        LaunchFrog(rider, 0, extra->launchSpeed, -0.7853982f);
+        LaunchFrog(rider, 0, extra->launchSpeed, -DEG_TO_RAD(45.0f));
         extra->flags &= 0xFFFE;
         extra->rider = NULL;
     }
@@ -440,7 +440,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
             }
 
             jitterDeg = ((MTRandomSmall() % 5) * RandomSign());
-            targetExtra->turn = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;
+            targetExtra->turn = baseAngle + DEG_TO_RAD(jitterDeg);
         }
 
         StartActorEvent(target, LILY_PAD_EVENT_LANDED);

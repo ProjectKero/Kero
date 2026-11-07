@@ -27,6 +27,7 @@
 #include "game/MathConstants.h"
 #include "game/Mtx44.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
 
 /**
  * @note Address: 0x800111F4
@@ -34,9 +35,10 @@
  *
  * Sets the actor's pose to `kind` (read back by OpGetActorPose), sets
  * flags bit 0x800, and switches to that pose's animation channel. Poses
- * 0/1 clear flags bit 0x40000000 and use channels 0/2; poses 2-5 clear
+ * 0/1 clear flags bit 0x40000000 and use CHARACTER_ANIM_STAND / CHARACTER_ANIM_HOLD; poses 2-5 clear
  * markerSfx to -1 (without touching the neighbouring byte, unlike
- * SetModelMarker) and use channels 3-6. Pose 6 and any other value
+ * SetModelMarker) and use the shots, CHARACTER_ANIM_N_SHOT to
+ * CHARACTER_ANIM_PUTT. Pose 6 and any other value
  * switch no channel.
  */
 void SetModelPose(Actor *actor, u32 kind) {
@@ -49,27 +51,27 @@ void SetModelPose(Actor *actor, u32 kind) {
     switch (kind) {
     case 0:
         extraData->flags &= ~MODEL_ANIM_HOLD;
-        channelIndex = 0;
+        channelIndex = CHARACTER_ANIM_STAND;
         break;
     case 1:
         extraData->flags &= ~MODEL_ANIM_HOLD;
-        channelIndex = 2;
+        channelIndex = CHARACTER_ANIM_HOLD;
         break;
     case 2:
         extraData->markerSfx = -1;
-        channelIndex = 3;
+        channelIndex = CHARACTER_ANIM_N_SHOT;
         break;
     case 3:
         extraData->markerSfx = -1;
-        channelIndex = 4;
+        channelIndex = CHARACTER_ANIM_S_SHOT;
         break;
     case 4:
         extraData->markerSfx = -1;
-        channelIndex = 5;
+        channelIndex = CHARACTER_ANIM_M_SHOT;
         break;
     case 5:
         extraData->markerSfx = -1;
-        channelIndex = 6;
+        channelIndex = CHARACTER_ANIM_PUTT;
         break;
     case 6:
         break;
@@ -286,22 +288,23 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
  * @note Address: 0x80010B8C
  * @note Size: 0xC8
  *
- * For animations 3 to 6 of the actor's render slot, whether its animation
- * time has reached the marker time (marker[0] to marker[3]) that its model
- * kind's row of g_modelAnimMarkerTimes gives; -1 for any other animation.
+ * For the shot animations (CHARACTER_ANIM_N_SHOT to CHARACTER_ANIM_PUTT),
+ * whether its animation time has reached the marker time (marker[0] to
+ * marker[3]) that its model kind's row of g_modelAnimMarkerTimes gives; -1
+ * for any other animation.
  */
 s32 IsModelAnimPastMarker(Actor *actor) {
     ModelExtraData *extra = actor->extraData;
     ModelAnimMarkerTimes *times = &g_modelAnimMarkerTimes[extra->modelKind];
 
     switch (extra->animIndex) {
-    case 3:
+    case CHARACTER_ANIM_N_SHOT:
         return extra->animTime >= times->marker[0];
-    case 4:
+    case CHARACTER_ANIM_S_SHOT:
         return extra->animTime >= times->marker[1];
-    case 5:
+    case CHARACTER_ANIM_M_SHOT:
         return extra->animTime >= times->marker[2];
-    case 6:
+    case CHARACTER_ANIM_PUTT:
         return extra->animTime >= times->marker[3];
     default:
         return -1;
@@ -326,18 +329,18 @@ static inline void UpdateActorWalkerWalk(Actor *actor, ModelExtraData *extra, f3
     ModelExtraData *actorExtra = actor->extraData;
 
     switch (actorExtra->animIndex) {
-    case 0:
+    case CHARACTER_ANIM_STAND:
         if (extra->walkRequest > 0.0f) {
-            SwitchAnimChannel(actor, 1);
+            SwitchAnimChannel(actor, CHARACTER_ANIM_WALK);
             ((ModelExtraData *) actor->extraData)->pendingAnim = -1;
             extra->animSpeed = 0.5f * extra->walkRequest + 1.0f;
         } else {
             extra->animSpeed = 1.0f;
         }
         break;
-    case 1:
+    case CHARACTER_ANIM_WALK:
         if (0.0f == extra->walkRequest) {
-            actorExtra->pendingAnim = 0;
+            actorExtra->pendingAnim = CHARACTER_ANIM_STAND;
             extra->animSpeed = 1.0f;
         } else {
             extra->animSpeed = 0.5f * extra->walkRequest + 1.0f;

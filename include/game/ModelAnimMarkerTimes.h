@@ -4,7 +4,8 @@
 #include <dolphin/types.h>
 
 /* Per model kind (ModelExtraData::modelKind), the animation times in
- * milliseconds that the animations 3 to 6 are checked against
+ * milliseconds that the shot animations (CHARACTER_ANIM_N_SHOT to
+ * CHARACTER_ANIM_PUTT) are checked against
  * (IsModelAnimPastMarker); the fifth is not read there. */
 typedef struct ModelAnimMarkerTimes {
     u16 marker[5];

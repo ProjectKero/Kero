@@ -35532,7 +35532,7 @@ s32 IsTextBannerActive(TextBanner *banner) {
  * scaled by quadScale - then draws `quadCount` of them as quads textured
  * from `texture` with `uvRects`.
  */
-void DrawTextBanner(TextBanner *banner, TextureCacheEntry *texture, FloatUvUvCorners *uvRects, s32 quadCount, f32 depth) {
+void DrawTextBanner(TextBanner *banner, TextureCacheEntry *texture, UvRect *uvRects, s32 quadCount, f32 depth) {
     f32 corners[50][8];
     f32 *quad;
     s32 i;

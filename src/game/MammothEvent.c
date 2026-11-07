@@ -16,6 +16,7 @@
 #include "game/FrogMovement.h"
 #include "game/FastSqrt.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
 
 /**
  * @note Address: 0x8004E184
@@ -188,7 +189,7 @@ static inline void TickMammothEventAnimStart(Scene *scene, Actor *actor, Mammoth
     ModelExtraData *ownerExtra = owner->extraData;
 
     ownerExtra->flags |= MODEL_ANIM_HOLD;
-    SwitchAnimChannel(owner, 1);
+    SwitchAnimChannel(owner, MAMMOTH_ANIM_AC);
     sub->sfxPlayed = 0;
     sub->state = MAMMOTH_EVENT_STATE_ANIM_1;
     StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, MAMMOTH_EVENT_MSG_ANIM_1);
@@ -264,7 +265,7 @@ static inline void TickMammothEventRecover(Scene *scene, Actor *actor, MammothEv
     ownerExtra = owner->extraData;
     if (ownerExtra->flags & MODEL_ANIM_DONE) {
         ownerExtra->flags &= ~MODEL_ANIM_HOLD;
-        SwitchAnimChannel(owner, 0);
+        SwitchAnimChannel(owner, MAMMOTH_ANIM_STAND);
     }
     sub->recoverTime += scene->frameDt;
     if (ownerExtra->pose == MOVEMENT_POSE_IDLE && sub->recoverTime > 2.0f) {

@@ -3,19 +3,13 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-
-/* A glyph's rectangle in a number texture: s16 texture coordinates with
- * 14 fraction bits. */
-typedef struct GlyphUVRect {
-    s16 u0, v0;
-    s16 u1, v1;
-} GlyphUVRect;
+#include "game/Quads.h"
 
 #define BILLBOARD_GLYPH_PLUS 10
 
 #define BILLBOARD_GLYPH_MINUS 11
 
-extern GlyphUVRect g_billboardGlyphs[12]; /* the digits 0-9, then BILLBOARD_GLYPH_* */
+extern UvRect g_billboardGlyphs[12]; /* the digits 0-9, then BILLBOARD_GLYPH_* */
 
 /* The extra data of a billboard number node. */
 typedef struct BillboardNumber {

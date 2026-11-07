@@ -41,6 +41,8 @@
 #include "game/SpunQuadCorners.h"
 #include "game/AlphaBlend.h"
 #include "game/SfxIds.h"
+#include "game/MathConstants.h"
+#include "game/ModelAnim.h"
 
 /**
  * @note Address: 0x80051DF4
@@ -356,7 +358,7 @@ static inline void TickFrogTeleporterTilt(Scene *scene, Actor *actor, FrogTelepo
         state->startY = player->pos.y;
         state->follower = SpawnTeleportSpiralMarker(actor, player);
         state->mode = FROG_TELEPORTER_SPIRAL;
-        SwitchAnimChannel(player, 0x10);
+        SwitchAnimChannel(player, FROG_ANIM_AWAY);
         switch (state->courseGroup) {
         case 1:
             PlaySfxAtPositionB(SFX_LAVATRON_TELEPORT, &actor->pos, 20.0f);
@@ -469,7 +471,7 @@ s32 HitFrogTeleporter(Actor *target, Actor *mover, Vec *moverPos) {
  * degrees and stored negated, in radians.
  */
 void SetFrogTeleporterLaunch(Actor *actor, f32 speed, f32 angle) {
-    f32 radians = 0.017453292f * -angle;
+    f32 radians = DEG_TO_RAD(1.0f) * -angle;
     FrogTeleporterState *state = &((FrogTeleporterExtraData *) actor->extraData)->state;
 
     state->launchSpeed = speed;
@@ -489,9 +491,9 @@ void SetFrogTeleporterLaunch(Actor *actor, f32 speed, f32 angle) {
 void SetFrogTeleporterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     FrogTeleporterExtraData *sub = ctx->extraData;
 
-    sub->state.aimSpread = 0.017453292f * pitchDeg;
+    sub->state.aimSpread = DEG_TO_RAD(1.0f) * pitchDeg;
     sub->state.speedSpread = value;
-    sub->state.angleSpread = 0.017453292f * yawDeg;
+    sub->state.angleSpread = DEG_TO_RAD(1.0f) * yawDeg;
 }
 
 /* Spawns a marker emitter at the player's x/z, five units up, relative to

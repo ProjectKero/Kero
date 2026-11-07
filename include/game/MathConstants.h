@@ -3,7 +3,22 @@
 
 /* pi as the game's float constant, and whole degrees to radians. */
 #define PI_F 3.1415927f
-#define DEG_TO_RAD(degrees) ((degrees) * PI_F / 180.0f)
+#define DEG_TO_RAD(degrees) (PI_F * (degrees) / 180.0f)
+
+/* Cosines (and a few sines and tangents) of whole-degree angles, for comparing
+ * against dot products and surface normals. */
+#define COS_2_DEG 0.99939084f
+#define COS_5_DEG 0.9961947f
+#define COS_10_DEG 0.9848077f
+#define COS_15_DEG 0.9659258f
+#define COS_20_DEG 0.9396926f
+#define COS_30_DEG 0.8660254f
+#define COS_45_DEG 0.70710677f
+#define COS_75_DEG 0.25881904f
+#define COS_80_DEG 0.17364818f
+#define COS_85_DEG 0.087155744f
+#define SIN_10_DEG 0.17364818f
+#define TAN_1_DEG 0.017455066f
 
 #include <dolphin/types.h>
 

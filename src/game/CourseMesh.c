@@ -23,6 +23,7 @@
 #include "game/DrawItemList.h"
 #include "game/CourseMeshNode.h"
 #include "game/SplatVec.h"
+#include "game/MathConstants.h"
 
 /* Classifies the 8 box corners against the view's 6 planes: 1 if all are
  * inside, -1 if all are outside one plane, else 0. */
@@ -530,7 +531,7 @@ void LinkCourseMeshNode(CourseMesh *root, CourseMeshNode *node, CourseMeshVertex
             f32 minLength;
 
             node->quads = GetIndexedElement(root->facePool, (u32) node->quads);
-            minLength = 0.9961947f;
+            minLength = COS_5_DEG;
             for (i = 0, face = node->quads; i < node->quadCount; i++, face++) {
                 CourseMeshVertex *v0 = &vertices[face->vtxIndex[0]];
                 CourseMeshVertex *v1 = &vertices[face->vtxIndex[1]];

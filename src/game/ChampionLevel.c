@@ -328,7 +328,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->activeItem = -1;
     level->finishedCount = 0;
     level->activePlayer = 0;
-    RotYToMtx44(rotation, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
+    RotYToMtx44(rotation, PI_F * (2.0f * MTRandomFloat() - 1.0f));
     level->windDir.x = rotation[2][0];
     level->windDir.y = rotation[2][1];
     level->windDir.z = rotation[2][2];
@@ -666,7 +666,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     level->aimTrail->count = 0;
                 }
 
-                if (level->flags & (LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED)) {
+                if (level->flags & (LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED)) {
                     if (level->fadeTime < 1.0f) {
                         level->fadeTime += (1.0f / 30.0f);
                         if (level->fadeTime > 1.0f) {
@@ -765,7 +765,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
 
     frog = rec->frog;
     catapult = rec->catapult;
-    if (!(level->flags & LEVEL_FLAG_WHIFF)) {
+    if (!(level->flags & LEVEL_FLAG_PUTT)) {
         PlaceAimTurnChildActors(rec, frog, catapult);
         catapult->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         HoldModelPose(catapult, 0);
@@ -778,7 +778,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
         PlaceAimTurnChildActors(rec, frog, NULL);
         catapult->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_READY);
-        SwitchAnimChannel(frog, 0);
+        SwitchAnimChannel(frog, FROG_ANIM_STAND);
         if (rec->character == CHARACTER_PEPE_PAPPY_PAPOO) {
             SetModelShapeHidden(rec->parts[0], 5, FALSE);
             SetModelShapeHidden(rec->parts[1], 5, TRUE);
@@ -792,10 +792,6 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done);
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- *
- * Artificial: the locals' declaration order and the slot colour read
- * through three byte pointers set up before the loop, kept for register
- * allocation.
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
@@ -963,7 +959,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
 
             {
                 s32 flags = level->flags;
-                level->flags = (flags & ~(LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING));
+                level->flags = (flags & ~(LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING));
                 SetCharacterReaction(rec, 1);
             }
 
@@ -974,7 +970,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 childA = rec2->frog;
                 childB = GetCatapult(rec2);
 
-                if (!(level->flags & LEVEL_FLAG_WHIFF)) {
+                if (!(level->flags & LEVEL_FLAG_PUTT)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     childB->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     HoldModelPose(childB, 0);
@@ -987,7 +983,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
                     childB->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                     SetMovementPose(childA, MOVEMENT_POSE_CATAPULT_READY);
-                    SwitchAnimChannel(childA, 0);
+                    SwitchAnimChannel(childA, FROG_ANIM_STAND);
                     if (rec2->character == CHARACTER_PEPE_PAPPY_PAPOO) {
                         SetModelShapeHidden(rec2->parts[0], 5, FALSE);
                         SetModelShapeHidden(rec2->parts[1], 5, TRUE);
@@ -1014,7 +1010,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         f32 dist;
 
                         level->sweep.gravityScale = animLink->scale;
-                        level->sweep.angle = -0.7853982f;
+                        level->sweep.angle = -DEG_TO_RAD(45.0f);
                         level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
                         level->sweep.speed = (level->sweep.speed * g_launchSpeedScales[rec->preset.energy]);
                         {
@@ -1032,9 +1028,9 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         dist = ComputeXZDistance(&aimDelta.x);
 
                         if (dist < 2.0f) {
-                            level->flags |= LEVEL_FLAG_WHIFF;
+                            level->flags |= LEVEL_FLAG_PUTT;
                         } else {
-                            level->flags &= ~LEVEL_FLAG_WHIFF;
+                            level->flags &= ~LEVEL_FLAG_PUTT;
                         }
 
                         {
@@ -1430,11 +1426,11 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         s32 flags = level->flags;
         if (flags & 1) {
             if (level->aimDistance > 4.0f) {
-                level->flags = (flags & ~LEVEL_FLAG_WHIFF);
+                level->flags = (flags & ~LEVEL_FLAG_PUTT);
                 RefreshChampionAimReticle(level);
             }
         } else if (level->aimDistance < 2.0f) {
-            level->flags = (flags | LEVEL_FLAG_WHIFF);
+            level->flags = (flags | LEVEL_FLAG_PUTT);
             RefreshChampionAimReticle(level);
         }
     }
@@ -1549,10 +1545,10 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         SetSceneViewFollowTarget(view, frog, 0.0f, 1.0f, 0.0f);
         view->status = SCENE_VIEW_CHASE_TARGET;
 
-        if (level->flags & LEVEL_FLAG_WHIFF) {
+        if (level->flags & LEVEL_FLAG_PUTT) {
             SetCharacterReaction(rec, 5);
             kind = 6;
-            StartWhiffShot(frog, &level->sweep, &level->shot);
+            StartPutt(frog, &level->sweep, &level->shot);
             soundEvent = SFX_LAUNCH;
         } else if (level->shot.power < 0.25f) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
@@ -1652,9 +1648,9 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         level->snapshotHead = 0;
                         level->player = frog;
                         HoldModelPose(childB, 1);
-                        if (level->flags & LEVEL_FLAG_WHIFF) {
-                            SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_WHIFF);
-                            PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 100.0f);
+                        if (level->flags & LEVEL_FLAG_PUTT) {
+                            SetMovementPose(frog, MOVEMENT_POSE_PUTT);
+                            PlaySfxAtPositionB(SFX_PUTT, &childB->pos, 100.0f);
                             if (rec->padSlotIndex >= 0) {
                                 InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                             }
@@ -1709,8 +1705,8 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             }
                             {
                                 f32 trailFade2 = view->goalPitch;
-                                if (trailFade2 > -0.7853982f) {
-                                    view->goalPitch = (trailFade2 - 0.017453292f);
+                                if (trailFade2 > -DEG_TO_RAD(45.0f)) {
+                                    view->goalPitch = (trailFade2 - DEG_TO_RAD(1.0f));
                                 }
                             }
 
@@ -1731,7 +1727,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                                 } else {
                                     f32 dot = DotVec(&delta, &dir);
 
-                                    if (dot < 0.9848077f) {
+                                    if (dot < COS_10_DEG) {
                                         AlignedMtx44 rotMtx;
 
                                         CrossVec(&delta, &dir, &delta);
@@ -2017,7 +2013,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         } else {
             powerDelta -= power;
         }
-        turnDelta = 2.0f * (3.1415927f * (rate * stick.x) / 8.0f);
+        turnDelta = 2.0f * (PI_F * (rate * stick.x) / 8.0f);
         if (fabsf(powerDelta) > kFloatEpsilon || fabsf(turnDelta) > kFloatEpsilon) {
             changed = TRUE;
         }
@@ -2029,15 +2025,15 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         f32 delta = 0.0f;
 
         if (buttons & PAD_BUTTON_UP) {
-            delta = -((2.0f * (0.06981317f * dt)) - delta);
+            delta = -((2.0f * (DEG_TO_RAD(4.0f) * dt)) - delta);
         }
         if (buttons & PAD_BUTTON_DOWN) {
-            delta += 2.0f * (0.06981317f * dt);
+            delta += 2.0f * (DEG_TO_RAD(4.0f) * dt);
         }
         if (0.0f != delta) {
             pitchDelta = delta;
             delta += levelData->sweep.angle;
-            if (delta < -1.4835298f || delta > -0.17453294f) {
+            if (delta < -DEG_TO_RAD(85.0f) || delta > -DEG_TO_RAD(10.0f)) {
                 pitchDelta = 0.0f;
             }
             if (fabsf(pitchDelta) > kFloatEpsilon) {
@@ -2141,7 +2137,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
                 NormalizeVec3(&actor->rot[0]);
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
-                if (!(levelData->flags & LEVEL_FLAG_WHIFF)) {
+                if (!(levelData->flags & LEVEL_FLAG_PUTT)) {
                     PlaceAimTurnChildActors(rec, actor, GetCatapult(rec));
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
@@ -2199,7 +2195,7 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
     NormalizeVec3(&actor->rot[0]);
     CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
     NormalizeVec3(&actor->rot[1]);
-    if (!(level->flags & LEVEL_FLAG_WHIFF)) {
+    if (!(level->flags & LEVEL_FLAG_PUTT)) {
         PlaceAimTurnChildActors(player, actor, GetCatapult(player));
     } else {
         PlaceAimTurnChildActors(player, actor, NULL);
@@ -2500,14 +2496,14 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done) {
                 f32 quotient = (9.81f * level->sweep.gravityScale) / gate;
 
                 level->sweep.speed = dist * FastSqrt(quotient);
-                if (level->flags & LEVEL_FLAG_WHIFF) {
+                if (level->flags & LEVEL_FLAG_PUTT) {
                     break;
                 }
                 if (level->sweep.speed > level->sweep.maxSpeed) {
                     level->sweep.speed = level->sweep.maxSpeed;
                     break;
                 }
-                if (level->sweep.angle < -1.4835298f) {
+                if (level->sweep.angle < -DEG_TO_RAD(85.0f)) {
                     u16 hitSteps[16];
 
                     if (level->sweep.path == NULL) {
@@ -2515,7 +2511,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done) {
                     }
                     if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
                         *done = 0;
-                        level->sweep.angle -= 0.17453294f;
+                        level->sweep.angle -= DEG_TO_RAD(10.0f);
                     }
                 }
             }
@@ -2657,6 +2653,7 @@ s32 UpdateChampionFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 #include "game/FlyIntroCurve.h"
+#include "game/ModelAnim.h"
 
 /**
  * @note Address: 0x800085E0
@@ -2897,7 +2894,7 @@ void RandomizeWind(LevelData *level) {
     AlignedMtx44 turn;
     Actor *slot;
 
-    RotYToMtx44(turn.m, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
+    RotYToMtx44(turn.m, PI_F * (2.0f * MTRandomFloat() - 1.0f));
     level->windDir.x = turn.m[2][0];
     level->windDir.y = turn.m[2][1];
     level->windDir.z = turn.m[2][2];
