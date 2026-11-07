@@ -215,7 +215,9 @@ BOOL OSCreateThread(OSThread *thread, void *(*func)(void *), void *param, void *
         t = &sThreads[i];
     }
     if (t->cStack == NULL) {
-        t->cStack = malloc(PORT_C_STACK_SIZE);
+        /* The wasm ABI keeps the stack pointer 16-byte aligned, and the compiler relies on it (it
+         * forms addresses in a frame with OR instead of ADD), so plain malloc's 8 isn't enough. */
+        t->cStack = aligned_alloc(16, PORT_C_STACK_SIZE);
         t->asyncifyStack = malloc(PORT_ASYNCIFY_STACK_SIZE);
     }
     t->os = thread;

@@ -58,16 +58,21 @@ endif ()
 add_compile_definitions(AURORA_GXCOLOR_WORD_ORDER)
 add_subdirectory("${AURORA_DIR}" aurora)
 
+option(KERO_SAFE_HEAP "Check every wasm memory access (slow; turns out-of-bounds accesses into stack traces)" OFF)
+
 if (EMSCRIPTEN)
   set(KERO_WEB_LINK_OPTIONS
       -sASYNCIFY=1
       -sASYNCIFY_STACK_SIZE=1048576
-      -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=536870912 -sSAFE_HEAP=2 -sEMULATE_FUNCTION_POINTER_CASTS=1
+      -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=536870912 -sEMULATE_FUNCTION_POINTER_CASTS=1
       -sINITIAL_MEMORY=268435456
       -sSTACK_SIZE=1048576
       -sEXIT_RUNTIME=0
       -sENVIRONMENT=web
       -sASSERTIONS=1)
+  if (KERO_SAFE_HEAP)
+    list(APPEND KERO_WEB_LINK_OPTIONS -sSAFE_HEAP=2)
+  endif ()
 endif ()
 
 # Aurora's minimal sample, used to bring up the web renderer.
@@ -114,7 +119,7 @@ set_source_files_properties("${KERO_ROOT}/src/game/main.c" PROPERTIES COMPILE_DE
 set(KERO_PRELOAD_DISC_DIR "" CACHE PATH "Local disc files to bundle for testing (never publish)")
 if (EMSCRIPTEN)
   set_target_properties(kero PROPERTIES SUFFIX ".html")
-  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=sndPushGroup" "SHELL:-Wl,--wrap=sndPopGroup" "SHELL:-Wl,--undefined=OSReport")
+  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=sndPushGroup" "SHELL:-Wl,--wrap=sndPopGroup" "SHELL:-Wl,--wrap=GXSetFog" "SHELL:-Wl,--undefined=OSReport")
   if (KERO_PRELOAD_DISC_DIR)
     target_link_options(kero PRIVATE "SHELL:--preload-file ${KERO_PRELOAD_DISC_DIR}@/disc/files")
   endif ()

@@ -5,12 +5,19 @@
 #include "musyx/musyx.h"
 #include "musyx/sal.h"
 #include "musyx/hardware.h"
+#include <dolphin/ai.h>
 
 static u8 sAiBuffer[4][0x280];
+
+/* Stands in for MusyX's AI DMA callback. It is registered like the real one,
+ * since the THP player chains to whatever callback it replaces and fails
+ * to start without one. */
+static void SilentAiCallback(void) {}
 
 bool salInitAi(SND_SOME_CALLBACK callback, u32 unk, u32 *outFreq) {
     (void) callback;
     (void) unk;
+    AIRegisterDMACallback(SilentAiCallback);
     *outFreq = 32000;
     return TRUE;
 }

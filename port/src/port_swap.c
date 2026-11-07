@@ -13,6 +13,7 @@
 #include "game/ShapeRecord.h"
 #include "game/TexBindingCache.h"
 #include "game/TextureCatalog.h"
+#include "thp/THPPlayer.h"
 
 static inline u16 Swap16(u16 v) { return __builtin_bswap16(v); }
 static inline u32 Swap32(u32 v) { return __builtin_bswap32(v); }
@@ -421,5 +422,39 @@ void PortSwapMsfFile(void *data) {
     PortSwapResourceBlob((u8 *) data + header[1]);
     if (header[3] != header[2]) {
         PortSwapAnimSkeletonData((u8 *) data + header[2]);
+    }
+}
+
+/* THP movies. The headers are all words; each frame starts with the size
+ * of the next frame, the size of the previous one and one size per
+ * component. The component data itself stays big-endian: Aurora's THP
+ * decoders read it as such. */
+void PortSwapTHPHeader(THPHeader *header) {
+    SWAP32_ARRAY(&header->version, (sizeof(THPHeader) - offsetof(THPHeader, version)) / 4);
+}
+
+void PortSwapTHPFrameCompInfo(THPFrameCompInfo *info) { SWAP32(info->numComponents); }
+
+void PortSwapTHPVideoInfo(THPVideoInfo *info) { SWAP32_ARRAY(&info->xSize, sizeof(THPVideoInfo) / 4); }
+
+void PortSwapTHPAudioInfo(THPAudioInfo *info) { SWAP32_ARRAY(&info->sndChannels, sizeof(THPAudioInfo) / 4); }
+
+void PortSwapTHPFrameOffsets(u32 *offsets) { SWAP32_ARRAY(offsets, 2); }
+
+void PortSwapTHPFrame(u8 *frame) { SWAP32_ARRAY((u32 *) frame, 2 + g_thpPlayer->compInfo.numComponents); }
+
+/* A movie played from memory: every frame, chained by their sizes. */
+void PortSwapTHPMovieData(THPPlayer *player) {
+    u8 *frame = player->movieData;
+    u32 size = player->header.firstFrameSize;
+    u32 i;
+
+    for (i = 0; i < player->header.numFrames; i++) {
+        u32 next;
+
+        PortSwapTHPFrame(frame);
+        next = ((u32 *) frame)[0];
+        frame += size;
+        size = next;
     }
 }

@@ -31,5 +31,17 @@ void PortSwapSoundGroupData(void *header);
 void PortSwapMsfFile(void *data);
 void PortSwapResourceBlob(void *data);
 void PortSwapAnimSkeletonData(void *data);
+struct THPHeader;
+struct THPFrameCompInfo;
+struct THPVideoInfo;
+struct THPAudioInfo;
+struct THPPlayer;
+void PortSwapTHPHeader(struct THPHeader *header);
+void PortSwapTHPFrameCompInfo(struct THPFrameCompInfo *info);
+void PortSwapTHPVideoInfo(struct THPVideoInfo *info);
+void PortSwapTHPAudioInfo(struct THPAudioInfo *info);
+void PortSwapTHPFrameOffsets(u32 *offsets);
+void PortSwapTHPFrame(u8 *frame);
+void PortSwapTHPMovieData(struct THPPlayer *player);
 
 #endif

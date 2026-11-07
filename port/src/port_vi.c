@@ -3,11 +3,13 @@
 #include <aurora/aurora.h>
 #include <aurora/event.h>
 #include <aurora/gfx.h>
+#include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <stdlib.h>
 
 #include "port.h"
 
+extern s16 g_gameStateIndex;
 extern u32 g_auroraDrawPrims; /* debug counter in the Aurora patch */
 static u32 sRetraceCount;
 static VIRetraceCallback sPreRetrace;
@@ -67,7 +69,7 @@ void PortIdleTick(void) {
     if (sRetraceCount % 120 == 0) {
         const AuroraStats *stats = aurora_get_stats();
 
-        PortLog("retrace %u: %u prims total, %u draws, %u pipelines queued, %u created", sRetraceCount, g_auroraDrawPrims, stats->drawCallCount,
+        PortLog("retrace %u (state %d): %u prims total, %u draws, %u pipelines queued, %u created", sRetraceCount, g_gameStateIndex, g_auroraDrawPrims, stats->drawCallCount,
                 stats->queuedPipelines, stats->createdPipelines);
     }
     if (sPostRetrace != NULL) {
