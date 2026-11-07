@@ -421,6 +421,35 @@ void PortSwapAnimSkeletonData(void *data) {
     }
 }
 
+/* The results screen's demo archive (demoN.cat): a section count, the
+ * sections' offsets and the end offset, then the sections, each its
+ * inflated size followed by a deflate stream. Only the words are swapped
+ * here; PortSwapDemoArchiveSection swaps a section once it is inflated. */
+void PortSwapDemoArchive(void *archive) {
+    u32 *words = archive;
+    u32 headerWords;
+    u32 i;
+
+    if (archive == NULL) {
+        return;
+    }
+    headerWords = __builtin_bswap32(words[1]) / 4;
+    SWAP32_ARRAY(words, headerWords);
+    for (i = 1; i <= words[0] && i < headerWords; i++) {
+        SWAP32((*(u32 *) ((u8 *) archive + words[i])));
+    }
+}
+
+/* Sections 3 and 5 are the "item" and "box" props' models; the others are
+ * skeletons. */
+void PortSwapDemoArchiveSection(int index, void *data) {
+    if (index == 3 || index == 5) {
+        PortSwapResourceBlob(data);
+    } else {
+        PortSwapAnimSkeletonData(data);
+    }
+}
+
 /* A .msf file: a header of offsets, the model, then its skeleton. */
 void PortSwapMsfFile(void *data) {
     u32 *header = data;

@@ -86,6 +86,11 @@ static inline void *InflateArchiveSection(u8 *archive, s32 index, s32 *sizeOut) 
             *sizeOut = size;
         }
     }
+#ifdef KERO_PORT
+    if (data != NULL) {
+        PortSwapDemoArchiveSection(index, data);
+    }
+#endif
     return data;
 }
 
@@ -1878,6 +1883,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
         }
         CloseStreamBufferSlot(slot);
         if (archive != NULL) {
+            KERO_BYTESWAP(DemoArchive, archive);
             if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
                 Actor *actor;
                 ModelExtraData *extra;

@@ -32,6 +32,8 @@ void PortSwapMusyxSongPack(void *pack);
 void PortSwapMsfFile(void *data);
 void PortSwapResourceBlob(void *data);
 void PortSwapAnimSkeletonData(void *data);
+void PortSwapDemoArchive(void *archive);
+void PortSwapDemoArchiveSection(int index, void *data);
 struct THPHeader;
 struct THPFrameCompInfo;
 struct THPVideoInfo;
