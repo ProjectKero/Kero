@@ -40,7 +40,7 @@ const server = http.createServer((req, res) => {
     if (input) {
       const t0 = Date.now();
       await input.setInputFiles(process.env.DISC_ISO);
-      await tab.waitForFunction(() => !document.querySelector('#kero-disc') || /match|not|no |cut|could/.test(document.querySelector('#kero-disc-status').textContent), null, { timeout: 600000 });
+      await tab.waitForFunction(() => !document.querySelector('#kero-disc') || /match|not|no |cut|could|damaged|support|Convert/.test(document.querySelector('#kero-disc-status').textContent), null, { timeout: 600000 });
       const refused = await tab.evaluate(() => document.querySelector('#kero-disc-status')?.textContent);
       console.log(refused ? `[run_web] disc refused: ${refused}` : `[run_web] disc imported in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
     }

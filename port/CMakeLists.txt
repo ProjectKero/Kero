@@ -119,7 +119,9 @@ if (EMSCRIPTEN)
   set_target_properties(kero PROPERTIES SUFFIX ".html")
   target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog" "SHELL:-Wl,--undefined=OSReport")
   # The page asks for the player's disc image; it ships no game data.
-  target_link_options(kero PRIVATE "SHELL:--pre-js ${CMAKE_CURRENT_SOURCE_DIR}/web/disc_manifest.js"
-                                   "SHELL:--pre-js ${CMAKE_CURRENT_SOURCE_DIR}/web/disc.js")
-  set_property(TARGET kero APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/disc_manifest.js;${CMAKE_CURRENT_SOURCE_DIR}/web/disc.js")
+  set(KERO_WEB_PRE_JS web/fzstd.js web/rvz.js web/disc_manifest.js web/disc.js)
+  foreach (js ${KERO_WEB_PRE_JS})
+    target_link_options(kero PRIVATE "SHELL:--pre-js ${CMAKE_CURRENT_SOURCE_DIR}/${js}")
+    set_property(TARGET kero APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${js}")
+  endforeach ()
 endif ()

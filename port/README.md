@@ -26,8 +26,8 @@ headless Chromium (WebGPU on SwiftShader) and screenshots it.
 ## The disc
 
 Game data never goes in the repository or the page. On the first visit the page
-asks for the player's Ribbit King disc image (a plain .iso/.gcm of GKREB2),
-checks every file on it against `web/disc_manifest.js` (sizes and CRC32s, from
+asks for the player's Ribbit King disc image (a plain .iso/.gcm of GKREB2, or a
+Dolphin .rvz using Zstandard, which `web/rvz.js` expands), checks every file on it against `web/disc_manifest.js` (sizes and CRC32s, from
 `tools/make_disc_manifest.py`), refuses anything else, and keeps it in the
 browser's origin private file system. Later visits start straight away; the game
 reads its files out of the saved image (`src/port_dvd.c`).

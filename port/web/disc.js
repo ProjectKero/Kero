@@ -1,8 +1,8 @@
 /* The player's Ribbit King disc. The page ships no game data: the first visit
- * asks for an ISO (a GameCube disc image of GKREB2), checks every file on it
- * against KERO_DISC_MANIFEST and keeps it in the origin's private file system
- * (OPFS), so later visits start straight away. port_dvd.c reads files out of
- * the image through Module.keroDisc. */
+ * asks for a disc image of GKREB2 (an ISO, or a Dolphin RVZ that rvz.js
+ * expands), checks every file on it against KERO_DISC_MANIFEST and keeps it
+ * in the origin's private file system (OPFS), so later visits start straight
+ * away. port_dvd.c reads files out of the image through Module.keroDisc. */
 
 const KERO_DISC_IMAGE = 'GKREB2.iso';
 const KERO_DISC_CHECKED = 'GKREB2.checked'; /* written once the image is saved in full */
@@ -120,10 +120,10 @@ function keroDiscPrompt() {
     overlay.innerHTML =
         '<div style="max-width:32em;text-align:center;border:2px dashed #666;border-radius:12px;padding:32px">' +
         '<h1 style="font-size:24px;margin:0 0 12px">Ribbit King</h1>' +
-        '<p style="margin:0 0 16px">Drop your Ribbit King disc image (an .iso of the North American ' +
+        '<p style="margin:0 0 16px">Drop your Ribbit King disc image (an .iso or .rvz of the North American ' +
         'GameCube disc, GKREB2) here, or choose it below. It is checked, then kept in this browser, ' +
         'so you only do this once.</p>' +
-        '<input type="file" id="kero-disc-file" accept=".iso,.gcm">' +
+        '<input type="file" id="kero-disc-file" accept=".iso,.gcm,.rvz">' +
         '<p id="kero-disc-status" style="margin:16px 0 0;min-height:1.5em"></p></div>';
     document.body.appendChild(overlay);
     return overlay;
@@ -145,29 +145,54 @@ async function keroSavedDisc() {
     }
 }
 
-/* Verifies `file` and saves it; returns the saved copy. */
+/* Saves `file` in this browser, a plain disc image or an RVZ one expanded,
+ * and checks it in full; returns the saved copy. Nothing is kept unless the
+ * check passes. */
 async function keroImportDisc(file, status) {
-    await keroVerifyDisc(file, (f) => { status.textContent = `Checking the disc… ${Math.floor(f * 100)}%`; });
+    const show = (what) => (f) => { status.textContent = `${what}… ${Math.floor(f * 100)}%`; };
+    const rvz = await keroIsRvz(file) ? await keroOpenRvz(file) : null;
+    const id = rvz ? new TextDecoder('latin1').decode(rvz.discHeader.subarray(0, 6)) : await keroGameId(file);
+    if (id !== 'GKREB2') {
+        throw new Error(`This is ${id}, not the North American Ribbit King disc (GKREB2).`);
+    }
+    if (!rvz) {
+        /* A plain image is checked before it is copied. */
+        await keroVerifyDisc(file, show('Checking the disc'));
+    }
     const root = await keroDiscRoot();
     await root.removeEntry(KERO_DISC_CHECKED).catch(() => {});
     const handle = await root.getFileHandle(KERO_DISC_IMAGE, { create: true });
     try {
         const writable = await handle.createWritable();
-        let written = 0;
-        const counter = new TransformStream({
-            transform(chunk, controller) {
-                written += chunk.length;
-                status.textContent = `Saving the disc in this browser… ${Math.floor(written / file.size * 100)}%`;
-                controller.enqueue(chunk);
-            },
-        });
-        await file.stream().pipeThrough(counter).pipeTo(writable);
+        if (rvz) {
+            try {
+                await keroExpandRvz(rvz, writable, show('Unpacking the disc'));
+            } catch (e) {
+                await writable.abort();
+                throw e;
+            }
+            await writable.close();
+        } else {
+            let written = 0;
+            const counter = new TransformStream({
+                transform(chunk, controller) {
+                    written += chunk.length;
+                    show('Saving the disc in this browser')(written / file.size);
+                    controller.enqueue(chunk);
+                },
+            });
+            await file.stream().pipeThrough(counter).pipeTo(writable);
+        }
+        const saved = await handle.getFile();
+        if (rvz) {
+            await keroVerifyDisc(saved, show('Checking the disc'));
+        }
         const checked = await (await root.getFileHandle(KERO_DISC_CHECKED, { create: true })).createWritable();
-        await checked.write(String(file.size));
+        await checked.write(String(saved.size));
         await checked.close();
     } catch (e) {
         await root.removeEntry(KERO_DISC_IMAGE).catch(() => {});
-        throw new Error(`The disc could not be saved in this browser (${e.message}).`);
+        throw e.name === 'Error' ? e : new Error(`The disc could not be saved in this browser (${e.message}).`);
     }
     if (navigator.storage.persist) {
         await navigator.storage.persist();
