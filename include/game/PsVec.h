@@ -2,7 +2,6 @@
 #define _GAME_PSVEC
 
 #include <dolphin/types.h>
-#include "game/ByteSwap.h"
 #include "game/MathConstants.h"
 #include <dolphin/mtx.h>
 #include <dolphin/os/OSFastCast.h>
@@ -962,7 +961,7 @@ PSVEC_INLINE void LerpColor(register GXColor *dst, register GXColor *a, register
 /* The pair every u8 -> float color dequantize multiplies by (StepTrailPool and
  * the level-state color blend). */
 
-/* dst[0..3] = the r, g, b, a bytes of the packed color at `src` as floats times `scale` (a pair), through
+/* dst[0..3] = the r, g, b, a of the GXColor (or packed color word) at `src` as floats times `scale` (a pair), through
  * GQR2 (u8 loads). Returns the scale pair it loaded, for UnpackColor4fK. */
 PSVEC_INLINE PsPair UnpackColor4f(register f32 *dst, register void *src, f32 *scale) {
 #ifdef __MWERKS__ // clang-format off
@@ -985,19 +984,15 @@ PSVEC_INLINE PsPair UnpackColor4f(register f32 *dst, register void *src, f32 *sc
     }
     return k;
 #else // clang-format on
-    u32 packed;
-    const u8 *rgba;
+    const GXColor *in = src;
     PsPair k;
-
-    __builtin_memcpy(&packed, src, 4); /* `src` may be a GXColor */
-    rgba = KERO_COLOR_BYTES(packed);
 
     k.ps0 = scale[0];
     k.ps1 = scale[1];
-    dst[0] = rgba[0] * scale[0];
-    dst[1] = rgba[1] * scale[1];
-    dst[2] = rgba[2] * scale[0];
-    dst[3] = rgba[3] * scale[1];
+    dst[0] = in->r * scale[0];
+    dst[1] = in->g * scale[1];
+    dst[2] = in->b * scale[0];
+    dst[3] = in->a * scale[1];
     return k;
 #endif
 }
@@ -1018,19 +1013,16 @@ PSVEC_INLINE void UnpackColor4fK(register f32 *dst, register void *src, register
         psq_st   ba, 8(dst), 0, 0
     }
 #else // clang-format on
-    u32 packed;
-    const u8 *rgba;
+    const GXColor *in = src;
 
-    __builtin_memcpy(&packed, src, 4); /* `src` may be a GXColor */
-    rgba = KERO_COLOR_BYTES(packed);
-    dst[0] = rgba[0] * k.ps0;
-    dst[1] = rgba[1] * k.ps1;
-    dst[2] = rgba[2] * k.ps0;
-    dst[3] = rgba[3] * k.ps1;
+    dst[0] = in->r * k.ps0;
+    dst[1] = in->g * k.ps1;
+    dst[2] = in->b * k.ps0;
+    dst[3] = in->a * k.ps1;
 #endif
 }
 
-/* dst = color[0..3] * 255 as a packed 0xRRGGBBAA color, through GQR2 (set up for u8 stores
+/* dst = color[0..3] * 255 as a GXColor (or a packed 0xRRGGBBAA word), through GQR2 (set up for u8 stores
  * by the game at boot), which saturates. */
 PSVEC_INLINE void QuantizeColor4f(register void *dst, register f32 *color) {
 #ifdef __MWERKS__ // clang-format off
@@ -1049,6 +1041,7 @@ PSVEC_INLINE void QuantizeColor4f(register void *dst, register f32 *color) {
         psq_st ba, 2(dst), 0, 2
     }
 #else // clang-format on
+    GXColor *out = dst;
     u8 rgba[4];
     s32 i;
 
@@ -1057,11 +1050,10 @@ PSVEC_INLINE void QuantizeColor4f(register void *dst, register f32 *color) {
 
         rgba[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
     }
-    {
-        u32 packed = (u32) rgba[0] << 24 | (u32) rgba[1] << 16 | (u32) rgba[2] << 8 | rgba[3];
-
-        __builtin_memcpy(dst, &packed, 4);
-    }
+    out->r = rgba[0];
+    out->g = rgba[1];
+    out->b = rgba[2];
+    out->a = rgba[3];
 #endif
 }
 
@@ -1089,6 +1081,7 @@ PSVEC_INLINE void QuantizeColor4fK(register void *dst, register f32 *color, regi
         psq_st ba, 2(dst), 0, 2
     }
 #else // clang-format on
+    GXColor *out = dst;
     u8 rgba[4];
     s32 i;
 
@@ -1097,11 +1090,10 @@ PSVEC_INLINE void QuantizeColor4fK(register void *dst, register f32 *color, regi
 
         rgba[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
     }
-    {
-        u32 packed = (u32) rgba[0] << 24 | (u32) rgba[1] << 16 | (u32) rgba[2] << 8 | rgba[3];
-
-        __builtin_memcpy(dst, &packed, 4);
-    }
+    out->r = rgba[0];
+    out->g = rgba[1];
+    out->b = rgba[2];
+    out->a = rgba[3];
 #endif
 }
 

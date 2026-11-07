@@ -3,6 +3,7 @@
 #include <dolphin/mtx.h>
 #include <stdlib.h>
 
+#include "game/ByteSwap.h"
 #include "game/PsVec.h"
 #include "game/ProjectileSweep.h"
 #include "game/Mtx44.h"
