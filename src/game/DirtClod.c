@@ -104,10 +104,10 @@ s32 TickDirtClod(Scene *scene, Actor *actor) {
  * @note Address: 0x8008F9CC
  * @note Size: 0x34
  *
- * Pauses the dust task of `ctx`'s emitter (its child), if any. Returns 0.
+ * Pauses the dust task of `node`'s emitter (its child), if any. Returns 0.
  */
-s32 StopDirtClodDust(void *ctx) {
-    Actor *emitter = ((Actor *) ctx)->child;
+s32 StopDirtClodDust(Actor *node, AnimationFollow *follow) {
+    Actor *emitter = node->child;
     ParticleEmitter *item;
 
     if (emitter == NULL) {
@@ -124,11 +124,11 @@ s32 StopDirtClodDust(void *ctx) {
  * @note Address: 0x8008F994
  * @note Size: 0x38
  *
- * Whether the dust of `ctx`'s emitter (its child) has all died away; true
+ * Whether the dust of `node`'s emitter (its child) has all died away; true
  * when there is no emitter or task.
  */
-s32 IsDirtClodDustDone(void *ctx) {
-    Actor *emitter = ((Actor *) ctx)->child;
+s32 IsDirtClodDustDone(Actor *node, AnimationFollow *follow) {
+    Actor *emitter = node->child;
     ParticleEmitter *item;
 
     if (emitter == NULL) {

@@ -58,17 +58,17 @@ void ApplyActorInitValue35(s32 arg) {
  * @note Size: 0x24
  *
  * Starts the follow animation's limit timer: status 3, elapsed 0.0f, limit
- * `value`, and the `onStart`/`isClear` hooks. Called from
+ * `value`, and the `onLimit`/`canFinish` hooks. Called from
  * OpStartFollowLimitTimer as StartFollowLimitTimer(list[-2], *(f32*)&list[-1], 0, 0).
  */
-void StartFollowLimitTimer(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear) {
+void StartFollowLimitTimer(Actor *ctx, f32 value, FollowHook onLimit, FollowHook canFinish) {
     AnimationNodeState *sub = ctx->extraData;
 
     sub->u.follow.status = 3;
     sub->u.follow.elapsed = 0.0f;
     sub->u.follow.limit = value;
-    *(SubStateHook *) &sub->u.follow.onLimit = onStart;
-    *(SubStateHook *) &sub->u.follow.canFinish = isClear;
+    sub->u.follow.onLimit = onLimit;
+    sub->u.follow.canFinish = canFinish;
 }
 
 /**
