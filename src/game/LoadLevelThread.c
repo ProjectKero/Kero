@@ -100,6 +100,13 @@ void *LoadDvdAssetEntry(char **path, s32 *sizeOut) {
  * remembered in sceneActors). Finally each player's voice bank is loaded
  * unless it already is, and the DVD reads go back to synchronous. Returns
  * NULL.
+ *
+ * The progress messages carry the original names of the loading steps:
+ * Gauge_init is the texture sets (the gauges and the rest of the HUD),
+ * SCENELoad the scene, load_database_additem the item catalog,
+ * GAMESys_load_player each player and SCENELoadFigure each course entity,
+ * whose model came from a table called monsters[] indexed by the entry's
+ * kind ("who"). end_xfer marks the end of the background DVD transfer.
  */
 void *LoadLevelThread(void *arg) {
     LevelData *lv = arg;
