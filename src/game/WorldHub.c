@@ -669,10 +669,10 @@ void UpdateWorldHubState(s32 elapsedFrames) {
  * END_IDLE_POSE ignore the stick and play at speed 2.5. The timer restarts.
  *
  * Idle: WAIT waits `threshold`, then starts the idle pose
- * (SetHubCharacterPose pose 1, IDLE_POSE) for 5-15 seconds; IDLE_POSE then
- * closes it (END_IDLE_POSE). WALK and END_IDLE_POSE wait until the player
- * is back in pose 0 playing animation 0, then re-arm a 7.5-22.5 second
- * wait and go back to WAIT.
+ * (SetHubCharacterPose HUB_PLAYER_POSE_DOZE, IDLE_POSE) for 5-15 seconds;
+ * IDLE_POSE then wakes it (END_IDLE_POSE). WALK and END_IDLE_POSE wait
+ * until the player is back in HUB_PLAYER_POSE_WALK playing HUB_ANIM_IDLE,
+ * then re-arm a 7.5-22.5 second wait and go back to WAIT.
  */
 void SteerWorldHubPlayer(WorldHubState *state, WorldHubIdleTimer *player, SceneView *view, PadSlot *pad,
                                        f32 dt) {
@@ -709,10 +709,10 @@ void SteerWorldHubPlayer(WorldHubState *state, WorldHubIdleTimer *player, SceneV
         case WORLD_HUB_IDLE_PHASE_WALK:
             break;
         case WORLD_HUB_IDLE_PHASE_IDLE_POSE:
-            if (extra->pose == MOVEMENT_POSE_IDLE) {
+            if (extra->pose == HUB_PLAYER_POSE_WALK) {
                 player->phase = WORLD_HUB_IDLE_PHASE_WAIT;
             } else {
-                SetHubCharacterPose(player->actor, 0);
+                SetHubCharacterPose(player->actor, HUB_PLAYER_POSE_WALK);
                 extra->animSpeed = 2.5f;
             }
             stickY = 0;
@@ -731,7 +731,7 @@ void SteerWorldHubPlayer(WorldHubState *state, WorldHubIdleTimer *player, SceneV
             player->timer += dt;
             if (player->timer >= player->threshold) {
                 player->phase = WORLD_HUB_IDLE_PHASE_IDLE_POSE;
-                SetHubCharacterPose(player->actor, 1);
+                SetHubCharacterPose(player->actor, HUB_PLAYER_POSE_DOZE);
                 player->timer = 0.0f;
                 player->threshold = (1e+01f * MTRandomFloat()) + 5.0f;
             }
@@ -739,14 +739,14 @@ void SteerWorldHubPlayer(WorldHubState *state, WorldHubIdleTimer *player, SceneV
         case WORLD_HUB_IDLE_PHASE_IDLE_POSE:
             player->timer += dt;
             if (player->timer >= player->threshold) {
-                SetHubCharacterPose(player->actor, 0);
+                SetHubCharacterPose(player->actor, HUB_PLAYER_POSE_WALK);
                 player->phase = WORLD_HUB_IDLE_PHASE_END_IDLE_POSE;
                 break;
             }
             /* fallthrough */
         case WORLD_HUB_IDLE_PHASE_END_IDLE_POSE:
         case WORLD_HUB_IDLE_PHASE_WALK:
-            if (extra->pose == MOVEMENT_POSE_IDLE && extra->animIndex == 0) {
+            if (extra->pose == HUB_PLAYER_POSE_WALK && extra->animIndex == HUB_ANIM_IDLE) {
                 player->timer = 0.0f;
                 player->threshold = (15.0f * MTRandomFloat()) + 7.5f;
                 player->phase = WORLD_HUB_IDLE_PHASE_WAIT;
@@ -845,7 +845,7 @@ s32 UpdateWorldHubIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
             StartKeroEvent(g_scene->vm, pointed->eventIndex, 0, 0);
         }
         if (state->player.phase != WORLD_HUB_IDLE_PHASE_WAIT) {
-            SetHubCharacterPose(state->player.actor, 0);
+            SetHubCharacterPose(state->player.actor, HUB_PLAYER_POSE_WALK);
             state->player.timer = 0.0f;
         }
         if (state->posed.phase != WORLD_HUB_IDLE_PHASE_WAIT) {
@@ -1241,7 +1241,7 @@ s32 UpdateWorldHubPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->cursorCourseIndex = 0;
             PlayUISound(SFX_COURSE_SELECT_OPEN);
             SetActorPose(state->posed.actor, 0xA);
-            SetHubCharacterPose(state->player.actor, 0);
+            SetHubCharacterPose(state->player.actor, HUB_PLAYER_POSE_WALK);
             state->phaseStep += 1;
             /* fallthrough */
         case 1:
@@ -2035,7 +2035,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
             state->prevPhase = state->phase;
             state->phase = WORLD_HUB_PHASE_MOVIE;
             state->phaseStep = 0;
-            SetHubCharacterPose(state->player.actor, 0);
+            SetHubCharacterPose(state->player.actor, HUB_PLAYER_POSE_WALK);
             SetActorPose(state->posed.actor, 0);
             return;
         }
