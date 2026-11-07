@@ -45,7 +45,8 @@
  * cycles the hue (its value wraps at 1.0f) and stores the color
  * packed into the pool. Returns 0.
  */
-s32 StepNoisePool(NoisePool *pool, f32 dt) {
+s32 StepNoisePool(void *data, f32 dt) {
+    NoisePool *pool = data;
     NoiseParticle *particle;
     Actor *owner = pool->owner;
     s32 i;
@@ -236,7 +237,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocParticleTask(params->count, NULL, (ParticleTaskTickFn) StepNoisePool, NULL, 0x18);
+    pool = AllocParticleTask(params->count, NULL, StepNoisePool, NULL, 0x18);
     if (pool != NULL) {
         ((NoisePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
@@ -336,7 +337,8 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
  * emitter's position as its origin and a direction in the xy plane. Always
  * returns 0.
  */
-s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
+s32 UpdateRibbonPool(void *data, f32 dt) {
+    RibbonPool *pool = data;
     Actor *bounds = pool->bounds;
     RibbonParticle *particles = pool->particles;
     s32 spawn;
@@ -585,7 +587,7 @@ void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
     GXColor packed5;
     PsPair scale;
 
-    pool = AllocParticleTask(params->taskCount, NULL, (ParticleTaskTickFn) UpdateRibbonPool, NULL, 0x80);
+    pool = AllocParticleTask(params->taskCount, NULL, UpdateRibbonPool, NULL, 0x80);
     if (pool != NULL) {
         ((RibbonPool **) owner->particleTasks)[index] = pool;
         pool->bounds = owner;
@@ -704,7 +706,8 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
  * to their end values over the lifetime, an origin at the emitter and a
  * direction picked inside the spawn cone. Always returns 0.
  */
-s32 UpdateTrailPoolEmitter(TrailPool *pool, f32 dt) {
+s32 UpdateTrailPoolEmitter(void *data, f32 dt) {
+    TrailPool *pool = data;
     s32 spawn;
     s32 i;
     f32 owed;
@@ -850,7 +853,8 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
  * between two limits, and in mode 4 cycles the hue and stores the color
  * packed into the pool. Returns 0. Written like StepNoisePool.
  */
-s32 StepWavePool(WavePool *pool, f32 dt) {
+s32 StepWavePool(void *data, f32 dt) {
+    WavePool *pool = data;
     NoiseParticle *particle;
     Actor *owner = pool->owner;
     s32 i;
@@ -1049,7 +1053,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocParticleTask(params->count, NULL, (ParticleTaskTickFn) StepWavePool, NULL, 0x18);
+    pool = AllocParticleTask(params->count, NULL, StepWavePool, NULL, 0x18);
     if (pool != NULL) {
         ((WavePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
@@ -1169,7 +1173,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
         BuildRibbonPool(owner, index, params);
         break;
     case 3:
-        pool = AllocParticleTask(p->taskCount, NULL, (ParticleTaskTickFn) UpdateTrailPoolEmitter, NULL, 0x50);
+        pool = AllocParticleTask(p->taskCount, NULL, UpdateTrailPoolEmitter, NULL, 0x50);
         if (pool != NULL) {
             ((TrailPool **) owner->particleTasks)[index] = pool;
             pool->bounds = owner;

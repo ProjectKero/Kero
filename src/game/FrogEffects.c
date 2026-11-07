@@ -61,25 +61,25 @@ Actor *SpawnFrogEffectsNode(void) {
     ParticleEmitter *task;
 
     if (node != NULL) {
-        light = AllocParticleTask(0x20, NULL, (ParticleTaskTickFn) StepRipplePool, NULL, 0x50);
+        light = AllocParticleTask(0x20, NULL, StepRipplePool, NULL, 0x50);
         if (light != NULL) {
             InitRipplePool(light, node);
         }
         node->particleTasks[0] = light;
 
-        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickSplash, NULL, 0x70);
+        task = AllocParticleTask(0x80, NULL, TickSplash, NULL, 0x70);
         if (task != NULL) {
             InitSplashPool(task, node);
         }
         node->particleTasks[1] = task;
 
-        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickDustCloud, PullDustCloudParticles, 0x70);
+        task = AllocParticleTask(0x80, NULL, TickDustCloud, PullDustCloudParticles, 0x70);
         if (task != NULL) {
             InitDustCloudPool(task, node);
         }
         node->particleTasks[2] = task;
 
-        task = AllocParticleTask(0x40, NULL, (ParticleTaskTickFn) TickSmokePuffs, FadeSmokePuffTail, 0x70);
+        task = AllocParticleTask(0x40, NULL, TickSmokePuffs, FadeSmokePuffTail, 0x70);
         if (task != NULL) {
             InitSmokePuffPool(task, node);
         }
@@ -101,7 +101,8 @@ Actor *SpawnFrogEffectsNode(void) {
  * pool's bounds to hold the particle's box (x and z by the size, y by the
  * point alone). `liveCount` becomes how many were stepped. Returns 0.
  */
-s32 StepRipplePool(RipplePool *pool, f32 dt) {
+s32 StepRipplePool(void *data, f32 dt) {
+    RipplePool *pool = data;
     f32 zero;
     RippleParticle *p;
     s32 i;
@@ -374,7 +375,8 @@ static void InitSplashPool(ParticleEmitter *task, Actor *node) {
  * counts it down by `dt`; once it runs out, flags the task (bit 0x4) and
  * clamps the timer at 0. Always returns 1.
  */
-s32 TickSplash(ParticleEmitter *task, f32 dt) {
+s32 TickSplash(void *data, f32 dt) {
+    ParticleEmitter *task = data;
     f32 current = task->timer;
     f32 threshold = 0.0f;
 
@@ -570,7 +572,8 @@ static void InitDustCloudPool(ParticleEmitter *task, Actor *node) {
  * Idle tasks hold AllocParticleTask's identity matrix at +0xA0, so the followed
  * actor is only read while the countdown runs.
  */
-s32 TickDustCloud(ParticleEmitter *task, f32 dt) {
+s32 TickDustCloud(void *data, f32 dt) {
+    ParticleEmitter *task = data;
     f32 current = task->timer;
     f32 threshold = 0.0f;
     Actor *other;
@@ -748,7 +751,8 @@ s32 StartDustCloud(Actor *actor, f32 duration) {
  * Tick of the effects node's smoke puff task: like TickDustCloud, and while
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
  */
-s32 TickSmokePuffs(ParticleEmitter *task, f32 dt) {
+s32 TickSmokePuffs(void *data, f32 dt) {
+    ParticleEmitter *task = data;
     f32 current = task->timer;
     f32 threshold = 0.0f;
     Actor *other;

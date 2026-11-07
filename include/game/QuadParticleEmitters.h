@@ -14,12 +14,12 @@ struct QuadParticleTask;
 
 /* The emitter callback of the boxed ParticleEmitter the event handlers build with
  * AllocParticleTask (see UpdateParticleEmitter for the usual one). */
-s32 UpdateParticleBoxEmitter(struct ParticleEmitter *task, f32 dt);
+s32 UpdateParticleBoxEmitter(void *data, f32 dt);
 
 void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item);
 
 /* The emitter tick of a QuadParticleTask (see AllocParticleTask). */
-s32 UpdateQuadParticleEmitter(struct QuadParticleTask *task, f32 dt);
+s32 UpdateQuadParticleEmitter(void *data, f32 dt);
 
 /* Steps its particles; AllocParticleTask takes it as userData too. */
 s32 StepQuadParticles(struct QuadParticleTask *task, f32 dt);
@@ -30,7 +30,7 @@ s32 SetParticleQuadBlendState(void *ctx);
 
 /* The emitter callback of the delayed emitters the event handlers build
  * (steps the particles and starts new ones once `delay` has run out). */
-s32 UpdateDelayedEmitter(struct ParticleEmitter *emitter, f32 dt);
+s32 UpdateDelayedEmitter(void *data, f32 dt);
 
 /* Steps every live particle by `dt` seconds; returns how many were live. */
 s32 UpdateEmitterParticles(ParticleEmitter *emitter, struct TaskParticle *unused, f32 dt);

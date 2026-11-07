@@ -8,8 +8,8 @@
 #include "game/ParticleEmitter.h"
 #include "game/TextureCacheEntry.h"
 
-/* A task's per-frame callback. Each one takes its own task type, so it is
- * cast to this type where the task is allocated. */
+/* A task's per-frame callback. Tasks come in several layouts, so it takes
+ * the task as void * and each tick names it by its own type. */
 typedef s32 (*ParticleTaskTickFn)(void *task, f32 dt);
 
 void *AllocParticleTask(s32 count, void *initVec, ParticleTaskTickFn tick, ParticleHookFn hook, u32 stride);

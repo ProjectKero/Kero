@@ -18,6 +18,6 @@ s32 ShowGlowRingsAt(Vec *pos, f32 unused);
 void DrawGlowRings(SceneView *view, Actor *node, void *rawItem);
 void DrawFadingTube(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
 void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
-s32 TickFadeOutCountdown(struct ParticleEmitter *base, f32 delta);
+s32 TickFadeOutCountdown(void *data, f32 delta);
 
 #endif

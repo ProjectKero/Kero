@@ -680,7 +680,7 @@ void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, s32 *stack) {
     s32 idx3 = stack[-3];
     ParticleEmitter *task;
 
-    task = AllocParticleTask(stack[-2], &owner->pos, (ParticleTaskTickFn) UpdateDelayedEmitter, UpdateEmitterParticles, 0x70);
+    task = AllocParticleTask(stack[-2], &owner->pos, UpdateDelayedEmitter, UpdateEmitterParticles, 0x70);
     SetParticleTask(owner, idx3, &task->header);
 
     if (task != NULL) {
@@ -2024,7 +2024,7 @@ void OpSpawnQuadParticleTask(KeroFiber *record, s32 *stack) {
 
     if (actor != NULL) {
         f32 k2;
-        QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (ParticleHookFn) StepQuadParticles, 0x5C);
+        QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, UpdateQuadParticleEmitter, (ParticleHookFn) StepQuadParticles, 0x5C);
         SetParticleTask(base, index, &task->header);
 
         if (task != NULL) {
@@ -2119,7 +2119,7 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
 
     if (actor != NULL) {
         f32 k2;
-        QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (ParticleHookFn) StepQuadParticles, 0x5C);
+        QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, UpdateQuadParticleEmitter, (ParticleHookFn) StepQuadParticles, 0x5C);
         SetParticleTask(base, index, &task->header);
 
         if (task != NULL) {
@@ -2211,7 +2211,7 @@ void OpSetTaskCone(KeroFiber *dest, s32 *stack) {
 void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, s32 *stack) {
     Actor *base = (Actor *) stack[-4];
     s32 index = stack[-3];
-    ParticleEmitter *task = AllocParticleTask(stack[-2], &base->pos, (ParticleTaskTickFn) UpdateParticleBoxEmitter, NULL, 0x70);
+    ParticleEmitter *task = AllocParticleTask(stack[-2], &base->pos, UpdateParticleBoxEmitter, NULL, 0x70);
     Actor *src;
     SetParticleTask(base, index, &task->header);
 

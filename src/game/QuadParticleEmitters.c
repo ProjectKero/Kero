@@ -96,7 +96,8 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, TaskParticle *unused, f32 d
  * emitter's ranges and the rates that carry them to their end values over the
  * lifetime. Returns 0.
  */
-s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
+s32 UpdateDelayedEmitter(void *data, f32 dt) {
+    ParticleEmitter *emitter = data;
     s32 i;
     s32 spawn;
     Vec emitVel;
@@ -515,7 +516,8 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
  * at a random point of the way the emitter moved since last time (jittered by
  * `radius`) and a direction picked inside the spawn cone. Always returns 0.
  */
-s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
+s32 UpdateQuadParticleEmitter(void *data, f32 dt) {
+    QuadParticleTask *task = data;
     s32 spawn;
     s32 i;
     f32 owed;
@@ -727,7 +729,8 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
  * keeps the box's sides there), not along the way the emitter moved. Always
  * returns 0.
  */
-s32 UpdateParticleBoxEmitter(ParticleEmitter *task, f32 dt) {
+s32 UpdateParticleBoxEmitter(void *data, f32 dt) {
+    ParticleEmitter *task = data;
     s32 spawn;
     s32 i;
     f32 owed;

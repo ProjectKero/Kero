@@ -67,7 +67,7 @@ Actor *SpawnGlowRingNode(void) {
     Actor *node = AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
 
     if (node != NULL) {
-        ParticleEmitter *task = AllocParticleTask(0x40, NULL, (ParticleTaskTickFn) TickFadeOutCountdown, NULL, 0x70);
+        ParticleEmitter *task = AllocParticleTask(0x40, NULL, TickFadeOutCountdown, NULL, 0x70);
 
         if (task != NULL) {
             task->header.bounds = node;
@@ -280,7 +280,9 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
  * subtracts `delta` from it, clamping back up to the floor if it
  * undershoots. Always returns 0.
  */
-s32 TickFadeOutCountdown(ParticleEmitter *base, f32 delta) {
+s32 TickFadeOutCountdown(void *data, f32 delta) {
+    ParticleEmitter *base = data;
+
     if (base->timer > 0.0f) {
         base->timer -= delta;
         if (base->timer < 0.0f) {
