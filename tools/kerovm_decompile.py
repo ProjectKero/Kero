@@ -1245,7 +1245,7 @@ class Decompiler:
             text = name_code_refs(text, labels)
             if f.label in ai_users:
                 head, rest = text.split('\n', 1)
-                text = '/* CPU AI script for %s */\n%s\n%s' % (', '.join(c.replace('CHARACTER_', '') for c in ai_users[f.label]), head, rest)
+                text = '/* CPU AI script */\n%s\n%s' % (head, rest)
             out.write('\n' + text + '\n')
 
 

@@ -35,8 +35,7 @@ into C-like code:
   of the demo archive's skeleton.
 - A code index given to `SetCpuAiScript` (the CPU player's per-turn AI
   script), directly or through a local, prints as the function it starts.
-  Each such function is headed `/* CPU AI script for ... */`, listing the
-  characters the scripts pick it for (by start and aim zone, per character).
+  Each such function is headed `/* CPU AI script */`.
 - `local_N` are frame slots. `g_name` / `g[N]` are the scene's script
   globals (`KeroVM.globals`, refs of 0x1000 and up); the 16
   the stage AI uses are named (`SCRIPT_GLOBALS` in the tool). Native code

@@ -5046,7 +5046,7 @@ sub_0999F() {
     return;
 }
 
-/* CPU AI script for any character */
+/* CPU AI script */
 event_42(arg0, arg1) {
     var local_2, local_3;
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
@@ -5229,7 +5229,7 @@ event_44(arg0, arg1) {
     end;
 }
 
-/* CPU AI script for SLUGGY, PAN_PAN_1, TIPPI_2, LUNK_1, PEPE_PAPPY_PAPOO, WADDLELOT_1, KOSMO_1 */
+/* CPU AI script */
 event_45(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(100);
@@ -5291,7 +5291,7 @@ event_45(arg0, arg1) {
     end;
 }
 
-/* CPU AI script for SCOOTER, PICWICK, PAN_PAN_2, TIPPI_1, LUNK_1, LUNK_2, PAPPY, PEPE_PAPPY_PAPOO, WADDLELOT_1, WADDLELOT_2, SPARKY_WHOOSH_1, SPARKY_WHOOSH_2, KOSMO_1, KOSMO_2, KING_HIPPITY_HOP */
+/* CPU AI script */
 event_46(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(100);
@@ -5348,7 +5348,7 @@ event_46(arg0, arg1) {
     end;
 }
 
-/* CPU AI script for PICWICK, SPARKY_WHOOSH_2, GUMBAH_GOO, CAPTAIN_OINKA */
+/* CPU AI script */
 event_47(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(100);
@@ -5404,7 +5404,7 @@ event_47(arg0, arg1) {
     end;
 }
 
-/* CPU AI script for SLUGGY, PAN_PAN_1, PAN_PAN_2, TIPPI_1, TIPPI_2, LUNK_1, LUNK_2, PEPE_PAPPY_PAPOO, WADDLELOT_1, WADDLELOT_2, SPARKY_WHOOSH_1, SPARKY_WHOOSH_2, GUMBAH_GOO, CAPTAIN_OINKA */
+/* CPU AI script */
 event_48(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(100);
@@ -5526,7 +5526,7 @@ event_49(arg0, arg1) {
     end;
 }
 
-/* CPU AI script for PAN_PAN_1, TIPPI_2, PEPE_PAPPY_PAPOO, KOSMO_2 */
+/* CPU AI script */
 event_50(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(100);
@@ -5589,7 +5589,7 @@ event_50(arg0, arg1) {
     end;
 }
 
-/* CPU AI script for LUNK_1, SPARKY_WHOOSH_1, GUMBAH_GOO, CAPTAIN_OINKA */
+/* CPU AI script */
 event_51(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(100);
@@ -5706,7 +5706,7 @@ event_52(arg0, arg1) {
     end;
 }
 
-/* CPU AI script for PAN_PAN_1, TIPPI_2, WADDLELOT_1, WADDLELOT_2, KOSMO_1 */
+/* CPU AI script */
 event_53(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(0);
@@ -5825,7 +5825,7 @@ event_54(arg0, arg1) {
     end;
 }
 
-/* CPU AI script for PAN_PAN_2, LUNK_2, PEPE_PAPPY_PAPOO, KOSMO_1, KOSMO_2 */
+/* CPU AI script */
 event_55(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(100);
@@ -5944,7 +5944,7 @@ event_56(arg0, arg1) {
     end;
 }
 
-/* CPU AI script for PAN_PAN_1, TIPPI_1, TIPPI_2, PAPPY, KOSMO_1 */
+/* CPU AI script */
 event_57(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(0);
@@ -6062,7 +6062,7 @@ event_58(arg0, arg1) {
     end;
 }
 
-/* CPU AI script for SLUGGY, PAN_PAN_1, TIPPI_2, LUNK_1, PEPE_PAPPY_PAPOO, WADDLELOT_1, SPARKY_WHOOSH_2, KOSMO_1, GUMBAH_GOO */
+/* CPU AI script */
 event_59(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(100);
@@ -6181,7 +6181,7 @@ event_60(arg0, arg1) {
     end;
 }
 
-/* CPU AI script for PICWICK, WADDLELOT_2, KOSMO_2, CAPTAIN_OINKA */
+/* CPU AI script */
 event_61(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(100);
