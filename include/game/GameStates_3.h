@@ -4,11 +4,11 @@
 #include <dolphin/types.h>
 #include "game/Quads.h"
 
-/* A run of UV rects: `count` FloatUvUvCorners starting at `rects`. The
+/* A run of UV rects: `count` UvRect starting at `rects`. The
  * frolf HUD's banner states draw them (game/FrolfHud.c holds the
  * per-language lists next to the rect tables they point into). */
 typedef struct UvRectList {
-    FloatUvUvCorners *rects;
+    UvRect *rects;
     s32 count;
 } UvRectList;
 

@@ -91,7 +91,7 @@ u8 g_billboardQuadVertices[4][4] = {
 };
 
 
-GlyphUVRect g_billboardGlyphs[12] = {
+UvRect g_billboardGlyphs[12] = {
     {0x1000, 0x2924, 0x2000, 0x3DB6},
     {0, 0, 0x1000, 0x1492},
     {0x1000, 0, 0x2000, 0x1492},
@@ -159,7 +159,7 @@ static inline void BeginBillboardNumber(s32 texture) {
 }
 
 /* One glyph quad: the positions `quad` indexes, textured with `rect`. */
-static inline void DrawGlyphQuad(u8 *quad, GlyphUVRect *rect) {
+static inline void DrawGlyphQuad(u8 *quad, UvRect *rect) {
     GXPosition1x8(quad[0]);
     GXTexCoord2s16(rect->u0, rect->v0);
     GXPosition1x8(quad[1]);
@@ -666,7 +666,7 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
  * to 99) or three, from the level's positive or negative number texture.
  */
 void DrawBillboardNumber(BillboardNumber *number) {
-    GlyphUVRect *rects[4];
+    UvRect *rects[4];
     s16 value;
     s32 absValue;
     s32 i;
@@ -678,7 +678,7 @@ void DrawBillboardNumber(BillboardNumber *number) {
         GXSetArray(GX_VA_POS, g_billboardGlyphPositions, sizeof(Vec));
         GXBegin(GX_QUADS, GX_VTXFMT0, 8);
         for (i = 0; i < 2; i++) {
-            GlyphUVRect *rect = rects[i];
+            UvRect *rect = rects[i];
             u8 *quad = g_billboardQuadVertices[i * 2];
 
             DrawGlyphQuad(quad, rect);
@@ -705,7 +705,7 @@ void DrawBillboardNumber(BillboardNumber *number) {
         GXSetArray(GX_VA_POS, g_billboardTwoDigitPositions, sizeof(Vec));
         GXBegin(GX_QUADS, GX_VTXFMT0, 12);
         for (i = 0; i < 3; i++) {
-            GlyphUVRect *rect = rects[i];
+            UvRect *rect = rects[i];
             u8 *quad = g_billboardQuadVertices[i];
 
             DrawGlyphQuad(quad, rect);
@@ -728,7 +728,7 @@ void DrawBillboardNumber(BillboardNumber *number) {
     GXSetArray(GX_VA_POS, g_billboardThreeDigitPositions, sizeof(Vec));
     GXBegin(GX_QUADS, GX_VTXFMT0, 16);
     for (i = 0; i < 4; i++) {
-        GlyphUVRect *rect = rects[i];
+        UvRect *rect = rects[i];
         u8 *quad = g_billboardQuadVertices[i];
 
         DrawGlyphQuad(quad, rect);
@@ -749,7 +749,7 @@ void DrawBillboardNumber(BillboardNumber *number) {
  * that way.
  */
 void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
-    GlyphUVRect *rects[4];
+    UvRect *rects[4];
     s32 i;
 
     BindTexture(LEVEL_NUMBER_TEXTURE(0).boundIndex);
@@ -788,7 +788,7 @@ void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
         }
         GXBegin(GX_QUADS, GX_VTXFMT0, 12);
         for (i = 0; i < 3; i++) {
-            GlyphUVRect *rect = rects[i];
+            UvRect *rect = rects[i];
             u8 *quad = g_billboardQuadVertices[i];
 
             DrawGlyphQuad(quad, rect);
@@ -816,7 +816,7 @@ void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
     }
     GXBegin(GX_QUADS, GX_VTXFMT0, 16);
     for (i = 0; i < 4; i++) {
-        GlyphUVRect *rect = rects[i];
+        UvRect *rect = rects[i];
         u8 *quad = g_billboardQuadVertices[i];
 
         DrawGlyphQuad(quad, rect);

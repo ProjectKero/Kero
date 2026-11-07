@@ -33,18 +33,19 @@ typedef struct FloatRect {
     f32 x0, y0, x1, y1;
 } FloatRect;
 
-/* A 0x18-byte-stride quad record: f32 screen-space corners (x0,y0)-(x1,y1)
- * plus s16 texture UV corners (u0,v0)-(u1,v1) - the widget/UI system's own
- * float-precision sibling of TexturedRect (above) (which is all
- * s16, including position).
- */
-typedef struct FloatUvUvCorners {
+/* A rectangle in a texture: corners (u0,v0)-(u1,v1) as s16 texture
+ * coordinates with 14 fraction bits. */
+typedef struct UvRect {
     s16 u0, v0, u1, v1;
-} FloatUvUvCorners;
+} UvRect;
 
+/* A 0x18-byte-stride quad record: f32 screen-space corners (x0,y0)-(x1,y1)
+ * plus its texture rectangle - the widget/UI system's own float-precision
+ * sibling of TexturedRect (above) (which is all s16, including position).
+ */
 typedef struct FloatUvRect {
     f32 x0, y0, x1, y1;
-    FloatUvUvCorners uv;
+    UvRect uv;
 } FloatUvRect;
 
 void DrawFloatUvRectQuadOffsetXY(FloatUvRect *rect, f32 depth, f32 dx, f32 dy);

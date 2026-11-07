@@ -74,7 +74,7 @@ extern TexturedRect g_resultsAwardRect;
 extern TexturedRect g_resultsRects[16];
 
 /* The award icons' texture rectangles, indexed by scale record type minus 0xF. */
-extern FloatUvUvCorners g_resultsAwardUvs[6];
+extern UvRect g_resultsAwardUvs[6];
 
 s32 LoadResultsDemoArchive(ResultsScreenContext *ctx);
 
