@@ -9,12 +9,17 @@ const [dir, page, out, secs = '10'] = process.argv.slice(2);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.data': 'application/octet-stream' };
 const server = http.createServer((req, res) => {
   const p = path.join(dir, decodeURIComponent(req.url.split('?')[0]));
-  fs.readFile(p, (err, data) => {
-    if (err) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream',
-                         'Cross-Origin-Opener-Policy': 'same-origin',
-                         'Cross-Origin-Embedder-Policy': 'require-corp' });
-    res.end(data);
+  fs.stat(p, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404); res.end(); return; }
+    const headers = { 'Content-Type': types[path.extname(p)] || 'application/octet-stream', 'Accept-Ranges': 'bytes',
+                      'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' };
+    const m = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
+    let start = 0, end = st.size - 1, status = 200;
+    if (m) { start = +m[1]; end = m[2] ? Math.min(+m[2], end) : end; status = 206; headers['Content-Range'] = `bytes ${start}-${end}/${st.size}`; }
+    headers['Content-Length'] = end - start + 1;
+    res.writeHead(status, headers);
+    if (req.method === 'HEAD') { res.end(); return; }
+    fs.createReadStream(p, { start, end }).pipe(res);
   });
 }).listen(0, async () => {
   const port = server.address().port;

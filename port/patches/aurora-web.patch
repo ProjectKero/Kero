@@ -106,6 +106,21 @@ index 0806828..3deaea0 100644
  bool aurora_begin_frame() { return aurora::begin_frame(); }
  void aurora_end_frame() { aurora::end_frame(); }
  SDL_Window* aurora_get_window() { return aurora::window::get_sdl_window(); }
+diff --git a/lib/dolphin/card.cpp b/lib/dolphin/card.cpp
+index 24b537e..087fd99 100644
+--- a/lib/dolphin/card.cpp
++++ b/lib/dolphin/card.cpp
+@@ -784,6 +784,10 @@ s32 CARDSetStatus(const s32 chan, s32 fileNo, const CARDStat* stat) {
+   } else {
+     res = card->commit();
+   }
++  if (res == aurora::card::ECardResult::READY) {
++    // The SDK fills in the icon, banner and comment offsets of `stat` here.
++    CARDGetStatus(chan, fileNo, const_cast<CARDStat*>(stat));
++  }
+ 
+   return static_cast<s32>(res);
+ }
 diff --git a/lib/dolphin/gx/GXManage.cpp b/lib/dolphin/gx/GXManage.cpp
 index 895ba49..197ffad 100644
 --- a/lib/dolphin/gx/GXManage.cpp
