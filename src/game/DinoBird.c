@@ -31,6 +31,7 @@
 #include "game/ActorEvent.h"
 #include "game/macros.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
 
 u16 g_actorCode0DAttachPoints[3] = {0, 1, 2};
 
@@ -371,7 +372,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
  * @note Size: 0x330
  *
  * The Dino-Bird's waiting state. Once the owner's timer passes 0x834
- * ticks it starts carrying the rider (flag 2): the rider's animation 0x10, a
+ * ticks it starts carrying the rider (flag 2): the rider's FROG_ANIM_AWAY, a
  * sound whose voice is kept in `voice`, and event 2. When the owner sets
  * 0x80000000 it hands back the flag and rewinds the spline to its start (the
  * first two control points become the home position and the carrier's own),
@@ -389,14 +390,14 @@ s32 UpdateDinoBirdWaitState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
 
     if (!(ctx->flags & DINO_BIRD_FLAG_LIFTED) && owner->animTime > 0x834) {
         ctx->flags |= DINO_BIRD_FLAG_LIFTED;
-        SwitchAnimChannel(ctx->rider, 0x10);
+        SwitchAnimChannel(ctx->rider, FROG_ANIM_AWAY);
         ctx->voice = PlaySfx(SFX_DINO_BIRD_TAKE_OFF);
         carrier = ctx->carrier;
         StartActorEvent(carrier, DINO_BIRD_EVENT_TAKE_OFF);
     }
     if (owner->flags & MODEL_ANIM_DONE) {
         owner->flags &= ~MODEL_ANIM_HOLD;
-        owner->pendingAnim = 2;
+        owner->pendingAnim = DINO_BIRD_ANIM_HOLD_FLY;
         ctx->splineA.points[0].x = ctx->home.x;
         ctx->splineA.points[0].y = ctx->home.y;
         ctx->splineA.points[0].z = ctx->home.z;
@@ -448,7 +449,7 @@ static inline f32 GetCarrierSplineAParam(DinoBirdExtraData *ctx) {
  * The other state handler of the Dino-Bird: while it has a rider and
  * the course has a hazard event slot, it counts 2.0f seconds at a time
  * toward that event (run with the value 4). Past the segment after which the
- * ride is over (`lastSegment`) it switches the carrier to animation 3, sets
+ * ride is over (`lastSegment`) it switches the carrier to DINO_BIRD_ANIM_HOLD_FLY_FREE, sets
  * the owner's animSpeed to 1.0f and ends in state 5. Otherwise the spline time is
  * turned into a position as in UpdateDinoBirdState, the carrier is moved
  * there and turned along the move, and the rider (flag 2) is put on the
@@ -474,7 +475,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
     }
     t = GetCarrierSplineAParam(ctx);
     if (ctx->segment > ctx->lastSegment) {
-        SwitchAnimChannel(ctx->carrier, 3);
+        SwitchAnimChannel(ctx->carrier, DINO_BIRD_ANIM_HOLD_FLY_FREE);
         owner->animSpeed = 1.0f;
         owner->flags |= MODEL_ANIM_HOLD;
         ctx->state = DINO_BIRD_STATE_FINISH_ANIM;
@@ -537,7 +538,7 @@ s32 UpdateDinoBirdState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, Mod
     ctx->time += scene->frameDt;
     if (owner->flags & MODEL_ANIM_DONE) {
         owner->flags &= ~MODEL_ANIM_HOLD;
-        owner->pendingAnim = 2;
+        owner->pendingAnim = DINO_BIRD_ANIM_HOLD_FLY;
         ctx->state = DINO_BIRD_STATE_RETURN;
         return 1;
     }
@@ -603,7 +604,7 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
         ctx->rider = NULL;
         ctx->time = 0.0f;
         ctx->segment = 0;
-        SwitchAnimChannel(ctx->carrier, 0);
+        SwitchAnimChannel(ctx->carrier, DINO_BIRD_ANIM_FLY);
         ctx->state = DINO_BIRD_STATE_CATCH;
         StartActorEvent(ctx->carrier, DINO_BIRD_EVENT_RESET);
         ctx->eventTimer = 0.0f;
@@ -634,12 +635,12 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
  * looping spline; its extra data is the DinoBirdExtraData the state
  * handlers below work on. The carrier actor's animation clock is advanced
  * first. The state byte picks the handler: 0 UpdateDinoBirdCatchState;
- * 1 sets 0x50000000 on the carrier's owner flags, switches it to animation 1
+ * 1 sets 0x50000000 on the carrier's owner flags, switches it to DINO_BIRD_ANIM_AC
  * and goes to 2; 2 UpdateDinoBirdWaitState, then (if that ends its state) 3
  * UpdateDinoBirdRideState, then (if that ends) 5 UpdateDinoBirdState;
  * 6 moves the carrier back along the spline (two control points short of the
  * end), and on reaching the start lets go of the rider, resets the spline,
- * switches back to animation 0, runs event 0xA and goes to 0. While it holds a
+ * switches back to DINO_BIRD_ANIM_FLY, runs event 0xA and goes to 0. While it holds a
  * rider, each of its `parts` that is closer to the rider than 0.5f
  * plus its own scaled radius hits it (HitBonusBubble). The carrier's position is
  * kept as `prevPos`.
@@ -660,7 +661,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
         break;
     case DINO_BIRD_STATE_HOOK:
         owner->flags |= MODEL_ANIM_HOLD | MODEL_PIN_ROOT;
-        SwitchAnimChannel(ctx->carrier, 1);
+        SwitchAnimChannel(ctx->carrier, DINO_BIRD_ANIM_AC);
         ctx->state = DINO_BIRD_STATE_WAIT;
         break;
     case DINO_BIRD_STATE_WAIT:

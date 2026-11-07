@@ -13,7 +13,7 @@ typedef struct MovementKindParams {
                            * also the margin FindGroundReachFraction probes past the reach */
     u16 swimRippleFrame;   /* 0x0C: the swim stroke's first spark burst starts at this frame */
     u16 swimRippleFrame2;  /* 0x0E: and its second at this one */
-    u16 hopOutRippleFrame; /* 0x10: the hop out (anim 15) starts its spark burst at this frame */
+    u16 hopOutRippleFrame; /* 0x10: the hop out (FROG_ANIM_SWIM_UP) starts its spark burst at this frame */
     u16 hopOutLaunchFrame; /* 0x12: and launches the hop onto the ground at this one */
 } MovementKindParams;
 

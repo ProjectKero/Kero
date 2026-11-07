@@ -775,7 +775,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
         PlaceAimTurnChildActors(rec, frog, NULL);
         catapult->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_READY);
-        SwitchAnimChannel(frog, 0);
+        SwitchAnimChannel(frog, FROG_ANIM_STAND);
         if (rec->character == CHARACTER_PEPE_PAPPY_PAPOO) {
             SetModelShapeHidden(rec->parts[0], 5, FALSE);
             SetModelShapeHidden(rec->parts[1], 5, TRUE);
@@ -980,7 +980,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
                     childB->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                     SetMovementPose(childA, MOVEMENT_POSE_CATAPULT_READY);
-                    SwitchAnimChannel(childA, 0);
+                    SwitchAnimChannel(childA, FROG_ANIM_STAND);
                     if (rec2->character == CHARACTER_PEPE_PAPPY_PAPOO) {
                         SetModelShapeHidden(rec2->parts[0], 5, FALSE);
                         SetModelShapeHidden(rec2->parts[1], 5, TRUE);
@@ -2650,6 +2650,7 @@ s32 UpdateChampionFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 #include "game/FlyIntroCurve.h"
+#include "game/ModelAnim.h"
 
 /**
  * @note Address: 0x800085E0

@@ -30,6 +30,7 @@
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
 
 /**
  * @note Address: 0x80074248
@@ -153,7 +154,7 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
  * `lookAt` and put just past the player (by -6.927f along the way it faces,
  * raised by 7.327f), the ring worked out (the last of the three radii the player is
  * still inside, 0 if it is only inside the first) and its value taken from `ringValues`, the
- * visual's animation 1 and flag 0x40000000, event 1 and a sound. Otherwise a
+ * visual's FLYING_WHALE_ANIM_EAT and flag 0x40000000, event 1 and a sound. Otherwise a
  * sound timer counts to 10.0f seconds and plays a sound on a coin
  * flip. Returns 0 until a catch.
  */
@@ -193,7 +194,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, Actor *unused, FlyingWhaleExtraData *
                     ctx->ring = i;
                 }
                 ctx->ringValue = ctx->ringValues[ctx->ring];
-                SwitchAnimChannel(ctx->owner, 1);
+                SwitchAnimChannel(ctx->owner, FLYING_WHALE_ANIM_EAT);
                 ((ModelExtraData *) ctx->owner->extraData)->flags |= MODEL_ANIM_HOLD;
                 ctx->flags &= ~FLYING_WHALE_FLAG_PATH_A;
                 ctx->state = FLYING_WHALE_STATE_CATCH;
@@ -339,7 +340,7 @@ static inline void TickFlyingWhaleCatch(Scene *scene, Actor *actor, FlyingWhaleE
         extra->pathB[1] = extra->owner->pos;
         StartFlyingWhaleIndex(extra, 1);
         extra->flags |= FLYING_WHALE_FLAG_PATH_B;
-        ownerExtra->pendingAnim = 2;
+        ownerExtra->pendingAnim = FLYING_WHALE_ANIM_FLY;
         ownerExtra->flags &= ~MODEL_ANIM_HOLD;
         extra->state = FLYING_WHALE_STATE_CARRY;
     }
@@ -351,7 +352,7 @@ static inline void TickFlyingWhaleCarry(Scene *scene, Actor *actor, FlyingWhaleE
 
     player = GetCarriedPlayer(extra);
     if (extra->index >= extra->ringValue) {
-        GetOwnerModelData(extra)->pendingAnim = 3;
+        GetOwnerModelData(extra)->pendingAnim = FLYING_WHALE_ANIM_SPIT;
         extra->state = FLYING_WHALE_STATE_THROW;
     } else if (player != NULL && g_resolvedCourseHandle.courseEventId != 0) {
         f32 whole;
@@ -371,7 +372,7 @@ static inline void TickFlyingWhaleReset(Scene *scene, Actor *actor, FlyingWhaleE
     extra->state = FLYING_WHALE_STATE_WAITING;
     extra->flags = FLYING_WHALE_FLAG_PATH_A;
     ResetFlyingWhaleColliders(actor);
-    SwitchAnimChannel(extra->owner, 0);
+    SwitchAnimChannel(extra->owner, FLYING_WHALE_ANIM_STAND);
     GetOwnerModelData(extra)->flags &= ~MODEL_ANIM_HOLD;
 }
 
@@ -386,20 +387,20 @@ static inline s32 TickFlyingWhaleThrow(Scene *scene, Actor *actor, FlyingWhaleEx
     ownerExtra->flags |= MODEL_ANIM_HOLD;
     if (ownerExtra->flags & MODEL_ANIM_DONE) {
         if (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) {
-            ownerExtra->pendingAnim = 3;
+            ownerExtra->pendingAnim = FLYING_WHALE_ANIM_SPIT;
             ownerExtra->flags &= ~MODEL_ANIM_HOLD;
         } else {
             ownerExtra->flags |= MODEL_ANIM_HOLD;
             extra->state = FLYING_WHALE_STATE_THROWN;
-            ownerExtra->pendingAnim = 4;
+            ownerExtra->pendingAnim = FLYING_WHALE_ANIM_SPIT_FLY;
             return 1;
         }
     }
-    if ((extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) && ownerExtra->animIndex == 3 && ownerExtra->animTime >= 0x4EF) {
+    if ((extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) && ownerExtra->animIndex == FLYING_WHALE_ANIM_SPIT && ownerExtra->animTime >= 0x4EF) {
         Vec toward;
         f32 distance;
 
-        SwitchAnimChannel(player, 0x10);
+        SwitchAnimChannel(player, FROG_ANIM_AWAY);
         ComputeNormalizedDelta(&toward, &ownerExtra->prevPos, &extra->owner->pos);
         distance = OwnerDistanceFrom(extra, &ownerExtra->prevPos);
         LaunchFrogAlong(player, &extra->owner->rot[2], 0.5f * MTRandomFloat() + distance, -1.0f);

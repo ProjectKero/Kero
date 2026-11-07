@@ -49,6 +49,7 @@
 #include "game/SfxIds.h"
 #include "game/ModelExtraData.h"
 #include "game/MathConstants.h"
+#include "game/ModelAnim.h"
 
 GashaponState *g_gashaponState;
 
@@ -570,7 +571,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                     state->phase = GASHAPON_PHASE_IDLE;
                 }
             } else if (GASHAPON_ANIM_DONE(state)) {
-                SwitchAnimChannel(state->machine, 1);
+                SwitchAnimChannel(state->machine, GASHAPON_ANIM_SHAKE);
                 PlayUISound(SFX_GASHAPON_TILT);
             }
             break;
@@ -595,7 +596,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             if (state->timer > 0.0f) {
                 state->timer -= 0.033333335f;
             } else if (GASHAPON_ANIM_DONE(state)) {
-                SwitchAnimChannel(state->machine, 2);
+                SwitchAnimChannel(state->machine, GASHAPON_ANIM_AC);
                 state->timer = 0.16666667f;
                 state->phase = GASHAPON_PHASE_DROP;
             }

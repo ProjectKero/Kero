@@ -29,6 +29,7 @@
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
+#include "game/ModelAnim.h"
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 
@@ -284,7 +285,7 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
         extra->startBasis[0] = target->rot[0];
         extra->startBasis[1] = target->rot[1];
         extra->startBasis[2] = target->rot[2];
-        GrabFrog(mover, 0, 1);
+        GrabFrog(mover, FROG_ANIM_STAND, 1);
         extra->held = mover;
         mover->pos.y = target->pos.y;
         mover->rot[2].y = 0.0f;

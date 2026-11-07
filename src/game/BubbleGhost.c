@@ -45,6 +45,7 @@
 #include "game/StepTracker.h"
 #include "game/TimedEventLogSet.h"
 #include "game/MathConstants.h"
+#include "game/ModelAnim.h"
 
 TimedEventLogSet g_timedEventLogSet;
 StepTracker g_timedEventLog;
@@ -488,7 +489,7 @@ static inline s32 TickBubbleGhostIdle(Scene *scene, Actor *actor, BubbleGhostExt
         SetAnimationFramesRepeats(extra->child, 1);
         extra->state = BUBBLE_GHOST_STATE_LIFT;
         StartActorEvent(actor, BUBBLE_GHOST_EVENT_CATCH);
-        SwitchAnimChannel(player, 0x10);
+        SwitchAnimChannel(player, FROG_ANIM_AWAY);
         SetMovementPose(player, MOVEMENT_POSE_CARRIED);
         extra->grabPos = player->pos;
         extra->flags |= BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;

@@ -34,6 +34,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
 #include "game/MathConstants.h"
+#include "game/ModelAnim.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
@@ -158,7 +159,7 @@ void StartSnakePopUp(Scene *scene, Actor *actor, SnakeState *state) {
     target = state->target;
     player = GetLevelPlayer();
     targetExtra = target->extraData;
-    SwitchAnimChannel(target, 2);
+    SwitchAnimChannel(target, SNAKE_ANIM_ENTER);
     targetExtra->flags |= MODEL_ANIM_HOLD;
     target->flags &= ~ACTOR_FLAG_HIDDEN;
     PlaySfxAtPositionB(SFX_PIECE_BURST, &target->pos, 20.0f);
@@ -248,7 +249,7 @@ void TickSnakeAmbientWait(Scene *scene, Actor *actor, SnakeState *state) {
         FaceAwayFromCamera(scene, state->target);
         target->flags &= ~ACTOR_FLAG_HIDDEN;
         targetExtra->flags |= MODEL_ANIM_HOLD;
-        SwitchAnimChannel(target, 1);
+        SwitchAnimChannel(target, SNAKE_ANIM_AC_LOOP);
         SpawnGrassBurst(target, state->burstValue);
         return;
     }
@@ -275,7 +276,7 @@ void TickSnakeAmbientWait(Scene *scene, Actor *actor, SnakeState *state) {
     target->rot[2].z = dz;
     target->flags &= ~ACTOR_FLAG_HIDDEN;
     targetExtra->flags |= MODEL_ANIM_HOLD;
-    SwitchAnimChannel(target, 2);
+    SwitchAnimChannel(target, SNAKE_ANIM_ENTER);
     FindNearestNodeAndStoreResult(g_scene->courseMesh, &target->pos, &target->pos.y);
     state->state = SNAKE_PHASE_AMBIENT_EMERGE;
     SpawnGrassBurst(target, state->burstValue);
@@ -318,7 +319,7 @@ static inline void ReleaseSnakeCaptive(Actor **rec, SnakeState *st, Actor *playe
         player->rot[2].x = -dz;
         player->rot[2].y = 0.0f;
         player->rot[2].z = dx;
-        SwitchAnimChannel(player, 0x10);
+        SwitchAnimChannel(player, FROG_ANIM_AWAY);
         PlaySfxAtPositionB(SFX_SNAKE_BITE, &(*rec)->pos, 20.0f);
         st->sfxEmitter = NULL;
         st->escaped = 0U;
@@ -394,7 +395,7 @@ static inline void TickSnakeEmergeAnim(Scene *scene, Actor *actor, SnakeState *s
     obj = rec->extraData;
 
     if (obj->flags & MODEL_ANIM_DONE) {
-        SwitchAnimChannel(rec, 0);
+        SwitchAnimChannel(rec, SNAKE_ANIM_WALK);
         obj->flags &= ~MODEL_ANIM_HOLD;
         st->state = SNAKE_PHASE_CHASE;
         StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_CHASE);
@@ -414,7 +415,7 @@ static inline void TickSnakeRetreatAnim(Scene *scene, Actor *actor, SnakeState *
     GetAttachPointPositions(rec, 1, &idx, &pos, 0);
     player->pos = pos;
     if (((ModelExtraData *) rec->extraData)->flags & MODEL_ANIM_DONE) {
-        SwitchAnimChannel(rec, 6);
+        SwitchAnimChannel(rec, SNAKE_ANIM_IN);
         st->state = SNAKE_PHASE_RETREAT_WAIT;
         StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_RETREAT);
     }
@@ -459,9 +460,9 @@ static inline void TickSnakeAmbientWalk(Scene *scene, Actor *actor, SnakeState *
             *flags &= ~MODEL_ANIM_DONE;
             count = (st->counter = st->counter + 1);
             if (count < 3U) {
-                SwitchAnimChannel(rec, 0);
+                SwitchAnimChannel(rec, SNAKE_ANIM_WALK);
             } else {
-                SwitchAnimChannel(rec, 6);
+                SwitchAnimChannel(rec, SNAKE_ANIM_IN);
                 st->state = SNAKE_PHASE_AMBIENT_RETREAT;
             }
         }
@@ -521,7 +522,7 @@ static inline void TickSnakeChase(Scene *scene, Actor *actor, SnakeState *st) {
 
     if (dist <= 1.0f) {
         s32 *flags;
-        SwitchAnimChannel(rec, 3);
+        SwitchAnimChannel(rec, SNAKE_ANIM_HOLD);
         flags = rec->extraData;
         *flags |= MODEL_ANIM_HOLD;
         st->state = SNAKE_PHASE_BITE;
@@ -553,7 +554,7 @@ static inline void TickSnakeAmbientEmerge(Scene *scene, Actor *actor, SnakeState
     if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
         HideTargetAtHome(rec, st);
     } else if (obj->flags & MODEL_ANIM_DONE) {
-        SwitchAnimChannel(rec, 0);
+        SwitchAnimChannel(rec, SNAKE_ANIM_WALK);
         st->counter = 0U;
         st->state = SNAKE_PHASE_AMBIENT_WALK;
     }
@@ -624,7 +625,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             if (((ModelExtraData *) rec->extraData)->flags & MODEL_ANIM_DONE) {
                 st->sfxEmitter = SpawnSfxEmitterActor(SFX_SNAKE_HOLD, rec, 20.0f);
                 st->counter = 0U;
-                SwitchAnimChannel(rec, 4);
+                SwitchAnimChannel(rec, SNAKE_ANIM_HOLD_LOOP);
                 st->state = SNAKE_PHASE_HOLD;
                 StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_HOLD);
             }
@@ -658,11 +659,11 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                         ReleaseActor(g_scene->actorPool, st->sfxEmitter);
                         st->sfxEmitter = NULL;
                     }
-                    SwitchAnimChannel(rec, 5);
+                    SwitchAnimChannel(rec, SNAKE_ANIM_THROW);
                     st->state = SNAKE_PHASE_LAUNCH;
                     StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_LAUNCH);
                 } else {
-                    SwitchAnimChannel(rec, 4);
+                    SwitchAnimChannel(rec, SNAKE_ANIM_HOLD_LOOP);
                 }
             }
             break;

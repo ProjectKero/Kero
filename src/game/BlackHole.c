@@ -32,6 +32,7 @@
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
+#include "game/ModelAnim.h"
 
 PairedTimedEventLogs g_pairedTimedEventLogs;
 
@@ -441,7 +442,7 @@ s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * Links `mover` into the linked node's own extraData (+0x1c) and
  * caches `mover`'s position into +0x34/+0x38/+0x3c, then calls
- * SetMovementPose(mover, MOVEMENT_POSE_CARRIED) and SwitchAnimChannel(mover, 0x10).
+ * SetMovementPose(mover, MOVEMENT_POSE_CARRIED) and SwitchAnimChannel(mover, FROG_ANIM_AWAY).
  *
  * Computes 2 normalized direction vectors from the cached mover
  * position: one to the linked node's own +0x44 "other" actor's
@@ -478,7 +479,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
             linkedExtra->from = mover->pos;
 
             SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
-            SwitchAnimChannel(linkedExtra->object, 0x10);
+            SwitchAnimChannel(linkedExtra->object, FROG_ANIM_AWAY);
 
             other = linkedExtra->dest;
             SubVec(&delta1, &linkedExtra->from, &other->pos);

@@ -41,6 +41,7 @@
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
+#include "game/ModelAnim.h"
 
 /* Sets the alpha of a colour, writing the whole packed colour back. */
 static inline void SetGlowAlpha(GXColor *color, s32 alpha) {
@@ -233,11 +234,11 @@ static inline void TickUfoWaiting(Scene *scene, Actor *actor, UfoExtraData *extr
                     StartActorEvent(actor, UFO_EVENT_GRAB);
                     GrabFrog(player, -1, 1);
                     extra->held = player;
-                    creature->pendingAnim = 1;
+                    creature->pendingAnim = UFO_ALIEN_ANIM_STAND_CALL;
                 }
             }
         }
-        if (extra->held != NULL && creature->animIndex == 1) {
+        if (extra->held != NULL && creature->animIndex == UFO_ALIEN_ANIM_STAND_CALL) {
             StartActorEvent(actor, UFO_EVENT_GRABBED);
             creature->flags |= MODEL_ANIM_HOLD;
             extra->target = player->pos;
@@ -254,7 +255,7 @@ static inline void TickUfoGrabAnim(Scene *scene, Actor *actor, UfoExtraData *ext
     creature = extra->model->extraData;
 
     if (creature->flags & MODEL_ANIM_DONE) {
-        creature->pendingAnim = 2;
+        creature->pendingAnim = UFO_ALIEN_ANIM_CALL;
         creature->flags &= ~MODEL_ANIM_HOLD;
         extra->timer = 0.0f;
         extra->state = UFO_STATE_BEAM_DELAY;
@@ -292,7 +293,7 @@ static inline void TickUfoBeamOn(Scene *scene, Actor *actor, UfoExtraData *extra
         extra->timer = 0.0f;
         extra->state = UFO_STATE_PULL;
         extra->holdSfx = SpawnSfxEmitterActor(SFX_UFO_HOLD, extra->dome, 30.0f);
-        SwitchAnimChannel(held, 0x10);
+        SwitchAnimChannel(held, FROG_ANIM_AWAY);
         AxisAngleToMtx44(mtx, &held->rot[0], DEG_TO_RAD(40.0f));
         RotateVectors(mtx, &held->rot[0], &held->rot[0], 3);
     }
@@ -331,7 +332,7 @@ static inline void TickUfoPull(Scene *scene, Actor *actor, UfoExtraData *extra) 
 static inline void TickUfoReleaseDelay(Scene *scene, Actor *actor, UfoExtraData *extra) {
     extra->timer += scene->frameDt;
     if (extra->timer >= 1.5f) {
-        ((ModelExtraData *) extra->model->extraData)->pendingAnim = 3;
+        ((ModelExtraData *) extra->model->extraData)->pendingAnim = UFO_ALIEN_ANIM_CALL_STAND;
         extra->timer = 0.0f;
         extra->state = UFO_STATE_LAUNCH;
     }
@@ -343,7 +344,7 @@ static inline void TickUfoLaunch(Scene *scene, Actor *actor, UfoExtraData *extra
 
     creature = extra->model->extraData;
 
-    if (creature->animIndex == 3) {
+    if (creature->animIndex == UFO_ALIEN_ANIM_CALL_STAND) {
         creature->flags |= MODEL_ANIM_HOLD;
         if (creature->flags & MODEL_ANIM_DONE) {
             MotionSweep *walkerMtx;
@@ -380,7 +381,7 @@ static inline void TickUfoBlowupStart(Scene *scene, Actor *actor, UfoExtraData *
 
     creature = extra->model->extraData;
 
-    if (creature->animIndex == 4) {
+    if (creature->animIndex == UFO_ALIEN_ANIM_STAND_BAD) {
         creature->flags |= MODEL_ANIM_HOLD;
         extra->state = UFO_STATE_BLOWUP_ANIM;
     }
@@ -395,7 +396,7 @@ static inline void TickUfoBlowupAnim(Scene *scene, Actor *actor, UfoExtraData *e
     if (creature->flags & MODEL_ANIM_DONE) {
         extra->timer = 0.0f;
         creature->flags &= ~MODEL_ANIM_HOLD;
-        creature->pendingAnim = 5;
+        creature->pendingAnim = UFO_ALIEN_ANIM_BAD;
         extra->state = UFO_STATE_BLOWN_UP;
         StartActorEvent(actor, UFO_EVENT_BLOWUP_DONE);
     }
@@ -434,7 +435,7 @@ static inline void TickUfoReset(Scene *scene, Actor *actor, UfoExtraData *extra)
     extra->flags = 0;
     extra->state = UFO_STATE_WAITING;
     creature->flags &= ~MODEL_ANIM_HOLD;
-    SwitchAnimChannel(extra->model, 0);
+    SwitchAnimChannel(extra->model, UFO_ALIEN_ANIM_STAND);
 }
 
 /**
@@ -443,7 +444,7 @@ static inline void TickUfoReset(Scene *scene, Actor *actor, UfoExtraData *extra)
  *
  * Per-frame update of the UFO (code 0x28). In state 0 it waits until the
  * player is walking within two units of `home`, then takes hold of it
- * (event 0) and starts its model's animation 1. When that has played (event 1) the
+ * (event 0) and starts its alien's UFO_ALIEN_ANIM_STAND_CALL. When that has played (event 1) the
  * state steps on through 1-11 as animations end or `timer` runs out: it
  * pulls the held player to `target` (4), launches it at a random angle by
  * LaunchFrog (6), and goes back to waiting (10, 11). States 7-9
@@ -505,7 +506,7 @@ void TickUfo(Scene *scene, Actor *actor) {
  * A frog touches the UFO (the dome, code 0x28, or the saucer, code 0x2C,
  * which points at the dome). The first touch rewinds the frog (snapshot 10)
  * and runs the UFO's UFO_EVENT_FIRST_TOUCH. After that, a frog that may land on it, while
- * the UFO is idle, blows it up: the UFO's model plays anim 4, both parts are
+ * the UFO is idle, blows it up: the alien plays UFO_ALIEN_ANIM_STAND_BAD, both parts are
  * hidden, the frog takes pose 8, the UFO's UFO_EVENT_BLOWN_UP runs, its sound emitter
  * and front effect are released and a sound plays. Returns whether it blew
  * up. For any other subtype the UFO is read from an unset local.
@@ -538,7 +539,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
         Actor *part;
 
         extra->flags = flags | 1;
-        buttonExtra->pendingAnim = 4;
+        buttonExtra->pendingAnim = UFO_ALIEN_ANIM_STAND_BAD;
         extra->state = UFO_STATE_BLOWUP_START;
         extra->dome->flags &= ~ACTOR_FLAG_SOLID;
         extra->saucer->flags &= ~ACTOR_FLAG_SOLID;

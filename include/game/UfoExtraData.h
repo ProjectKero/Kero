@@ -54,7 +54,7 @@ typedef struct UfoExtraData {
     s16 launchYaw;           /* 0x22: degrees; -1 until picked at random */
     f32 timer;               /* 0x24: seconds in the current state */
     f32 spin;                /* 0x28: radians, turned about the vertical by 1.05 a second */
-    struct Actor *model;     /* 0x2C: the animated creature; HitUfo starts its anim 4 */
+    struct Actor *model;     /* 0x2C: the animated creature; HitUfo starts its UFO_ALIEN_ANIM_STAND_BAD */
     struct Actor *dome;     /* 0x30: this actor; it and the saucer are hidden when it blows up */
     struct Actor *saucer;     /* 0x34 */
     struct Actor *beam;      /* 0x38: the optional third part, its beam (code 0x3D, TickUfoBeam) */

@@ -12,7 +12,7 @@ typedef enum MammothEventState {
     MAMMOTH_EVENT_STATE_WAITING = 0,       /* waits for a resting player to come near */
     MAMMOTH_EVENT_STATE_WAITING_AGAIN = 1, /* like WAITING, but a player that leaves sends it back to WAITING */
     MAMMOTH_EVENT_STATE_GRABBED = 2,       /* the player is held; sound and MAMMOTH_EVENT_MSG_ANIM_START */
-    MAMMOTH_EVENT_STATE_ANIM_START = 3,    /* switches the owner to animation 1 */
+    MAMMOTH_EVENT_STATE_ANIM_START = 3,    /* switches the owner to MAMMOTH_ANIM_AC */
     MAMMOTH_EVENT_STATE_ANIM_1 = 4,        /* until tick 0x3E8 (a sound at 0x14A) */
     MAMMOTH_EVENT_STATE_ANIM_2 = 5,        /* until tick 0x7D0 */
     MAMMOTH_EVENT_STATE_ANIM_3 = 6,        /* until tick 0xBB8 */

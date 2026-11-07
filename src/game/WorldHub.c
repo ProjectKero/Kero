@@ -780,7 +780,7 @@ static inline void StepPosedModelIdle(WorldHubState *state, f32 dt) {
             state->posed.timer = 0.0f;
             state->posed.threshold = (1e+01f * MTRandomFloat()) + 1e+01f;
             state->posed.phase = WORLD_HUB_IDLE_PHASE_WAIT;
-            pose->pendingAnim = 0;
+            pose->pendingAnim = HUB_SLUGGY_ANIM_STAND;
         }
         break;
     }

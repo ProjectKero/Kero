@@ -28,6 +28,7 @@
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
+#include "game/ModelAnim.h"
 
 f32 g_launchPadPitchScale = 15.0f;
 f32 g_launchPadAimEaseRange = 2.5f;
@@ -155,7 +156,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
                     }
                     SetMovementPose(player, MOVEMENT_POSE_CARRIED);
                     ctx->held = player;
-                    SeekAnimChannel(player, 4, 0x2D4);
+                    SeekAnimChannel(player, FROG_ANIM_JUMP, 0x2D4);
                     pitchDeg = ctx->pitch;
                     yawDeg = ctx->yaw;
                     RotXToMtx44(pitch.m, DEG_TO_RAD(-pitchDeg));

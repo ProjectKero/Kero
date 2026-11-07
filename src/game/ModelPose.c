@@ -23,7 +23,8 @@
 #include "game/SfxIds.h"
 
 /*
- * Posed render slots: a hub character's current pose picks its animation.
+ * Posed render slots (Sluggy in the world hub): the current pose picks its
+ * animation (HubSluggyAnim).
  * Pose 0 is the plain idle loop, 6-9 play an idle variation a random
  * number of loops before returning to it, 10 and 11 hold a one-shot
  * animation (11 then drops back to pose 0).
@@ -349,29 +350,29 @@ void SetActorPose(Actor *actor, s32 pose) {
     extra->flags |= MODEL_POSE_SET;
     switch (pose) {
     case 0:
-        extra->pendingAnim = 0;
+        extra->pendingAnim = HUB_SLUGGY_ANIM_STAND;
         break;
     case 6:
-        extra->pendingAnim = 8;
+        extra->pendingAnim = HUB_SLUGGY_ANIM_UP_DOWN;
         extra->poseRepeats = (MTRandomSmall() & 7) + 4;
         break;
     case 7:
-        extra->pendingAnim = 9;
+        extra->pendingAnim = HUB_SLUGGY_ANIM_TUME;
         break;
     case 8:
-        extra->pendingAnim = 10;
+        extra->pendingAnim = HUB_SLUGGY_ANIM_BORED_IN;
         extra->poseRepeats = (MTRandomSmall() & 0xF) + 4;
         break;
     case 9:
-        extra->pendingAnim = 13;
+        extra->pendingAnim = HUB_SLUGGY_ANIM_ANNOYED_IN;
         extra->poseRepeats = (MTRandomSmall() & 0xF) + 4;
         break;
     case 10:
-        anim = 0x10;
+        anim = HUB_SLUGGY_ANIM_DODGE;
         extra->flags |= MODEL_ANIM_HOLD;
         break;
     case 11:
-        anim = 0x11;
+        anim = HUB_SLUGGY_ANIM_DODGE_RETURN;
         extra->flags |= MODEL_ANIM_HOLD;
         break;
     }
@@ -384,53 +385,54 @@ void SetActorPose(Actor *actor, s32 pose) {
  * @note Address: 0x80047750
  * @note Size: 0x19C
  *
- * Idle poses 6-9: each idle variation (animations 8-15) runs its
- * start, loops `poseRepeats` times and ends, then the slot returns to the
- * plain idle loop (animation 0, pose 0).
+ * Idle poses 6-9: Sluggy's idle variations. Up-down loops `poseRepeats`
+ * times; tume plays once; bored and annoyed each play their start, loop
+ * `poseRepeats` times and end. Then the slot returns to the plain idle
+ * loop (HUB_SLUGGY_ANIM_STAND, pose 0).
  */
 void UpdatePoseIdleLoops(Actor *actor, ModelExtraData *extra, f32 dt) {
     if (extra->pendingAnim == -1) {
         switch (extra->animIndex) {
-        case 8:
+        case HUB_SLUGGY_ANIM_UP_DOWN:
             if (AnimEndsThisFrame(extra, dt)) {
                 extra->poseRepeats--;
                 if (extra->poseRepeats == 0) {
-                    extra->pendingAnim = 0;
+                    extra->pendingAnim = HUB_SLUGGY_ANIM_STAND;
                 }
             }
             break;
-        case 9:
-            extra->pendingAnim = 0;
+        case HUB_SLUGGY_ANIM_TUME:
+            extra->pendingAnim = HUB_SLUGGY_ANIM_STAND;
             break;
-        case 10:
-            extra->pendingAnim = 11;
+        case HUB_SLUGGY_ANIM_BORED_IN:
+            extra->pendingAnim = HUB_SLUGGY_ANIM_BORED;
             break;
-        case 11:
+        case HUB_SLUGGY_ANIM_BORED:
             if (AnimEndsThisFrame(extra, dt)) {
                 extra->poseRepeats--;
                 if (extra->poseRepeats == 0) {
-                    extra->pendingAnim = 12;
+                    extra->pendingAnim = HUB_SLUGGY_ANIM_BORED_OUT;
                 }
             }
             break;
-        case 12:
-            extra->pendingAnim = 0;
+        case HUB_SLUGGY_ANIM_BORED_OUT:
+            extra->pendingAnim = HUB_SLUGGY_ANIM_STAND;
             break;
-        case 13:
-            extra->pendingAnim = 14;
+        case HUB_SLUGGY_ANIM_ANNOYED_IN:
+            extra->pendingAnim = HUB_SLUGGY_ANIM_ANNOYED;
             break;
-        case 14:
+        case HUB_SLUGGY_ANIM_ANNOYED:
             if (AnimEndsThisFrame(extra, dt)) {
                 extra->poseRepeats--;
                 if (extra->poseRepeats == 0) {
-                    extra->pendingAnim = 15;
+                    extra->pendingAnim = HUB_SLUGGY_ANIM_ANNOYED_OUT;
                 }
             }
             break;
-        case 15:
-            extra->pendingAnim = 0;
+        case HUB_SLUGGY_ANIM_ANNOYED_OUT:
+            extra->pendingAnim = HUB_SLUGGY_ANIM_STAND;
             break;
-        case 0:
+        case HUB_SLUGGY_ANIM_STAND:
             extra->flags |= MODEL_POSE_SET;
             extra->pose = 0;
             break;

@@ -34,6 +34,7 @@
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
+#include "game/ModelAnim.h"
 
 /* The attach points a held rider is carried between. */
 u16 kRiderAttachPoints[2] = {0, 1};
@@ -135,9 +136,9 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
         Actor *player;
         Actor *partner;
 
-        ownerExtra->pendingAnim = 2;
+        ownerExtra->pendingAnim = SALAMANDER_ANIM_SWIM;
         state->flags |= SALAMANDER_FLAG_CARRYING;
-        SwitchAnimChannel(rider, 0);
+        SwitchAnimChannel(rider, FROG_ANIM_STAND);
         SetMovementPose(rider, MOVEMENT_POSE_CARRIED);
         level = g_levelData;
         player = level->player;
@@ -187,7 +188,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
     if (fabsf(ownerExtra->rootDelta.y) > 1e-07f) {
         ScaleAddVec(&owner->pos, &owner->rot[2], ownerExtra->rootDelta.y * state->stride, &owner->pos);
     }
-    if (ownerExtra->animIndex == 2) {
+    if (ownerExtra->animIndex == SALAMANDER_ANIM_SWIM) {
         StartActorEvent(state->owner, SALAMANDER_EVENT_WALK);
         ownerExtra->flags &= ~MODEL_ANIM_HOLD;
         state->timer = 0.0f;
@@ -307,9 +308,9 @@ static inline f32 GroundHitHeight(GroundProbe *probe) {
     return 0.0f;
 }
 
-/* Starts the carry (SALAMANDER_STATE_CARRY), the body on its animation channel 3. */
+/* Starts the carry (SALAMANDER_STATE_CARRY), the body eating (SALAMANDER_ANIM_EAT). */
 static inline void StartSalamanderCarry(SalamanderExtraData *state) {
-    SwitchAnimChannel(GetSalamanderBody(state), 3);
+    SwitchAnimChannel(GetSalamanderBody(state), SALAMANDER_ANIM_EAT);
     state->timer = 0.0f;
     state->state = SALAMANDER_STATE_CARRY;
 }
@@ -350,12 +351,12 @@ static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state) {
     Vec heading;
 
     if (SquareDistXZ(&state->target, &body->pos) <= 2.4837759f) {
-        bodyExtra->pendingAnim = 4;
+        bodyExtra->pendingAnim = SALAMANDER_ANIM_SPIT;
     }
     ComputeNormalizedDelta(&dir, &body->pos, &state->target);
     SteerHeadingToward(&heading, body, &dir, scene->frameDt);
     FaceBasisAlong(body->rot, &heading);
-    if (bodyExtra->animIndex == 4) {
+    if (bodyExtra->animIndex == SALAMANDER_ANIM_SPIT) {
         if (state->sfxEmitter != NULL) {
             ReleaseActor(g_scene->actorPool, state->sfxEmitter);
             state->sfxEmitter = NULL;
@@ -367,7 +368,7 @@ static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state) {
 /* Puts the body back at its home position, idle, facing the home direction. */
 static inline void PutSalamanderBodyHome(SalamanderExtraData *state) {
     GetSalamanderBody(state)->pos = state->home;
-    SwitchAnimChannel(GetSalamanderBody(state), 0);
+    SwitchAnimChannel(GetSalamanderBody(state), SALAMANDER_ANIM_STAND);
     FaceBasisAlong(GetSalamanderBody(state)->rot, &state->homeForward);
 }
 

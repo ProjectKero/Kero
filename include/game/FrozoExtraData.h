@@ -11,7 +11,7 @@ struct Actor;
  * swings it and lets it go. */
 typedef enum FrozoState {
     FROZO_STATE_IDLE = 0,             /* waits for a standing frog; with no player, starts an idle animation after 8 seconds */
-    FROZO_STATE_RESET = 1,            /* back to animation 0 with the model solid, then IDLE */
+    FROZO_STATE_RESET = 1,            /* back to FROZO_ANIM_STAND with the model solid, then IDLE */
     FROZO_STATE_GRAB_ANIM = 2,        /* the grab animation plays; at its end FROZO_EVENT_SWING */
     FROZO_STATE_SWING = 3,            /* TickFrozoSwing */
     FROZO_STATE_WAIT_PLAYER_GONE = 4, /* then RESET */

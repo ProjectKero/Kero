@@ -30,6 +30,7 @@
 #include "game/MotionSweep.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
 #include "dolphin/mtx.h"
 
 /* The orbit ring's tuning: [0] the angle it turns at, per second, [1] the
@@ -698,7 +699,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             mover->rot[1] = g_unitAxes[1];
             CrossVec(&mover->rot[1], &mover->rot[2], &mover->rot[0]);
             NormalizeVec3(&mover->rot[0]);
-            GrabFrog(mover, 0, 1);
+            GrabFrog(mover, FROG_ANIM_STAND, 1);
             ring->held = mover;
             for (i = 0; i < 6 && closeToRing == 0; i++) {
                 if (SquareDistXZ(&ring->ring[i]->pos, &mover->pos) < 1.44f) {
