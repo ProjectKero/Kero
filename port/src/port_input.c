@@ -64,9 +64,8 @@ static void ReadKeyboard(PADStatus *pad) {
     stickY = (keys[SDL_SCANCODE_UP] ? 100 : 0) - (keys[SDL_SCANCODE_DOWN] ? 100 : 0);
     substickX = (keys[SDL_SCANCODE_L] ? 100 : 0) - (keys[SDL_SCANCODE_J] ? 100 : 0);
     substickY = (keys[SDL_SCANCODE_I] ? 100 : 0) - (keys[SDL_SCANCODE_K] ? 100 : 0);
-    if (buttons == 0 && stickX == 0 && stickY == 0 && substickX == 0 && substickY == 0) {
-        return;
-    }
+    /* The keyboard is always plugged in, so with no gamepad on port 1 it is
+     * an idle controller there, not a missing one. */
     if (pad->err == PAD_ERR_NO_CONTROLLER) {
         memset(pad, 0, sizeof(*pad));
     }
