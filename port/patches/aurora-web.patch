@@ -644,3 +644,54 @@ index 97f886f..f78ee14 100644
    }
    g_queue = g_device.GetQueue();
  
+diff --git a/lib/webgpu/surface_emscripten.cpp b/lib/webgpu/surface_emscripten.cpp
+new file mode 100644
+index 0000000..1479b17
+--- /dev/null
++++ b/lib/webgpu/surface_emscripten.cpp
+@@ -0,0 +1,30 @@
++// Browser surfaces: everything renders to the page's #canvas element.
++#ifdef __EMSCRIPTEN__
++#include <aurora/webgpu.hpp>
++#include <webgpu/webgpu_cpp.h>
++
++#include "../dawn/BackendBinding.hpp"
++
++namespace aurora::webgpu {
++static wgpu::Surface create_canvas_surface(const wgpu::Instance& instance, const char* label) {
++  if (!instance) {
++    return nullptr;
++  }
++  wgpu::EmscriptenSurfaceSourceCanvasHTMLSelector canvas{};
++  canvas.selector = "#canvas";
++  wgpu::SurfaceDescriptor desc{
++      .nextInChain = &canvas,
++      .label = label,
++  };
++  return instance.CreateSurface(&desc);
++}
++
++wgpu::Surface create_window_surface(const wgpu::Instance& instance, SDL_Window* /*window*/, const char* label) {
++  return create_canvas_surface(instance, label);
++}
++
++wgpu::Surface create_surface(const wgpu::Instance& instance, const AuroraSurfaceDesc& /*desc*/, const char* label) {
++  return create_canvas_surface(instance, label);
++}
++} // namespace aurora::webgpu
++#endif
+diff --git a/lib/window.cpp b/lib/window.cpp
+index 8ff7027..f6325de 100644
+--- a/lib/window.cpp
++++ b/lib/window.cpp
+@@ -363,6 +363,10 @@ bool create_window(AuroraBackend backend) {
+   flags |= SDL_WINDOW_FULLSCREEN;
+ #else
+   flags |= SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE;
++#ifdef __EMSCRIPTEN__
++  // The canvas follows the browser window.
++  flags |= SDL_WINDOW_FILL_DOCUMENT;
++#endif
+   if (g_config.startFullscreen) {
+     flags |= SDL_WINDOW_FULLSCREEN;
+   }

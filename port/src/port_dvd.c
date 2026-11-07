@@ -4,6 +4,7 @@
  * next time a thread blocks, like a drive interrupt arriving later. Disc
  * audio streaming is accepted and plays nothing yet. */
 #include <dolphin/dvd.h>
+#include <emscripten.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -26,6 +27,26 @@ int DVDSetAutoFatalMessaging(BOOL enable) {
     return 0;
 }
 
+/* Files left out of the page's bundle (the movies) are fetched from the
+ * server next to the page, at disc/files/<name>, the first time they are
+ * opened, and kept in the file system. */
+EM_ASYNC_JS(int, PortFetchDiscFile, (const char *name, const char *path), {
+    const url = 'disc/files/' + UTF8ToString(name);
+    const target = UTF8ToString(path);
+    try {
+        const response = await fetch(url);
+        if (!response.ok) {
+            return 0;
+        }
+        const data = new Uint8Array(await response.arrayBuffer());
+        FS.mkdirTree(target.substring(0, target.lastIndexOf('/')));
+        FS.writeFile(target, data);
+        return 1;
+    } catch (e) {
+        return 0;
+    }
+});
+
 BOOL DVDOpen(const char *fileName, DVDFileInfo *fileInfo) {
     char path[256];
     FILE *f;
@@ -35,6 +56,9 @@ BOOL DVDOpen(const char *fileName, DVDFileInfo *fileInfo) {
     }
     snprintf(path, sizeof(path), DISC_ROOT "/%s", fileName);
     f = fopen(path, "rb");
+    if (f == NULL && PortFetchDiscFile(fileName, path)) {
+        f = fopen(path, "rb");
+    }
     if (f == NULL) {
         PortLog("DVDOpen: %s not found", path);
         return FALSE;
