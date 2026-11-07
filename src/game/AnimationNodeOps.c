@@ -100,8 +100,9 @@ void SetColorKeyframeFlags(Actor *ctx, s32 flags) {
  * @note Address: 0x80032D94
  * @note Size: 0x20
  *
- * Empties the color keyframes of animation node `ctx` (kind 16): no colors,
- * the timer at 0 and the draw count cleared.
+ * Empties the color keyframes of animation node `ctx`
+ * (ANIMATION_KIND_KEYFRAME_TIMER): no colors, the timer at 0 and the draw count
+ * cleared.
  */
 void ResetColorKeyframes(Actor *ctx) {
     AnimationColorKeys *keys = &((AnimationNodeState *) ctx->extraData)->u.colorKeys;
@@ -141,13 +142,13 @@ void AppendColorKeyframe(Actor *actor, u32 color, f32 duration) {
  * @note Address: 0x80032CA0
  * @note Size: 0xA0
  *
- * Steps the texture-keyframe motion (kind 17): unless bit 0 of its flags
- * pauses it, adds `dt` seconds to the timer and moves the key index
- * forward while the timer is past the current key's threshold, wrapping to
- * key 0 with the timer reset once the last key is passed. Either way the
- * current key's item texture and texture id are copied out and the changed
- * flag cleared. One of the case bodies UpdateAnimationNode dispatches to (see
- * UpdateYawSpinAnimation); `actor` is unused.
+ * Steps the texture-keyframe motion (ANIMATION_KIND_TEXTURE_KEYFRAMES): unless
+ * bit 0 of its flags pauses it, adds `dt` seconds to the timer and moves the
+ * key index forward while the timer is past the current key's threshold,
+ * wrapping to key 0 with the timer reset once the last key is passed. Either
+ * way the current key's item texture and texture id are copied out and the
+ * changed flag cleared. One of the case bodies UpdateAnimationNode dispatches
+ * to (see UpdateYawSpinAnimation); `actor` is unused.
  */
 void StepTextureKeyframeAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
     AnimationKeyframes *keys = &motion->u.keys;
@@ -173,8 +174,9 @@ void StepTextureKeyframeAnimation(Actor *actor, AnimationNodeState *motion, f32 
  * @note Address: 0x80032C58
  * @note Size: 0x48
  *
- * Sets `flags` on the actor's texture keyframes (kind 17). Setting bit 0
- * (pause) also rewinds them to their first key.
+ * Sets `flags` on the actor's texture keyframes
+ * (ANIMATION_KIND_TEXTURE_KEYFRAMES). Setting bit 0 (pause) also rewinds them
+ * to their first key.
  */
 void SetTextureKeyframeFlags(Actor *actor, s32 flags) {
     AnimationKeyframes *keys = &((AnimationNodeState *) actor->extraData)->u.keys;
@@ -202,11 +204,11 @@ void ResetTextureKeyframes(Actor *actor) {
  * @note Address: 0x80032B50
  * @note Size: 0xE4
  *
- * Adds a key to the texture keyframes (kind 17) of the animation node `node`:
- * the texture id of primitive `primitiveIndex` of shape `shapeIndex`, and
- * its first draw item's texture, held for `duration` seconds. If the shape
- * has no such primitive only the duration is added and the returned id is
- * uninitialized.
+ * Adds a key to the texture keyframes (ANIMATION_KIND_TEXTURE_KEYFRAMES) of the
+ * animation node `node`: the texture id of primitive `primitiveIndex` of shape
+ * `shapeIndex`, and its first draw item's texture, held for `duration` seconds.
+ * If the shape has no such primitive only the duration is added and the
+ * returned id is uninitialized.
  */
 u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primitiveIndex) {
     s32 i = 0;
@@ -255,8 +257,9 @@ void SetYawSpinRate(Actor *actor, f32 degrees) {
  * @note Address: 0x80032AC0
  * @note Size: 0x60
  *
- * Animation kind 20: turns the node's parent about Y by its rate for this
- * frame's `dt`, re-normalizing the parent's basis rows.
+ * The ANIMATION_KIND_YAW_SPIN case of UpdateAnimationNode: turns the node's
+ * parent about Y by its rate for this frame's `dt`, re-normalizing the parent's
+ * basis rows.
  */
 void UpdateYawSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     AlignedMtx44 mtx;
@@ -334,11 +337,11 @@ s32 StartFadeAnimation(Actor *node, u8 mode, FadeDoneFn onDone) {
  * @note Address: 0x80032840
  * @note Size: 0xF0
  *
- * Kind 27 of UpdateAnimationNode: a timed fade of the node. Mode 1 ends up at
- * the eased progress, mode 2 at one minus it (both also kept in `amount`).
- * When the timer finishes it is cleared, the node is disabled, a mode 2
- * fade shows its target, the mode is cleared and the completion callback,
- * if any, is called with the fade block.
+ * The ANIMATION_KIND_FADE case of UpdateAnimationNode: a timed fade of the
+ * node. Mode 1 ends up at the eased progress, mode 2 at one minus it (both also
+ * kept in `amount`). When the timer finishes it is cleared, the node is
+ * disabled, a mode 2 fade shows its target, the mode is cleared and the
+ * completion callback, if any, is called with the fade block.
  */
 void UpdateFadeAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     AnimationFade *fade = &state->u.fade;

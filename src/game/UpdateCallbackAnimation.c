@@ -9,9 +9,9 @@
  * @note Address: 0x8005A32C
  * @note Size: 0x38
  *
- * Kind 26 of UpdateAnimationNode: calls the motion's callback, if it has one,
- * with `node`'s first word, the motion's own block and the frame time. Its
- * only caller is UpdateAnimationNode.
+ * The ANIMATION_KIND_CALLBACK case of UpdateAnimationNode: calls the motion's
+ * callback, if it has one, with `node`'s first word, the motion's own block and
+ * the frame time. Its only caller is UpdateAnimationNode.
  */
 void UpdateCallbackAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
     AnimationCallback *call = &motion->u.call;

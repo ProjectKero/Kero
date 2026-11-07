@@ -9,8 +9,8 @@
 
 s32 UpdateAnimationNode(Scene *scene, Actor *node);
 
-/* Sets up a texture-matrix rotation (kind 30) on `state`: the texture `node`'s shape
- * uses, its item `entry`, turning at `degreesPerSecond`. */
+/* Sets up a texture-matrix rotation (ANIMATION_KIND_UV_ROTATE) on `state`: the
+ * texture `node`'s shape uses, its item `entry`, turning at `degreesPerSecond`. */
 void InitUvRotateAnimation(AnimationNodeState *state, Actor *node, s32 entry, f32 degreesPerSecond);
 
 /* How fast the conveyor belt (the model quad `quadIndex` of the render slot

@@ -17,13 +17,11 @@ typedef struct Mtx44Block {
  * @note Address: 0x8005517C
  * @note Size: 0x110
  *
- * Allocates an animation node for `owner` and gives it the state 0x15 and
- * `kind` (bytes +4 and +0x14 of its extra data) with a block of fixed
- * floats (+0x1C to +0x5C). `owner` becomes draw kind 4 with flag
- * 0x80000000 and its extraData is pointed into the new actor's (at +0x10).
- * For kind 1 (a switch case) that part starts cleared (+0x00, +0x05, +0x08 = -1) with two
- * identity matrices at +0x50 and +0x90. Returns the new actor. The block is
- * AnimationNodeState's kind 21 spinner.
+ * Gives `owner` an ANIMATION_KIND_MATRIX_SPIN animation node: a texture
+ * matrix spinner whose `running` is `kind` and whose clip-to-texture matrix
+ * maps clip space onto the texture. `owner` draws with draw kind 4 and
+ * borrows the spinner as its extra data. A spinner started running (1)
+ * also starts with no frames and identity matrices. Returns the new node.
  */
 Actor *AttachMatrixSpinAnimation(Actor *owner, s32 kind) {
     Actor *actor = AllocActor(ACTOR_TYPE_ANIMATION, owner, -1);
@@ -69,11 +67,12 @@ Actor *AttachMatrixSpinAnimation(Actor *owner, s32 kind) {
  * @note Address: 0x80055010
  * @note Size: 0x16C
  *
- * Kind 21 of UpdateAnimationNode: while `running` is 1, turns a matrix a
- * little about Z each step (0.2 radians the other way), builds from it a
- * copy moved back to the center of the texture (-0.5 in x and y, then +0.5
- * in the copy's translation) for drawing, and every 1/15 of a second steps
- * through four frame numbers. The timer runs whether or not it is running.
+ * The ANIMATION_KIND_MATRIX_SPIN case of UpdateAnimationNode: while `running`
+ * is 1, turns a matrix a little about Z each step (0.2 radians the other way),
+ * builds from it a copy moved back to the center of the texture (-0.5 in x and
+ * y, then +0.5 in the copy's translation) for drawing, and every 1/15 of a
+ * second steps through four frame numbers. The timer runs whether or not it is
+ * running.
 
  * index; this loads it once for the null test and the read.
  */
