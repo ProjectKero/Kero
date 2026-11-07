@@ -3016,9 +3016,9 @@ orphan_053A3(arg0, arg1) {
 sub_053F1() {
     var local_2, local_3, local_4, local_5;
     local_2 = AimZone();
-    local_3 = ActivePlayerCharacter();
-    local_4 = ActivePlayerGimmick1();
-    local_5 = ActivePlayerGimmick2();
+    local_3 = ActivePlayerModel();
+    local_4 = ActivePlayerModel2();
+    local_5 = ActivePlayerModel3();
     switch (local_2) {
     case 1:
         SetActorPos(local_3, 11.12f, 2.5f, 5.485f);
@@ -3075,16 +3075,16 @@ sub_053F1() {
 sub_05557() {
     var local_2, local_3, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12, local_13, local_14, local_15, local_16, local_17, local_18;
     sub_053F1();
-    local_10 = ActivePlayerCharacter();
+    local_10 = ActivePlayerModel();
     local_2 = ActivePlayerStrokeIndex();
     local_3 = AimZone();
     local_5 = 0;
     local_6 = 0;
     local_7 = 0;
     local_12 = GetActivePlayer();
-    local_10 = ActivePlayerCharacter();
-    local_14 = ActivePlayerGimmick1();
-    local_15 = ActivePlayerGimmick2();
+    local_10 = ActivePlayerModel();
+    local_14 = ActivePlayerModel2();
+    local_15 = ActivePlayerModel3();
     local_18 = PlayerCharacterKind(local_12);
     local_11 = PlayerScore(local_12);
     local_8 = ActivePlayerStrokeIndex();

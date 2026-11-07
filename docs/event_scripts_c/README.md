@@ -26,8 +26,9 @@ into C-like code:
   define prints in hex.
 - Animation channels print by name (the enums in `include/game/ModelAnim.h`,
   from the models' own animation tables) where the script shows which model
-  the actor is: `ActiveFrog()` is a frog, `ActivePlayerCharacter()` and
-  `ActivePlayerGimmickN()` a course character, `GetResultsCharacterPart(0, 0)`
+  the actor is: `ActiveFrog()` is a frog, `ActivePlayerModel()` (and the
+  second and third models of a multi-model character, `ActivePlayerModel2/3()`)
+  a course character, `GetResultsCharacterPart(0, 0)`
   the results screens' referee (Sluggy) and the other parts the players. This
   covers the animation natives, subroutines that only pass a channel on, and
   locals that only hold channels. `ANIM_INDEX_SECOND_SKELETON | N` is channel N
