@@ -1232,6 +1232,7 @@ class Decompiler:
             else:
                 runs.append([q])
         labels = {f.start: f.label for f in funcs}
+        ai_users = cpu_ai_users([name_code_refs(t, labels) for t in texts])
         items = [(f.start, 1, f, t) for f, t in zip(funcs, texts)]
         items += [(r[0], 0, None, r) for r in runs]
         for _, _, f, text in sorted(items, key=lambda it: it[:2]):
@@ -1242,6 +1243,9 @@ class Decompiler:
             for name, pos in CODE_INDEX_ARGS.items():
                 text = rename_code_index_args(text, name, pos, self.script_roots)
             text = name_code_refs(text, labels)
+            if f.label in ai_users:
+                head, rest = text.split('\n', 1)
+                text = '/* CPU AI script for %s */\n%s\n%s' % (', '.join(c.replace('CHARACTER_', '') for c in ai_users[f.label]), head, rest)
             out.write('\n' + text + '\n')
 
 
@@ -1282,6 +1286,34 @@ def name_code_refs(text, labels):
                     lines[k] = cm.group(1) + labels[int(cm.group(2))] + ';'
         out.append('\n'.join(lines))
     return ''.join(out)
+
+
+def cpu_ai_users(texts):
+    """label -> the characters (or 'any') whose CPU AI script it is, from the
+    code indices given to SetCpuAiScript: a local set in a `case CHARACTER_X:`
+    of a switch counts for those characters."""
+    users = {}
+    for text in texts:
+        lines = text.split('\n')
+        carriers = set(re.findall(r'\bSetCpuAiScript\([^;]*?, (local_\d+)\)', text))
+        for m in re.finditer(r'\bSetCpuAiScript\([^;]*?, ((?:event|sub|script|orphan)_\w+)\)', text):
+            users.setdefault(m.group(1), set()).add('any character')
+        for k, l in enumerate(lines):
+            am = re.match(r'^(\s*)(local_\d+) = ((?:event|sub|script|orphan)_\w+);$', l)
+            if not am or am.group(2) not in carriers:
+                continue
+            ind = len(am.group(1))
+            chars = []
+            j = k - 1
+            while j >= 0 and (len(lines[j]) - len(lines[j].lstrip()) >= ind or not lines[j].strip()):
+                j -= 1
+            while j >= 0 and re.match(r'^\s*case (CHARACTER_\w+):$', lines[j]):
+                chars.append(re.match(r'^\s*case (CHARACTER_\w+):$', lines[j]).group(1))
+                j -= 1
+            users.setdefault(am.group(3), set()).update(chars or ['any character'])
+    order = enum_names('include/game/Character.h', 'CHARACTER_')
+    rank = {v: k for k, v in order.items()}
+    return {k: sorted(v, key=lambda c: rank.get(c, 99)) for k, v in users.items()}
 
 
 # Natives that take a code index (a script entry the game starts later with

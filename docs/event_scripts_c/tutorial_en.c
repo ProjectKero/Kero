@@ -4977,6 +4977,7 @@ sub_0823A() {
     return;
 }
 
+/* CPU AI script for any character */
 event_12(arg0, arg1) {
     var local_2, local_3;
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
@@ -5097,6 +5098,7 @@ event_13(arg0, arg1) {
     end;
 }
 
+/* CPU AI script for SCOOTER, SLUGGY, PAN_PAN_1, PAN_PAN_2, PAPPY, PEPE_PAPPY_PAPOO, KING_HIPPITY_HOP */
 event_14(arg0, arg1) {
     var local_2, local_3;
     SetCpuPowerTarget(0.97f + RandomFloat() * 0.02f);
@@ -5152,6 +5154,7 @@ event_14(arg0, arg1) {
     end;
 }
 
+/* CPU AI script for LUNK_1, LUNK_2, WADDLELOT_1, WADDLELOT_2, CAPTAIN_OINKA */
 event_15(arg0, arg1) {
     var local_2, local_3;
     SetCpuPowerTarget(0.95f + RandomFloat() * 0.04f);
@@ -5212,6 +5215,7 @@ event_15(arg0, arg1) {
     end;
 }
 
+/* CPU AI script for TIPPI_1, TIPPI_2 */
 event_16(arg0, arg1) {
     var local_2, local_3;
     SetCpuPowerTarget(0.75f + RandomFloat() * 0.24f);
@@ -5273,6 +5277,7 @@ event_16(arg0, arg1) {
     end;
 }
 
+/* CPU AI script for PICWICK */
 event_17(arg0, arg1) {
     var local_2, local_3;
     SetCpuPowerTarget(0.9f + RandomFloat() * 0.06f);
@@ -5334,6 +5339,7 @@ event_17(arg0, arg1) {
     end;
 }
 
+/* CPU AI script for SPARKY_WHOOSH_1, SPARKY_WHOOSH_2, KOSMO_1, KOSMO_2, GUMBAH_GOO */
 event_18(arg0, arg1) {
     var local_2, local_3;
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
