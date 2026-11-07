@@ -998,9 +998,9 @@ u32 g_playerRingColors[8] = {
  * the last quarter. */
 static inline void DrawColorRing(FloatUvRect *rect, u32 *packed, f32 phase, f32 centreY, f32 depth) {
     if (phase < 0.75f) {
-        ((u8 *) packed)[3] = 0xFF;
+        ((u8 *) packed)[KERO_COLOR_BYTE(3)] = 0xFF;
     } else {
-        ((u8 *) packed)[3] = (255.0f * (4.0f * (1.0f - phase)));
+        ((u8 *) packed)[KERO_COLOR_BYTE(3)] = (255.0f * (4.0f * (1.0f - phase)));
     }
     rect->x0 = 55.0f - 48.0f * phase;
     rect->y0 = centreY - 48.0f * phase;
@@ -1937,9 +1937,9 @@ void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fad
         a = (u8 *) &from;
         b = (u8 *) &to;
         out = (u8 *) &packed;
-        out[0] = (frac * b[0] + (1.0f - frac) * a[0]);
-        out[1] = (frac * b[1] + (1.0f - frac) * a[1]);
-        out[2] = (frac * b[2] + (1.0f - frac) * a[2]);
+        out[KERO_COLOR_BYTE(0)] = (frac * b[KERO_COLOR_BYTE(0)] + (1.0f - frac) * a[KERO_COLOR_BYTE(0)]);
+        out[KERO_COLOR_BYTE(1)] = (frac * b[KERO_COLOR_BYTE(1)] + (1.0f - frac) * a[KERO_COLOR_BYTE(1)]);
+        out[KERO_COLOR_BYTE(2)] = (frac * b[KERO_COLOR_BYTE(2)] + (1.0f - frac) * a[KERO_COLOR_BYTE(2)]);
     }
     BindTexture(NO_TEXTURE);
     SetTexObjByIndex(0, GetParticleTaskManagerSlotId(0));
