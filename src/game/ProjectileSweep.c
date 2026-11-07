@@ -1166,7 +1166,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             for (i = count; i > 0; i--, cur--) {
                 HsvToRgb(rgb, params.v);
                 QuantizeColor4fK(rgba, rgb, quantScale);
-                *(u32 *) finalColor = *(u32 *) rgba;
+                *(u32 *) finalColor = *(u32 *) KERO_COLOR_BYTES(rgba);
                 StepAimRibbonEdge(finalColor, 255.0f, fadeFrac, i, &pos, cur, &perp);
                 GXPosition3f32(pos.x, pos.y, pos.z);
                 GXColor4u8(finalColor[0], finalColor[1], finalColor[2], finalColor[3]);

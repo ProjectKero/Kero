@@ -68,7 +68,7 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
         for (i = 0; i < emitter->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 QuantizeColor4f(packed, p->color);
-                *(u32 *) color = *(u32 *) packed;
+                *(u32 *) color = *(u32 *) KERO_COLOR_BYTES(packed);
                 GXBegin(GX_LINES, GX_VTXFMT0, 2);
                 GXPosition3f32(p->pos.x, p->pos.y, p->pos.z);
                 GXColor4u8(color[0], color[1], color[2], color[3]);
