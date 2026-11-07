@@ -16,7 +16,7 @@ struct RipplePool;
 void StopSmokePuffs(void);
 
 s32 StartSmokePuffs(void *pos, s32 follow, f32 duration);
-s32 FadeSmokePuffTail(void *self, struct TaskParticle *f);
+s32 FadeSmokePuffTail(struct ParticleEmitter *task, struct TaskParticle *f, f32 dt);
 s32 TickSmokePuffs(struct ParticleEmitter *task, f32 dt);
 s32 StartDustCloud(Actor *actor, f32 duration);
 void StopDustCloud(void);

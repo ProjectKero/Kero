@@ -79,7 +79,7 @@ Actor *SpawnFrogEffectsNode(void) {
         }
         node->particleTasks[2] = task;
 
-        task = AllocParticleTask(0x40, NULL, (ParticleTaskTickFn) TickSmokePuffs, (s32) (ParticleTaskTickFn) FadeSmokePuffTail, 0x70);
+        task = AllocParticleTask(0x40, NULL, (ParticleTaskTickFn) TickSmokePuffs, (s32) FadeSmokePuffTail, 0x70);
         if (task != NULL) {
             InitSmokePuffPool(task, node);
         }
@@ -779,7 +779,7 @@ s32 TickSmokePuffs(ParticleEmitter *task, f32 dt) {
  * Over the last fifth of a particle's life, fades its alpha (color[3])
  * from 1 to 0. Always returns 1.
  */
-s32 FadeSmokePuffTail(void *self, TaskParticle *f) {
+s32 FadeSmokePuffTail(ParticleEmitter *task, TaskParticle *f, f32 dt) {
 
     if (f->age >= 0.8f * f->lifetime) {
         f->color[3] = (f->lifetime - f->age) / (0.2f * f->lifetime);

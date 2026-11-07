@@ -29,7 +29,7 @@ typedef struct BurstPool {
     u8 pad04[8];
     u16 state;           /* 0x0C: set to 9 once filled */
     s16 count;           /* 0x0E: slots in `particles` */
-    s32 (*callback)(struct BurstPool *pool); /* 0x10 */
+    s32 (*callback)(struct BurstPool *pool, f32 dt); /* 0x10: the particle task tick */
     u8 pad14[4];
     u16 flags;           /* 0x18: bit 0x20 set once filled */
     Vec boundsMin;       /* 0x1C: copied from the shape's first vector */

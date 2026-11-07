@@ -286,13 +286,12 @@ s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt) {
  * t = SinPoly(pi/2 * particle lifetime / age), then sets the particle's
  * size to the task's size + (sizeEnd - size) * t. Always returns 1.
  */
-s32 EaseParticleSize(void *ctx, f32 *out) {
-    ParticleEmitter *emitter = ctx;
+s32 EaseParticleSize(ParticleEmitter *emitter, TaskParticle *particle, f32 dt) {
     f32 start = emitter->size;
-    f32 eased = SinPoly((PI_F / 2.0f) * (((TaskParticle *) out)->lifetime / ((TaskParticle *) out)->age));
+    f32 eased = SinPoly((PI_F / 2.0f) * (particle->lifetime / particle->age));
     f32 end = emitter->sizeEnd;
 
     f32 delta = end - start;
-    ((TaskParticle *) out)->size = delta * eased + start;
+    particle->size = delta * eased + start;
     return 1;
 }
