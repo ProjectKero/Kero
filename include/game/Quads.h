@@ -28,6 +28,11 @@ void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy);
 void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du);
 void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx);
 
+/* A screen rectangle in float pixels: corners (x0,y0)-(x1,y1). */
+typedef struct FloatRect {
+    f32 x0, y0, x1, y1;
+} FloatRect;
+
 /* A 0x18-byte-stride quad record: f32 screen-space corners (x0,y0)-(x1,y1)
  * plus s16 texture UV corners (u0,v0)-(u1,v1) - the widget/UI system's own
  * float-precision sibling of TexturedRect (above) (which is all
