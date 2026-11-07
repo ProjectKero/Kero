@@ -122,6 +122,8 @@ if (EMSCRIPTEN)
   target_link_options(kero PRIVATE -lidbfs.js
     "SHELL:-Wl,--wrap=CARDWrite,--wrap=CARDCreate,--wrap=CARDFastDelete,--wrap=CARDRename,--wrap=CARDFormat,--wrap=CARDSetStatus")
   # The page asks for the player's disc image; it ships no game data.
+  target_link_options(kero PRIVATE "SHELL:--shell-file ${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html")
+  set_property(TARGET kero APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html")
   set(KERO_WEB_PRE_JS web/fzstd.js web/rvz.js web/disc_manifest.js web/disc.js web/save.js web/page.js)
   foreach (js ${KERO_WEB_PRE_JS})
     target_link_options(kero PRIVATE "SHELL:--pre-js ${CMAKE_CURRENT_SOURCE_DIR}/${js}")
