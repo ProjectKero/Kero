@@ -173,7 +173,7 @@ void UpdateFlightMovementState(struct Actor *actor, struct ModelExtraData *obj, 
 
 void UpdateJumpToFlyMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateWhiffTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
+void UpdatePuttTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
 void UpdateLavaBounceMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
@@ -197,7 +197,7 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep);
  * two floats go to the sub-record at extraData+0x110. */
 void LaunchFrog(Actor *actor, s32 flag, f32 speed, f32 angle);
 
-void StartWhiffShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter);
+void StartPutt(Actor *actor, MotionSweep *sweep, ShotMeter *meter);
 
 void StartFrogShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter);
 

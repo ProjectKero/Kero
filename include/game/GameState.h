@@ -424,8 +424,9 @@ typedef struct LevelData {
 } LevelData;
 
 /* LevelData.flags: the aim point is within 2 units of the tee (back out
- * past 4), so the frog whiffs the catapult (movement pose 3) */
-#define LEVEL_FLAG_WHIFF 0x1
+ * past 4), so the shot is a putt: no catapult, a tap at a tenth of the
+ * speed (MOVEMENT_POSE_PUTT) */
+#define LEVEL_FLAG_PUTT 0x1
 
 /* LevelData.flags: the sweep's speed is above its maxSpeed, which recolours
  * the aim ribbon */
@@ -526,7 +527,7 @@ typedef enum LevelPhase {
     LEVEL_PHASE_TURN_SETUP = 0,         /* a turn begins: places the frog and the catapult */
     LEVEL_PHASE_AIM = 1,                /* the player aims */
     LEVEL_PHASE_POWER = 2,              /* the swing meter runs */
-    LEVEL_PHASE_STRIKE = 3,             /* the frog strikes the catapult (or whiffs) and flies */
+    LEVEL_PHASE_STRIKE = 3,             /* the frog strikes the catapult (or is putted) and flies */
     LEVEL_PHASE_NEXT_TURN = 4,          /* the shot is over: scoring and the next player */
     LEVEL_PHASE_DIALOG = 5,             /* a dialog box is up */
     LEVEL_PHASE_CAMERA = 6,             /* a scripted camera shot plays */

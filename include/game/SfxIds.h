@@ -142,7 +142,7 @@ enum SfxId {
     SFX_FROG_STRIKE_POUNCER_FLIPPY = 0x141, /* frog release: Pouncer and Flippy */
     SFX_FROG_STRIKE_LIL_LUNK = 0x142,
     SFX_FROG_STRIKE_WADSWORTH = 0x143,
-    SFX_FROG_WHIFF = 0x144,     /* frog release on a locked aim */
+    SFX_PUTT = 0x144,           /* a putt (LEVEL_FLAG_PUTT) */
     SFX_LAUNCHED_FROG_NORMAL = 0x145,          /* launched frog, normal launch */
     SFX_LAUNCHED_FROG_WEAK = 0x146,            /* launched frog, weak launch */
     SFX_LAUNCHED_FROG_PERFECT = 0x147,         /* launched frog, perfect launch */

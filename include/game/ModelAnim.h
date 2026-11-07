@@ -17,7 +17,7 @@ typedef enum FrogAnim {
     FROG_ANIM_SHOT_JUMP = 3,      /* fr_shot_jump: struck by the catapult */
     FROG_ANIM_JUMP = 4,           /* fr_jump */
     FROG_ANIM_RUN_JUMP = 5,       /* fr_runjump */
-    FROG_ANIM_PUTT_JUMP = 6,      /* fr_puttjump */
+    FROG_ANIM_PUTT_JUMP = 6,      /* fr_puttjump: putted */
     FROG_ANIM_PUTT_RUN_JUMP = 7,  /* fr_puttrunjump */
     FROG_ANIM_FRONT_DAMAGE = 8,   /* fr_front_damage */
     FROG_ANIM_CRASH = 9,          /* fr_crach */
@@ -47,7 +47,7 @@ typedef enum CourseCharacterAnim {
     CHARACTER_ANIM_N_SHOT = 3,     /* *_n_shot */
     CHARACTER_ANIM_S_SHOT = 4,     /* *_s_shot */
     CHARACTER_ANIM_M_SHOT = 5,     /* *_m_shot */
-    CHARACTER_ANIM_P_SHOT = 6,     /* *_p_shot */
+    CHARACTER_ANIM_PUTT = 6,       /* *_p_shot: a putt (LEVEL_FLAG_PUTT) */
     CHARACTER_ANIM_HAPPY = 7,      /* *_happy */
     CHARACTER_ANIM_VERY_HAPPY = 8, /* *_veryhappy */
     CHARACTER_ANIM_GOOD = 9,       /* *_good */

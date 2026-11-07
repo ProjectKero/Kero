@@ -835,7 +835,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             ((IndexedElementArray *) trail)->count = 0;
         }
 
-        if (level->flags & (LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED)) {
+        if (level->flags & (LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED)) {
             if (level->fadeTime < kOne) {
                 level->fadeTime += (1.0f / 30.0f);
                 if (level->fadeTime > kOne) {
@@ -1010,7 +1010,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             SetCharacterReaction(rec, 0);
             SetMovementPose(anim, MOVEMENT_POSE_IDLE);
-            lv->flags &= ~(LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING);
+            lv->flags &= ~(LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING);
             view = ActivateSceneView(scene, 0);
             view->status = SCENE_VIEW_ORBIT_FOLLOW;
             ResetSceneViewOrbit(view);
@@ -1335,10 +1335,10 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         SetSceneViewFollowTarget(actor, anim, 0.0f, 1.0f, 0.0f);
         actor->status = 4;
 
-        if (lv->flags & LEVEL_FLAG_WHIFF) {
+        if (lv->flags & LEVEL_FLAG_PUTT) {
             SetCharacterReaction(rec, 5);
             kind = 6;
-            StartWhiffShot(anim, &level->sweep, &level->shot);
+            StartPutt(anim, &level->sweep, &level->shot);
             soundEvent = SFX_LAUNCH;
         } else if (level->shot.power < 0.25f) {
             lv->flags |= LEVEL_FLAG_WEAK_LAUNCH;
@@ -1431,9 +1431,9 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 level->snapshotHead = 0;
                 level->player = anim;
                 HoldModelPose(childB, 1);
-                if (lv->flags & LEVEL_FLAG_WHIFF) {
-                    SetMovementPose(anim, MOVEMENT_POSE_CATAPULT_WHIFF);
-                    PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 20.0f);
+                if (lv->flags & LEVEL_FLAG_PUTT) {
+                    SetMovementPose(anim, MOVEMENT_POSE_PUTT);
+                    PlaySfxAtPositionB(SFX_PUTT, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
@@ -1766,7 +1766,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
 
-                if (!(levelData->flags & LEVEL_FLAG_WHIFF)) {
+                if (!(levelData->flags & LEVEL_FLAG_PUTT)) {
                     PlaceAimTurnChildActors(rec, actor, rec->catapult);
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
@@ -1806,7 +1806,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
     }
 }
 
-/* Sets LEVEL_FLAG_WHIFF when the aim target is under 2.0f away on the
+/* Sets LEVEL_FLAG_PUTT when the aim target is under 2.0f away on the
  * ground, then lowers the shot until its arc reaches the target: the speed
  * that lands it there, capped at the maximum; a steep shot that would hit the
  * ground before its apex is flattened by ten degrees and solved again.
@@ -1818,9 +1818,9 @@ static void FitShotToTarget(LevelData *level) {
 
     dist = DistanceXZBetween(&level->aimFrom, &level->aimTarget);
     if (dist < 2.0f) {
-        level->flags |= LEVEL_FLAG_WHIFF;
+        level->flags |= LEVEL_FLAG_PUTT;
     } else {
-        level->flags &= ~LEVEL_FLAG_WHIFF;
+        level->flags &= ~LEVEL_FLAG_PUTT;
     }
 
     teePos = (u8 *) &level->sweep.landing;
@@ -1838,7 +1838,7 @@ static void FitShotToTarget(LevelData *level) {
             gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
             if (gate > 0.0f) {
                 level->sweep.speed = dist * FastSqrt((9.81f * level->sweep.gravityScale) / gate);
-                if (level->flags & LEVEL_FLAG_WHIFF) {
+                if (level->flags & LEVEL_FLAG_PUTT) {
                     break;
                 }
                 if (level->sweep.speed > level->sweep.maxSpeed) {

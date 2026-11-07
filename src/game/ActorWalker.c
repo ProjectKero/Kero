@@ -37,8 +37,8 @@
  * flags bit 0x800, and switches to that pose's animation channel. Poses
  * 0/1 clear flags bit 0x40000000 and use CHARACTER_ANIM_STAND / CHARACTER_ANIM_HOLD; poses 2-5 clear
  * markerSfx to -1 (without touching the neighbouring byte, unlike
- * SetModelMarker) and use the four shots, CHARACTER_ANIM_N_SHOT to
- * CHARACTER_ANIM_P_SHOT. Pose 6 and any other value
+ * SetModelMarker) and use the shots, CHARACTER_ANIM_N_SHOT to
+ * CHARACTER_ANIM_PUTT. Pose 6 and any other value
  * switch no channel.
  */
 void SetModelPose(Actor *actor, u32 kind) {
@@ -71,7 +71,7 @@ void SetModelPose(Actor *actor, u32 kind) {
         break;
     case 5:
         extraData->markerSfx = -1;
-        channelIndex = CHARACTER_ANIM_P_SHOT;
+        channelIndex = CHARACTER_ANIM_PUTT;
         break;
     case 6:
         break;
@@ -288,9 +288,10 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
  * @note Address: 0x80010B8C
  * @note Size: 0xC8
  *
- * For the shot animations (CHARACTER_ANIM_N_SHOT to CHARACTER_ANIM_P_SHOT), whether its animation
- * time has reached the marker time (marker[0] to marker[3]) that its model
- * kind's row of g_modelAnimMarkerTimes gives; -1 for any other animation.
+ * For the shot animations (CHARACTER_ANIM_N_SHOT to CHARACTER_ANIM_PUTT),
+ * whether its animation time has reached the marker time (marker[0] to
+ * marker[3]) that its model kind's row of g_modelAnimMarkerTimes gives; -1
+ * for any other animation.
  */
 s32 IsModelAnimPastMarker(Actor *actor) {
     ModelExtraData *extra = actor->extraData;
@@ -303,7 +304,7 @@ s32 IsModelAnimPastMarker(Actor *actor) {
         return extra->animTime >= times->marker[1];
     case CHARACTER_ANIM_M_SHOT:
         return extra->animTime >= times->marker[2];
-    case CHARACTER_ANIM_P_SHOT:
+    case CHARACTER_ANIM_PUTT:
         return extra->animTime >= times->marker[3];
     default:
         return -1;

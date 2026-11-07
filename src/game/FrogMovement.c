@@ -541,7 +541,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
         flags |= MODEL_ANIM_HOLD;
         newPhase = FROG_ANIM_CRASH;
         break;
-    case MOVEMENT_POSE_CATAPULT_WHIFF:
+    case MOVEMENT_POSE_PUTT:
         flags |= MODEL_CATAPULT_HIT;
         newPhase = FROG_ANIM_PUTT_JUMP;
         break;
@@ -640,11 +640,11 @@ void StartFrogShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * @note Address: 0x8002226C
  * @note Size: 0xFC
  *
- * Starts the frog's whiffed shot (LEVEL_FLAG_WHIFF) along `sweep`: as
- * StartFrogShot, but the frog gets only a random bit of bounces and the
- * sweep then flies at a tenth of its speed.
+ * Starts a putt (LEVEL_FLAG_PUTT) along `sweep`: as StartFrogShot, but the
+ * frog gets only a random bit of bounces and the sweep then flies at a
+ * tenth of its speed.
  */
-void StartWhiffShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
+void StartPutt(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     ModelExtraData *extra = actor->extraData;
 
     extra->bounceCount = 0;
@@ -664,7 +664,7 @@ void StartWhiffShot(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * sweep's direction, as the gadgets that throw it do: the bounces it gets are
  * the preset's plus a random bit, the path is simulated and the frog takes
  * pose LAUNCH (LAUNCH_LOCKED when `flag` is set; every caller passes 0).
- * Super Spring is used up and LEVEL_FLAG_WHIFF cleared.
+ * Super Spring is used up and LEVEL_FLAG_PUTT cleared.
  */
 void LaunchFrog(Actor *actor, s32 flag, f32 speed, f32 angle) {
     ModelExtraData *extra = actor->extraData;
@@ -681,7 +681,7 @@ void LaunchFrog(Actor *actor, s32 flag, f32 speed, f32 angle) {
     SimulateSweepPath(sweep, 0);
     SetMovementPose(actor, flag != 0 ? 9 : 10);
     CancelActiveItem(ITEM_SUPER_SPRING);
-    g_levelData->flags &= ~LEVEL_FLAG_WHIFF;
+    g_levelData->flags &= ~LEVEL_FLAG_PUTT;
 }
 /**
  * @note Address: 0x80021FE8
@@ -1220,12 +1220,12 @@ steered:
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
  *
- * The frog flies off after a whiff (MOVEMENT_POSE_CATAPULT_WHIFF): as
+ * The frog flies off after a putt (MOVEMENT_POSE_PUTT): as
  * UpdateLockedLaunchTrajectoryMovementState, with an entry sound
  * (SFX_LANDING_BOUNCE, Wadsworth's own for him) and flight (FLY_RISING) from
  * animation time 0xE9 on.
  */
-void UpdateWhiffTrajectoryMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
+void UpdatePuttTrajectoryMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (extra->animTime >= 0xD8U) {
@@ -4168,8 +4168,8 @@ void DispatchFrogMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     case MOVEMENT_POSE_LAVA_BOUNCE:
         UpdateLavaBounceMovementState(actor, extra, dt);
         break;
-    case MOVEMENT_POSE_CATAPULT_WHIFF:
-        UpdateWhiffTrajectoryMovementState(actor, extra, dt);
+    case MOVEMENT_POSE_PUTT:
+        UpdatePuttTrajectoryMovementState(actor, extra, dt);
         break;
     case MOVEMENT_POSE_FLY_RISING:
     case MOVEMENT_POSE_FLY_FALLING:
