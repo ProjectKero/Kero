@@ -24,16 +24,36 @@ const server = http.createServer((req, res) => {
 }).listen(0, async () => {
   const port = server.address().port;
   const browser = await chromium.launch({ args: ['--js-flags=--no-wasm-trap-handler', '--enable-unsafe-webgpu', '--enable-features=Vulkan',
-    '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader'] });
+    '--use-vulkan=swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader'] });
   const tab = await browser.newPage({ viewport: { width: 1400, height: 1200 } });
   tab.on('console', m => console.log(`[${m.type()}] ${m.text()}`));
   tab.on("pageerror", e => console.log(`[pageerror] ${e.stack || e.message}`));
+  if (process.env.AUDIO_WAV) await tab.addInitScript(() => { globalThis.keroAudioCapture = []; });
   await tab.goto(`http://localhost:${port}/${page}`);
   if (process.env.PAGE_BG) await tab.evaluate((bg) => { document.body.style.background = bg; document.querySelectorAll('canvas').forEach((c) => c.style.background = bg); }, process.env.PAGE_BG);
   if (process.env.RESIZE_AT) { await tab.waitForTimeout(parseFloat(process.env.RESIZE_AT) * 1000); await tab.setViewportSize({ width: 1900, height: 1100 }); await tab.evaluate(() => { const c = document.querySelector('canvas'); c.style.width = '1800px'; c.style.height = '1000px'; }); }
   if (process.env.PRESS_KEY) { for (let i = 0; i < 20; i++) { await tab.waitForTimeout(1000); await tab.keyboard.down(process.env.PRESS_KEY); await tab.waitForTimeout(150); await tab.keyboard.up(process.env.PRESS_KEY); } }
   await tab.waitForTimeout(parseFloat(secs) * 1000);
   await (await tab.$('canvas')).screenshot({ path: out });
+  if (process.env.AUDIO_WAV) {
+    // One WAV per stream (0 = DMA, 1 = disc stream), stereo 16-bit.
+    const chunks = await tab.evaluate(() => globalThis.keroAudioCapture.map(([s, r, d]) => [s, r, Array.from(d)]));
+    for (const stream of [0, 1]) {
+      const mine = chunks.filter((c) => c[0] === stream);
+      if (!mine.length) continue;
+      const rate = mine[0][1];
+      const samples = mine.flatMap((c) => c[2]);
+      const buf = Buffer.alloc(44 + samples.length * 2);
+      buf.write('RIFF', 0); buf.writeUInt32LE(36 + samples.length * 2, 4); buf.write('WAVEfmt ', 8);
+      buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22); buf.writeUInt32LE(rate, 24);
+      buf.writeUInt32LE(rate * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36);
+      buf.writeUInt32LE(samples.length * 2, 40);
+      // Captured frames are (right, left); WAV wants (left, right).
+      for (let i = 0; i < samples.length; i += 2) { buf.writeInt16LE(samples[i + 1], 44 + i * 2); buf.writeInt16LE(samples[i], 46 + i * 2); }
+      fs.writeFileSync(process.env.AUDIO_WAV.replace('.wav', `-${stream}.wav`), buf);
+      console.log(`[audio] stream ${stream}: ${samples.length / 2} frames at ${rate}Hz`);
+    }
+  }
   await browser.close();
   server.close();
 });

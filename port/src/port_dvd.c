@@ -2,7 +2,7 @@
  * /disc/files (the player's own disc data, never shipped with the page).
  * Reads complete immediately; "asynchronous" ones report completion the
  * next time a thread blocks, like a drive interrupt arriving later. Disc
- * audio streaming is accepted and plays nothing yet. */
+ * audio streaming hands the file to the AI (port_ai.c). */
 #include <dolphin/dvd.h>
 #include <emscripten.h>
 #include <stdio.h>
@@ -201,10 +201,17 @@ s32 DVDCancel(volatile DVDCommandBlock *block) {
 
 DVDDiskID *DVDGetCurrentDiskID(void) { return &sDiskID; }
 
-/* Disc streaming (the music): accepted, silent for now. */
+/* Disc streaming (the music): the AI reads the prepared file region in
+ * DTK frames as it plays. A length of 0 streams to the end of the file. */
+static s32 ReadStream(void *file, void *addr, s32 length, s32 offset) {
+    return ReadNow((DVDFileInfo *) file, addr, length, offset);
+}
+
 BOOL DVDPrepareStreamAsync(DVDFileInfo *fileInfo, u32 length, u32 offset, DVDCallback callback) {
-    (void) length;
-    (void) offset;
+    if (length == 0 || offset + length > fileInfo->length) {
+        length = fileInfo->length - offset;
+    }
+    PortAiStartStream(ReadStream, fileInfo, offset, length);
     if (callback != NULL) {
         callback(DVD_RESULT_GOOD, fileInfo);
     }
@@ -212,6 +219,7 @@ BOOL DVDPrepareStreamAsync(DVDFileInfo *fileInfo, u32 length, u32 offset, DVDCal
 }
 
 int DVDCancelStreamAsync(DVDCommandBlock *block, DVDCBCallback callback) {
+    PortAiCancelStream();
     if (callback != NULL) {
         callback(DVD_RESULT_GOOD, block);
     }
@@ -219,6 +227,7 @@ int DVDCancelStreamAsync(DVDCommandBlock *block, DVDCBCallback callback) {
 }
 
 int DVDStopStreamAtEndAsync(DVDCommandBlock *block, DVDCBCallback callback) {
+    PortAiStopStreamAtEnd();
     if (callback != NULL) {
         callback(DVD_RESULT_GOOD, block);
     }

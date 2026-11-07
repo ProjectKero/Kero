@@ -25,4 +25,10 @@ double PortQueryNumber(const char *name, double fallback);
 void PortInitOptions(void);
 void PortAiRetrace(void);
 
+/* port_ai.c: disc audio streaming, fed by port_dvd.c. */
+typedef s32 (*PortStreamReader)(void *file, void *addr, s32 length, s32 offset);
+void PortAiStartStream(PortStreamReader read, void *file, u32 offset, u32 length);
+void PortAiStopStreamAtEnd(void);
+void PortAiCancelStream(void);
+
 #endif
