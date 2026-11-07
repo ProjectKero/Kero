@@ -195,16 +195,16 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
 }
 
 /* Sets `out` to the color `t` of the way from `from` to `to`, channel by
- * channel, working on the colors as their bytes (r, g, b, a). */
+ * channel. Artificial: `from` and `to` are read as bytes, kept for the
+ * instruction schedule (reading their fields schedules the loads differently). */
 static inline void BlendColor(GXColor *out, const GXColor *from, const GXColor *to, f32 t) {
-    u8 *dst = (u8 *) out;
     const u8 *a = (const u8 *) from;
     const u8 *b = (const u8 *) to;
 
-    dst[3] = a[3] + (u8) (s32) (t * (b[3] - a[3]));
-    dst[0] = a[0] + (u8) (s32) (t * (b[0] - a[0]));
-    dst[1] = a[1] + (u8) (s32) (t * (b[1] - a[1]));
-    dst[2] = a[2] + (u8) (s32) (t * (b[2] - a[2]));
+    out->a = a[3] + (u8) (s32) (t * (b[3] - a[3]));
+    out->r = a[0] + (u8) (s32) (t * (b[0] - a[0]));
+    out->g = a[1] + (u8) (s32) (t * (b[1] - a[1]));
+    out->b = a[2] + (u8) (s32) (t * (b[2] - a[2]));
 }
 
 /**
