@@ -6,3 +6,6 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
     }
 }, { capture: true });
+
+/* Show whole stacks when the game traps; browsers keep only 10 frames. */
+Error.stackTraceLimit = Infinity;
