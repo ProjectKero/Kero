@@ -13,9 +13,10 @@
  * @note Address: 0x8008787C
  * @note Size: 0x94
  *
- * Allocates a follow motion (animation node, kind 0x1D) under `parent` that places
- * its target at the parent's position plus (x, y, z). Callers hang particle
- * emitters and markers off it. Its script op is OpSpawnFollowAnimation.
+ * Allocates a follow motion (an ANIMATION_KIND_FOLLOW animation node) under
+ * `parent` that places its target at the parent's position plus (x, y, z).
+ * Callers hang particle emitters and markers off it. Its script op is
+ * OpSpawnFollowAnimation.
  */
 Actor *SpawnFollowAnimation(Actor *parent, f32 x, f32 y, f32 z) {
     Actor *obj = AllocActor(ACTOR_TYPE_ANIMATION, parent, -1);
@@ -74,11 +75,12 @@ void StartFollowLimitTimer(Actor *ctx, f32 value, SubStateHook onStart, SubState
  * @note Address: 0x800876C4
  * @note Size: 0x180
  *
- * Kind 29 of UpdateAnimationNode: puts the node at its parent's position plus
- * the state's offset (or at the offset alone with no parent), then acts on
- * the status: status 1 asks `canFinish` (finishing at once with none) and
- * releases the node's tree when it agrees; statuses 2 and 3 count `elapsed`
- * up to `limit`, then call `onLimit` and go idle (2), or go to status 1 (3).
+ * The ANIMATION_KIND_FOLLOW case of UpdateAnimationNode: puts the node at its
+ * parent's position plus the state's offset (or at the offset alone with no
+ * parent), then acts on the status: status 1 asks `canFinish` (finishing at
+ * once with none) and releases the node's tree when it agrees; statuses 2 and 3
+ * count `elapsed` up to `limit`, then call `onLimit` and go idle (2), or go to
+ * status 1 (3).
  */
 void UpdateFollowAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     AnimationFollow *follow = &state->u.follow;

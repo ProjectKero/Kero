@@ -399,13 +399,10 @@ void TickChomp(Scene *scene, Actor *actor) {
  * @note Address: 0x8005A3CC
  * @note Size: 0xA0
  *
- * Allocates an animation node (`AllocActor(ACTOR_TYPE_ANIMATION, a, -1)`), sets its
- * extraData's own `kind` field to 0x1A, zeroes its own kind-0x1A data
- * (embedded at extraData+0x10, 0x48 bytes), then stores `callback` into that
- * data's own +0x24 field. Also mutates `actor` itself: replaces the low 6
- * bits of `actor`'s own +0x1B byte with 7, sets bit 0x80000000 of `actor`'s own
- * +0x10 flags word, and stores extraData+0x10 (the callback block of the new
- * animation node) into `actor`'s own +0x74 field. Returns the new actor.
+ * Gives `actor` an ANIMATION_KIND_CALLBACK animation node that calls
+ * `callback` each frame, with a cleared callback block. `actor` draws with
+ * draw kind 7 and borrows that block as its extra data. Returns the new
+ * animation node.
  */
 Actor *AttachCallbackAnimation(Actor *actor, void *callback) {
     Actor *obj = AllocActor(ACTOR_TYPE_ANIMATION, actor, -1);

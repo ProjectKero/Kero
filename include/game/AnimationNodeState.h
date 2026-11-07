@@ -51,7 +51,7 @@ enum AnimationEasing {
 #define ANIMATION_TARGET_VIEW ((void *) -1)
 
 /* AnimationNodeState::flags */
-/* Which of kind 1's motions run together. */
+/* Which of ANIMATION_KIND_TRANSITION's motions run together. */
 #define ANIMATION_FLAG_SLIDE 0x1
 
 #define ANIMATION_FLAG_TURN 0x2
@@ -70,22 +70,24 @@ typedef struct LocalAnimationTarget {
     u8 pad04[0xC];
     Vec position;    /* 0x10 */
     Vec direction;   /* 0x1C */
-    f32 scalar;      /* 0x28: kind 1's field of view */
+    f32 scalar;      /* 0x28: ANIMATION_KIND_TRANSITION's field of view */
 } LocalAnimationTarget;
 
 struct AnimationCallback;
 
-/* Called by a kind 26 motion each frame with the target's first word, the
- * block and the frame time. */
+/* Called by an ANIMATION_KIND_CALLBACK motion each frame with the target's
+ * first word, the block and the frame time. */
 typedef void (*AnimationCallbackFn)(void *arg, struct AnimationCallback *block, f32 dt);
 
-/* The block of a callback (kind 26) motion at AnimationNodeState + 0x10. */
+/* The block of a callback (ANIMATION_KIND_CALLBACK) motion at
+ * AnimationNodeState + 0x10. */
 typedef struct AnimationCallback {
     u8 pad00[0x24];
     AnimationCallbackFn callback; /* 0x24: called with the target's parent and this block */
 } AnimationCallback;
 
-/* The block of a fade (kind 27) motion at AnimationNodeState + 0x10. */
+/* The block of a fade (ANIMATION_KIND_FADE) motion at
+ * AnimationNodeState + 0x10. */
 struct AnimationFade;
 
 /* Called with the fade block when a fade finishes. */
@@ -101,8 +103,8 @@ typedef struct AnimationFade {
     FadeDoneFn onDone; /* 0x24 */
 } AnimationFade;
 
-/* The block of a frame sequence (kind 18) at AnimationNodeState + 0x10: a
- * sequence of frames, each held for its own time. */
+/* The block of a frame sequence (ANIMATION_KIND_FRAMES) at
+ * AnimationNodeState + 0x10: a sequence of frames, each held for its own time. */
 struct AnimationFrames;
 
 /* AnimationFrames.onFrame: called with the block and its onFrameArg each time
@@ -136,8 +138,9 @@ typedef struct AnimationFrames {
 /* AnimationNodeState keys.flags */
 #define ANIM_KEYS_FLAG_PAUSED 1 /* the keyframes are paused */
 
-/* The block of the texture keyframes (kind 17) at AnimationNodeState + 0x10: the
- * timer walks through the keys, each held until its threshold. */
+/* The block of the texture keyframes (ANIMATION_KIND_TEXTURE_KEYFRAMES) at
+ * AnimationNodeState + 0x10: the timer walks through the keys, each held until
+ * its threshold. */
 typedef struct AnimationKeyframes {
     f32 timer;           /* 0x00 */
     f32 thresholds[6];   /* 0x04: when each key ends, seconds */
@@ -152,8 +155,9 @@ typedef struct AnimationKeyframes {
     s16 table1[6];       /* 0x36: the keys' texture ids */
 } AnimationKeyframes;
 
-/* The block of a follow motion (kind 29) at AnimationNodeState + 0x10: places
- * the node at its parent plus an offset, and ends it by callback or timer. */
+/* The block of a follow motion (ANIMATION_KIND_FOLLOW) at
+ * AnimationNodeState + 0x10: places the node at its parent plus an offset, and
+ * ends it by callback or timer. */
 typedef struct AnimationFollow {
     u8 status;       /* 0x00: 0 idle, 1 waits for canFinish, 2 and 3 count up to limit */
     f32 elapsed;     /* 0x04 */
@@ -164,8 +168,9 @@ typedef struct AnimationFollow {
     Vec offset;      /* 0x18: from the parent's position */
 } AnimationFollow;
 
-/* The block of a sequence of timer runs (kind 19) at AnimationNodeState + 0x10:
- * each time the timer finishes, the next entry's duration starts it again. */
+/* The block of a sequence of timer runs (ANIMATION_KIND_SEQUENCE) at
+ * AnimationNodeState + 0x10: each time the timer finishes, the next entry's
+ * duration starts it again. */
 typedef struct AnimationSequence {
     u8 pad00[0x18];
     u8 index;        /* 0x18: the entry that runs next */
@@ -175,11 +180,11 @@ typedef struct AnimationSequence {
     f32 durations[1]; /* 0x60, indexed */
 } AnimationSequence;
 
-/* The block of the color keyframes (kind 16) at AnimationNodeState + 0x10:
- * the timer walks through up to 7 colors, each held for its own time
- * (AppendColorKeyframe). The Frog Launcher's rainbow is one: its curve's draw
- * hook (TrailDecalPrimitiveHook) colors the primitive with `textureId` by the
- * blend of the current color and the next. */
+/* The block of the color keyframes (ANIMATION_KIND_KEYFRAME_TIMER) at
+ * AnimationNodeState + 0x10: the timer walks through up to 7 colors, each held
+ * for its own time (AppendColorKeyframe). The Frog Launcher's rainbow is one:
+ * its curve's draw hook (TrailDecalPrimitiveHook) colors the primitive with
+ * `textureId` by the blend of the current color and the next. */
 typedef struct AnimationColorKeys {
     f32 timer;           /* 0x00: seconds */
     union {
@@ -196,7 +201,7 @@ typedef struct AnimationColorKeys {
     u16 textureId;       /* 0x42: the primitive the hook colors */
     u16 drawCount;       /* 0x44: draws by the hook since the last step */
     u16 flags;           /* 0x46: bit 0 pauses, bit 1 loops */
-    Actor *target;       /* 0x48: the texture keyframes (kind 17) whose texture the hook binds */
+    Actor *target;       /* 0x48: the texture keyframes (ANIMATION_KIND_TEXTURE_KEYFRAMES) whose texture the hook binds */
 } AnimationColorKeys;
 
 /* An animation node: the extraData of an ACTOR_TYPE_ANIMATION actor, an invisible helper that
@@ -213,49 +218,49 @@ typedef struct AnimationNodeState {
     f32 time;        /* 0x08: seconds */
     f32 duration;    /* 0x0C: seconds */
     union AnimationNodeData {
-        AnimationTracks tracks; /* 0x10: kind 0 */
-        struct {             /* kind 3 */
+        AnimationTracks tracks; /* 0x10: ANIMATION_KIND_TRACKS */
+        struct {             /* ANIMATION_KIND_FOV */
             u32 startTick;   /* 0x10: 4800 ticks a second */
             f32 from;        /* 0x14 */
             u32 endTick;     /* 0x18 */
             f32 to;          /* 0x1C */
         } fov;
-        struct {             /* kind 4 */
+        struct {             /* ANIMATION_KIND_SWAY */
             f32 base;        /* 0x10 */
             f32 phase;       /* 0x14 */
             f32 rate;        /* 0x18 */
             f32 amplitude;   /* 0x1C */
             f32 offset;      /* 0x20 */
         } sway;
-        struct {             /* kind 5, and the slide of kind 1 */
+        struct {             /* ANIMATION_KIND_SLIDE, and the slide of ANIMATION_KIND_TRANSITION */
             Vec from;        /* 0x10 */
-            f32 fovFrom;     /* 0x1C: kind 1's field of view at the start */
+            f32 fovFrom;     /* 0x1C: ANIMATION_KIND_TRANSITION's field of view at the start */
             Vec to;          /* 0x20 */
-            f32 fovTo;       /* 0x2C: kind 1's field of view at the end */
+            f32 fovTo;       /* 0x2C: ANIMATION_KIND_TRANSITION's field of view at the end */
             u8 pad30[0x20];
             Vec current;     /* 0x50: where the last step left it */
         } slide;
-        struct {             /* kind 6 */
+        struct {             /* ANIMATION_KIND_TURN */
             u8 pad10[0x20];
             Quaternion from; /* 0x30 */
             Quaternion to;   /* 0x40 */
             u8 pad50[0x10];
             Quaternion last; /* 0x60: where the last step left it */
         } turn;
-        struct {             /* kind 20 */
+        struct {             /* ANIMATION_KIND_YAW_SPIN */
             u16 unused10;    /* 0x10: cleared by SetYawSpinRate, never read */
             u8 unused12;     /* 0x12: likewise */
             u8 pad13;
             f32 rate;        /* 0x14: radians per second about Y */
         } yawSpin;
-        struct {             /* kind 22 */
+        struct {             /* ANIMATION_KIND_SPIN */
             Vec axis;        /* 0x10 */
             f32 angle;       /* 0x1C: the full turn, radians */
         } spin;
-        struct {             /* kind 8 */
+        struct {             /* ANIMATION_KIND_SNAP_TO_TRIANGLE */
             u16 vertices[3]; /* 0x10: the parent's attach points the node sits between */
         } snap;
-        struct {             /* kinds 9 and 11 */
+        struct {             /* ANIMATION_KIND_PLACE and ANIMATION_KIND_PLACE_ROTATED */
             u8 pad10[8];
             Vec point;       /* 0x18 */
             union {
@@ -264,19 +269,19 @@ typedef struct AnimationNodeState {
                     u8 pad30[0xC];
                     Vec localDirection; /* 0x3C */
                 };
-                Vec basis[3];        /* 0x24: kind 11 rotates the target's basis rows from these three
+                Vec basis[3];        /* 0x24: ANIMATION_KIND_PLACE_ROTATED rotates the target's basis rows from these three
                                       * (OpSetAnimationPlaceRotation fills them) */
             };
         } place;
-        CurveChannel curve;  /* 0x10: kind 14 */
-        AnimationSequence sequence; /* kind 19 */
-        AnimationCallback call; /* kind 26 */
-        AnimationFade fade;     /* kind 27 */
-        AnimationFrames frames; /* kind 18 */
-        AnimationColorKeys colorKeys; /* kind 16 */
-        AnimationKeyframes keys; /* kind 17 */
-        AnimationFollow follow;  /* kind 29 */
-        struct {             /* kind 21 */
+        CurveChannel curve;  /* 0x10: ANIMATION_KIND_CURVE */
+        AnimationSequence sequence; /* ANIMATION_KIND_SEQUENCE */
+        AnimationCallback call; /* ANIMATION_KIND_CALLBACK */
+        AnimationFade fade;     /* ANIMATION_KIND_FADE */
+        AnimationFrames frames; /* ANIMATION_KIND_FRAMES */
+        AnimationColorKeys colorKeys; /* ANIMATION_KIND_KEYFRAME_TIMER */
+        AnimationKeyframes keys; /* ANIMATION_KIND_TEXTURE_KEYFRAMES */
+        AnimationFollow follow;  /* ANIMATION_KIND_FOLLOW */
+        struct {             /* ANIMATION_KIND_MATRIX_SPIN */
             s16 *frames;     /* 0x10: four frame numbers, or NULL */
             u8 running;      /* 0x14: 1 while the matrices are updated */
             s8 index;        /* 0x15: 0 to 3 */
@@ -289,7 +294,7 @@ typedef struct AnimationNodeState {
             Mtx44 shown;     /* 0x60: the spin re-centered, for drawing */
             Mtx44 spin;      /* 0xA0: the spin so far */
         } spinner;
-        struct {             /* kinds 15 and 23 */
+        struct {             /* ANIMATION_KIND_SCROLL and ANIMATION_KIND_GROUP_SCROLL */
             f32 speedU;      /* 0x10: texture units per second, times 1024 */
             f32 speedV;      /* 0x14 */
             s16 unused18;    /* 0x18: cleared with minU by InitScrollAnimation, never read */
@@ -306,12 +311,12 @@ typedef struct AnimationNodeState {
             ShapeRecord *first;  /* 0x10 */
             ShapeRecord *second; /* 0x14 */
         } shapes;
-        struct {             /* kind 24, a conveyor belt (OpInitConveyorBeltAnimation) */
+        struct {             /* ANIMATION_KIND_CONVEYOR_BELT (OpInitConveyorBeltAnimation) */
             f32 scrollU;     /* 0x10: how fast its texture coordinate u runs, per second */
             f32 scrollV;     /* 0x14: and v */
             s32 slotOffset;  /* 0x18: the render slot of the surface's model relative to the node's own */
         } conveyorBelt;
-        struct {             /* kind 30 */
+        struct {             /* ANIMATION_KIND_UV_ROTATE */
             DrawItemList *texture; /* 0x10: whose item `entry` has its texture matrix turned */
             s32 entry;       /* 0x14 */
             f32 m[4];        /* 0x18: the rotation to start from */

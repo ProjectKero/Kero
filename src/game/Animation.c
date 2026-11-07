@@ -150,11 +150,12 @@ f32 AdvanceAnimationProgress(AnimationNodeState *state, f32 dt) {
  * @note Address: 0x800321B0
  * @note Size: 0x39C
  *
- * Kind 1 of UpdateAnimationNode: a transition that moves the target (a node,
- * the scene's active camera, or a local target) by any combination of a
- * slide (like kind 5), a turn (like kind 6) and a change of field of view,
- * all by the same eased progress of the shared timer. Which of them run is
- * set by the low three flag bits.
+ * The ANIMATION_KIND_TRANSITION case of UpdateAnimationNode: a transition that
+ * moves the target (a node, the scene's active camera, or a local target) by
+ * any combination of a slide (like ANIMATION_KIND_SLIDE), a turn (like
+ * ANIMATION_KIND_TURN) and a change of field of view, all by the same eased
+ * progress of the shared timer. Which of them run is set by the low three flag
+ * bits.
  *
  * The turn's step from the last orientation is worked out but not used: the
  * matrix applied is built from the new orientation itself.
@@ -255,12 +256,12 @@ void InitScrollAnimation(Actor *node, f32 speedU, f32 speedV) {
  * @note Address: 0x80031FD0
  * @note Size: 0x178
  *
- * Kind 15 of UpdateAnimationNode: scrolls the texture coordinates of a shape.
- * Each step shifts every (u, v) pair of the shape's first primitive by the
- * speed times the frame time (in 1024ths), less the multiples of 1024
- * already at the smallest u and v of the last step, keeps those new
- * smallest values in the state and flushes the pairs from the data cache.
- * It repeats that once per primitive the shape has, always on the first
+ * The ANIMATION_KIND_SCROLL case of UpdateAnimationNode: scrolls the texture
+ * coordinates of a shape. Each step shifts every (u, v) pair of the shape's
+ * first primitive by the speed times the frame time (in 1024ths), less the
+ * multiples of 1024 already at the smallest u and v of the last step, keeps
+ * those new smallest values in the state and flushes the pairs from the data
+ * cache. It repeats that once per primitive the shape has, always on the first
  * one (it never steps on to the next).
  */
 void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
@@ -311,10 +312,10 @@ void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
  * @note Address: 0x80031CB4
  * @note Size: 0x31C
  *
- * Kind 18 of UpdateAnimationNode: plays a sequence of frames, each held for
- * its own time, and reports the current frame to the node's parent when
- * that is a type 12 node (frame, next frame and the blend between
- * them are copied into its extraData).
+ * The ANIMATION_KIND_FRAMES case of UpdateAnimationNode: plays a sequence of
+ * frames, each held for its own time, and reports the current frame to the
+ * node's parent when that is a type 12 node (frame, next frame and the blend
+ * between them are copied into its extraData).
  *
  * Once any pause is over, a finished entry starts the next one: the
  * timer restarts with that entry's duration and its frame is shown; the
@@ -373,12 +374,13 @@ void UpdateFrameSequenceAnimation(Actor *node, AnimationNodeState *state, f32 dt
  * @note Address: 0x80031B24
  * @note Size: 0x190
  *
- * Kind 23 of UpdateAnimationNode: scrolls the texture coordinates of every
- * shape under the state's target, like UpdateScrollAnimation does for one
- * shape. The shift is worked out once, from the speeds, the frame time and
- * the smallest coordinates of the last step (kept in the state); then each
- * child that is enabled, is not a face mesh and has type 3 has every
- * primitive of its shape shifted and flushed from the data cache.
+ * The ANIMATION_KIND_GROUP_SCROLL case of UpdateAnimationNode: scrolls the
+ * texture coordinates of every shape under the state's target, like
+ * UpdateScrollAnimation does for one shape. The shift is worked out once, from
+ * the speeds, the frame time and the smallest coordinates of the last step
+ * (kept in the state); then each child that is enabled, is not a face mesh and
+ * has type 3 has every primitive of its shape shifted and flushed from the data
+ * cache.
  */
 void UpdateGroupScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     Actor *target = state->target;
@@ -506,19 +508,20 @@ static inline void ScaleTangentPair(Vec *uOut, Vec *vOut, Vec *uTan, Vec *vTan, 
  * @note Address: 0x80030A40
  * @note Size: 0xF40
  *
- * How fast a conveyor belt carries a point: `link` is the scroll
- * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
- * the quad of the model's face stream under the point. The model is the
- * render slot `node`'s own plus `link->u.conveyorBelt.slotOffset`; its first quad is
- * split into the triangles (0, 1, 3) and (2, 3, 1) and the one `pos` is over
- * (its x and z) picked. At each of that triangle's corners the way position
- * changes with the texture coordinate u and with v is worked out from the
- * corner's edges to its two neighbors on the quad (not the triangle's other
- * corners), and weighted by the barycentric coordinates of `pos` these give
- * the surface's tangent for u and for v at `pos`; `out` is the u one times
- * `link->u.conveyorBelt.scrollU` plus the v one times `link->u.conveyorBelt.scrollV`. In the first
- * triangle, when corners 1 and 2 share a texture coordinate, corner 1 takes
- * the edge from 2 to 3 in place of its edge to 2.
+ * How fast a conveyor belt carries a point: `link` is the scroll surface motion
+ * (ANIMATION_KIND_CONVEYOR_BELT) of a node whose model has a scrolling texture,
+ * `quadIndex` the quad of the model's face stream under the point. The model is
+ * the render slot `node`'s own plus `link->u.conveyorBelt.slotOffset`; its
+ * first quad is split into the triangles (0, 1, 3) and (2, 3, 1) and the one
+ * `pos` is over (its x and z) picked. At each of that triangle's corners the
+ * way position changes with the texture coordinate u and with v is worked out
+ * from the corner's edges to its two neighbors on the quad (not the triangle's
+ * other corners), and weighted by the barycentric coordinates of `pos` these
+ * give the surface's tangent for u and for v at `pos`; `out` is the u one times
+ * `link->u.conveyorBelt.scrollU` plus the v one times
+ * `link->u.conveyorBelt.scrollV`. In the first triangle, when corners 1 and 2
+ * share a texture coordinate, corner 1 takes the edge from 2 to 3 in place of
+ * its edge to 2.
  */
 s32 GetConveyorBeltVelocity(Actor *node, AnimationNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
     s32 quadCount;
@@ -668,8 +671,8 @@ combine:
  * @note Address: 0x80030964
  * @note Size: 0xDC
  *
- * Sets up kind 30 of UpdateAnimationNode (a texture-matrix rotation) on
- * `state`: the texture is the one `node`'s shape uses, the item is
+ * Sets up ANIMATION_KIND_UV_ROTATE of UpdateAnimationNode (a texture-matrix
+ * rotation) on `state`: the texture is the one `node`'s shape uses, the item is
  * `entry` of it, the matrix to turn is that item's current one, the angle
  * starts at zero and the rate is `degreesPerSecond` in radians.
  */
@@ -691,7 +694,8 @@ static inline u32 AnimationTick(AnimationNodeState *state) {
     return (s32) (ANIMATION_TICKS_PER_SECOND * state->time);
 }
 
-/* UpdateAnimationNode, ANIMATION_KIND_TRACKS: steps a target (or the view) along its position and rotation keyframe tracks. */
+/* UpdateAnimationNode, ANIMATION_KIND_TRACKS: steps a target (or the view)
+ * along its position and rotation keyframe tracks. */
 static inline void UpdateTracksAnimation(AnimationNodeState *state, f32 dt) {
     Actor *target = state->target;
     u32 tick;
@@ -756,7 +760,8 @@ static inline void UpdateTracksAnimation(AnimationNodeState *state, f32 dt) {
     }
 }
 
-/* UpdateAnimationNode, ANIMATION_KIND_FOV: eases the view's field of view between two ticks. */
+/* UpdateAnimationNode, ANIMATION_KIND_FOV: eases the view's field of view
+ * between two ticks. */
 static inline void UpdateFovAnimation(AnimationNodeState *state, f32 dt) {
     void *target = state->target;
 
@@ -785,7 +790,8 @@ static inline void UpdateFovAnimation(AnimationNodeState *state, f32 dt) {
     }
 }
 
-/* UpdateAnimationNode, ANIMATION_KIND_SWAY: bobs the parent model's vertical offset on a sine wave. */
+/* UpdateAnimationNode, ANIMATION_KIND_SWAY: bobs the parent model's vertical
+ * offset on a sine wave. */
 static inline void UpdateSwayAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     Actor *parent = node->parent;
 
@@ -810,7 +816,8 @@ static inline void UpdateSwayAnimation(Actor *node, AnimationNodeState *state, f
     }
 }
 
-/* UpdateAnimationNode, ANIMATION_KIND_SLIDE: moves the parent (or a local target) along the slide from `from` to `to`. */
+/* UpdateAnimationNode, ANIMATION_KIND_SLIDE: moves the parent (or a local
+ * target) along the slide from `from` to `to`. */
 static inline void UpdateSlideAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     if (node->parent != NULL && ANIMATION_IS_RUNNING(state)) {
         f32 progress = StepAnimationProgress(state, dt);
@@ -828,7 +835,8 @@ static inline void UpdateSlideAnimation(Actor *node, AnimationNodeState *state, 
     }
 }
 
-/* UpdateAnimationNode, ANIMATION_KIND_TURN: turns the parent (or a local target) along the slerp from `from` to `to`. */
+/* UpdateAnimationNode, ANIMATION_KIND_TURN: turns the parent (or a local
+ * target) along the slerp from `from` to `to`. */
 static inline void UpdateTurnAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     if (node->parent != NULL && ANIMATION_IS_RUNNING(state)) {
         f32 progress = StepAnimationProgress(state, dt);
@@ -852,7 +860,8 @@ static inline void UpdateTurnAnimation(Actor *node, AnimationNodeState *state, f
     }
 }
 
-/* UpdateAnimationNode, ANIMATION_KIND_SPIN: spins the parent (or a local target) about an axis. */
+/* UpdateAnimationNode, ANIMATION_KIND_SPIN: spins the parent (or a local
+ * target) about an axis. */
 static inline void UpdateSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     f32 progress = StepAnimationProgress(state, dt);
     Mtx44 mtx;
@@ -879,7 +888,8 @@ static inline void UpdateSpinAnimation(Actor *node, AnimationNodeState *state, f
     }
 }
 
-/* UpdateAnimationNode, ANIMATION_KIND_SNAP_TO_TRIANGLE: seats the target on a triangle of the parent's vertices. */
+/* UpdateAnimationNode, ANIMATION_KIND_SNAP_TO_TRIANGLE: seats the target on a
+ * triangle of the parent's vertices. */
 static inline void UpdateSnapToTriangleAnimation(Actor *node, AnimationNodeState *state) {
     Actor *target = state->target;
     Actor *parent = node->parent;
@@ -899,7 +909,8 @@ static inline void UpdateSnapToTriangleAnimation(Actor *node, AnimationNodeState
     }
 }
 
-/* UpdateAnimationNode, ANIMATION_KIND_PLACE: puts the target at a point in the parent's frame. */
+/* UpdateAnimationNode, ANIMATION_KIND_PLACE: puts the target at a point in the
+ * parent's frame. */
 static inline void UpdatePlaceAnimation(Actor *node, AnimationNodeState *state) {
     Actor *target = state->target;
     Actor *parent = node->parent;
@@ -912,7 +923,8 @@ static inline void UpdatePlaceAnimation(Actor *node, AnimationNodeState *state) 
     }
 }
 
-/* UpdateAnimationNode, ANIMATION_KIND_PLACE_ROTATED: puts the target at a point in the parent's frame and turns its basis with it. */
+/* UpdateAnimationNode, ANIMATION_KIND_PLACE_ROTATED: puts the target at a point
+ * in the parent's frame and turns its basis with it. */
 static inline void UpdatePlaceRotatedAnimation(Actor *node, AnimationNodeState *state) {
     Actor *target = state->target;
     Actor *parent = node->parent;
@@ -942,7 +954,8 @@ static inline void UpdatePlaceRotatedAnimation(Actor *node, AnimationNodeState *
     }
 }
 
-/* UpdateAnimationNode, ANIMATION_KIND_CURVE: steps a target (or the view) along a curve of position and angles. */
+/* UpdateAnimationNode, ANIMATION_KIND_CURVE: steps a target (or the view) along
+ * a curve of position and angles. */
 static inline void UpdateCurveAnimation(AnimationNodeState *state, f32 dt) {
     Actor *target = state->target;
 
@@ -994,7 +1007,8 @@ static inline void UpdateCurveAnimation(AnimationNodeState *state, f32 dt) {
     }
 }
 
-/* UpdateAnimationNode, ANIMATION_KIND_SEQUENCE: starts the next timer run of a sequence once the current one is done. */
+/* UpdateAnimationNode, ANIMATION_KIND_SEQUENCE: starts the next timer run of a
+ * sequence once the current one is done. */
 static inline void UpdateSequenceAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     AnimationSequence *seq = &state->u.sequence;
 
@@ -1036,22 +1050,24 @@ static inline void UpdateUvRotateAnimation(Actor *node, AnimationNodeState *stat
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
  *
- * The per-frame callback of scripted-animation nodes (type 8, entry 7 of
- * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
- * motion that steps by the frame time (dt) and moves the
+ * The per-frame callback of animation nodes (ACTOR_TYPE_ANIMATION, entry 7
+ * of the table TickCollisionTreeSiblings dispatches through): the state's
+ * kind picks the motion that steps by the frame time (dt) and moves the
  * state's target, or the parent node for kinds that drive it.
  *
- * Kind 0 plays position and rotation tracks (the position's y and z swap
- * places, and the rotation matrix's rows become the target's basis; a target of ANIMATION_TARGET_VIEW is the scene's
- * active camera instead); 3 blends the camera's field of view between two
- * ticks; 4 sways a parent render slot's vertical offset on a sine;
- * 5 slides and 6 turns by the eased progress' step, on the parent tree or
- * on a local target; 22 spins about an axis; 8 places the parent's basis
- * on a triangle of its own vertices; 9 and 11 put the target at a point
- * in the parent's frame; 14 plays a curve of position and angles; 19
- * starts the next entry of a sequence; 30 turns a texture matrix. Kinds
- * 1, 15-18, 20, 21, 23, 26, 27 and 29 are stepped by their own updaters,
- * and any other kind does nothing.
+ * TRACKS plays position and rotation tracks (the position's y and z swap
+ * places, and the rotation matrix's rows become the target's basis; a
+ * target of ANIMATION_TARGET_VIEW is the scene's active camera instead);
+ * FOV blends the camera's field of view between two ticks; SWAY sways a
+ * parent render slot's vertical offset on a sine; SLIDE and TURN move by
+ * the eased progress' step, on the parent tree or on a local target; SPIN
+ * spins about an axis; SNAP_TO_TRIANGLE places the parent's basis on a
+ * triangle of its own vertices; PLACE and PLACE_ROTATED put the target at a
+ * point in the parent's frame; CURVE plays a curve of position and angles;
+ * SEQUENCE starts the next entry of a sequence; UV_ROTATE turns a texture
+ * matrix. TRANSITION, SCROLL, KEYFRAME_TIMER, TEXTURE_KEYFRAMES, FRAMES,
+ * YAW_SPIN, MATRIX_SPIN, GROUP_SCROLL, CALLBACK, FADE and FOLLOW are stepped
+ * by their own updaters, and any other kind does nothing.
  */
 s32 UpdateAnimationNode(Scene *scene, Actor *node) {
     AnimationNodeState *state = node->extraData;
