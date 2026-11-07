@@ -2024,6 +2024,9 @@ void OpSpawnQuadParticleTask(KeroFiber *record, s32 *stack) {
 
     if (actor != NULL) {
         f32 k2;
+        /* StepQuadParticles isn't really a hook (it takes no particle), but it is
+         * never called through the hook slot: only StepParticleTask calls hooks,
+         * and UpdateQuadParticleEmitter calls StepQuadParticles directly. */
         QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, UpdateQuadParticleEmitter, (ParticleHookFn) StepQuadParticles, 0x5C);
         SetParticleTask(base, index, &task->header);
 
@@ -2119,6 +2122,9 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
 
     if (actor != NULL) {
         f32 k2;
+        /* StepQuadParticles isn't really a hook (it takes no particle), but it is
+         * never called through the hook slot: only StepParticleTask calls hooks,
+         * and UpdateQuadParticleEmitter calls StepQuadParticles directly. */
         QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, UpdateQuadParticleEmitter, (ParticleHookFn) StepQuadParticles, 0x5C);
         SetParticleTask(base, index, &task->header);
 

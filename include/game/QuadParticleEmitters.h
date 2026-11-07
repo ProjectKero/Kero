@@ -21,7 +21,8 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item);
 /* The emitter tick of a QuadParticleTask (see AllocParticleTask). */
 s32 UpdateQuadParticleEmitter(void *data, f32 dt);
 
-/* Steps its particles; AllocParticleTask takes it as userData too. */
+/* Steps its particles. The quad emitter natives also store it as the task's
+ * hook, but nothing calls it from there. */
 s32 StepQuadParticles(struct QuadParticleTask *task, f32 dt);
 
 void DrawParticleTaskQuads(struct SceneView *view, Actor *node, void *item);
