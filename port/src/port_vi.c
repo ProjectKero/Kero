@@ -1,8 +1,10 @@
-/* VI for the port: each retrace is one browser animation frame. The game's
- * GX work between two VISetNextFrameBuffer calls is one Aurora frame. */
+/* VI for the port: retraces come at 60Hz, each on a browser animation
+ * frame. The game's GX work between two VISetNextFrameBuffer calls is one
+ * Aurora frame. */
 #include <aurora/aurora.h>
 #include <aurora/event.h>
 #include <aurora/gfx.h>
+#include <emscripten.h>
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <stdlib.h>
@@ -29,6 +31,24 @@ static void WaitAnimationFrame(void) {
     }
 }
 
+#define RETRACE_MS (1000.0 / 60.0)
+
+/* Waits for the browser frame the next retrace belongs on. The game has no
+ * clock of its own: it counts retraces, which come at 60Hz on the console.
+ * On a faster display some browser frames pass with no retrace. A retrace
+ * may come up to a few milliseconds early, so a 60Hz display's jitter
+ * doesn't skip frames. */
+static void WaitRetraceTime(void) {
+    static double sDue;
+    double now;
+
+    do {
+        WaitAnimationFrame();
+        now = emscripten_get_now();
+    } while (now < sDue - 4.0);
+    sDue = sDue < now - RETRACE_MS ? now + RETRACE_MS : sDue + RETRACE_MS;
+}
+
 void PortBeginFrame(void) {
     while (!sFrameOpen) {
         sFrameOpen = aurora_begin_frame();
@@ -48,12 +68,12 @@ static void PresentFrame(void) {
     PortBeginFrame();
 }
 
-/* One vertical retrace: one browser animation frame. */
+/* One vertical retrace. */
 void PortIdleTick(void) {
     if (sPreRetrace != NULL) {
         sPreRetrace(sRetraceCount + 1);
     }
-    /* ?turbo=N runs N retraces per browser frame. */
+    /* ?turbo=N runs N retraces per browser frame, unpaced. */
     static s32 sTurbo;
 
     if (sTurbo == 0) {
@@ -62,8 +82,12 @@ void PortIdleTick(void) {
             sTurbo = 1;
         }
     }
-    if (sRetraceCount % sTurbo == 0) {
-        WaitAnimationFrame();
+    if (sTurbo > 1) {
+        if (sRetraceCount % sTurbo == 0) {
+            WaitAnimationFrame();
+        }
+    } else {
+        WaitRetraceTime();
     }
     sRetraceCount++;
     if (sRetraceCount % 120 == 0) {
