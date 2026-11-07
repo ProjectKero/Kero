@@ -11,7 +11,7 @@
 extern "C" {
 #endif
 
-#if MUSY_TARGET == MUSY_TARGET_DOLPHIN
+#if MUSY_TARGET == MUSY_TARGET_DOLPHIN && !defined(KERO_PORT)
 typedef signed char s8;
 typedef unsigned char u8;
 typedef signed short s16;
@@ -19,7 +19,7 @@ typedef unsigned short u16;
 typedef signed long s32;
 typedef unsigned long u32;
 typedef unsigned long long u64;
-#elif MUSY_TARGET == MUSY_TARGET_PC
+#else
 #include <stdint.h>
 typedef int8_t s8;
 typedef int16_t s16;

@@ -351,9 +351,17 @@ void OSWakeupThread(OSThreadQueue *queue) {
     Preempt();
 }
 
-/* --- Interrupts: nothing preempts a fiber, so these only track the flag. */
+/* --- Interrupts: nothing preempts a fiber, so these track the flag, and an
+ * interrupt the port raised while they were off (PortDspInterrupt) is
+ * taken when they come back on, as the CPU would. */
 
 static BOOL sInterruptsEnabled = TRUE;
+
+static void TakePendingInterrupts(void) {
+    sInterruptsEnabled = FALSE;
+    PortDspInterrupt();
+    sInterruptsEnabled = TRUE;
+}
 
 BOOL OSDisableInterrupts(void) {
     BOOL prev = sInterruptsEnabled;
@@ -366,6 +374,9 @@ BOOL OSEnableInterrupts(void) {
     BOOL prev = sInterruptsEnabled;
 
     sInterruptsEnabled = TRUE;
+    if (!prev) {
+        TakePendingInterrupts();
+    }
     return prev;
 }
 
@@ -373,6 +384,9 @@ BOOL OSRestoreInterrupts(BOOL level) {
     BOOL prev = sInterruptsEnabled;
 
     sInterruptsEnabled = level;
+    if (level && !prev) {
+        TakePendingInterrupts();
+    }
     return prev;
 }
 

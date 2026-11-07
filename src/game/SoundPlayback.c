@@ -1,3 +1,4 @@
+#include "game/ByteSwap.h"
 #include <dolphin/mtx.h>
 #include <stddef.h>
 #include "game/Actor.h"
@@ -752,6 +753,8 @@ void LoadSongBank(void) {
     buf = LoadDvdAssetEntry(&g_songsPackPath, &size);
     if (buf != NULL) {
         u32 *offsets = (u32 *) buf;
+
+        KERO_BYTESWAP(MusyxSongPack, buf);
 
         for (i = 0; i < 0x10; i++, table++) {
             SetSongBankEntry(i, table->groupId, table->songId, buf + offsets[i + 1]);

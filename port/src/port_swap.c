@@ -343,10 +343,20 @@ void PortSwapCourseFile(void *raw) {
     }
 }
 
-/* An ambient track's header: five words, the last four the offsets of the
- * MusyX project, sample directory, pool and samples. */
-void PortSwapSoundGroupData(void *header) {
+/* An ambient track's sound data: a header of five words, the last four the
+ * offsets of the MusyX project, sample directory, pool and samples, then
+ * those parts (port_swap_musyx.c). */
+void PortSwapMusyxProject(void *project);
+void PortSwapMusyxSampleDir(void *sdir);
+void PortSwapMusyxPool(void *pool);
+
+void PortSwapSoundGroupData(void *data) {
+    u32 *header = data;
+
     SWAP32_ARRAY(header, 5);
+    PortSwapMusyxProject((u8 *) data + header[1]);
+    PortSwapMusyxSampleDir((u8 *) data + header[2]);
+    PortSwapMusyxPool((u8 *) data + header[3]);
 }
 
 /* A model (ResourceBlob): textures, texture bindings, a table of shape

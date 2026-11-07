@@ -105,7 +105,7 @@ target_compile_options(kero PRIVATE
     -Wno-error=incompatible-pointer-types
     -Wno-error=incompatible-function-pointer-types
     -Wno-error=int-conversion)
-target_compile_definitions(kero PRIVATE KERO_PORT MUSY_TARGET=0
+target_compile_definitions(kero PRIVATE KERO_PORT MUSY_TARGET=MUSY_TARGET_DOLPHIN
     # Kero carries its own zlib; keep its symbols apart from the one libpng uses.
     Z_PREFIX MY_ZCALLOC inflate_copyright=kero_inflate_copyright zcalloc=kero_zcalloc zcfree=kero_zcfree
     zError=kero_zError z_errmsg=kero_z_errmsg zlibVersion=kero_zlibVersion
@@ -120,7 +120,7 @@ set_source_files_properties("${KERO_ROOT}/src/game/main.c" PROPERTIES COMPILE_DE
 set(KERO_PRELOAD_DISC_DIR "" CACHE PATH "Local disc files to bundle for testing (never publish)")
 if (EMSCRIPTEN)
   set_target_properties(kero PROPERTIES SUFFIX ".html")
-  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=sndPushGroup" "SHELL:-Wl,--wrap=sndPopGroup" "SHELL:-Wl,--wrap=GXSetFog" "SHELL:-Wl,--undefined=OSReport")
+  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog" "SHELL:-Wl,--undefined=OSReport")
   if (KERO_PRELOAD_DISC_DIR)
     target_link_options(kero PRIVATE "SHELL:--preload-file ${KERO_PRELOAD_DISC_DIR}@/disc/files")
   endif ()

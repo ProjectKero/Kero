@@ -156,7 +156,7 @@ void aramRemoveData(void* aram, u32 len
 #endif
 );
 u8 aramAllocateStreamBuffer(u32 len);
-unsigned long aramGetZeroBuffer();
+u32 aramGetZeroBuffer();
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
 u32 aramGetAvailableBytes(ARAMInfo* ai);
 #endif
