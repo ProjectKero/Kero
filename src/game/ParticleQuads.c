@@ -158,10 +158,10 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
  * @note Address: 0x80055CF8
  * @note Size: 0x40
  *
- * The pool's callback (FillBurstPoolFromShape installs it): gives the pool's owner
+ * The pool's tick (FillBurstPoolFromShape installs it): gives the pool's owner
  * the bounds of the shape the pool was filled from. Always returns 0.
  */
-s32 SetBurstPoolOwnerExtents(BurstPool *pool) {
+s32 SetBurstPoolOwnerExtents(BurstPool *pool, f32 dt) {
     pool->owner->extentMin = pool->boundsMin;
     pool->owner->extentMax = pool->boundsMax;
     return 0;

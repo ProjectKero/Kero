@@ -23,6 +23,16 @@
 #include "game/SaveScreen.h"
 #include "game/SaveSlotSelect.h"
 #include "game/JpTitleState.h"
+
+/* The sentinel row's update slot takes the frame count. On the console it
+ * shares the other slots' no-op; a wasm indirect call must match the
+ * callee's type, so the port gives the slot its own. */
+#ifdef KERO_PORT
+static void NoStateUpdateHandler(s32 elapsedTicks) {}
+#define NO_STATE_UPDATE_HANDLER NoStateUpdateHandler
+#else
+#define NO_STATE_UPDATE_HANDLER (GameStateUpdateFunc) NoStateHandler
+#endif
 #include "game/GameBoot.h"
 #include "dolphin/os/OSReset.h"
 #include "dolphin/os/OSResetSW.h"
@@ -58,9 +68,8 @@ GameStateEntry g_gameStates[23] = {
     {InitHolePreviewState, UpdateHolePreviewState, ExitHolePreviewState}, /* 19 GAME_STATE_HOLE_PREVIEW */
     {InitVsArenaState, UpdateVsArenaState, ExitVsArenaState}, /* 20 GAME_STATE_VS_ARENA */
     {InitSaveSlotSelectState, UpdateSaveSlotSelectState, ExitSaveSlotSelectState}, /* 21 GAME_STATE_SAVE_SLOT_DELETE */
-    /* The sentinel row is one no-op in all three slots; update's slot takes
-     * the frame count, hence its cast. */
-    {NoStateHandler, (GameStateUpdateFunc) NoStateHandler, NoStateHandler}, /* 22 GAME_STATE_COUNT (sentinel) */
+    /* The sentinel row is one no-op in all three slots. */
+    {NoStateHandler, NO_STATE_UPDATE_HANDLER, NoStateHandler}, /* 22 GAME_STATE_COUNT (sentinel) */
 };
 
 #include <dolphin/os.h>

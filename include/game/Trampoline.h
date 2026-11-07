@@ -32,7 +32,7 @@ void LoadSpiders(s32 firstSlot, s32 count);
 
 void ResetSpiderGlobals(void);
 
-s32 ResetSpidersSettled(void);
+BOOL ResetSpidersSettled(Actor *actor, void *item);
 
 /* Sets an actor up as a spiderweb trampoline with the given radius and launch power. */
 void InitTrampoline(struct Actor *actor, f32 radius, f32 launchPower);

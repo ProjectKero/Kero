@@ -1665,7 +1665,7 @@ void OpInstallParticleSizeEase(KeroFiber *dest, s32 *stack) {
     void **channels = ((Actor *) stack[-2])->particleTasks;
     ParticleEmitter *target = channels[stack[-1]];
 
-    target->header.hook = (void *) EaseParticleSize;
+    target->header.hook = EaseParticleSize;
 }
 
 /**

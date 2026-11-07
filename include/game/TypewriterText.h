@@ -52,7 +52,9 @@ void SetTypewriterTextPosition(TypewriterText *tw, f32 x, f32 y);
 void SetTypewriterTextString(TypewriterText *tw, const char *text);
 void DestroyTypewriterText(TypewriterText *tw);
 TypewriterText *CreateTypewriterText(s32 maxGlyphs);
-s32 EaseParticleSize(void *ctx, f32 *out);
+struct ParticleEmitter;
+struct TaskParticle;
+s32 EaseParticleSize(struct ParticleEmitter *emitter, struct TaskParticle *particle, f32 dt);
 s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt);
 
 #endif

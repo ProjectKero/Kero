@@ -90,7 +90,7 @@ void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
     TrampolineExtraData *extra;
     ShapeRecord *shape = table->entries[shapeIdx].shape;
 
-    actor->callback = (ActorDrawHook) ResetSpidersSettled;
+    actor->callback = ResetSpidersSettled;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_TRAMPOLINE);
 
     extra = actor->extraData;
@@ -142,7 +142,7 @@ void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
  * Resets g_spidersSettled to 0 and returns 1. InitTrampoline installs
  * it as the spiderweb's callback.
  */
-s32 ResetSpidersSettled(void) {
+BOOL ResetSpidersSettled(Actor *actor, void *item) {
     g_spidersSettled = 0;
     return 1;
 }

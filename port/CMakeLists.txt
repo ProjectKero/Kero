@@ -64,7 +64,7 @@ if (EMSCRIPTEN)
   set(KERO_WEB_LINK_OPTIONS
       -sASYNCIFY=1
       -sASYNCIFY_STACK_SIZE=1048576
-      -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=536870912 -sEMULATE_FUNCTION_POINTER_CASTS=1
+      -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=536870912
       -sINITIAL_MEMORY=268435456
       -sSTACK_SIZE=1048576
       -sEXIT_RUNTIME=0
@@ -108,7 +108,8 @@ target_compile_options(kero PRIVATE
 target_compile_definitions(kero PRIVATE KERO_PORT MUSY_TARGET=0
     # Kero carries its own zlib; keep its symbols apart from the one libpng uses.
     Z_PREFIX MY_ZCALLOC inflate_copyright=kero_inflate_copyright zcalloc=kero_zcalloc zcfree=kero_zcfree
-    zError=kero_zError z_errmsg=kero_z_errmsg zlibVersion=kero_zlibVersion)
+    zError=kero_zError z_errmsg=kero_z_errmsg zlibVersion=kero_zlibVersion
+    inflate_fast=kero_inflate_fast)
 target_link_libraries(kero PRIVATE aurora::core aurora::gx aurora::main aurora::vi aurora::pad aurora::os
                                    aurora::card aurora::mtx aurora::thp)
 # The game's main() becomes kero_main(); port_main.c's aurora_main() calls it.
