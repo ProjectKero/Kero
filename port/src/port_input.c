@@ -1,6 +1,7 @@
 /* Scripted input for unattended runs: with ?autopress=A in the page URL,
  * controller 1 is plugged in and A is pulsed every half second, which is
- * enough to walk the menus. Wraps Aurora's PADRead (-Wl,--wrap=PADRead). */
+ * enough to walk the menus. ?autopressreads=N stops it after N pad reads
+ * (60 a second), e.g. to idle on the title screen into attract mode. Wraps Aurora's PADRead (-Wl,--wrap=PADRead). */
 #include <dolphin/pad.h>
 #include <emscripten.h>
 #include <string.h>
@@ -87,12 +88,14 @@ static void ReadKeyboard(PADStatus *pad) {
 u32 __wrap_PADRead(PADStatus *status) {
     static int sButtons = -1;
     static u32 sReads;
+    static u32 sStopAfter;
     u32 result = __real_PADRead(status);
 
     ReadKeyboard(&status[0]);
 
     if (sButtons < 0) {
         sButtons = PortAutopressButtons();
+        sStopAfter = (u32) PortQueryNumber("autopressreads", 0.0);
         if (sButtons != 0) {
             PortLog("autopress: buttons 0x%x", sButtons);
         }
@@ -101,7 +104,7 @@ u32 __wrap_PADRead(PADStatus *status) {
         if (status[0].err == PAD_ERR_NO_CONTROLLER) {
             memset(&status[0], 0, sizeof(status[0]));
         }
-        if (sReads % AUTOPRESS_PERIOD < AUTOPRESS_HOLD) {
+        if (sReads % AUTOPRESS_PERIOD < AUTOPRESS_HOLD && (sStopAfter == 0 || sReads < sStopAfter)) {
             status[0].button |= sButtons;
         }
         sReads++;
