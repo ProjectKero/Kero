@@ -118,8 +118,11 @@ set_source_files_properties("${KERO_ROOT}/src/game/main.c" PROPERTIES COMPILE_DE
 if (EMSCRIPTEN)
   set_target_properties(kero PROPERTIES SUFFIX ".html")
   target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog" "SHELL:-Wl,--undefined=OSReport")
+  # Memory cards are kept in IndexedDB (src/port_card.c, web/save.js).
+  target_link_options(kero PRIVATE -lidbfs.js
+    "SHELL:-Wl,--wrap=CARDWrite,--wrap=CARDCreate,--wrap=CARDFastDelete,--wrap=CARDRename,--wrap=CARDFormat,--wrap=CARDSetStatus")
   # The page asks for the player's disc image; it ships no game data.
-  set(KERO_WEB_PRE_JS web/fzstd.js web/rvz.js web/disc_manifest.js web/disc.js)
+  set(KERO_WEB_PRE_JS web/fzstd.js web/rvz.js web/disc_manifest.js web/disc.js web/save.js web/page.js)
   foreach (js ${KERO_WEB_PRE_JS})
     target_link_options(kero PRIVATE "SHELL:--pre-js ${CMAKE_CURRENT_SOURCE_DIR}/${js}")
     set_property(TARGET kero APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${js}")
