@@ -22,6 +22,40 @@ Aurora, edit it there and regenerate `patches/aurora-web.patch` with
 `port/tools/run_web.js <dir> <page.html> <out.png> [seconds]` loads a page in
 headless Chromium (WebGPU on SwiftShader) and screenshots it.
 
+## Ground rules
+
+- The matching build comes first. Every change to `src/` or `include/` must
+  still give `build/GKREB2/main.dol: OK`; nobody working on the decomp ever
+  needs to build or run the port.
+- Port code lives in `port/`. The game's own files change only through the
+  hooks below and the byte-order macros (`KERO_BYTESWAP`, `KERO_COLOR_BYTES`),
+  never for convenience.
+- A hook has to earn its place: it fixes something the PC or the browser
+  breaks (byte order, culling for a wider screen, decal depth precision),
+  not something the original does on purpose.
+- When a decomp change (a rename, a new struct, a moved function) breaks the
+  port, fixing the port is the port's job, not the decomp change's.
+- Retail disc data never goes in the repository.
+
+## Hooks
+
+The game calls into the port through `include/game/PortHooks.h`. On the
+port each hook is a function in `port/src`; on the GameCube it is a macro
+for nothing (`((void) 0)`, `FALSE`, or the original expression), so call
+sites need no `#ifdef`:
+
+    PortSetDecalDepthOffset(TRUE);
+    ...draw...
+    PortSetDecalDepthOffset(FALSE);
+
+To add one, declare it in both halves of `PortHooks.h`, implement it in
+`port/src`, and check the matching build stays OK: MWCC's register
+allocation can shift even when a hook expands to nothing.
+
+`#ifdef KERO_PORT` is for what a hook can't express, such as callback
+signatures (a wasm indirect call must match the callee's type) and bit-field
+or byte layout. Keep each one to the lines that actually differ.
+
 ## Patches
 
 - `patches/aurora-web.patch`: Aurora on Emscripten (emdawnwebgpu instead of

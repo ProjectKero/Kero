@@ -10,8 +10,11 @@
 #include <string.h>
 
 #include "game/GameState.h"
+#include "game/Scene.h"
+#include "game/SceneCamera.h"
 #include <aurora/aurora.h>
 #include "kero_port.h"
+#include "game/PortHooks.h"
 
 void __real_GXSetProjection(const Mtx44 mtx, GXProjectionType type);
 void __real_GXSetViewport(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz);
@@ -29,6 +32,7 @@ static f32 sWidth = 1.0f;
 static BOOL sWidePlay;
 static BOOL sFullWidth;
 static AuroraViewportPolicy sPolicy = AURORA_VIEWPORT_FIT;
+static f32 sCullWidth;
 static u32 sScissor[4] = {0, 0, 640, 480};
 
 /* A course is on screen, as opposed to a menu or the title card and loading
@@ -128,6 +132,12 @@ void PortUpdateWidescreen(void) {
         wide = WidthOf(width, height);
     }
     sWidth = wide;
+    /* The game builds its culling planes only when a view is set up, so
+     * rebuild them when the window changes shape. */
+    if (PortCullWidth() != sCullWidth && g_scene != NULL && g_scene->activeView != NULL) {
+        sCullWidth = PortCullWidth();
+        UpdateSceneViewProjection(g_scene->activeView);
+    }
     sWidePlay = IsPlayingCourse();
     AuroraSetPresentWidth(sWidePlay ? 1.0f : 1.0f / sWidth);
     SendProjection();

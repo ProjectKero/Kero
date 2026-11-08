@@ -443,6 +443,9 @@ void PortSwapDemoArchive(void *archive) {
 /* Sections 3 and 5 are the "item" and "box" props' models; the others are
  * skeletons. */
 void PortSwapDemoArchiveSection(int index, void *data) {
+    if (data == NULL) {
+        return;
+    }
     if (index == 3 || index == 5) {
         PortSwapResourceBlob(data);
     } else {

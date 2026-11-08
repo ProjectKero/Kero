@@ -62,6 +62,7 @@
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
 #include <dolphin/pad.h>
+#include "game/PortHooks.h"
 
 /* The results screen's substate handlers, called through g_resultsPhaseHandlers
  * with the screen's context, the port-0 pad and the frame time. Each returns
@@ -87,11 +88,7 @@ static inline void *InflateArchiveSection(u8 *archive, s32 index, s32 *sizeOut) 
             *sizeOut = size;
         }
     }
-#ifdef KERO_PORT
-    if (data != NULL) {
-        PortSwapDemoArchiveSection(index, data);
-    }
-#endif
+    PortSwapDemoArchiveSection(index, data);
     return data;
 }
 

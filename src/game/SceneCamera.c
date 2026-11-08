@@ -11,6 +11,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/PSMathAsm.h" // IWYU pragma: keep
+#include "game/PortHooks.h"
 
 
 static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f);
@@ -71,11 +72,7 @@ void UpdateSceneViewProjection(SceneView *view) {
     view->cameraPlanes[3].normal.z = s;
     view->cameraPlanes[3].d = zero;
 
-#ifdef KERO_PORT
-    SinCosPoly(&s, &c, ArcTanPoly(s / (view->aspect / PortCullWidth() * c)));
-#else
-    SinCosPoly(&s, &c, ArcTanPoly(s / (view->aspect * c)));
-#endif
+    SinCosPoly(&s, &c, ArcTanPoly(s / (KERO_CULL_ASPECT(view->aspect) * c)));
     view->cameraPlanes[0].normal.x = -c;
     view->cameraPlanes[0].normal.y = zero;
     view->cameraPlanes[0].normal.z = s;

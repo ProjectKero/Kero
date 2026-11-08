@@ -24,6 +24,7 @@
 #include "game/CourseMeshNode.h"
 #include "game/SplatVec.h"
 #include "game/MathConstants.h"
+#include "game/PortHooks.h"
 
 /* Classifies the 8 box corners against the view's 6 planes: 1 if all are
  * inside, -1 if all are outside one plane, else 0. */
@@ -1184,7 +1185,8 @@ void DrawCourseMesh(CourseMesh *root, SceneView *view) {
                 }
             }
             for (i = 0; i < root->decalCount; i++) {
-                if (ClassifyNodeWorldAabbCorners(view, root->decals[i].node, 6, view->planes) != -1) {
+                if (ClassifyNodeWorldAabbCorners(view, root->decals[i].node, 6, view->planes) != -1 ||
+                    PortDecalInView(view, &root->decals[i])) {
                     DrawCourseMeshDecal(&root->decals[i]);
                 }
             }

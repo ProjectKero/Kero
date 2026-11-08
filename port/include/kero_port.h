@@ -18,22 +18,6 @@
 #define VI_DISPLAY_PIX_SZ 2
 void GXClearGPMetric(void);
 
-/* How many times wider than 4:3 the game culls the play field for: the
- * window's width, and never less than 21:9, so that widening the window a
- * little in mid-course doesn't pop things in at the edges
- * (port/src/port_widescreen.c). */
-f32 PortCullWidth(void);
-
-/* While TRUE, 2D drawing spans the whole widescreen frame instead of its 4:3
- * middle: for full-screen fades, which must cover the widened play field. */
-void PortDrawFullWidth(BOOL full);
-
-/* While TRUE, draws are pulled slightly towards the camera. The game draws
- * decals by drawing course triangles again over themselves with a LEQUAL
- * depth test, which needs both draws to compute bit-identical depths; not
- * every GPU shader compiler keeps them identical (port/src/port_decal.c). */
-void PortSetDecalDepthOffset(BOOL on);
-
 /* The game's data files are big-endian and parsed in place. These convert
  * a freshly loaded buffer to native byte order (port/src/port_swap.c). */
 struct TexturePair;
@@ -49,7 +33,6 @@ void PortSwapMsfFile(void *data);
 void PortSwapResourceBlob(void *data);
 void PortSwapAnimSkeletonData(void *data);
 void PortSwapDemoArchive(void *archive);
-void PortSwapDemoArchiveSection(int index, void *data);
 struct THPHeader;
 struct THPFrameCompInfo;
 struct THPVideoInfo;

@@ -1,0 +1,44 @@
+#ifndef GAME_PORTHOOKS_H
+#define GAME_PORTHOOKS_H
+
+#include <dolphin/types.h>
+
+struct SceneView;
+struct CourseMeshDecal;
+
+/* Calls the game makes into the browser port (port/src). On the GameCube
+ * each one is nothing at all, so the game calls them unconditionally. */
+#ifdef KERO_PORT
+/* The play field's width for culling, as an aspect ratio: wider than the
+ * screen's on the port, where the 3D scene extends past 4:3. */
+f32 PortCullWidth(void);
+#define KERO_CULL_ASPECT(aspect) ((aspect) / PortCullWidth())
+
+/* While TRUE, 2D drawing spans the whole widescreen frame instead of its 4:3
+ * middle: for full-screen fades, which must cover the widened play field. */
+void PortDrawFullWidth(BOOL full);
+
+/* While TRUE, draws are pulled slightly towards the camera. Decals are
+ * course triangles drawn again over themselves with a LEQUAL depth test,
+ * which needs both draws to compute bit-identical depths, and not every GPU
+ * shader compiler keeps them identical. */
+void PortSetDecalDepthOffset(BOOL on);
+
+/* Whether any of a decal's square is in view. The game tests only the box of
+ * the actor the decal stands for, which can be much smaller than the decal,
+ * so on a wide screen a big decal vanishes while most of it is still in
+ * view. */
+BOOL PortDecalInView(struct SceneView *view, struct CourseMeshDecal *decal);
+
+/* Converts a demo archive section to native byte order once it is
+ * inflated (nothing for a NULL section). */
+void PortSwapDemoArchiveSection(int index, void *data);
+#else
+#define KERO_CULL_ASPECT(aspect) (aspect)
+#define PortDrawFullWidth(full) ((void) 0)
+#define PortSetDecalDepthOffset(on) ((void) 0)
+#define PortDecalInView(view, decal) FALSE
+#define PortSwapDemoArchiveSection(index, data) ((void) 0)
+#endif
+
+#endif
