@@ -56,6 +56,7 @@ void PortBeginFrame(void) {
             WaitAnimationFrame();
         }
     }
+    PortUpdateWidescreen();
 }
 
 /* The game shows a finished frame: submit Aurora's frame and start the

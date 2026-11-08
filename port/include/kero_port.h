@@ -18,6 +18,10 @@
 #define VI_DISPLAY_PIX_SZ 2
 void GXClearGPMetric(void);
 
+/* The widest play field, as a multiple of 4:3 (21:9). The game culls for this
+ * width so the widened play field never pops in at its edges. */
+#define PORT_WIDESCREEN_MAX 1.75f
+
 /* The game's data files are big-endian and parsed in place. These convert
  * a freshly loaded buffer to native byte order (port/src/port_swap.c). */
 struct TexturePair;

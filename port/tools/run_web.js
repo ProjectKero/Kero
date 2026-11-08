@@ -27,7 +27,9 @@ const server = http.createServer((req, res) => {
   const port = server.address().port;
   const launch = { args: ['--js-flags=--no-wasm-trap-handler', '--enable-unsafe-webgpu', '--enable-features=Vulkan',
     '--use-vulkan=swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader'] };
-  const viewport = { width: 1400, height: 1200 };
+  // VIEWPORT=WxH sets the window size (default 1400x1200).
+  const [vw, vh] = (process.env.VIEWPORT || '1400x1200').split('x').map(Number);
+  const viewport = { width: vw, height: vh };
   const browser = process.env.PROFILE ? await chromium.launchPersistentContext(process.env.PROFILE, { ...launch, viewport })
                                       : await chromium.launch(launch);
   const tab = process.env.PROFILE ? browser.pages()[0] || await browser.newPage() : await browser.newPage({ viewport });

@@ -72,7 +72,11 @@ void UpdateSceneViewProjection(SceneView *view) {
     view->cameraPlanes[3].normal.z = s;
     view->cameraPlanes[3].d = zero;
 
+#ifdef KERO_PORT
+    SinCosPoly(&s, &c, ArcTanPoly(s / (view->aspect / PORT_WIDESCREEN_MAX * c)));
+#else
     SinCosPoly(&s, &c, ArcTanPoly(s / (view->aspect * c)));
+#endif
     view->cameraPlanes[0].normal.x = -c;
     view->cameraPlanes[0].normal.y = zero;
     view->cameraPlanes[0].normal.z = s;

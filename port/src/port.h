@@ -25,6 +25,9 @@ double PortQueryNumber(const char *name, double fallback);
 void PortInitOptions(void);
 void PortAiRetrace(void);
 
+/* port_widescreen.c: picks this frame's shape. */
+void PortUpdateWidescreen(void);
+
 /* port_dsp.c: runs a DSP interrupt raised while interrupts were off. */
 void PortDspInterrupt(void);
 
