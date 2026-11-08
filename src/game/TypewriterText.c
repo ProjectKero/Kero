@@ -9,9 +9,9 @@
 #include "doom/z_zone.h"
 #include "game/TevSlotOption.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/Font.h"
 #include "game/VertexFormats.h"
 #include "game/RenderPipelineState.h"

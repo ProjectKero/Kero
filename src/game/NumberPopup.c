@@ -19,13 +19,12 @@
 #include "game/Scene.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/TevSlotOption.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/BindLevelTexture.h"
 #include "game/AlphaBlend.h"
 #include "game/DepthSortedDrawList.h"
-#include "dolphin/mtx.h"
 
 /* A digit glyph's width and half height, in world units. */
 f32 g_numberPopupGlyphWidth[2] = {0.44f, 0.5f};

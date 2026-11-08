@@ -35,7 +35,7 @@
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
 #include "game/GameSettings.h"
-#include "dolphin/pad.h"
+#include <dolphin/pad.h>
 #include "game/WidgetRecord.h"
 
 JpTitleState *g_jpTitleState;

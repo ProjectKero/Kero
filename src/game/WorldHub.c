@@ -78,7 +78,7 @@
 #include "game/LoadLevelThread.h"
 #include "game/ShapeSkinning.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 

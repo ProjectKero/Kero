@@ -4,7 +4,7 @@
 #include "game/FlyingWhaleExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/DispatchActorHit.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/FlyingWhale.h"
 #include <stddef.h>
 #include "game/KeroVM.h"

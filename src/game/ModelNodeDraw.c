@@ -27,7 +27,7 @@
 #include "game/ShapeRecord.h"
 #include "game/ShapeSkinning.h"
 #include "doom/z_zone.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 
 Actor **g_actorPool;
 

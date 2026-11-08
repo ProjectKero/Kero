@@ -78,7 +78,7 @@
 #include "game/PsVec.h"
 #include "game/MathConstants.h"
 #include "game/FrogMovement.h"
-#include "dolphin/gx/GXStruct.h"
+#include <dolphin/gx/GXStruct.h>
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/DrawItemList.h"
 #include "game/LevelTransitionParams.h"

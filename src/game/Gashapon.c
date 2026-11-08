@@ -50,7 +50,7 @@
 #include "game/ModelExtraData.h"
 #include "game/MathConstants.h"
 #include "game/ModelAnim.h"
-#include "dolphin/pad.h"
+#include <dolphin/pad.h>
 
 GashaponState *g_gashaponState;
 

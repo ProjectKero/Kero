@@ -18,9 +18,9 @@
 #include "game/Actor.h"
 #include "game/ModelExtraData.h"
 #include "game/TevSlotOption.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/MotionSweep.h"
 #include "musyx/musyx.h"
 
@@ -51,7 +51,7 @@
 #include "game/DrawItemList.h"
 #include "game/ItemId.h"
 #include "game/LevelTransitionParams.h"
-#include "dolphin/types.h"
+#include <dolphin/types.h>
 #include "game/GameSettings.h"
 
 /* Texture entry k of the level context (0xC bytes each from +0x488). */

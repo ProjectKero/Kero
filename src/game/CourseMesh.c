@@ -17,8 +17,8 @@
 #include "doom/z_zone.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/mtx.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/DrawItemList.h"
 #include "game/CourseMeshNode.h"

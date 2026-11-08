@@ -14,9 +14,9 @@
 #include "game/CameraMatrices.h"
 #include "game/TexCacheEntries.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/DrawItemList.h"
 
 /**

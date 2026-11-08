@@ -16,7 +16,7 @@
 #include "game/FastSqrt.h"
 #include "game/Vec3Math.h"
 #include "game/ProjectileSweep.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"

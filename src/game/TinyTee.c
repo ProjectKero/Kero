@@ -26,7 +26,7 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "game/ActorAlloc.h"
 #endif
 
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/MathConstants.h"
 
 #include "game/ModelExtraData.h"

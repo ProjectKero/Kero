@@ -27,7 +27,7 @@
 #include "game/SceneCamera.h"
 #include "game/Vec3Math.h"
 #include "game/ShapeSkinning.h"
-#include "dolphin/os/OSCache.h"
+#include <dolphin/os/OSCache.h>
 #include "game/RenderPipelineState.h"
 
 /* Animation time is counted in 4800ths of a second. */

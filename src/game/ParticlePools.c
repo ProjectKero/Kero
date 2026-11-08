@@ -29,10 +29,10 @@
 #include "game/fabsf.h"
 #include "perlin/noise.h"
 #include "game/Vec3Math.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXVert.h>
 
 /**
  * @note Address: 0x8003E1BC

@@ -48,16 +48,16 @@
 #include "game/LoadLevelThread.h"
 #include "game/Movie.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
-#include "dolphin/pad.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/pad.h>
 #include "game/DrawItemList.h"
 #include "musyx/musyx.h"
 #include "game/ScaleFloatUvRect.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
-#include "dolphin/gx/GXStruct.h"
+#include <dolphin/gx/GXStruct.h>
 
 SaveDataBuffer g_saveDataBuffer;
 

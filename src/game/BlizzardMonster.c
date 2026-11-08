@@ -21,7 +21,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/ActorAlloc.h"
 #include "game/DolphinRuntimeState.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 
 /* One frame at 30 fps: motion hold times are whole frames times this. */
 #define SECONDS_PER_FRAME (1.0f / 30.0f)

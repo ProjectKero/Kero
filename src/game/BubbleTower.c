@@ -31,7 +31,6 @@
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/ModelAnim.h"
-#include "dolphin/mtx.h"
 
 /* The orbit ring's tuning: [0] the angle it turns at, per second, [1] the
  * spin angle StepBubbleTowerSpin reaches, [4] how long StepBubbleTowerTurn

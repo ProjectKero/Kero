@@ -6,7 +6,7 @@
 #include "game/SaveSlotSelectState.h"
 
 #include "game/CardWorkerState.h"
-#include "dolphin/os/OSThread.h"
+#include <dolphin/os/OSThread.h>
 
 s32 StopCardWorkerThread(s32 channel);
 

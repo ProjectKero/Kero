@@ -22,9 +22,9 @@
 #include "game/FollowAnimation.h"
 #include "game/SoundPlayback.h"
 #include "game/DrawPlayerMarkerBillboard.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/DrawItemList.h"
 #include "game/SpunQuadCorners.h"
 #include "game/AlphaBlend.h"

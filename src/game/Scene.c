@@ -42,8 +42,8 @@
 #include "game/ActorMarkerQueue.h"
 #include "game/TexBindingCache.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXTexture.h"
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXTexture.h>
 #include "game/AlignedMtx44.h"
 #include "game/CourseMeshNode.h"
 #include "game/SceneLight.h"

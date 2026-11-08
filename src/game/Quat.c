@@ -2,10 +2,9 @@
 #include "game/TrigPoly.h"
 #include "game/Quat.h"
 #include "game/Mtx44.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/MathConstants.h"
 #include "game/FastSqrt.h"
-#include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/AlignedQuaternion.h"
 

@@ -24,9 +24,9 @@
 #include "game/SaveSlotSelect.h"
 #include "game/JpTitleState.h"
 #include "game/GameBoot.h"
-#include "dolphin/os/OSReset.h"
-#include "dolphin/os/OSResetSW.h"
-#include "dolphin/vi/vifuncs.h"
+#include <dolphin/os/OSReset.h>
+#include <dolphin/os/OSResetSW.h>
+#include <dolphin/vi/vifuncs.h>
 #include "game/LevelTransitionParams.h"
 #include "game/VibrationWaveformChannel.h"
 #include "musyx/musyx.h"

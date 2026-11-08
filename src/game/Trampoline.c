@@ -25,7 +25,7 @@
 #include "game/TrampolineExtraData.h"
 #include "game/KeroNatives.h"
 #include "game/fabsf.h"
-#include "dolphin/os/OSCache.h"
+#include <dolphin/os/OSCache.h>
 #include "game/MotionSweep.h"
 
 

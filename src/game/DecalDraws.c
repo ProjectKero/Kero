@@ -14,9 +14,9 @@
 #include "game/RenderPipelineState.h"
 #include "game/Vec3Math.h"
 #include "game/MarkerVertex.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/CourseMeshNode.h"
 #include "game/PlaneOutcode.h"
 #include "game/VertexFormats.h"

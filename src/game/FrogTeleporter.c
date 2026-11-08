@@ -33,10 +33,10 @@
 #include "game/LevelTransitionParams.h"
 #include "game/DispatchActorHit.h"
 #include "game/ActorSlots.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/MotionSweep.h"
 #include "game/SpunQuadCorners.h"
 #include "game/AlphaBlend.h"

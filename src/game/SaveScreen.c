@@ -40,7 +40,7 @@
 #include "game/StreamBuffer.h"
 #include "game/LoadLevelThread.h"
 #include "game/ResourceSlotTable.h"
-#include "dolphin/card.h"
+#include <dolphin/card.h>
 #include "game/KeroVM.h"
 #include "musyx/musyx.h"
 #include "game/VertexFormats.h"

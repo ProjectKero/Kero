@@ -32,13 +32,13 @@
 #include "game/FrogMovement.h"
 #include "game/KeroVM.h"
 #include "game/UnitAxes.h"
-#include "dolphin/gx/GXStruct.h"
+#include <dolphin/gx/GXStruct.h>
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
 #include "game/GrabberFlags.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 
 DrawItemList g_scratchDrawItemList;
 

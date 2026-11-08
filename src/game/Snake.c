@@ -35,9 +35,9 @@
 #include "game/ShapeRecord.h"
 #include "game/MathConstants.h"
 #include "game/ModelAnim.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 
 static void SpawnGrassBurst(Actor *target, s32 value);
 

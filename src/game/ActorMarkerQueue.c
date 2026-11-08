@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game/ActorMarkerQueue.h"
 #include "doom/z_zone.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 #include "game/IndexedElementArray.h"
 #include <stddef.h>
 #include "game/Scene.h"
@@ -20,7 +20,7 @@
 #include "game/ResourceSlotTable.h"
 #include "game/macros.h"
 #include "game/MarkerVertex.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/DrawItemList.h"
 #include "game/PlaneOutcode.h"

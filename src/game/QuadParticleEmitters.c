@@ -22,10 +22,10 @@
 #include "game/PsVec.h"
 #include "game/fabsf.h"
 #include "game/TevSlotOption.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/SpunQuadCorners.h"
 
 /* Gravity on the particles. */

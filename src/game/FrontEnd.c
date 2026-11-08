@@ -42,7 +42,7 @@
 #include "game/Scene.h"
 #include "game/LevelTransitionParams.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 #include "game/DrawItemList.h"
 #include "musyx/musyx.h"
 #include "game/ScaleFloatUvRect.h"

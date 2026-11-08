@@ -9,10 +9,10 @@
 #include "game/RenderPipelineState.h"
 #include "game/ParticleBlades.h"
 #include "game/TrigPoly.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
-#include "dolphin/mtx.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/CurveKey.h"
 #include "game/EvaluatePackedCurve.h"

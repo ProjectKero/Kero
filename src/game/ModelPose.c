@@ -15,7 +15,7 @@
 #include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 #include "game/SweepCollision.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/DrawItemList.h"
 #include "game/ModelKeyLookup.h"
 #include "game/ShapeRecord.h"

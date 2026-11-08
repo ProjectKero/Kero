@@ -11,11 +11,11 @@
 #include "game/Slimy.h"
 #include "game/BurstPool.h"
 #include "game/AlignedMtx44.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXVert.h"
-#include "dolphin/mtx.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/mtx.h>
 #include "game/ShapeRecord.h"
 
 

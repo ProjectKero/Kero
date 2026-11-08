@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/GameState.h"
-#include "dolphin/os/OSThread.h"
+#include <dolphin/os/OSThread.h>
 
 /* The combined block CreateWorkerThread allocates: a 0x4000-byte
  * stack followed by an inline OSThread (0x318 bytes). The thread's

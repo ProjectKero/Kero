@@ -7,10 +7,10 @@
 #include "game/GameInit.h"
 #include "doom/z_zone.h"
 #include "game/RenderPipeline.h"
-#include "dolphin/gx/GXFrameBuffer.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/types.h"
-#include "dolphin/vi/vifuncs.h"
+#include <dolphin/gx/GXFrameBuffer.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/types.h>
+#include <dolphin/vi/vifuncs.h>
 
 
 /* EFB copy clear color {0, 0x80, 0xA0, 0}: teal-blue, alpha 0, followed by

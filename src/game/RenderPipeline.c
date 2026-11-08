@@ -21,21 +21,21 @@
 #include "game/SceneCamera.h"
 #include "doom/z_zone.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXBump.h"
-#include "dolphin/gx/GXCull.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXFrameBuffer.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXLighting.h"
-#include "dolphin/gx/GXManage.h"
-#include "dolphin/gx/GXPerf.h"
-#include "dolphin/gx/GXPixel.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXTev.h"
-#include "dolphin/gx/GXTexture.h"
-#include "dolphin/gx/GXTransform.h"
-#include "dolphin/vi/vifuncs.h"
-#include "dolphin/vi/vitypes.h"
+#include <dolphin/gx/GXBump.h>
+#include <dolphin/gx/GXCull.h>
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXFrameBuffer.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXLighting.h>
+#include <dolphin/gx/GXManage.h>
+#include <dolphin/gx/GXPerf.h>
+#include <dolphin/gx/GXPixel.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXTev.h>
+#include <dolphin/gx/GXTexture.h>
+#include <dolphin/gx/GXTransform.h>
+#include <dolphin/vi/vifuncs.h>
+#include <dolphin/vi/vitypes.h>
 
 RenderState g_renderState;
 

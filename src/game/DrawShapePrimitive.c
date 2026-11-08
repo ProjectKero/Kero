@@ -9,11 +9,11 @@
 #include "game/Actor.h"
 #include "game/DrawPrimitiveStreams.h"
 #include "game/DepthSortedDrawList.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
-#include "dolphin/mtx.h"
-#include "dolphin/os/OSCache.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/mtx.h>
+#include <dolphin/os/OSCache.h>
 #include "game/VertexFormats.h"
 
 ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (ExtraDrawFn) DrawShapePrimitiveIndexed};

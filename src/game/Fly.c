@@ -23,9 +23,9 @@
 #include "game/ActorCode.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/DispatchActorHit.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/ActorEvent.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"

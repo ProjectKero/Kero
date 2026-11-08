@@ -22,8 +22,8 @@
 #include "game/ModelNodeDraw.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
-#include "dolphin/mtx.h"
-#include "dolphin/pad.h"
+#include <dolphin/mtx.h>
+#include <dolphin/pad.h>
 #include "game/MathConstants.h"
 #include "musyx/musyx.h"
 

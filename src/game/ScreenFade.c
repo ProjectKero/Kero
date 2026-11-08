@@ -8,10 +8,10 @@
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/TevSlotOption.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXVert.h>
 
 #include "game/TrigPoly.h"
 #include "game/PsVec.h"

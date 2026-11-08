@@ -9,7 +9,7 @@
 #include "game/Scene.h"
 #include "game/MysterySpace.h"
 #include <stddef.h>
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
@@ -30,10 +30,10 @@
 #include "game/FrogMovement.h"
 #include "game/ParticleEffectPresets.h"
 #include "perlin/noise.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
-#include "dolphin/os/OSCache.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/os/OSCache.h>
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"

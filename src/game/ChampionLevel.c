@@ -46,10 +46,10 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AssetTables.h"
 #include "game/SaveSlotState.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/DrawItemList.h"
 #include "game/ModelExtraData.h"
 #include "game/ShapeRecord.h"

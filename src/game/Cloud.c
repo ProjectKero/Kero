@@ -30,10 +30,10 @@
 #include "game/ActorCode.h"
 #include "game/ActorAlloc.h"
 #include "game/DispatchActorHit.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/MotionSweep.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/SfxIds.h"

@@ -29,9 +29,9 @@
 #include "game/BonusBubbleExtraData.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "perlin/noise.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"

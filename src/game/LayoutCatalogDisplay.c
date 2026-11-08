@@ -17,7 +17,7 @@
 #include "game/AssetTables.h"
 #include "game/MathConstants.h"
 #include "game/AlignedMtx44.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/SceneLight.h"
 #include "musyx/musyx.h"

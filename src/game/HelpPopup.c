@@ -13,7 +13,7 @@
 #include "game/SoundPlayback.h"
 #include "game/SaveSlotState.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
 #include <stddef.h>
@@ -21,7 +21,7 @@
 #include "game/DrawItemList.h"
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
-#include "dolphin/pad.h"
+#include <dolphin/pad.h>
 #include "game/GameSettings.h"
 
 /* The scoreboard message frame per style (DrawNineSliceFrame). */

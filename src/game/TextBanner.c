@@ -7,9 +7,9 @@
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/TextBanner.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/Quads.h"
 #include "game/VertexFormats.h"
 #include "game/TextureCacheEntry.h"

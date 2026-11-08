@@ -6,9 +6,9 @@
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
 #include "game/WeightBlendedDrawData.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/Actor.h"
 #include "game/VertexFormats.h"
 

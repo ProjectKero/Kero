@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include <dolphin/card.h>
-#include "dolphin/os/OSMutex.h"
-#include "dolphin/os/OSThread.h"
+#include <dolphin/os/OSMutex.h>
+#include <dolphin/os/OSThread.h>
 
 /* One cached memory card file, as built by ScanCardFileRecords and kept
  * current by WriteCardFileByName. g_cardWorkerState.records points at an

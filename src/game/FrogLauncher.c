@@ -28,9 +28,9 @@
 #include "game/AlignedMtx44.h"
 #include "game/DispatchActorHit.h"
 #include "game/PsVec.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXLighting.h"
-#include "dolphin/gx/GXStruct.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXLighting.h>
+#include <dolphin/gx/GXStruct.h>
 #include "game/MotionSweep.h"
 #include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"

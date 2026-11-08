@@ -10,7 +10,7 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 #include "doom/z_zone.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/ActorShape.h"
 #include "game/macros.h"
 #include "game/MathConstants.h"

@@ -26,12 +26,12 @@
 #include "game/TevSlotOption.h"
 #include "game/ResourceSlotTable.h"
 #include "game/NopCluster_800B9C20.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
-#include "dolphin/pad.h"
+#include <dolphin/pad.h>
 #include "game/DrawItemList.h"
 #include "game/MathConstants.h"
 

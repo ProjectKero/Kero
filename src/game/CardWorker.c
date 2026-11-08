@@ -1,14 +1,14 @@
 #include <dolphin/types.h>
 #include <dolphin/card.h>
 #include "game/GetCardXferred.h"
-#include "dolphin/os/OSMutex.h"
+#include <dolphin/os/OSMutex.h>
 #include <string.h>
 #include "game/CardWorkerState.h"
-#include "dolphin/os/OSCache.h"
-#include "dolphin/os/OSThread.h"
+#include <dolphin/os/OSCache.h>
+#include <dolphin/os/OSThread.h>
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
-#include "dolphin/os/OSSerial.h"
+#include <dolphin/os/OSSerial.h>
 #include "game/CardWorker.h"
 #include "game/SaveSlotSelectState.h"
 

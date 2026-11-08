@@ -23,10 +23,10 @@
 #include "game/Vec3Math.h"
 #include "game/ActorTreeOps.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXVert.h>
 
 /* The packed curves of DrawFadingParticleItem's two task rings, by the
  * item's fade: ring 0's height and fade, ring 1's height, swell and fade. */

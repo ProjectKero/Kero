@@ -45,7 +45,7 @@
 #include "game/SceneViewCameras.h"
 #include "game/Color4f.h"
 #include "game/MathConstants.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/DrawItemList.h"
 #include "game/ModelExtraData.h"
 #include "game/ShapeRecord.h"

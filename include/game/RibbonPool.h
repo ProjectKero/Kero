@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/mtx.h"
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/mtx.h>
 
 /* One particle of a RibbonPool (0x80 bytes); only its age is written here. A
  * negative age means unused. */

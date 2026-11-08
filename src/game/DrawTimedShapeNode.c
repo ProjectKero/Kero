@@ -15,10 +15,10 @@
 #include "game/ShapeRecord.h"
 #include "game/DrawPrimitiveStreams.h"
 #include "game/TrigPoly.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/mtx.h"
-#include "dolphin/os/OSCache.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/mtx.h>
+#include <dolphin/os/OSCache.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/VertexFormats.h"

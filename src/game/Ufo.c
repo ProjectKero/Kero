@@ -35,8 +35,8 @@
 #include "game/DispatchActorHit.h"
 #include "game/ShapeRecord.h"
 #include "game/ActorTreeOps.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXStruct.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXStruct.h>
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"

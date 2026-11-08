@@ -39,10 +39,10 @@
 #include "game/Slimy.h"
 #include "game/FrogEffects.h"
 #include "game/Ufo.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/SpunQuadCorners.h"
 #include "game/MathConstants.h"
 

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 
 #include "game/GetActorWorldBounds.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/Actor.h"
 
 /**

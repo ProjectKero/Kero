@@ -3,8 +3,8 @@
 #include "game/CurveKey.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "dolphin/mtx.h"
-#include "dolphin/types.h"
+#include <dolphin/mtx.h>
+#include <dolphin/types.h>
 /* The camera fly-over of a level's intro curve, shared by the Champion, Stroke Play and Attract
  * modes. Each of those files included its own copy at this point; it is a header with a file-local
  * function so that every mode's object keeps its own copy at the same place in its code, and so

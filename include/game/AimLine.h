@@ -5,8 +5,8 @@
 #include "game/GameState.h"
 #include "game/PsVec.h"
 #include "game/Vec3Math.h"
-#include "dolphin/mtx.h"
-#include "dolphin/types.h"
+#include <dolphin/mtx.h>
+#include <dolphin/types.h>
 
 static inline Actor *GetCatapult(PlayerState *rec) {
     return rec->catapult;

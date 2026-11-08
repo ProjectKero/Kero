@@ -10,7 +10,7 @@
 #include "game/Mtx44.h"
 #include "game/PsVec.h"
 #include "game/Quat.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/AlignedQuaternion.h"
 
 Vec g_boneMatricesPad; /* Unused: nothing in the game reads it. */

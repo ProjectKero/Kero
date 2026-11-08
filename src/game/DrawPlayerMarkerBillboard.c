@@ -14,7 +14,7 @@
 #include "game/ParticleTasks.h"
 #include "game/ParticleEffectPresets.h"
 #include "game/ParticleEmitter.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 #include "game/VertexFormats.h"
 #include "game/ParticleHeader.h"
 

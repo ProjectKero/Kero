@@ -10,9 +10,9 @@
 #include "game/Scene.h"
 #include "game/Mtx44.h"
 #include "game/DrawParticleLines.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 
 
 /**

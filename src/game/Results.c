@@ -61,7 +61,7 @@
 #include "game/CameraMatrices.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
-#include "dolphin/pad.h"
+#include <dolphin/pad.h>
 
 
 /* Section `index` of the demo archive, inflated into a new heap buffer: the

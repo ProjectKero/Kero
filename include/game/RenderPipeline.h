@@ -7,7 +7,7 @@
 #include "game/TexBindingCache.h"
 #include "game/RenderEngine.h"
 #include <dolphin/mtx.h>
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 
 struct TexBindingCache;
 

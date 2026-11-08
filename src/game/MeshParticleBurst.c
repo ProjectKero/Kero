@@ -7,7 +7,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/DispatchActorHit.h"
 #include "game/Scene.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/ShapeRecord.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorShape.h"

@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/AlignedVec4.h"
-#include "dolphin/gx/GXStruct.h"
+#include <dolphin/gx/GXStruct.h>
 
 /* One particle of a NoisePool (0x18 bytes): a point on the ground and the
  * noise height above it. */
