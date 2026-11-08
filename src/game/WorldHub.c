@@ -92,6 +92,7 @@
 #include "game/SfxIds.h"
 #include "game/ModelAnim.h"
 #include "game/GameSettings.h"
+#include "game/PortHooks.h"
 
 SelectScreenState g_selectScreenState;
 
@@ -607,7 +608,9 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         case WORLD_HUB_PHASE_TILT_IN:
             if (state->phaseStep == 2 && state->staticCountdown != 0) {
                 BeginS16TexQuads(state->texCache[5].boundIndex);
+                PortDrawFullWidth(TRUE);
                 DrawTiledScrollBackground(&sScrollTileRect, 1, MTRandomSmall() & 0x7F, 0x80, 0x80);
+                PortDrawFullWidth(FALSE);
             }
             break;
         case WORLD_HUB_PHASE_COURSE_SELECT:
