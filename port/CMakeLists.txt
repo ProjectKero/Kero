@@ -117,7 +117,7 @@ set_source_files_properties("${KERO_ROOT}/src/game/main.c" PROPERTIES COMPILE_DE
 
 if (EMSCRIPTEN)
   set_target_properties(kero PROPERTIES SUFFIX ".html")
-  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog,--wrap=GXSetProjection,--wrap=GXSetViewport,--wrap=GXSetViewportJitter" "SHELL:-Wl,--undefined=OSReport")
+  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog,--wrap=GXSetProjection,--wrap=GXSetViewport,--wrap=GXSetViewportJitter,--wrap=GXSetScissor" "SHELL:-Wl,--undefined=OSReport")
   # Memory cards are kept in IndexedDB (src/port_card.c, web/save.js).
   target_link_options(kero PRIVATE -lidbfs.js
     "SHELL:-Wl,--wrap=CARDWrite,--wrap=CARDCreate,--wrap=CARDFastDelete,--wrap=CARDRename,--wrap=CARDFormat,--wrap=CARDSetStatus")

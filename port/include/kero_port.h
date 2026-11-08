@@ -18,9 +18,11 @@
 #define VI_DISPLAY_PIX_SZ 2
 void GXClearGPMetric(void);
 
-/* The widest play field, as a multiple of 4:3 (21:9). The game culls for this
- * width so the widened play field never pops in at its edges. */
-#define PORT_WIDESCREEN_MAX 1.75f
+/* How many times wider than 4:3 the game culls the play field for: the
+ * window's width, and never less than 21:9, so that widening the window a
+ * little in mid-course doesn't pop things in at the edges
+ * (port/src/port_widescreen.c). */
+f32 PortCullWidth(void);
 
 /* The game's data files are big-endian and parsed in place. These convert
  * a freshly loaded buffer to native byte order (port/src/port_swap.c). */

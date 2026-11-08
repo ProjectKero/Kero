@@ -1,7 +1,8 @@
 /* Widescreen play field. While a course is being played, the frame is as
  * wide as the window and every projection is narrowed back to the 4:3 middle,
  * so the HUD and 2D screens stay where they are on 4:3 while the 3D scene runs
- * on past the old edges. Everything else keeps 4:3 with black bars. */
+ * on past the old edges. 2D drawing is clipped to the 4:3 middle. Everything
+ * else keeps 4:3 with black bars. */
 #include <dolphin/gx.h>
 #include <dolphin/gx/GXAurora.h>
 #include <string.h>
@@ -13,6 +14,10 @@
 void __real_GXSetProjection(const Mtx44 mtx, GXProjectionType type);
 void __real_GXSetViewport(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz);
 void __real_GXSetViewportJitter(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz, u32 field);
+void __real_GXSetScissor(u32 left, u32 top, u32 wd, u32 ht);
+
+/* The widest the game culls for when the window is narrower: 21:9. */
+#define CULL_WIDTH_MIN 1.75f
 
 static Mtx44 sProjection;
 static GXProjectionType sProjectionType;
@@ -20,6 +25,7 @@ static BOOL sHaveProjection;
 static BOOL sFullViewport = TRUE;
 static f32 sWidth = 1.0f;
 static AuroraViewportPolicy sPolicy = AURORA_VIEWPORT_FIT;
+static u32 sScissor[4] = {0, 0, 640, 480};
 
 static BOOL IsPlayingCourse(void) {
     switch (g_gameStateIndex) {
@@ -44,6 +50,26 @@ static f32 WidthOf(u32 width, u32 height) {
     return wide > 1.0f ? wide : 1.0f;
 }
 
+f32 PortCullWidth(void) {
+    AuroraWindowSize window = aurora_get_window_size();
+    f32 wide = WidthOf(window.native_fb_width, window.native_fb_height);
+
+    return wide > CULL_WIDTH_MIN ? wide : CULL_WIDTH_MIN;
+}
+
+/* 2D drawing stays in the 4:3 middle, so anything the game puts just off the
+ * old screen edges, waiting to slide in, stays hidden. */
+static void SendScissor(BOOL narrow) {
+    u32 wd = sScissor[2];
+
+    if (narrow) {
+        wd = (u32) (sScissor[2] / sWidth);
+        __real_GXSetScissor(sScissor[0] + (sScissor[2] - wd) / 2, sScissor[1], wd, sScissor[3]);
+    } else {
+        __real_GXSetScissor(sScissor[0], sScissor[1], sScissor[2], sScissor[3]);
+    }
+}
+
 static void SendProjection(void) {
     Mtx44 narrowed;
 
@@ -52,8 +78,10 @@ static void SendProjection(void) {
     }
     if (sWidth == 1.0f || !sFullViewport) {
         __real_GXSetProjection(sProjection, sProjectionType);
+        SendScissor(FALSE);
         return;
     }
+    SendScissor(sProjectionType == GX_ORTHOGRAPHIC);
     memcpy(narrowed, sProjection, sizeof(Mtx44));
     narrowed[0][0] /= sWidth;
     narrowed[0][1] /= sWidth;
@@ -116,4 +144,15 @@ void __wrap_GXSetViewport(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz
 void __wrap_GXSetViewportJitter(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz, u32 field) {
     __real_GXSetViewportJitter(left, top, wd, ht, nearz, farz, field);
     NoteViewport(left, wd);
+}
+
+void __wrap_GXSetScissor(u32 left, u32 top, u32 wd, u32 ht) {
+    sScissor[0] = left;
+    sScissor[1] = top;
+    sScissor[2] = wd;
+    sScissor[3] = ht;
+    SendProjection();
+    if (!sHaveProjection) {
+        SendScissor(FALSE);
+    }
 }
