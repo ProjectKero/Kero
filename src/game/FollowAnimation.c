@@ -36,12 +36,12 @@ Actor *SpawnFollowAnimation(Actor *parent, f32 x, f32 y, f32 z) {
  * @note Address: 0x8008786C
  * @note Size: 0x14
  *
- * Sets the follow animation's status (extra data +0x10) to 1, waiting.
+ * Sets the follow animation's status to FOLLOW_STATUS_WAIT_FINISH.
  * Called by the script native OpSetFollowAnimationWaiting.
  */
 void SetFollowAnimationWaiting(void *actor) {
     AnimationNodeState *extraData = ((Actor *) actor)->extraData;
-    extraData->u.follow.status = 1;
+    extraData->u.follow.status = FOLLOW_STATUS_WAIT_FINISH;
 }
 
 /**
@@ -57,14 +57,15 @@ void ApplyActorInitValue35(s32 arg) {
  * @note Address: 0x80087844
  * @note Size: 0x24
  *
- * Starts the follow animation's limit timer: status 3, elapsed 0.0f, limit
+ * Starts the follow animation's limit timer: FOLLOW_STATUS_TIMER_THEN_WAIT,
+ * elapsed 0.0f, limit
  * `value`, and the `onLimit`/`canFinish` hooks. Called from
  * OpStartFollowLimitTimer as StartFollowLimitTimer(list[-2], *(f32*)&list[-1], 0, 0).
  */
 void StartFollowLimitTimer(Actor *ctx, f32 value, FollowHook onLimit, FollowHook canFinish) {
     AnimationNodeState *sub = ctx->extraData;
 
-    sub->u.follow.status = 3;
+    sub->u.follow.status = FOLLOW_STATUS_TIMER_THEN_WAIT;
     sub->u.follow.elapsed = 0.0f;
     sub->u.follow.limit = value;
     sub->u.follow.onLimit = onLimit;
@@ -77,10 +78,11 @@ void StartFollowLimitTimer(Actor *ctx, f32 value, FollowHook onLimit, FollowHook
  *
  * The ANIMATION_KIND_FOLLOW case of UpdateAnimationNode: puts the node at its
  * parent's position plus the state's offset (or at the offset alone with no
- * parent), then acts on the status: status 1 asks `canFinish` (finishing at
- * once with none) and releases the node's tree when it agrees; statuses 2 and 3
- * count `elapsed` up to `limit`, then call `onLimit` and go idle (2), or go to
- * status 1 (3).
+ * parent), then acts on the status: FOLLOW_STATUS_WAIT_FINISH asks
+ * `canFinish` (finishing at once with none) and releases the node's tree when
+ * it agrees; FOLLOW_STATUS_TIMER and _TIMER_THEN_WAIT count `elapsed` up to
+ * `limit`, then call `onLimit` and go IDLE (TIMER) or WAIT_FINISH
+ * (TIMER_THEN_WAIT).
  */
 void UpdateFollowAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     AnimationFollow *follow = &state->u.follow;
@@ -94,9 +96,9 @@ void UpdateFollowAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     }
 
     switch (follow->status) {
-    case 0:
+    case FOLLOW_STATUS_IDLE:
         break;
-    case 1: {
+    case FOLLOW_STATUS_WAIT_FINISH: {
         s32 finished;
 
         if (follow->canFinish != NULL) {
@@ -105,29 +107,29 @@ void UpdateFollowAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
             finished = 1;
         }
         if (finished != 0) {
-            follow->status = 0;
+            follow->status = FOLLOW_STATUS_IDLE;
             ReleasePoolNodeTree(g_scene->actorPool, node);
             return;
         }
         break;
     }
-    case 2:
+    case FOLLOW_STATUS_TIMER:
         follow->elapsed += dt;
         if (follow->elapsed >= follow->limit) {
             if (follow->onLimit != NULL) {
                 follow->onLimit(node, follow);
             }
-            follow->status = 0;
+            follow->status = FOLLOW_STATUS_IDLE;
             return;
         }
         break;
-    case 3:
+    case FOLLOW_STATUS_TIMER_THEN_WAIT:
         follow->elapsed += dt;
         if (follow->elapsed >= follow->limit) {
             if (follow->onLimit != NULL) {
                 follow->onLimit(node, follow);
             }
-            ((AnimationNodeState *) node->extraData)->u.follow.status = 1;
+            ((AnimationNodeState *) node->extraData)->u.follow.status = FOLLOW_STATUS_WAIT_FINISH;
         }
         break;
     }

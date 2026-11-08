@@ -4011,7 +4011,7 @@ void OpApplyActorInitValue35(KeroFiber *unused, s32 *stack) {
  * @note Address: 0x8002A730
  * @note Size: 0x30
  *
- * Puts actor stack[-2]'s motion state in status 3 with limit stack[-1] and
+ * Puts actor stack[-2]'s motion state in FOLLOW_STATUS_TIMER_THEN_WAIT with limit stack[-1] and
  * no hooks (StartFollowLimitTimer).
  */
 void OpStartFollowLimitTimer(KeroFiber *dest, s32 *stack) {

@@ -163,12 +163,20 @@ struct AnimationFollow;
 /* A follow motion's hook, given the node and its follow block. */
 typedef s32 (*FollowHook)(Actor *node, struct AnimationFollow *follow);
 
+/* AnimationFollow.status */
+typedef enum FollowStatus {
+    FOLLOW_STATUS_IDLE = 0,           /* only follows the parent */
+    FOLLOW_STATUS_WAIT_FINISH = 1,    /* releases the node once `canFinish` agrees (at once with none) */
+    FOLLOW_STATUS_TIMER = 2,          /* counts up to `limit`, calls `onLimit`, then goes IDLE */
+    FOLLOW_STATUS_TIMER_THEN_WAIT = 3 /* counts up to `limit`, calls `onLimit`, then goes to WAIT_FINISH */
+} FollowStatus;
+
 typedef struct AnimationFollow {
-    u8 status;       /* 0x00: 0 idle, 1 waits for canFinish, 2 and 3 count up to limit */
+    u8 status;       /* 0x00: a FollowStatus */
     f32 elapsed;     /* 0x04 */
     f32 limit;       /* 0x08 */
     FollowHook onLimit;   /* 0x0C: called when the limit is reached; its result is unused */
-    FollowHook canFinish; /* 0x10: status 1 releases the node when this returns nonzero */
+    FollowHook canFinish; /* 0x10: FOLLOW_STATUS_WAIT_FINISH releases the node when this returns nonzero */
     u8 pad14[4];
     Vec offset;      /* 0x18: from the parent's position */
 } AnimationFollow;
