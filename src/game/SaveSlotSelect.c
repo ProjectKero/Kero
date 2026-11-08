@@ -1866,10 +1866,7 @@ void BindTextRenderState(void) {
  * read.
  */
 void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *text, s32 colorArg) {
-    union {
-        s32 i;
-        u8 b[4];
-    } color;
+    PackedColor color;
     DrawGlyphParams params;
     FloatRect quad ATTRIBUTE_ALIGN(8);
     GlyphMetric glyphs[256];
@@ -1877,16 +1874,16 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
     s32 r, g, b;
     s32 i;
 
-    color.i = colorArg;
+    color.packed = colorArg;
 
     count = LayoutText(text, glyphs, &params);
     if (count <= 0) {
         return;
     }
 
-    r = color.b[0];
-    g = color.b[1];
-    b = color.b[2];
+    r = color.rgba.r;
+    g = color.rgba.g;
+    b = color.rgba.b;
 
     FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
@@ -1938,10 +1935,7 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
  */
 void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
     s32 width;
-    union {
-        s32 i;
-        u8 b[4];
-    } color;
+    PackedColor color;
     f32 pivot[2];
     DrawGlyphParams params;
     FloatRect quad ATTRIBUTE_ALIGN(8);
@@ -1952,7 +1946,7 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
     s32 r, g, b;
     s32 i;
 
-    color.i = colorArg;
+    color.packed = colorArg;
 
     count = LayoutTextLine(text, glyphs, &params, &width);
 
@@ -1964,9 +1958,9 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
         return;
     }
 
-    r = color.b[0];
-    g = color.b[1];
-    b = color.b[2];
+    r = color.rgba.r;
+    g = color.rgba.g;
+    b = color.rgba.b;
 
     FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
