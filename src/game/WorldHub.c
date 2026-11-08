@@ -65,6 +65,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/ActorSlots.h"
 #include "game/ModelExtraData.h"
+#include "game/ModelActorMode.h"
 #include "game/main.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
@@ -351,7 +352,7 @@ void InitWorldHubState(void) {
         node->rot[2].z = firstMtx.m[2][2];
 
         node->flags |= ACTOR_FLAG_ROTATED;
-        node->subtype = 8;
+        node->subtype = MODEL_MODE_HUB_POSED_CHARACTER;
         ((ModelExtraData *) node->extraData)->scale = 2e+01f;
         ((ModelExtraData *) node->extraData)->collisionRadius = g_courseSelectModels[0].radius;
         ((ModelExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;

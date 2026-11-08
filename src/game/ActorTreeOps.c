@@ -465,9 +465,9 @@ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
             PoolActor(NULL, actor);
         }
 
-        if (type == 8) {
+        if (type == ACTOR_TYPE_ANIMATION) {
             actor->subtype = 0;
-        } else if (type == 5 || type == 6) {
+        } else if (type == ACTOR_TYPE_PARTICLE || type == ACTOR_TYPE_PARTICLE_POOL) {
             f32 scale = 0.0f;
             actor->scale.x = scale;
             actor->scale.y = scale;

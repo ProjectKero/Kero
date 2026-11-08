@@ -273,8 +273,8 @@ s32 TickShapeActor(Scene *scene, Actor *actor) {
  * dispatching each node's own callback (`g_actorTypeCallbacks[type - 1]`;
  * ACTOR_TYPE_NONE has no entry, gated on `subtype != 0xff` and the
  * `ACTOR_FLAG_DISABLED` bit), then recurses into `node->child`
- * (skipped for a disabled `type == 2` node), then - for a
- * `type == 2` node with ACTOR_FLAG_BOUNDS_DIRTY set -
+ * (skipped for a disabled ACTOR_TYPE_BRANCH node), then - for a
+ * ACTOR_TYPE_BRANCH node with ACTOR_FLAG_BOUNDS_DIRTY set -
  * resets the node's own AABB to empty (`+FLT_MAX`/`-FLT_MAX`) and
  * re-derives it via `MergeAabbTreeRecursive(node, node->child)`, clearing
  * that bit afterward.
@@ -331,7 +331,7 @@ void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
         }
 
     afterCallback:
-        if (type == 2) {
+        if (type == ACTOR_TYPE_BRANCH) {
             if (node->flags & ACTOR_FLAG_DISABLED) {
                 goto afterMerge;
             }
@@ -341,7 +341,7 @@ void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
         }
 
     afterMerge:
-        if (type == 2 && (node->flags & ACTOR_FLAG_BOUNDS_DIRTY)) {
+        if (type == ACTOR_TYPE_BRANCH && (node->flags & ACTOR_FLAG_BOUNDS_DIRTY)) {
             node->extentMin.x = FLT_MAX;
             node->extentMin.y = FLT_MAX;
             node->extentMin.z = FLT_MAX;
