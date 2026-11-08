@@ -1469,10 +1469,58 @@ GIMMICK_SEEN = ['slimy', 'tiny_tee', 'salamander', 'black_hole', 'frog_launcher'
 GENERIC = re.compile(r'^(?:orphan|sub|event|cpu_ai|script)_')
 # Course library helpers named by reading them, by their address in city1.db
 # (alignment carries the names to every other file's copy).
+# Each name comes from the helper's body and its call sites in the courses
+# that use it.
 LIBRARY_NAMES = {
-    0x009BD: 'attach_gold_fly_effect',    # particle tasks 26-28 on a gold fly
-    0x00A85: 'attach_poison_fly_effect',  # particle tasks 29-30 on a poison fly
-    0x011D4: 'init_random_fly',           # InitFly(FLY_KIND_RANDOM) + the kind's effect
+    0x00001: 'attach_blizzard_monster_effect',  # after each InitBlizzardMonster (ice2)
+    0x00114: 'play_smushy_burst_effect',        # smushy_events (fire4)
+    0x00292: 'attach_cloud_effect',             # after InitCloud: hum + particles
+    # Woolly (SpawnMammothEvent) and Frozo, the press-A timing gimmicks: the
+    # effect, then their timing events start, pulse and stop it
+    0x0035F: 'attach_timing_gimmick_effect',
+    0x004ED: 'pulse_timing_gimmick_effect',
+    0x00524: 'start_timing_gimmick_effect',
+    0x00568: 'stop_timing_gimmick_effect',
+    0x00670: 'attach_clod_effect',              # on the Clods (fire3)
+    0x006F7: 'burst_clod_effect',               # the Clods' events (fire3)
+    0x0073E: 'init_mystery_space_effect',       # after the InitMysterySpace calls
+    0x007C5: 'play_mystery_space_trail',        # (space, GetMysterySpaceRadius(space))
+    0x00848: 'play_mystery_space_effect',       # a Mystery Space's event, step 2
+    0x009BD: 'attach_gold_fly_effect',          # particle tasks 26-28 on a gold fly
+    0x00A85: 'attach_poison_fly_effect',        # particle tasks 29-30 on a poison fly
+    0x00B29: 'make_ufo_front_effect',           # InitUfo -> SetUfoFrontEffect (space3)
+    0x00DD3: 'attach_launch_pad_effect',        # after each InitLaunchPad (city5)
+    0x00E48: 'play_meteor_crater_explosion',    # InitExplosion on GetMeteorCraterMeteor
+    0x00F79: 'play_meteor_crater_trail',        # by GetMeteorCraterSize
+    0x01009: 'play_water_splash_particles',     # after StartWaterSplash (green3/4)
+    0x011D4: 'init_random_fly',                 # InitFly(FLY_KIND_RANDOM) + the kind's effect
+    0x0121C: 'hide_child_effects',              # every particle child of an actor (an eaten fly's)
+    0x01261: 'set_frog_launcher_aim_arcs',      # before InitFrogLauncher (city3)
+    0x013A5: 'set_frog_launcher_aim_arc_actors',
+    0x0140F: 'init_spin_switch_config',
+    0x01429: 'set_chomp_timed_phases',          # before InitChomp (fire1)
+    0x0154D: 'set_bubble_ghost_timed_logs',     # ends in SetBubbleGhostTimes (fire1)
+    0x0163F: 'set_black_hole_idle_frames',      # before InitBlackHolePair (space2/3)
+    0x079DA: 'find_leading_human',              # sets g_bestHumanScore/Player (CPU AI)
+}
+# A score helper (ScoreComboEvent(n, ...) + number popup + AddToScore) is
+# `score_<event>` for the g_comboScoreTable entries its call sites show,
+# `score_combo_<n>` otherwise. Course messages from event_1's switch
+# (CourseEventMessage).
+COMBO_NAMES = {
+    1: 'fly_eaten',               # by fly kind
+    7: 'conveyor_second',         # COURSE_EVENT_CONVEYOR_SECOND (city3/4)
+    9: 'ice_conveyor_second',     # COURSE_EVENT_CONVEYOR_SECOND (ice3)
+    10: 'tube_ride_second',       # COURSE_EVENT_TUBE_RIDE_SECOND
+    11: 'frog_teleporter',        # the teleporters' events
+    15: 'salamander_second',      # COURSE_EVENT_SALAMANDER_SECOND
+    16: 'snake_escape',           # snake_events, by stick-wiggle stage
+    32: 'dino_bird_ride',         # COURSE_EVENT_DINO_BIRD_RIDE
+    33: 'flying_whale_second',    # COURSE_EVENT_FLYING_WHALE_SECOND
+    41: 'swim_second',            # COURSE_EVENT_SWIM_SECOND
+    43: 'wall_splat',             # COURSE_EVENT_WALL_SPLAT
+    46: 'mystery_space',          # the Mystery Spaces' events
+    47: 'shot_lost',              # COURSE_EVENT_SHOT_LOST
 }
 LIBRARY_SEED = 'city1'
 
@@ -1487,6 +1535,10 @@ def function_key(text):
 
 def rule_name(text):
     """The name a function's body alone gives it, or None."""
+    m = re.search(r'\bScoreComboEvent\((\d+), (?:arg\d|\d+)\);', text)
+    if m and 'AddToScore(' in text and 'SpawnNumberPopup(' in text and text.count('\n') < 16:
+        n = int(m.group(1))
+        return 'score_%s' % COMBO_NAMES.get(n, 'combo_%d' % n)
     m = re.search(r'\bPlayMode\(\);\n(?:.*\n){0,2}?\s*(?:if \(arg0 < 15\) \{\n\s*)?SetGimmickSeenBits\((\d+), 1 << arg0\);', text)
     if m and int(m.group(1)) < len(GIMMICK_SEEN):
         return 'mark_%s_seen' % GIMMICK_SEEN[int(m.group(1))]

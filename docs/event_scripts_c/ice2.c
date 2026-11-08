@@ -4,7 +4,7 @@
   00000  0x002a  OpNop
 */
 
-sub_00001(arg0) {
+attach_blizzard_monster_effect(arg0) {  // 00001
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -34,7 +34,7 @@ sub_00001(arg0) {
     return local_2;
 }
 
-orphan_00114(arg0, arg1) {
+play_smushy_burst_effect(arg0, arg1) {  // 00114
     var local_2, local_3;
     local_2 = AllocActor(5, arg0, -1);
     if (local_2) {
@@ -84,7 +84,7 @@ orphan_00200(arg0) {
     return local_2;
 }
 
-orphan_00292(arg0) {
+attach_cloud_effect(arg0) {  // 00292
     var local_2, local_3, local_4;
     SpawnPositionedSfxEmitterActor(356, arg0, 0, -10.0f, 0, 30.0f);
     local_3 = AllocActor(5, arg0, 1 | HI);
@@ -113,7 +113,7 @@ orphan_00339(arg0, arg1, arg2, arg3) {
     return;
 }
 
-orphan_0035F(arg0) {
+attach_timing_gimmick_effect(arg0) {  // 0035F
     var local_2, local_3, local_4, local_5, local_6;
     local_3 = AllocActor(5, arg0, 1 | HI);
     local_5 = AllocActor(5, arg0, 1 | HI);
@@ -152,7 +152,7 @@ orphan_0035F(arg0) {
     return local_2;
 }
 
-orphan_004ED(arg0, arg1) {
+pulse_timing_gimmick_effect(arg0, arg1) {  // 004ED
     var local_2;
     local_2 = FindNthChildOfType(arg0, 5, 1);
     if (local_2) {
@@ -163,7 +163,7 @@ orphan_004ED(arg0, arg1) {
     return;
 }
 
-orphan_00524(arg0, arg1) {
+start_timing_gimmick_effect(arg0, arg1) {  // 00524
     var local_2, local_3;
     local_2 = FindNthChildOfType(arg0, 5, 0);
     local_3 = FindNthChildOfType(arg0, 5, 1);
@@ -176,7 +176,7 @@ orphan_00524(arg0, arg1) {
     return;
 }
 
-orphan_00568(arg0, arg1) {
+stop_timing_gimmick_effect(arg0, arg1) {  // 00568
     var local_2, local_3;
     local_2 = FindNthChildOfType(arg0, 5, 0);
     local_3 = FindNthChildOfType(arg0, 5, 1);
@@ -215,7 +215,7 @@ orphan_005AC(arg0, arg1) {
     return local_2;
 }
 
-orphan_00670(arg0) {
+attach_clod_effect(arg0) {  // 00670
     var local_2, local_3;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -231,7 +231,7 @@ orphan_00670(arg0) {
     return local_2;
 }
 
-orphan_006F7(arg0, arg1) {
+burst_clod_effect(arg0, arg1) {  // 006F7
     var local_2;
     local_2 = FindNthChildOfType(arg0, 5, 0);
     SetActorFlags(local_2, ACTOR_FLAG_HIDDEN);
@@ -242,7 +242,7 @@ orphan_006F7(arg0, arg1) {
     return;
 }
 
-sub_0073E() {
+init_mystery_space_effect() {  // 0073E
     var local_2, local_3;
     local_3 = GetLevelEffectActor(0);
     if (local_3) {
@@ -258,7 +258,7 @@ sub_0073E() {
     return local_2;
 }
 
-sub_007C5(arg0, arg1, arg2) {
+play_mystery_space_trail(arg0, arg1, arg2) {  // 007C5
     var local_2;
     if (arg0) {
         local_2 = AllocActor(5, arg0, -1);
@@ -281,7 +281,7 @@ sub_007C5(arg0, arg1, arg2) {
     return;
 }
 
-sub_00848(arg0, arg1) {
+play_mystery_space_effect(arg0, arg1) {  // 00848
     var local_2;
     local_2 = GetLevelEffectActor(0);
     if (local_2) {
@@ -374,7 +374,7 @@ attach_poison_fly_effect(arg0) {  // 00A85
     return local_2;
 }
 
-orphan_00B29(arg0) {
+make_ufo_front_effect(arg0) {  // 00B29
     var local_2, local_3;
     local_3 = AllocActor(5, arg0, -1);
     if (local_3) {
@@ -453,7 +453,7 @@ orphan_00CD2(arg0, arg1) {
     return;
 }
 
-orphan_00DD3(arg0) {
+attach_launch_pad_effect(arg0) {  // 00DD3
     var local_2, local_3;
     local_3 = AllocActor(5, arg0, -1);
     if (local_3) {
@@ -468,7 +468,7 @@ orphan_00DD3(arg0) {
     return local_2;
 }
 
-orphan_00E48(arg0, arg1, arg2) {
+play_meteor_crater_explosion(arg0, arg1, arg2) {  // 00E48
     var local_2, local_3, local_4;
     local_4 = InitExplosion(GetMeteorCraterMeteor(arg0), arg1, 40, 0, 0.5f, 0);
     LinkAlphaFollower(local_4, arg2);
@@ -501,7 +501,7 @@ orphan_00E48(arg0, arg1, arg2) {
     return;
 }
 
-orphan_00F79(arg0, arg1) {
+play_meteor_crater_trail(arg0, arg1) {  // 00F79
     var local_2, local_3, local_4;
     if (arg0) {
         local_2 = AllocActor(5, arg0, -1);
@@ -524,7 +524,7 @@ orphan_00F79(arg0, arg1) {
     return;
 }
 
-orphan_01009(arg0, arg1) {
+play_water_splash_particles(arg0, arg1) {  // 01009
     var local_2, local_3;
     local_2 = AllocActor(5, arg0, -1);
     if (local_2) {
@@ -593,7 +593,7 @@ init_random_fly(arg0) {  // 011D4
     return;
 }
 
-sub_0121C(arg0) {
+hide_child_effects(arg0) {  // 0121C
     var local_2, local_3;
     local_2 = 0;
     local_3 = FindNthChildOfType(arg0, 5, local_2);
@@ -605,7 +605,7 @@ sub_0121C(arg0) {
     return;
 }
 
-orphan_01261(arg0, arg1) {
+set_frog_launcher_aim_arcs(arg0, arg1) {  // 01261
     ResetAimArcBuffer();
     AppendAimArcEntry(arg0 + 0, 3);
     AppendAimArcEntry(arg0 + 1, 3);
@@ -631,7 +631,7 @@ orphan_01261(arg0, arg1) {
     return;
 }
 
-orphan_013A5(arg0, arg1) {
+set_frog_launcher_aim_arc_actors(arg0, arg1) {  // 013A5
     AppendAimArcActor(arg0, 9);
     AppendAimArcActor(arg1 + 0, 11);
     AppendAimArcActor(arg1 + 2, 15);
@@ -644,12 +644,12 @@ orphan_013A5(arg0, arg1) {
     return;
 }
 
-orphan_0140F(arg0, arg1, arg2, arg3, arg4) {
+init_spin_switch_config(arg0, arg1, arg2, arg3, arg4) {  // 0140F
     InitSpinSwitchConfig(arg0, arg1, 0.3f, arg2, arg3, arg4, 0.3f);
     return;
 }
 
-orphan_01429(arg0) {
+set_chomp_timed_phases(arg0) {  // 01429
     var local_2;
     ResetTimedEventPhaseLogs();
     AppendTimedEventPhase3(arg0 + 0, 30);
@@ -677,7 +677,7 @@ orphan_01429(arg0) {
     return;
 }
 
-orphan_0154D(arg0) {
+set_bubble_ghost_timed_logs(arg0) {  // 0154D
     var local_2;
     ResetTimedEventLogSet();
     AppendTimedEventLog0(arg0 + 0, 12);
@@ -701,7 +701,7 @@ orphan_0154D(arg0) {
     return;
 }
 
-orphan_0163F(arg0, arg1) {
+set_black_hole_idle_frames(arg0, arg1) {  // 0163F
     ResetTimedEventLog();
     AddBlackHoleIdleFramePair(arg0 + 0, arg1 + 0, 15);
     AddBlackHoleIdleFramePair(arg0 + 1, arg1 + 1, 15);
@@ -1163,7 +1163,7 @@ sub_0222A() {
     return;
 }
 
-sub_02386(arg0, arg1) {
+score_fly_eaten(arg0, arg1) {  // 02386
     var local_2, local_3;
     local_2 = ScoreComboEvent(1, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
@@ -1172,7 +1172,7 @@ sub_02386(arg0, arg1) {
     return;
 }
 
-sub_023C2(arg0, arg1) {
+score_combo_3(arg0, arg1) {  // 023C2
     var local_2, local_3, local_4;
     local_4 = ActiveFrog();
     local_2 = ScoreComboEvent(3, arg1);
@@ -1183,7 +1183,7 @@ sub_023C2(arg0, arg1) {
     return;
 }
 
-orphan_0241B(arg0) {
+score_combo_5(arg0) {  // 0241B
     var local_2, local_3, local_4;
     local_4 = ActiveFrog();
     local_2 = ScoreComboEvent(5, arg0);
@@ -1194,7 +1194,7 @@ orphan_0241B(arg0) {
     return;
 }
 
-orphan_02474(arg0, arg1) {
+score_combo_21(arg0, arg1) {  // 02474
     var local_2, local_3;
     local_2 = ScoreComboEvent(21, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
@@ -1204,7 +1204,7 @@ orphan_02474(arg0, arg1) {
     return;
 }
 
-sub_024BF(arg0, arg1) {
+score_frog_teleporter(arg0, arg1) {  // 024BF
     var local_2, local_3;
     local_2 = ScoreComboEvent(11, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
@@ -1214,7 +1214,7 @@ sub_024BF(arg0, arg1) {
     return;
 }
 
-sub_0250A(arg0, arg1) {
+score_snake_escape_1(arg0, arg1) {  // 0250A
     var local_2, local_3;
     local_2 = ScoreComboEvent(16, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
@@ -1224,7 +1224,7 @@ sub_0250A(arg0, arg1) {
     return;
 }
 
-orphan_02555(arg0) {
+score_combo_19_1(arg0) {  // 02555
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(19, arg0);
@@ -1235,7 +1235,7 @@ orphan_02555(arg0) {
     return;
 }
 
-orphan_025AE(arg0) {
+score_combo_18(arg0) {  // 025AE
     var local_2, local_3, local_4;
     local_4 = ActiveFrog();
     local_2 = ScoreComboEvent(18, arg0);
@@ -1246,7 +1246,7 @@ orphan_025AE(arg0) {
     return;
 }
 
-orphan_02607(arg0) {
+score_combo_39(arg0) {  // 02607
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(39, arg0);
@@ -1257,7 +1257,7 @@ orphan_02607(arg0) {
     return;
 }
 
-sub_02660(arg0, arg1) {
+score_snake_escape_2(arg0, arg1) {  // 02660
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(16, arg1);
@@ -1268,7 +1268,7 @@ sub_02660(arg0, arg1) {
     return;
 }
 
-orphan_026B9(arg0) {
+score_combo_27(arg0) {  // 026B9
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(27, arg0);
@@ -1279,7 +1279,7 @@ orphan_026B9(arg0) {
     return;
 }
 
-orphan_02712(arg0) {
+score_combo_6(arg0) {  // 02712
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(6, arg0);
@@ -1290,7 +1290,7 @@ orphan_02712(arg0) {
     return;
 }
 
-orphan_0276B(arg0) {
+score_combo_19_2(arg0) {  // 0276B
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(19, arg0);
@@ -1301,7 +1301,7 @@ orphan_0276B(arg0) {
     return;
 }
 
-orphan_027C4(arg0) {
+score_combo_20(arg0) {  // 027C4
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(20, arg0);
@@ -1312,7 +1312,7 @@ orphan_027C4(arg0) {
     return;
 }
 
-orphan_0281D(arg0) {
+score_combo_26(arg0) {  // 0281D
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(26, arg0);
@@ -1323,7 +1323,7 @@ orphan_0281D(arg0) {
     return;
 }
 
-orphan_02876(arg0) {
+score_combo_29(arg0) {  // 02876
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(29, arg0);
@@ -1334,7 +1334,7 @@ orphan_02876(arg0) {
     return;
 }
 
-sub_028CF(arg0, arg1) {
+score_wall_splat(arg0, arg1) {  // 028CF
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(43, arg1);
@@ -1345,7 +1345,7 @@ sub_028CF(arg0, arg1) {
     return;
 }
 
-orphan_02928(arg0) {
+score_combo_44(arg0) {  // 02928
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(44, arg0);
@@ -1356,7 +1356,7 @@ orphan_02928(arg0) {
     return;
 }
 
-sub_02981(arg0, arg1) {
+score_swim_second(arg0, arg1) {  // 02981
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(41, arg1);
@@ -1367,7 +1367,7 @@ sub_02981(arg0, arg1) {
     return;
 }
 
-orphan_029DA(arg0) {
+score_dino_bird_ride(arg0) {  // 029DA
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(32, arg0);
@@ -1378,7 +1378,7 @@ orphan_029DA(arg0) {
     return;
 }
 
-orphan_02A33(arg0) {
+score_flying_whale_second(arg0) {  // 02A33
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(33, arg0);
@@ -1389,7 +1389,7 @@ orphan_02A33(arg0) {
     return;
 }
 
-orphan_02A8C(arg0) {
+score_salamander_second(arg0) {  // 02A8C
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(15, arg0);
@@ -1400,7 +1400,7 @@ orphan_02A8C(arg0) {
     return;
 }
 
-orphan_02AE5(arg0) {
+score_conveyor_second(arg0) {  // 02AE5
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(7, arg0);
@@ -1411,7 +1411,7 @@ orphan_02AE5(arg0) {
     return;
 }
 
-orphan_02B3E(arg0) {
+score_tube_ride_second(arg0) {  // 02B3E
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(10, arg0);
@@ -1422,7 +1422,7 @@ orphan_02B3E(arg0) {
     return;
 }
 
-orphan_02B97(arg0) {
+score_ice_conveyor_second(arg0) {  // 02B97
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(9, arg0);
@@ -1433,7 +1433,7 @@ orphan_02B97(arg0) {
     return;
 }
 
-orphan_02BF0(arg0) {
+score_combo_38(arg0) {  // 02BF0
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(38, arg0);
@@ -1444,7 +1444,7 @@ orphan_02BF0(arg0) {
     return;
 }
 
-orphan_02C49(arg0) {
+score_combo_22(arg0) {  // 02C49
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(22, arg0);
@@ -1455,7 +1455,7 @@ orphan_02C49(arg0) {
     return;
 }
 
-orphan_02CA2(arg0) {
+score_combo_45(arg0) {  // 02CA2
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(45, arg0);
@@ -1466,7 +1466,7 @@ orphan_02CA2(arg0) {
     return;
 }
 
-orphan_02CFB(arg0) {
+score_combo_8(arg0) {  // 02CFB
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(8, arg0);
@@ -1477,7 +1477,7 @@ orphan_02CFB(arg0) {
     return;
 }
 
-orphan_02D54(arg0) {
+score_combo_30(arg0) {  // 02D54
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(30, arg0);
@@ -1488,7 +1488,7 @@ orphan_02D54(arg0) {
     return;
 }
 
-orphan_02DAD(arg0) {
+score_combo_14(arg0) {  // 02DAD
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(14, arg0);
@@ -1499,7 +1499,7 @@ orphan_02DAD(arg0) {
     return;
 }
 
-sub_02E06(arg0, arg1) {
+score_combo_34(arg0, arg1) {  // 02E06
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(34, arg1);
@@ -1510,7 +1510,7 @@ sub_02E06(arg0, arg1) {
     return;
 }
 
-orphan_02E61(arg0, arg1) {
+score_combo_35(arg0, arg1) {  // 02E61
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(35, arg1);
@@ -1521,7 +1521,7 @@ orphan_02E61(arg0, arg1) {
     return;
 }
 
-orphan_02EBC(arg0, arg1) {
+score_combo_36_1(arg0, arg1) {  // 02EBC
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(36, arg1);
@@ -1532,7 +1532,7 @@ orphan_02EBC(arg0, arg1) {
     return;
 }
 
-orphan_02F17(arg0) {
+score_combo_36_2(arg0) {  // 02F17
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(36, arg0);
@@ -1543,7 +1543,7 @@ orphan_02F17(arg0) {
     return;
 }
 
-sub_02F70(arg0, arg1) {
+score_mystery_space(arg0, arg1) {  // 02F70
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(46, arg1);
@@ -1554,7 +1554,7 @@ sub_02F70(arg0, arg1) {
     return;
 }
 
-sub_02FCB(arg0, arg1) {
+score_shot_lost(arg0, arg1) {  // 02FCB
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(47, arg1);
@@ -1572,7 +1572,7 @@ orphan_03024(arg0) {
     return;
 }
 
-orphan_0303D(arg0) {
+score_combo_23(arg0) {  // 0303D
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(23, arg0);
@@ -1583,7 +1583,7 @@ orphan_0303D(arg0) {
     return;
 }
 
-orphan_03096(arg0) {
+score_combo_24_1(arg0) {  // 03096
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(24, arg0);
@@ -1594,7 +1594,7 @@ orphan_03096(arg0) {
     return;
 }
 
-orphan_030EF() {
+score_combo_24_2() {  // 030EF
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(24, 1);
@@ -3493,7 +3493,7 @@ event_1(arg0, arg1) {
     case 0:
         break;
     case 1:
-        sub_02981(0, 0);
+        score_swim_second(0, 0);
         local_2 = ActiveFrogKind();
         if (local_2 == FROG_KIND_BINKY) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
@@ -3506,13 +3506,13 @@ event_1(arg0, arg1) {
         }
         break;
     case 2:
-        sub_028CF(0, 0);
+        score_wall_splat(0, 0);
         if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD || local_2 != FROG_KIND_FLY_GUY || local_2 != FROG_KIND_SCRAPPY) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
     case 9:
-        sub_02FCB(0, 0);
+        score_shot_lost(0, 0);
         break;
     }
     end;
@@ -3537,26 +3537,26 @@ orphan_0614B(arg0, arg1) {
         StopStickWiggle(0);
         local_2 = GetStickWiggleStage(0);
         if (GetLastUsedItem(local_3) == ITEM_POWER_STAR) {
-            sub_02660(arg0, 4);
+            score_snake_escape_2(arg0, 4);
         } else if (local_2 < 2) {
-            sub_02660(arg0, 4);
+            score_snake_escape_2(arg0, 4);
         } else if (local_2 < 3) {
-            sub_02660(arg0, 3);
+            score_snake_escape_2(arg0, 3);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else if (local_2 < 4) {
-            sub_02660(arg0, 2);
+            score_snake_escape_2(arg0, 2);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else if (local_2 < 6) {
-            sub_02660(arg0, 1);
+            score_snake_escape_2(arg0, 1);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else {
-            sub_02660(arg0, 0);
+            score_snake_escape_2(arg0, 0);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
@@ -3589,26 +3589,26 @@ blizzard_monster_70_events(arg0, arg1) {  // 062A7
         StopStickWiggle(0);
         local_2 = GetStickWiggleStage(0);
         if (GetLastUsedItem(local_3) == ITEM_POWER_STAR) {
-            sub_02660(arg0, 4);
+            score_snake_escape_2(arg0, 4);
         } else if (local_2 < 6) {
-            sub_02660(arg0, 4);
+            score_snake_escape_2(arg0, 4);
         } else if (local_2 < 12) {
-            sub_02660(arg0, 3);
+            score_snake_escape_2(arg0, 3);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else if (local_2 < 16) {
-            sub_02660(arg0, 2);
+            score_snake_escape_2(arg0, 2);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else if (local_2 < 18) {
-            sub_02660(arg0, 1);
+            score_snake_escape_2(arg0, 1);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else {
-            sub_02660(arg0, 0);
+            score_snake_escape_2(arg0, 0);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
@@ -3641,26 +3641,26 @@ blizzard_monster_71_events(arg0, arg1) {  // 06402
         StopStickWiggle(0);
         local_2 = GetStickWiggleStage(0);
         if (GetLastUsedItem(local_3) == ITEM_POWER_STAR) {
-            sub_02660(arg0, 4);
+            score_snake_escape_2(arg0, 4);
         } else if (local_2 < 6) {
-            sub_02660(arg0, 4);
+            score_snake_escape_2(arg0, 4);
         } else if (local_2 < 12) {
-            sub_02660(arg0, 3);
+            score_snake_escape_2(arg0, 3);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else if (local_2 < 16) {
-            sub_02660(arg0, 2);
+            score_snake_escape_2(arg0, 2);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else if (local_2 < 18) {
-            sub_02660(arg0, 1);
+            score_snake_escape_2(arg0, 1);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else {
-            sub_02660(arg0, 0);
+            score_snake_escape_2(arg0, 0);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
@@ -3693,26 +3693,26 @@ blizzard_monster_72_events(arg0, arg1) {  // 0655C
         StopStickWiggle(0);
         local_2 = GetStickWiggleStage(0);
         if (GetLastUsedItem(local_3) == ITEM_POWER_STAR) {
-            sub_02660(arg0, 4);
+            score_snake_escape_2(arg0, 4);
         } else if (local_2 < 6) {
-            sub_02660(arg0, 4);
+            score_snake_escape_2(arg0, 4);
         } else if (local_2 < 12) {
-            sub_02660(arg0, 3);
+            score_snake_escape_2(arg0, 3);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else if (local_2 < 16) {
-            sub_02660(arg0, 2);
+            score_snake_escape_2(arg0, 2);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else if (local_2 < 18) {
-            sub_02660(arg0, 1);
+            score_snake_escape_2(arg0, 1);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else {
-            sub_02660(arg0, 0);
+            score_snake_escape_2(arg0, 0);
             if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
@@ -3738,9 +3738,9 @@ event_2(arg0, arg1) {
     case 3:
         local_2 = IsSpiderUnderWeb(arg0);
         if (local_2 == 0) {
-            sub_023C2(arg0, 0);
+            score_combo_3(arg0, 0);
         } else if (local_2 == 1) {
-            sub_023C2(arg0, 1);
+            score_combo_3(arg0, 1);
         }
         break;
     case 4:
@@ -3795,7 +3795,7 @@ frog_teleporter_85_events(arg0, arg1) {  // 06793
         SetCameraMode(0);
         SetCameraAxisAngle(-0.1829f, 0.8716f, -0.455f, 2.4185f);
         SetCameraEye(38.82f, 7.2878f, 50.7735f);
-        sub_024BF(arg0, 0);
+        score_frog_teleporter(arg0, 0);
         break;
     case 2:
         StartCameraTransition(1.0f, 38.82f, 7.2878f, 50.7735f, 43.333f, 2.0f, 27.458f);
@@ -3838,7 +3838,7 @@ frog_teleporter_88_events(arg0, arg1) {  // 068E0
         SetCameraMode(0);
         SetCameraAxisAngle(-0.7617f, 0.564f, -0.319f, 1.2385f);
         SetCameraEye(44.014f, 1.3133f, 26.673f);
-        sub_024BF(arg0, 0);
+        score_frog_teleporter(arg0, 0);
         break;
     case 2:
         StartCameraTransition(1.0f, 44.014f, 1.3133f, 26.673f, 38.0f, 7.0f, 50.0f);
@@ -3881,7 +3881,7 @@ frog_teleporter_91_events(arg0, arg1) {  // 06A2D
         SetCameraMode(0);
         SetCameraAxisAngle(0.2242f, 0.835f, -0.5026f, 3.79f);
         SetCameraEye(42.78f, 1.45f, 26.11f);
-        sub_024BF(arg0, 0);
+        score_frog_teleporter(arg0, 0);
         break;
     case 2:
         StartCameraTransition(1.0f, 42.78f, 1.45f, 26.11f, 44.0f, 7.0f, 7.0f);
@@ -3924,7 +3924,7 @@ frog_teleporter_94_events(arg0, arg1) {  // 06B79
         SetCameraMode(0);
         SetCameraAxisAngle(-0.6758f, -0.691f, 0.2565f, 1.1382f);
         SetCameraEye(42.985f, 7.089f, 6.0676f);
-        sub_024BF(arg0, 0);
+        score_frog_teleporter(arg0, 0);
         break;
     case 2:
         StartCameraTransition(1.0f, 42.985f, 7.089f, 6.0676f, 43.333f, 2.0f, 25.458f);
@@ -3967,7 +3967,7 @@ frog_teleporter_97_events(arg0, arg1) {  // 06CC6
         SetCameraMode(0);
         SetCameraAxisAngle(-0.58856f, -0.77338f, 0.23552f, 0.98763f);
         SetCameraEye(44.287f, 1.064f, 25.435f);
-        sub_024BF(arg0, 0);
+        score_frog_teleporter(arg0, 0);
         break;
     case 2:
         StartCameraTransition(1.0f, 44.287f, 1.064f, 25.435f, 82.0f, 7.0f, 19.0f);
@@ -4010,7 +4010,7 @@ frog_teleporter_120_events(arg0, arg1) {  // 06E13
         SetCameraMode(0);
         SetCameraAxisAngle(-0.7662f, 0.556f, -0.3229f, 1.2637f);
         SetCameraEye(82.67f, 7.07f, 18.29f);
-        sub_024BF(arg0, 0);
+        score_frog_teleporter(arg0, 0);
         break;
     case 2:
         StartCameraTransition(1.0f, 82.67f, 7.07f, 18.29f, 45.333f, 2.0f, 26.458f);
@@ -4062,7 +4062,7 @@ cloud_events(arg0, arg1) {  // 06F60
         SetCameraFollowTarget(ActiveFrog(), 0);
         PlaceFollowViewEye(140.0f, 0, 5.0f);
         RefreshCameraLookAt();
-        sub_02E06(arg0, 0);
+        score_combo_34(arg0, 0);
         Wait(60);
         HandOverSceneView(arg0, 0, 1);
         RefreshCameraLookAt();
@@ -4137,23 +4137,23 @@ snake_events(arg0, arg1) {  // 070F6
         StopStickWiggle(0);
         local_2 = GetStickWiggleStage(0);
         if (GetLastUsedItem(local_6) == ITEM_POWER_STAR) {
-            sub_0250A(arg0, 4);
+            score_snake_escape_1(arg0, 4);
         } else if (local_2 < 4) {
-            sub_0250A(arg0, 4);
+            score_snake_escape_1(arg0, 4);
         } else if (local_2 < 7) {
-            sub_0250A(arg0, 3);
+            score_snake_escape_1(arg0, 3);
         } else if (local_2 < 8) {
-            sub_0250A(arg0, 2);
+            score_snake_escape_1(arg0, 2);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else if (local_2 < 9) {
-            sub_0250A(arg0, 1);
+            score_snake_escape_1(arg0, 1);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else {
-            sub_0250A(arg0, 0);
+            score_snake_escape_1(arg0, 0);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
@@ -4215,15 +4215,15 @@ event_19(arg0, arg1) {
     case 2:
         if (local_2 == FLY_KIND_NORMAL) {
             SetFrogEnergy(FROG_ENERGY_GOOD);
-            sub_02386(arg0, 0);
+            score_fly_eaten(arg0, 0);
         } else if (local_2 == FLY_KIND_GOLD) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
-            sub_02386(arg0, 1);
-            sub_0121C(arg0);
+            score_fly_eaten(arg0, 1);
+            hide_child_effects(arg0);
         } else if (local_2 == FLY_KIND_POISON) {
             SetFrogEnergy(FROG_ENERGY_DIZZY);
-            sub_0121C(arg0);
-            sub_02386(arg0, 2);
+            hide_child_effects(arg0);
+            score_fly_eaten(arg0, 2);
         }
         Wait(10);
         HandOverSceneView(arg0, 0, 1);
@@ -4245,7 +4245,7 @@ event_20(arg0, arg1) {
         PlaceFollowViewEye(0, 0, 4.0f);
         SetCameraFollowTarget(ActiveFrog(), 0);
         RefreshCameraLookAt();
-        sub_007C5(arg0, GetMysterySpaceRadius(arg0), 1);
+        play_mystery_space_trail(arg0, GetMysterySpaceRadius(arg0), 1);
         CopySceneSlotView(2, 1);
         ActivateView(2);
         SetCameraMode(4);
@@ -4291,7 +4291,7 @@ event_20(arg0, arg1) {
         SetMysterySpacePrize(arg0, local_2);
         break;
     case 2:
-        sub_00848(arg0, 5);
+        play_mystery_space_effect(arg0, 5);
         local_2 = GetMysterySpaceKind(arg0);
         if (local_2 == 15) {
             local_5 = 2;
@@ -4300,7 +4300,7 @@ event_20(arg0, arg1) {
         } else {
             local_5 = 1;
         }
-        sub_02F70(arg0, local_5);
+        score_mystery_space(arg0, local_5);
         break;
     case 3:
         GivePlayerItem(GetActivePlayer(), GetMysterySpaceKind(arg0));
@@ -4372,13 +4372,13 @@ event_21(arg0, arg1) {
     InitTarget(228);
     InitTarget(229);
     InitBlizzardMonster(GetActor(70), 61, blizzard_monster_70_events);
-    sub_00001(GetActor(70));
+    attach_blizzard_monster_effect(GetActor(70));
     AddBlizzardMonsterLaunch(GetActor(70), 58.0f, 37.0f, 2.5f, 40.0f);
     InitBlizzardMonster(GetActor(71), 61, blizzard_monster_71_events);
-    sub_00001(GetActor(71));
+    attach_blizzard_monster_effect(GetActor(71));
     AddBlizzardMonsterLaunch(GetActor(71), 41.5f, 34.0f, 3.5f, 40.0f);
     InitBlizzardMonster(GetActor(72), 61, blizzard_monster_72_events);
-    sub_00001(GetActor(72));
+    attach_blizzard_monster_effect(GetActor(72));
     AddBlizzardMonsterLaunch(GetActor(72), 50.0f, 22.0f, 2.5f, 40.0f);
     InitBonusBubble(GetActor(73), 50);
     InitBonusBubble(GetActor(74), 100);
@@ -4591,7 +4591,7 @@ event_21(arg0, arg1) {
     InitMysterySpace(112, 375, 2.0f);
     InitMysterySpace(113, 376, 2.0f);
     InitMysterySpace(114, 377, 1.0f);
-    sub_0073E();
+    init_mystery_space_effect();
     sub_0167D(GetActor(100));
     sub_0167D(GetActor(101));
     sub_0167D(GetActor(102));
@@ -4609,7 +4609,7 @@ event_21(arg0, arg1) {
     end;
 }
 
-sub_0872E() {
+find_leading_human() {  // 0872E
     var local_2, local_3, local_4;
     local_3 = PlayerCount();
     g_bestHumanPlayer = 1 | HI;
@@ -5250,7 +5250,7 @@ cpu_ai_24(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 1020;
     g_preferredDistance = 0;
-    sub_0872E();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
@@ -5474,7 +5474,7 @@ event_28(arg0, arg1) {
     g_dislikedKind1 = 0;
     g_dislikedKind2 = 0;
     g_preferredDistance = 12.0f;
-    sub_0872E();
+    find_leading_human();
     local_3 = ActivePlayerStrokeIndex();
     if (local_3 >= 2) {
         if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
@@ -5536,7 +5536,7 @@ cpu_ai_29(arg0, arg1) {
     g_dislikedKind1 = 1018;
     g_dislikedKind2 = 1000;
     g_preferredDistance = 0;
-    sub_0872E();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
@@ -5655,7 +5655,7 @@ event_31(arg0, arg1) {
     g_dislikedKind1 = 1018;
     g_dislikedKind2 = 1027;
     g_preferredDistance = 0;
-    sub_0872E();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
@@ -5826,7 +5826,7 @@ cpu_ai_34(arg0, arg1) {
     g_dislikedKind1 = 1018;
     g_dislikedKind2 = 1000;
     g_preferredDistance = 0;
-    sub_0872E();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
@@ -5999,7 +5999,7 @@ cpu_ai_37(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 1029;
     g_preferredDistance = 0;
-    sub_0872E();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
@@ -6224,7 +6224,7 @@ cpu_ai_41(arg0, arg1) {
     g_dislikedKind1 = 1020;
     g_dislikedKind2 = 1028;
     g_preferredDistance = 0;
-    sub_0872E();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;

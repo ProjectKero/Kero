@@ -40,7 +40,16 @@ into C-like code:
     instance's bit into `SaveSlotData.gimmickSeen[index]` and unlocks the
     gimmick's Bottle Cap once every instance has been seen (indices in
     docs/bottle_caps.md).
-  The rest of the course library (camera, scoring and turn helpers) is
+  - `score_<event>` awards one `g_comboScoreTable` entry
+    (`ScoreComboEvent`) with a number popup. The event is named where its
+    call sites show it (`score_wall_splat` from event_1's
+    COURSE_EVENT_WALL_SPLAT case, `score_fly_eaten`, `score_snake_escape`,
+    ...; `COMBO_NAMES` in the tool), `score_combo_<n>` otherwise.
+  - Course library helpers read by hand (`LIBRARY_NAMES` in the tool, by
+    their address in city1): gimmick effects such as `init_random_fly`,
+    `attach_cloud_effect`, `play_meteor_crater_explosion`, and the CPU AI's
+    `find_leading_human`.
+  The rest of the course library (camera shots, the CPU AI's aiming) is
   still `orphan_` / `sub_`. A named function keeps its code address in a
   comment, and the disassembly dumps use the same names.
 - Native calls are named after their handler in `g_keroNatives`
@@ -91,7 +100,7 @@ The output is for reading only; it is not meant to be compiled back.
   `goal_pepe_pappy_papoo_very_happy_reaction`, left unused in fire4), so
   their hole-in-one reaction there has no voice line.
 
-- The CPU AI's "leading human" scan (`sub_079DA` in city1, the subroutine
+- The CPU AI's "leading human" scan (`find_leading_human`, the subroutine
   that sets `g_bestHumanScore` / `g_bestHumanPlayer` in every stage) reads
   `PlayerScore(PlayerCharacterKind(i))`: the score of the player whose
   *index* is human `i`'s *character id*, where `PlayerScore(i)` was meant
