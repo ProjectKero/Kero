@@ -8,8 +8,10 @@
 struct Actor;
 
 /* ElectricBallExtraData.state */
-#define ELECTRIC_BALL_OFF 0
-#define ELECTRIC_BALL_RUNNING 1 /* set by StartElectricBall until its duration is up */
+typedef enum ElectricBallState {
+    ELECTRIC_BALL_OFF = 0,
+    ELECTRIC_BALL_RUNNING = 1 /* set by StartElectricBall until its duration is up */
+} ElectricBallState;
 
 /* Actor.extraData of an electric ball (ACTOR_CODE_ELECTRIC_BALL): crackling electricity
  * around the frog. While running it keeps its two actors (the ball and its
@@ -23,7 +25,7 @@ typedef struct ElectricBallExtraData {
     struct Actor *second;  /* 0x24: the one it scales */
     f32 timer;             /* 0x28 */
     u16 unused2C;          /* 0x2C: write-only: cleared by InitElectricBall, nothing reads it */
-    u8 state;              /* 0x2E: 1 while running (set by StartElectricBall) */
+    u8 state;              /* 0x2E: an ElectricBallState */
     Vec direction;         /* 0x30: what the scale is applied along */
     f32 wobble;            /* 0x3C: the running time wrapped to 4 seconds, times 32; nothing
                             * here reads it */

@@ -133,7 +133,7 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
 }
 
 /* Ends the ball: both of its actors are flagged 0x20000040 and its values
- * cleared, state 0. */
+ * cleared, ELECTRIC_BALL_OFF. */
 static inline void StopElectricBall(ElectricBallExtraData *extra) {
     extra->first->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
     extra->second->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
@@ -216,8 +216,8 @@ void StartElectricBall(Actor *ctx, Actor *link, f32 duration) {
  * @note Size: 0x18C
  *
  * Per-frame update of an electric ball (ACTOR_CODE_ELECTRIC_BALL), the crackling ball
- * around the frog; it runs in state 1. Counts its timer up by the frame time;
- * once it reaches the duration it ends: state 0, the two actors flagged 0x20000040
+ * around the frog; it runs in ELECTRIC_BALL_RUNNING. Counts its timer up by the frame time;
+ * once it reaches the duration it ends: ELECTRIC_BALL_OFF, the two actors flagged 0x20000040
  * and its values cleared. Otherwise it derives a wobble from the running
  * time, a pulse from the timer (a cosine, scaled and offset) and stretches
  * the shell's scale along `direction` by the pulse, then puts both actors
