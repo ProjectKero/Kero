@@ -26,8 +26,6 @@ static BOOL IsPlayingCourse(void) {
     case GAME_STATE_CHAMPION:
     case GAME_STATE_ATTRACT_MODE:
     case GAME_STATE_STROKE_PLAY:
-    case GAME_STATE_HOLE_PREVIEW:
-    case GAME_STATE_VS_ARENA:
         return TRUE;
     default:
         return FALSE;
