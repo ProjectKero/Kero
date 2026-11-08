@@ -44,7 +44,7 @@ typedef struct GameStateEntry {
 extern GameStateEntry g_gameStates[23];
 
 /* Top-level game-state indices for g_gameStates (0-21 are the 22 states,
- * 22 is the sentinel entry documented above). State 12 is the Japanese
+ * 22 is the sentinel entry documented above). GAME_STATE_JP_TITLE is the Japanese
  * release's title/mode-select screen and is unreachable in this build. */
 typedef enum GameStateIndex {
     GAME_STATE_FRONT_END = 0,         /* loading screen / boot screen-fade overlay, shared with GameBoot */

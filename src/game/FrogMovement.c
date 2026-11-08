@@ -470,13 +470,13 @@ void SetMovementPose(Actor *actor, s32 pose) {
         flags |= MODEL_ANIM_HOLD | MODEL_RISING;
         break;
     case MOVEMENT_POSE_FLY_RISING:
-        flags |= 4;
+        flags |= MODEL_RISING;
         break;
     case MOVEMENT_POSE_FLY_FALLING:
-        flags |= 1;
+        flags |= MODEL_FALLING;
         break;
     case MOVEMENT_POSE_CARRIED:
-    case 0x1E: {
+    case MOVEMENT_POSE_TUBE: {
         Actor *node = sub->supportNode;
         if (node != NULL && node->type == ACTOR_TYPE_ANIM_BLEND &&
             node->subtype == ACTOR_CODE_FLY) {

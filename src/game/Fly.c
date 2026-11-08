@@ -322,7 +322,7 @@ void TickFly(Scene *scene, Actor *actor) {
  * @note Address: 0x8004D4B8
  * @note Size: 0x78
  *
- * The frog lost the fly it was jumping for (its movement event 8/0x1E, or
+ * The frog lost the fly it was jumping for (it went to MOVEMENT_POSE_CARRIED or MOVEMENT_POSE_TUBE, or
  * UpdateJumpToFlyMovementState leaving MOVEMENT_POSE_JUMP_TO_FLY without eating it): stops
  * the fly's buzz, puts it back where it was placed (FlyExtraData.home) and
  * sets it hovering again (settled and state cleared), so it can catch a frog

@@ -1,4 +1,4 @@
-/* The world hub (GAME_STATE_WORLD_HUB, state 3). */
+/* The world hub (GAME_STATE_WORLD_HUB). */
 #include <dolphin/types.h>
 #include <string.h>
 #include <dolphin/pad.h>

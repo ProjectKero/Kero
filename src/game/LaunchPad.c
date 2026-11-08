@@ -122,7 +122,8 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
  * @note Size: 0x2B8
  *
  * The launch pad waiting step (LAUNCH_PAD_STATE_WAITING). When the level player is below the
- * launch pad, not in state 0x80, in an airborne pose (9 to 0x15) and within
+ * launch pad, not MODEL_REWOUND, in an airborne pose (MOVEMENT_POSE_LAUNCH_LOCKED
+ * to MOVEMENT_POSE_HOP_OUT_RISE) and within
  * `radius` of it on the ground, the launch pad takes it: LAUNCH_PAD_EVENT_CATCH runs (kept in
  * `event`), each bubble's extra data is given its value, the player is held
  * (SetMovementPose 8, anim 4 at time 0x2D4), the aim is built from the

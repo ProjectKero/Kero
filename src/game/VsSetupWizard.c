@@ -707,8 +707,8 @@ static inline u8 GetOrderedPad(VsSetupWizard *wizard, int index) {
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
  *
- * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
- * state 13): runs `catchUpFrames` catch-up ticks of the phase machine (`phase`: the
+ * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP):
+ * runs `catchUpFrames` catch-up ticks of the phase machine (`phase`: the
  * ruleset picker, ASSIGN PLAYERS, SELECT A CHARACTER AND FROG, a
  * transition tick, and GET READY's per-player item picking), then ticks
  * every icon and widget. It runs once when VS mode starts from the main
@@ -1958,7 +1958,7 @@ static void BindSlotShapeTexture(s32 slotIndex) {
  * @note Address: 0x8007D6CC
  * @note Size: 0x4C
  *
- * Per-frame update for GAME_STATE_VS_SETUP (state 13, loads vsset.db),
+ * Per-frame update for GAME_STATE_VS_SETUP (loads vsset.db),
  * entered through RequestVsSetupTransition (script op 369) when "VS Mode"
  * is confirmed on the SELECT MODE screen. Like UpdatePicwickState and
  * UpdateBottleCapState: steps the wizard (UpdateVsSetupWizard: the "VS

@@ -321,8 +321,8 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x26C
  *
  * Hit handler of code 0x16, the partner InitSpinSwitch makes for a code 0x11
- * actor (its parent). A mover in state 14 within 2.2 units of the pair
- * sets it off: the mover gets movement event 8, the pair remembers the
+ * actor (its parent). A mover in MOVEMENT_POSE_LAND_PROBED within 2.2 units of the pair
+ * sets it off: the mover goes to MOVEMENT_POSE_CARRIED, the pair remembers the
  * level's player and the mover's position and basis, notes on which side
  * (flag 1 or 2, by the sign of the mover's offset along the pair's own
  * first basis row) it was hit, picks a random swing size from
@@ -334,13 +334,13 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
     SpinSwitchExtraData *extra;
     Actor *owner;
 
-    if (moverState == 0xE) {
+    if (moverState == MOVEMENT_POSE_LAND_PROBED) {
         owner = target->parent;
         extra = owner->extraData;
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
-        if (moverState == 0xE) {
+        if (moverState == MOVEMENT_POSE_LAND_PROBED) {
             f32 dz;
             f32 dx;
 

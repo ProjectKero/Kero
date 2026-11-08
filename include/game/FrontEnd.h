@@ -56,7 +56,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * cursor 2 ("Options") opens the Options menu (FRONT_END_PHASE_OPTIONS_MENU), while cursor 0
  * ("Start a game") and cursor 1 ("Delete a saved game") both go to FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD
  * (FrontEndAwaitSaveSlotSelectLoad), which then queues GAME_STATE_SAVE_SLOT_SELECT or GAME_STATE_SAVE_SLOT_DELETE
- * by the same cursor. States 11 and 21 share their init/update/exit
+ * by the same cursor. The two states share their init/update/exit
  * handlers (InitSaveSlotSelectState/UpdateSaveSlotSelectState/
  * ExitSaveSlotSelectState); InitSaveSlotSelectState records
  * `deleteMode = (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE)` and the

@@ -3542,7 +3542,7 @@ void OpSetViewEyeAroundActor(KeroFiber *record, s32 *stack) {
  * @note Size: 0x20
  *
  * Requests a transition of the top-level game-state machine (see
- * include/game/GameState.h) to state 4, a 3-tab FROGS/ITEMS/OPTIONS
+ * include/game/GameState.h) to GAME_STATE_PICWICK, a 3-tab FROGS/ITEMS/OPTIONS
  * management screen shown by the hub-world companion character
  * "Basket-kun" (English localization: Picwick): sets the 0x1000
  * "transition pending" bit and the next-state index MainLoop reads.

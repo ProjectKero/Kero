@@ -73,10 +73,10 @@ typedef struct VsArenaSetupState {
                             * GET READY for players 0-3 respectively (one player's turn per
                             * state value), 10 = all done.
                             *
-                            * Case 10 sets `g_nextGameStateIndex = GAME_STATE_PLANET_SELECT`
-                            * (14), not a direct-to-gameplay transition and not
-                            * GAME_STATE_HOLE_PREVIEW (19, case 0's "cancel" target).
-                            * UpdateVsSetupWizard also goes to state 14. PlanetSelectState has
+                            * Case 10 sets `g_nextGameStateIndex = GAME_STATE_PLANET_SELECT`,
+                            * not a direct-to-gameplay transition and not
+                            * GAME_STATE_HOLE_PREVIEW (case 0's "cancel" target).
+                            * UpdateVsSetupWizard also goes to GAME_STATE_PLANET_SELECT. PlanetSelectState has
                             * no VS/mode flag that skips its pick UI; whether the player sees
                             * the planet picker again after a VS Mode per-hole re-setup is
                             * not known. */

@@ -247,8 +247,8 @@ void TickElevator(Scene *scene, Actor *actor) {
  * @note Size: 0x304
  *
  * Hit handler of an Elevator: takes hold of the frog landing on it. Nothing
- * happens while the mover is in state 0x80, a round is
- * ending (level flags 0x820) or the elevator is busy. A mover
+ * happens while the mover is MODEL_REWOUND, a round is
+ * ending (LEVEL_FLAGS_ROUND_ENDING) or the elevator is busy. A mover
  * that is below the elevator's height (0.8f under it) or farther than
  * 2.54648f away makes the elevator forget its timer and drop flag 0x100.
  * Otherwise a mover that has landed or come to rest (MOVEMENT_POSE_LAND_PROBED,

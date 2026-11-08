@@ -12,8 +12,8 @@ void DrawVsSetupWizardPlayerOrderPanel(struct VsSetupWizard *wizard);
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
  *
- * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
- * state 13), run by UpdateVsSetupState. Its phase byte drives every screen
+ * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP),
+ * run by UpdateVsSetupState. Its phase byte drives every screen
  * of the setup: the ruleset picker (choice 0 Stroke, kVsRuleStrokePlayDescEn;
  * choice 1 Match Play, kVsRuleMatchPlayDescEn; a second page may skip to
  * character select), ASSIGN PLAYERS, SELECT A CHARACTER AND FROG (18

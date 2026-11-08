@@ -273,7 +273,7 @@ static inline f32 GetCarrierSplineBParam(DinoBirdExtraData *ctx) {
  * in its field 0x10, to come within 4.0f (squared flat distance) of the
  * anchor actor: the player is then taken as the rider and its position becomes
  * the home position. On a catch the spline time is rewound to the first knot,
- * the rider gets movement event 8, the carrier is turned to face the rider's
+ * the rider goes to MOVEMENT_POSE_CARRIED, the carrier is turned to face the rider's
  * second control point (the flat direction from the rider to it) and given
  * its basis, the second control point is moved to the home position plus
  * the point turned by `pointMtx`, DINO_BIRD_EVENT_CATCH and a sound run, and one of the
