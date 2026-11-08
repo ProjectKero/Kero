@@ -59,7 +59,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/ParticleEffectPresets.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/DecalDraws.h"
 #include "game/FrolfHud.h"
 #include "game/StickWiggle.h"

@@ -10,7 +10,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
 #include "game/BubbleGhost.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/ActorShape.h"
 #include "game/BubbleGhostExtraData.h"
 #include "game/BonusBubbleExtraData.h"

@@ -87,7 +87,7 @@
 #include "game/TexCacheEntries.h"
 #include "game/FrolfHud.h"
 #include "game/DecalDraws.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/StickWiggle.h"
 #include "game/TimingCountdown.h"
 #include "game/ParticleEffectPresets.h"

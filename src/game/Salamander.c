@@ -13,7 +13,7 @@
 #include "game/ActorCode.h"
 #include "game/DispatchActorHit.h"
 #include "game/SalamanderExtraData.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/Vec3Math.h"
 #include "game/GroundHeightProbes.h"
 #include "game/FrogMovement.h"

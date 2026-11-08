@@ -7,7 +7,7 @@
 #include "game/TargetExtraData.h"
 #include "game/CourseMeshCollision.h"
 #include <string.h>
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include <stddef.h>
 #include "game/ModelExtraData.h"
 #include "game/BonusBubbleExtraData.h"

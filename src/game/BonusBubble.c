@@ -4,7 +4,7 @@
 
 #include "game/BillboardNumber.h"
 #include "game/ActorCode.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/RenderPipeline.h"
 #include "game/GameState.h"
 #include "game/RenderPipelineState.h"

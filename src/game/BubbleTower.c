@@ -23,7 +23,7 @@
 #include "game/BubbleTower.h"
 #include "game/PlainMtx44.h"
 #include "game/Bomb.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/SoundPlayback.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/DispatchActorHit.h"

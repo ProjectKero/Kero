@@ -47,7 +47,7 @@
 #include "game/BubbleGhost.h"
 #include "game/Frozo.h"
 #include "game/BubbleTower.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/Chomp.h"
 #include "game/Clod.h"
 #include "game/ElectricBall.h"

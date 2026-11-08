@@ -10,7 +10,7 @@
 #include "game/DinoBird.h"
 #include "game/Vec3Math.h"
 #include "game/ShapeSkinning.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/RandomAndFloatSplitUtils.h"

@@ -733,7 +733,7 @@ config.libs = [
             Object(Matching, "game/BlizzardMonster.c"),
             Object(Matching, "game/PicwickScreen.c"),
             Object(Matching, "game/BubbleGhost.c"),
-            Object(Matching, "game/BillboardNumberActor.c"),  # one retail TU: the billboard number draws and the bonus bubble share one .sdata2 pool (0x8029DC38-0x8029DC68)
+            Object(Matching, "game/BonusBubble.c"),  # one retail TU: the billboard number draws and the bonus bubble share one .sdata2 pool (0x8029DC38-0x8029DC68)
             Object(Matching, "game/Clod.c"),
             Object(Matching, "game/DrawTimedShapeNode.c"),
             Object(Matching, "game/ShapeTexAnimAlloc.c"),

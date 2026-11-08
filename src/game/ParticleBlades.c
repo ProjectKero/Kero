@@ -16,7 +16,7 @@
 #include "game/ParticleEmitter.h"
 #include "game/TrigPoly.h"
 #include "game/Cloud.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/DirtClod.h"
 #include "game/DrawShapePrimitive.h"

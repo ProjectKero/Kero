@@ -154,7 +154,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_TRIGGER_FIRED 0x00004000 /* the trigger fired and waits for the frog to leave (CheckObjectTrigger) */
 #define ACTOR_FLAG_SHADOW 0x00020000 /* casts a blob shadow: queued for QueueActorShadow once drawn */
 #define ACTOR_FLAG_DEFER_DRAW 0x00040000 /* particle node drawn late (DeferNode) instead of queued at once */
-#define ACTOR_FLAG_FLICKER 0x00080000 /* a billboard number that flickers and draws its sparkle slot (BillboardNumberActor) */
+#define ACTOR_FLAG_FLICKER 0x00080000 /* a billboard number that flickers and draws its sparkle slot (BonusBubble) */
 #define ACTOR_FLAG_DYNAMIC 0x00100000 /* set when an actor is spawned or shown at run time; MergeAabbTreeRecursive
                                        * leaves such nodes out of the static bounds (with DISABLED/HIDDEN) */
 #define ACTOR_FLAG_NOT_WALL 0x00200000 /* only set from level data: a solid node the walker's

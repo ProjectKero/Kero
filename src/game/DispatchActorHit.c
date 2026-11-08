@@ -24,7 +24,7 @@
 #include "game/BlizzardMonster.h"
 #include "game/Bomb.h"
 #include "game/Chomp.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/BubbleGhost.h"
 #include "game/Clod.h"
 #include "game/BubbleTower.h"

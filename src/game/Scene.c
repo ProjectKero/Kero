@@ -16,7 +16,7 @@
 #include "game/Mtx44.h"
 #include "game/RenderPipeline.h"
 #include "game/NumberPopup.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/CourseMesh.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/RenderPipelineState.h"
