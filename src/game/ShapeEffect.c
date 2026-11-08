@@ -73,7 +73,7 @@ Actor *SpawnShapeEffect(s32 kind, Actor *pos, Actor *source, f32 scale) {
         s32 i;
 
         body->lifeTimer = 0.2f;
-        actor->drawKindByte = 8;
+        actor->drawKindByte = DRAW_KIND_LIGHTNING_BOLT;
         FindNearestNodeAndStoreResult(g_scene->courseMesh, &actor->pos, &ground);
         actor->extentMin.y = ground - pos->pos.y - 0.5f;
         FlagParentGroup(actor);

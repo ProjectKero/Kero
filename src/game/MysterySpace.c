@@ -171,7 +171,7 @@ void SetMysterySpaceBobMode(void *actor, s32 value) {
     if (value != 1) {
         return;
     }
-    ((Actor *) actor)->drawKind = 0xD;
+    ((Actor *) actor)->drawKind = DRAW_KIND_BALLOON_STRING;
 }
 
 /**

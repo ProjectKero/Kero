@@ -148,7 +148,7 @@ static inline void StopElectricBall(ElectricBallExtraData *extra) {
  * @note Address: 0x80057210
  * @note Size: 0x110
  *
- * Makes an electric ball of `owner` (ACTOR_CODE_ELECTRIC_BALL, draw kind 5) and its shell
+ * Makes an electric ball of `owner` (ACTOR_CODE_ELECTRIC_BALL, DRAW_KIND_JITTERED) and its shell
  * `other`, both hidden until it runs. Its
  * extra data keeps both nodes (+0x20 owner, +0x24 other), `other`'s scale
  * (+0x30) and zeroes for its counters and float fields (+0x28, +0x2C,
@@ -160,7 +160,7 @@ void InitElectricBall(Actor *owner, Actor *other) {
 
     InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_ELECTRIC_BALL);
     extra = owner->extraData;
-    owner->drawKind = 5;
+    owner->drawKind = DRAW_KIND_JITTERED;
     owner->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     other->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     extra->first = owner;

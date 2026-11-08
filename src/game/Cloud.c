@@ -58,7 +58,7 @@ Actor *InitCloud(Actor *actor, s32 eventCode, s32 order, u16 first, u16 second, 
     actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     actor->flags |= ACTOR_FLAG_DYNAMIC;
     actor->flags &= ~ACTOR_FLAG_SOLID;
-    actor->drawKindByte = 0;
+    actor->drawKindByte = DRAW_KIND_DEFAULT;
     child = AllocShapeFramesAnimation(actor);
     child->flags &= ~ACTOR_FLAG_SOLID;
     extra = actor->extraData;
@@ -332,7 +332,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
     copy->rot[2] = source->rot[2];
     copy->scale = source->scale;
     ScaleVec(&copy->scale, &copy->scale, 1.9499999f);
-    copy->drawKindByte = 7;
+    copy->drawKindByte = DRAW_KIND_FLICKER_TEXTURE;
     copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     copy->flags |= (model->flags & ACTOR_FLAG_ROTATED) | ACTOR_FLAG_SCALED | ACTOR_FLAG_DYNAMIC;
     copy->shapeIndex = model->shapeIndex;

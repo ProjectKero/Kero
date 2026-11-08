@@ -49,7 +49,7 @@
 #include "game/SceneLight.h"
 #include "musyx/musyx.h"
 
-/* Queues a type-5 node on the manager's deferred list. */
+/* Queues an ACTOR_TYPE_PARTICLE node on the manager's deferred list. */
 static inline void DeferNode(Scene *mgr, Actor *node) {
     if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
         node->listNext = mgr->deferredNodes;
@@ -57,20 +57,20 @@ static inline void DeferNode(Scene *mgr, Actor *node) {
     }
 }
 
-/* Draws a type-3/12 shape node: type-12 nodes of a few subtypes draw as
+/* Draws an ACTOR_TYPE_SHAPE or ACTOR_TYPE_ANIM_BLEND node: ANIM_BLEND nodes of a few codes draw as
  * a flushed child batch or a billboard, the rest as a (blended) shape,
  * queueing a shadow for flagged nodes that drew something. */
 static inline void DrawShapeTreeNode(Scene *mgr, Actor *node, s32 state) {
     s32 drawn;
 
-    if (state == 12) {
+    if (state == ACTOR_TYPE_ANIM_BLEND) {
         u8 kind = node->subtype;
 
-        if (kind == 0x1C) {
+        if (kind == ACTOR_CODE_BLIZZARD_MONSTER) {
             BuildAndFlushActorChildren(mgr->activeView, node, mgr->shapeTable, NULL);
             return;
         }
-        if ((kind == 0x1F || kind == 0x42) && node->drawKind == 9) {
+        if ((kind == ACTOR_CODE_BONUS_BUBBLE || kind == ACTOR_CODE_EVENT_BONUS_BUBBLE) && node->drawKind == DRAW_KIND_BONUS_BUBBLE) {
             DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
             return;
         }
@@ -724,16 +724,16 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
 
         if (!(flags & ACTOR_FLAG_HIDDEN_TREE)) {
             switch (state = node->type) {
-            case 3:
-            case 12:
-                if (state == 12) {
+            case ACTOR_TYPE_SHAPE:
+            case ACTOR_TYPE_ANIM_BLEND:
+                if (state == ACTOR_TYPE_ANIM_BLEND) {
                     u8 kind = node->subtype;
 
-                    if (kind == 0x1C) {
+                    if (kind == ACTOR_CODE_BLIZZARD_MONSTER) {
                         BuildAndFlushActorChildren(mgr->activeView, node, mgr->shapeTable, NULL);
                         break;
                     }
-                    if (kind == 0x1F && node->drawKind == 9) {
+                    if (kind == ACTOR_CODE_BONUS_BUBBLE && node->drawKind == DRAW_KIND_BONUS_BUBBLE) {
                         DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
                         break;
                     }
@@ -751,15 +751,15 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
                     }
                 }
                 break;
-            case 4:
+            case ACTOR_TYPE_MODEL:
                 if (DrawActorModel(mgr->activeView, node, node->subtype == MODEL_MODE_PROP) > 0 && (node->flags & ACTOR_FLAG_SHADOW)) {
                     QueueActorShadow(mgr->shadowQueue, node);
                 }
                 break;
-            case 5:
+            case ACTOR_TYPE_PARTICLE:
                 DrawParticleNode(mgr->activeView, node, 0);
                 break;
-            case 10:
+            case ACTOR_TYPE_CALLBACK_DRAW:
                 QueueCallbackNodeDraw(mgr->activeView, node);
                 break;
             }

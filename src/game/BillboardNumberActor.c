@@ -177,7 +177,7 @@ static inline void DrawGlyphQuad(u8 *quad, UvRect *rect) {
  *
  * Fills a new bonus bubble's extra data: random points (0 to 70 in tens),
  * the position and scale it wobbles around, waiting state; then gives the
- * node draw kind 9, flags 0x10200020 and the callback ApplySharedTexMtxTexGen.
+ * DRAW_KIND_BONUS_BUBBLE, flags 0x10200020 and the callback ApplySharedTexMtxTexGen.
  */
 void InitBonusBubble(Actor *node) {
     BonusBubbleExtraData *extra = node->extraData;
@@ -186,7 +186,7 @@ void InitBonusBubble(Actor *node) {
     extra->base = node->pos;
     extra->scaleBase = node->scale;
     extra->state = BONUS_BUBBLE_WAITING;
-    node->drawKind = 9;
+    node->drawKind = DRAW_KIND_BONUS_BUBBLE;
     node->flags |= ACTOR_FLAG_SCALED | ACTOR_FLAG_NOT_WALL | ACTOR_FLAG_NO_FADE;
     node->callback = ApplySharedTexMtxTexGen;
 }

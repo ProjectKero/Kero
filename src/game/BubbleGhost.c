@@ -231,7 +231,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     extra->tier = 0;
     SetBonusBubblePoints(extra->bubble, kBubbleGhostPointTable[extra->tier][0]);
     linkedExtra->u.frames.backLink = extra;
-    actor->drawKindByte = 1;
+    actor->drawKindByte = DRAW_KIND_BUBBLE_GHOST;
     bubble->flags |= ACTOR_FLAG_HIDDEN;
     extra->launchYaw = 0;
     extra->yawSpread = 0x168;

@@ -60,6 +60,27 @@ enum ActorType {
     ACTOR_TYPE_SOUND_EMITTER = 13   /* a positioned sound emitter (SfxEmitterExtraData) */
 };
 
+/* Actor.drawKind: which draw callbacks a node's primitives go to
+ * (g_nodeItemDrawFns for shapes, g_nodeHandleDrawFns for nodes drawn from
+ * their own vertices). */
+typedef enum DrawKind {
+    DRAW_KIND_DEFAULT = 0,         /* DrawShapePrimitive */
+    DRAW_KIND_BUBBLE_GHOST = 1,    /* DrawBubbleGhost (a shape would get DrawPulledShapePrimitive) */
+    DRAW_KIND_DENTED = 2,          /* DrawDentedShapePrimitive (Slimy, water splash); from vertices, DrawShapePrimitiveWithVerticesBlended */
+    DRAW_KIND_FLY_SPRITE = 3,      /* DrawFlySprite */
+    DRAW_KIND_WEIGHT_BLENDED = 4,  /* DrawWeightBlendedActor */
+    DRAW_KIND_JITTERED = 5,        /* DrawJitteredShapePrimitive (electric ball) */
+    DRAW_KIND_SHIMMER = 6,         /* DrawShimmerShapePrimitive */
+    DRAW_KIND_FLICKER_TEXTURE = 7, /* DrawShapePrimitiveListed: the AnimationCallback's texture */
+    DRAW_KIND_LIGHTNING_BOLT = 8,  /* DrawLightningBolt */
+    DRAW_KIND_BONUS_BUBBLE = 9,    /* DrawBonusBubble */
+    DRAW_KIND_BILLBOARD = 10,      /* DrawBillboardNodePrimitive (tower bonus bubbles) */
+    DRAW_KIND_QUAD_BATCH = 12,     /* DrawQuadBatchNode */
+    DRAW_KIND_BALLOON_STRING = 13, /* DrawBalloonString */
+    DRAW_KIND_DOUBLE_SPIN = 14,    /* DrawDoubleSpinShape */
+    DRAW_KIND_EXPLOSION = 15       /* DrawExplosion */
+} DrawKind;
+
 typedef struct Actor {
     struct Actor *parent;     /* 0x00 - owning node, NULL at the root (LoadPoolNodeTree); a child's position is offset by it (QueueCallbackNodeDraw) */
     struct Actor *next;       /* 0x04 - sibling/walk-next link: CollectAabbNodesAlongClippedSegment walks it, QueryCollisionTreeRange follows the tree's sibling chain */
@@ -84,7 +105,7 @@ typedef struct Actor {
         };
         struct {
             u16 actorSlot : 10; /* 0x1A - 1-based g_actorTable slot (LoadPoolNodeTree) */
-            u16 drawKind : 6;    /* selects the node's draw callbacks (DrawShapeNode, DrawDepthSortedDraws) */
+            u16 drawKind : 6;    /* a DrawKind: selects the node's draw callbacks (DrawShapeNode, DrawDepthSortedDraws) */
         };
     };
     struct Actor *listNext;   /* 0x1C - a list link apart from the tree's `next`: while the slot is

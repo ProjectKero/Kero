@@ -99,7 +99,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
         third->pos.y = extra->pos.y;
         third->pos.z = extra->pos.z;
         third->callback = ApplyUfoBeamColor;
-        third->drawKindByte = 0xE;
+        third->drawKindByte = DRAW_KIND_DOUBLE_SPIN;
         InitCtxSubtypeAndAllocExtraData(third, ACTOR_CODE_UFO_BEAM);
         partExtra = third->extraData;
         partExtra->owner = extra;

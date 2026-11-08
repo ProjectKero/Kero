@@ -41,7 +41,7 @@ void ResetBonusBubble(Actor *actor);
 
 /* The set-up InitCtxSubtypeAndAllocExtraData does after allocating the
  * extra data of codes 0x1F and 0x42: a random phase, the node's position
- * and scale to remember, draw kind 9, and the callback ApplySharedTexMtxTexGen. */
+ * and scale to remember, DRAW_KIND_BONUS_BUBBLE, and the callback ApplySharedTexMtxTexGen. */
 void InitBonusBubble(Actor *node);
 
 /* The vertex positions of a row of glyph quads; quad n of a row uses the

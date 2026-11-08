@@ -612,7 +612,7 @@ Actor *InitWaterSplash(Actor *node) {
     InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_WATER_SPLASH);
     sub = node->extraData;
     node->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    node->drawKind = 2;
+    node->drawKind = DRAW_KIND_DENTED;
     sub->sequence = AllocShapeFramesAnimation(node);
     return node;
 }

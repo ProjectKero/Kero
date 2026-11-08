@@ -742,7 +742,7 @@ static void SpawnGrassBurst(Actor *target, s32 value) {
     burst->extentMax = target->extentMax;
     burst->pos = target->pos;
     burst->scale = target->scale;
-    burst->drawKind = 12;
+    burst->drawKind = DRAW_KIND_QUAD_BATCH;
     burst->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     burst->flags |= ACTOR_FLAG_DYNAMIC;
     burst->shapeIndex = g_actorTable[296]->shapeIndex;

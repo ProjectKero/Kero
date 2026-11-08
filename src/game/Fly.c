@@ -147,7 +147,7 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
     FlyExtraData *extra;
     s32 pick;
 
-    actor->drawKindByte = 3;
+    actor->drawKindByte = DRAW_KIND_FLY_SPRITE;
     actor->flags |= ACTOR_FLAG_SHADOW | ACTOR_FLAG_NO_FADE;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_FLY);
     extra = actor->extraData;

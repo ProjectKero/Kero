@@ -275,7 +275,7 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 eventIndex) {
     body->texture = GetSceneTextureId(ActorInSlot(slots->texture)->shapeIndex);
     body->state = SLIMY_STATE_WAIT_ON_TOP;
     body->eventIndex = eventIndex;
-    owner->drawKindByte = 2;
+    owner->drawKindByte = DRAW_KIND_DENTED;
     owner->shapeIndex = body->frames[0][0];
     body->pull = 0.0f;
     body->randomizeLaunch = 0;
@@ -362,7 +362,7 @@ void OnSlimyFirstPoseReached(AnimationFrames *seq, void *data) {
     copy->flags |= ACTOR_FLAG_HIDDEN;
 
     body->state = SLIMY_STATE_WAIT_ON_TOP;
-    actor->drawKindByte = 2;
+    actor->drawKindByte = DRAW_KIND_DENTED;
     actor->shapeIndex = body->frames[0][0];
 }
 
