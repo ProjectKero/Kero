@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/CatalogDisplay.h"
 #include "game/DrawItemList.h"
+#include "dolphin/mtx.h"
 
 struct PadSlot;
 

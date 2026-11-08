@@ -7,7 +7,6 @@
 #include "game/RibbonPool.h"
 #include "game/WavePool.h"
 #include "game/TrailPool.h"
-#include <dolphin/mtx.h>
 #include "game/Scene.h"
 
 struct WavePoolParams;

@@ -1,7 +1,6 @@
 #ifndef _GAME_BUILDNODELOCALTOWORLDMTX
 #define _GAME_BUILDNODELOCALTOWORLDMTX
 
-#include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/Mtx44.h"

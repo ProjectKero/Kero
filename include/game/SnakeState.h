@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
+#include "dolphin/mtx.h"
 
 /* SnakeState.state: a snake lies in the grass. A frog that comes near is ambushed: the snake pops
  * up, chases and bites it, holds it while the player shakes the C stick, and flings it away when

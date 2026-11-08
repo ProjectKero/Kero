@@ -11,6 +11,10 @@
 #include "game/ActorSnapshot.h"
 #include "game/ShotMeter.h"
 #include "game/GameSystem.h"
+#include "dolphin/mtx.h"
+#include "game/IndexedElementArray.h"
+#include "game/PadTriggerPopup.h"
+#include "game/WidgetRecord.h"
 
 /* Per-slot function-pointer types for g_gameStates' entries, one per
  * dispatch slot: init = void, update = (s32 elapsedTicks), exit = void.

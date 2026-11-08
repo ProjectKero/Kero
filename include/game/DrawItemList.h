@@ -2,7 +2,7 @@
 #define GAME_DRAWITEMLIST_H
 
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+#include "dolphin/gx/GXStruct.h"
 
 /* One item in a DrawItemList's items array: one TEV stage's color and
  * alpha presets and input remaps (SetSlotOption), and the texture object

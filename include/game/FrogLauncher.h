@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
-#include <dolphin/mtx.h>
 #include "game/AimArcBuffer.h"
 
 void TickFrogLauncher(Scene *scene, Actor *actor);

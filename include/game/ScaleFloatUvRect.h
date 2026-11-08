@@ -3,6 +3,7 @@
 
 #include "game/Quads.h"
 #include "game/PsVec.h"
+#include "dolphin/types.h"
 
 /* Scales `rect` about `pivot` by `k`. */
 static inline void ScaleFloatRect(FloatRect *rect, f32 *pivot, f32 k) {

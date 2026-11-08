@@ -2,7 +2,6 @@
 #define GAME_LAYOUTCATALOGDISPLAY_H
 
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
 #include "game/CatalogDisplay.h"
 #include "game/DrawItemList.h"
 

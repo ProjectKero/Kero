@@ -5,7 +5,6 @@
 #include "game/Actor.h"
 #include "game/KeroVM.h"
 #include "game/Scene.h"
-#include "game/ResolvedCourseHandle.h"
 
 /* Starts event `index` of the actor's script, if it has one. */
 static inline void StartActorEvent(Actor *actor, s32 index) {

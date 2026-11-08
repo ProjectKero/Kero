@@ -1,7 +1,6 @@
 #ifndef GAME_GROWBOUNDS_H
 #define GAME_GROWBOUNDS_H
 
-#include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
 /* Widens the running bounds `boundsMin`/`boundsMax` over the box `min`/`max`. */

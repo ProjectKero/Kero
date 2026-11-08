@@ -2,8 +2,8 @@
 #define GAME_UFOBEAMEXTRADATA_H
 
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include "game/AnimBlendState.h"
+#include "dolphin/gx/GXStruct.h"
 
 /* The UFO's tractor beam (code 0x3D, InitUfo's optional third part): a
  * spinning coloured cone under the UFO that fades in, holds and fades out. */

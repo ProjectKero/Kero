@@ -5,7 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
-#include "game/ParticleEmitter.h"
 
 Actor *SpawnGlowRingNode(void);
 

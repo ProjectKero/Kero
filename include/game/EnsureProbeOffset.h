@@ -1,7 +1,6 @@
 #ifndef _GAME_ENSUREPROBEOFFSET
 #define _GAME_ENSUREPROBEOFFSET
 
-#include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ModelNodeDraw.h"

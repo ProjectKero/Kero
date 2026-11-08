@@ -2,7 +2,7 @@
 #define GAME_DVDDRIVESTATUSTHREAD_H
 
 #include <dolphin/types.h>
-#include <dolphin/os.h>
+#include "dolphin/os/OSThread.h"
 
 typedef struct DvdDriveStatusThreadState {
     s32 command;

@@ -2,7 +2,6 @@
 #define GAME_BILLBOARDNUMBER_H
 
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
 #include "game/Quads.h"
 
 #define BILLBOARD_GLYPH_PLUS 10

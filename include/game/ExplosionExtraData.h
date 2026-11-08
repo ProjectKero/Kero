@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include <dolphin/gx.h>
 #include "game/AnimBlendState.h"
+#include "dolphin/gx/GXStruct.h"
 
 struct Actor;
 

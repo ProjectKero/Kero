@@ -1,7 +1,6 @@
 #ifndef GAME_MTX44MTX33CONVERT_H
 #define GAME_MTX44MTX33CONVERT_H
 
-#include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
 void Mtx44ToMtx33(Mtx44 src, Mtx33 dst);

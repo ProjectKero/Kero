@@ -1,7 +1,6 @@
 #ifndef _GAME_ACTORGROUNDFRAME
 #define _GAME_ACTORGROUNDFRAME
 
-#include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/PsVec.h"

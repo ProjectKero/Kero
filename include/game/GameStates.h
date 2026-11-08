@@ -3,8 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/VibrationWaveformChannel.h"
-#include <dolphin/gx.h>
-#include <dolphin/mtx.h>
 
 void RunBootSequence(void);
 

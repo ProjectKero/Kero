@@ -1,7 +1,6 @@
 #ifndef _GAME_ALPHABLEND
 #define _GAME_ALPHABLEND
 
-#include <dolphin/types.h>
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 

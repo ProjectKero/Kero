@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/AnimSkeleton.h"
-#include "game/FrogKind.h"
 #include "game/ModelKeyLookup.h"
 #include "game/ShapeRecord.h"
 

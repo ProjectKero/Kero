@@ -1,7 +1,6 @@
 #ifndef GAME_METEORSMOKEEXTRADATA_H
 #define GAME_METEORSMOKEEXTRADATA_H
 
-#include <dolphin/types.h>
 #include "game/AnimBlendState.h"
 
 struct Actor;

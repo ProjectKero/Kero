@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/Actor.h"
 #include "game/ParticleHeader.h"
 
 /* Four floats, copied as a block. */

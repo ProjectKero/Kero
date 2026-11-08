@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/Actor.h"
 #include "game/ParticleHeader.h"
 
 /* One particle of a QuadParticleTask (0x5C bytes), drawn as a camera-facing

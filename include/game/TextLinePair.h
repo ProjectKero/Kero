@@ -1,8 +1,6 @@
 #ifndef GAME_TEXTLINEPAIR_H
 #define GAME_TEXTLINEPAIR_H
 
-#include <dolphin/types.h>
-
 /* A two-line message; tables of these are indexed by language. */
 typedef struct TextLinePair {
     char *line0;

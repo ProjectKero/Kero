@@ -1,8 +1,6 @@
 #ifndef _GAME_SHOPMENUGRID
 #define _GAME_SHOPMENUGRID
 
-#include <dolphin/types.h>
-
 struct ShopState;
 
 /* The shop panel's 9-state animation mode (`ctx->0`, a plain u8, switched on

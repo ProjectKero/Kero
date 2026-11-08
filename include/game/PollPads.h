@@ -1,9 +1,6 @@
 #ifndef GAME_POLLPADS_H
 #define GAME_POLLPADS_H
 
-#include <dolphin/types.h>
-#include "game/GameSystem.h"
-
 /* Reads all four pads for one simulated tick: pad 0 is polled again only after the first tick, since
  * the frame already read it into g_padStatus. */
 #define PollPads(pads, tick)              \

@@ -2,7 +2,7 @@
 #define _GAME_FONT
 
 #include <dolphin/types.h>
-#include "game/GameSettings.h"
+#include "game/GameSettings.h" // IWYU pragma: keep
 #include "game/TexBindingCache.h"
 #include "game/TextureCacheEntry.h"
 

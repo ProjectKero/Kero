@@ -2,10 +2,12 @@
 #define GAME_MARKERVERTEX_H
 
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include "game/CourseMeshNode.h"
 #include "game/PsVec.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
 
 /* Sends one clipped course mesh vertex of a ground decal (vertex format 7):
  * position, normal, and as its texture coordinate the offset from `center`

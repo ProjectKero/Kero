@@ -2,7 +2,7 @@
 #define GAME_DRAWPRIMITIVESTREAMS_H
 
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+#include "dolphin/gx/GXEnum.h"
 
 /* Emits `count` triangles or quads of a shape primitive to the GX FIFO as
  * indexed vertices and returns the stream advanced past them. The tables

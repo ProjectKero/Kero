@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/ModelExtraData.h"
-#include "game/ModelAnim.h"
 
 /* ModelExtraData.pose of the world hub's player (UpdateHubPosedCharacter),
  * set by SetHubCharacterPose. */

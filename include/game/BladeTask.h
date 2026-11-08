@@ -2,7 +2,6 @@
 #define GAME_BLADETASK_H
 
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
 
 /* One particle of a BladeTask (0x70 bytes): a flat blade standing on a ring
  * around the emitter. A negative age means the slot is free. */

@@ -1,7 +1,6 @@
 #ifndef GAME_ACTORSHAPE_H
 #define GAME_ACTORSHAPE_H
 
-#include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"

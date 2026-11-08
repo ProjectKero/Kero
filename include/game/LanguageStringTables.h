@@ -1,7 +1,6 @@
 #ifndef _GAME_LANGUAGESTRINGTABLES
 #define _GAME_LANGUAGESTRINGTABLES
 
-#include <dolphin/types.h>
 #include "game/FrogKind.h"
 
 /* The 3 per-language string-table families SetLanguageStringTables

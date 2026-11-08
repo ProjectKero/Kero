@@ -6,6 +6,7 @@
 #include "game/ModelKeyTable.h"
 #include "game/AttachPoint.h"
 #include "game/ShapeRecord.h"
+#include "dolphin/mtx.h"
 
 AnimSkeleton *LookupModelKeyRecordSlow(ModelKeyTable *table, const char *key, void **outData);
 
