@@ -585,7 +585,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
             if (state->phase == WORLD_HUB_PHASE_COURSE_SELECT) {
                 DrawWorldHubScene(state, scene, elapsedFrames * frameDt);
             } else {
-                ActivateSceneView(scene, 0);
+                ActivateSceneView(scene, SCENE_SLOT_MAIN);
                 DrawWorldHubReflection(state, scene);
                 DrawSceneFrame(scene);
             }
@@ -1215,7 +1215,7 @@ void RequestWorldHubTransitionOut(s32 kind, s32 ctxOrId) {
  * Past half-way, the texture binding slot4TexBinding fades in.
  */
 s32 UpdateWorldHubPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
-    SceneView *view = &g_scene->views[0];
+    SceneView *view = &g_scene->views[SCENE_SLOT_MAIN];
     s32 newPhase = -1;
     AlignedQuaternion quat;
     AlignedAxisAngle axisAngle;
@@ -1708,7 +1708,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
  * @note Address: 0x8004443C
  * @note Size: 0x410
  *
- * Draws the world hub's 3D scene through scene view 1, lit by scene light
+ * Draws the world hub's 3D scene through SCENE_SLOT_PLANET, lit by scene light
  * 3 instead of light 0: the displayed planet (and the one the carousel is
  * turning to) grown by its selection highlight, the background model
  * (render slot 10) without fog, then the spinning centre model (render
@@ -1728,7 +1728,7 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     AlignedMtx44 rot;
     AlignedMtx44 tilt;
 
-    view = ActivateSceneView(scene, 1);
+    view = ActivateSceneView(scene, SCENE_SLOT_PLANET);
 
     current = state->currentWorldIndex;
     planet = g_actorTable[WORLD_HUB_PLANET_SLOT + current];
@@ -1802,19 +1802,19 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
         }
     }
 
-    ActivateSceneView(scene, 0);
+    ActivateSceneView(scene, SCENE_SLOT_MAIN);
 }
 
-/* Activates scene view slot 1; SetupWorldHubScene reaches it through an inline. */
-static inline SceneView *ActivateSceneViewSlot1(Scene *scene) {
-    return ActivateSceneView(scene, 1);
+/* Activates SCENE_SLOT_PLANET; SetupWorldHubScene reaches it through an inline. */
+static inline SceneView *ActivatePlanetSceneView(Scene *scene) {
+    return ActivateSceneView(scene, SCENE_SLOT_PLANET);
 }
 
 /**
  * @note Address: 0x80043F9C
  * @note Size: 0x4A0
  *
- * Sets up the world hub's 3D scene: scene view 1 as a 512x512 camera
+ * Sets up the world hub's 3D scene: SCENE_SLOT_PLANET as a 512x512 camera
  * looking at the carousel, a camera light, the five planets spaced 72
  * degrees apart on a circle of radius 15, random spins for the centre
  * model (render slot 2) and each planet, and each world's course list:
@@ -1846,7 +1846,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     }
 
     state->overrideTextureId = -1;
-    view = ActivateSceneViewSlot1(scene);
+    view = ActivatePlanetSceneView(scene);
     memset(view, 0, sizeof(SceneView));
     SetSceneViewViewport(DEG_TO_RAD(50.0f), view, 0x200, 0x200, 0x100, 0x100);
     SetSceneViewDepthRange(0.1f, 2e+02f, view, 0, 0xFFFFFF);

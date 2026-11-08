@@ -46,7 +46,7 @@ static inline Actor *GetStockedItemActor(s32 index) {
  * @note Size: 0x4BC
  *
  * Sets up a CatalogDisplay for one screen layout (`mode`, 0-4):
- * 1) Resets the scene's fourth view to an eye at (0, 0.5, -1.4) with an
+ * 1) Resets SCENE_SLOT_CATALOG to an eye at (0, 0.5, -1.4) with an
  *    identity basis.
  * 2) Lays out each of the 15 frogs' name and bio as glyph cells, at the
  *    position and line spacing `mode` picks (mode 2 leaves the frogs
@@ -67,7 +67,7 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     CatalogEntry *entry;
     s32 i;
 
-    view = &g_scene->views[3];
+    view = &g_scene->views[SCENE_SLOT_CATALOG];
     view->status = SCENE_VIEW_IDLE;
     SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
     view->camera.right.x = 1.0f;

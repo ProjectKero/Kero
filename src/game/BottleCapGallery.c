@@ -222,7 +222,7 @@ static inline void PlaceBottleCapSlot(BottleCapSlot *slot, f32 x, f32 y) {
  * the model's rotation matrix; the model itself is hidden and disabled.
  *
  * Then sets up pad repeat (ConfigurePadRepeatState(1, 0xF, 8, 4)), places
- * the gallery camera (view 0) looking straight down +Z, starts a one-second
+ * the gallery camera (SCENE_SLOT_MAIN) looking straight down +Z, starts a one-second
  * fade from opaque to transparent black on g_screenFadeOverlay, and
  * SetAmbientSoundChannel(0, 7).
  */
@@ -267,7 +267,7 @@ void InitBottleCapState(void) {
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
-    ActivateSceneView(scene, 0);
+    ActivateSceneView(scene, SCENE_SLOT_MAIN);
 
     {
         SceneView *view = scene->activeView;

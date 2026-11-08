@@ -211,6 +211,23 @@ typedef struct ShapeTable {
  * QueryCollisionTreeRange: the root Actor list and the collision query
  * share a compatible node shape.
  */
+/* The scene view slots (Scene.views) outside levels; a level uses them as
+ * LevelView. */
+typedef enum SceneViewSlot {
+    SCENE_SLOT_MAIN = 0,    /* the view a scene starts and resets on */
+    SCENE_SLOT_PLANET = 1,  /* the planet view of the world hub and planet select */
+    SCENE_SLOT_CHASE = 2,   /* used only by levels, as LEVEL_VIEW_CHASE */
+    SCENE_SLOT_CATALOG = 3, /* the shop catalog's view (LayoutCatalogDisplay) */
+    SCENE_SLOT_COUNT = 4
+} SceneViewSlot;
+
+/* What a level uses its scene views (Scene.views) for. */
+typedef enum LevelView {
+    LEVEL_VIEW_AIM = 0,      /* behind the frog along the aim; the view the scene starts on */
+    LEVEL_VIEW_OVERHEAD = 1, /* the overhead view of the landing, and the camera phase's framing shot */
+    LEVEL_VIEW_CHASE = 2     /* follows the shot's arc (StartArcChaseCamera), the reaction shots and the script camera */
+} LevelView;
+
 typedef struct Scene {
     f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickSceneFrame */
     f32 frameDt;      /* +0x04: this frame's delta, set by TickSceneFrame */
@@ -221,7 +238,7 @@ typedef struct Scene {
     u32 unusedOption8B;
     /* +0x0C: pointer to the "currently active" render/UI widget - both
      * InitScene and ResetScene point this at
-     * `&views[0]` (self-referential, `am+0x70`) as part of setup/reset;
+     * `&views[SCENE_SLOT_MAIN]` (self-referential, `am+0x70`) as part of setup/reset;
      * UpdateBottleCapGallery reads it back as its own
      * "focusActor" for camera-relative math. */
     SceneView *activeView;
@@ -303,8 +320,8 @@ typedef struct Scene {
     /* +0x70: 4 copies of the default full-viewport render/UI widget - one
      * per player slot (see InitScene's own comment: "almost
      * certainly one such widget per player slot in this 4-player game").
-     * `activeView` above normally points at `&views[0]`. */
-    SceneView views[4];
+     * `activeView` above normally points at `&views[SCENE_SLOT_MAIN]`. */
+    SceneView views[SCENE_SLOT_COUNT];
 } Scene;
 
 /* The global singleton itself - declared once here (same convention as
@@ -318,13 +335,6 @@ f32 FindLowestNodeBottom(void);
 void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot);
 SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCamera);
 SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera);
-
-/* What a level uses its scene views (Scene.views) for. */
-typedef enum LevelView {
-    LEVEL_VIEW_AIM = 0,      /* behind the frog along the aim; the view the scene starts on */
-    LEVEL_VIEW_OVERHEAD = 1, /* the overhead view of the landing, and the camera phase's framing shot */
-    LEVEL_VIEW_CHASE = 2     /* follows the shot's arc (StartArcChaseCamera), the reaction shots and the script camera */
-} LevelView;
 
 /* Returns &scene->views[index]. */
 SceneView *ActivateSceneView(Scene *scene, s32 index);

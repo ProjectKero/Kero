@@ -133,8 +133,8 @@ static void InitSceneView(SceneView *view);
  *
  * It also allocates the task manager, links the actor pool to the shape
  * table, installs the pool-node release hook and list head, makes the
- * scene's texture bindings and textures current, and sets up view 0 with
- * the default camera (InitSceneView) before copying it to views 1-3.
+ * scene's texture bindings and textures current, and sets up SCENE_SLOT_MAIN with
+ * the default camera (InitSceneView) before copying it to the other slots.
  */
 Scene *InitScene(void) {
     Scene *am = Z_Malloc(sizeof(*am));
@@ -162,13 +162,13 @@ Scene *InitScene(void) {
         SetTexBindingCacheBase(am->texBindingCache);
         SetTexObjCache(am->texObjCache);
 
-        memset(&am->views[0], 0, sizeof(am->views[0]));
-        am->activeView = &am->views[0];
+        memset(&am->views[SCENE_SLOT_MAIN], 0, sizeof(am->views[SCENE_SLOT_MAIN]));
+        am->activeView = &am->views[SCENE_SLOT_MAIN];
         InitSceneView(am->activeView);
 
-        memcpy(&am->views[1], &am->views[0], sizeof(am->views[1]));
-        memcpy(&am->views[2], &am->views[0], sizeof(am->views[2]));
-        memcpy(&am->views[3], &am->views[0], sizeof(am->views[3]));
+        memcpy(&am->views[SCENE_SLOT_PLANET], &am->views[SCENE_SLOT_MAIN], sizeof(am->views[SCENE_SLOT_PLANET]));
+        memcpy(&am->views[SCENE_SLOT_CHASE], &am->views[SCENE_SLOT_MAIN], sizeof(am->views[SCENE_SLOT_CHASE]));
+        memcpy(&am->views[SCENE_SLOT_CATALOG], &am->views[SCENE_SLOT_MAIN], sizeof(am->views[SCENE_SLOT_CATALOG]));
     }
 
     return am;
@@ -182,7 +182,7 @@ Scene *InitScene(void) {
  * routine calls it on g_scene. Frees the queued spawn lists' resources,
  * empties every owned table (actor pool, texture bindings, shapes,
  * textures, spawn records, event records, render-slot lookup, marker
- * queue), frees the level's shape and texture blobs, and resets view 0
+ * queue), frees the level's shape and texture blobs, and resets SCENE_SLOT_MAIN
  * to the default camera (InitSceneView) as the active view.
  */
 void ResetScene(Scene *scene) {
@@ -218,11 +218,11 @@ void ResetScene(Scene *scene) {
         FREE_IF_USED(base->shapeBlob);
         FREE_IF_USED(base->texCacheBlob);
 
-        *((u8 *) &base->views[0] + 0x2F0) = 0;
-        *((u8 *) &base->views[1] + 0x2F0) = 0;
-        *((u8 *) &base->views[2] + 0x2F0) = 0;
-        *((u8 *) &base->views[3] + 0x2F0) = 0;
-        base->activeView = &base->views[0];
+        base->views[SCENE_SLOT_MAIN].status = SCENE_VIEW_IDLE;
+        base->views[SCENE_SLOT_PLANET].status = SCENE_VIEW_IDLE;
+        base->views[SCENE_SLOT_CHASE].status = SCENE_VIEW_IDLE;
+        base->views[SCENE_SLOT_CATALOG].status = SCENE_VIEW_IDLE;
+        base->activeView = &base->views[SCENE_SLOT_MAIN];
         base->unusedOption8B = 0;
         base->focusNode = NULL;
 
