@@ -5,9 +5,8 @@ asks for the next one by setting `g_nextGameStateIndex` (with
 `GAME_STATE_FLAG_TRANSITION_PENDING`), and the main loop (MainLoop, game/GameStates.c) runs
 the old state's exit and the new one's init. Boot starts in FRONT_END.
 
-Edges come from every store to `g_nextGameStateIndex` in the source (all 79
-in the retail code), attributed to the state whose handlers reach the storing
-function. Dashed edges are set by script opcodes that no course `.db` uses -
+Edges come from every store to `g_nextGameStateIndex` in the source,
+attributed to the state whose handlers reach the storing function. Dashed edges are set by script opcodes that no course `.db` uses -
 they come from menu/world-hub scripts not traced here.
 
 ```mermaid
@@ -109,17 +108,18 @@ flowchart TD
 
 Notes:
 
-- NOW_LOADING (was "LOGO") reads no input; it sends play on by
+- NOW_LOADING reads no input; it sends play on by
   `g_pendingStageIndex`: 0 the world hub, 7 the save screen, 0x20-0x24 the
   results, 8 and up a course in the mode `g_pendingLevelKind` picks.
-- Nothing stores 12 (JP_TITLE) into `g_nextGameStateIndex`, in the C or the
-  retail code: the Japanese title screen is unreachable in this build. Its
+- Nothing stores 12 (JP_TITLE) into `g_nextGameStateIndex`: the Japanese
+  title screen is unreachable in this build. Its
   own exits are drawn dashed.
 - SAVE_SCREEN returns to `g_prevGameStateIndex` unless the player quits; the
   world hub is the usual caller.
-- The ENDING's exit is not a store in C: the credits only mark themselves
+- The ENDING's exit is not a store in the code: the credits only mark themselves
   finished, so the next state comes from its scene script.
-- Script transitions: RequestShop/Picwick/Gashapon/SoundTest/BottleCap/
-  VsSetup/ScorecardTransition, OpLoadStage (to NOW_LOADING
-  with a stage index), OpRequestEndingTransition and
-  RequestWorldHubTransitionOut (to SAVE_SCREEN).
+- Script transitions: RequestShopTransition, RequestPicwickTransition,
+  RequestGashaponTransition, RequestSoundTestTransition,
+  RequestBottleCapTransition, RequestVsSetupTransition,
+  RequestScorecardTransition, OpLoadStage (to NOW_LOADING with a stage index),
+  OpRequestEndingTransition and RequestWorldHubTransitionOut (to SAVE_SCREEN).
