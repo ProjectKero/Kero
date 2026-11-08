@@ -246,7 +246,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitBlizzardMonster, /* 0x1E9 */
     OpPauseBlizzardMonster, /* 0x1EA */
     OpResumeBlizzardMonster, /* 0x1EB */
-    OpSpawnScaledActorCopy, /* 0x1EC */
+    OpSpawnCloudElectricity, /* 0x1EC */
     OpSpawnCloudLightning, /* 0x1ED */
     OpInitEventBonusBubble, /* 0x1EE */
     OpReleaseUfoPlayer, /* 0x1EF */

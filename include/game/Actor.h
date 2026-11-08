@@ -71,7 +71,7 @@ typedef enum DrawKind {
     DRAW_KIND_WEIGHT_BLENDED = 4,  /* DrawWeightBlendedActor */
     DRAW_KIND_JITTERED = 5,        /* DrawJitteredShapePrimitive (electric ball) */
     DRAW_KIND_SHIMMER = 6,         /* DrawShimmerShapePrimitive */
-    DRAW_KIND_FLICKER_TEXTURE = 7, /* DrawShapePrimitiveListed: the AnimationCallback's texture */
+    DRAW_KIND_CLOUD_ELECTRICITY = 7, /* DrawShapePrimitiveListed: the AnimationCallback's texture (SpawnCloudElectricity) */
     DRAW_KIND_LIGHTNING_BOLT = 8,  /* DrawLightningBolt */
     DRAW_KIND_BONUS_BUBBLE = 9,    /* DrawBonusBubble */
     DRAW_KIND_BILLBOARD = 10,      /* DrawBillboardNodePrimitive (tower bonus bubbles) */

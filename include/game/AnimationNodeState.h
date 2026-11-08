@@ -79,7 +79,7 @@ struct AnimationCallback;
  * first word, the block and the frame time. */
 typedef void (*AnimationCallbackFn)(void *arg, struct AnimationCallback *block, f32 dt);
 
-/* The flicker state of an AnimationCallback (StepFlickerTexture). */
+/* The flicker state of an AnimationCallback (StepCloudElectricity). */
 typedef struct FlickerAnim {
     u16 textureIds[8];     /* 0x00 */
     u8 cursor;             /* 0x10: the next of textureIds */
@@ -90,7 +90,7 @@ typedef struct FlickerAnim {
 /* The block of a callback (ANIMATION_KIND_CALLBACK) motion at
  * AnimationNodeState + 0x10 (0x48 bytes). AttachCallbackAnimation also makes
  * it the target's extra data, drawn by DrawShapePrimitiveListed. Its one
- * user is the flickering copy SpawnScaledActorCopy makes: StepFlickerTexture
+ * user is the thundercloud electricity SpawnCloudElectricity makes: StepCloudElectricity
  * cycles `texture` through eight texture bindings while its alpha flickers. */
 typedef struct AnimationCallback {
     DrawItemList texture;          /* 0x00: CopyTexBindingCacheEntry fills it; tevColor0 takes the alpha */

@@ -124,7 +124,7 @@ void OpResumeMammothEvent(KeroFiber *unused, s32 *stack);
 void OpPauseMammothEvent(KeroFiber *unused, s32 *stack);
 void OpSpawnMammothEvent(KeroFiber *dest, s32 *stack);
 void OpSpawnCloudLightning(KeroFiber *dest, s32 *stack);
-void OpSpawnScaledActorCopy(KeroFiber *dest, s32 *stack);
+void OpSpawnCloudElectricity(KeroFiber *dest, s32 *stack);
 void OpResumeCloud(KeroFiber *unused, s32 *stack);
 void OpPauseCloud(KeroFiber *unused, s32 *stack);
 void OpInitCloud(KeroFiber *dest, s32 *stack);

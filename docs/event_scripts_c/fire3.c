@@ -4187,7 +4187,7 @@ event_17(arg0, arg1) {
     SetActorFlags(GetActor(375), ACTOR_FLAG_DISABLED);
     InitCloud(GetActor(93), script_06892, 0, GetActor(93), GetActor(94), GetActor(95));
     InitCloud(GetActor(203), script_06ACE, 2, GetActor(203), GetActor(121), GetActor(122));
-    SpawnScaledActorCopy(GetActor(203), GetActor(123), 61);
+    SpawnCloudElectricity(GetActor(203), GetActor(123), 61);
     InitElectricBall(GetActor(398), GetActor(399));
     InitCloud(GetActor(204), script_06928, 1, GetActor(204), GetActor(205), GetActor(206));
     sub_00292(GetActor(204));

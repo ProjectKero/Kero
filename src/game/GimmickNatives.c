@@ -2890,12 +2890,12 @@ void OpResumeCloud(KeroFiber *unused, s32 *stack) {
  * @note Address: 0x8002BA74
  * @note Size: 0x58
  *
- * Spawns an enlarged, flickering copy of actor stack[-3] with stack[-2]'s
- * shapeIndex and textures from the render slots in resource stack[-1], past
- * its 4-byte header (SpawnScaledActorCopy); the result is the copy.
+ * Spawns the electricity around thundercloud stack[-3] (SpawnCloudElectricity): the
+ * shape of stack[-2], with textures from the render slots in resource
+ * stack[-1], past its 4-byte header; the result is its actor.
  */
-void OpSpawnScaledActorCopy(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnScaledActorCopy((Actor *) stack[-3], (Actor *) stack[-2], GetKeroResourceBody(dest->vm, stack[-1]));
+void OpSpawnCloudElectricity(KeroFiber *dest, s32 *stack) {
+    dest->result = (s32) SpawnCloudElectricity((Actor *) stack[-3], (Actor *) stack[-2], GetKeroResourceBody(dest->vm, stack[-1]));
 }
 
 /**

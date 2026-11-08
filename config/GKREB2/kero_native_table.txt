@@ -248,7 +248,7 @@
 233 OpInitBlizzardMonster
 234 OpPauseBlizzardMonster
 235 OpResumeBlizzardMonster
-236 OpSpawnScaledActorCopy
+236 OpSpawnCloudElectricity
 237 OpSpawnCloudLightning
 238 OpInitEventBonusBubble
 239 OpReleaseUfoPlayer

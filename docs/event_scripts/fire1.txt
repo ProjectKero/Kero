@@ -23701,7 +23701,7 @@ L08DBF:
   08EB1  0x002c  OpPushResult
   08EB2  0x0019  OpPushImmediate16 61
   08EB4  0x0019  OpPushImmediate16 3
-  08EB6  0x01ec  native OpSpawnScaledActorCopy
+  08EB6  0x01ec  native OpSpawnCloudElectricity
   08EB7  0x001d  OpDrop 3
   08EB9  0x001c  OpPop
   08EBA  0x0019  OpPushImmediate16 155
@@ -23748,7 +23748,7 @@ L08DBF:
   08EF4  0x002c  OpPushResult
   08EF5  0x0019  OpPushImmediate16 61
   08EF7  0x0019  OpPushImmediate16 3
-  08EF9  0x01ec  native OpSpawnScaledActorCopy
+  08EF9  0x01ec  native OpSpawnCloudElectricity
   08EFA  0x001d  OpDrop 3
   08EFC  0x001c  OpPop
   08EFD  0x0019  OpPushImmediate16 247
