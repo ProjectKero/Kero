@@ -5,7 +5,6 @@
 #include <string.h>
 
 #include "game/ParticleEmitter.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/Vec3Math.h"
 #include "game/NormalizeVec2InPlace.h"
@@ -28,6 +27,54 @@
 #include "game/ShapeSkinning.h"
 #include "doom/z_zone.h"
 #include <dolphin/gx/GXEnum.h>
+
+/* The bodies of the two builders above, which the model draw functions
+ * (DrawShapeNode) have inlined. */
+static inline void NodeLocalToWorldMtx(Mtx44 m, Actor *node) {
+    m[0][0] = node->rot[0].x;
+    m[0][1] = node->rot[0].y;
+    m[0][2] = node->rot[0].z;
+    m[0][3] = 0.0f;
+    m[1][0] = node->rot[1].x;
+    m[1][1] = node->rot[1].y;
+    m[1][2] = node->rot[1].z;
+    m[1][3] = 0.0f;
+    m[2][0] = node->rot[2].x;
+    m[2][1] = node->rot[2].y;
+    m[2][2] = node->rot[2].z;
+    m[2][3] = 0.0f;
+    m[3][0] = node->pos.x;
+    m[3][1] = node->pos.y;
+    m[3][2] = node->pos.z;
+    m[3][3] = 1.0f;
+
+    if (node->flags & ACTOR_FLAG_SCALED) {
+        ScaleMtx44Rows3(m, &node->scale);
+    }
+}
+
+static inline void NodeMirroredLocalToWorldMtx(Mtx44 m, Actor *node) {
+    m[0][0] = -node->rot[0].x;
+    m[0][1] = -node->rot[0].y;
+    m[0][2] = -node->rot[0].z;
+    m[0][3] = 0.0f;
+    m[1][0] = node->rot[1].x;
+    m[1][1] = node->rot[1].y;
+    m[1][2] = node->rot[1].z;
+    m[1][3] = 0.0f;
+    m[2][0] = node->rot[2].x;
+    m[2][1] = node->rot[2].y;
+    m[2][2] = node->rot[2].z;
+    m[2][3] = 0.0f;
+    m[3][0] = node->pos.x;
+    m[3][1] = node->pos.y;
+    m[3][2] = node->pos.z;
+    m[3][3] = 1.0f;
+
+    if (node->flags & ACTOR_FLAG_SCALED) {
+        ScaleMtx44Rows3(m, &node->scale);
+    }
+}
 
 Actor **g_actorPool;
 

@@ -13,7 +13,6 @@
 #include "game/SaveSlotSelect.h"
 #include "game/TexBindingCache.h"
 #include "game/ResourceSlotTable.h"
-#include "game/GameStates_3.h"
 #include "game/GameState.h"
 #include "game/Actor.h"
 #include "game/ModelExtraData.h"
@@ -23,7 +22,6 @@
 #include <dolphin/gx/GXVert.h>
 #include "game/MotionSweep.h"
 #include "musyx/musyx.h"
-
 
 /* Texture coordinates of the digit atlas cell that starts `x` along (64 per
  * cell), in the fixed-point units of UvRect (the cell is 4096
@@ -54,9 +52,16 @@
 #include <dolphin/types.h>
 #include "game/GameSettings.h"
 
+/* A run of UV rects: `count` UvRect starting at `rects`. The
+ * frolf HUD's banner states draw them (game/FrolfHud.c holds the
+ * per-language lists next to the rect tables they point into). */
+typedef struct UvRectList {
+    UvRect *rects;
+    s32 count;
+} UvRectList;
+
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
 #define LEVEL_TEX(k) (&level->textures[k])
-
 
 extern u32 g_playerRingColors[8];
 
@@ -1412,7 +1417,6 @@ static inline void DrawCourseNumberBanner(LevelData *level, s32 *number) {
                             level->levelMode == LEVEL_MODE_CHAMPION ? g_courseNumberBannerRects[lang].count : g_courseNumberBannerRectsVs[lang].count,
                             g_courseNumberDigitRects[lang][*number].rects, g_courseNumberDigitRects[lang][*number].count, 1.0f);
 }
-
 
 /**
  * @note Address: 0x8000E3A4

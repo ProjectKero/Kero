@@ -42,7 +42,6 @@
 #include "game/FadeState.h"
 #include "game/PadTriggerPopup.h"
 #include "game/SoundPlayback.h"
-#include "game/ResultsPhases.h"
 #include "game/ModelNodeDraw.h"
 #include "game/ShapeSkinning.h"
 #include "game/DolphinRuntimeState.h"
@@ -63,6 +62,10 @@
 #include "game/SfxIds.h"
 #include <dolphin/pad.h>
 
+/* The results screen's substate handlers, called through g_resultsPhaseHandlers
+ * with the screen's context, the port-0 pad and the frame time. Each returns
+ * the phase to switch to, or -1 to stay. */
+typedef s32 (*ResultsPhaseHandler)(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
 
 /* Section `index` of the demo archive, inflated into a new heap buffer: the
  * archive starts with a table of section offsets, and a section is its
@@ -97,7 +100,6 @@ static inline ModelExtraData *PickResultsPart(Actor **actor, ResultsScreenContex
     return partExtra;
 }
 #define MAX_SCORE 999999
-
 
 ResultsScreenContext *g_resultsScreenContext;
 

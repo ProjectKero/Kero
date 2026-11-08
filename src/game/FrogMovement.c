@@ -4,7 +4,6 @@
 #include <stddef.h>
 
 #include "game/Planet.h"
-#include "game/SnapToAttachPoints.h"
 #include "game/ActorCode.h"
 #include "game/FrogMovement.h"
 #include "game/TexCacheEntries.h"
@@ -27,13 +26,11 @@
 #include "game/ActorPool.h"
 #include "game/AlignedMtx44.h"
 #include "game/ModelNodeDraw.h"
-#include "game/EnsureProbeOffset.h"
 #include "game/SweepQuery.h"
 #include "game/Mtx44.h"
 #include "game/SoundPlayback.h"
 #include "game/FrogEffects.h"
 #include "game/UnitAxes.h"
-#include "game/AdvanceTrackCursor.h"
 #include "game/LocalizedText.h"
 #include "game/ShapeSkinning.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -47,16 +44,10 @@
 #include "game/TryCollectMotionSweep.h"
 #include "game/SceneViewCameras.h"
 #include "game/GetActorWorldBounds.h"
-#include "game/GroundPlane.h"
-#include "game/LaunchRandomHop.h"
 #include "game/Animation.h"
 #include "game/MotionSweep.h"
-#include "game/AlignToTrackSegment.h"
-#include "game/ActorGroundFrame.h"
 #include "game/SceneCamera.h"
 #include "game/PadRumble.h"
-#include "game/LiquidAboveGround.h"
-#include "game/LiquidSurfaceAt.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/KeroNatives.h"
 #include "game/Fly.h"
@@ -77,6 +68,344 @@
 #include "game/ItemId.h"
 #include "game/ModelAnim.h"
 #include "game/FrogKind.h"
+
+/* Puts `actor` on `host`'s first three attach points: at point 0, its
+ * forward axis (rot[2]) from point 1 to point 2, and its other axes squared
+ * up against host's rot[0]. Returns 0 and changes nothing when
+ * GetAttachPointPositions reports no points. */
+static inline s32 SnapToAttachPoints(Actor *host, Actor *actor) {
+    u16 nodes[3] = {0, 1, 2};
+    Vec out[3];
+
+    if (GetAttachPointPositions(host, 3, nodes, out, 0) != 0) {
+        actor->pos = out[0];
+        ComputeNormalizedDelta(&actor->rot[2], &out[1], &out[2]);
+        CrossVec(&actor->rot[2], &host->rot[0], &actor->rot[1]);
+        NormalizeVec3(&actor->rot[1]);
+        CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+        return 1;
+    }
+    return 0;
+}
+
+/* Fills the extra data's world-space probe offset the first time a state
+ * needs it: the midpoint of the model's first record's bounds (min at +0,
+ * max at +0x10), rotated by the actor's local-to-world matrix. */
+static inline void EnsureProbeOffset(Actor *actor, ModelExtraData *obj) {
+    if (!(obj->flags & MODEL_PROBE_OFFSET)) {
+        ShapeRecord *shape;
+        Mtx44 mtx;
+        obj->flags |= MODEL_PROBE_OFFSET;
+        shape = obj->link->recordTable[0];
+        MidpointVec(&obj->probeOffset, &shape->min, &shape->max);
+        BuildNodeLocalToWorldMtx(mtx, actor);
+        RotatePoint(&obj->probeOffset, &obj->probeOffset, mtx);
+    }
+}
+
+/* Steps the sweep's path cursor (eight points per call) and returns the
+ * path point it lands on; `*atEnd` is set when the cursor is already past
+ * the last point (the last point is returned). Stepping also: promotes bit
+ * 4 of the flags to bit 1 once the point is at or below the actor's height,
+ * points moveDir at the point when it is far enough away in the XZ plane,
+ * and sets the velocity to reach the point from prevPos in `dt` seconds. */
+static inline Vec *AdvanceTrackCursor(Actor *actor, ModelExtraData *obj, f32 dt, s32 *atEnd) {
+    u16 cursor;
+    s32 count;
+    Vec *nodes;
+    IndexedElementArray *desc;
+    MotionSweep *track;
+    Vec *node;
+
+    track = obj->sweep;
+    desc = track->path;
+    count = desc->count;
+    nodes = (Vec *) desc->data;
+    cursor = track->pathCursor;
+    *atEnd = 0;
+    if ((s32) cursor >= count) {
+        *atEnd = 1;
+        node = &nodes[count - 1];
+    } else {
+        track->pathCursor = cursor + 8;
+        node = &nodes[cursor];
+        if (obj->flags & MODEL_RISING) {
+            if (node->y <= actor->pos.y) {
+                obj->flags = (obj->flags & ~MODEL_RISING) | MODEL_FALLING;
+            }
+        }
+        {
+            Vec delta;
+            SubVecXZ(&delta, node, &obj->prevPos);
+            if (NormalizeVec3(&delta) > 1e-07f) {
+                obj->moveDir = delta;
+            }
+        }
+        SubScaleVec(&obj->velocity, node, &obj->prevPos, 1.0f / dt);
+    }
+    return node;
+}
+
+/* AdvanceTrackCursor with the roles of its results swapped: returns whether
+ * the cursor was already past the last point and stores the point in
+ * `*nodeOut`. */
+static inline s32 AdvanceTrackCursorAtVia(Actor *actor, ModelExtraData *obj, f32 dt, Vec **nodeOut, Vec *delta) {
+    u16 cursor;
+    s32 count;
+    Vec *nodes;
+    IndexedElementArray *desc;
+    MotionSweep *track;
+    Vec *node;
+    s32 atEnd;
+
+    track = obj->sweep;
+    desc = track->path;
+    count = desc->count;
+    nodes = (Vec *) desc->data;
+    cursor = track->pathCursor;
+    atEnd = 0;
+    if ((s32) cursor >= count) {
+        atEnd = 1;
+        node = &nodes[count - 1];
+    } else {
+        track->pathCursor = cursor + 8;
+        node = &nodes[cursor];
+        if (obj->flags & MODEL_RISING) {
+            if (node->y <= actor->pos.y) {
+                obj->flags = (obj->flags & ~MODEL_RISING) | MODEL_FALLING;
+            }
+        }
+        SubVecXZ(delta, node, &obj->prevPos);
+        if (NormalizeVec3(delta) > 1e-07f) {
+            obj->moveDir = *delta;
+        }
+        SubScaleVec(&obj->velocity, node, &obj->prevPos, 1.0f / dt);
+    }
+    *nodeOut = node;
+    return atEnd;
+}
+
+/* AdvanceTrackCursorAtVia with its own scratch vector. */
+static inline s32 AdvanceTrackCursorAt(Actor *actor, ModelExtraData *obj, f32 dt, Vec **nodeOut) {
+    Vec delta;
+
+    return AdvanceTrackCursorAtVia(actor, obj, dt, nodeOut, &delta);
+}
+
+/* The direction of the track segment the cursor is on: from the previous
+ * node to the node at the cursor (the first segment while the cursor is
+ * still at the start). */
+static inline void TrackSegmentDirection(ModelExtraData *obj, Vec *out) {
+    MotionSweep *track = obj->sweep;
+    Vec *nodes = (Vec *) track->path->data;
+    u16 cursor = track->pathCursor;
+    if (cursor == 0) {
+        SubVec(out, &nodes[1], &nodes[0]);
+    } else {
+        SubVec(out, &nodes[cursor], &nodes[cursor - 1]);
+    }
+}
+
+/* A ground plane: normal . p + d = 0. FindNearestNodeAndCacheResult returns one
+ * (as a void *) for the ground under a point. */
+typedef struct GroundPlane {
+    Vec normal; /* 0x00 */
+    f32 d;      /* 0x0C */
+} GroundPlane;
+
+/* Aims the frog's motion sweep from its position along moveDir at `angle`,
+ * with the speed that carries it `radius` away; nonzero when the sweep found
+ * a landing. */
+static inline s32 LaunchSweepAlongMoveDir(Actor *actor, ModelExtraData *obj, f32 radius, f32 angle) {
+    MotionSweep *marker = obj->sweep;
+
+    marker->angle = angle;
+    marker->speed = CalcProjectileSpeed(radius, angle, obj->scale);
+    marker->anchor = obj->moveDir;
+    marker->origin = actor->pos;
+    marker->sideAccel = 0.0f;
+    return TryCollectMotionSweep(marker);
+}
+
+/* Hops the frog along moveDir at `angle`, a random distance in
+ * [base, base + spread) away, and switches to MOVEMENT_POSE_LAUNCH when the
+ * hop finds a landing. Returns whether it did. */
+static inline s32 LaunchRandomHop(Actor *actor, ModelExtraData *obj, f32 angle, f32 spread, f32 base) {
+    if (LaunchSweepAlongMoveDir(actor, obj, spread * MTRandomFloat() + base, angle)) {
+        SetMovementPose(actor, MOVEMENT_POSE_LAUNCH);
+        return 1;
+    }
+    return 0;
+}
+
+/* The pair of attach points {3, 4} that mark the track segment an actor follows. */
+extern u16 g_trackSegmentPoints[2];
+
+/* The two skeleton points GetAttachPointPositions reports for
+ * g_trackSegmentPoints, and `dir`, the normalized direction between them.
+ * Once that direction is taken, the points are reused as scratch: `to` for
+ * the target direction, `from` for the turn axis. */
+typedef struct AttachPointSpan {
+    Vec from;
+    Vec to;
+    Vec dir;
+} AttachPointSpan;
+
+/* Turns the actor's orientation basis (actor->rot) by the rotation that
+ * takes the direction between its two track-segment attach points onto the
+ * direction of the track segment the cursor (track + 0x7E) is on: from the
+ * previous node to the cursor's node, the first segment while the cursor is
+ * still at the start. Returns FALSE, turning nothing, when that segment is
+ * degenerate. */
+static inline BOOL AlignActorToTrackSegment(Actor *actor, ModelExtraData *obj) {
+    MotionSweep *track = obj->sweep;
+    Vec *nodes = (Vec *) track->path->data;
+    AttachPointSpan span;
+    Mtx44 rotMtx;
+    u16 cursor;
+
+    GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &span.from, 0);
+    ComputeNormalizedDelta(&span.dir, &span.from, &span.to);
+
+    cursor = track->pathCursor;
+    if (cursor == 0) {
+        SubVec(&span.to, &nodes[1], &nodes[0]);
+    } else {
+        Vec *prev = &nodes[cursor - 1];
+
+        SubVec(&span.to, &nodes[cursor], prev);
+    }
+    if (NormalizeVec3(&span.to) < 1e-07f) {
+        return FALSE;
+    }
+    CrossVec(&span.dir, &span.to, &span.from);
+    NormalizeVec3(&span.from);
+    AxisAngleToMtx44(rotMtx, &span.from, ArcCosPoly(DotVec(&span.dir, &span.to)));
+    TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
+    return TRUE;
+}
+
+/* The same turn, but toward the direction the actor has just moved: from
+ * where the actor was at the start of this frame (prevPos) to where it is now.
+ * Returns FALSE, turning nothing, when the actor has not moved. */
+static inline BOOL AlignActorToMotion(Actor *actor, ModelExtraData *obj) {
+    AttachPointSpan span;
+    Mtx44 rotMtx;
+
+    GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &span.from, 0);
+    ComputeNormalizedDelta(&span.dir, &span.from, &span.to);
+
+    SubVec(&span.to, &actor->pos, &obj->prevPos);
+    if (NormalizeVec3(&span.to) < 1e-07f) {
+        return FALSE;
+    }
+    CrossVec(&span.dir, &span.to, &span.from);
+    NormalizeVec3(&span.from);
+    AxisAngleToMtx44(rotMtx, &span.from, ArcCosPoly(DotVec(&span.dir, &span.to)));
+    TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
+    return TRUE;
+}
+
+/* The movement states keep the actor's orientation basis in actor->rot:
+ * rot[1] is the ground normal (up), rot[2] the facing direction, and
+ * rot[0] = rot[1] x rot[2] the side axis. These two helpers re-seat that
+ * basis on a new ground normal. */
+
+/* The normal comes from a ground node's plane: the side axis is node x
+ * facing (falling back to node x old normal when that degenerates), and
+ * facing is rebuilt as side x node. */
+static inline void SeatActorOnGroundNode(Actor *actor, Vec *normal) {
+    CrossVec(normal, &actor->rot[2], &actor->rot[0]);
+    if (NormalizeVec3(&actor->rot[0]) < 1e-07f) {
+        CrossVec(normal, &actor->rot[1], &actor->rot[0]);
+        NormalizeVec3(&actor->rot[0]);
+    }
+    CrossVec(&actor->rot[0], normal, &actor->rot[2]);
+    NormalizeVec3(&actor->rot[2]);
+    actor->rot[1] = *normal;
+}
+
+/* The normal is copied from the cached ground record's own basis (its
+ * rot[1]); the side axis is then rebuilt from the new normal (falling back
+ * to normal x normal when that degenerates), and facing from side x normal. */
+static inline void SeatActorOnCachedGround(Actor *actor, Actor *cached) {
+    actor->rot[1] = cached->rot[1];
+    CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+    if (NormalizeVec3(&actor->rot[0]) < 1e-07f) {
+        CrossVec(&actor->rot[1], &actor->rot[1], &actor->rot[0]);
+        NormalizeVec3(&actor->rot[0]);
+    }
+    CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
+    NormalizeVec3(&actor->rot[2]);
+}
+
+/* Is there a liquid surface at `pos` above the course mesh's ground there
+ * (so the frog would be in the liquid, not on the ground)? The surface below
+ * `pos` is preferred, the one above is used otherwise; `*out` receives its
+ * height. Returns 0 when neither qualifies. */
+static inline s32 LiquidAboveGround(Vec *pos, f32 *out) {
+    GroundProbe probe;
+    f32 nearest;
+
+    if (FindNearestNodeAndStoreResult(g_scene->courseMesh, pos, &nearest) == 0) {
+        nearest = -FLT_MAX;
+    }
+    probe.pos = *pos;
+    switch (FindLiquidSurface(&probe)) {
+    case 1:
+        if (probe.floorY > nearest) {
+            *out = probe.floorY;
+            return 1;
+        }
+        break;
+    case 2:
+        if (probe.ceilY > nearest) {
+            *out = probe.ceilY;
+            return 1;
+        }
+        break;
+    case 3:
+        if (probe.floorY > nearest) {
+            *out = probe.floorY;
+            return 1;
+        }
+        if (probe.ceilY > nearest) {
+            *out = probe.ceilY;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+/* The height of the liquid surface at `pos` (FindLiquidSurface): the one
+ * below or the one above, and when both are found the one above unless it is
+ * 0.6f or more above `pos`. With no liquid there it is `pos` itself. Uses
+ * `probe` as scratch for the lookup. */
+static inline f32 LiquidSurfaceAt(GroundProbe *probe, Vec *pos) {
+    f32 bound;
+
+    probe->pos = *pos;
+    switch (FindLiquidSurface(probe)) {
+    case 1:
+        bound = probe->floorY;
+        break;
+    case 2:
+        bound = probe->ceilY;
+        break;
+    case 3:
+        if ((probe->ceilY - pos->y) < 0.6f) {
+            bound = probe->ceilY;
+        } else {
+            bound = probe->floorY;
+        }
+        break;
+    default:
+        bound = pos->y;
+        break;
+    }
+    return bound;
+}
 
 /* Aims moveDir along the actor's flat motion since the last frame, reversed
  * when it moves against its facing while sinking. */
@@ -2677,7 +3006,6 @@ void UpdateSwimMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
     ProbeForWall(actor, obj);
 }
-
 
 /**
  * @note Address: 0x800191D4

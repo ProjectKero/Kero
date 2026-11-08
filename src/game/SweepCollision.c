@@ -2,9 +2,17 @@
 #include <float.h>
 #include <stddef.h>
 
-#include "game/BoxPlane.h"
 #include "game/ModelKeyLookup.h"
 #include "game/SkinnedMeshEntry.h"
+
+/* One face of a node's local bounding box: a unit axis normal and the signed
+ * distance term, `dot(normal, p) + dist`. Kept 16-byte aligned, which puts
+ * g_nodeInsidePlanes on a 16-byte boundary after the 8 bytes of padding that
+ * start this unit's .data. */
+typedef struct BoxPlane {
+    Vec normal;
+    f32 dist;
+} BoxPlane __attribute__((aligned(16)));
 
 /* The sweep and collision tests' float constants. */
 static const f32 kCollisionNegFltMax = -FLT_MAX;
@@ -93,6 +101,10 @@ typedef struct {
     u8 v0, v1, v2, v3;
 } FaceIdx;
 
+/* The six faces in the order +X, -Z, -X, +Z, -Y, +Y with inward normals: the
+ * distance of a point is positive inside the box. Shared scratch: each user
+ * patches the `dist` terms from a node's extents before testing (see
+ * TestNodeBoxVsCorners). */
 BoxPlane g_nodeInsidePlanes[6] = {
     {{1.0f, 0.0f, 0.0f}, 0.0f},
     {{0.0f, 0.0f, -1.0f}, 0.0f},
@@ -120,6 +132,9 @@ Plane g_clipBoxSidePlanes[4] = {
     {{1.0f, 0.0f, 0.0f}, 0.0f},
 };
 
+/* The six faces in the order -X, +Z, +X, -Z, +Y, -Y with outward normals: the
+ * distance of a point is positive outside the box. Shared scratch like
+ * g_nodeInsidePlanes (ClipSegmentAgainstAabbPlanes). */
 BoxPlane g_nodeOutsidePlanes[6] = {
     {{-1.0f, 0.0f, 0.0f}, 0.0f},
     {{0.0f, 0.0f, 1.0f}, 0.0f},

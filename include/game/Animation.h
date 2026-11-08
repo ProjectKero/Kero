@@ -32,7 +32,7 @@ void InitScrollAnimation(Actor *node, f32 speedU, f32 speedV);
 /* The updaters of the kinds UpdateAnimationNode forwards. */
 void UpdateTransitionAnimation(Actor *node, AnimationNodeState *state, f32 dt);
 
-/* The out-of-line copy of the timed motions' shared timer step; see AnimationProgress.h. */
+/* The out-of-line copy of the timed motions' shared timer step; see StepAnimationProgress in Animation.c. */
 f32 AdvanceAnimationProgress(AnimationNodeState *state, f32 dt);
 
 #endif

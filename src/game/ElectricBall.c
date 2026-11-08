@@ -7,13 +7,11 @@
 #include "game/ElectricBall.h"
 #include "game/JitteredWaves.h"
 #include "game/PsVec.h"
-#include "game/ShapeJitterState.h"
 #include "game/ShapeRecord.h"
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
 #include "game/DrawItemList.h"
 #include "game/RenderPipelineState.h"
-#include "game/ShapeShimmerState.h"
 #include "game/Mtx44.h"
 #include "game/ModelNodeDraw.h"
 #include "game/AlignedMtx44.h"
@@ -29,6 +27,20 @@
 #include <dolphin/gx/GXVert.h>
 #include "game/Scene.h"
 #include "game/VertexFormats.h"
+
+/* The extra data of the node DrawJitteredShapePrimitive draws for; only the
+ * wave clock is modeled. */
+typedef struct ShapeJitterState {
+    u8 pad00[0x3C];
+    f32 time; /* 0x3C: the clock the texture coordinate jitter follows */
+} ShapeJitterState;
+
+/* The extra data of the node DrawShimmerShapePrimitive draws for; only the
+ * wave clock is modeled. */
+typedef struct ShapeShimmerState {
+    u8 pad00[0x40];
+    f32 clock; /* 0x40: the time the shimmer's wave follows */
+} ShapeShimmerState;
 
 f32 g_uvJitterScratch[2];
 

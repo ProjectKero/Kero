@@ -7,13 +7,11 @@
 #include "game/PsVec.h"
 #include "game/TrailPool.h"
 #include "game/ParticlePools.h"
-#include "game/StepTrailPool.h"
 #include "game/WavePool.h"
 #include "game/RibbonPool.h"
 #include "game/NoisePool.h"
 #include "game/Actor.h"
 #include "game/AlignedVec4.h"
-#include "game/FloatSplitUtil.h"
 #include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/TrigPoly.h"
@@ -33,6 +31,34 @@
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/gx/GXVert.h>
+
+/* The parameters of mode 3 (build a pool). */
+typedef struct TrailPoolParams {
+    s32 taskCount;   /* 0x00: the AllocParticleTask count */
+    s32 emitRate;    /* 0x04: particles per second */
+    f32 life;        /* 0x08: seconds */
+    f32 lifeSpread;  /* 0x0C */
+    f32 tRate;       /* 0x10 */
+    f32 tRateSpread; /* 0x14 */
+    f32 coneAngle;   /* 0x18: half-angle of the spawn cone in degrees */
+    f32 tStart;      /* 0x1C */
+    f32 tSpread;     /* 0x20 */
+    f32 size;        /* 0x24 */
+    f32 sizeEnd;     /* 0x28 */
+    GXColor colorA;  /* 0x2C: the pool's colorStart */
+    GXColor colorB;  /* 0x30: its colorEnd */
+    GXColor colorC;  /* 0x34: its colorSpread */
+    s32 vertexArray; /* 0x38: narrowed to the pool's u16 vertexArray */
+} TrailPoolParams;
+
+/* Turns the hue of `hsva` on by `delta` of the color wheel (the hue runs from
+ * 0 to 1 and wraps). */
+static inline void AdvanceHue(f32 *hsva, f32 delta) {
+    hsva[0] = hsva[0] + delta;
+    if (hsva[0] >= 1.0f) {
+        hsva[0] = hsva[0] - 1.0f;
+    }
+}
 
 /**
  * @note Address: 0x8003E1BC

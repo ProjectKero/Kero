@@ -28,7 +28,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/Vec3Math.h"
 #include "game/UnitAxes.h"
-#include "game/SceneLightResource.h"
 #include "game/SaveSlotState.h"
 #include "game/SetUnlockFlag.h"
 #include "game/TableSearch.h"
@@ -94,6 +93,40 @@
 #include "game/ParticleHeader.h"
 #include "game/GameSettings.h"
 
+/* A light in an event script's resource table (GetKeroResource), as
+ * OpAddSceneLight reads it into a LightDesc: three RGB colors (0-1), then
+ * the parameters of its type, packed. */
+typedef struct SceneLightResource {
+    u8 pad00[4];
+    s32 type;               /* 0x04: LIGHT_* */
+    f32 color[3];           /* 0x08: LightDesc.color */
+    f32 specular[3];        /* 0x14: specular color; when nonzero the light is specular */
+    f32 ambient[3];         /* 0x20: RGB added into the lit channels' ambient color (LightDesc flags bit 0) */
+    union {
+        struct {            /* LIGHT_POINT */
+            Vec pos;        /* 0x2C */
+            f32 range;      /* 0x38 */
+            f32 brightness; /* 0x3C: probably the brightness at `range`; nothing reads it */
+            f32 attnK[3];   /* 0x40 */
+            u32 flags;      /* 0x4C */
+        } point;
+        struct {            /* LIGHT_SPOT */
+            Vec pos;        /* 0x2C */
+            Vec dir;        /* 0x38 */
+            f32 range;      /* 0x44 */
+            f32 brightness; /* 0x48: as point.brightness */
+            f32 attnK[3];   /* 0x4C */
+            f32 spotAngle;  /* 0x58 */
+            f32 spotFalloff; /* 0x5C: probably how the cone fades out; nothing reads it */
+            u32 flags;      /* 0x60 */
+        } spot;
+        struct {            /* LIGHT_DIRECTIONAL */
+            Vec dir;        /* 0x2C */
+            u32 flags;      /* 0x38 */
+        } directional;
+    };
+} SceneLightResource;
+
 /* Per language, the results script's argument holding that language's
  * message, counted back from the end of its arguments. */
 s8 g_resultsListLanguageOffset[5] = {-5, -4, -3, -2, -1};
@@ -102,7 +135,6 @@ typedef struct {
     u16 high10 : 10;
     u16 low6 : 6;
 } PackedField1A;
-
 
 /* Player `index`'s CPU aim point. */
 static inline s32 GetCpuAimPoint(LevelData *level, s32 index) {

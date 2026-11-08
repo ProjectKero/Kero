@@ -27,7 +27,6 @@
 #include "game/LanguageStringTables.h"
 #include "game/VsArenaIcon.h"
 #include "game/VsArenaTables.h"
-#include "game/VsArenaSlotGrid.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/LevelTransitionParams.h"
@@ -42,12 +41,18 @@
 #include "game/VsFrog.h"
 #include "game/ActorShape.h"
 
+/* The GET READY screen's on-screen slot positions: 17 stocked item slots
+ * followed by 5 picked-item review slots (widget indices +0x15/+0x6D and
+ * +0x59/+0xB1 in InitVsArenaState). */
+typedef struct VsArenaSlotPos {
+    u16 x, y;
+} VsArenaSlotPos;
+
 VsArenaSetupState *g_vsArenaSetupState;
 
 /* The fade-in pair InitVsArenaState copies: opaque black to clear. */
 const Color4f kFadeColorBlackOpaqueVsArena = {0.0f, 0.0f, 0.0f, 1.0f};
 const Color4f kFadeColorBlackTransparentVsArena = {0.0f, 0.0f, 0.0f, 0.0f};
-
 
 /* The frog a character starts on: seeds a player's frog cursor when they
  * confirm a character. */

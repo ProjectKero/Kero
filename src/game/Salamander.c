@@ -27,7 +27,6 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/Scene.h"
 #include "game/KeroVM.h"
-#include "game/SteerHeading.h"
 #include "game/ActorTreeOps.h"
 #include "game/MotionSweep.h"
 #include "game/fabsf.h"
@@ -35,6 +34,36 @@
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
 #include "game/ModelAnim.h"
+#include "game/UnitAxes.h"
+
+/* Puts in `heading` the direction `actor` faces turned toward the unit
+ * direction `want`: kSteerRate times the difference, over `dt` seconds. */
+static inline void SteerHeadingToward(Vec *heading, Actor *actor, Vec *want, f32 dt) {
+    Vec delta;
+    f32 turn;
+
+    SubVec(&delta, want, &actor->rot[2]);
+    turn = kSteerRate * NormalizeVec3(&delta);
+    if (fabsf(turn) <= 1e-07f) {
+        heading->x = actor->rot[2].x;
+        heading->y = actor->rot[2].y;
+        heading->z = actor->rot[2].z;
+        NormalizeVec3(heading);
+    } else {
+        ScaleAddVec(heading, &delta, turn * dt, &actor->rot[2]);
+        NormalizeVec3(heading);
+    }
+}
+
+/* Faces the basis `rot` (an actor's rot) along `heading` and rebuilds the rest
+ * of it around the world up axis. */
+static inline void FaceBasisAlong(Vec *rot, Vec *heading) {
+    NormalizeVec3Into(&rot[2], heading);
+    CrossVec(&g_unitAxes[1], &rot[2], &rot[0]);
+    NormalizeVec3(&rot[0]);
+    CrossVec(&rot[2], &rot[0], &rot[1]);
+    NormalizeVec3(&rot[1]);
+}
 
 /* The attach points a held rider is carried between. */
 u16 kRiderAttachPoints[2] = {0, 1};

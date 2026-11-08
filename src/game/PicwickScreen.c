@@ -11,7 +11,6 @@
 #include "game/ScreenFade.h"
 #include "game/OverlayFade.h"
 #include "game/TickApproachIntegratorWidget.h"
-#include "game/PicwickScreenData.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/SoundPlayback.h"
@@ -41,15 +40,30 @@
 #include "game/GameSettings.h"
 #include "game/MathConstants.h"
 
+/* The Picwick screen's tables (game/PicwickScreen.c's .data, in this order). */
+/* A screen position on the Picwick grid. */
+typedef struct PicwickPoint {
+    u16 x;
+    u16 y;
+} PicwickPoint;
+
+/* Where the Picwick screen's icons sit: the 18 inventory items, the 5
+ * stocked items, the 3 tabs, the 3 party frogs and the frog grid. */
+typedef struct PicwickLayout {
+    PicwickPoint items[18]; /* 0x00 */
+    PicwickPoint stock[5];  /* 0x48 */
+    PicwickPoint tabs[3];   /* 0x5C */
+    PicwickPoint party[3];  /* 0x68 */
+    PicwickPoint frogs[15]; /* 0x74: a 5 x 3 grid; the last two go unused */
+} PicwickLayout;
+
 /* Set by ShopMenuGrid when leaving the Shop into Picwick via PAD_BUTTON_X;
  * gates whether PAD_BUTTON_B returns to the Shop or to the course/hub screen. */
 u8 g_picwickFromShop;
 
-
 PicwickScreen *g_picwickState;
 
-
-/* The Picwick screen's layout tables (see game/PicwickScreenData.h). */
+/* The Picwick screen's layout tables. */
 PicwickLayout g_picwickLayout = {
     { { 89, 180 }, { 191, 180 }, { 293, 180 }, { 395, 180 }, { 497, 180 }, { 89, 223 }, { 191, 223 }, { 293, 223 }, { 395, 223 }, { 497, 223 }, { 89, 266 }, { 191, 266 }, { 293, 266 }, { 395, 266 }, { 497, 266 }, { 89, 309 }, { 191, 309 }, { 497, 309 } }, /* items */
     { { 286, 100 }, { 347, 100 }, { 408, 100 }, { 469, 100 }, { 530, 100 } }, /* stock */
@@ -58,6 +72,8 @@ PicwickLayout g_picwickLayout = {
     { { 100, 183 }, { 202, 183 }, { 304, 183 }, { 406, 183 }, { 508, 183 }, { 100, 249 }, { 202, 249 }, { 304, 249 }, { 406, 249 }, { 508, 249 }, { 100, 307 }, { 202, 307 }, { 304, 307 }, { 406, 307 }, { 508, 307 } }, /* frogs */
 };
 
+/* The OPTIONS tab's six button icons (indices from g_picwickFrameRects[0x5B])
+ * per controller layout. */
 u8 g_picwickControllerIcons[3][6] = {
     { 5, 4, 3, 1, 0, 2 },
     { 4, 5, 3, 1, 0, 2 },
