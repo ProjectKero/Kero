@@ -49,7 +49,7 @@ How the build fits together
 - `python tools/compare_objects.py --baseline tools/compare_objects.baseline.txt` compares every object with its
   retail split, symbol by symbol. Use it when `ok` fails on a new machine: differing functions in compiled units
   mean the compiler differs; data symbols or assembled units point at the assembler or linker.
-- `build_test.bat` / `python tools/build_test.py` builds a bootable disc folder for Dolphin in `build_nm/`.
+- `build_test.bat` / `python tools/build_test.py` builds a bootable disc folder for Dolphin in `build/test/`.
 
 ### Adding a new source file
 

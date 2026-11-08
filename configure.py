@@ -126,12 +126,6 @@ parser.add_argument(
     help="builds equivalent (but non-matching) or modded objects",
 )
 parser.add_argument(
-    "--all-source",
-    dest="all_source",
-    action="store_true",
-    help="with --non-matching, also link NonMatching objects from source (runs our own code)",
-)
-parser.add_argument(
     "--warn",
     dest="warn",
     type=str,
@@ -364,10 +358,6 @@ def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 
 Matching = True                   # Object matches and should be linked
 NonMatching = False               # Object does not match and should not be linked
-if args.all_source:
-    if not config.non_matching:
-        sys.exit("--all-source requires --non-matching")
-    NonMatching = True            # ...unless running our own code (tools/trap_dol.py)
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
 

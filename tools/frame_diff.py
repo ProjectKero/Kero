@@ -4,7 +4,7 @@ frame by frame and reports where they first differ.
 usage: python tools/frame_diff.py RUN_A RUN_B [--threshold T] [--sheet OUT.png]
                                   [--around N]
 
-RUN_A and RUN_B are run tags (build_nm/dolphin/TAG) or Frames directories.
+RUN_A and RUN_B are run tags (build/dolphin/TAG) or Frames directories.
 Both runs must have played the same movie; only frame numbers kept by both
 are compared. A frame differs when its mean absolute pixel difference
 (0-255) is above --threshold (default 1.0). Prints every compared frame's
@@ -21,7 +21,7 @@ FRAME = re.compile(r'framedump_(\d+)\.png$')
 
 
 def frames_dir(arg):
-    path = os.path.join('build_nm', 'dolphin', arg, 'Dump', 'Frames')
+    path = os.path.join('build', 'dolphin', arg, 'Dump', 'Frames')
     return path if os.path.isdir(path) else arg
 
 
