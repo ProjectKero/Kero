@@ -457,7 +457,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
                 state->textWindow = NULL;
             }
             state->movie = NULL;
-            *((u8 *) g_currentSaveSlot + 0x41) = 0;
+            g_currentSaveSlot->courseHole = 0;
 
             if (state->pendingAction == 1) {
                 // Script-style arg stack: the op reads stack[-1] and is handed the top slot.

@@ -3426,7 +3426,7 @@ s32 UseStockedItem(s32 kind) {
                 break;
             }
             level->activeItem = -1;
-            *(u32 *) ((u8 *) (level->itemIcon) + 0x10) |= 0x20000040;
+            level->itemIcon->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             UnpoolActor(level->itemIcon);
             PoolActor(NULL, level->itemIcon);
         }
@@ -3528,7 +3528,7 @@ s32 UseStockedItem(s32 kind) {
             level->activeItem = kind;
             {
                 Actor *slot = g_actorTable[kind + 0x12A];
-                *(u16 *) ((u8 *) (level->itemIcon) + 0x14) = slot->shapeIndex;
+                level->itemIcon->shapeIndex = slot->shapeIndex;
             }
             level->itemIcon->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
             {

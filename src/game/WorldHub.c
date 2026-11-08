@@ -1179,7 +1179,7 @@ void RequestWorldHubTransitionOut(s32 kind, s32 ctxOrId) {
     g_levelTransitionParams.courseIndex = 0xFF;
     if (kind == 0) {
         g_pendingStageIndex = (ctxOrId + 8);
-        *((u8 *) g_currentSaveSlot + 0x41) = 0;
+        g_currentSaveSlot->courseHole = 0;
     } else if (kind == 3) {
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_SAVE_SCREEN;
