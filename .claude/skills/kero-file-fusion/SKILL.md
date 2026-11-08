@@ -48,8 +48,7 @@ cosmetic - see "Why fuse".
   and recombine rather than accepting the split permanently.
 - **It can restore real linkage.** Functions that had to become non-static
   only because the split separated caller and callee can go back to
-  `static` - re-verify with `rawdiff`, since linkage changes inlining (see
-  `kero-register-tiebreak`, linkage lever).
+  `static` - re-verify with `rawdiff`, since linkage changes inlining.
 
 ## Mechanics
 
@@ -111,8 +110,8 @@ them). Symptom: a function's byte length grows by about another function's
 size, with a cascading diff. Fix: wrap the CALLERS in
 `#pragma dont_inline on` / `#pragma dont_inline reset` - not the callee,
 which would also disable its own required internal inlining. If one
-function needs both at once, record the open gap in its handoff note
-(`handoffs/`) rather than forcing a bad trade-off.
+function needs both at once, stop and ask rather than forcing a bad
+trade-off.
 
 Under deferred codegen a helper defined anywhere in the TU can be
 inlined, so new inlining after a fusion is also a hint that the run spans

@@ -1,7 +1,7 @@
 """Shared setup for the mwcc-tools oracle scripts in this directory.
 
 MWCC_ORACLE_ROOT must name a built PrimeDecomp/mwcc-tools checkout (see
-the kero-register-tiebreak skill, "Oracle scripts", for the setup).
+the kero-mwcc-register-numbering skill, "The oracle", for the setup).
 Variant files are Python files defining
 
     VARIANTS = {'name': [(old_text, new_text), ...], ...}
@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 MWCC = os.environ.get('MWCC_ORACLE_ROOT')
 if not MWCC or not os.path.isdir(os.path.join(MWCC, 'python')):
     sys.exit('set MWCC_ORACLE_ROOT to a built PrimeDecomp/mwcc-tools checkout '
-             '(see .claude/skills/kero-register-tiebreak/SKILL.md, "Oracle scripts")')
+             '(see .claude/skills/kero-mwcc-register-numbering/SKILL.md, "The oracle")')
 sys.path.insert(0, os.path.join(MWCC, 'python'))
 os.environ.setdefault('MWCC_WIBO', os.path.join(MWCC, 'build/tools/wibo'))
 

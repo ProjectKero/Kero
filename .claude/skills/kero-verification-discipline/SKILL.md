@@ -131,9 +131,8 @@ comment for any one reason is the cue to check it against every item.
   that restate the code in English. The doc comment of a function at any
   percentage is Address/Size/Match plus a plain factual description (see
   below). (MusyX and the SDK keep their upstream comments.)
-- [ ] Notes about a function's gap go in `handoffs/` (its handoff note),
-  never in the source. The one exception: code no original engineer would
-  have written (a dead `if`, an identity inline, a volatile re-read, a
+- [ ] Notes about how a function was matched stay out of the source.
+  The one exception: code no original engineer would have written (a dead `if`, an identity inline, a volatile re-read, a
   self-assignment, a comma no-op) carries a one-line
   `/* Artificial: <what it is>, kept for register allocation. */` so a
   later pass can find and remove it. Ordinary code kept for the match
@@ -277,6 +276,3 @@ something is used.
  * axes, 0 otherwise.
  */
 ```
-
-A NonMatching function's gap is live information, but it lives in
-`handoffs/`, not in the doc comment: move it there rather than deleting it.

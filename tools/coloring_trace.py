@@ -6,8 +6,8 @@
 Runs the unit's real compile command (from ninja) under gdb, and stops in
 the register allocator of build/compilers/GC/1.3.2/mwcceppc.exe at its
 simplify and select steps (addresses found in the 1.3.2 binary, see
-.claude/skills/kero-register-tiebreak/SKILL.md, "How MWCC picks
-callee-saved registers"). For the function it prints every GPR virtual
+.claude/skills/kero-mwcc-register-numbering/SKILL.md, "How colours
+are chosen"). For the function it prints every GPR virtual
 register:
 
     v33 vertices deg=28 -> r28  nbrs: v32 v34 ... | r0 r3 ... r12

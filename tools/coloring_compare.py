@@ -9,8 +9,8 @@ the same position (from `elfutil.py diff --full`), and joins that with
 tools/coloring_trace.py's view of our build: for each callee-saved GPR
 it prints the variable that holds it, its virtual register number and
 degree, and the register retail uses there. Read it with the rules in
-.claude/skills/kero-register-tiebreak/SKILL.md ("How MWCC picks
-callee-saved registers"): among values simplified in the same pass the
+.claude/skills/kero-mwcc-register-numbering/SKILL.md ("How colours
+are chosen"): among values simplified in the same pass the
 higher virtual register is colored first and gets the higher register,
 parameters are numbered below all locals, and locals in reverse
 declaration order.
