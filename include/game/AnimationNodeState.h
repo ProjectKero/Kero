@@ -79,11 +79,24 @@ struct AnimationCallback;
  * first word, the block and the frame time. */
 typedef void (*AnimationCallbackFn)(void *arg, struct AnimationCallback *block, f32 dt);
 
+/* The flicker state of an AnimationCallback (StepFlickerTexture). */
+typedef struct FlickerAnim {
+    u16 textureIds[8];     /* 0x00 */
+    u8 cursor;             /* 0x10: the next of textureIds */
+    f32 countdown;         /* 0x14: seconds to the next texture */
+    f32 brightness;        /* 0x18: 0-1, drains and restarts at random */
+} FlickerAnim;
+
 /* The block of a callback (ANIMATION_KIND_CALLBACK) motion at
- * AnimationNodeState + 0x10. */
+ * AnimationNodeState + 0x10 (0x48 bytes). AttachCallbackAnimation also makes
+ * it the target's extra data, drawn by DrawShapePrimitiveListed. Its one
+ * user is the flickering copy SpawnScaledActorCopy makes: StepFlickerTexture
+ * cycles `texture` through eight texture bindings while its alpha flickers. */
 typedef struct AnimationCallback {
-    u8 pad00[0x24];
-    AnimationCallbackFn callback; /* 0x24: called with the target's parent and this block */
+    DrawItemList texture;          /* 0x00: CopyTexBindingCacheEntry fills it; tevColor0 takes the alpha */
+    AnimationCallbackFn callback;  /* 0x24: called with the target's parent and this block */
+    u8 textureReady;               /* 0x28: set once `texture` holds a texture; until then the shape's own is drawn */
+    FlickerAnim flicker;           /* 0x2C */
 } AnimationCallback;
 
 /* The block of a fade (ANIMATION_KIND_FADE) motion at

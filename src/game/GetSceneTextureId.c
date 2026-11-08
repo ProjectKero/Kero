@@ -4,7 +4,7 @@
 #include "game/GetSceneTextureId.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
-#include "game/FlickerTextureAnimation.h"
+#include "game/AnimationNodeState.h"
 #include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 
@@ -27,7 +27,7 @@ s32 GetSceneTextureId(s32 index) {
  * Copies one 0x24-byte texture-cache slot (via
  * GetTextureCacheSlot) out into caller-provided `dest`.
  */
-void CopyTexBindingCacheEntry(FlickerTextureAnimation *dest, s32 index) {
+void CopyTexBindingCacheEntry(DrawItemList *dest, s32 index) {
     void *slot = GetTextureCacheSlot(g_renderState.texBindingCache, index);
-    memcpy(dest, slot, 0x24);
+    memcpy(dest, slot, sizeof(DrawItemList));
 }

@@ -15,7 +15,7 @@
 #include "game/ShapeEffect.h"
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"
-#include "game/FlickerTextureAnimation.h"
+#include "game/AnimationNodeState.h"
 #include "game/AnimationNodeState.h"
 #include "game/Chomp.h"
 #include "game/CloudExtraData.h"
@@ -270,17 +270,16 @@ s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Address: 0x800431C0
  * @note Size: 0xF8
  *
- * One step of a flickering texture animation on the record `rec`, whose
- * animation state sits at rec+0x2C: a countdown (+0x14) to the next texture
- * frame, taken from rec+0x40 and reduced by `dt`; when it runs out it is
- * restarted at 0.1 less what it overshot, the next of the 8 texture indices
- * (+0x2C, cursor at +0x3C) is copied in and rec+0x28 is set. A brightness
- * (+0x18) drains by 3 per second while above 0 and restarts at 1.0 with a
- * one in 32 chance per step once it is 0; it scaled to 255 becomes the
- * record's alpha (+0x18). `owner` is not read.
+ * One step of a flickering texture animation on `rec`: `countdown` to the
+ * next texture is reduced by `dt`; when it runs out it is restarted at 0.1
+ * less what it overshot, the next of the eight `textureIds` is copied into
+ * `texture` and `textureReady` is set. `brightness` drains by 3 per second
+ * while above 0 and restarts at 1.0 with a one in 32 chance per step once it
+ * is 0; scaled to 255 it becomes the texture's alpha (tevColor0). `owner`
+ * is not read.
  */
-void StepFlickerTexture(void *owner, FlickerTextureAnimation *rec, f32 dt) {
-    FlickerAnim *anim = &rec->anim;
+void StepFlickerTexture(void *owner, AnimationCallback *rec, f32 dt) {
+    FlickerAnim *anim = &rec->flicker;
     f32 duration = anim->countdown;
     u8 next;
 
@@ -288,8 +287,8 @@ void StepFlickerTexture(void *owner, FlickerTextureAnimation *rec, f32 dt) {
         anim->countdown = duration - dt;
     } else {
         anim->countdown = 0.1f - (dt - duration);
-        CopyTexBindingCacheEntry(rec, anim->textureIds[anim->cursor]);
-        rec->changed = 1;
+        CopyTexBindingCacheEntry(&rec->texture, anim->textureIds[anim->cursor]);
+        rec->textureReady = 1;
         next = (anim->cursor = anim->cursor + 1);
         if (next >= 8) {
             anim->cursor = 0;
@@ -321,7 +320,8 @@ void StepFlickerTexture(void *owner, FlickerTextureAnimation *rec, f32 dt) {
 Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
     Actor *copy = AllocActor(ACTOR_TYPE_SHAPE, source, -1);
     Actor *effect;
-    s16 *ids;
+    AnimationNodeState *state;
+    FlickerAnim *flicker;
     s32 i;
 
     copy->extentMin = source->extentMin;
@@ -337,10 +337,11 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
     copy->flags |= (model->flags & ACTOR_FLAG_ROTATED) | ACTOR_FLAG_SCALED | ACTOR_FLAG_DYNAMIC;
     copy->shapeIndex = model->shapeIndex;
     effect = AttachCallbackAnimation(copy, StepFlickerTexture);
-    ids = (s16 *) ((FlickerTextureAnimation *) &((AnimationNodeState *) effect->extraData)->u)->anim.textureIds;
-    ((FlickerAnim *) ids)->brightness = 0.0f;
+    state = effect->extraData;
+    flicker = &state->u.call.flicker;
+    flicker->brightness = 0.0f;
     for (i = 0; i < 8; i++) {
-        ids[i] = GetSceneTextureId((g_actorTable[slotIds[i] - 1])->shapeIndex);
+        flicker->textureIds[i] = GetSceneTextureId((g_actorTable[slotIds[i] - 1])->shapeIndex);
     }
     return copy;
 }

@@ -405,14 +405,14 @@ void TickChomp(Scene *scene, Actor *actor) {
  * draw kind 7 and borrows that block as its extra data. Returns the new
  * animation node.
  */
-Actor *AttachCallbackAnimation(Actor *actor, void *callback) {
+Actor *AttachCallbackAnimation(Actor *actor, AnimationCallbackFn callback) {
     Actor *obj = AllocActor(ACTOR_TYPE_ANIMATION, actor, -1);
     AnimationNodeState *sub = obj->extraData;
     AnimationCallback *extra = &sub->u.call;
 
     sub->kind = ANIMATION_KIND_CALLBACK;
-    memset(extra, 0, 0x48);
-    extra->callback = (AnimationCallbackFn) callback;
+    memset(extra, 0, sizeof(AnimationCallback));
+    extra->callback = callback;
 
     actor->drawKindByte = 7;
     actor->flags |= ACTOR_FLAG_EXTRA_BORROWED;
