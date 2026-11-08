@@ -65,12 +65,8 @@ then never compiled or linked. Run `rm build/GKREB2/config.json` afterwards and 
 
 ### Notes on the code
 
-- A compile error ends with "User break, cancelled..."; the compiler prints that every time it aborts. The real
-  error is the `Error:` line above it.
 - Close every `GXBegin(...)` with `GXEnd();`. It compiles to nothing in the release build, so it never shows up in
   the disassembly, but the web port's GX layer (Aurora) relies on it to finish each draw.
-- Masks in disassembly such as `x & 0xFFFF` usually mean the destination is a `u16`; type it that way instead of
-  writing the mask. Likewise `& 0xFF` means `u8`, and `extsh` / `extsb` mean `s16` / `s8`.
 
 Documentation
 -------------
