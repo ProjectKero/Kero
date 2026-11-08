@@ -212,15 +212,14 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
  * @note Address: 0x8000D284
  * @note Size: 0x240
  *
- * Game state 2 (Champion mode)'s `init`: resets per-level state, allocates
+ * GAME_STATE_CHAMPION's `init`: resets per-level state, allocates
  * and zeroes the 0x86B0-byte `g_levelData` blob, copies the course index
  * and exit reason out of `g_levelTransitionParams`, and allocates the
- * course's scale record. `level->subState` (the Champion state) becomes 8, the
- * course intro, when the course starts on its first hole, else 9, the
- * loading screen; each loads its texture catalogue into
- * `level->introCatalog`. Case 8 maps the course index to the planet's
+ * course's scale record. `level->subState` becomes LEVEL_PHASE_COURSE_INTRO
+ * when the course starts on its first hole, else LEVEL_PHASE_LOADING_SCREEN; each loads its texture catalogue into
+ * `level->introCatalog`. The course intro maps the course index to the planet's
  * `g_courseIntroCatPaths` entry (0x1C -> 4, 0x1D -> 0, else (course-8)/4)
- * and falls back to case 9 if that load fails; case 9 loads n_intro.cat
+ * and falls back to the loading screen if that load fails, which loads n_intro.cat
  * (`g_courseIntroCatPaths[6]`). Course
  * 0x1D is the tutorial ("tutorial%s.db", only entered via
  * OpStartTutorialPreset); 0x1C's `g_stateAssetTable` slot is
@@ -371,7 +370,7 @@ void FinishChampionLevelLoad(LevelData *level) {
  * @note Address: 0x8000CDA8
  * @note Size: 0x2A8
  *
- * Game state 2 (Champion mode)'s `exit`. Copies each player's score,
+ * GAME_STATE_CHAMPION's `exit`. Copies each player's score,
  * distances, counts and stocked items into g_levelTransitionParams.players,
  * then their characters and scores into rank[]/time[]: in slot order when
  * the exit reason is 7, otherwise in finishing order followed by a fallback
@@ -531,15 +530,16 @@ static inline void DrawPlayerMarkers(LevelData *level) {
  * iteration), feeds the timing input while no level message is shown, and
  * then either runs the current state's handler from
  * g_championStateHandlers (unless IsLevelMessageHoldingDispatch holds it),
- * applying any state change and, outside states 8 and 9, ticking the shot
+ * applying any state change and, outside LEVEL_PHASE_COURSE_INTRO and
+ * LEVEL_PHASE_LOADING_SCREEN, ticking the shot
  * meter, the aim pulse (aimPulse), the turn banner timer, the scene, the
  * Picwick menu, the effect trails, the wind phase and the trigger popups;
  * or, with a message shown, steps the popups and closes the message on
  * START. The fade overlay, text banner and rumble advance every frame.
  *
  * Afterwards it drives the rumble motor, points the scene's focus at the
- * active frog during states 1-4, and draws the frame: the course intro
- * (state 8), the loading screen (state 9), or the scene with the other
+ * active frog from LEVEL_PHASE_AIM to LEVEL_PHASE_NEXT_TURN, and draws the
+ * frame: the course intro, the loading screen, or the scene with the other
  * players' markers, the aim trail and its landing decal (fading in red or
  * green by flags bits 0-1), the camera target billboard and the HUD; then
  * the fade overlay and any level message.
@@ -790,7 +790,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done);
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
  *
- * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
+ * LEVEL_PHASE_TURN_SETUP, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
  * to the scorecard. After a finished throw (flags 0x10400000) it restores
  * the frog's swing start pose when asked to (flags bit 5), passes the turn
@@ -802,7 +802,8 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done);
  * character's power at 45 degrees, scaled by the frog colour's throw scale, then,
  * while that overshoots the target, the speed that lands on it, capped at
  * the maximum unless the aim is locked (flags bit 0), lowering the angle
- * by 10 degrees while the arc is blocked. Always returns 1 afterwards.
+ * by 10 degrees while the arc is blocked. Always returns LEVEL_PHASE_AIM
+ * afterwards.
  */
 s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
     Vec aimDelta;
@@ -1207,9 +1208,9 @@ static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
  *
- * Champion state 1, aiming: the active player steers the shot before
- * arming the throw-power meter (state 2, UpdateChampionPowerPhase) and
- * stopping it (state 3, UpdateChampionSwingPhase).
+ * LEVEL_PHASE_AIM: the active player steers the shot before arming the
+ * throw-power meter (LEVEL_PHASE_POWER, UpdateChampionPowerPhase) and
+ * stopping it (LEVEL_PHASE_STRIKE, UpdateChampionSwingPhase).
  *
  * On its first frame it sets the character's reaction, refreshes the aim
  * reticle, zeroes the meter and slides the shot HUD in, points the aim
@@ -1219,12 +1220,12 @@ static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
  * when asked to.
  *
  * With a pad, START (outside exit reason 7) plays SFX_PAUSE and opens
- * the pause dialog (state 5). Otherwise, with control scheme 2 remapping
- * the triggers: B slides the HUD out and returns to state 0 from the aim
+ * the pause dialog (LEVEL_PHASE_DIALOG). Otherwise, with control scheme 2 remapping
+ * the triggers: B slides the HUD out and returns to LEVEL_PHASE_TURN_SETUP from the aim
  * view, or goes back to the aim view from the others; Y switches to the
  * overhead view of the landing (view 1, SFX_OVERHEAD_VIEW), or from it back to
- * the aim view; A confirms the aim (state 2) from the aim view, or goes
- * back to it; X opens the in-level Picwick menu (returning 7), or plays
+ * the aim view; A confirms the aim (LEVEL_PHASE_POWER) from the aim view, or goes
+ * back to it; X opens the in-level Picwick menu (LEVEL_PHASE_PICWICK_MENU), or plays
  * SFX_MENU_NOT_ALLOWED once the player has thrown more than five times.
  *
  * Tilting the stick (the main stick for control scheme 1, the C-stick
@@ -1439,7 +1440,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Address: 0x8000AB0C
  * @note Size: 0x138
  *
- * Champion state 2, the power meter: a bar that moves by itself until a
+ * LEVEL_PHASE_POWER, the power meter: a bar that moves by itself until a
  * button stops it.
  *
  * On its first frame it points the aim view along the aim, frees the
@@ -1448,10 +1449,11 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * frame).
  *
  * Without a pad (a CPU player) the meter is stopped (LockShotMeterPower)
- * once its power reaches cpuPowerTarget, going to state 3. With a pad, and
- * control scheme 2 remapping the triggers, B goes back to aiming (state 1)
- * and A stops the meter, its current power becoming the shot's, and goes
- * to state 3. Otherwise it stays (-1).
+ * once its power reaches cpuPowerTarget, going to LEVEL_PHASE_STRIKE. With a
+ * pad, and control scheme 2 remapping the triggers, B goes back to aiming
+ * (LEVEL_PHASE_AIM) and A stops the meter, its current power becoming the
+ * shot's, and goes to LEVEL_PHASE_STRIKE. Otherwise it stays
+ * (LEVEL_PHASE_STAY).
  */
 s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
@@ -1503,7 +1505,7 @@ static inline void UpdateTargetDistance(LevelData *level, Vec *pos) {
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
  *
- * Champion state 3, the throw. On its first frame it saves the frog's
+ * LEVEL_PHASE_STRIKE, the throw. On its first frame it saves the frog's
  * pose (swingStartPos/Rot), follows the frog with the camera and resolves
  * the shot power into an outcome: a locked aim (flags bit 0) sweeps the
  * frog at the target (kind 6); power below 0.25 lobs it at random (kind 4,
@@ -1513,13 +1515,15 @@ static inline void UpdateTargetDistance(LevelData *level, Vec *pos) {
  * from g_characterAimReactions and the throw sound.
  *
  * Every frame it updates the active player's target distance, plays the
- * landing banner when the frog lands (flags bit 5) and returns 4 once that
+ * landing banner when the frog lands (flags bit 5) and returns
+ * LEVEL_PHASE_NEXT_TURN once that
  * finishes, eases the camera distance back, and reacts to the frog's pose:
  * the launch (1) starts the snapshot ring, the catapult and the rumble;
  * flight (6) follows the frog, counting a landing on the target with
  * AddPlayerSlotCounterDelta, or fades in the HUD and turns the camera
  * toward the frog's heading; the other poses start the matching camera
- * shots, and poses 0 and 4 end the throw (4). Otherwise returns -1.
+ * shots, and poses 0 and 4 end the throw (LEVEL_PHASE_NEXT_TURN). Otherwise it
+ * stays (LEVEL_PHASE_STAY).
  */
 s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     PlayerState *rec = &level->playerStates[level->activePlayer];
@@ -1830,14 +1834,15 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Address: 0x80009F24
  * @note Size: 0x1E8
  *
- * Champion state 4, the wait after a throw. Without a pad (a CPU player)
+ * LEVEL_PHASE_NEXT_TURN, the wait after a throw. Without a pad (a CPU player)
  * a press on any player's pad counts. A press, level flag 0x800, or more
  * than 90 frames (counted in phaseStep) ends the wait. A nonzero
  * usedItemSlot is then consumed: 6 clears usedPendingItem, any other removes
  * stocked item usedItemSlot - 1, moving the later ones down. The item icon
  * is hidden and the active item cleared. After the player's eighth stroke,
- * if not finished, it returns 0xB; otherwise it sets flag 0x10000000 and
- * returns 0 (the next turn). Until then it stays (-1).
+ * if not finished, it returns LEVEL_PHASE_GIVE_UP; otherwise it sets flag
+ * 0x10000000 and returns LEVEL_PHASE_TURN_SETUP (the next turn). Until then
+ * it stays (LEVEL_PHASE_STAY).
  */
 s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
     s32 mask = 0;
@@ -2325,15 +2330,15 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
  * @note Address: 0x80008C5C
  * @note Size: 0x1AC
  *
- * Champion state 5, the pause dialog. On its first frame it opens a pad
+ * LEVEL_PHASE_DIALOG, the pause dialog. On its first frame it opens a pad
  * trigger popup with the two lines of g_pauseMenuPrompts for the language
  * (the second flagged 8, the reverse of UpdateAttractModeDialogPhase's
  * pair), placed and sliding in and drawn by PopupItemListCallback, and
- * turns pad repeat on. Then it waits (-1) for the popup's result,
+ * turns pad repeat on. Then it waits (LEVEL_PHASE_STAY) for the popup's result,
  * closes it and turns pad repeat off. A result of 0 leaves the course:
  * modes 0, 1 and 3 (levelMode, from g_levelTransitionParams) go to
  * GAME_STATE_WORLD_HUB, any other to GAME_STATE_FRONT_END. Either way it
- * returns 0.
+ * returns LEVEL_PHASE_TURN_SETUP.
  */
 s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
@@ -2390,12 +2395,11 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Address: 0x80008A8C
  * @note Size: 0x1D0
  *
- * `g_championStateHandlers`'s own state 6 - Champion mode's OWN version of
- * UpdateAttractModeCameraPhase's own Attract Mode sibling (same overall shape: state 0
- * releases the active player's own held-child render flags then seeds
- * `ctx->778`/`77C`; state 1 waits for the active actor's own link- chain to
- * reach a specific value; states 2/3 accumulate elapsed time; state 4+
- * no-op). Called `(ctx, dt)` - no `pad`.
+ * LEVEL_PHASE_CAMERA, Champion mode's version of UpdateAttractModeCameraPhase
+ * (same overall shape: step 0 releases the active player's held-child render
+ * flags then seeds `ctx->778`/`77C`; step 1 waits for the active actor's link
+ * chain to reach a specific value; steps 2 and 3 accumulate elapsed time;
+ * step 4 and up do nothing). Called `(ctx, dt)` - no `pad`.
  *
  * Only in Champion mode: when the hole-count comparison picks the "not yet
  * at the last hole" path (`ctx->778 = 2`) and the transition mode is 1, it
@@ -2530,15 +2534,15 @@ static s32 FlyIntroCurve(LevelData *level, SceneView *view);
  * a 0xF00 button.
  *  - 0: sets the clear colour for the course's planet, points the view
  *    straight down from 25 units above the tee (screen up toward the aim
- *    target) and sets overlayMode to 0xA.
+ *    target) and sets overlayMode to LEVEL_OVERLAY_COURSE_NUMBER.
  *  - 1: after 2 seconds, resolves the course zone's camera curve from
  *    introCurveTable into introCurve (step 2), or skips to step 3 without one.
  *  - 2: plays that curve (a word count, 11 words per key, then the keys)
  *    into the camera's eye and basis at 30 frames a second, then step 3.
  *  - 3: holds for 10 seconds.
- *  - 4: sets overlayMode to 6, clears turnIntroTime and goes on to
+ *  - 4: sets overlayMode to LEVEL_OVERLAY_TURN_INTRO, clears turnIntroTime and goes on to
  *    LEVEL_PHASE_TURN_SETUP.
- * Every other pass returns -1.
+ * Every other pass stays (LEVEL_PHASE_STAY).
  */
 s32 UpdateChampionFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
     SceneView *view = g_scene->activeView;
@@ -3841,7 +3845,9 @@ void StartChampionFade(void) {
  * message: returns 0 (run the dispatch) if the active player (`ctx[0xE]`)
  * has no pad slot, if that pad holds the reset combo START+X+B (which also
  * sets g_resetButtonPressed), or if the substate `ctx[0]` is one of the
- * terminal states 5, 7, 8, 9 or 0xA; otherwise returns the message-pending
+ * phases LEVEL_PHASE_DIALOG, LEVEL_PHASE_PICWICK_MENU,
+ * LEVEL_PHASE_COURSE_INTRO, LEVEL_PHASE_LOADING_SCREEN or LEVEL_PHASE_FLYOVER;
+ * otherwise returns the message-pending
  * byte `ctx[0x8618]`.
  */
 s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
