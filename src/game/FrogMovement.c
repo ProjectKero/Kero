@@ -238,8 +238,12 @@ static inline s32 LaunchRandomHop(Actor *actor, ModelExtraData *obj, f32 angle, 
     return 0;
 }
 
+Plane *g_groundHitPlane;
+
+f32 g_groundMoveDamping = 0.975f;
+
 /* The pair of attach points {3, 4} that mark the track segment an actor follows. */
-extern u16 g_trackSegmentPoints[2];
+u16 g_trackSegmentPoints[2] = {3, 4};
 
 /* The two skeleton points GetAttachPointPositions reports for
  * g_trackSegmentPoints, and `dir`, the normalized direction between them.
@@ -423,11 +427,6 @@ static inline void AimAlongMotion(Actor *actor, ModelExtraData *obj) {
         }
     }
 }
-
-Plane *g_groundHitPlane;
-
-f32 g_groundMoveDamping = 0.975f;
-u16 g_trackSegmentPoints[2] = {3, 4};
 
 static void StartWallSplatCamera(Actor *actor, ModelExtraData *obj);
 static void TiltTowardUpright(Actor *actor);
