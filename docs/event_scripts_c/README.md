@@ -10,6 +10,24 @@ into C-like code:
   (`StartKeroEvent(owner, N, arg0, arg1)`); `end;` stops the event.
 - `sub_XXXXX(...)` is a script subroutine at that code address (OpCall);
   its parameter count comes from its callers.
+- A script the code starts on its own fiber (`StartScript`, or the code
+  index a gimmick's init native stores for its event messages) is named
+  after what starts it, with its code address in a comment:
+  - `<character>_<animation>_reaction` is a character's reaction (a voice
+    line and face texture changes), started from a `case CHARACTER_X:` for
+    one reaction animation: the reactions when a player's frog reaches the
+    goal on the courses, and the results-screen reactions in the award
+    files. `_models_2_3` marks one that runs only on the second and third
+    models of Pepe, Pappy & Papoo.
+  - `<gimmick>_events` is a gimmick's event handler (`InitSnake`,
+    `InitCloud`, `InitFrogTeleporter`, ...). When a stage has several, the
+    name carries the actor ids their init calls give
+    (`frog_teleporter_182_events`), or a number in address order when those
+    are not constants (`tiny_tee_2_events`).
+  - `scooter_blink_loop` (award files) is the winner's blink during the
+    cutscenes after a Champion rival is beaten.
+  Rules and the per-file exceptions are in `name_scripts` / `SCRIPT_NAMES`
+  in the tool.
 - Native calls are named after their handler in `g_keroNatives`
   (src/game/KeroNativeTable.c) without the `Op` prefix; arguments
   are in push order (the handler reads the last one as `stack[-1]`).

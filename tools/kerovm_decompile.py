@@ -1231,6 +1231,7 @@ class Decompiler:
                 runs[-1].append(q)
             else:
                 runs.append([q])
+        script_names = name_scripts(texts, self.script_roots, self.path)
         labels = {f.start: f.label for f in funcs}
         ai_users = cpu_ai_users([name_code_refs(t, labels) for t in texts])
         # the CPU players' AI scripts, named for it: cpu_ai_N for event N
@@ -1247,8 +1248,182 @@ class Decompiler:
             text = name_code_refs(text, labels)
             if ai_names:
                 text = re.sub(r'\b(%s)\b' % '|'.join(map(re.escape, ai_names)), lambda m: ai_names[m.group(1)], text)
+            text = re.sub(r'\bscript_([0-9A-F]{5})\b', lambda m: script_names.get(int(m.group(1), 16), m.group(0)), text)
+            if f.start in script_names:
+                head, _, rest = text.partition('\n')
+                text = '%s  // %05X\n%s' % (head, f.start, rest)
             out.write('\n' + text + '\n')
 
+
+
+
+# --- script names -------------------------------------------------------------
+# A script start (StartScript, or a gimmick init's code-index argument) has
+# no name of its own; name_scripts() names it after what starts it:
+#   - a character's reaction (voice line + face textures), started from a
+#     `case CHARACTER_X:` for one reaction animation:
+#     `<character>_<animation>_reaction`, with `_models_2_3` when it runs
+#     only on the second and third models of a multi-model character;
+#   - a gimmick's event handler (the code index given to Init<Gimmick>):
+#     `<gimmick>_events`, or `<gimmick>_<actor>_events` (the actor ids its
+#     init calls name) when a stage has several, `<gimmick>_<N>_events`
+#     (address order) when those ids are not constants.
+# SCRIPT_NAMES names the few starts no rule covers, per file.
+SCRIPT_NAMES = {
+    # the post-match cutscenes after a Champion rival is beaten: the
+    # winner (always Scooter) blinks while the scene plays
+    ('award', 'ct_award', 'fr_award', 'ic_award', 'sp_award'): {0x1581: 'scooter_blink_loop'},
+}
+REACTION_ANIM = r'((?:CHARACTER|AWARD)_ANIM_\w+)'
+
+
+def snake_case(name):
+    return re.sub(r'(?<=[a-z0-9])(?=[A-Z])', '_', name).lower()
+
+
+def block_context(lines, k):
+    """The (index, stripped text) of each line that opens a block around
+    line k, innermost first: `if`/`else`/`case`/`switch` lines."""
+    out = []
+    cur = len(lines[k]) - len(lines[k].lstrip())
+    for j in range(k - 1, -1, -1):
+        l = lines[j]
+        if not l.strip():
+            continue
+        ind = len(l) - len(l.lstrip())
+        if ind == 0:
+            break
+        if ind < cur:
+            out.append((j, l.strip()))
+            cur = ind
+    return out
+
+
+def chain_anim(lines, j, func_text):
+    """The reaction animation of the if/else-if branch opened at line j:
+    the one it tests, or for the final `else` the one animation the
+    function assigns that no branch tests."""
+    t = lines[j].strip()
+    m = re.match(r'^(?:\} else )?if \((\w+) == %s\) \{$' % REACTION_ANIM, t)
+    if m:
+        return m.group(2)
+    if t != '} else {':
+        return None
+    ind = len(lines[j]) - len(lines[j].lstrip())
+    tested, var = set(), None
+    for q in range(j - 1, -1, -1):
+        l = lines[q]
+        if len(l) - len(l.lstrip()) != ind:
+            continue
+        m = re.match(r'^(?:\} else )?if \((\w+) == %s\) \{$' % REACTION_ANIM, l.strip())
+        if not m:
+            return None
+        if var not in (None, m.group(1)):
+            return None
+        var = m.group(1)
+        tested.add(m.group(2))
+        if not l.strip().startswith('}'):
+            break
+    left = set(re.findall(r'\b%s = %s;' % (var, REACTION_ANIM), func_text)) - tested
+    return left.pop() if len(left) == 1 else None
+
+
+def reaction_name(lines, k, func_text):
+    """`<character>_<animation>_reaction` for the StartScript at line k, or None."""
+    ctx = block_context(lines, k)
+    case = next(((j, t) for j, t in ctx if re.match(r'^case CHARACTER_\w+:$', t)), None)
+    if case is None:
+        return None
+    char = re.match(r'^case CHARACTER_(\w+):$', case[1]).group(1).lower()
+    anim = None
+    for j, t in ctx:
+        if j < case[0]:
+            anim = chain_anim(lines, j, func_text)
+            if anim:
+                break
+    if anim is None:
+        # the animation the case (or the code before its switch) starts
+        cind = len(lines[case[0]]) - len(lines[case[0]].lstrip())
+        pat = re.compile(r'\bSwitchAnimAndLoop\(\w+, %s\);' % REACTION_ANIM)
+        for q in range(k - 1, case[0], -1):
+            m = pat.search(lines[q])
+            if m:
+                anim = m.group(1)
+                break
+        else:
+            q = case[0] - 1
+            while q >= 0 and not (len(lines[q]) - len(lines[q].lstrip()) == cind and lines[q].strip().startswith('switch (')):
+                q -= 1
+            for q in range(q - 1, -1, -1):
+                l = lines[q]
+                if l.strip() and len(l) - len(l.lstrip()) < cind:
+                    break
+                m = pat.search(l) if len(l) - len(l.lstrip()) == cind else None
+                if m:
+                    anim = m.group(1)
+                    break
+    if anim is None:
+        return None
+    anim = re.sub(r'^(?:CHARACTER|AWARD)_ANIM_', '', anim).lower()
+    name = '%s_%s_reaction' % (char, anim)
+    model = split_call_args(lines[k], lines[k].index('StartScript(') + len('StartScript('))[1].strip()
+    if re.search(r'\b%s = ActivePlayerModel[23]\(\);' % re.escape(model), func_text):
+        name += '_models_2_3'
+    return name
+
+
+def name_scripts(texts, roots, path):
+    """Script start address -> name (see SCRIPT_NAMES), for the roots the
+    rules name."""
+    votes = {}
+    for text in texts:
+        lines = text.split('\n')
+        for k, l in enumerate(lines):
+            m = re.search(r'\bStartScript\((\d+),', l)
+            if m and int(m.group(1)) in roots:
+                n = reaction_name(lines, k, text)
+                if n:
+                    votes.setdefault(int(m.group(1)), []).append(n)
+    for v in votes.values():
+        # one script for all of a character's models
+        if any(n.endswith('_models_2_3') for n in v) and not all(n.endswith('_models_2_3') for n in v):
+            v[:] = [re.sub(r'_models_2_3$', '', n) for n in v]
+    names = {r: max(set(v), key=v.count) for r, v in votes.items()}
+    # gimmick event handlers
+    gimmicks = {}
+    for text in texts:
+        for name, pos in CODE_INDEX_ARGS.items():
+            for m in re.finditer(r'\b%s\(' % name, text):
+                args = split_call_args(text, m.end())
+                if len(args) > pos and re.fullmatch(r'\s*\d+\s*', args[pos]) and int(args[pos]) in roots:
+                    am = re.fullmatch(r'\s*GetActor\((\d+)\)\s*', args[0])
+                    by = gimmicks.setdefault(snake_case(name[len('Init'):]), {})
+                    ids = by.setdefault(int(args[pos]), [])
+                    ids.append(int(am.group(1)) if am else None)
+    for g, by in gimmicks.items():
+        if len(by) == 1:
+            names[next(iter(by))] = '%s_events' % g
+            continue
+        literal = all(None not in ids for ids in by.values())
+        for n, r in enumerate(sorted(by), 1):
+            if literal:
+                ids = list(dict.fromkeys(by[r]))
+                names[r] = '%s_%s_events' % (g, '_'.join(map(str, ids)))
+            else:
+                names[r] = '%s_%d_events' % (g, n)
+    base = os.path.splitext(os.path.basename(path))[0]
+    for files, table in SCRIPT_NAMES.items():
+        if base in files:
+            names.update({r: n for r, n in table.items() if r in roots})
+    # two starts with one name keep it apart by address order
+    seen = {}
+    for r in sorted(names):
+        seen.setdefault(names[r], []).append(r)
+    for n, rs in seen.items():
+        if len(rs) > 1:
+            for i, r in enumerate(rs, 1):
+                names[r] = '%s_%d' % (n, i)
+    return names
 
 
 # Natives that store a code index the game starts later, by the 0-based

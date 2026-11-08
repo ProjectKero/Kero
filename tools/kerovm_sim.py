@@ -328,15 +328,17 @@ def disassemble(path, off30=None, off34=None, out=sys.stdout):
     for entry in table:
         reach |= simulate(codes, [entry], -1)[1]
     visited = set(reach)
-    scripts, orphans = set(), set()
+    scripts, orphans, script_names = set(), set(), {}
     if off30 is None:
         # the decompiler's functions: a call also falls through, even into
         # code after a call that never returns
-        from kerovm_decompile import Decompiler
+        from kerovm_decompile import Decompiler, name_anim_channels, name_scripts
         d = Decompiler(path)
-        for f in d.discover()[0]:
+        funcs, texts = d.discover()
+        for f in funcs:
             visited |= d.body(f.start)
         scripts, orphans = d.script_roots, d.orphan_roots
+        script_names = name_scripts(name_anim_channels(texts), scripts, path)
     # Leftovers: decode each uncovered span linearly
     dead = set()
     for lo, hi in uncovered_spans(n, covered_words(codes, visited)):
@@ -365,7 +367,10 @@ def disassemble(path, off30=None, off34=None, out=sys.stdout):
         if pos in entries:
             print(f"\nentry_{entries[pos]}:", file=out)
         elif pos in scripts:
-            print(f"\nscript_{pos:05X}:", file=out)
+            if pos in script_names:
+                print(f"\n{script_names[pos]}:  ; {pos:05X}", file=out)
+            else:
+                print(f"\nscript_{pos:05X}:", file=out)
         elif pos in orphans:
             print(f"\norphan_{pos:05X}:", file=out)
         elif pos in targets:

@@ -1608,7 +1608,7 @@ sub_0316F(arg0) {
     return local_2;
 }
 
-script_03184(arg0, arg1) {
+scooter_very_happy_reaction(arg0, arg1) {  // 03184
     PlayUISound(arg1 + 196);
     Wait(13);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -1618,7 +1618,7 @@ script_03184(arg0, arg1) {
     return;
 }
 
-script_031BD(arg0, arg1) {
+scooter_happy_reaction(arg0, arg1) {  // 031BD
     PlayUISound(arg1 + 197);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 5, 0, 3);
@@ -1630,7 +1630,7 @@ script_031BD(arg0, arg1) {
     return;
 }
 
-script_0320B(arg0, arg1) {
+scooter_good_reaction(arg0, arg1) {  // 0320B
     PlayUISound(arg1 + 198);
     Wait(23);
     SetShapePrimitiveTexture(arg0, 5, 0, 3);
@@ -1640,7 +1640,7 @@ script_0320B(arg0, arg1) {
     return;
 }
 
-script_03244(arg0, arg1) {
+scooter_bad_reaction(arg0, arg1) {  // 03244
     PlayUISound(arg1 + 199);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 5, 0, 4);
@@ -1649,7 +1649,7 @@ script_03244(arg0, arg1) {
     return;
 }
 
-script_0326F(arg0, arg1) {
+scooter_very_bad_reaction(arg0, arg1) {  // 0326F
     PlayUISound(arg1 + 200);
     Wait(7);
     SetShapePrimitiveTexture(arg0, 5, 0, 5);
@@ -1658,7 +1658,7 @@ script_0326F(arg0, arg1) {
     return;
 }
 
-script_0329A(arg0, arg1) {
+pan_pan_1_very_happy_reaction(arg0, arg1) {  // 0329A
     PlayUISound(arg1 + 173);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 1, 3);
@@ -1676,7 +1676,7 @@ script_0329A(arg0, arg1) {
     return;
 }
 
-script_03327(arg0, arg1) {
+pan_pan_1_happy_reaction(arg0, arg1) {  // 03327
     PlayUISound(arg1 + 174);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 1, 3);
@@ -1694,7 +1694,7 @@ script_03327(arg0, arg1) {
     return;
 }
 
-script_033B4(arg0, arg1) {
+pan_pan_1_good_reaction(arg0, arg1) {  // 033B4
     PlayUISound(arg1 + 175);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 1, 5);
@@ -1704,7 +1704,7 @@ script_033B4(arg0, arg1) {
     return;
 }
 
-script_033ED(arg0, arg1) {
+pan_pan_1_bad_reaction(arg0, arg1) {  // 033ED
     PlayUISound(arg1 + 176);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 1, 7);
@@ -1715,7 +1715,7 @@ script_033ED(arg0, arg1) {
     return;
 }
 
-script_0342D(arg0, arg1) {
+pan_pan_2_very_happy_reaction(arg0, arg1) {  // 0342D
     PlayUISound(arg1 + 173);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -1733,7 +1733,7 @@ script_0342D(arg0, arg1) {
     return;
 }
 
-script_034BA(arg0, arg1) {
+pan_pan_2_happy_reaction(arg0, arg1) {  // 034BA
     PlayUISound(arg1 + 174);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -1751,7 +1751,7 @@ script_034BA(arg0, arg1) {
     return;
 }
 
-script_03547(arg0, arg1) {
+pan_pan_2_good_reaction(arg0, arg1) {  // 03547
     PlayUISound(arg1 + 175);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 5);
@@ -1761,7 +1761,7 @@ script_03547(arg0, arg1) {
     return;
 }
 
-script_03580(arg0, arg1) {
+pan_pan_2_bad_reaction(arg0, arg1) {  // 03580
     PlayUISound(arg1 + 176);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 7);
@@ -1772,7 +1772,7 @@ script_03580(arg0, arg1) {
     return;
 }
 
-script_035C0(arg0, arg1) {
+picwick_very_happy_reaction(arg0, arg1) {  // 035C0
     PlayUISound(arg1 + 182);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -1786,7 +1786,7 @@ script_035C0(arg0, arg1) {
     return;
 }
 
-script_03623(arg0, arg1) {
+picwick_happy_reaction(arg0, arg1) {  // 03623
     PlayUISound(arg1 + 183);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -1796,7 +1796,7 @@ script_03623(arg0, arg1) {
     return;
 }
 
-script_0365C(arg0, arg1) {
+picwick_good_reaction(arg0, arg1) {  // 0365C
     PlayUISound(arg1 + 184);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 10);
@@ -1810,7 +1810,7 @@ script_0365C(arg0, arg1) {
     return;
 }
 
-script_036BF(arg0, arg1) {
+picwick_bad_reaction(arg0, arg1) {  // 036BF
     PlayUISound(arg1 + 185);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 0, 4);
@@ -1821,7 +1821,7 @@ script_036BF(arg0, arg1) {
     return;
 }
 
-script_036FF(arg0, arg1) {
+lunk_1_very_happy_reaction(arg0, arg1) {  // 036FF
     PlayUISound(arg1 + 135);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1831,7 +1831,7 @@ script_036FF(arg0, arg1) {
     return;
 }
 
-script_03738(arg0, arg1) {
+lunk_1_happy_reaction(arg0, arg1) {  // 03738
     PlayUISound(arg1 + 136);
     Wait(15);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1841,7 +1841,7 @@ script_03738(arg0, arg1) {
     return;
 }
 
-script_03771(arg0, arg1) {
+lunk_1_good_reaction(arg0, arg1) {  // 03771
     PlayUISound(arg1 + 137);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1851,7 +1851,7 @@ script_03771(arg0, arg1) {
     return;
 }
 
-script_037AA(arg0, arg1) {
+lunk_1_bad_reaction(arg0, arg1) {  // 037AA
     PlayUISound(arg1 + 138);
     Wait(26);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -1859,7 +1859,7 @@ script_037AA(arg0, arg1) {
     return;
 }
 
-script_037CE(arg0, arg1) {
+lunk_2_very_happy_reaction(arg0, arg1) {  // 037CE
     PlayUISound(arg1 + 135);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1869,7 +1869,7 @@ script_037CE(arg0, arg1) {
     return;
 }
 
-script_03807(arg0, arg1) {
+lunk_2_happy_reaction(arg0, arg1) {  // 03807
     PlayUISound(arg1 + 136);
     Wait(15);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1879,7 +1879,7 @@ script_03807(arg0, arg1) {
     return;
 }
 
-script_03840(arg0, arg1) {
+lunk_2_good_reaction(arg0, arg1) {  // 03840
     PlayUISound(arg1 + 137);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1889,7 +1889,7 @@ script_03840(arg0, arg1) {
     return;
 }
 
-script_03879(arg0, arg1) {
+lunk_2_bad_reaction(arg0, arg1) {  // 03879
     PlayUISound(arg1 + 138);
     Wait(26);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -1897,7 +1897,7 @@ script_03879(arg0, arg1) {
     return;
 }
 
-script_0389D(arg0, arg1) {
+tippi_1_very_happy_reaction(arg0, arg1) {  // 0389D
     PlayUISound(arg1 + 163);
     Wait(17);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1911,7 +1911,7 @@ script_0389D(arg0, arg1) {
     return;
 }
 
-script_03900(arg0, arg1) {
+tippi_1_happy_reaction(arg0, arg1) {  // 03900
     PlayUISound(arg1 + 164);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 2, 0, 5);
@@ -1923,7 +1923,7 @@ script_03900(arg0, arg1) {
     return;
 }
 
-script_0394E(arg0, arg1) {
+tippi_1_good_reaction(arg0, arg1) {  // 0394E
     PlayUISound(arg1 + 165);
     SetShapePrimitiveTexture(arg0, 2, 0, 7);
     Wait(32);
@@ -1934,7 +1934,7 @@ script_0394E(arg0, arg1) {
     return;
 }
 
-script_03995(arg0, arg1) {
+tippi_1_bad_reaction(arg0, arg1) {  // 03995
     PlayUISound(arg1 + 166);
     Wait(2);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1946,7 +1946,7 @@ script_03995(arg0, arg1) {
     return;
 }
 
-script_039E3(arg0, arg1) {
+tippi_2_very_happy_reaction(arg0, arg1) {  // 039E3
     PlayUISound(arg1 + 163);
     Wait(17);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1960,7 +1960,7 @@ script_039E3(arg0, arg1) {
     return;
 }
 
-script_03A46(arg0, arg1) {
+tippi_2_happy_reaction(arg0, arg1) {  // 03A46
     PlayUISound(arg1 + 164);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 2, 0, 5);
@@ -1972,7 +1972,7 @@ script_03A46(arg0, arg1) {
     return;
 }
 
-script_03A94(arg0, arg1) {
+tippi_2_good_reaction(arg0, arg1) {  // 03A94
     PlayUISound(arg1 + 165);
     SetShapePrimitiveTexture(arg0, 2, 0, 7);
     Wait(32);
@@ -1983,7 +1983,7 @@ script_03A94(arg0, arg1) {
     return;
 }
 
-script_03ADB(arg0, arg1) {
+tippi_2_bad_reaction(arg0, arg1) {  // 03ADB
     PlayUISound(arg1 + 166);
     Wait(2);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1995,7 +1995,7 @@ script_03ADB(arg0, arg1) {
     return;
 }
 
-script_03B29(arg0, arg1) {
+sluggy_very_happy_reaction(arg0, arg1) {  // 03B29
     PlayUISound(arg1 + 84);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -2008,13 +2008,13 @@ script_03B29(arg0, arg1) {
     return;
 }
 
-script_03B7E(arg0, arg1) {
+sluggy_happy_reaction(arg0, arg1) {  // 03B7E
     PlayUISound(arg1 + 85);
     end_event();
     return;
 }
 
-script_03B8D(arg0, arg1) {
+sluggy_good_reaction(arg0, arg1) {  // 03B8D
     PlayUISound(arg1 + 86);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -2024,7 +2024,7 @@ script_03B8D(arg0, arg1) {
     return;
 }
 
-script_03BC6(arg0, arg1) {
+sluggy_bad_reaction(arg0, arg1) {  // 03BC6
     PlayUISound(arg1 + 87);
     Wait(19);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -2034,7 +2034,7 @@ script_03BC6(arg0, arg1) {
     return;
 }
 
-script_03BFF(arg0, arg1) {
+pappy_very_happy_reaction(arg0, arg1) {  // 03BFF
     PlayUISound(arg1 + 154);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2044,7 +2044,7 @@ script_03BFF(arg0, arg1) {
     return;
 }
 
-script_03C38(arg0, arg1) {
+pappy_happy_reaction(arg0, arg1) {  // 03C38
     PlayUISound(arg1 + 155);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2054,7 +2054,7 @@ script_03C38(arg0, arg1) {
     return;
 }
 
-script_03C71(arg0, arg1) {
+pappy_good_reaction(arg0, arg1) {  // 03C71
     PlayUISound(arg1 + 156);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2064,7 +2064,7 @@ script_03C71(arg0, arg1) {
     return;
 }
 
-script_03CAA(arg0, arg1) {
+pappy_bad_reaction(arg0, arg1) {  // 03CAA
     PlayUISound(arg1 + 157);
     Wait(25);
     SetActorShapeHidden(arg0, 6, 1);
@@ -2074,7 +2074,7 @@ script_03CAA(arg0, arg1) {
     return;
 }
 
-script_03CDF(arg0, arg1) {
+pepe_pappy_papoo_very_happy_reaction(arg0, arg1) {  // 03CDF
     StartSfx(arg1 + 145, 90);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2084,7 +2084,7 @@ script_03CDF(arg0, arg1) {
     return;
 }
 
-script_03D1B(arg0, arg1) {
+pepe_pappy_papoo_happy_reaction(arg0, arg1) {  // 03D1B
     StartSfx(arg1 + 146, 90);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2094,7 +2094,7 @@ script_03D1B(arg0, arg1) {
     return;
 }
 
-script_03D57(arg0, arg1) {
+pepe_pappy_papoo_good_reaction(arg0, arg1) {  // 03D57
     StartSfx(arg1 + 147, 90);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2104,7 +2104,7 @@ script_03D57(arg0, arg1) {
     return;
 }
 
-script_03D93(arg0, arg1) {
+pepe_pappy_papoo_bad_reaction(arg0, arg1) {  // 03D93
     StartSfx(arg1 + 148, 90);
     Wait(25);
     SetActorShapeHidden(arg0, 6, 1);
@@ -2114,7 +2114,7 @@ script_03D93(arg0, arg1) {
     return;
 }
 
-script_03DCB(arg0, arg1) {
+pepe_pappy_papoo_very_happy_reaction_models_2_3(arg0, arg1) {  // 03DCB
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
     Wait(50);
@@ -2123,7 +2123,7 @@ script_03DCB(arg0, arg1) {
     return;
 }
 
-script_03DFA(arg0, arg1) {
+pepe_pappy_papoo_happy_reaction_models_2_3(arg0, arg1) {  // 03DFA
     Wait(6);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
     Wait(40);
@@ -2132,7 +2132,7 @@ script_03DFA(arg0, arg1) {
     return;
 }
 
-script_03E29(arg0, arg1) {
+pepe_pappy_papoo_good_reaction_models_2_3(arg0, arg1) {  // 03E29
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
     Wait(30);
@@ -2141,7 +2141,7 @@ script_03E29(arg0, arg1) {
     return;
 }
 
-script_03E58(arg0, arg1) {
+pepe_pappy_papoo_bad_reaction_models_2_3(arg0, arg1) {  // 03E58
     Wait(25);
     SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
@@ -2150,7 +2150,7 @@ script_03E58(arg0, arg1) {
     return;
 }
 
-script_03E83(arg0, arg1) {
+gumbah_goo_very_happy_reaction(arg0, arg1) {  // 03E83
     PlayUISound(arg1 + 93);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 0, 0, 6);
@@ -2164,7 +2164,7 @@ script_03E83(arg0, arg1) {
     return;
 }
 
-script_03EE6(arg0, arg1) {
+gumbah_goo_happy_reaction(arg0, arg1) {  // 03EE6
     PlayUISound(arg1 + 94);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 0, 0, 7);
@@ -2174,7 +2174,7 @@ script_03EE6(arg0, arg1) {
     return;
 }
 
-script_03F1F(arg0, arg1) {
+gumbah_goo_good_reaction(arg0, arg1) {  // 03F1F
     PlayUISound(arg1 + 95);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 0, 0, 1);
@@ -2184,7 +2184,7 @@ script_03F1F(arg0, arg1) {
     return;
 }
 
-script_03F58(arg0, arg1) {
+gumbah_goo_bad_reaction(arg0, arg1) {  // 03F58
     PlayUISound(arg1 + 96);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 0, 0, 6);
@@ -2196,7 +2196,7 @@ script_03F58(arg0, arg1) {
     return;
 }
 
-script_03FA6(arg0, arg1) {
+king_hippity_hop_very_happy_reaction(arg0, arg1) {  // 03FA6
     PlayUISound(arg1 + 12);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 0, 2);
@@ -2205,7 +2205,7 @@ script_03FA6(arg0, arg1) {
     return;
 }
 
-script_03FD1(arg0, arg1) {
+king_hippity_hop_happy_reaction(arg0, arg1) {  // 03FD1
     PlayUISound(arg1 + 13);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -2214,7 +2214,7 @@ script_03FD1(arg0, arg1) {
     return;
 }
 
-script_03FFC(arg0, arg1) {
+king_hippity_hop_good_reaction(arg0, arg1) {  // 03FFC
     PlayUISound(arg1 + 14);
     Wait(24);
     SetShapePrimitiveTexture(arg0, 3, 0, 4);
@@ -2223,7 +2223,7 @@ script_03FFC(arg0, arg1) {
     return;
 }
 
-script_04027(arg0, arg1) {
+king_hippity_hop_bad_reaction(arg0, arg1) {  // 04027
     PlayUISound(arg1 + 15);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 0, 5);
@@ -2232,7 +2232,7 @@ script_04027(arg0, arg1) {
     return;
 }
 
-script_04052(arg0, arg1) {
+captain_oinka_very_happy_reaction(arg0, arg1) {  // 04052
     PlayUISound(arg1 + 4);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -2243,7 +2243,7 @@ script_04052(arg0, arg1) {
     return;
 }
 
-script_04092(arg0, arg1) {
+captain_oinka_happy_reaction(arg0, arg1) {  // 04092
     PlayUISound(arg1 + 5);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 4);
@@ -2252,7 +2252,7 @@ script_04092(arg0, arg1) {
     return;
 }
 
-script_040BD(arg0, arg1) {
+captain_oinka_good_reaction(arg0, arg1) {  // 040BD
     PlayUISound(arg1 + 6);
     Wait(11);
     SetShapePrimitiveTexture(arg0, 0, 0, 4);
@@ -2261,7 +2261,7 @@ script_040BD(arg0, arg1) {
     return;
 }
 
-script_040E8(arg0, arg1) {
+captain_oinka_bad_reaction(arg0, arg1) {  // 040E8
     PlayUISound(arg1 + 7);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -3145,42 +3145,42 @@ sub_05452() {
     if (local_14 == CHARACTER_ANIM_VERY_HAPPY) {
         switch (local_17) {
         case CHARACTER_SCOOTER:
-            StartScript(script_03184, local_7, local_6);
+            StartScript(scooter_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(script_035C0, local_7, local_6);
+            StartScript(picwick_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(script_03B29, local_7, local_6);
+            StartScript(sluggy_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(script_0329A, local_7, local_6);
+            StartScript(pan_pan_1_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(script_0342D, local_7, local_6);
+            StartScript(pan_pan_2_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(script_036FF, local_7, local_6);
+            StartScript(lunk_1_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(script_037CE, local_7, local_6);
+            StartScript(lunk_2_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(script_0389D, local_7, local_6);
+            StartScript(tippi_1_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(script_039E3, local_7, local_6);
+            StartScript(tippi_2_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(script_03BFF, local_7, local_6);
+            StartScript(pappy_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(script_03CDF, local_7, local_6);
+            StartScript(pepe_pappy_papoo_very_happy_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(script_03DCB, local_11, 0);
+                StartScript(pepe_pappy_papoo_very_happy_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(script_03DCB, local_12, 0);
+                StartScript(pepe_pappy_papoo_very_happy_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3202,54 +3202,54 @@ sub_05452() {
             PlayUISound(local_6 + 104);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(script_03E83, local_7, local_6);
+            StartScript(gumbah_goo_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(script_03FA6, local_7, local_6);
+            StartScript(king_hippity_hop_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(script_04052, local_7, local_6);
+            StartScript(captain_oinka_very_happy_reaction, local_7, local_6);
             break;
         }
     } else if (local_14 == CHARACTER_ANIM_HAPPY) {
         switch (local_17) {
         case CHARACTER_SCOOTER:
-            StartScript(script_031BD, local_7, local_6);
+            StartScript(scooter_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(script_03623, local_7, local_6);
+            StartScript(picwick_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(script_03B7E, local_7, local_6);
+            StartScript(sluggy_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(script_03327, local_7, local_6);
+            StartScript(pan_pan_1_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(script_034BA, local_7, local_6);
+            StartScript(pan_pan_2_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(script_03738, local_7, local_6);
+            StartScript(lunk_1_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(script_03807, local_7, local_6);
+            StartScript(lunk_2_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(script_03900, local_7, local_6);
+            StartScript(tippi_1_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(script_03A46, local_7, local_6);
+            StartScript(tippi_2_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(script_03C38, local_7, local_6);
+            StartScript(pappy_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(script_03D1B, local_7, local_6);
+            StartScript(pepe_pappy_papoo_happy_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(script_03DFA, local_11, 0);
+                StartScript(pepe_pappy_papoo_happy_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(script_03DFA, local_12, 0);
+                StartScript(pepe_pappy_papoo_happy_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3271,54 +3271,54 @@ sub_05452() {
             PlayUISound(local_6 + 105);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(script_03EE6, local_7, local_6);
+            StartScript(gumbah_goo_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(script_03FD1, local_7, local_6);
+            StartScript(king_hippity_hop_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(script_04092, local_7, local_6);
+            StartScript(captain_oinka_happy_reaction, local_7, local_6);
             break;
         }
     } else if (local_14 == CHARACTER_ANIM_GOOD) {
         switch (local_17) {
         case CHARACTER_SCOOTER:
-            StartScript(script_0320B, local_7, local_6);
+            StartScript(scooter_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(script_0365C, local_7, local_6);
+            StartScript(picwick_good_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(script_03B8D, local_7, local_6);
+            StartScript(sluggy_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(script_033B4, local_7, local_6);
+            StartScript(pan_pan_1_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(script_03547, local_7, local_6);
+            StartScript(pan_pan_2_good_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(script_03771, local_7, local_6);
+            StartScript(lunk_1_good_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(script_03840, local_7, local_6);
+            StartScript(lunk_2_good_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(script_0394E, local_7, local_6);
+            StartScript(tippi_1_good_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(script_03A94, local_7, local_6);
+            StartScript(tippi_2_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(script_03C71, local_7, local_6);
+            StartScript(pappy_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(script_03D57, local_7, local_6);
+            StartScript(pepe_pappy_papoo_good_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(script_03E29, local_11, 0);
+                StartScript(pepe_pappy_papoo_good_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(script_03E29, local_12, 0);
+                StartScript(pepe_pappy_papoo_good_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3340,54 +3340,54 @@ sub_05452() {
             PlayUISound(local_6 + 106);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(script_03F1F, local_7, local_6);
+            StartScript(gumbah_goo_good_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(script_03FFC, local_7, local_6);
+            StartScript(king_hippity_hop_good_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(script_040BD, local_7, local_6);
+            StartScript(captain_oinka_good_reaction, local_7, local_6);
             break;
         }
     } else if (local_14 == CHARACTER_ANIM_BAD) {
         switch (local_17) {
         case CHARACTER_SCOOTER:
-            StartScript(script_03244, local_7, local_6);
+            StartScript(scooter_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(script_036BF, local_7, local_6);
+            StartScript(picwick_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(script_03BC6, local_7, local_6);
+            StartScript(sluggy_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(script_033ED, local_7, local_6);
+            StartScript(pan_pan_1_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(script_03580, local_7, local_6);
+            StartScript(pan_pan_2_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(script_037AA, local_7, local_6);
+            StartScript(lunk_1_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(script_03879, local_7, local_6);
+            StartScript(lunk_2_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(script_03995, local_7, local_6);
+            StartScript(tippi_1_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(script_03ADB, local_7, local_6);
+            StartScript(tippi_2_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(script_03CAA, local_7, local_6);
+            StartScript(pappy_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(script_03D93, local_7, local_6);
+            StartScript(pepe_pappy_papoo_bad_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(script_03E58, local_11, 0);
+                StartScript(pepe_pappy_papoo_bad_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(script_03E58, local_12, 0);
+                StartScript(pepe_pappy_papoo_bad_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3409,19 +3409,19 @@ sub_05452() {
             PlayUISound(local_6 + 107);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(script_03F58, local_7, local_6);
+            StartScript(gumbah_goo_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(script_04027, local_7, local_6);
+            StartScript(king_hippity_hop_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(script_040E8, local_7, local_6);
+            StartScript(captain_oinka_bad_reaction, local_7, local_6);
             break;
         }
     } else {
         switch (local_17) {
         case CHARACTER_SCOOTER:
-            StartScript(script_0326F, local_7, local_6);
+            StartScript(scooter_very_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_SPARKY_WHOOSH_1:
             PlayUISound(local_6 + 108);
@@ -3836,7 +3836,7 @@ event_15(arg0, arg1) {
     end;
 }
 
-script_06C26(arg0, arg1) {
+frog_teleporter_171_events(arg0, arg1) {  // 06C26
     var local_2, local_3;
     local_2 = GetActor(174);
     PauseFrogTeleporter(arg0);
@@ -3879,7 +3879,7 @@ script_06C26(arg0, arg1) {
     return;
 }
 
-script_06D71(arg0, arg1) {
+frog_teleporter_174_events(arg0, arg1) {  // 06D71
     var local_2, local_3;
     local_2 = GetActor(171);
     PauseFrogTeleporter(arg0);
@@ -3922,7 +3922,7 @@ script_06D71(arg0, arg1) {
     return;
 }
 
-script_06EBD(arg0, arg1) {
+frog_teleporter_184_events(arg0, arg1) {  // 06EBD
     var local_2, local_3;
     local_2 = GetActor(187);
     PauseFrogTeleporter(arg0);
@@ -3965,7 +3965,7 @@ script_06EBD(arg0, arg1) {
     return;
 }
 
-script_07009(arg0, arg1) {
+frog_teleporter_187_events(arg0, arg1) {  // 07009
     var local_2, local_3;
     local_2 = GetActor(184);
     PauseFrogTeleporter(arg0);
@@ -4008,7 +4008,7 @@ script_07009(arg0, arg1) {
     return;
 }
 
-script_07155(arg0, arg1) {
+frog_teleporter_190_events(arg0, arg1) {  // 07155
     var local_2, local_3;
     local_2 = GetActor(193);
     PauseFrogTeleporter(arg0);
@@ -4051,7 +4051,7 @@ script_07155(arg0, arg1) {
     return;
 }
 
-script_072A1(arg0, arg1) {
+frog_teleporter_193_events(arg0, arg1) {  // 072A1
     var local_2, local_3;
     local_2 = GetActor(190);
     PauseFrogTeleporter(arg0);
@@ -4094,7 +4094,7 @@ script_072A1(arg0, arg1) {
     return;
 }
 
-script_073ED(arg0, arg1) {
+frog_teleporter_196_events(arg0, arg1) {  // 073ED
     var local_2, local_3;
     local_2 = GetActor(199);
     PauseFrogTeleporter(arg0);
@@ -4137,7 +4137,7 @@ script_073ED(arg0, arg1) {
     return;
 }
 
-script_07539(arg0, arg1) {
+frog_teleporter_199_events(arg0, arg1) {  // 07539
     var local_2, local_3;
     local_2 = GetActor(196);
     PauseFrogTeleporter(arg0);
@@ -4292,7 +4292,7 @@ event_32(arg0, arg1) {
     end;
 }
 
-script_0787A(arg0, arg1) {
+snake_events(arg0, arg1) {  // 0787A
     var local_2, local_6;
     local_6 = GetActivePlayer();
     PauseSnake(arg0);
@@ -4806,48 +4806,48 @@ event_34(arg0, arg1) {
     InitBlackHolePair(161, 162, 163, 164, 165, 166);
     SetBlackHoleLaunchSpeed(GetActor(161), 2.5f);
     SetBlackHoleLaunchSpeed(GetActor(164), 3.4f);
-    InitFrogTeleporter(GetActor(171), GetActor(174), script_06C26, 49.2f, 44.5f);
+    InitFrogTeleporter(GetActor(171), GetActor(174), frog_teleporter_171_events, 49.2f, 44.5f);
     SetFrogTeleporterOrbitRadius(GetActor(171), 0.5f);
     SetFrogTeleporterLaunch(GetActor(171), 2.7f, 73.0f);
     SetFrogTeleporterLaunchSpread(GetActor(171), 5.0f, 0.2f, 0.5f);
     AttachMatrixSpinAnimation(GetActor(172), 1);
     SetFrogTeleporterTextures(GetActor(171), GetActor(172), 167, 168, 169, 170);
-    InitFrogTeleporter(GetActor(174), GetActor(171), script_06D71, 16.6f, 71.5f);
+    InitFrogTeleporter(GetActor(174), GetActor(171), frog_teleporter_174_events, 16.6f, 71.5f);
     SetFrogTeleporterOrbitRadius(GetActor(174), 0.5f);
     SetFrogTeleporterLaunch(GetActor(174), 2.8f, 73.0f);
     AttachMatrixSpinAnimation(GetActor(175), 1);
     SetFrogTeleporterTextures(GetActor(174), GetActor(175), 167, 168, 169, 170);
-    InitFrogTeleporter(GetActor(184), GetActor(187), script_06EBD, 39.0f, 42.5f);
+    InitFrogTeleporter(GetActor(184), GetActor(187), frog_teleporter_184_events, 39.0f, 42.5f);
     SetFrogTeleporterOrbitRadius(GetActor(184), 0.5f);
     SetFrogTeleporterLaunch(GetActor(184), 2.5f, 73.0f);
     SetFrogTeleporterLaunchSpread(GetActor(184), 0.1f, 0.2f, 0.2f);
     AttachMatrixSpinAnimation(GetActor(185), 1);
     SetFrogTeleporterTextures(GetActor(184), GetActor(185), 167, 168, 169, 170);
-    InitFrogTeleporter(GetActor(187), GetActor(184), script_07009, 17.0f, 23.0f);
+    InitFrogTeleporter(GetActor(187), GetActor(184), frog_teleporter_187_events, 17.0f, 23.0f);
     SetFrogTeleporterOrbitRadius(GetActor(187), 0.5f);
     SetFrogTeleporterLaunch(GetActor(187), 2.3f, 71.0f);
     SetFrogTeleporterLaunchSpread(GetActor(187), 0.1f, 0.1f, 0.1f);
     AttachMatrixSpinAnimation(GetActor(188), 1);
     SetFrogTeleporterTextures(GetActor(187), GetActor(188), 167, 168, 169, 170);
-    InitFrogTeleporter(GetActor(190), GetActor(193), script_07155, 53.0f, 63.7f);
+    InitFrogTeleporter(GetActor(190), GetActor(193), frog_teleporter_190_events, 53.0f, 63.7f);
     SetFrogTeleporterOrbitRadius(GetActor(190), 0.5f);
     SetFrogTeleporterLaunch(GetActor(190), 2.4f, 72.0f);
     SetFrogTeleporterLaunchSpread(GetActor(190), 0.1f, 0.2f, 0.2f);
     AttachMatrixSpinAnimation(GetActor(191), 1);
     SetFrogTeleporterTextures(GetActor(190), GetActor(191), 167, 168, 169, 170);
-    InitFrogTeleporter(GetActor(193), GetActor(190), script_072A1, 69.0f, 73.0f);
+    InitFrogTeleporter(GetActor(193), GetActor(190), frog_teleporter_193_events, 69.0f, 73.0f);
     SetFrogTeleporterOrbitRadius(GetActor(193), 0.5f);
     SetFrogTeleporterLaunch(GetActor(193), 2.5f, 73.0f);
     SetFrogTeleporterLaunchSpread(GetActor(193), 0.1f, 0.2f, 0.2f);
     AttachMatrixSpinAnimation(GetActor(194), 1);
     SetFrogTeleporterTextures(GetActor(193), GetActor(194), 167, 168, 169, 170);
-    InitFrogTeleporter(GetActor(196), GetActor(199), script_073ED, 59.5f, 79.5f);
+    InitFrogTeleporter(GetActor(196), GetActor(199), frog_teleporter_196_events, 59.5f, 79.5f);
     SetFrogTeleporterOrbitRadius(GetActor(196), 0.5f);
     SetFrogTeleporterLaunch(GetActor(196), 2.5f, 73.0f);
     SetFrogTeleporterLaunchSpread(GetActor(196), 0.1f, 0.2f, 0.2f);
     AttachMatrixSpinAnimation(GetActor(197), 1);
     SetFrogTeleporterTextures(GetActor(196), GetActor(197), 167, 168, 169, 170);
-    InitFrogTeleporter(GetActor(199), GetActor(196), script_07539, 63.5f, 9.5f);
+    InitFrogTeleporter(GetActor(199), GetActor(196), frog_teleporter_199_events, 63.5f, 9.5f);
     SetFrogTeleporterOrbitRadius(GetActor(199), 0.5f);
     SetFrogTeleporterLaunch(GetActor(199), 2.5f, 73.0f);
     SetFrogTeleporterLaunchSpread(GetActor(199), 0.1f, 0.2f, 0.2f);
@@ -4888,22 +4888,22 @@ event_34(arg0, arg1) {
     SetActorFlags(GetActor(385), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(407), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(411), ACTOR_FLAG_TRIGGER_STANDING);
-    InitSnake(GetActor(202), GetActor(209), script_0787A, 26.0f, 22.0f);
-    InitSnake(GetActor(203), GetActor(210), script_0787A, 33.8f, 7.5f);
-    InitSnake(GetActor(204), GetActor(211), script_0787A, 55.8f, 4.0f);
-    InitSnake(GetActor(205), GetActor(212), script_0787A, 45.8f, 42.0f);
-    InitSnake(GetActor(206), GetActor(213), script_0787A, 69.0f, 39.0f);
-    InitSnake(GetActor(207), GetActor(214), script_0787A, 33.0f, 26.0f);
-    InitSnake(GetActor(208), GetActor(215), script_0787A, 86.5f, 40.5f);
-    InitSnake(GetActor(269), GetActor(273), script_0787A, 75.75f, 53.5f);
-    InitSnake(GetActor(270), GetActor(274), script_0787A, 80.5f, 29.0f);
-    InitSnake(GetActor(272), GetActor(276), script_0787A, 48.0f, 61.25f);
-    InitSnake(GetActor(387), GetActor(380), script_0787A, 26.0f, 36.0f);
-    InitSnake(GetActor(388), GetActor(382), script_0787A, 5.0f, 43.0f);
-    InitSnake(GetActor(389), GetActor(384), script_0787A, 67.0f, 33.0f);
-    InitSnake(GetActor(390), GetActor(386), script_0787A, 76.0f, 28.0f);
-    InitSnake(GetActor(405), GetActor(406), script_0787A, 63.0f, 72.0f);
-    InitSnake(GetActor(409), GetActor(410), script_0787A, 34.5f, 14.5f);
+    InitSnake(GetActor(202), GetActor(209), snake_events, 26.0f, 22.0f);
+    InitSnake(GetActor(203), GetActor(210), snake_events, 33.8f, 7.5f);
+    InitSnake(GetActor(204), GetActor(211), snake_events, 55.8f, 4.0f);
+    InitSnake(GetActor(205), GetActor(212), snake_events, 45.8f, 42.0f);
+    InitSnake(GetActor(206), GetActor(213), snake_events, 69.0f, 39.0f);
+    InitSnake(GetActor(207), GetActor(214), snake_events, 33.0f, 26.0f);
+    InitSnake(GetActor(208), GetActor(215), snake_events, 86.5f, 40.5f);
+    InitSnake(GetActor(269), GetActor(273), snake_events, 75.75f, 53.5f);
+    InitSnake(GetActor(270), GetActor(274), snake_events, 80.5f, 29.0f);
+    InitSnake(GetActor(272), GetActor(276), snake_events, 48.0f, 61.25f);
+    InitSnake(GetActor(387), GetActor(380), snake_events, 26.0f, 36.0f);
+    InitSnake(GetActor(388), GetActor(382), snake_events, 5.0f, 43.0f);
+    InitSnake(GetActor(389), GetActor(384), snake_events, 67.0f, 33.0f);
+    InitSnake(GetActor(390), GetActor(386), snake_events, 76.0f, 28.0f);
+    InitSnake(GetActor(405), GetActor(406), snake_events, 63.0f, 72.0f);
+    InitSnake(GetActor(409), GetActor(410), snake_events, 34.5f, 14.5f);
     SetSnakeLaunch(GetActor(215), 1.8f, -45.0f);
     SetSnakeLaunch(GetActor(273), 2.0f, -45.0f);
     SetSnakeLaunch(GetActor(274), 2.0f, -45.0f);
