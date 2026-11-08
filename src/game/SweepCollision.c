@@ -447,7 +447,7 @@ BOOL IsActorCollisionEnabled(Actor *node) {
  *
  * Collects every enabled node at or below the sibling chain `node` whose
  * flags share a bit with `mask` (0 = any) and whose bounds overlap the box.
- * Branches (tree state 2) contribute their matching descendants, leaves
+ * Branches (ACTOR_TYPE_BRANCH) contribute their matching descendants, leaves
  * themselves (with ACTOR_FLAG_HIT_MARK cleared). Returns the result
  * list, linked through listNext.
  */

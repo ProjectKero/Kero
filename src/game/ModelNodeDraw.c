@@ -540,7 +540,7 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
  * @note Address: 0x80129364
  * @note Size: 0x6AC
  *
- * Draws a render slot node (tree state 4): every primitive of every shape
+ * Draws a render slot node (ACTOR_TYPE_MODEL): every primitive of every shape
  * of its model not hidden, a skinned one after skinning it into the slot's
  * vertex buffer. Unless `skipNodeCull` or the slot's MODEL_SKIP_CULL
  * (cleared here) is set, a node wholly outside the view is skipped and one

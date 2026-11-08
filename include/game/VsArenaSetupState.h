@@ -82,9 +82,9 @@ typedef struct VsArenaSetupState {
                             * not known. */
     u8 menuInputLocked;   /* 0x56: "menu input locked" flag, recomputed from the held-bits each state */
     s8 charPickTurn;      /* 0x57: which joined-player slot (index into playerPadSlot[]) is
-                            * currently picking a character (states 3/4) */
+                            * currently picking a character (VS_ARENA_SCREEN_CHARACTER/VS_ARENA_SCREEN_FROG) */
     s8 frogPickTurn;      /* 0x58: which joined-player slot is currently picking a frog
-                            * (states 3/4), -1 = none yet */
+                            * (VS_ARENA_SCREEN_CHARACTER/VS_ARENA_SCREEN_FROG), -1 = none yet */
     s8 readySubState[4];  /* 0x59: per-player GET READY sub-mode: 0 = browsing the STOCKED
                             * item grid, 1 = reviewing an already-picked item in the 5-slot
                             * loadout row, 2 = focused on the "START...Done!" prompt, 3 = a
@@ -101,15 +101,15 @@ typedef struct VsArenaSetupState {
     u8 joinedPlayerCount; /* 0x66: number of joined players (also a widget index, see VsArenaWidget) */
     u8 playerPadSlot[4];  /* 0x67: real controller/pad-slot index assigned to each player
                             * (0-4 = a real controller port, 5 = none/COM), set during ENTRY/
-                            * ASSIGN PLAYERS and re-validated every frame in state 2 */
+                            * ASSIGN PLAYERS and re-validated every frame in VS_ARENA_SCREEN_ASSIGN_PLAYERS */
     u8 activePlayerCursor; /* 0x6B: current player cursor - used both as the ENTRY/ASSIGN
-                             * PLAYERS join-order cursor (state 2) and to index the per-player
-                             * GET READY tail (states 5's own advance-to-next-player logic) */
+                             * PLAYERS join-order cursor (VS_ARENA_SCREEN_ASSIGN_PLAYERS) and to index the per-player
+                             * GET READY tail (VS_ARENA_SCREEN_TRANSITION's own advance-to-next-player logic) */
     u8 characterCursor[4]; /* 0x6C: per-player CHARACTER selection cursor (0-19), see
-                             * SELECT A CHARACTER AND FROG's character pick (state 3);
+                             * SELECT A CHARACTER AND FROG's character pick (VS_ARENA_SCREEN_CHARACTER);
                              * mutual exclusion via availableCharacterMask */
     u8 frogCursor[4];      /* 0x70: per-player FROG selection cursor (0-14), see SELECT A
-                             * CHARACTER AND FROG's frog pick (state 4); mutual exclusion via
+                             * CHARACTER AND FROG's frog pick (VS_ARENA_SCREEN_FROG); mutual exclusion via
                              * availableFrogMask */
     u8 doneMenuCursor[4]; /* 0x74: per-player cursor (0-2) within the GET READY "Done" prompt's
                             * own 3-option sub-menu (readySubState == 3, reached from
@@ -141,7 +141,9 @@ typedef struct VsArenaSetupState {
     union {
         OverlayFade glows[12];         /* 0xBC: the "Done" choices are indexed as glows[9 + choice] */
         struct {
-            OverlayFade tabGlow[8];    /* 0xBC: per-tab (state 0/1/2/{3,4,5}/6/7/8/9) highlight;
+            OverlayFade tabGlow[8];    /* 0xBC: per-tab highlight (ENTRY, PAD_MAP,
+                                        * ASSIGN_PLAYERS, CHARACTER to TRANSITION, then
+                                        * GET_READY_1 to _4);
                                         * UpdateVsArenaState only updates a tab whose alpha is
                                         * nonzero (tabs 4-7 are the players' GET READY panels) */
             OverlayFade doneMenuFade;  /* 0xFC: fades up while a player is in the GET READY "Done"

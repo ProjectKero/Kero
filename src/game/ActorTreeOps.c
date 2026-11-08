@@ -56,7 +56,7 @@ static inline void AttachShapeLink(ModelExtraData *extraData, ParsedBlobHeader *
  *
  * Walks the sibling chain starting at `node`, merging each node's bounds
  * into `parent`'s extents and propagating flag bits 0x800100 up to it.
- * Nodes in tree state 8 are skipped; branches (state 2) are visited both
+ * ACTOR_TYPE_ANIMATION nodes are skipped; branches (ACTOR_TYPE_BRANCH) are visited both
  * before and after the merge. `node` is never NULL: every caller checks the
  * child pointer first.
  */

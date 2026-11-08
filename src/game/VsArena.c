@@ -608,7 +608,7 @@ void DrawVsArenaPromptBar(VsArenaSetupState *unused, s32 itemShop, s32 *color, u
  * @note Size: 0xA94
  *
  * Draws the GET READY item shop for one player (UpdateVsArenaSetupState's
- * states 6-9), faded by that player's tab glow (tabGlow[4 + playerIndex]).
+ * VS_ARENA_SCREEN_GET_READY_1 to _4), faded by that player's tab glow (tabGlow[4 + playerIndex]).
  * The item panel (leftColor) crossfades into the "Done" prompt (rightColor)
  * as doneMenuFade rises.
  *
