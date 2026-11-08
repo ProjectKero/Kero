@@ -31,8 +31,9 @@ headless Chromium (WebGPU on SwiftShader) and screenshots it.
   hooks below and the byte-order macros (`KERO_BYTESWAP`, `KERO_COLOR_BYTES`),
   never for convenience.
 - A hook has to earn its place: it fixes something the PC or the browser
-  breaks (byte order, culling for a wider screen, decal depth precision),
-  not something the original does on purpose.
+  breaks (byte order, culling for a wider screen, decal depth precision)
+  or leaves out what only the console needed (the "Licensed by Nintendo"
+  screen), not something the original does on purpose.
 - When a decomp change (a rename, a new struct, a moved function) breaks the
   port, fixing the port is the port's job, not the decomp change's.
 - Retail disc data never goes in the repository.

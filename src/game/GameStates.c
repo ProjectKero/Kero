@@ -34,6 +34,7 @@ static void NoStateUpdateHandler(s32 elapsedTicks) {}
 #define NO_STATE_UPDATE_HANDLER (GameStateUpdateFunc) NoStateHandler
 #endif
 #include "game/GameBoot.h"
+#include "game/PortHooks.h"
 #include <dolphin/os/OSReset.h>
 #include <dolphin/os/OSResetSW.h>
 #include <dolphin/vi/vifuncs.h>
@@ -345,7 +346,7 @@ void RunBootSequence(void) {
     f32 elapsedAccum;
     f32 targetSeconds;
 
-    tableOffset = BOOT_STAGE_LICENSE_SCREEN;
+    tableOffset = KERO_FIRST_BOOT_STAGE;
     g_resetInProgress = 0;
     elapsedAccum = 0.0f;
     done = FALSE;

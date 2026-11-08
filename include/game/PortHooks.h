@@ -30,11 +30,16 @@ void PortSetDecalDepthOffset(BOOL on);
  * view. */
 BOOL PortDecalInView(struct SceneView *view, struct CourseMeshDecal *decal);
 
+/* The stage RunBootSequence starts at. The port leaves out the "Licensed by
+ * Nintendo" screen, which only GameCube licensees had to show. */
+#define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN_EXIT
+
 /* Converts a demo archive section to native byte order once it is
  * inflated (nothing for a NULL section). */
 void PortSwapDemoArchiveSection(int index, void *data);
 #else
 #define KERO_CULL_ASPECT(aspect) (aspect)
+#define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN
 #define PortDrawFullWidth(full) ((void) 0)
 #define PortSetDecalDepthOffset(on) ((void) 0)
 #define PortDecalInView(view, decal) FALSE
