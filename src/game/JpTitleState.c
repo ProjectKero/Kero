@@ -30,12 +30,13 @@
 #include "game/StreamBuffer.h"
 #include "game/LoadLevelThread.h"
 #include "game/ResourceSlotTable.h"
-#include "dolphin/gx/GXEnum.h"
 #include "game/TextureCacheEntry.h"
 #include "musyx/musyx.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
 #include "game/GameSettings.h"
+#include "dolphin/pad.h"
+#include "game/WidgetRecord.h"
 
 JpTitleState *g_jpTitleState;
 

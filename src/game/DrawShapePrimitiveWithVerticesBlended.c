@@ -3,6 +3,7 @@
 #include "game/Actor.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
+#include "dolphin/types.h"
 
 /**
  * @note Address: 0x8008C654

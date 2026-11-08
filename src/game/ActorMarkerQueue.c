@@ -20,7 +20,6 @@
 #include "game/ResourceSlotTable.h"
 #include "game/macros.h"
 #include "game/MarkerVertex.h"
-#include "dolphin/gx/GXGeometry.h"
 #include "dolphin/mtx.h"
 #include "game/Actor.h"
 #include "game/DrawItemList.h"

@@ -22,12 +22,13 @@
 #include "game/ActorAlloc.h"
 #undef AppendAnimationFrame
 void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
+#else
+#include "game/ActorAlloc.h"
 #endif
 
 #include "dolphin/mtx.h"
 #include "game/MathConstants.h"
 
-#include "game/AsmQualifier.h"
 #include "game/ModelExtraData.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
@@ -425,7 +426,7 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
     register void *sub;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         lfs        ps_5, 0x40(ctx)
         lfs        ps_6, 0x38(ctx)
         fneg       ps_0, angleDeg

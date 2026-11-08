@@ -87,6 +87,7 @@
 #include "game/TinyTeeExtraData.h"
 #include "game/UfoBeamExtraData.h"
 #include "game/UfoExtraData.h"
+#include "dolphin/mtx.h"
 
 /**
  * @note Address: 0x8003E6B8

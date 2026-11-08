@@ -16,6 +16,7 @@
 #include "game/StreamBuffer.h"
 #include <string.h>
 #include "game/AmbientSoundChannelState.h"
+#include "game/SongBank.h"
 
 s8 g_volumeLevels[4] = {0, 60, 100, 127};
 /* ReleaseAmbientTrack's helpers inline five levels deep. */

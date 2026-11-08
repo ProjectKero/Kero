@@ -11,6 +11,7 @@
 #include "game/AlphaBlend.h"
 #include "game/GameSystem.h"
 #include <string.h>
+#include "dolphin/gx/GXEnum.h"
 
 
 /* The three frames of the wiggle prompt's animation. */

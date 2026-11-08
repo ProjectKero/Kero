@@ -10,7 +10,6 @@
 #include "game/RenderPipelineState.h"
 #include "game/ParticleTasks.h"
 #include "game/ParticleBlades.h"
-#include "game/FrontEnd.h"
 #include "game/SaveSlotSelect.h"
 #include "game/TexBindingCache.h"
 #include "game/ResourceSlotTable.h"
@@ -52,6 +51,8 @@
 #include "game/DrawItemList.h"
 #include "game/ItemId.h"
 #include "game/LevelTransitionParams.h"
+#include "dolphin/types.h"
+#include "game/GameSettings.h"
 
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
 #define LEVEL_TEX(k) (&level->textures[k])

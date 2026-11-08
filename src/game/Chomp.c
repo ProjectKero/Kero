@@ -31,6 +31,7 @@
 #include "game/StepTracker.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/MathConstants.h"
+#include "game/PsVec.h"
 
 TimedEventPhaseLogs g_timedEventPhaseLogs;
 StepTracker g_timedEventPhaseLog;

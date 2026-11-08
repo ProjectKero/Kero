@@ -2,6 +2,7 @@
 #define GAME_LOCALIZEDTEXT_H
 
 #include <dolphin/types.h>
+#include "game/GameSettings.h"
 
 /* Two-string tables (game/LocalizedText.c). */
 extern char *g_windPromptJp[];

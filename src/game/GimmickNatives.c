@@ -10,7 +10,6 @@
 #include "game/GimmickNatives.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ActorCode.h"
-#include "game/FrontEnd.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
@@ -96,6 +95,8 @@
 #include "game/SceneLight.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
+#include "game/ParticleHeader.h"
+#include "game/GameSettings.h"
 
 
 /* Padding after the switch table; kept here so the next split starts 8-byte aligned. */

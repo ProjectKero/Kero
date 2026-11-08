@@ -9,8 +9,6 @@
 #include "game/KeroVM.h"
 #include "game/Actor.h"
 #include "game/ModelExtraData.h"
-#include "game/CurveKey.h"
-#include "game/CurveChannel.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
@@ -29,7 +27,6 @@
 #include "game/TextLinePair.h"
 #include "game/WidgetRecords.h"
 #include "game/PadTriggerPopup.h"
-#include "game/FrontEnd.h"
 #include "game/LevelTransitionParams.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AlignedMtx44.h"
@@ -52,11 +49,8 @@
 #include "game/LevelPicwickMenu.h"
 #include "game/AimTurnHelpers.h"
 #include "game/FastSqrt.h"
-#include "game/TexCacheEntries.h"
 #include "game/CourseMeshCollision.h"
 #include "game/PickNextUnfinishedPlayer.h"
-#include "game/ShapeRecord.h"
-#include "game/DrawItemList.h"
 #include "game/TrigPoly.h"
 #include "game/AssetTables.h"
 #include "game/StreamBuffer.h"
@@ -86,6 +80,8 @@
 #include "game/AimLine.h"
 #include "game/GameSettings.h"
 #include "game/ItemId.h"
+#include "dolphin/gx/GXStruct.h"
+#include "dolphin/pad.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};

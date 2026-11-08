@@ -37,8 +37,8 @@
 #include "game/ScrollingBackdrop.h"
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
-#include "game/VsArenaIcon.h"
 #include "game/SfxIds.h"
+#include "dolphin/pad.h"
 
 
 ScorecardContext *g_scorecardContext;

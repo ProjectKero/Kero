@@ -21,6 +21,7 @@
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
+#include "game/PsVec.h"
 
 /**
  * @note Address: 0x80053624

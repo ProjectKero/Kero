@@ -32,7 +32,6 @@
 #include "game/SceneCamera.h"
 #include "game/SceneViewCameras.h"
 #include "game/Color4f.h"
-#include "game/VsArenaIcon.h"
 #include "game/FontAtlas.h"
 #include "game/Actor.h"
 #include "game/ShapeRecord.h"

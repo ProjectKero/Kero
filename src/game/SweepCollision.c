@@ -21,7 +21,6 @@ static const f32 kSweepMaxStepUp = 0.4f; /* the highest ledge a sweep steps up o
 static const f32 kSteppableQueryPadY = 100.0f; /* extra Y padding of the steppable-node query */
 static const f32 kCollisionQueryPad = 1.5f;
 
-#include "game/AsmQualifier.h"
 #include <dolphin/mtx.h>
 
 #include "game/Mtx44.h"
@@ -1258,7 +1257,7 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
 
     {
         ps_0 = kSegmentIntersectEpsilon;
-        ASM {
+        asm {
             psq_l    ps_4, 0(delta), 0, 0
             psq_l    ps_3, 0(plane), 0, 0
             psq_l    ps_1, 8(delta), 1, 0
@@ -1277,7 +1276,7 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
 
     {
         ps_1 = kSegmentIntersectZero;
-        ASM {
+        asm {
             fcmpo    cr0, ps_4, ps_1
             ble      pass_upper_bound
             li       r3, 0
@@ -1300,7 +1299,7 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
 
     {
         ps_0 = kSegmentIntersectOne;
-        ASM {
+        asm {
             fcmpo    cr0, ps_7, ps_0
             cror     2, 1, 2
             bne      have_ratio
@@ -2199,7 +2198,7 @@ static void ApplyPushXZ(register void *point, register void *delta, register f32
     register f32 cxy;
     register f32 cz;
 
-    ASM {
+    asm {
         psq_l    dxy, 0(delta), 0, 0
         psq_l    cxy, 0(candXZ), 0, 0
         psq_l    dz, 8(delta), 1, 0
@@ -2230,7 +2229,7 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
     register f32 az;
     register f32 bz;
 
-    ASM {
+    asm {
         psq_l    axy, 0(a), 0, 0
         psq_l    bxy, 0(b), 0, 0
         psq_l    az, 8(a), 1, 0

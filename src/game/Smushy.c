@@ -26,6 +26,7 @@
 #include "game/MotionSweep.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
+#include "game/AnimationNodeState.h"
 
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 

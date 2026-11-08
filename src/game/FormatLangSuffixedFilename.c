@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <stdio.h>
-#include "game/FrontEnd.h"
 #include "game/FormatLangSuffixedFilename.h"
+#include "game/GameSettings.h"
 
 /* The language-suffix table, defined in game/GameStates.c. */
 

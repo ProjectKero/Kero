@@ -18,6 +18,7 @@
 #include "game/Font.h"
 #include "musyx/musyx.h"
 #include "game/SfxIds.h"
+#include "game/FrogKind.h"
 
 PlayerKindPreset g_playerKindPresets[FROG_KIND_COUNT] = {
     /* FROG_KIND_SKITTER */

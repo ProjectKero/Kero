@@ -1,6 +1,8 @@
 #ifndef _GAME_FABSF
 #define _GAME_FABSF
 
+// IWYU pragma: always_keep
+
 #include <dolphin/types.h>
 
 /* |x| as a single ps_abs. Inlined everywhere except the deepest recursion

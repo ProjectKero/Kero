@@ -25,10 +25,8 @@
 #include "dolphin/mtx.h"
 #include "dolphin/pad.h"
 #include "game/MathConstants.h"
-#include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 
-#include "game/AsmQualifier.h"
 #include <string.h>
 
 #include "game/Font.h"
@@ -43,8 +41,8 @@
 
 #include "game/DepthSortedDrawList.h"
 #include "game/main.h"
-#include "game/VsArenaIcon.h"
 #include "game/SfxIds.h"
+#include "game/ActorShape.h"
 
 
 BottleCapGallery *g_bottleCapState;
@@ -590,7 +588,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
     register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         ps_rsqrte y0, x
         psq_l     coef, 0(pNRCoef), 0, 0
         fmuls     y1, y0, y0

@@ -21,6 +21,7 @@
 #include "game/SfxIds.h"
 #include "game/DrawItemList.h"
 #include "game/GameSystem.h"
+#include "dolphin/pad.h"
 
 PadTriggerPopupManager *g_padTriggerPopupManager;
 

@@ -18,7 +18,6 @@
 #include "game/RenderPipeline.h"
 #include "game/Quads.h"
 #include "game/FontAtlas.h"
-#include "game/PsVec.h"
 #include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
@@ -29,7 +28,6 @@
 #include "game/LocalizedText.h"
 #include "game/CardWorker.h"
 #include "game/SaveScreen.h"
-#include "game/FrontEnd.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -59,6 +57,7 @@
 #include "game/ScaleFloatUvRect.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include "dolphin/gx/GXStruct.h"
 
 SaveDataBuffer g_saveDataBuffer;
 

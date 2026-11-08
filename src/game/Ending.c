@@ -20,10 +20,8 @@
 #include "game/SceneCamera.h"
 #include "game/Color4f.h"
 #include "game/Actor.h"
-#include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
-#include "game/VsArenaIcon.h"
 #include "game/MathConstants.h"
 
 u8 g_endingVariant;

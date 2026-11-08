@@ -6,7 +6,6 @@
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/Quads.h"
-#include "game/FrontEnd.h"
 #include "game/Mtx44.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexBindingCache.h"
@@ -22,6 +21,8 @@
 #include "game/DrawItemList.h"
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
+#include "dolphin/pad.h"
+#include "game/GameSettings.h"
 
 /* The scoreboard message frame per style (DrawNineSliceFrame). */
 ScreenRect g_helpPopupFrames[12] = {

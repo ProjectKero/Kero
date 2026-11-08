@@ -36,7 +36,6 @@
 #include "game/LayoutCatalogDisplay.h"
 #include "game/StreamBuffer.h"
 #include "game/PsVec.h"
-#include "game/VsArenaIcon.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/CatalogDisplay.h"
@@ -53,6 +52,7 @@
 #include "musyx/musyx.h"
 #include "game/SfxIds.h"
 #include "game/ModelAnim.h"
+#include "game/ActorShape.h"
 
 ShopState *g_shopState;
 

@@ -19,6 +19,7 @@
 #include "dolphin/mtx.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/PsVec.h"
 
 /**
  * @note Address: 0x80074958

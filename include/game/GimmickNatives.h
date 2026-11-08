@@ -7,6 +7,7 @@
 #include "game/Actor.h"
 
 struct EmitterTemplate;
+struct ParticleEmitter;
 
 void OpGetStrokePlayGrade(KeroFiber *dest, s32 *stack);
 void OpGetStrokePlayThrowKind(KeroFiber *dest, s32 *stack);

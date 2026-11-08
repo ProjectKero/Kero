@@ -45,7 +45,6 @@
 #include "game/SaveScreen.h"
 #include "game/SelectScreenState.h"
 #include "game/SoundPlayback.h"
-#include "game/FrontEnd.h"
 #include "game/AssetTables.h"
 #include "game/WorldHub.h"
 #include "game/ComboScoreTable.h"
@@ -92,6 +91,8 @@
 #include "musyx/musyx.h"
 #include "game/SfxIds.h"
 #include "game/ItemId.h"
+#include "game/ParticleHeader.h"
+#include "game/GameSettings.h"
 
 /* Per language, the results script's argument holding that language's
  * message, counted back from the end of its arguments. */

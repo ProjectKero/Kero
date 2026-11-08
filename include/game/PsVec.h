@@ -961,7 +961,7 @@ PSVEC_INLINE void LerpColor(register GXColor *dst, register GXColor *a, register
 /* The pair every u8 -> float color dequantize multiplies by (StepTrailPool and
  * the level-state color blend). */
 
-/* dst[0..3] = the four bytes at `src` as floats times `scale` (a pair), through
+/* dst[0..3] = the r, g, b, a of the GXColor (or packed color word) at `src` as floats times `scale` (a pair), through
  * GQR2 (u8 loads). Returns the scale pair it loaded, for UnpackColor4fK. */
 PSVEC_INLINE PsPair UnpackColor4f(register f32 *dst, register void *src, f32 *scale) {
 #ifdef __MWERKS__ // clang-format off
@@ -984,14 +984,15 @@ PSVEC_INLINE PsPair UnpackColor4f(register f32 *dst, register void *src, f32 *sc
     }
     return k;
 #else // clang-format on
+    const GXColor *in = src;
     PsPair k;
 
     k.ps0 = scale[0];
     k.ps1 = scale[1];
-    dst[0] = src[0] * scale[0];
-    dst[1] = src[1] * scale[1];
-    dst[2] = src[2] * scale[0];
-    dst[3] = src[3] * scale[1];
+    dst[0] = in->r * scale[0];
+    dst[1] = in->g * scale[1];
+    dst[2] = in->b * scale[0];
+    dst[3] = in->a * scale[1];
     return k;
 #endif
 }
@@ -1012,14 +1013,16 @@ PSVEC_INLINE void UnpackColor4fK(register f32 *dst, register void *src, register
         psq_st   ba, 8(dst), 0, 0
     }
 #else // clang-format on
-    dst[0] = src[0] * k.ps0;
-    dst[1] = src[1] * k.ps1;
-    dst[2] = src[2] * k.ps0;
-    dst[3] = src[3] * k.ps1;
+    const GXColor *in = src;
+
+    dst[0] = in->r * k.ps0;
+    dst[1] = in->g * k.ps1;
+    dst[2] = in->b * k.ps0;
+    dst[3] = in->a * k.ps1;
 #endif
 }
 
-/* dst[0..3] = color[0..3] * 255 as u8, through GQR2 (set up for u8 stores
+/* dst = color[0..3] * 255 as a GXColor (or a packed 0xRRGGBBAA word), through GQR2 (set up for u8 stores
  * by the game at boot), which saturates. */
 PSVEC_INLINE void QuantizeColor4f(register void *dst, register f32 *color) {
 #ifdef __MWERKS__ // clang-format off
@@ -1038,13 +1041,19 @@ PSVEC_INLINE void QuantizeColor4f(register void *dst, register f32 *color) {
         psq_st ba, 2(dst), 0, 2
     }
 #else // clang-format on
+    GXColor *out = dst;
+    u8 rgba[4];
     s32 i;
 
     for (i = 0; i < 4; i++) {
         f32 v = color[i] * g_colorQuantizeScale255[0];
 
-        dst[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
+        rgba[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
     }
+    out->r = rgba[0];
+    out->g = rgba[1];
+    out->b = rgba[2];
+    out->a = rgba[3];
 #endif
 }
 
@@ -1072,13 +1081,19 @@ PSVEC_INLINE void QuantizeColor4fK(register void *dst, register f32 *color, regi
         psq_st ba, 2(dst), 0, 2
     }
 #else // clang-format on
+    GXColor *out = dst;
+    u8 rgba[4];
     s32 i;
 
     for (i = 0; i < 4; i++) {
         f32 v = color[i] * (i & 1 ? scale.ps1 : scale.ps0);
 
-        dst[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
+        rgba[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
     }
+    out->r = rgba[0];
+    out->g = rgba[1];
+    out->b = rgba[2];
+    out->a = rgba[3];
 #endif
 }
 

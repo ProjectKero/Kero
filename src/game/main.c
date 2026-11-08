@@ -8,12 +8,12 @@
 #include "game/GameStates.h"
 #include "game/GameInit.h"
 #include "game/GameSystem.h"
-#include "game/FrontEnd.h"
 #include "game/Font.h"
 #include "dolphin/os/OSReset.h"
 #include "dolphin/os/OSResetSW.h"
 #include "dolphin/vi/vifuncs.h"
 #include "game/RenderPipeline.h"
+#include "game/RenderPipelineState.h"
 
 /**
  * @note Address: 0x800AE6E0

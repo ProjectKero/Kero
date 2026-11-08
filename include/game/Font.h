@@ -2,6 +2,7 @@
 #define _GAME_FONT
 
 #include <dolphin/types.h>
+#include "game/GameSettings.h"
 #include "game/TexBindingCache.h"
 #include "game/TextureCacheEntry.h"
 

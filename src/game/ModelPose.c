@@ -21,6 +21,7 @@
 #include "game/ShapeRecord.h"
 #include "game/WorldHubState.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
 
 /*
  * Posed render slots (Sluggy in the world hub): the current pose picks its

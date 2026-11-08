@@ -29,6 +29,7 @@
 #include "game/SpunQuadCorners.h"
 #include "game/AlphaBlend.h"
 #include "game/SfxIds.h"
+#include "game/AnimationNodeState.h"
 
 /**
  * @note Address: 0x8008FDF4

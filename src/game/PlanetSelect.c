@@ -54,11 +54,11 @@
 #include "game/WidgetRecord.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
-#include "game/FrontEnd.h"
 #include "game/SaveSlotState.h"
 #include "game/ResourceSlotTable.h"
 #include "game/SfxIds.h"
 #include "game/DolphinRuntimeState.h"
+#include "dolphin/gx/GXEnum.h"
 
 static const Color4f kGroupBColor = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kGroupAColor = {0.0f, 0.0f, 0.0f, 0.0f};

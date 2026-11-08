@@ -39,6 +39,7 @@
 #include "game/SfxIds.h"
 #include "game/ItemId.h"
 #include "game/MathConstants.h"
+#include "game/Quads.h"
 
 Mtx44 g_rotatingTexMtx;
 

@@ -14,7 +14,6 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/ChampionLevel.h"
-#include "game/FrontEnd.h"
 #include "game/SoundPlayback.h"
 #include "game/Color4f.h"
 #include "game/ShapeSkinning.h"
@@ -106,6 +105,7 @@
 #include "game/AimLine.h"
 #include "game/GameSettings.h"
 #include "game/ItemId.h"
+#include "game/FrogKind.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};

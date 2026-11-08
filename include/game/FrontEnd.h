@@ -17,12 +17,6 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
 
 void DrawBootSplashBackground(TextureCacheEntry *cache);
 
-void SetGameLanguage(s32 language);
-
-s32 GetLanguage(void);
-
-void ResetLanguageToDefault(void);
-
 s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 
 /* The Options menu's update handler (FRONT_END_PHASE_OPTIONS_MENU of g_frontEndPhaseHandlers),

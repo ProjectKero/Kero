@@ -38,6 +38,7 @@
 #include "game/SfxIds.h"
 #include "game/GrabberFlags.h"
 #include "game/MathConstants.h"
+#include "dolphin/gx/GXEnum.h"
 
 DrawItemList g_scratchDrawItemList;
 

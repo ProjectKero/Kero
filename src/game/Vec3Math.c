@@ -6,7 +6,6 @@
 #include "dolphin/mtx.h"
 #include "game/MathConstants.h"
 
-#include "game/AsmQualifier.h"
 
 #include <math.h>
 
@@ -92,7 +91,7 @@ void MulVec4InPlace(register f32 *dst, register const f32 *other) {
 #ifdef __MWERKS__ // clang-format off
     register f32 ps_0, ps_1, ps_2, ps_3;
 
-    ASM {
+    asm {
         psq_l    ps_0, 0(other), 0, 0
         psq_l    ps_2, 0(dst), 0, 0
         psq_l    ps_1, 8(other), 0, 0
@@ -127,7 +126,7 @@ f32 ComputeDistance3D(register f32 *delta) {
     register f32 ps_0, ps_1, ps_2, ps_3;
     register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
-    ASM {
+    asm {
         psq_l    ps_1, 0(delta), 0, 0
         psq_l    ps_0, 8(delta), 1, 0
         ps_mul   ps_1, ps_1, ps_1
@@ -137,7 +136,7 @@ f32 ComputeDistance3D(register f32 *delta) {
     }
     {
         register const f32 *pZero = &kZeroFloat;
-        ASM {
+        asm {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
             beqlr
@@ -177,7 +176,7 @@ f32 ComputeXZDistance(register f32 *delta) {
     register f32 ps_0, ps_1, ps_2, ps_3;
     register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
-    ASM {
+    asm {
         lfs      ps_1, 0(delta)
         psq_l    ps_3, 0(pNRCoef), 0, 0
         lfs      ps_0, 8(delta)
@@ -186,7 +185,7 @@ f32 ComputeXZDistance(register f32 *delta) {
     }
     {
         register const f32 *pZero = &kZeroFloat;
-        ASM {
+        asm {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
             beqlr
@@ -221,7 +220,7 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
     register f32 ps_0, ps_1, ps_2, ps_3;
     register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
-    ASM {
+    asm {
         lfs      ps_1, 0(delta)
         psq_l    ps_3, 0(pNRCoef), 0, 0
         lfs      ps_0, 8(delta)
@@ -230,7 +229,7 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
     }
     {
         register const f32 *pZero = &kZeroFloat;
-        ASM {
+        asm {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
             beqlr

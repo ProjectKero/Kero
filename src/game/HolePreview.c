@@ -21,7 +21,6 @@
 #include "game/LanguageStringTables.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
-#include "game/FrontEnd.h"
 #include "game/GimmickNatives.h"
 #include "game/GameSystem.h"
 #include "game/PollPads.h"

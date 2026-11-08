@@ -31,6 +31,9 @@
 #include "dolphin/gx/GXVert.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include "dolphin/pad.h"
+#include "game/DrawItemList.h"
+#include "game/MathConstants.h"
 
 WidgetRecordManager *g_widgetRecordManager;
 

@@ -39,7 +39,6 @@
 #include "game/Quads.h"
 #include "game/Font.h"
 #include "game/ResourceSlotTable.h"
-#include "game/FrontEnd.h"
 #include "game/TextWindow.h"
 #include "game/HelpPopup.h"
 #include "game/PadTriggerPopup.h"
@@ -89,6 +88,8 @@
 #include "game/ActorShape.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
+#include "game/GameSettings.h"
 
 SelectScreenState g_selectScreenState;
 

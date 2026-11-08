@@ -34,7 +34,6 @@
 #include "game/WidgetRecords.h"
 #include "game/TypewriterText.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "dolphin/gx/GXEnum.h"
 #include "game/Character.h"
 #include "game/WorldHubCourse.h"
 #include <string.h>
@@ -44,8 +43,6 @@
 #include "game/PadTriggerPopup.h"
 #include "game/SoundPlayback.h"
 #include "game/ResultsPhases.h"
-#include "game/TextLinePair.h"
-#include "game/FrontEnd.h"
 #include "game/ModelNodeDraw.h"
 #include "game/ShapeSkinning.h"
 #include "game/DolphinRuntimeState.h"
@@ -64,6 +61,7 @@
 #include "game/CameraMatrices.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include "dolphin/pad.h"
 
 
 /* Section `index` of the demo archive, inflated into a new heap buffer: the

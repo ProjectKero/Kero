@@ -6,6 +6,7 @@
 #include "game/AnimSkeleton.h"
 #include <stddef.h>
 #include "game/ModelKeyLookup.h"
+#include "dolphin/mtx.h"
 
 /**
  * @note Address: 0x8013BB58

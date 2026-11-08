@@ -16,6 +16,7 @@
 #include "game/ParticleEmitter.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/VertexFormats.h"
+#include "game/ParticleHeader.h"
 
 /* One particle effect preset: its tick, the configure hook run on the new
  * task, and the task's per-particle hook. */
