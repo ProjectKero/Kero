@@ -30,7 +30,7 @@ void UpdateRotatingTexMatrix(void);
 
 void TickBonusBubble(Scene *scene, Actor *actor);
 
-/* Whether the bubble is still waiting to be popped (state 0). */
+/* Whether the bubble is still waiting to be popped (BONUS_BUBBLE_WAITING). */
 BOOL IsBonusBubbleUnpopped(Actor *actor);
 
 /* Sets what the bubble awards when popped (BonusBubbleExtraData.points). */

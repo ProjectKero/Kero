@@ -352,7 +352,7 @@ void UpdateRotatingTexMatrix(void) {
  * level's combo to (combo + 1) * points - 1 (at most 3) and scores nothing;
  * any other bubble scores points * (combo + 1). The score goes to the
  * bubble's event, then the bubble stops being solid, is marked hit (mode
- * 0x20), plays SFX_BONUS_BUBBLE_HIT and starts popping (state 1).
+ * 0x20), plays SFX_BONUS_BUBBLE_HIT and starts popping (BONUS_BUBBLE_POPPING).
  */
 s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
     BonusBubbleExtraData *sub = target->extraData;
