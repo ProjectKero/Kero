@@ -4017,10 +4017,10 @@ void OpSetActorShapeHidden(KeroFiber *record, s32 *stack) {
  * @note Address: 0x80025B9C
  * @note Size: 0x19C
  *
- * Moves the script camera (view 2, copied from view 0) beside actor stack[-2]:
+ * Moves the script camera (LEVEL_VIEW_CHASE, copied from LEVEL_VIEW_AIM) beside actor stack[-2]:
  * 0.5 out along its flat facing turned 30 degrees either way at random, raised
  * by stack[-2]'s height above stack[-1], following and looking at stack[-1].
- * Sets LEVEL_FLAG_SCRIPT_CAMERA; with either actor NULL, goes back to view 0
+ * Sets LEVEL_FLAG_SCRIPT_CAMERA; with either actor NULL, goes back to LEVEL_VIEW_AIM
  * and clears it.
  */
 void OpStartScriptCameraBeside(KeroFiber *record, s32 *stack) {
@@ -4031,7 +4031,7 @@ void OpStartScriptCameraBeside(KeroFiber *record, s32 *stack) {
     obj2 = (Actor *) stack[-1];
 
     if (obj1 == NULL || obj2 == NULL) {
-        ActivateSceneView(pool, 0);
+        ActivateSceneView(pool, LEVEL_VIEW_AIM);
         g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;
         return;
     }
@@ -4047,8 +4047,8 @@ void OpStartScriptCameraBeside(KeroFiber *record, s32 *stack) {
             AlignedMtx44 mtx;
             f32 diff;
 
-            CopySceneSlotView(pool, 2, 0);
-            newActor = ActivateSceneView(pool, 2);
+            CopySceneSlotView(pool, LEVEL_VIEW_CHASE, LEVEL_VIEW_AIM);
+            newActor = ActivateSceneView(pool, LEVEL_VIEW_CHASE);
             g_levelData->flags |= LEVEL_FLAG_SCRIPT_CAMERA;
 
             randAngle = (MTRandomSmall() & 1) ? -DEG_TO_RAD(30.0f) : DEG_TO_RAD(30.0f);

@@ -319,6 +319,13 @@ void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot);
 SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCamera);
 SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera);
 
+/* What a level uses its scene views (Scene.views) for. */
+typedef enum LevelView {
+    LEVEL_VIEW_AIM = 0,      /* behind the frog along the aim; the view the scene starts on */
+    LEVEL_VIEW_OVERHEAD = 1, /* the overhead view of the landing, and the camera phase's framing shot */
+    LEVEL_VIEW_CHASE = 2     /* follows the shot's arc (StartArcChaseCamera), the reaction shots and the script camera */
+} LevelView;
+
 /* Returns &scene->views[index]. */
 SceneView *ActivateSceneView(Scene *scene, s32 index);
 
