@@ -5,6 +5,7 @@
 #include <aurora/event.h>
 #include <aurora/gfx.h>
 #include <emscripten.h>
+#include <dolphin/gx/GXAurora.h>
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <stdlib.h>
@@ -57,6 +58,10 @@ void PortBeginFrame(void) {
             WaitAnimationFrame();
         }
     }
+    /* Build every pipeline a draw needs before drawing it. Otherwise Aurora
+     * builds a few a frame and skips the draws still waiting, so a new
+     * screen comes in piece by piece over its first frames. */
+    AuroraSetDrawsBlocking(true);
     PortUpdateWidescreen();
 }
 
