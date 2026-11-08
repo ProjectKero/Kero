@@ -194,11 +194,11 @@ static inline void TickElevatorNextWaypoint(Scene *scene, Actor *actor, Elevator
  * CARRYING: the elevator moves from waypoint `cur` to `next` over
  * `segmentTime` seconds while it turns about the up axis by 30 degrees per
  * second and the held actor keeps its offset, turned the same way; at the end
- * ARRIVED runs event 1, keys the voice off and plays a sound (UNLOAD_WAIT).
+ * ARRIVED runs ELEVATOR_EVENT_ARRIVED, keys the voice off and plays a sound (UNLOAD_WAIT).
  * UNLOAD_WAIT waits 1.0f seconds and then lets go of the held actor with a
  * launch whose direction is turned by `launchAngle` degrees about the up axis
- * (LaunchFrog at `launchSpeed`), runs event 2 and goes to UNLOADED;
- * UNLOADED runs event 3 (WAIT_PLAYER_GONE); WAIT_PLAYER_GONE waits for the level
+ * (LaunchFrog at `launchSpeed`), runs ELEVATOR_EVENT_THROWN and goes to UNLOADED;
+ * UNLOADED runs ELEVATOR_EVENT_UNLOADED (WAIT_PLAYER_GONE); WAIT_PLAYER_GONE waits for the level
  * player to be gone, then sets the waypoint back before the first
  * (NEXT_WAYPOINT); NEXT_WAYPOINT steps `cur` and `next` along
  * the waypoints (wrapping), works out the carry time from the distance, moves
@@ -255,7 +255,7 @@ void TickElevator(Scene *scene, Actor *actor) {
  * LAND_PATH_END or RESTING), or is airborne (LAUNCH_LOCKED through
  * SWING_HOP_RISE), is taken: the elevator's basis and the mover's offset are noted, the
  * mover is held by GrabFrog, put level with the elevator and
- * turned to face along the ground, its new basis is noted too and event 0
+ * turned to face along the ground, its new basis is noted too and ELEVATOR_EVENT_BOARDED
  * runs. Returns 1 when it took the mover.
  */
 s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {

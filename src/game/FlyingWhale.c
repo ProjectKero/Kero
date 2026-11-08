@@ -154,7 +154,7 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
  * `lookAt` and put just past the player (by -6.927f along the way it faces,
  * raised by 7.327f), the ring worked out (the last of the three radii the player is
  * still inside, 0 if it is only inside the first) and its value taken from `ringValues`, the
- * visual's FLYING_WHALE_ANIM_EAT and flag 0x40000000, event 1 and a sound. Otherwise a
+ * visual's FLYING_WHALE_ANIM_EAT and flag 0x40000000, FLYING_WHALE_EVENT_CATCH and a sound. Otherwise a
  * sound timer counts to 10.0f seconds and plays a sound on a coin
  * flip. Returns 0 until a catch.
  */
@@ -447,18 +447,19 @@ static inline void EndFlyingWhaleRun(Scene *scene, Actor *actor, FlyingWhaleExtr
  * @note Size: 0x5CC
  *
  * Per-frame update of the Flying Whale (code 0x29, InitFlyingWhale), which waits for the
- * level's player, catches it and flings it out. 0: waiting for the player
- * (UpdateFlyingWhaleWaiting). 1: the creature's animation reaches a point
- * (animTime 0xA64) where a sound starts, and when it has finished its event 2
- * runs, the player's position is noted and state 2 begins. 2: counts the
- * rounds; with one left for `ringValue` rounds the creature goes to state 3,
- * otherwise a timer of whole seconds runs the hazard event. 3: holds the
- * player and, once the creature's animation has reached its throwing frame,
- * flings it (the walker launched along the owner's forward at a random speed
- * plus the distance carried), ending the sound; state 4. 6: puts the creature
- * back at rest (state 0) and un-holds its colliders. Every state, the
- * player's bumps into the colliders are tested, the owner is moved along its
- * path (MoveFlyingWhaleOwner, which ends at state 6) and, holding the player, the
+ * level's player, catches it and flings it out. WAITING: waits for the
+ * player (UpdateFlyingWhaleWaiting). CATCH: the creature's animation reaches
+ * a point (animTime 0xA64) where a sound starts, and when it has finished
+ * FLYING_WHALE_EVENT_CARRY runs, the player's position is noted and CARRY
+ * begins. CARRY: counts the rounds; with one left for `ringValue` rounds the
+ * creature goes to THROW, otherwise a timer of whole seconds runs the hazard
+ * event. THROW: holds the player and, once the creature's animation has
+ * reached its throwing frame, flings it (the walker launched along the
+ * owner's forward at a random speed plus the distance carried), ending the
+ * sound, and goes to THROWN. RESET: puts the creature back at rest (WAITING)
+ * and un-holds its colliders. Every state, the player's bumps into the
+ * colliders are tested, the owner is moved along its path
+ * (MoveFlyingWhaleOwner, which ends at RESET) and, holding the player, the
  * player is carried between the owner's attach points.
  */
 void TickFlyingWhale(Scene *scene, Actor *actor) {

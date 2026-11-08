@@ -134,11 +134,11 @@ static inline s32 RollLaunchJitter(ChompExtraData *extra) {
 }
 
 /**
- * State 2 of TickChomp: waits the second duration, then either replays the
+ * CHOMP_STATE_CHEW of TickChomp: waits the second duration, then either replays the
  * second log (tracker still running) or plays the third log, runs the
- * tracker's event, lets the sound go and moves to state 3. While the
+ * tracker's event, lets the sound go and moves to CHOMP_STATE_SPIT. While the
  * tracker runs it is stepped, and stopped once it reports steps 2-3.
- * Returns TRUE when it moved to state 3.
+ * Returns TRUE when it moved to CHOMP_STATE_SPIT.
  */
 static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtraData *extra) {
     s32 id;
@@ -191,7 +191,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
  *
  * Sets `ctx` up as a code 0x1E launcher (ChompExtraData): the actor
  * that records its phase logs, the actor itself and its position as home,
- * state 5 (TickChomp puts it at rest), a yaw spread of 0x1E degrees and
+ * CHOMP_STATE_RESET (TickChomp puts it at rest), a yaw spread of 0x1E degrees and
  * a launch speed ceiling of 5.5. When ctx has flag 0x10000000 the grab radius
  * g_chompGrabRadius is scaled by its X scale. Returns ctx.
  */
@@ -239,16 +239,16 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  * over the phase logs (TimedEventPhaseLogs). By ChompState: WAITING, after
  * a rest of 1.0f seconds, takes hold of the level's player when the player
  * is within g_chompGrabRadius of it on the ground plane and just above it
- * (the player is moved onto it, event 1 and the first log run) and goes to
+ * (the player is moved onto it, CHOMP_EVENT_GRAB and the first log run) and goes to
  * GRAB. GRAB waits the first duration, then plays the second log, starts
  * the tracker and a sound (CHEW). CHEW waits the second duration, then
  * either replays the second log (tracker still running) or plays the third
  * log and lets the tracker's event and the sound go, moving to SPIT and
  * running the state machine again. SPIT waits the third duration, then runs
- * event 3, plays the fourth log and goes to REST; before that, at
+ * CHOMP_EVENT_SPIT_OVER, plays the fourth log and goes to REST; before that, at
  * 0.73333335f seconds with the player held, the player is shot out at a
  * random speed and yaw (its launch direction is set, LaunchFrog)
- * and event 2 runs. REST rests 1.0f seconds. RESET plays the fourth log,
+ * and CHOMP_EVENT_THROWN runs. REST rests 1.0f seconds. RESET plays the fourth log,
  * puts the actor back at its home and goes to WAITING.
  */
 void TickChomp(Scene *scene, Actor *actor) {

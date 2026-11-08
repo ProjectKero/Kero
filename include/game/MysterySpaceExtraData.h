@@ -12,14 +12,14 @@ struct Actor;
  * gimmick model, which turns for four seconds, and lets the player go. */
 typedef enum MysterySpaceState {
     MYSTERY_SPACE_STATE_WAITING = 0,          /* waits for a player landing inside its radius */
-    MYSTERY_SPACE_STATE_WAIT_GRAB_EVENT = 1,  /* waits for the grab event, then runs event 1 */
+    MYSTERY_SPACE_STATE_WAIT_GRAB_EVENT = 1,  /* waits for the grab event, then runs MYSTERY_SPACE_EVENT_GRABBED */
     MYSTERY_SPACE_STATE_PAUSE = 2,            /* half a second */
-    MYSTERY_SPACE_STATE_POP = 3,              /* event 2: the balloon hides and the gimmick model appears with a burst */
+    MYSTERY_SPACE_STATE_POP = 3,              /* MYSTERY_SPACE_EVENT_POP: the balloon hides and the gimmick model appears with a burst */
     MYSTERY_SPACE_STATE_SPIN = 4,             /* the model turns for four seconds */
     MYSTERY_SPACE_STATE_SPIN_DONE = 5,
-    MYSTERY_SPACE_STATE_HIDE_MODEL = 6,       /* event 3: the model is hidden again */
+    MYSTERY_SPACE_STATE_HIDE_MODEL = 6,       /* MYSTERY_SPACE_EVENT_HIDE_MODEL: the model is hidden again */
     MYSTERY_SPACE_STATE_SETTLE = 7,
-    MYSTERY_SPACE_STATE_RELEASE = 8,          /* event 4: lets the player go and stops ticking */
+    MYSTERY_SPACE_STATE_RELEASE = 8,          /* MYSTERY_SPACE_EVENT_RELEASE: lets the player go and stops ticking */
     MYSTERY_SPACE_STATE_SHOW_BALLOON = 9,     /* un-hides the balloon once the level has no player */
     MYSTERY_SPACE_STATE_RESET = 10            /* puts it back to its start once the level has no player */
 } MysterySpaceState;
@@ -51,7 +51,7 @@ typedef struct MysterySpaceExtraData {
     struct Actor *model;     /* 0x24: the gimmick model actor that bursts */
     f32 timer;               /* 0x28: seconds in the current state */
     f32 radius;              /* 0x2C: how close the player must land */
-    f32 unused30;            /* 0x30: zeroed when the space rearms (state 10), never read */
+    f32 unused30;            /* 0x30: zeroed when the space rearms (MYSTERY_SPACE_STATE_RESET), never read */
     Vec home;                /* 0x34 */
     f32 groundY;             /* 0x40: the height of the nearest ground node below */
     u8 pad44[4];

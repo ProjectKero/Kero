@@ -87,7 +87,7 @@ typedef struct SlimyBody {
     f32 heldPlayerX;        /* 0x50: the player's position when held (TickSlimyTryPull); never read */
     f32 heldPlayerZ;        /* 0x54 */
     f32 pullHeight;         /* 0x58: how high above the actor the player holds it */
-    f32 bounce;             /* 0x5C: the amplitude of the damped bounce of `pull` in state 13, decaying 0.4 a second */
+    f32 bounce;             /* 0x5C: the amplitude of the damped bounce of `pull` in SLIMY_STATE_BOUNCE, decaying 0.4 a second */
     f32 pull;               /* 0x60: how far the model bends, up to pullLimit */
     u8 pad48[4];
     f32 unused4C;           /* 0x68: set to 1.5 at a grab, never read */

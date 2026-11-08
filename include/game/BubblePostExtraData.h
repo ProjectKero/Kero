@@ -27,9 +27,9 @@ typedef enum BubblePostEvent {
  * bubbles of all of them between shown and hidden (TickBubblePost). */
 typedef struct BubblePostExtraData {
     AnimBlendState anim;
-    struct Actor *mover;   /* 0x1C: the mover that hit it, until state 2 ends */
+    struct Actor *mover;   /* 0x1C: the mover that hit it, until BUBBLE_POST_STATE_COOLDOWN ends */
     u8 state;              /* 0x20: a BubblePostState */
-    f32 timer;             /* 0x24: seconds in state 2 */
+    f32 timer;             /* 0x24: seconds in BUBBLE_POST_STATE_COOLDOWN */
 } BubblePostExtraData;
 
 #endif

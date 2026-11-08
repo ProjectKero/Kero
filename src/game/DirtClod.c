@@ -61,13 +61,13 @@ static void PuffDirtClodDust(Actor *actor);
  * @note Address: 0x8008FA00
  * @note Size: 0x3F4
  *
- * Tick of a Dirt Clod. State 0 waits for a level player and picks state 2 if
- * it is near, else 1. State 1 returns to 0 when the player is gone; when it
+ * Tick of a Dirt Clod. DIRT_CLOD_STATE_IDLE waits for a level player and picks DIRT_CLOD_STATE_NEAR if
+ * it is near, else AWAY. AWAY returns to IDLE when the player is gone; when it
  * comes near the clod puffs dust: it spawns a sound-emitter actor at the origin of its
  * space (SpawnFollowAnimation) with a particle actor carrying a task (AllocParticleTaskFromPreset, table
  * entry 6, or 8 when the clod has a dust texture) whose callbacks StopDirtClodDust and
  * IsDirtClodDustDone are registered by StartFollowLimitTimer, plays SFX_DIRT_CLOD_PUFF and
- * goes to 2. State 2 returns to 0 when the player is gone and to 1 when it
+ * goes to NEAR. NEAR returns to IDLE when the player is gone and to AWAY when it
  * moves away. Returns 0.
  */
 s32 TickDirtClod(Scene *scene, Actor *actor) {

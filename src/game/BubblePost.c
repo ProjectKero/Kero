@@ -34,7 +34,7 @@ void ClearBubblePosts(void) {
  * @note Size: 0x5C
  *
  * Makes `actor` a Bubble Post (code 0x35) and registers it in g_bubblePosts.
- * It starts in state 3, so its first tick arms it.
+ * It starts in BUBBLE_POST_STATE_REARM, so its first tick arms it.
  */
 void InitBubblePost(Actor *actor) {
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_POST);
@@ -48,12 +48,12 @@ BubblePostList g_bubblePosts;
  * @note Address: 0x8008681C
  * @note Size: 0x180
  *
- * Tick of a Bubble Post. State 1 runs event 0 (the script swings the camera
+ * Tick of a Bubble Post. BUBBLE_POST_STATE_HIT runs BUBBLE_POST_EVENT_HIT (the script swings the camera
  * to the frog and recolours it), flips the posts' shared toggle and runs
- * event 1 when it is now set (the script brings back every post's bubble)
- * or event 2 when it is clear (hides them all). State 2 keeps the post
- * non-solid for 1.5 seconds, then runs event 3 (camera back) and makes it
- * solid again; state 3 re-arms it.
+ * BUBBLE_POST_EVENT_TOGGLED_ON when it is now set (the script brings back every post's bubble)
+ * or BUBBLE_POST_EVENT_TOGGLED_OFF when it is clear (hides them all). BUBBLE_POST_STATE_COOLDOWN keeps the post
+ * non-solid for 1.5 seconds, then runs BUBBLE_POST_EVENT_REARMED (camera back) and makes it
+ * solid again; BUBBLE_POST_STATE_REARM re-arms it.
  */
 void TickBubblePost(Scene *scene, Actor *actor) {
     BubblePostExtraData *extra = actor->extraData;
@@ -112,7 +112,7 @@ void TickBubblePost(Scene *scene, Actor *actor) {
  *
  * Hit handler of a Bubble Post: unless a round is ending (level flags 0x820)
  * or the post is busy, notes the mover, plays SFX_BUBBLE_POST_HIT at it and starts
- * the post's sequence (state 1). Returns whether it was triggered.
+ * the post's sequence (BUBBLE_POST_STATE_HIT). Returns whether it was triggered.
  */
 s32 HitBubblePost(Actor *target, Actor *mover, Vec *moverPos) {
     BubblePostExtraData *extra = target->extraData;

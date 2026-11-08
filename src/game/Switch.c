@@ -190,14 +190,16 @@ static inline void TickSwitchWaitPlayerGone(Scene *scene, Actor *actor, SwitchEx
  * @note Size: 0x340
  *
  * Per-frame update of a Switch (code 0x37), which stops the frog that lands
- * on it and rewards it. State 1 presses the switch down (and the rod on it) by 0.15f units over that many
+ * on it and rewards it. SWITCH_STATE_LOWERING presses the switch down (and the rod on it) by 0.15f units over that many
  * seconds; at the end it flips which of the two linked-actor textures is
- * current, runs event 5 or 6 by that, plays a sound chosen by the course and
- * goes to 2. State 2 raises it back the same way; at the end the rod sits
- * 0.02f above and event 7 runs (kept in `event`), state 3. State 3
- * waits for that event, then runs event 2, gives the rod its value, turns
- * the rod to face along the ground and lets go of it (ChooseGroundPose), state 4.
- * State 4 waits for the level player to be gone and resets to 0.
+ * current, runs SWITCH_EVENT_TOGGLED_ON or SWITCH_EVENT_TOGGLED_OFF by that, plays a sound chosen by the course and
+ * goes to RAISING. RAISING raises it back the same way; at the end the rod
+ * sits 0.02f above and SWITCH_EVENT_RAISED runs (kept in `event`), and it goes
+ * to WAIT_EVENT. WAIT_EVENT waits for that event, then runs
+ * SWITCH_EVENT_REWARD, gives the rod its value, turns the rod to face along
+ * the ground and lets go of it (ChooseGroundPose), and goes to
+ * WAIT_PLAYER_GONE. WAIT_PLAYER_GONE waits for the level player to be gone
+ * and resets to IDLE.
  */
 void TickSwitch(Scene *scene, Actor *actor) {
     SwitchExtraData *extra = actor->extraData;

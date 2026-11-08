@@ -268,7 +268,7 @@ BOOL BindSpinSwitchKeyframeTexture(Actor *actor, void *item) {
  * puts it in animation 8, makes the level's player its rider, notes which
  * side of the target's first basis row the player stands on (flag 1 or 2
  * and a random swing amount from g_spinSwitchConfig, negated for the second side),
- * runs the target's trigger event, marks it taken (state 1), enables both
+ * runs the target's trigger event, marks it taken (SPIN_SWITCH_STATE_TURN_OUT), enables both
  * parts, remembers where the mover was and its basis, and plays a sound.
  * Returns whether it took the mover. `moverPos` is dead.
  */

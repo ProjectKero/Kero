@@ -384,19 +384,21 @@ static inline void TickMysterySpaceReset(Scene *scene, Actor *actor, MysterySpac
  * @note Size: 0x5A0
  *
  * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
- * 0: armed and the level's player (a kind-6 carriable the level lets act)
- * lands inside its radius: runs event 0 with a sound, takes hold of the
- * player and goes to 1. 1: waits for that event, runs event 1 and goes to 2.
- * 2: waits 0.5f seconds. 3: event 2 with a sound, the balloon hides
+ * WAITING: armed and the level's player (a kind-6 carriable the level lets
+ * act) lands inside its radius: runs MYSTERY_SPACE_EVENT_GRAB with a sound,
+ * takes hold of the player and goes to WAIT_GRAB_EVENT, which waits for that
+ * event, runs MYSTERY_SPACE_EVENT_GRABBED and goes to PAUSE. PAUSE waits 0.5f
+ * seconds. POP: MYSTERY_SPACE_EVENT_POP with a sound, the balloon hides
  * and its gimmick model is shown at its place (moved by the row of
  * kGimmickModelOffsets for its kind), with a burst actor set in front of the
- * balloon towards the camera. 4: the model turns about the vertical for
- * 4.0f seconds, a sound playing partway. 5-7 step on (the model is
- * hidden again at 6, with event 3). 8: event 4, lets the player go
- * (ChooseGroundPose) and stops ticking (flag 0x20000000). 9 un-hides the balloon
- * once the level has no player; 10 puts it back to its start. Except while
- * popped, in modes 1 and 2 the balloon bobs about its home on perlin noise
- * during states 0-2.
+ * balloon towards the camera. SPIN: the model turns about the vertical for
+ * 4.0f seconds, a sound playing partway. SPIN_DONE to SETTLE step on (the
+ * model is hidden again at HIDE_MODEL, with MYSTERY_SPACE_EVENT_HIDE_MODEL).
+ * RELEASE: MYSTERY_SPACE_EVENT_RELEASE, lets the player go
+ * (ChooseGroundPose) and stops ticking (flag 0x20000000). SHOW_BALLOON
+ * un-hides the balloon once the level has no player; RESET puts it back to
+ * its start. Except while popped, in modes 1 and 2 the balloon bobs about its
+ * home on perlin noise from WAITING to PAUSE.
  */
 void TickMysterySpace(Scene *scene, Actor *actor) {
     MysterySpaceExtraData *extra = actor->extraData;

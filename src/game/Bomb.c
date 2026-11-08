@@ -215,13 +215,15 @@ static inline void TickBombLaunch(Scene *scene, Actor *actor, BombExtraData *ext
  * @note Size: 0x458
  *
  * Tick of a Bomb (actor code 0x1D, Bottle Cap #39; InitBomb; the course script runs the timing countdown around it): it takes hold of the level's player
- * when the player gets close (state 0: runs event 1, shows its linked actor,
- * state 1), waits for that event (1) and runs event 2 (2), swells and flashes
- * for 3.0f seconds, easing from its rest scale (running events 3, 4
- * and 5 on the way, and 6 with a sound at the end) and then waits for the
- * hold flag (3: runs event 7, hides itself, state 4). State 4 lets the player
- * go, aimed away from the actor at `launchSpeed` (state 5). The byte at +0x3E
- * is cleared on the way out of every state but 5.
+ * when the player gets close (BOMB_STATE_IDLE: runs BOMB_EVENT_GRAB, shows its
+ * linked actor, goes to BOMB_STATE_GRABBED), waits for that event (GRABBED)
+ * and runs BOMB_EVENT_HELD (SWELL), swells and flashes for 3.0f seconds,
+ * easing from its rest scale (running BOMB_EVENT_SWELL_BEGIN, _SWELL_MID and
+ * _SWELL_END on the way, and _SWELL_DONE with a sound at the end) and then
+ * waits for the hold flag (WAIT_HOLD: runs BOMB_EVENT_LAUNCH, hides itself,
+ * goes to LAUNCH). LAUNCH lets the player go, aimed away from the actor at
+ * `launchSpeed` (SPENT). The byte at +0x3E is cleared on the way out of every
+ * state but SPENT.
  */
 void TickBomb(Scene *scene, Actor *actor) {
     BombExtraData *extra = actor->extraData;

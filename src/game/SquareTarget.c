@@ -48,7 +48,7 @@ static inline BOOL SquareTargetContains(Actor *actor, Actor *player) {
  * @note Size: 0x50
  *
  * Makes `actor` a square target (code 0x41): stores `param` and starts it in
- * state 4, so its first tick resets it. Returns `actor`.
+ * SQUARE_TARGET_STATE_RESET, so its first tick resets it. Returns `actor`.
  */
 Actor *InitSquareTarget(Actor *actor, s32 param) {
     SquareTargetExtraData *extra;
@@ -164,14 +164,15 @@ static inline void TickSquareTargetReset(Scene *scene, Actor *actor, SquareTarge
  * @note Address: 0x80099944
  * @note Size: 0x300
  *
- * Tick of a square target (code 0x41). State 0 waits for the level player,
+ * Tick of a square target (code 0x41). SQUARE_TARGET_STATE_WAITING waits for the level player,
  * standing (MOVEMENT_POSE_RESTING) and not MODEL_REWOUND, to be within its height
  * range and, in the target's own space, inside its box (`vecA` to `vecB` on
- * x and z): event 0 runs and the frog is held. State 1 waits for that event
+ * x and z): SQUARE_TARGET_EVENT_CATCH runs and the frog is held. SQUARE_TARGET_STATE_WAIT_EVENT waits for that event
  * to be over; with a bonus bubble it brings the bubble back under the frog
- * and goes to 2, without one it lets the frog go (state 3). State 2 raises
- * the bubble through the frog over 2.5 seconds, then pops it for the frog
- * and lets it go. State 3 waits for the player to be gone and 4 resets.
+ * and goes to RAISE_BUBBLE, without one it lets the frog go (WAIT_PLAYER_GONE).
+ * RAISE_BUBBLE raises the bubble through the frog over 2.5 seconds, then pops
+ * it for the frog and lets it go. WAIT_PLAYER_GONE waits for the player to be
+ * gone and RESET resets.
  */
 void TickSquareTarget(Scene *scene, Actor *actor) {
     SquareTargetExtraData *extra = actor->extraData;

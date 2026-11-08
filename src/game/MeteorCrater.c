@@ -216,16 +216,17 @@ static inline void TickMeteorCraterReset(Scene *scene, Actor *actor, MeteorCrate
  * @note Address: 0x80078114
  * @note Size: 0x4D0
  *
- * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
- * level player, standing (MOVEMENT_POSE_RESTING), to come within `radius` of `meteor`: event 0 runs,
+ * Per-frame update of a Meteor Crater (code 0x2D). METEOR_CRATER_STATE_WAITING waits for the
+ * level player, standing (MOVEMENT_POSE_RESTING), to come within `radius` of `meteor`: METEOR_CRATER_EVENT_GRAB runs,
  * the marker is hidden, the actor is put at the origin, the player is handed
- * to GrabFrog and held, and a sound plays. State 1 pulls the
+ * to GrabFrog and held, and a sound plays. METEOR_CRATER_STATE_PULL_IN pulls the
  * marker in: after 3.0f seconds it moves along the way from `from` to
- * `center`, events 1-3 run as the time passes their marks, and at
- * 4.0f seconds event 4 runs, a sound plays and the state goes to 2.
- * State 2 shows the marker again with event 5 and then, once that event is
- * over, launches the held player (at `launchAngle` degrees when that is not
- * -1) by LaunchFrog and goes to 3; 3 runs event 6 and 4 resets.
+ * `center`, METEOR_CRATER_EVENT_PULL_IN_1S to _PULL_IN_3S run as the time
+ * passes their marks, and at 4.0f seconds _PULL_IN_END runs, a sound plays and
+ * the state goes to LAUNCH. LAUNCH shows the marker again with
+ * METEOR_CRATER_EVENT_LAUNCH and then, once that event is over, launches the
+ * held player (at `launchAngle` degrees when that is not -1) by LaunchFrog
+ * and goes to EVENT_6, which runs METEOR_CRATER_EVENT_LAUNCHED; RESET resets.
  */
 void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;

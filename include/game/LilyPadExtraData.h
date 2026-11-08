@@ -27,7 +27,7 @@ typedef enum LilyPadEvent {
 
 /* Actor.extraData of a Lily Pad (code 0x04): it dips and swings under the
  * frog that lands on it and flings it (TickLilyPad; TickLilyPadSwingOut and
- * TickLilyPadWobble are its states 1 and 4). Only the fields those touch are
+ * TickLilyPadWobble are its LILY_PAD_STATE_SWING_OUT and LILY_PAD_STATE_WOBBLE). Only the fields those touch are
  * named. */
 typedef struct LilyPadExtraData {
     AnimBlendState anim;
