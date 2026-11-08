@@ -1001,17 +1001,17 @@ u32 g_playerRingColors[8] = {
 /* One ring of DrawPlayerColorRings: `rect` (whose texture coordinates the
  * caller has set) grows with `phase` around (55, centreY) and fades out over
  * the last quarter. */
-static inline void DrawColorRing(FloatUvRect *rect, u32 *packed, f32 phase, f32 centreY, f32 depth) {
+static inline void DrawColorRing(FloatUvRect *rect, PackedColor *color, f32 phase, f32 centreY, f32 depth) {
     if (phase < 0.75f) {
-        ((u8 *) packed)[3] = 0xFF;
+        color->rgba.a = 0xFF;
     } else {
-        ((u8 *) packed)[3] = (255.0f * (4.0f * (1.0f - phase)));
+        color->rgba.a = (255.0f * (4.0f * (1.0f - phase)));
     }
     rect->x0 = 55.0f - 48.0f * phase;
     rect->y0 = centreY - 48.0f * phase;
     rect->x1 = 55.0f + 48.0f * phase;
     rect->y1 = centreY + 48.0f * phase;
-    DrawColoredFloatUvRectQuad(rect, *packed, depth);
+    DrawColoredFloatUvRectQuad(rect, color->packed, depth);
 }
 
 /* Texture stage 0 takes the texture's color and alpha as they are. */
@@ -1913,12 +1913,13 @@ static void DrawBlinkingHudIcon(LevelData *level) {
  * are set once.
  */
 void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
-    u32 packed = g_playerRingColors[slot];
+    PackedColor color;
     f32 phaseTime;
     f32 centreY;
     f32 phase;
     FloatUvRect rect;
 
+    color.packed = g_playerRingColors[slot];
     if (slot == 0) {
         u32 from;
         u32 to;
@@ -1926,7 +1927,6 @@ void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fad
         f32 frac;
         u8 *a;
         u8 *b;
-        u8 *out;
 
         frac = SplitFloatToInt(&index, Fmodf(time, 7.0f));
         from = g_playerRingColors[1 + index];
@@ -1938,10 +1938,9 @@ void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fad
         to = g_playerRingColors[1 + index];
         a = (u8 *) &from;
         b = (u8 *) &to;
-        out = (u8 *) &packed;
-        out[0] = (frac * b[0] + (1.0f - frac) * a[0]);
-        out[1] = (frac * b[1] + (1.0f - frac) * a[1]);
-        out[2] = (frac * b[2] + (1.0f - frac) * a[2]);
+        color.rgba.r = (frac * b[0] + (1.0f - frac) * a[0]);
+        color.rgba.g = (frac * b[1] + (1.0f - frac) * a[1]);
+        color.rgba.b = (frac * b[2] + (1.0f - frac) * a[2]);
     }
     BindTexture(NO_TEXTURE);
     SetTexObjByIndex(0, GetParticleTaskManagerSlotId(0));
@@ -1967,17 +1966,17 @@ void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fad
     rect.uv.v0 = g_ringUvRows[1][1];
     rect.uv.u1 = g_ringUvRows[2][2];
     rect.uv.v1 = g_ringUvRows[2][3];
-    DrawColorRing(&rect, &packed, phase, centreY, depth);
+    DrawColorRing(&rect, &color, phase, centreY, depth);
     phaseTime += 1.0f;
     if (phaseTime >= 3.0f) {
         phaseTime -= 3.0f;
     }
     phase = phaseTime / 3.0f;
-    DrawColorRing(&rect, &packed, phase, centreY, depth);
+    DrawColorRing(&rect, &color, phase, centreY, depth);
     phaseTime += 1.0f;
     if (phaseTime >= 3.0f) {
         phaseTime -= 3.0f;
     }
     phase = phaseTime / 3.0f;
-    DrawColorRing(&rect, &packed, phase, centreY, depth);
+    DrawColorRing(&rect, &color, phase, centreY, depth);
 }
