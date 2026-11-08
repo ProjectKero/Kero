@@ -110,6 +110,9 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
         SetDecalVtxFormat();
 
         step = 0.5f / scale;
+#ifdef KERO_PORT
+        PortSetDecalDepthOffset(TRUE);
+#endif
         for (i = 0; i < count; i += kind * sizeof(ClipVertex) / sizeof(s32) + 1) {
             kind = *cursor++;
             switch (kind) {
@@ -121,6 +124,9 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
                 break;
             }
         }
+#ifdef KERO_PORT
+        PortSetDecalDepthOffset(FALSE);
+#endif
 
         SetRenderOption(RENDER_OPTION_DEPTH_BIAS, 0U);
     }
@@ -149,6 +155,9 @@ void DrawCourseMeshDecal(CourseMeshDecal *decal) {
         words = (s32 *) faces->data;
         BindTexture(decal->textureId);
         SetDecalVtxFormat();
+#ifdef KERO_PORT
+        PortSetDecalDepthOffset(TRUE);
+#endif
         for (i = 0; i < count; i += kind * sizeof(ClipVertex) / sizeof(s32) + 1) {
             kind = *words++;
             switch (kind) {
@@ -170,5 +179,8 @@ void DrawCourseMeshDecal(CourseMeshDecal *decal) {
                 break;
             }
         }
+#ifdef KERO_PORT
+        PortSetDecalDepthOffset(FALSE);
+#endif
     }
 }

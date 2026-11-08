@@ -28,6 +28,12 @@ f32 PortCullWidth(void);
  * middle: for full-screen fades, which must cover the widened play field. */
 void PortDrawFullWidth(BOOL full);
 
+/* While TRUE, draws are pulled slightly towards the camera. The game draws
+ * decals by drawing course triangles again over themselves with a LEQUAL
+ * depth test, which needs both draws to compute bit-identical depths; not
+ * every GPU shader compiler keeps them identical (port/src/port_decal.c). */
+void PortSetDecalDepthOffset(BOOL on);
+
 /* The game's data files are big-endian and parsed in place. These convert
  * a freshly loaded buffer to native byte order (port/src/port_swap.c). */
 struct TexturePair;

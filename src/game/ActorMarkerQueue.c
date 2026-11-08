@@ -300,6 +300,9 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
     FlushChannelState();
     step = 0.5f / scale;
 
+#ifdef KERO_PORT
+    PortSetDecalDepthOffset(TRUE);
+#endif
     for (i = 0; i < count; i += kind * sizeof(ClipVertex) / sizeof(s32) + 1) {
         kind = *cursor++;
         switch (kind) {
@@ -311,4 +314,7 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
             break;
         }
     }
+#ifdef KERO_PORT
+    PortSetDecalDepthOffset(FALSE);
+#endif
 }
