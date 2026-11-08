@@ -30,14 +30,14 @@ typedef enum SmushyEvent {
     SMUSHY_EVENT_PLAYER_GONE = 7  /* the player is gone or has moved away */
 } SmushyEvent;
 
-/* The part of a code 8 actor's extra data its state machine runs on (it
+/* The part of an ACTOR_CODE_SMUSHY actor's extra data its state machine runs on (it
  * starts at +0x1C of the extra data): a gadget that grabs the level player,
  * plays a scripted sequence and throws it. Only the fields TickSmushy
  * uses are named. */
 typedef struct SmushyState {
     u8 phase;               /* 0x00: a SmushyPhase */
     u8 busy;                /* 0x01: nonzero freezes the machine */
-    u8 grabbed;             /* 0x02: nonzero holds the player in pose 8 */
+    u8 grabbed;             /* 0x02: nonzero holds the player in MOVEMENT_POSE_CARRIED */
     f32 timer;              /* 0x04: seconds left in the phase */
     u8 pad08[4];
     Actor *log;             /* 0x0C: the actor the sequence is logged on */

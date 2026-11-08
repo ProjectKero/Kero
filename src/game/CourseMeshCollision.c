@@ -12,7 +12,8 @@
 #include "game/PsVec.h"
 #include "game/fabsf.h"
 #include "game/Actor.h"
-#include "game/AsmQualifier.h"
+#include "game/Scene.h"
+#include "game/ShapeRecord.h"
 
 Plane g_courseMeshHitPlane;
 
@@ -1215,7 +1216,7 @@ s32 ProjectActorDecal(CourseMesh *mesh, Actor *actor, f32 radius) {
                 register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
                 register f32 *pQuery = (f32 *) actor;
 #ifdef __MWERKS__ // clang-format off
-                ASM {
+                asm {
                     psq_l   ps_1, 0x38(pQuery), 0, 0
                     psq_l   ps_0, 0x40(pQuery), 1, 0
                     psq_l   ps_3, 0x0(corners), 0, 0

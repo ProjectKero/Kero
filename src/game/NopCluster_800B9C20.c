@@ -1,4 +1,6 @@
 #include "game/NopCluster_800B9C20.h"
+#include "game/Font.h"
+#include "game/WidgetRecord.h"
 
 /**
  * @note Address: 0x800B9C28

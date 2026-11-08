@@ -7,7 +7,6 @@
 #include "game/PlaneOutcode.h"
 #include "game/IndexedElementArray.h"
 #include "game/Actor.h"
-#include "game/Scene.h"
 
 /* A sphere of `radius` moving from `start` by `move` to `end`. The push
  * out of every face the sphere ends up penetrating accumulates in `push`. */

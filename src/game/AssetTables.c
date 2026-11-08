@@ -6,6 +6,7 @@
 #include "game/AssetTables.h"
 #include "game/SongBank.h"
 #include "musyx/musyx.h"
+#include "game/FrogKind.h"
 
 char *g_stateAssetTable[52] = {
     "ship.db",

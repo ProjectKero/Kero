@@ -10,7 +10,7 @@
 #include "game/Scene.h"
 #include "game/MysterySpace.h"
 #include <stddef.h>
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
@@ -31,10 +31,10 @@
 #include "game/FrogMovement.h"
 #include "game/ParticleEffectPresets.h"
 #include "perlin/noise.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
-#include "dolphin/os/OSCache.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/os/OSCache.h>
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
@@ -384,20 +384,22 @@ static inline void TickMysterySpaceReset(Scene *scene, Actor *actor, MysterySpac
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
  *
- * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
- * 0: armed and the level's player (a kind-6 carriable the level lets act)
- * lands inside its radius: runs event 0 with a sound, takes hold of the
- * player and goes to 1. 1: waits for that event, runs event 1 and goes to 2.
- * 2: waits 0.5f seconds. 3: event 2 with a sound, the balloon hides
+ * Tick of a Mystery Space (ACTOR_CODE_MYSTERY_SPACE, the red ? balloon; InitMysterySpace).
+ * WAITING: armed and the level's player (a kind-6 carriable the level lets
+ * act) lands inside its radius: runs MYSTERY_SPACE_EVENT_GRAB with a sound,
+ * takes hold of the player and goes to WAIT_GRAB_EVENT, which waits for that
+ * event, runs MYSTERY_SPACE_EVENT_GRABBED and goes to PAUSE. PAUSE waits 0.5f
+ * seconds. POP: MYSTERY_SPACE_EVENT_POP with a sound, the balloon hides
  * and its gimmick model is shown at its place (moved by the row of
  * kGimmickModelOffsets for its kind), with a burst actor set in front of the
- * balloon towards the camera. 4: the model turns about the vertical for
- * 4.0f seconds, a sound playing partway. 5-7 step on (the model is
- * hidden again at 6, with event 3). 8: event 4, lets the player go
- * (ChooseGroundPose) and stops ticking (flag 0x20000000). 9 un-hides the balloon
- * once the level has no player; 10 puts it back to its start. Except while
- * popped, in modes 1 and 2 the balloon bobs about its home on perlin noise
- * during states 0-2.
+ * balloon towards the camera. SPIN: the model turns about the vertical for
+ * 4.0f seconds, a sound playing partway. SPIN_DONE to SETTLE step on (the
+ * model is hidden again at HIDE_MODEL, with MYSTERY_SPACE_EVENT_HIDE_MODEL).
+ * RELEASE: MYSTERY_SPACE_EVENT_RELEASE, lets the player go
+ * (ChooseGroundPose) and stops ticking (flag 0x20000000). SHOW_BALLOON
+ * un-hides the balloon once the level has no player; RESET puts it back to
+ * its start. Except while popped, in modes 1 and 2 the balloon bobs about its
+ * home on perlin noise from WAITING to PAUSE.
  */
 void TickMysterySpace(Scene *scene, Actor *actor) {
     MysterySpaceExtraData *extra = actor->extraData;
@@ -449,7 +451,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
  * @note Address: 0x8007CBF0
  * @note Size: 0x110
  *
- * Makes `node` a crane arm (code 0x32), saves its
+ * Makes `node` a crane arm (ACTOR_CODE_CRANE_ARM), saves its
  * orientation and position in it, and resets it to them (which also clears
  * the elapsed time and the mode).
  */
@@ -506,7 +508,7 @@ void StartCraneArm(Actor *node) {
  * @note Address: 0x8007CA00
  * @note Size: 0xBC
  *
- * Per-frame update of a crane arm (code 0x32), the robotic bird that holds a
+ * Per-frame update of a crane arm (ACTOR_CODE_CRANE_ARM), the robotic bird that holds a
  * Mystery Space: while its mode is 1 the elapsed
  * time grows by the frame time; at two seconds the mode becomes 2 and a sound
  * plays; before that the node's three basis vectors are the saved ones

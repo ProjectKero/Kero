@@ -35,8 +35,8 @@
 #include "game/DispatchActorHit.h"
 #include "game/ShapeRecord.h"
 #include "game/ActorTreeOps.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXStruct.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXStruct.h>
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
@@ -60,11 +60,11 @@ static inline void FadeGlowAlpha(GXColor *color, u8 maxAlpha, f32 fraction) {
  * @note Address: 0x800798E0
  * @note Size: 0x1C4
  *
- * Builds a UFO: `dome` gets code 0x28, `saucer` code 0x2C pointing back at
+ * Builds a UFO: `dome` gets ACTOR_CODE_UFO, `saucer` ACTOR_CODE_UFO_SAUCER pointing back at
  * the dome, and `model` is its animated creature. The
  * model is snapped to the ground, the UFO's home is worked out from it, a
- * sound emitter starts on the saucer and the UFO waits in state 0xB.
- * `beamActor`, if any, becomes its tractor beam (code 0x3D), coloured from its own
+ * sound emitter starts on the saucer and the UFO waits in UFO_STATE_RESET.
+ * `beamActor`, if any, becomes its tractor beam (ACTOR_CODE_UFO_BEAM), coloured from its own
  * texture slot. Returns `dome`.
  */
 Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
@@ -137,10 +137,10 @@ void ReleaseUfoPlayer(Actor *actor) {
  * @note Address: 0x800794F0
  * @note Size: 0x3CC
  *
- * Poses code 0x28's two swing nodes about `pos`. Most states shake the first
- * node by noise and tilt it from the same noise; state 5 swings it by a
+ * Poses ACTOR_CODE_UFO's two swing nodes about `pos`. Most states shake the first
+ * node by noise and tilt it from the same noise; UFO_STATE_RELEASE_DELAY swings it by a
  * jittered triangle wave and keeps the tilt it ends on in `tiltX` and
- * `tiltZ`; states 3, 4, 6 and 10 reuse that tilt. The second node follows
+ * `tiltZ`; UFO_STATE_BEAM_ON, UFO_STATE_PULL, UFO_STATE_LAUNCH and UFO_STATE_RESPAWN_WAIT reuse that tilt. The second node follows
  * the first, with the tilt turned about the vertical by `spin`, which
  * advances 1.05 radians a second and wraps at a full turn. `actor` is not
  * read.
@@ -442,13 +442,14 @@ static inline void TickUfoReset(Scene *scene, Actor *actor, UfoExtraData *extra)
  * @note Address: 0x80078E10
  * @note Size: 0x6E0
  *
- * Per-frame update of the UFO (code 0x28). In state 0 it waits until the
+ * Per-frame update of the UFO (ACTOR_CODE_UFO). In UFO_STATE_WAITING it waits until the
  * player is walking within two units of `home`, then takes hold of it
- * (event 0) and starts its alien's UFO_ALIEN_ANIM_STAND_CALL. When that has played (event 1) the
- * state steps on through 1-11 as animations end or `timer` runs out: it
- * pulls the held player to `target` (4), launches it at a random angle by
- * LaunchFrog (6), and goes back to waiting (10, 11). States 7-9
- * leave the swing as it is. Every frame PoseUfoSwing poses the two
+ * (UFO_EVENT_GRAB) and starts its alien's UFO_ALIEN_ANIM_STAND_CALL. When that has played (UFO_EVENT_GRABBED) the
+ * state steps on through UFO_STATE_GRAB_ANIM to UFO_STATE_RESET as animations
+ * end or `timer` runs out: it pulls the held player to `target`
+ * (UFO_STATE_PULL), launches it at a random angle by LaunchFrog
+ * (UFO_STATE_LAUNCH), and goes back to waiting (UFO_STATE_RESPAWN_WAIT,
+ * UFO_STATE_RESET). UFO_STATE_BLOWUP_START to UFO_STATE_BLOWN_UP leave the swing as it is. Every frame PoseUfoSwing poses the two
  * swing nodes, and the creature's animation advances.
  */
 void TickUfo(Scene *scene, Actor *actor) {
@@ -503,11 +504,11 @@ void TickUfo(Scene *scene, Actor *actor) {
  * @note Address: 0x80078C4C
  * @note Size: 0x1C4
  *
- * A frog touches the UFO (the dome, code 0x28, or the saucer, code 0x2C,
+ * A frog touches the UFO (the dome, ACTOR_CODE_UFO, or the saucer, ACTOR_CODE_UFO_SAUCER,
  * which points at the dome). The first touch rewinds the frog (snapshot 10)
  * and runs the UFO's UFO_EVENT_FIRST_TOUCH. After that, a frog that may land on it, while
  * the UFO is idle, blows it up: the alien plays UFO_ALIEN_ANIM_STAND_BAD, both parts are
- * hidden, the frog takes pose 8, the UFO's UFO_EVENT_BLOWN_UP runs, its sound emitter
+ * hidden, the frog takes MOVEMENT_POSE_CARRIED, the UFO's UFO_EVENT_BLOWN_UP runs, its sound emitter
  * and front effect are released and a sound plays. Returns whether it blew
  * up. For any other subtype the UFO is read from an unset local.
  */
@@ -579,12 +580,12 @@ void SetUfoFrontEffect(Actor *actor, s32 value) {
  * @note Address: 0x800788B4
  * @note Size: 0x38C
  *
- * Tick callback of a code 0x3D actor, a coloured glow round the child (+0x30)
+ * Tick callback of an ACTOR_CODE_UFO_BEAM actor, a coloured glow round the child (+0x30)
  * of the actor it follows. It is drawn at a fixed scale (1.5 by 1.0 by 1.5, the
  * middle one the fade-in or out fraction while it fades). Over half a second
- * it fades in (state 0, the alpha of both colours rising to `maxAlpha`), then
- * holds (1) until something sets state 2, which fades it out the same way and
- * hides the actor (flag 0x40, state 3). Its two spin angles turn all the
+ * it fades in (UFO_BEAM_FADE_IN, the alpha of both colours rising to `maxAlpha`), then
+ * holds (UFO_BEAM_HOLD) until something sets UFO_BEAM_FADE_OUT, which fades it out the
+ * same way and hides the actor (flag 0x40, UFO_BEAM_OVER). Its two spin angles turn all the
  * while, it is put on the child's position, and that child's own extra data, if
  * it has any, has its position moved to 2.7 units from the child away from the
  * camera.

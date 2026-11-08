@@ -8,7 +8,7 @@
 
 BOOL BindElevatorFace(Actor *node, void *item);
 
-/* Hit handler of an Elevator (code 0x3A); DispatchActorHit passes (target, mover,
+/* Hit handler of an Elevator (ACTOR_CODE_ELEVATOR); DispatchActorHit passes (target, mover,
  * moverPos) to every subtype's handler, this one ignores the position. */
 s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos);
 

@@ -11,7 +11,7 @@ typedef enum CraneArmMode {
     CRANE_ARM_MODE_STOPPED = 2  /* done turning */
 } CraneArmMode;
 
-/* Actor.extraData of a crane arm (code 0x32), the robotic bird that holds a
+/* Actor.extraData of a crane arm (ACTOR_CODE_CRANE_ARM), the robotic bird that holds a
  * Mystery Space. */
 typedef struct CraneArmExtraData {
     u8 pad00[0x20];

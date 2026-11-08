@@ -6,6 +6,7 @@
 #include "game/AnimationNodeState.h"
 #include "game/ParticleEmitter.h"
 #include "game/Scene.h"
+#include <dolphin/mtx.h>
 
 void *InitDirtClod(void *ctx, void *dustSource);
 

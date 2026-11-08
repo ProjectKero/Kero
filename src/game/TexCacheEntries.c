@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game/TexCacheEntries.h"
 #include "game/DrawItemList.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 
 /**
  * @note Address: 0x8012D658

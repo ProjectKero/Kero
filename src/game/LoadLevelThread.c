@@ -4,7 +4,7 @@
 #include "game/GameHeap.h"
 #include "game/LoadLevelThread.h"
 #include "game/GameState.h"
-#include "dolphin/os/OSThread.h"
+#include <dolphin/os/OSThread.h>
 #include <dolphin/os/OSFastCast.h>
 #include <stdio.h>
 #include "game/Actor.h"

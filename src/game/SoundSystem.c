@@ -13,7 +13,7 @@
 #include "doom/z_zone.h"
 #include "game/SongBank.h"
 #include "game/MusicStreamState.h"
-#include "dolphin/ai/InitAudioDmaQueue.h"
+#include <dolphin/ai/InitAudioDmaQueue.h>
 #include "game/macros.h"
 #include "game/ByteSwap.h"
 

@@ -41,7 +41,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
  * @note Address: 0x8008EA6C
  * @note Size: 0x108
  *
- * Makes `actor` a Launch Pad (code 0x3B) with the 0x20 flag, and fills its
+ * Makes `actor` a Launch Pad (ACTOR_CODE_LAUNCH_PAD) with the 0x20 flag, and fills its
  * extra data: `value` (+0x6C), zeroes (+0x68, +0x7C, +0x64), 7 at +0x65 and
  * the two angles in degrees (+0x84 `yaw`, +0x86 `pitch`, both s16). The
  * direction at +0x70 is the third world axis turned by the pitch about X
@@ -121,9 +121,10 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
  * @note Address: 0x8008E708
  * @note Size: 0x2B8
  *
- * The launch pad waiting step (state 0). When the level player is below the
- * launch pad, not in state 0x80, in an airborne pose (9 to 0x15) and within
- * `radius` of it on the ground, the launch pad takes it: event 0 runs (kept in
+ * The launch pad waiting step (LAUNCH_PAD_STATE_WAITING). When the level player is below the
+ * launch pad, not MODEL_REWOUND, in an airborne pose (MOVEMENT_POSE_LAUNCH_LOCKED
+ * to MOVEMENT_POSE_HOP_OUT_RISE) and within
+ * `radius` of it on the ground, the launch pad takes it: LAUNCH_PAD_EVENT_CATCH runs (kept in
  * `event`), each bubble's extra data is given its value, the player is held
  * (SetMovementPose 8, anim 4 at time 0x2D4), the aim is built from the
  * yaw and pitch, the player is put just under the launch pad along it, and the
@@ -229,15 +230,15 @@ static inline void AimLaunchPadHeld(LaunchPadExtraData *ctx, f32 *scale, PlainMt
  * @note Address: 0x8008E380
  * @note Size: 0x388
  *
- * The launch pad firing step (state 4). The time counts on. Once the aim is
- * done (flag 8) it waits 0.3f seconds and runs event 6. Until then
+ * The launch pad firing step (LAUNCH_PAD_STATE_AIM_AND_FIRE). The time counts on. Once the aim is
+ * done (flag 8) it waits 0.3f seconds and runs LAUNCH_PAD_EVENT_AIMED. Until then
  * the distance travelled grows from `dist` toward `range` as the held actor
  * is moved along `aim`; while it still has range to go the aim is turned (an
  * eased fraction of the yaw and the pitch, as a rotation about X then Y)
  * and the held actor basis follows it. When the range is covered the
  * held actor is launched along `aim` by LaunchFrogAlong with a speed and
  * angle worked out from the aim, its bubbles' launch angle is set from the
- * pitch, event 7 runs and the launch pad goes to state 5. Each bubble that is level
+ * pitch, LAUNCH_PAD_EVENT_FIRE runs and the launch pad goes to LAUNCH_PAD_STATE_LET_GO. Each bubble that is level
  * with the held actor and has a zero counter byte hits it (HitBonusBubble).
  * Returns 0.
  */
@@ -374,17 +375,19 @@ static inline void TickLaunchPadReset(Scene *scene, Actor *actor, LaunchPadExtra
  * @note Address: 0x8008DF74
  * @note Size: 0x40C
  *
- * Per-frame update of a Launch Pad (code 0x3B), which takes the frog and
- * fires it. The state byte picks the step. 0 waits for the player
- * (LaunchPadCatchPlayer). 1 closes the launch pad bubbles one after another at
- * 0.1f seconds apart (a sound and the bubble counter reset for the
- * first) and goes to 2 when all are done, waiting for the event started on
- * taking hold to finish first. 2 runs events 1 to 3 at three times, then event
- * 4 and a sound and goes to 3. 3 runs event 5, puts the held player on the
- * launch pad, plays a sound and goes to 4 (LaunchPadAimAndFire). 5 waits
- * 0.3f seconds, drops the player and goes to 6; 6 waits for the
- * player to be gone, runs event 8 and goes to 7; 7 resets the launch pad, sets the
- * bubbles flag 0x20000040 and goes back to 0.
+ * Per-frame update of a Launch Pad (ACTOR_CODE_LAUNCH_PAD), which takes the frog and
+ * fires it. The state picks the step. WAITING waits for the player
+ * (LaunchPadCatchPlayer). CLOSING closes the launch pad bubbles one after
+ * another at 0.1f seconds apart (a sound and the bubble counter reset for the
+ * first) and goes to SEQUENCE when all are done, waiting for the event
+ * started on taking hold to finish first. SEQUENCE runs
+ * LAUNCH_PAD_EVENT_SEQUENCE_1S to _3S at three times, then _SEQUENCE_END and
+ * a sound and goes to LOAD. LOAD runs LAUNCH_PAD_EVENT_LOAD, puts the held
+ * player on the launch pad, plays a sound and goes to AIM_AND_FIRE
+ * (LaunchPadAimAndFire). LET_GO waits 0.3f seconds, drops the player and goes
+ * to WAIT_PLAYER_GONE, which waits for the player to be gone, runs
+ * LAUNCH_PAD_EVENT_RESET and goes to RESET. RESET resets the launch pad, sets
+ * the bubbles flag 0x20000040 and goes back to WAITING.
  */
 void TickLaunchPad(Scene *scene, Actor *actor) {
     LaunchPadExtraData *ctx = actor->extraData;

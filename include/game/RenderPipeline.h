@@ -6,8 +6,8 @@
 #include "game/DrawItemList.h"
 #include "game/TexBindingCache.h"
 #include "game/RenderEngine.h"
-#include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include <dolphin/gx/GXEnum.h>
 
 struct TexBindingCache;
 

@@ -2,9 +2,9 @@
 #define GAME_SCENELIGHT_H
 
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include "game/RenderPipelineState.h"
 #include "game/SkyDome.h"
+#include <dolphin/gx/GXStruct.h>
 
 struct SceneView;
 

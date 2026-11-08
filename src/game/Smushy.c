@@ -26,6 +26,7 @@
 #include "game/MotionSweep.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
+#include "game/AnimationNodeState.h"
 
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 
@@ -33,7 +34,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
  * @note Address: 0x80042580
  * @note Size: 0x180
  *
- * Sets up a smushy gadget (actor code 8) on `actor`: marks it (flag 0x100000 set, 0x60000040
+ * Sets up a smushy gadget (ACTOR_CODE_SMUSHY) on `actor`: marks it (flag 0x100000 set, 0x60000040
  * cleared, low six bits of byte 0x1B cleared, FlagAncestorGroups with mask 4), gives it extra data with a child actor and the shape indices of the
  * six actors whose render slot ids `slotIds` lists, keeps `eventCode`, starts its
  * timers, and queues history entries on the child for the first, fifth and
@@ -106,7 +107,7 @@ void ResumeSmushy(Actor *actor) {
  * a random fraction of `spreadDir`, becomes the drop point of the player
  * walker, and the player is launched with `launchSpeed` and `launchAngle`
  * plus random fractions of their spreads. Then `grabbed` is cleared and
- * script event 6 runs.
+ * script SMUSHY_EVENT_THROWN runs.
  */
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     Actor *log = sub->log;
@@ -285,19 +286,19 @@ static inline void TickSmushyGoneWait(Scene *scene, Actor *actor, SmushyState *s
  * @note Address: 0x80041CD4
  * @note Size: 0x5BC
  *
- * Tick callback of a Smushy (actor code 8, Bottle Cap #33), which grabs the level player, plays
+ * Tick callback of a Smushy (ACTOR_CODE_SMUSHY, Bottle Cap #33), which grabs the level player, plays
  * a scripted sequence and throws it. While `busy` is set nothing runs.
- * By SmushyPhase: WAITING waits for a standing (pose 6) player within 3.0f
- * of the gadget on the ground and takes it (pose 8, `grabbed`, script event
+ * By SmushyPhase: WAITING waits for a standing (MOVEMENT_POSE_RESTING) player within 3.0f
+ * of the gadget on the ground and takes it (MOVEMENT_POSE_CARRIED, `grabbed`, script event
  * 1, GRAB). GRAB logs the squish sequence on the `log` actor and plays a
- * sound (event 2, SQUISH_1); SQUISH_1, SQUISH_2 and SQUISH_3 count the
+ * sound (SMUSHY_EVENT_SQUISH, SQUISH_1); SQUISH_1, SQUISH_2 and SQUISH_3 count the
  * timer down to 2.0f, 1.0f and 0.0f seconds, each ending with the next
  * script event; THROW throws the player (ThrowFrogFromSmushy, which goes
  * to RECOVER); RECOVER counts out its timer and logs the idle loop
  * (RELEASE_WAIT). RELEASE_WAIT waits for the player to be gone or away
- * (event 7, GONE_WAIT); AWAY and GONE_WAIT go back to WAITING once the
+ * (SMUSHY_EVENT_PLAYER_GONE, GONE_WAIT); AWAY and GONE_WAIT go back to WAITING once the
  * player is away or gone. Whenever `grabbed` is set the player is kept in
- * pose 8. Returns 0.
+ * MOVEMENT_POSE_CARRIED. Returns 0.
  */
 s32 TickSmushy(Scene *scene, Actor *actor) {
     SmushyExtraData *extra = actor->extraData;

@@ -28,7 +28,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/Vec3Math.h"
 #include "game/UnitAxes.h"
-#include "game/SceneLightResource.h"
 #include "game/SaveSlotState.h"
 #include "game/SetUnlockFlag.h"
 #include "game/TableSearch.h"
@@ -45,7 +44,6 @@
 #include "game/SaveScreen.h"
 #include "game/SelectScreenState.h"
 #include "game/SoundPlayback.h"
-#include "game/FrontEnd.h"
 #include "game/AssetTables.h"
 #include "game/WorldHub.h"
 #include "game/ComboScoreTable.h"
@@ -79,7 +77,7 @@
 #include "game/PsVec.h"
 #include "game/MathConstants.h"
 #include "game/FrogMovement.h"
-#include "dolphin/gx/GXStruct.h"
+#include <dolphin/gx/GXStruct.h>
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/DrawItemList.h"
 #include "game/LevelTransitionParams.h"
@@ -92,6 +90,42 @@
 #include "musyx/musyx.h"
 #include "game/SfxIds.h"
 #include "game/ItemId.h"
+#include "game/ParticleHeader.h"
+#include "game/GameSettings.h"
+
+/* A light in an event script's resource table (GetKeroResource), as
+ * OpAddSceneLight reads it into a LightDesc: three RGB colors (0-1), then
+ * the parameters of its type, packed. */
+typedef struct SceneLightResource {
+    u8 pad00[4];
+    s32 type;               /* 0x04: LIGHT_* */
+    f32 color[3];           /* 0x08: LightDesc.color */
+    f32 specular[3];        /* 0x14: specular color; when nonzero the light is specular */
+    f32 ambient[3];         /* 0x20: RGB added into the lit channels' ambient color (LightDesc flags bit 0) */
+    union {
+        struct {            /* LIGHT_POINT */
+            Vec pos;        /* 0x2C */
+            f32 range;      /* 0x38 */
+            f32 brightness; /* 0x3C: probably the brightness at `range`; nothing reads it */
+            f32 attnK[3];   /* 0x40 */
+            u32 flags;      /* 0x4C */
+        } point;
+        struct {            /* LIGHT_SPOT */
+            Vec pos;        /* 0x2C */
+            Vec dir;        /* 0x38 */
+            f32 range;      /* 0x44 */
+            f32 brightness; /* 0x48: as point.brightness */
+            f32 attnK[3];   /* 0x4C */
+            f32 spotAngle;  /* 0x58 */
+            f32 spotFalloff; /* 0x5C: probably how the cone fades out; nothing reads it */
+            u32 flags;      /* 0x60 */
+        } spot;
+        struct {            /* LIGHT_DIRECTIONAL */
+            Vec dir;        /* 0x2C */
+            u32 flags;      /* 0x38 */
+        } directional;
+    };
+} SceneLightResource;
 
 /* Per language, the results script's argument holding that language's
  * message, counted back from the end of its arguments. */
@@ -101,7 +135,6 @@ typedef struct {
     u16 high10 : 10;
     u16 low6 : 6;
 } PackedField1A;
-
 
 /* Player `index`'s CPU aim point. */
 static inline s32 GetCpuAimPoint(LevelData *level, s32 index) {
@@ -713,7 +746,7 @@ void OpGetActorSlot(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x800298F0
  * @note Size: 0x60
  *
- * If the parent of node stack[-1] is a branch (type 2), empties its bounds
+ * If the parent of node stack[-1] is a branch (ACTOR_TYPE_BRANCH), empties its bounds
  * and regrows them over its children (MergeAabbTreeRecursive).
  */
 void OpRefitParentBounds(KeroFiber *dest, s32 *stack) {
@@ -993,7 +1026,7 @@ void OpGetActorSubtype(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x80029550
  * @note Size: 0x68
  *
- * Allocates an animation node (actor type 8) from stack[-3], sets its kind to
+ * Allocates an animation node (ACTOR_TYPE_ANIMATION) from stack[-3], sets its kind to
  * stack[-2] and easing to stack[-1], and returns it (NULL on failure).
  */
 void OpAllocAnimationNode(KeroFiber *ctx, s32 *stack) {
@@ -4029,7 +4062,7 @@ void OpStartScriptCameraBeside(KeroFiber *record, s32 *stack) {
 
             SetSceneViewFollowTarget(newActor, obj2, 0.0f, 0.0f, 0.0f);
 
-            newActor->status = 0;
+            newActor->status = SCENE_VIEW_IDLE;
             SetSceneCameraLookAt(&newActor->camera, &newActor->camera.eye, &newActor->lookTarget, &g_unitAxes[1]);
         }
     }

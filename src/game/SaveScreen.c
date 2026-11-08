@@ -21,7 +21,6 @@
 #include "game/CardWorker.h"
 #include "game/SaveSlotState.h"
 #include "zlib/crc32.h"
-#include "game/FrontEnd.h"
 #include "game/main.h"
 #include "game/SoundPlayback.h"
 #include "game/Scene.h"
@@ -42,8 +41,7 @@
 #include "game/StreamBuffer.h"
 #include "game/LoadLevelThread.h"
 #include "game/ResourceSlotTable.h"
-#include "dolphin/card.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/card.h>
 #include "game/KeroVM.h"
 #include "musyx/musyx.h"
 #include "game/VertexFormats.h"

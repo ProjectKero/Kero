@@ -20,7 +20,6 @@
 #include "game/AnimationNodeOps.h"
 #include "game/EasingAndBasis.h"
 #include "game/FrogMovement.h"
-#include "game/GadgetPlayerRange.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/NormalizeVec2InPlace.h"
@@ -28,7 +27,6 @@
 #include "game/ShapeSkinning.h"
 #include "game/Scene.h"
 #include "game/UnitAxes.h"
-#include "game/GadgetEventLogReplay.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/CameraMatrices.h"
@@ -46,6 +44,48 @@
 #include "game/TimedEventLogSet.h"
 #include "game/MathConstants.h"
 #include "game/ModelAnim.h"
+#include "game/CarryExtraData.h"
+
+/* Whether the level's player can grab `actor`: allowed by the level flags, a
+ * kind-6 carriable and within range on the ground plane. */
+static inline BOOL IsPlayerInGadgetRange(Actor *player, Actor *actor) {
+    CarriedExtraData *playerExtra;
+    f32 dx;
+    f32 dz;
+
+    if (player != NULL) {
+        if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
+            return FALSE;
+        }
+        playerExtra = (CarriedExtraData *) player->extraData;
+        if (playerExtra->flags & 0x80) {
+            return FALSE;
+        }
+        if (playerExtra->kind == 6) {
+            dx = player->pos.x;
+            dz = player->pos.z;
+            dx -= actor->pos.x;
+            dz -= actor->pos.z;
+            dx *= dx;
+            dx += dz * dz;
+            if (dx <= 4.0f) {
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
+/* Plays back the entries of one of the timed event logs onto the actor that
+ * records them (the gadget's child). */
+static inline void ReplayTimedEventLog(BubbleGhostExtraData *extra, Actor **ids, f32 *values, u8 *count) {
+    s32 i;
+
+    ResetAnimationPlayback(extra->child);
+    for (i = 0; i < *count; i++) {
+        AppendAnimationFrame(extra->child, ids[i]->shapeIndex, values[i], 0);
+    }
+}
 
 TimedEventLogSet g_timedEventLogSet;
 StepTracker g_timedEventLog;
@@ -130,7 +170,7 @@ s16 kBubbleGhostPointTable[2][4] = {
     { 200, 150, 100, 70 },
 };
 
-/* Starts the ghost's hop to its bubble (state 2): the bubble is hidden,
+/* Starts the ghost's hop to its bubble (BUBBLE_GHOST_STATE_HOP_FADE_OUT): the bubble is hidden,
  * the ghost's own effect fades out and the bubble's fades in. */
 static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
     extra->state = BUBBLE_GHOST_STATE_HOP_FADE_OUT;
@@ -163,7 +203,7 @@ static inline BOOL IsAnyFrogNearGhost(Actor *actor) {
  * @note Address: 0x80060BEC
  * @note Size: 0x1FC
  *
- * Sets up `actor` with extra data code 0x20 with the bonus bubble `bubble` that replaces it:
+ * Sets up `actor` with extra data ACTOR_CODE_BUBBLE_GHOST with the bonus bubble `bubble` that replaces it:
  * a child actor, the actor's position as its home, the bubble and the
  * point tier (row 0 of kBubbleGhostPointTable, given to the bubble), two effect
  * actors (one for the ghost, one for the bubble, configured with the timed log's
@@ -268,14 +308,15 @@ void SetBubbleGhostLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 x, f32 
  * @note Size: 0x25C
  *
  * Tick of a ghost and its bonus bubble (see InitBubbleGhost). Its timer
- * (extra data +0x20) counts up, and by its state byte (+0x26) it moves on
- * when the timer reaches the timed log's vec.z (states 2 and 3) or vec.x
- * (state 1): 2 goes to 1; 1 fades the first effect out, hides the actor,
- * starts the second effect fading in with OnBubbleGhostBubbleEffectFaded as its callback,
- * shows the bubble and plays a sound, going to 3; 3 goes to 0 and returns
- * 1. Otherwise, when the level's player is close on the ground plane (and
+ * counts up, and by its state it moves on when the timer reaches the timed
+ * log's vec.z (BUBBLE_GHOST_STATE_HOP_FADE_OUT and BUBBLE_GHOST_STATE_HOP_FADE_IN)
+ * or vec.x (BUBBLE_GHOST_STATE_HOP_HIDDEN): HOP_FADE_OUT goes to HOP_HIDDEN;
+ * HOP_HIDDEN fades the first effect out, hides the actor, starts the second
+ * effect fading in with OnBubbleGhostBubbleEffectFaded as its callback, shows
+ * the bubble and plays a sound, going to HOP_FADE_IN; HOP_FADE_IN goes to
+ * IDLE and returns 1. Otherwise, when the level's player is close on the ground plane (and
  * the level allows it, flags 0x820 clear, with a kind-6 carriable), both
- * effects are configured and faded in, state 8 is entered and 1 returned.
+ * effects are configured and faded in, BUBBLE_GHOST_STATE_WAIT_PLAYER_AWAY is entered and 1 returned.
  * Returns 0 otherwise.
  */
 s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
@@ -329,7 +370,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
  * @note Address: 0x80060490
  * @note Size: 0x478
  *
- * State 5 of a code 0x20 gadget: the carried player is turned round the gadget
+ * BUBBLE_GHOST_STATE_SPIN of an ACTOR_CODE_BUBBLE_GHOST gadget: the carried player is turned round the gadget
  * about `spinAxis` (a growing angle, `liftY` above it) while the timer runs.
  * When the timer reaches the timed log's third time the player is let go from
  * the gadget's bubble: with the tracker running (flag 2) the log is only
@@ -337,7 +378,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
  * along the unit Z axis turned about the vertical by the launch yaw and a
  * random amount, at the larger of the minimum speed and the speed that
  * reaches the gadget's range, plus a random part of the spread. The events and
- * logs of the throw are run, the sound emitter released and state 6 entered
+ * logs of the throw are run, the sound emitter released and BUBBLE_GHOST_STATE_SPIN_END entered
  * (returning 1). Returns 0 while it is still spinning.
  */
 s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
@@ -441,8 +482,8 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
  * Given `actor`'s extra data (`tr`): calls
  * SetFadeAnimationTarget(tr->effectA, actor, 2, 1.0f), then
  * StartFadeAnimation on the same effect, then plays SFX_BUBBLE_GHOST_SPIN_END at `actor`.
- * Increments `pointColumn` and sets `state` to 8 while it is still < 4,
- * else 9. Called by OpTriggerBubbleGhostEffect.
+ * Increments `pointColumn` and sets `state` to BUBBLE_GHOST_STATE_WAIT_PLAYER_AWAY while it is still < 4,
+ * else BUBBLE_GHOST_STATE_DONE. Called by OpTriggerBubbleGhostEffect.
  */
 void TriggerBubbleGhostEffect(Actor *actor) {
     BubbleGhostExtraData *tr = actor->extraData;
@@ -476,7 +517,7 @@ s32 OnBubbleGhostBubbleEffectFaded(AnimationFade *fade) {
     return 0;
 }
 
-/* TickBubbleGhost's state 0: waits for the level's player to come in range and takes hold of it. */
+/* TickBubbleGhost's BUBBLE_GHOST_STATE_IDLE: waits for the level's player to come in range and takes hold of it. */
 static inline s32 TickBubbleGhostIdle(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
     Actor *player;
 
@@ -503,7 +544,7 @@ static inline s32 TickBubbleGhostIdle(Scene *scene, Actor *actor, BubbleGhostExt
     return 0;
 }
 
-/* TickBubbleGhost's state 8: waits for every frog and the level's player to leave. */
+/* TickBubbleGhost's BUBBLE_GHOST_STATE_WAIT_PLAYER_AWAY: waits for every frog and the level's player to leave. */
 static inline s32 TickBubbleGhostWaitPlayerAway(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
     BOOL near = IsAnyFrogNearGhost(actor);
 
@@ -517,7 +558,7 @@ static inline s32 TickBubbleGhostWaitPlayerAway(Scene *scene, Actor *actor, Bubb
     return 0;
 }
 
-/* TickBubbleGhost's state 4: eases the player up above the gadget, then starts the spin. */
+/* TickBubbleGhost's BUBBLE_GHOST_STATE_LIFT: eases the player up above the gadget, then starts the spin. */
 static inline s32 TickBubbleGhostLift(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
     extra->timer += scene->frameDt;
     if (extra->timer >= g_timedEventLogSet.sums[1]) {
@@ -543,7 +584,7 @@ static inline s32 TickBubbleGhostLift(Scene *scene, Actor *actor, BubbleGhostExt
     return 0;
 }
 
-/* TickBubbleGhost's state 6: waits one of the logs' times. */
+/* TickBubbleGhost's BUBBLE_GHOST_STATE_SPIN_END: waits one of the logs' times. */
 static inline s32 TickBubbleGhostSpinEnd(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
     extra->timer += scene->frameDt;
     if (extra->timer >= g_timedEventLogSet.sums[3]) {
@@ -553,7 +594,7 @@ static inline s32 TickBubbleGhostSpinEnd(Scene *scene, Actor *actor, BubbleGhost
     return 0;
 }
 
-/* TickBubbleGhost's state 7: waits out the cooldown and puts the gadgets back to rest. */
+/* TickBubbleGhost's BUBBLE_GHOST_STATE_COOLDOWN: waits out the cooldown and puts the gadgets back to rest. */
 static inline s32 TickBubbleGhostCooldown(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
     if (extra->cooldown > 0.0f) {
         extra->cooldown = extra->cooldown - scene->frameDt;
@@ -580,7 +621,7 @@ static inline s32 TickBubbleGhostCooldown(Scene *scene, Actor *actor, BubbleGhos
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
  *
- * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), with its bonus bubble (InitBubbleGhost): it turns to
+ * Tick of a Bubble Ghost (ACTOR_CODE_BUBBLE_GHOST, Bottle Cap #32), with its bonus bubble (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
  * 0: it waits (the level's player in range of it, TickBubbleGhostPairState's
  * test, takes hold of it); 1-3 are TickBubbleGhostPairState's. 4: the player is
@@ -589,7 +630,7 @@ static inline s32 TickBubbleGhostCooldown(Scene *scene, Actor *actor, BubbleGhos
  * bubble. 6 waits one of the logs' times, 7 waits out the cooldown and
  * puts the gadgets back to rest, and 8 waits for the player to leave.
  *
- * State 8's loop indexes `g_levelData->playerStates[i]`, which walks
+ * BUBBLE_GHOST_STATE_WAIT_PLAYER_AWAY's loop indexes `g_levelData->playerStates[i]`, which walks
  * g_levelData itself (fields at +0x16/+0x24).
  */
 void TickBubbleGhost(Scene *scene, Actor *actor) {

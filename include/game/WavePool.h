@@ -2,11 +2,10 @@
 #define GAME_WAVEPOOL_H
 
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
-#include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/AlignedVec4.h"
 #include "game/NoisePool.h"
+#include <dolphin/gx/GXStruct.h>
 
 /* WavePool.flags */
 #define WAVE_POOL_FLAG_BUILT 0x180 /* the pool has been built */

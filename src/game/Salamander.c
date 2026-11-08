@@ -27,7 +27,6 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/Scene.h"
 #include "game/KeroVM.h"
-#include "game/SteerHeading.h"
 #include "game/ActorTreeOps.h"
 #include "game/MotionSweep.h"
 #include "game/fabsf.h"
@@ -35,6 +34,36 @@
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
 #include "game/ModelAnim.h"
+#include "game/UnitAxes.h"
+
+/* Puts in `heading` the direction `actor` faces turned toward the unit
+ * direction `want`: kSteerRate times the difference, over `dt` seconds. */
+static inline void SteerHeadingToward(Vec *heading, Actor *actor, Vec *want, f32 dt) {
+    Vec delta;
+    f32 turn;
+
+    SubVec(&delta, want, &actor->rot[2]);
+    turn = kSteerRate * NormalizeVec3(&delta);
+    if (fabsf(turn) <= 1e-07f) {
+        heading->x = actor->rot[2].x;
+        heading->y = actor->rot[2].y;
+        heading->z = actor->rot[2].z;
+        NormalizeVec3(heading);
+    } else {
+        ScaleAddVec(heading, &delta, turn * dt, &actor->rot[2]);
+        NormalizeVec3(heading);
+    }
+}
+
+/* Faces the basis `rot` (an actor's rot) along `heading` and rebuilds the rest
+ * of it around the world up axis. */
+static inline void FaceBasisAlong(Vec *rot, Vec *heading) {
+    NormalizeVec3Into(&rot[2], heading);
+    CrossVec(&g_unitAxes[1], &rot[2], &rot[0]);
+    NormalizeVec3(&rot[0]);
+    CrossVec(&rot[2], &rot[0], &rot[1]);
+    NormalizeVec3(&rot[1]);
+}
 
 /* The attach points a held rider is carried between. */
 u16 kRiderAttachPoints[2] = {0, 1};
@@ -161,8 +190,8 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
  *
  * SALAMANDER_STATE_CARRY of ACTOR_CODE_SALAMANDER: the creature faces the rider until
  * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
- * players are frozen with flag 0x40, the rider's animation reset, events 3 and
- * 0xB run and a sound plays). Once carrying it turns toward `target`, before
+ * players are frozen with flag 0x40, the rider's animation reset, SALAMANDER_EVENT_PICK_UP and
+ * SALAMANDER_EVENT_SPLASH run and a sound plays). Once carrying it turns toward `target`, before
  * that toward the rider. Walks on by its root motion and, when its animation
  * has come to 2, ends the carry: SALAMANDER_STATE_WALK and the sound of its steps. Returns 1
  * when it ended.
@@ -211,11 +240,11 @@ inline struct Actor *LevelItemIcon(LevelData *level)
  * SALAMANDER_STATE_PUT_DOWN of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
  * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
  * ends the state (SALAMANDER_STATE_FINISH, cleared value at +0x4C). At tick 0x1D7 of the
- * creature's timer it runs the creature's event 0xB and plays a sound
+ * creature's timer it runs the creature's SALAMANDER_EVENT_SPLASH and plays a sound
  * (once). At tick 0x2FC, if it is carrying an actor (flag 2), it gives that
  * actor the creature's basis, keeps the creature's drop point, hands the
  * level's two actors their flag (0x40 cleared), lets go of it, runs the
- * creature's event 9 and plays another sound. Returns 0.
+ * creature's SALAMANDER_EVENT_THROW and plays another sound. Returns 0.
  */
 static s32 StepSalamanderPutDown(Scene *scene, Actor *actor, SalamanderExtraData *state)
 {
@@ -428,7 +457,7 @@ static inline f32 XZDistanceBetween(Vec *a, Vec *b) {
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
  *
- * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
+ * The tick of a Salamander (ACTOR_CODE_SALAMANDER, Bottle Cap #24), the controller of a creature that picks the
  * player up. WAITING waits for the player to come within 1.2 units in front
  * of it while it swims (MOVEMENT_POSE_SPLASH_DOWN or SWIM) and takes it: the creature goes
  * to TURN when the player is facing the way it faces, and otherwise straight
@@ -574,7 +603,7 @@ static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *r
  * @note Address: 0x8008CAB0
  * @note Size: 0x6C
  *
- * Makes `node` a water splash (code 0x40), hidden until StartWaterSplash,
+ * Makes `node` a water splash (ACTOR_CODE_WATER_SPLASH), hidden until StartWaterSplash,
  * drawn as kind 2, with a child actor to play its frames. Returns `node`.
  */
 Actor *InitWaterSplash(Actor *node) {

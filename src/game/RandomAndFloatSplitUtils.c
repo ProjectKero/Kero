@@ -3,7 +3,6 @@
 
 #include "game/RandomAndFloatSplitUtils.h"
 
-#include "game/AsmQualifier.h"
 
 #define MT_N 624
 #define MT_M 397
@@ -199,7 +198,7 @@ f32 MTRandomFloat(void) {
  */
 void ScaleVec4(register f32 *dest, register f32 *src, register f32 scale) {
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         psq_l  f0, 0(src), 0, 0
         psq_l  f1, 8(src), 0, 0
         ps_muls0 f0, f0, scale

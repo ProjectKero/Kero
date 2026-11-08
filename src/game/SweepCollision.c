@@ -2,9 +2,17 @@
 #include <float.h>
 #include <stddef.h>
 
-#include "game/BoxPlane.h"
 #include "game/ModelKeyLookup.h"
 #include "game/SkinnedMeshEntry.h"
+
+/* One face of a node's local bounding box: a unit axis normal and the signed
+ * distance term, `dot(normal, p) + dist`. Kept 16-byte aligned, which puts
+ * g_nodeInsidePlanes on a 16-byte boundary after the 8 bytes of padding that
+ * start this unit's .data. */
+typedef struct BoxPlane {
+    Vec normal;
+    f32 dist;
+} BoxPlane __attribute__((aligned(16)));
 
 /* The sweep and collision tests' float constants. */
 static const f32 kCollisionNegFltMax = -FLT_MAX;
@@ -21,7 +29,6 @@ static const f32 kSweepMaxStepUp = 0.4f; /* the highest ledge a sweep steps up o
 static const f32 kSteppableQueryPadY = 100.0f; /* extra Y padding of the steppable-node query */
 static const f32 kCollisionQueryPad = 1.5f;
 
-#include "game/AsmQualifier.h"
 #include <dolphin/mtx.h>
 
 #include "game/Mtx44.h"
@@ -38,7 +45,6 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/FastSqrt.h"
 #include "game/ShapeTable.h"
 #include "game/ModelExtraData.h"
-#include "game/CapPlane.h"
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
@@ -48,6 +54,27 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/ShapeRecord.h"
 #include "game/PSMathAsm.h" // IWYU pragma: keep
 #include "game/ActorShape.h"
+
+/* Where the segment `delta` from `start` crosses `plane`, if it does so
+ * heading into the plane's front face. */
+static inline s32 CrossesPlane(Plane *plane, Vec *delta, Vec *start, Vec *hit) {
+    f32 denom;
+    f32 t;
+
+    denom = DotVec(delta, &plane->normal);
+    if (fabsf(denom) < kSegmentIntersectEpsilon) {
+        return 0;
+    }
+    if (denom > kSegmentIntersectZero) {
+        return 0;
+    }
+    t = -(plane->d + DotVec(start, &plane->normal)) / denom;
+    if (t <= kSegmentIntersectZero || t >= kSegmentIntersectOne) {
+        return 0;
+    }
+    ScaleAddVec(hit, delta, t, start);
+    return 1;
+}
 
 /* The skinned vertices BlendVertexSkinningWeights writes. */
 Vec g_skinnedVertices[0x100];
@@ -74,6 +101,10 @@ typedef struct {
     u8 v0, v1, v2, v3;
 } FaceIdx;
 
+/* The six faces in the order +X, -Z, -X, +Z, -Y, +Y with inward normals: the
+ * distance of a point is positive inside the box. Shared scratch: each user
+ * patches the `dist` terms from a node's extents before testing (see
+ * TestNodeBoxVsCorners). */
 BoxPlane g_nodeInsidePlanes[6] = {
     {{1.0f, 0.0f, 0.0f}, 0.0f},
     {{0.0f, 0.0f, -1.0f}, 0.0f},
@@ -101,6 +132,9 @@ Plane g_clipBoxSidePlanes[4] = {
     {{1.0f, 0.0f, 0.0f}, 0.0f},
 };
 
+/* The six faces in the order -X, +Z, +X, -Z, +Y, -Y with outward normals: the
+ * distance of a point is positive outside the box. Shared scratch like
+ * g_nodeInsidePlanes (ClipSegmentAgainstAabbPlanes). */
 BoxPlane g_nodeOutsidePlanes[6] = {
     {{-1.0f, 0.0f, 0.0f}, 0.0f},
     {{0.0f, 0.0f, 1.0f}, 0.0f},
@@ -413,7 +447,7 @@ BOOL IsActorCollisionEnabled(Actor *node) {
  *
  * Collects every enabled node at or below the sibling chain `node` whose
  * flags share a bit with `mask` (0 = any) and whose bounds overlap the box.
- * Branches (tree state 2) contribute their matching descendants, leaves
+ * Branches (ACTOR_TYPE_BRANCH) contribute their matching descendants, leaves
  * themselves (with ACTOR_FLAG_HIT_MARK cleared). Returns the result
  * list, linked through listNext.
  */
@@ -1258,7 +1292,7 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
 
     {
         ps_0 = kSegmentIntersectEpsilon;
-        ASM {
+        asm {
             psq_l    ps_4, 0(delta), 0, 0
             psq_l    ps_3, 0(plane), 0, 0
             psq_l    ps_1, 8(delta), 1, 0
@@ -1277,7 +1311,7 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
 
     {
         ps_1 = kSegmentIntersectZero;
-        ASM {
+        asm {
             fcmpo    cr0, ps_4, ps_1
             ble      pass_upper_bound
             li       r3, 0
@@ -1300,7 +1334,7 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
 
     {
         ps_0 = kSegmentIntersectOne;
-        ASM {
+        asm {
             fcmpo    cr0, ps_7, ps_0
             cror     2, 1, 2
             bne      have_ratio
@@ -2199,7 +2233,7 @@ static void ApplyPushXZ(register void *point, register void *delta, register f32
     register f32 cxy;
     register f32 cz;
 
-    ASM {
+    asm {
         psq_l    dxy, 0(delta), 0, 0
         psq_l    cxy, 0(candXZ), 0, 0
         psq_l    dz, 8(delta), 1, 0
@@ -2230,7 +2264,7 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
     register f32 az;
     register f32 bz;
 
-    ASM {
+    asm {
         psq_l    axy, 0(a), 0, 0
         psq_l    bxy, 0(b), 0, 0
         psq_l    az, 8(a), 1, 0

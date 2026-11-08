@@ -1,7 +1,6 @@
 #ifndef _GAME_SETACTORROTFROMMTXCOLUMNS
 #define _GAME_SETACTORROTFROMMTXCOLUMNS
 
-#include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 

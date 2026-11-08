@@ -1,8 +1,6 @@
 #ifndef GAME_CHARACTER_H
 #define GAME_CHARACTER_H
 
-#include <dolphin/types.h>
-
 /* A playable character, as indexed by g_characterModelParts, which lists the
  * one to three model files ("a_<code>.msf") spawned for it; the first is the
  * primary actor. Most opponents are fought twice, with a slightly different

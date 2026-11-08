@@ -87,12 +87,13 @@
 #include "game/TinyTeeExtraData.h"
 #include "game/UfoBeamExtraData.h"
 #include "game/UfoExtraData.h"
+#include <dolphin/mtx.h>
 
 /**
  * @note Address: 0x8003E6B8
  * @note Size: 0x244
  *
- * Makes `ctx` an actor of the given code (type 12, subtype `code`) and
+ * Makes `ctx` an actor of the given code (ACTOR_TYPE_ANIM_BLEND, subtype `code`) and
  * allocates its extra data; a new bonus bubble is also filled in. Each
  * case's size is its extra data struct. An unlisted code leaves `size`
  * unset; the game then allocates `code` bytes.

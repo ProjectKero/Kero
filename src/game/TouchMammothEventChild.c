@@ -4,6 +4,7 @@
 #include "game/Actor.h"
 #include "game/TouchMammothEventChild.h"
 #include "game/MammothEvent.h"
+#include <dolphin/mtx.h>
 
 /**
  * @note Address: 0x8003E3D4

@@ -3,10 +3,10 @@
 
 #include <dolphin/types.h>
 #include <dolphin/card.h>
-#include <dolphin/os.h>
 #include "game/SaveSlotSelectState.h"
 
 #include "game/CardWorkerState.h"
+#include <dolphin/os/OSThread.h>
 
 s32 StopCardWorkerThread(s32 channel);
 

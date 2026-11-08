@@ -6,9 +6,9 @@
 #include "game/RenderPipeline.h"
 #include "game/ResourceSlotTable.h"
 #include "game/FontAtlas.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/VertexFormats.h"
 #include "game/RenderPipelineState.h"
 #include "game/TextureCacheEntry.h"

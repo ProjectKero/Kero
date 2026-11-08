@@ -34,9 +34,9 @@ static void NoStateUpdateHandler(s32 elapsedTicks) {}
 #define NO_STATE_UPDATE_HANDLER (GameStateUpdateFunc) NoStateHandler
 #endif
 #include "game/GameBoot.h"
-#include "dolphin/os/OSReset.h"
-#include "dolphin/os/OSResetSW.h"
-#include "dolphin/vi/vifuncs.h"
+#include <dolphin/os/OSReset.h>
+#include <dolphin/os/OSResetSW.h>
+#include <dolphin/vi/vifuncs.h>
 #include "game/LevelTransitionParams.h"
 #include "game/VibrationWaveformChannel.h"
 #include "musyx/musyx.h"

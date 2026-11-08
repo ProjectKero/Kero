@@ -15,12 +15,13 @@
 #include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 #include "game/SweepCollision.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/DrawItemList.h"
 #include "game/ModelKeyLookup.h"
 #include "game/ShapeRecord.h"
 #include "game/WorldHubState.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
 
 /*
  * Posed render slots (Sluggy in the world hub): the current pose picks its

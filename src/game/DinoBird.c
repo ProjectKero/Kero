@@ -1,7 +1,6 @@
 #include <dolphin/mtx.h>
 
 #include "game/Actor.h"
-#include "game/CameraPathExtra.h"
 #include "game/CatmullRomSpline.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
@@ -32,9 +31,26 @@
 #include "game/macros.h"
 #include "game/SfxIds.h"
 #include "game/ModelAnim.h"
+#include <dolphin/types.h>
+
+struct Actor;
+
+/* The extra data of the actor a path camera (SCENE_VIEW_PATH_FOLLOW) follows
+ * along: a looping Catmull-Rom path through `points`, with the time each
+ * segment ends at in `keyTimes`. Only the fields the camera reads are named. */
+typedef struct CameraPathExtra {
+    u8 pad00[0x1C];
+    struct Actor *lookAt;    /* +0x1C: what the camera looks at */
+    u8 pad20[2];
+    u8 count;                /* +0x22: number of points */
+    s8 segment;              /* +0x23: segment it is on; negative when it is not on the path yet */
+    u8 pad24[8];
+    Vec points[12];          /* +0x2C: `count + 1` of them, the first repeated at the end */
+    f32 keyTimes[60];        /* +0xBC: when each segment ends; the last is the loop time */
+    f32 time;                /* +0x1AC */
+} CameraPathExtra;
 
 u16 g_actorCode0DAttachPoints[3] = {0, 1, 2};
-
 
 static s32 CatchLevelPlayer(DinoBirdExtraData *self);
 
@@ -96,7 +112,7 @@ DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b
  * @note Size: 0x1A4
  *
  * Makes a coded actor for `source` (flagging `source` 0x08000000) with extra
- * data code 0xD: a polyline that starts with two points, remembering `target`
+ * data ACTOR_CODE_DINO_BIRD: a polyline that starts with two points, remembering `target`
  * and `source`. Returns the actor. The points are added by AppendPoint,
  * which leaves their coordinates unset.
  */
@@ -269,14 +285,14 @@ static inline f32 GetCarrierSplineBParam(DinoBirdExtraData *ctx) {
  * @note Size: 0x5AC
  *
  * The Dino-Bird's catching state. It waits for the level player,
- * standing (pose 6) and not in state 0x80, with a rise of at least 0.03f
+ * standing (MOVEMENT_POSE_RESTING) and not MODEL_REWOUND, with a rise of at least 0.03f
  * in its field 0x10, to come within 4.0f (squared flat distance) of the
  * anchor actor: the player is then taken as the rider and its position becomes
  * the home position. On a catch the spline time is rewound to the first knot,
- * the rider gets movement event 8, the carrier is turned to face the rider's
+ * the rider goes to MOVEMENT_POSE_CARRIED, the carrier is turned to face the rider's
  * second control point (the flat direction from the rider to it) and given
  * its basis, the second control point is moved to the home position plus
- * the point turned by `pointMtx`, event 1 and a sound run, and one of the
+ * the point turned by `pointMtx`, DINO_BIRD_EVENT_CATCH and a sound run, and one of the
  * three `lastSegmentChoices` is picked at random as `lastSegment`; the state
  * becomes 1. Without a catch the rider is dropped, the sound timer counts to
  * 10.0f for a repeating sound, the carrier is marked and the owner
@@ -373,10 +389,10 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
  *
  * The Dino-Bird's waiting state. Once the owner's timer passes 0x834
  * ticks it starts carrying the rider (flag 2): the rider's FROG_ANIM_AWAY, a
- * sound whose voice is kept in `voice`, and event 2. When the owner sets
+ * sound whose voice is kept in `voice`, and DINO_BIRD_EVENT_TAKE_OFF. When the owner sets
  * 0x80000000 it hands back the flag and rewinds the spline to its start (the
  * first two control points become the home position and the carrier's own),
- * runs event 0xB and ends in state 3 with the owner's animSpeed at 1.1f.
+ * runs DINO_BIRD_EVENT_RIDE and ends in DINO_BIRD_STATE_RIDE with the owner's animSpeed at 1.1f.
  * Until then, if the owner's root moved vertically this frame (rootDelta.y at
  * least 1e-07f in size), the carrier is held at the home position plus the
  * owner's root position turned by `pointMtx`; a carried rider is put on the
@@ -450,7 +466,7 @@ static inline f32 GetCarrierSplineAParam(DinoBirdExtraData *ctx) {
  * the course has a hazard event slot, it counts 2.0f seconds at a time
  * toward that event (run with the value 4). Past the segment after which the
  * ride is over (`lastSegment`) it switches the carrier to DINO_BIRD_ANIM_HOLD_FLY_FREE, sets
- * the owner's animSpeed to 1.0f and ends in state 5. Otherwise the spline time is
+ * the owner's animSpeed to 1.0f and ends in DINO_BIRD_STATE_FINISH_ANIM. Otherwise the spline time is
  * turned into a position as in UpdateDinoBirdState, the carrier is moved
  * there and turned along the move, and the rider (flag 2) is put on the
  * carrier's attach points. Returns 0.
@@ -518,7 +534,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
  *
  * A state handler (returns 1 when the state is over) of a gadget that carries
  * an actor along a looping spline. It advances the spline time; when the
- * owner sets 0x80000000 it hands back the flag and ends in state 6. Once the
+ * owner sets 0x80000000 it hands back the flag and ends in DINO_BIRD_STATE_RETURN. Once the
  * owner's timer passes 0x28A ticks it launches the rider (flag 2) at a speed
  * spread randomly either side of 2.0f, keys the voice off and plays a
  * sound. While still carrying, the rider is put on the gadget's attach points
@@ -587,7 +603,7 @@ s32 UpdateDinoBirdState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, Mod
     return 0;
 }
 
-/* State 6: moves the carrier back along the spline, letting the rider go at the start. */
+/* DINO_BIRD_STATE_RETURN: moves the carrier back along the spline, letting the rider go at the start. */
 static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec *spline) {
     f32 t;
     s32 wrapped;
@@ -631,16 +647,18 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
  * @note Address: 0x8004869C
  * @note Size: 0x454
  *
- * Tick callback of a Dino-Bird (actor code 0x0D, Bottle Cap #22), which carries an actor along a
+ * Tick callback of a Dino-Bird (ACTOR_CODE_DINO_BIRD, Bottle Cap #22), which carries an actor along a
  * looping spline; its extra data is the DinoBirdExtraData the state
  * handlers below work on. The carrier actor's animation clock is advanced
- * first. The state byte picks the handler: 0 UpdateDinoBirdCatchState;
- * 1 sets 0x50000000 on the carrier's owner flags, switches it to DINO_BIRD_ANIM_AC
- * and goes to 2; 2 UpdateDinoBirdWaitState, then (if that ends its state) 3
- * UpdateDinoBirdRideState, then (if that ends) 5 UpdateDinoBirdState;
- * 6 moves the carrier back along the spline (two control points short of the
- * end), and on reaching the start lets go of the rider, resets the spline,
- * switches back to DINO_BIRD_ANIM_FLY, runs event 0xA and goes to 0. While it holds a
+ * first. The state picks the handler: DINO_BIRD_STATE_CATCH runs
+ * UpdateDinoBirdCatchState; HOOK sets 0x50000000 on the carrier's owner
+ * flags, switches it to DINO_BIRD_ANIM_AC and goes to WAIT; WAIT runs
+ * UpdateDinoBirdWaitState, then (if that ends its state) RIDE runs
+ * UpdateDinoBirdRideState, then (if that ends) FINISH_ANIM runs
+ * UpdateDinoBirdState; RETURN moves the carrier back along the spline (two
+ * control points short of the end), and on reaching the start lets go of the
+ * rider, resets the spline, switches back to DINO_BIRD_ANIM_FLY, runs
+ * DINO_BIRD_EVENT_RESET and goes to CATCH. While it holds a
  * rider, each of its `parts` that is closer to the rider than 0.5f
  * plus its own scaled radius hits it (HitBonusBubble). The carrier's position is
  * kept as `prevPos`.
@@ -697,7 +715,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
     ctx->prevPos.z = ctx->carrier->pos.z;
 }
 
-/* Takes the level player as the rider if it is standing (pose 6), not in state 0x80 and
+/* Takes the level player as the rider if it is standing (MOVEMENT_POSE_RESTING), not MODEL_REWOUND and
  * rising enough, and close enough to the anchor: its position becomes the home position.
  * A player that is not there at all clears the rider; one that is there but not catchable
  * leaves it. */

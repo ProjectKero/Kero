@@ -2,9 +2,7 @@
 #define GAME_MAIN_H
 
 #include <dolphin/types.h>
-#include <dolphin/os.h>
 #include "game/DvdDriveStatusThread.h"
-#include <dolphin/mtx.h>
 
 void PollForResetOrDiscError(s32 dvdState);
 

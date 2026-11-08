@@ -47,4 +47,10 @@ typedef enum GameLanguage {
     GAME_LANGUAGE_SPANISH = 2
 } GameLanguage;
 
+void SetGameLanguage(s32 language);
+
+s32 GetLanguage(void);
+
+void ResetLanguageToDefault(void);
+
 #endif

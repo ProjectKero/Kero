@@ -29,7 +29,7 @@ typedef enum ElevatorEvent {
     ELEVATOR_EVENT_UNLOADED = 3  /* the throw is over; it waits for the player to be gone */
 } ElevatorEvent;
 
-/* Actor.extraData of an Elevator (code 0x3A, space4): a platform with a face
+/* Actor.extraData of an Elevator (ACTOR_CODE_ELEVATOR, space4): a platform with a face
  * that takes hold of the frog landing on it, carries it, spinning, to its
  * next waypoint and launches it off. Its face shows `texture0` while it
  * waits and `texture1` once it has the frog (BindElevatorFace). */

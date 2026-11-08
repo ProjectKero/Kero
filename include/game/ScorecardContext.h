@@ -27,7 +27,7 @@ typedef struct ScorecardSprite {
     ScorecardTween size;    /* 0x20 */
 } ScorecardSprite;
 
-/* The context of game state 9 (GAME_STATE_SCORECARD), 0x204 bytes, made by
+/* The context of GAME_STATE_SCORECARD, 0x204 bytes, made by
  * InitScorecardState. Only the fields the scorecard code reads are named. */
 typedef struct ScorecardContext {
     struct PadSlot *pads[4]; /* 0x00: the four ports' pads */

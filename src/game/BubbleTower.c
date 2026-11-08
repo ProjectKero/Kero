@@ -31,7 +31,6 @@
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/ModelAnim.h"
-#include "dolphin/mtx.h"
 
 /* The orbit ring's tuning: [0] the angle it turns at, per second, [1] the
  * spin angle StepBubbleTowerSpin reaches, [4] how long StepBubbleTowerTurn
@@ -40,15 +39,15 @@ f32 g_bubbleTowerParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f,
 
 static BOOL IsAboveRingTop(Vec *topPos, Actor *player);
 
-/* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
+/* Whether `actor` is a live actor in one of the airborne poses MOVEMENT_POSE_LAUNCH_LOCKED to MOVEMENT_POSE_HOP_OUT_RISE. */
 
 /**
  * @note Address: 0x80068DC0
  * @note Size: 0x2C4
  *
- * Sets up a Bubble Tower (Bottle Cap #35) on `actor` (extra data code 0x22). The hub, the six
- * ring actors and the top actor get extra data code 0x24 that says which part
- * of the ring they are; the bubbles become tower bonus bubbles (code 0x25). With a `shapeSource` a
+ * Sets up a Bubble Tower (Bottle Cap #35) on `actor` (extra data ACTOR_CODE_BUBBLE_TOWER). The hub, the six
+ * ring actors and the top actor get extra data ACTOR_CODE_BUBBLE_TOWER_PART that says which part
+ * of the ring they are; the bubbles become tower bonus bubbles (ACTOR_CODE_TOWER_BONUS_BUBBLE). With a `shapeSource` a
  * shadow actor is made that shows the textures of `actor` and `shapeSource`.
  * Finally a sound emitter is started on `actor` and the ring is placed.
  */
@@ -217,8 +216,8 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
  * actor and of the hub, works out the spin axis (the vertical crossed with
  * the way from the centre to the level player, then reversed), takes
  * the level player's pose in the held actor's place and ends the state
- * (to state 6 if flag 4 is set, otherwise to state 3 after running the
- * centre's event 2 and a sound). With nothing held it ends in state 1
+ * (to BUBBLE_TOWER_STATE_CATCH if flag 4 is set, otherwise to BUBBLE_TOWER_STATE_SPIN after running the
+ * centre's BUBBLE_TOWER_EVENT_SPIN and a sound). With nothing held it ends in BUBBLE_TOWER_STATE_RESET
  * instead once the level player has dropped below the hub.
  */
 s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
@@ -301,7 +300,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * A state of the orbit ring in which it spins about `axis` while the held
  * actor is carried round with it: the angle grows with the state's timer
  * (up to g_bubbleTowerParams[1] at 0.2f seconds, where the state ends and
- * the ring goes to state 4). The ring, the hub, the bubbles and the spare are
+ * the ring goes to BUBBLE_TOWER_STATE_SPIN_HOLD). The ring, the hub, the bubbles and the spare are
  * moved by the matrix of that turn about the centre (lifted by 3.8f),
  * and so is the held actor, which takes the turned `heldPos` and `heldBasis`. Returns 1 when the state is over.
  */
@@ -369,7 +368,7 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  *
  * StepBubbleTowerSpin's counterpart in which the spin slows to a stop: the
  * angle falls from g_bubbleTowerParams[1] to 0 over 0.2f seconds (then the
- * state ends and the ring goes to state 8). Once it is down to 0.3f
+ * state ends and the ring goes to BUBBLE_TOWER_STATE_SETTLE). Once it is down to 0.3f
  * the held actor is let go: its drop point is set to where it is
  * relative to the centre (flat), normalised, and LaunchFrog
  * launches it. Then the ring and the held actor are turned as in
@@ -455,7 +454,7 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
  * @note Address: 0x80067A94
  * @note Size: 0x524
  *
- * Tick callback of a code 0x22 actor, the orbit ring (see BubbleTowerExtraData). First
+ * Tick callback of an ACTOR_CODE_BUBBLE_TOWER actor, the orbit ring (see BubbleTowerExtraData). First
  * it hits the six bubbles against the level player when the player is above
  * the hub and not in the state flagged 0x80: a bubble within its own radius of
  * the player runs HitBonusBubble. Then it runs the ring's `state`:
@@ -464,7 +463,7 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
  * (StepBubbleTowerTurn, StepBubbleTowerSpin, StepBubbleTowerSpinDown),
  * 4 waits; 6 ends the catch and puts the actor away;
  * 7 turns the ring while the level player is there; 8 turns it up while
- * carrying the held actor and runs events 5 at the end; 1 resets the ring.
+ * carrying the held actor and runs BUBBLE_TOWER_EVENT_RESET at the end; 1 resets the ring.
  *
  * The top actor's position is read before the player NULL test (a `top`
  * local instead is propagated back to its use). The reach is squared in
@@ -644,19 +643,20 @@ static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *poi
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
  *
- * Hit handler of the actors that make up an orbit ring (code 0x24, see
+ * Hit handler of the actors that make up an orbit ring (ACTOR_CODE_BUBBLE_TOWER_PART, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
- * actor and `mover` whatever touched it. Does nothing while `mover` is in
- * the state flagged 0x80, the level is in a state that stops input (0x820)
- * or the ring is neither idle (0) nor turning up (2), and only a mover in
- * the frog states 6, 14 or 9-21 counts. It has to be above the hub's
+ * actor and `mover` whatever touched it. Does nothing while `mover` is
+ * MODEL_REWOUND, the round is ending (LEVEL_FLAGS_ROUND_ENDING) or the ring is
+ * neither BUBBLE_TOWER_STATE_IDLE nor BUBBLE_TOWER_STATE_TURN_UP, and only a
+ * mover in MOVEMENT_POSE_RESTING, MOVEMENT_POSE_LAND_PROBED or
+ * MOVEMENT_POSE_LAUNCH_LOCKED to MOVEMENT_POSE_HOP_OUT_RISE counts. It has to be above the hub's
  * height and within the ring's reach of the centre and of the hub or of
  * one of the ring members; otherwise the ring's idle timer and the top
  * actor's 0x100 flag are cleared and 0 is returned. When it does touch, the
- * ring goes to state 2 holding `mover` (centre event 1), `mover` is put
+ * ring goes to BUBBLE_TOWER_STATE_TURN_UP holding `mover` (centre BUBBLE_TOWER_EVENT_STEPPED_ON), `mover` is put
  * just above the hub, turned to face along the ground towards it and
- * handed to GrabFrog, and the centre's event 7 runs (and
- * flag 4 is set) unless it is already close to a ring member, when event 6
+ * handed to GrabFrog, and the centre's BUBBLE_TOWER_EVENT_LANDED_AWAY runs (and
+ * flag 4 is set) unless it is already close to a ring member, when BUBBLE_TOWER_EVENT_LANDED_AT_RING
  * runs instead. Returns 1.
  */
 s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {

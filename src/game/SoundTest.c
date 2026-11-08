@@ -126,7 +126,7 @@ SoundTestSfx g_soundTestSfx[1] = {
  * @note Address: 0x800C6E0C
  * @note Size: 0x15C
  *
- * Init handler for game state 6 (sound test debug menu) - allocates and
+ * Init handler for GAME_STATE_SOUND_TEST - allocates and
  * zeroes this state's own 0x24-byte context (Z_Malloc, stored to
  * g_soundTestState, freed by ExitSoundTestState above), resets the scene
  * and font atlases (the same per-state-entry cleanup as the other
@@ -177,7 +177,7 @@ void InitSoundTestState(void) {
  * @note Address: 0x800C6DC0
  * @note Size: 0x4C
  *
- * Exit handler for game state 6 (the sound test debug menu, with its
+ * Exit handler for GAME_STATE_SOUND_TEST (the sound test debug menu, with its
  * "SFX %3d:%s"/"VOX %3d:%s" rows): silences ambient sound channel 0,
  * stops the music stream, clears pad-slot 1's flags, resets
  * the scene, then frees and clears this state's own context
@@ -392,7 +392,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
  * @note Address: 0x800C6888
  * @note Size: 0x14C
  *
- * Update handler for game state 6 (sound test debug menu).
+ * Update handler for GAME_STATE_SOUND_TEST.
  *
  * Forwards straight into UpdateSoundTestSelection(soundTestState,
  * elapsedFrames) (the menu's own input/selection-scrolling logic, see

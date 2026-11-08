@@ -1,8 +1,6 @@
 #ifndef GAME_PLANET_H
 #define GAME_PLANET_H
 
-#include <dolphin/types.h>
-
 /* The five planets (worlds), in the order the per-planet asset tables use.
  * Course index = 8 + planet * 4 + hole. */
 typedef enum Planet {

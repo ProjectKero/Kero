@@ -1,12 +1,11 @@
 #ifndef GAME_METEORSMOKEEXTRADATA_H
 #define GAME_METEORSMOKEEXTRADATA_H
 
-#include <dolphin/types.h>
 #include "game/AnimBlendState.h"
 
 struct Actor;
 
-/* Actor.extraData of the Meteor Smoke (code 0x3F), the grey smoke shell of a
+/* Actor.extraData of the Meteor Smoke (ACTOR_CODE_METEOR_SMOKE), the grey smoke shell of a
  * Meteor Crater explosion: LinkAlphaFollower ties it to the explosion, and
  * ApplyOwnerAlphaToDrawList draws it with the explosion's fade. */
 typedef struct MeteorSmokeExtraData {

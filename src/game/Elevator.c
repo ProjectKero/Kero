@@ -31,14 +31,14 @@
 #include "game/MathConstants.h"
 #include "game/ModelAnim.h"
 
-/* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
+/* Whether `actor` is a live actor in one of the airborne poses MOVEMENT_POSE_LAUNCH_LOCKED to MOVEMENT_POSE_HOP_OUT_RISE. */
 
 
 /**
  * @note Address: 0x8008F370
  * @note Size: 0x158
  *
- * Makes `actor` an Elevator (code 0x3A) that carries at `speed` and launches
+ * Makes `actor` an Elevator (ACTOR_CODE_ELEVATOR) that carries at `speed` and launches
  * at `launchSpeed`, turned by `launchAngle` degrees (a random 0-359 when
  * negative). Its own position is its first waypoint (the script appends the
  * second), its two face textures are those of its shape's first two
@@ -194,11 +194,11 @@ static inline void TickElevatorNextWaypoint(Scene *scene, Actor *actor, Elevator
  * CARRYING: the elevator moves from waypoint `cur` to `next` over
  * `segmentTime` seconds while it turns about the up axis by 30 degrees per
  * second and the held actor keeps its offset, turned the same way; at the end
- * ARRIVED runs event 1, keys the voice off and plays a sound (UNLOAD_WAIT).
+ * ARRIVED runs ELEVATOR_EVENT_ARRIVED, keys the voice off and plays a sound (UNLOAD_WAIT).
  * UNLOAD_WAIT waits 1.0f seconds and then lets go of the held actor with a
  * launch whose direction is turned by `launchAngle` degrees about the up axis
- * (LaunchFrog at `launchSpeed`), runs event 2 and goes to UNLOADED;
- * UNLOADED runs event 3 (WAIT_PLAYER_GONE); WAIT_PLAYER_GONE waits for the level
+ * (LaunchFrog at `launchSpeed`), runs ELEVATOR_EVENT_THROWN and goes to UNLOADED;
+ * UNLOADED runs ELEVATOR_EVENT_UNLOADED (WAIT_PLAYER_GONE); WAIT_PLAYER_GONE waits for the level
  * player to be gone, then sets the waypoint back before the first
  * (NEXT_WAYPOINT); NEXT_WAYPOINT steps `cur` and `next` along
  * the waypoints (wrapping), works out the carry time from the distance, moves
@@ -247,15 +247,15 @@ void TickElevator(Scene *scene, Actor *actor) {
  * @note Size: 0x304
  *
  * Hit handler of an Elevator: takes hold of the frog landing on it. Nothing
- * happens while the mover is in state 0x80, a round is
- * ending (level flags 0x820) or the elevator is busy. A mover
+ * happens while the mover is MODEL_REWOUND, a round is
+ * ending (LEVEL_FLAGS_ROUND_ENDING) or the elevator is busy. A mover
  * that is below the elevator's height (0.8f under it) or farther than
  * 2.54648f away makes the elevator forget its timer and drop flag 0x100.
  * Otherwise a mover that has landed or come to rest (MOVEMENT_POSE_LAND_PROBED,
  * LAND_PATH_END or RESTING), or is airborne (LAUNCH_LOCKED through
  * SWING_HOP_RISE), is taken: the elevator's basis and the mover's offset are noted, the
  * mover is held by GrabFrog, put level with the elevator and
- * turned to face along the ground, its new basis is noted too and event 0
+ * turned to face along the ground, its new basis is noted too and ELEVATOR_EVENT_BOARDED
  * runs. Returns 1 when it took the mover.
  */
 s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {

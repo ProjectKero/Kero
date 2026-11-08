@@ -21,7 +21,7 @@ typedef enum SquareTargetEvent {
     SQUARE_TARGET_EVENT_CATCH = 0  /* a resting frog inside it is caught */
 } SquareTargetEvent;
 
-/* Actor.extraData of a square target (code 0x41): a square bullseye that
+/* Actor.extraData of a square target (ACTOR_CODE_SQUARE_TARGET): a square bullseye that
  * catches the frog landing in its box and raises a bonus bubble under it.
  * Only the fields this unit uses are named. */
 typedef struct SquareTargetExtraData {
@@ -31,7 +31,7 @@ typedef struct SquareTargetExtraData {
     u8 param;                /* 0x21: InitSquareTarget's `param`; the tick doesn't read it */
     KeroFiber *event; /* 0x24: the record StartKeroEvent bound */
     Actor *bubble;          /* 0x28: the actor the player is handed to, or NULL */
-    f32 timer;               /* 0x2C: seconds in state 2 */
+    f32 timer;               /* 0x2C: seconds in SQUARE_TARGET_STATE_RAISE_BUBBLE */
 } SquareTargetExtraData;
 
 #endif

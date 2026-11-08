@@ -1,8 +1,6 @@
 #ifndef _GAME_ACCUMULATECORNEREXTENTS
 #define _GAME_ACCUMULATECORNEREXTENTS
 
-#include <dolphin/types.h>
-
 /* Folds the 8 corners at `pCorners` into the running per-axis minimum
  * `pMin` and maximum `pMax` (the caller seeds both) with the ps_sub / ps_sel
  * idiom: each corner is an {x, y} pair load plus a single z load, four

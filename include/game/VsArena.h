@@ -28,7 +28,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames);
 
 /*
  * VS Arena ENTRY screen's "cycle to next controller/COM assignment"
- * helper (state 0/1's L/R or D-pad input, game/VsArena.c). Given
+ * helper (VS_ARENA_SCREEN_ENTRY/VS_ARENA_SCREEN_PAD_MAP's L/R or D-pad input, game/VsArena.c). Given
  * the current per-player `padSlot` cursor value (0-3 = a real physical
  * controller port index into `state->pads[]`, 5 = "COM"), returns the
  * next value in the cycle 0->1->2->3->5->0->..., skipping any physical

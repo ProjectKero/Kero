@@ -4,9 +4,9 @@
 #include <dolphin/types.h>
 #include "game/ParticleTaskManager.h"
 #include <dolphin/mtx.h>
-#include "game/Actor.h"
 #include "game/ParticleEmitter.h"
 #include "game/TextureCacheEntry.h"
+#include "game/ParticleHeader.h"
 
 /* A task's per-frame callback. Tasks come in several layouts, so it takes
  * the task as void * and each tick names it by its own type. */

@@ -2,9 +2,10 @@
 #include "game/DrawItemList.h"
 #include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
-#include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/ActorShape.h"
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/types.h>
 /* The slot-marker tint shared by Stroke Play and Attract Mode, which each keep their own copy of the
  * slot colour table (g_strokePlaySlotColors, g_attractSlotColors: the same eight colours). It is a
  * header so that each file includes it where it needs it; needs the scene, shape and texture cache

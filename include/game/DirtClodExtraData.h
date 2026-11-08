@@ -11,7 +11,7 @@ typedef enum DirtClodState {
     DIRT_CLOD_STATE_NEAR = 2  /* the player is near; AWAY again when it leaves */
 } DirtClodState;
 
-/* Actor.extraData of a Dirt Clod (code 0x3C, Ribbetopia): a stationary lump
+/* Actor.extraData of a Dirt Clod (ACTOR_CODE_DIRT_CLOD, Ribbetopia): a stationary lump
  * of dirt that puffs dust when the frog comes near and awards nothing. */
 typedef struct DirtClodExtraData {
     AnimBlendState anim;

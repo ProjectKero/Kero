@@ -1,7 +1,6 @@
 #ifndef _GAME_UNITAXES
 #define _GAME_UNITAXES
 
-#include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
 /* The X, Y and Z unit vectors, in that order. */

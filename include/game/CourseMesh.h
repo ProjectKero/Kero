@@ -5,6 +5,7 @@
 #include "game/CourseMeshNode.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
+#include <dolphin/mtx.h>
 
 u64 CollectCourseMeshLeavesInFrustum(SceneView *view, CourseMeshNode *node, CourseMeshNode **listHead);
 void DrawCourseMesh(CourseMesh *root, SceneView *view);

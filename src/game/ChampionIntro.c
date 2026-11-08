@@ -9,7 +9,6 @@
 #include "game/RenderPipeline.h"
 #include "game/Quads.h"
 #include "game/SaveSlotSelect.h"
-#include "game/FrontEnd.h"
 #include "game/ChampionLevel.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
@@ -21,7 +20,6 @@
 #include "game/SoundPlayback.h"
 #include "game/Ending.h"
 #include "game/ResourceSlotTable.h"
-#include "dolphin/gx/GXEnum.h"
 #include "game/GameSystem.h"
 #include "game/LevelTransitionParams.h"
 #include "musyx/musyx.h"
@@ -234,7 +232,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
         break;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -247,8 +245,8 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
  * `level->introCatalog` (n_intro.cat) into its textures[0] (on a failed allocation it
  * frees the catalogue and goes to LEVEL_PHASE_FLYOVER). Step 1 waits for the level's
  * loader thread, then destroys it, finishes the level load, frees both,
- * asks for a frame-time reset and goes on to LEVEL_PHASE_FLYOVER. Otherwise it returns -1
- * (stay). DrawChampionLoadingScreen draws it.
+ * asks for a frame-time reset and goes on to LEVEL_PHASE_FLYOVER. Otherwise it stays
+ * (LEVEL_PHASE_STAY). DrawChampionLoadingScreen draws it.
  */
 s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
     ChampionIntroBanner *banner;
@@ -285,7 +283,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
         }
         break;
     }
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /* Draws a player's character name in the intro banner, scaled by the
@@ -314,7 +312,7 @@ static inline void DrawIntroCharacterNames(LevelTransitionParams *params, f32 pr
  * @note Address: 0x800A0318
  * @note Size: 0x444
  *
- * Champion state 8's draw (UpdateChampionCourseIntro): the course intro
+ * The draw for LEVEL_PHASE_COURSE_INTRO (UpdateChampionCourseIntro): the course intro
  * shown while the course loads on its first hole. Nothing is drawn until
  * `level->introBanner` is loaded. Draws the banner's backdrop, then the two
  * players' nameplates, sliding in from the sides over the first 5 frames
@@ -380,7 +378,7 @@ void DrawChampionCourseIntro(LevelData *level) {
  * @note Address: 0x800A029C
  * @note Size: 0x7C
  *
- * Champion state 9's draw (UpdateChampionLoadingScreen): binds the loading
+ * The draw for LEVEL_PHASE_LOADING_SCREEN (UpdateChampionLoadingScreen): binds the loading
  * screen's texture (image 0 of n_intro.cat, `level->introBanner`'s
  * textures[0]), sets up 2 Tev stages (attrs 9 and 0xD, both comp-type 3),
  * flushes the channel state, and draws a fixed quad (g_loadingScreenRect)

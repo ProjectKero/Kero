@@ -250,7 +250,7 @@ typedef struct SaveDataBuffer {
  * bgmVolume, seVolume, controllerLayout - see game/GameSettings.h), saved
  * per save file.
  *
- * itemCounts: each count is capped at 99. The Shop screen (game state 5)
+ * itemCounts: each count is capped at 99. The Shop screen (GAME_STATE_SHOP)
  * shows the first 3 as animated count-ups beside the money total
  * (DrawShopGlowPanelsAndReadouts), badges their tabs when nonzero
  * (DrawShopGridBadges), and marks an item maxed when its count is 99.

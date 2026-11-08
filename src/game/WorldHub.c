@@ -1,4 +1,4 @@
-/* The world hub (GAME_STATE_WORLD_HUB, state 3). */
+/* The world hub (GAME_STATE_WORLD_HUB). */
 #include <dolphin/types.h>
 #include <string.h>
 #include <dolphin/pad.h>
@@ -40,7 +40,6 @@
 #include "game/Quads.h"
 #include "game/Font.h"
 #include "game/ResourceSlotTable.h"
-#include "game/FrontEnd.h"
 #include "game/TextWindow.h"
 #include "game/HelpPopup.h"
 #include "game/PadTriggerPopup.h"
@@ -67,6 +66,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/ActorSlots.h"
 #include "game/ModelExtraData.h"
+#include "game/ModelActorMode.h"
 #include "game/main.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
@@ -80,7 +80,7 @@
 #include "game/LoadLevelThread.h"
 #include "game/ShapeSkinning.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 
@@ -90,6 +90,8 @@
 #include "game/ActorShape.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include "game/ModelAnim.h"
+#include "game/GameSettings.h"
 
 SelectScreenState g_selectScreenState;
 
@@ -351,7 +353,7 @@ void InitWorldHubState(void) {
         node->rot[2].z = firstMtx.m[2][2];
 
         node->flags |= ACTOR_FLAG_ROTATED;
-        node->subtype = 8;
+        node->subtype = MODEL_MODE_HUB_POSED_CHARACTER;
         ((ModelExtraData *) node->extraData)->scale = 2e+01f;
         ((ModelExtraData *) node->extraData)->collisionRadius = g_courseSelectModels[0].radius;
         ((ModelExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;

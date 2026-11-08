@@ -25,7 +25,7 @@
  * Makes a coded actor that copies `source`'s vectors (position, basis
  * rows, scale and the two unnamed ones), its shapeIndex, and flags it as a copy
  * (bit 0x40, low six bits of byte 0x1B cleared). `source` gets
- * flag bit 0x08000000. The copy's extra data (code 0xA) remembers `source`
+ * flag bit 0x08000000. The copy's extra data (ACTOR_CODE_MAMMOTH_EVENT) remembers `source`
  * and the two values `nearActor` and `eventIndex`. Returns the copy.
  */
 Actor *SpawnMammothEvent(Actor *source, s32 nearActor, s32 eventIndex) {
@@ -56,7 +56,7 @@ Actor *SpawnMammothEvent(Actor *source, s32 nearActor, s32 eventIndex) {
  * @note Address: 0x8004E170
  * @note Size: 0x14
  *
- * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeMammothEvent;
+ * Increments the actor's `paused` counter. Pairs with ResumeMammothEvent;
  * reached through g_keroNatives.
  */
 void PauseMammothEvent(Actor *actor) {
@@ -68,7 +68,7 @@ void PauseMammothEvent(Actor *actor) {
  * @note Address: 0x8004E15C
  * @note Size: 0x14
  *
- * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseMammothEvent;
+ * Decrements the actor's `paused` counter. Pairs with PauseMammothEvent;
  * reached through g_keroNatives.
  */
 void ResumeMammothEvent(Actor *actor) {
@@ -76,8 +76,8 @@ void ResumeMammothEvent(Actor *actor) {
     extraData->paused -= 1;
 }
 
-/* True when the compare-actor at `sub+0x2c` exists and `target` is within
- * 6.0 units of it on the ground plane. Used by states 0 and 1. */
+/* True when `nearActor` exists and `target` is within 6.0 units of it on the
+ * ground plane. Used by MAMMOTH_EVENT_STATE_WAITING and _WAITING_AGAIN. */
 static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target) {
     Actor *cmp = sub->nearActor;
     f32 dx, dz;
@@ -96,7 +96,7 @@ static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target)
     return FALSE;
 }
 
-/* Puts the mammoth in its state 9 and points the player's launch direction along the ground
+/* Puts the mammoth in MAMMOTH_EVENT_STATE_RECOVER and points the player's launch direction along the ground
  * from the owner to the player (unchanged when they coincide). */
 static inline void AimMammothLaunch(MammothEventExtraData *sub, Actor *target, Actor *owner, MotionSweep *ctx) {
     f32 dz;
@@ -279,41 +279,15 @@ static inline void TickMammothEventRecover(Scene *scene, Actor *actor, MammothEv
  * @note Address: 0x8004DB6C
  * @note Size: 0x5F0
  *
- * A real 2-argument `(a, self)` state machine, dispatched on `actor`'s
- * own `extraData->0x1c` state byte (0-9). No-ops entirely if `extraData->0x1d`
- * is set or the state is out of range.
- *
- * States 0/1: wait for the active target (`g_levelData+0x294`) to
- * come within 6.0 units of the state's own `+0x2c` compare-actor
- * (`IsNearCompareActor` above); on success, flags the owner
- * actor's (`+0x28`) own extraData bit 0x40000000, sets the compare
- * actor's own extraData `+0x7a` to 8, advances to state 2, and
- * dispatches event 1.
- * State 2: plays SFX 0x126, advances to state 3, dispatches event 2.
- * State 3: sets the owner's own extraData bit 0x40000000 (again),
- * switches the owner's anim channel to 0, advances to state 4,
- * dispatches event 3.
- * State 4: if the owner's own extraData `+0xb8` counter exceeds
- * 0x14a, plays SFX 0x127 (once, via its own `+0x1f` guard byte); once
- * it reaches 0x3e8, advances to state 5 and dispatches event 4.
- * State 5/6: same counter gated at 0x7d0/0xbb8 - state 6 additionally
- * plays SFX 0x160 and seeds `+0x24` with 0.5 before advancing (SFX
- * `+0x24` becomes a countdown for state 7).
- * State 7: counts `+0x24` down by `delta`; once it reaches 0,
- * advances to state 8 and dispatches event 8.
- * State 8: moves on to state 9, aims the player's sweep (its
- * ModelExtraData.sweep anchor) along the source-to-player direction
- * on the ground plane, relaunches the player (LaunchFrog),
- * clears recoverTime and holdPlayer and makes the source non-solid.
- * State 9: no-ops if a target is already active; otherwise clears an
- * owner extraData flag, switches its anim channel to 0, integrates
- * `+0x34` by `delta`, and once it exceeds 2.0 (gated on the owner's
- * own extraData `+0x7a` being 0), sets owner flag bit 4, resets to
- * state 0, and dispatches event 7.
- *
- * Common tail (always runs): `AdvanceAnimTimerAndEvaluate(a, delta)`,
- * clears `extraData->0x1e`, and if `+0x20` is set, stores 8 into
- * `g_levelData`'s own current-target extraData `+0x7a`.
+ * Tick of the mammoth event. Unless it is paused, runs the step for its
+ * state (MammothEventState): it waits for a resting player near `nearActor`
+ * and holds it, plays the mammoth's animation (MAMMOTH_ANIM_AC) through
+ * its marks with a sound at each, lets go, launches the player away from
+ * the mammoth after half a second, and once the player is gone and the
+ * mammoth is idle again for two seconds goes back to waiting. Each step
+ * sends its MammothEventMessage to the event script. Every frame it then
+ * advances the mammoth's animation, clears `touched`, and keeps the player
+ * in MOVEMENT_POSE_CARRIED while `holdPlayer` is set.
  */
 s32 TickMammothEvent(Scene *scene, Actor *actor) {
     MammothEventExtraData *sub = actor->extraData;

@@ -43,7 +43,7 @@ typedef struct BlizzardMonsterPart {
     u16 step;                     /* 0x0E: where in the current animation it is */
 } BlizzardMonsterPart;
 
-/* The part of the extra data of code 0x1C (made by InitBlizzardMonster) from
+/* The part of the extra data of ACTOR_CODE_BLIZZARD_MONSTER (made by InitBlizzardMonster) from
  * +0x1C. Only the fields the code sets are named; offsets in the comments
  * are from the start of the body. */
 /* One row of launch parameters the script can leave in the body. */
@@ -85,14 +85,14 @@ typedef struct BlizzardMonsterBody {
     f32 swirlTurns;         /* 0xB8: turns swirled so far; the fling comes after 20 at most */
     f32 pullSpeed;          /* 0xBC: how fast the wobble pulls the player in, growing every frame */
     f32 wobbleSpinSpeed;    /* 0xC0: how fast the wobble turns the player round, growing every frame */
-    f32 blowTimer;          /* 0xC4: seconds state 3 blows before checking the player's range */
+    f32 blowTimer;          /* 0xC4: seconds BLIZZARD_STATE_BLOW blows before checking the player's range */
     f32 wigglePhase;        /* 0xC8: swirl turns fed to the stick-wiggle stage; once the player escapes, the fling waits for a whole turn */
-    f32 restTimer;          /* 0xCC: seconds state 4 rests */
+    f32 restTimer;          /* 0xCC: seconds BLIZZARD_STATE_REST rests */
     u16 shapes[19];         /* 0xD0: shape index of each of the 19 poses the script names */
     s32 eventIndex;         /* 0xF8: the script event its states start */
 } BlizzardMonsterBody;
 
-/* Actor.extraData of code 0x1C (InitBlizzardMonster). */
+/* Actor.extraData of ACTOR_CODE_BLIZZARD_MONSTER (InitBlizzardMonster). */
 typedef struct BlizzardMonsterExtraData {
     AnimBlendState anim;
     BlizzardMonsterBody body; /* 0x1C */

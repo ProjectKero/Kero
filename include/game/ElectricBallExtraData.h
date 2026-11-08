@@ -11,7 +11,7 @@ struct Actor;
 #define ELECTRIC_BALL_OFF 0
 #define ELECTRIC_BALL_RUNNING 1 /* set by StartElectricBall until its duration is up */
 
-/* Actor.extraData of an electric ball (code 0x18): crackling electricity
+/* Actor.extraData of an electric ball (ACTOR_CODE_ELECTRIC_BALL): crackling electricity
  * around the frog. While running it keeps its two actors (the ball and its
  * shell) on the frog, pulsing the shell's scale, until `duration` is up.
  * InitElectricBall sets it up and StartElectricBall starts it. */

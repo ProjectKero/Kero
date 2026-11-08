@@ -32,12 +32,13 @@
 #include "game/FrogMovement.h"
 #include "game/KeroVM.h"
 #include "game/UnitAxes.h"
-#include "dolphin/gx/GXStruct.h"
+#include <dolphin/gx/GXStruct.h>
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
 #include "game/GrabberFlags.h"
 #include "game/MathConstants.h"
+#include <dolphin/gx/GXEnum.h>
 
 DrawItemList g_scratchDrawItemList;
 
@@ -215,16 +216,17 @@ static inline void TickMeteorCraterReset(Scene *scene, Actor *actor, MeteorCrate
  * @note Address: 0x80078114
  * @note Size: 0x4D0
  *
- * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
- * level player, standing (frog state 6), to come within `radius` of `meteor`: event 0 runs,
+ * Per-frame update of a Meteor Crater (ACTOR_CODE_METEOR_CRATER). METEOR_CRATER_STATE_WAITING waits for the
+ * level player, standing (MOVEMENT_POSE_RESTING), to come within `radius` of `meteor`: METEOR_CRATER_EVENT_GRAB runs,
  * the marker is hidden, the actor is put at the origin, the player is handed
- * to GrabFrog and held, and a sound plays. State 1 pulls the
+ * to GrabFrog and held, and a sound plays. METEOR_CRATER_STATE_PULL_IN pulls the
  * marker in: after 3.0f seconds it moves along the way from `from` to
- * `center`, events 1-3 run as the time passes their marks, and at
- * 4.0f seconds event 4 runs, a sound plays and the state goes to 2.
- * State 2 shows the marker again with event 5 and then, once that event is
- * over, launches the held player (at `launchAngle` degrees when that is not
- * -1) by LaunchFrog and goes to 3; 3 runs event 6 and 4 resets.
+ * `center`, METEOR_CRATER_EVENT_PULL_IN_1S to _PULL_IN_3S run as the time
+ * passes their marks, and at 4.0f seconds _PULL_IN_END runs, a sound plays and
+ * the state goes to LAUNCH. LAUNCH shows the marker again with
+ * METEOR_CRATER_EVENT_LAUNCH and then, once that event is over, launches the
+ * held player (at `launchAngle` degrees when that is not -1) by LaunchFrog
+ * and goes to EVENT_6, which runs METEOR_CRATER_EVENT_LAUNCHED; RESET resets.
  */
 void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;
@@ -252,7 +254,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
  * @note Address: 0x80077F6C
  * @note Size: 0x1A8
  *
- * Sets up `actor` as a type 0x33 actor drawn by PreDrawExplosion (its callback):
+ * Sets up `actor` as an ACTOR_CODE_EXPLOSION actor drawn by PreDrawExplosion (its callback):
  * allocates its extra data if it has none, flags it (0x10040000 set,
  * 0x20000040 cleared, low six bits of byte 0x1B set to 0xF), puts it at `pos`
  * (turned by `parent`'s matrix when there is one), keeps that as its home
@@ -304,7 +306,7 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
  * @note Size: 0xB0
  *
  * Makes `follower` a follower of `owner`: gives it extra data if it has
- * none (code 0x3F), stores it at +0xC0 of the owner's extra data, moves it
+ * none (ACTOR_CODE_METEOR_SMOKE), stores it at +0xC0 of the owner's extra data, moves it
  * to the owner's position, clears its 0x20000000 flag, sets 0x40 and makes
  * ApplyOwnerAlphaToDrawList its callback, keeping the owner at +0x1C of its
  * extra data. Does nothing if either is NULL.
@@ -329,7 +331,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
  * @note Address: 0x80077B4C
  * @note Size: 0x370
  *
- * Tick callback of a code 0x33 actor, an effect that swells, holds and fades
+ * Tick callback of an ACTOR_CODE_EXPLOSION actor, an effect that swells, holds and fades
  * (the actor and its `linked` node). The state byte picks the stage. In 0 the
  * time counts to v[2] seconds while the scale eases from v[0] to v[1] along a
  * cosine and the colour is faded from words[1] to words[2]; then the linked

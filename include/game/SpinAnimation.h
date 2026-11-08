@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include <dolphin/mtx.h>
 #include "game/AnimationNodeState.h"
 
 void UpdateMatrixSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt);

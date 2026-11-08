@@ -2,9 +2,10 @@
 #define _GAME_RENDERPIPELINESTATE
 
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include "game/TexBindingCache.h"
+#include <dolphin/gx/GXFifo.h>
+#include <dolphin/gx/GXStruct.h>
 
 /* The matrix channels SetChannelMtx takes (RenderState.chanMtx and texMtx) */
 typedef enum RenderMtxChannel {

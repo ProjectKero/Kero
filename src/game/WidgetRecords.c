@@ -27,11 +27,14 @@
 #include "game/TevSlotOption.h"
 #include "game/ResourceSlotTable.h"
 #include "game/NopCluster_800B9C20.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include <dolphin/pad.h>
+#include "game/DrawItemList.h"
+#include "game/MathConstants.h"
 
 WidgetRecordManager *g_widgetRecordManager;
 
@@ -117,7 +120,7 @@ static inline void ResetWidgetText(WidgetRecord *record) {
     record->flags &= ~WIDGET_FLAG_NEW_LINE;
 }
 
-/* Control code 0x0F and its sub-code: 0 n stores n in typewriterDelay
+/* Control ACTOR_CODE_SHAPE_EFFECT and its sub-code: 0 n stores n in typewriterDelay
  * (which the ending step then reloads from charDelay), 1 waits for
  * `skipWaits`, 2 clears the glyph grid and 3 skips two bytes. Returns
  * TRUE to keep revealing this step, FALSE to end it. */

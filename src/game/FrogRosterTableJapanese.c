@@ -1,6 +1,7 @@
 /* The Japanese frog roster: each frog's name and bio. */
 
 #include "game/LanguageStringTables.h"
+#include "game/FrogKind.h"
 
 FrogRosterEntry g_frogRosterTableJapanese[FROG_KIND_COUNT] = {
     /* FROG_KIND_SKITTER */

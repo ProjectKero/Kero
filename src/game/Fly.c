@@ -23,9 +23,9 @@
 #include "game/ActorCode.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/DispatchActorHit.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/ActorEvent.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
@@ -71,7 +71,7 @@ SpriteFrameOffset g_flyKindUvOffsets[4] = {
 
 typedef struct { u32 a; u32 b; } U32Pair;
 
-/* Whether `frog`, the level's frog, comes within the fly's reach: in pose 6, without
+/* Whether `frog`, the level's frog, comes within the fly's reach: in MOVEMENT_POSE_RESTING, without
  * flag 0x80, no round ending (level flags 0x820), less than 5.0f below the
  * fly, and within 3.0f of it on the ground. The active item (activeItem, see
  * UseStockedItem) changes the reach: FlyDar (6) widens it 1.5 times, Fly-Bye
@@ -135,7 +135,7 @@ void ResetFlyKindCounts(void) {
  * @note Address: 0x8004D9A8
  * @note Size: 0x1A0
  *
- * Sets up `actor` as a fly (actor code 3): flags 0x20020 set, the low six
+ * Sets up `actor` as a fly (ACTOR_CODE_FLY): flags 0x20020 set, the low six
  * bits of byte 0x1B set to 3. `kind` 3 asks for a random kind: 0 gives 2
  * (1 in 10), 1-2 give 1 (and count one more in g_flyKind1Count), 3-9 give 0,
  * and either counter above 8 forces 3-9. Nothing ever increments
@@ -204,8 +204,8 @@ s32 GetFlyKind(Actor *actor) {
  *
  * The frog has reached the fly and eats it (UpdateJumpToFlyMovementState,
  * after SFX_EAT_FLY; that caller also counts flies eaten toward Bottle Cap
- * #19, "Fly"): stops the fly's buzz, hides it, runs its event 2, and restarts
- * its clock in state 2 so TickFly fades it out.
+ * #19, "Fly"): stops the fly's buzz, hides it, runs its FLY_EVENT_EATEN, and restarts
+ * its clock in FLY_STATE_EATEN so TickFly fades it out.
  */
 void EatFly(Actor *fly) {
     FlyExtraData *sub = fly->extraData;
@@ -221,7 +221,7 @@ void EatFly(Actor *fly) {
     sub->state = FLY_STATE_EATEN;
 }
 
-/* TickFly's state 0: waits for the frog to come within reach, then grabs it. */
+/* TickFly's FLY_STATE_HOVER: waits for the frog to come within reach, then grabs it. */
 static inline s32 TickFlyHover(Scene *scene, Actor *actor, FlyExtraData *extra) {
     Actor *frog = g_levelData->player;
 
@@ -252,7 +252,7 @@ static inline s32 TickFlyHover(Scene *scene, Actor *actor, FlyExtraData *extra) 
     return 0;
 }
 
-/* TickFly's state 1: holds the frog 1.0f seconds, then makes it jump to the fly. */
+/* TickFly's FLY_STATE_HOLD_FROG: holds the frog 1.0f seconds, then makes it jump to the fly. */
 static inline s32 TickFlyHoldFrog(Scene *scene, Actor *actor, FlyExtraData *extra) {
     extra->holdTimer += scene->frameDt;
     if (extra->holdTimer >= 1.0f) {
@@ -264,7 +264,7 @@ static inline s32 TickFlyHoldFrog(Scene *scene, Actor *actor, FlyExtraData *extr
     return 0;
 }
 
-/* TickFly's state 2 (set by EatFly): fades out for 0.5f seconds. */
+/* TickFly's FLY_STATE_EATEN (set by EatFly): fades out for 0.5f seconds. */
 static inline s32 TickFlyEaten(Scene *scene, Actor *actor, FlyExtraData *extra) {
     extra->clock += scene->frameDt;
     if (extra->clock >= 0.5f) {
@@ -280,16 +280,16 @@ static inline s32 TickFlyEaten(Scene *scene, Actor *actor, FlyExtraData *extra) 
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
  *
- * Tick callback of a fly (actor code 3). Its clock runs on and, until the
+ * Tick callback of a fly (ACTOR_CODE_FLY). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
- * x from noise and its y from an easing curve. State 0 waits for the frog to
+ * x from noise and its y from an easing curve. FLY_STATE_HOVER waits for the frog to
  * come within reach (FrogInFlyReach): the buzz for its kind starts, the fly
  * moves to 3.0f from the frog (lifted a little above any ground) and hovers
- * there, event 1 runs, the frog is held in pose 7 (GrabFrog)
- * and the state is 1. State 1 holds the frog 1.0f seconds, then makes it jump
- * to the fly with StartJumpToFly (state 4, settled); the frog eats it on
- * arrival (EatFly). State 2, set by EatFly, fades: after 0.5f seconds event 3
- * runs, the fly is flagged 0x20000000 and the state is 4.
+ * there, FLY_EVENT_GRAB runs, the frog is held in MOVEMENT_POSE_GRABBED (GrabFrog)
+ * and the state is FLY_STATE_HOLD_FROG. That state holds the frog 1.0f seconds, then makes it jump
+ * to the fly with StartJumpToFly (FLY_STATE_DONE, settled); the frog eats it on
+ * arrival (EatFly). FLY_STATE_EATEN, set by EatFly, fades: after 0.5f seconds FLY_EVENT_GONE
+ * runs, the fly is flagged 0x20000000 and the state is FLY_STATE_DONE.
  */
 void TickFly(Scene *scene, Actor *actor) {
     FlyExtraData *extra = actor->extraData;
@@ -322,8 +322,8 @@ void TickFly(Scene *scene, Actor *actor) {
  * @note Address: 0x8004D4B8
  * @note Size: 0x78
  *
- * The frog lost the fly it was jumping for (its movement event 8/0x1E, or
- * UpdateJumpToFlyMovementState leaving pose 0x1F without eating it): stops
+ * The frog lost the fly it was jumping for (it went to MOVEMENT_POSE_CARRIED or MOVEMENT_POSE_TUBE, or
+ * UpdateJumpToFlyMovementState leaving MOVEMENT_POSE_JUMP_TO_FLY without eating it): stops
  * the fly's buzz, puts it back where it was placed (FlyExtraData.home) and
  * sets it hovering again (settled and state cleared), so it can catch a frog
  * again.

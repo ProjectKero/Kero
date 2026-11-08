@@ -13,15 +13,16 @@
 #include "game/SoundPlayback.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexBindingCache.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
-#include "dolphin/mtx.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/mtx.h>
 #include "game/RenderPipelineState.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
 #include "game/DrawItemList.h"
 #include "game/GameSystem.h"
+#include <dolphin/pad.h>
 
 PadTriggerPopupManager *g_padTriggerPopupManager;
 

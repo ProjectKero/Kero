@@ -13,7 +13,7 @@ struct Actor;
 typedef enum BombState {
     BOMB_STATE_IDLE = 0,      /* waits for the level's player to be ready to be held */
     BOMB_STATE_GRABBED = 1,   /* holds the player; waits for the first script event to end */
-    BOMB_STATE_SWELL = 2,     /* swells and flashes for three seconds, running events 3 to 6 on the way */
+    BOMB_STATE_SWELL = 2,     /* swells and flashes for three seconds, running BOMB_EVENT_SWELL_BEGIN to BOMB_EVENT_SWELL_DONE on the way */
     BOMB_STATE_WAIT_HOLD = 3, /* waits for the hold flag, then hides itself */
     BOMB_STATE_LAUNCH = 4,    /* lets the player go, aimed away from the bomb */
     BOMB_STATE_SPENT = 5      /* nothing more happens */
@@ -30,7 +30,7 @@ typedef enum BombEvent {
     BOMB_EVENT_LAUNCH = 7       /* the hold flag is set: the bomb hides and throws the player */
 } BombEvent;
 
-/* Actor.extraData of a code 0x1D actor (InitBomb): it takes hold of the
+/* Actor.extraData of an ACTOR_CODE_BOMB actor (InitBomb): it takes hold of the
  * level's player when the player is close, swells and flashes, then lets it
  * go launched. */
 typedef struct BombExtraData {

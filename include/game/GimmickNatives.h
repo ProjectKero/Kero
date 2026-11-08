@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
-#include <dolphin/mtx.h>
 #include "game/Actor.h"
 
 struct EmitterTemplate;

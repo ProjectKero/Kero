@@ -2,8 +2,9 @@
 #define GAME_COLOREDVERTEXUVARRAYS_H
 
 #include <dolphin/types.h>
-#include "dolphin/gx/GXGeometry.h"
+#include <dolphin/gx/GXGeometry.h>
 #include "game/RenderPipeline.h"
+#include <dolphin/gx/GXEnum.h>
 
 static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 stride) {
     s32 i;

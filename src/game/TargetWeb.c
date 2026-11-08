@@ -16,11 +16,12 @@
 #include "game/FastSqrt.h"
 #include "game/Vec3Math.h"
 #include "game/ProjectileSweep.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
+#include "game/PsVec.h"
 
 /**
  * @note Address: 0x80053624
@@ -46,7 +47,7 @@ void InitTargetWeb(Actor *actor, f32 radius, f32 launchPower) {
  * against a fixed 2.0-unit window.
  *
  * Once the window elapses (`sub->0x20 >= 2.0`): resets `sub->0x20`/
- * `sub->0x30` to 0, optionally dispatches event 6, advances the
+ * `sub->0x30` to 0, optionally dispatches TARGET_WEB_EVENT_SETTLED, advances the
  * record's own phase to 4 (TickTargetWeb's own "finished" state), and
  * returns 1.
  *
@@ -69,7 +70,7 @@ void InitTargetWeb(Actor *actor, f32 radius, f32 launchPower) {
  * always-computed shot.power-scaled variant, takes the
  * larger of the two (the angle-based one is computed twice), forwards it
  * and the angle to `LaunchFrog`, clears the
- * attached-actor field, plays SFX 0x107, and dispatches event 4 or 5
+ * attached-actor field, plays SFX 0x107, and dispatches TARGET_WEB_EVENT_LAUNCH_INNER or TARGET_WEB_EVENT_LAUNCH_OUTER
  * depending on `sub->0x2c`'s own near/far flags (gated on `actor->flags` bit
  * 0x800000) before clearing those flags.
  */
@@ -163,9 +164,9 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
  * @note Address: 0x800530D8
  * @note Size: 0x238
  *
- * Per-frame update of a scripted web (code 0x13): state 1 waits for the
+ * Per-frame update of a scripted web (ACTOR_CODE_TARGET_WEB): state 1 waits for the
  * landing, 2 presses the spoke down along a cosine for 0.8 s carrying the
- * frog with it, then runs event 3; 3 launches (TickTargetWebLaunch); 4 puts
+ * frog with it, then runs TARGET_WEB_EVENT_PRESSED; 3 launches (TickTargetWebLaunch); 4 puts
  * the web back to rest. A frog held off-centre wobbles while it is held.
  */
 void TickTargetWeb(Scene *scene, Actor *actor) {
@@ -241,13 +242,13 @@ static inline void HitTargetWebSide(TrampolineExtraData *targetExtra, s32 side, 
  * @note Address: 0x80052F14
  * @note Size: 0x1C4
  *
- * A frog lands on a target web (code 0x13, Techtron): unless the level is locked or
- * the frog is rewound to a snapshot (MODEL_REWOUND), it is held on the web's nearest spoke (pose 8),
+ * A frog lands on a target web (ACTOR_CODE_TARGET_WEB, Techtron): unless the level is locked or
+ * the frog is rewound to a snapshot (MODEL_REWOUND), it is held on the web's nearest spoke (MOVEMENT_POSE_CARRIED),
  * and the web starts its press (state 1). Landing in the inner two thirds of
- * the web runs event 1 and SFX_SPIDER_WEB_CATCH_INNER, further out event 2 and
- * SFX_SPIDER_WEB_CATCH_OUTER. The course script answers event 2 by starting the
+ * the web runs TARGET_WEB_EVENT_CATCH_INNER and SFX_SPIDER_WEB_CATCH_INNER, further out TARGET_WEB_EVENT_CATCH_OUTER and
+ * SFX_SPIDER_WEB_CATCH_OUTER. The course script answers TARGET_WEB_EVENT_CATCH_OUTER by starting the
  * ElectricBall on the frog (StartElectricBall): the shock.
- * The launch that follows scores 30 for the target and 10 otherwise (event 4 or 5).
+ * The launch that follows scores 30 for the target and 10 otherwise (TARGET_WEB_EVENT_LAUNCH_INNER or TARGET_WEB_EVENT_LAUNCH_OUTER).
  * Returns 1 when caught, 2 when not, 0 to ignore.
  */
 s32 HitTargetWeb(Actor *target, Actor *mover, Vec *moverPos) {

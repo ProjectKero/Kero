@@ -7,10 +7,10 @@
 #include "game/TextureCacheEntry.h"
 #include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGet.h"
-#include "dolphin/gx/GXTexture.h"
-#include "dolphin/os/OSCache.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGet.h>
+#include <dolphin/gx/GXTexture.h>
+#include <dolphin/os/OSCache.h>
 
 static inline TexBindingCache *HeapAllocTexBindingCache(s32 size) {
     return Z_Malloc(size);

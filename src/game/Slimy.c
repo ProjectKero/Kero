@@ -11,11 +11,11 @@
 #include "game/Slimy.h"
 #include "game/BurstPool.h"
 #include "game/AlignedMtx44.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXVert.h"
-#include "dolphin/mtx.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/mtx.h>
 #include "game/ShapeRecord.h"
 
 
@@ -238,7 +238,7 @@ static inline s32 IsPlayerInHoldReach(Actor *player, Actor *actor) {
  * @note Address: 0x80036EC0
  * @note Size: 0x278
  *
- * Makes `owner` a Slimy (actor code 6, Bottle Cap #30). It gets a copy of itself (flagged 0x40, the
+ * Makes `owner` a Slimy (ACTOR_CODE_SLIMY, Bottle Cap #30). It gets a copy of itself (flagged 0x40, the
  * 0x60000000 flags cleared) and a child with a shape record buffer, and `slots` (two
  * rows of seven g_actorTable indices, then the texture's) is turned into the
  * shape indices and texture id the actor cycles through. `eventIndex` is kept.

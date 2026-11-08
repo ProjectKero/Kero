@@ -30,14 +30,35 @@
 #include "game/DispatchActorHit.h"
 #include "game/SfxIds.h"
 #include "game/RenderPipeline.h"
-#include "game/QuadBatchExtraData.h"
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
 #include "game/MathConstants.h"
 #include "game/ModelAnim.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
+
+/* One quad of a QuadBatchExtraData (0x74 bytes): three corners and the
+ * normal of its front face, plus the normal of the back face. */
+typedef struct QuadBatchBlock {
+    u8 pad00[0xC];
+    Vec corner[3];   /* 0x0C */
+    Vec frontNormal; /* 0x30 */
+    Vec backNormal;  /* 0x3C */
+    u8 pad48[0x74 - 0x48];
+} QuadBatchBlock;
+
+/* 64 quads and the tint they are drawn with. */
+typedef struct QuadBatch {
+    QuadBatchBlock quads[64]; /* 0x00 */
+    u32 tint;                 /* 0x1D00 */
+} QuadBatch;
+
+/* Actor.extraData of the node DrawQuadBatchNode draws. */
+typedef struct QuadBatchExtraData {
+    u8 pad00[0x1C];
+    QuadBatch batch;          /* 0x1C */
+} QuadBatchExtraData;
 
 static void SpawnGrassBurst(Actor *target, s32 value);
 
@@ -386,7 +407,7 @@ static inline void TickSnakeDormant(Scene *scene, Actor *actor, SnakeState *st) 
     }
 }
 
-/* SNAKE_PHASE_EMERGE_ANIM: the pop-up animation plays; at its end event 2. */
+/* SNAKE_PHASE_EMERGE_ANIM: the pop-up animation plays; at its end SNAKE_EVENT_CHASE. */
 static inline void TickSnakeEmergeAnim(Scene *scene, Actor *actor, SnakeState *st) {
     Actor *rec;
     ModelExtraData *obj;
@@ -564,7 +585,7 @@ static inline void TickSnakeAmbientEmerge(Scene *scene, Actor *actor, SnakeState
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
  *
- * Tick callback of the snake (actor code 0xC): it bites a frog that comes
+ * Tick callback of the snake (ACTOR_CODE_SNAKE): it bites a frog that comes
  * near (SFX_SNAKE_BITE, then SFX_SNAKE_HOLD), holds it at its mouth while the player shakes the
  * C stick (SNAKE_PHASE_HOLD: up to 5 rounds of the input check), then lets it go with
  * a launch toward (launchAimX, launchAimZ) (SNAKE_PHASE_LAUNCH), counting one more
@@ -748,7 +769,7 @@ static void SpawnGrassBurst(Actor *target, s32 value) {
  * @note Address: 0x8004AD78
  * @note Size: 0x44
  *
- * Touch handler of the snake (DispatchActorHit, code 0xC): when the level's
+ * Touch handler of the snake (DispatchActorHit, ACTOR_CODE_SNAKE): when the level's
  * frog is in MOVEMENT_POSE_RESTING, marks the target touched (extra data +0x1F = 1) and
  * returns 1; otherwise returns 0. Reads only the target. The course scripts
  * also call it on other actors through OpHitSnake.

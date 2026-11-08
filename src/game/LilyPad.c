@@ -65,7 +65,7 @@ void InitLilyPad(Actor *actor, f32 launchSpeed, f32 swingAngle, f32 duration, f3
  * The Lily Pad's swing out (see HitLilyPad): the pad turns its
  * `rider` about `extra->axis` and Y by the eased fraction of the swing's
  * total angles, the rider's own basis and position following. Once the
- * timer reaches the duration it runs the actor's event 2, turns the
+ * timer reaches the duration it runs the actor's LILY_PAD_EVENT_SWING_TURN, turns the
  * actor's saved basis and axis a final time by the whole Y turn, copies
  * the rider's basis and moves the rider's offset about the actor by the same
  * turn, and sets LILY_PAD_STATE_WOBBLE. Always returns 1.
@@ -134,7 +134,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * LILY_PAD_STATE_SETTLE; otherwise returns 0.
  *
  * Once the wave's angle passes pi while the rider is still held (`flags`
- * bit 0), fires event 3, sets the rider's sweep anchor to its facing on the
+ * bit 0), fires LILY_PAD_EVENT_RELEASE, sets the rider's sweep anchor to its facing on the
  * ground plane, launches it (LaunchFrog, at -pi/4) and lets it go.
  *
  * Every frame it rocks the actor about `axis` by a fading oscillation
@@ -332,13 +332,13 @@ static inline void TickLilyPadSettle(Scene *scene, Actor *actor, LilyPadExtraDat
  * @note Address: 0x80053970
  * @note Size: 0x408
  *
- * Per-frame update of a Lily Pad (code 0x04): it dips and swings under the
+ * Per-frame update of a Lily Pad (ACTOR_CODE_LILY_PAD): it dips and swings under the
  * frog and flings it, by the state in its extra data, one helper per state.
  * SWING_BACK swings the rider back
- * the other way until the settle time is up, then fires event 2 and goes to
- * RELEASE. RELEASE lets the rider go (event 3, LaunchFrog), then rocks the
+ * the other way until the settle time is up, then fires LILY_PAD_EVENT_SWING_TURN and goes to
+ * RELEASE. RELEASE lets the rider go (LILY_PAD_EVENT_RELEASE, LaunchFrog), then rocks the
  * actor with a fading oscillation until its time is up and goes to SETTLE.
- * SETTLE turns the actor back to the basis it started with, fires event 4
+ * SETTLE turns the actor back to the basis it started with, fires LILY_PAD_EVENT_SETTLED
  * and goes to IDLE.
  */
 void TickLilyPad(Scene *scene, Actor *actor) {
@@ -367,7 +367,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
  * @note Address: 0x80053664
  * @note Size: 0x30C
  *
- * A frog lands on a Lily Pad (code 0x04); `moverPos` is unused.
+ * A frog lands on a Lily Pad (ACTOR_CODE_LILY_PAD); `moverPos` is unused.
  *
  * Fails (returns 0) if `mover`'s own `extraData->0x0` bit `0x80` is
  * set, or `g_levelData->0x4` has bits `0x820` set, or `target`'s own
@@ -382,7 +382,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
  * own `+0x44/+0x48/+0x4c` and the cross-product's own pre-normalize
  * value) and adds a random jitter (`(MTRandomSmall() % 5) *
  * RandomSign()` degrees, converted to radians) to it, storing the
- * result into `target->0x24`. Forwards event 1 to `target` (flags bit
+ * result into `target->0x24`. Forwards LILY_PAD_EVENT_LANDED to `target` (flags bit
  * `0x800000` gate), then overwrites a large block of `target`'s own
  * `extraData` fields (`+0x6c/+0x70/+0x74/+0x78/+0x7c/+0x80/+0x84/+0x88/
  * +0x8c` from `target`'s own pre-overwrite `+0x48/+0x4c/+0x50/+0x54/

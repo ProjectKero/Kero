@@ -11,6 +11,7 @@
 #include "game/AlphaBlend.h"
 #include "game/GameSystem.h"
 #include <string.h>
+#include <dolphin/gx/GXEnum.h>
 
 
 /* The three frames of the wiggle prompt's animation. */
@@ -136,7 +137,7 @@ void CompleteStickWiggle(s32 padSlot) {
  * 1, g_levelData)`; `unused` is unread. Counts `ticks` frames, then adds the
  * frame's C-stick movement (the absolute X and Y deltas) on the active
  * player's pad to the wiggle amount while the meter is active. A CPU player
- * has no pad: it gains a fixed 0x49 a frame, but only in game state 0x10.
+ * has no pad: it gains a fixed 0x49 a frame, but only in GAME_STATE_ATTRACT_MODE.
  */
 void AccumulateStickWiggle(s32 unused, s32 ticks, LevelData *level) {
     StickWiggle *wiggle = &g_stickWiggle;

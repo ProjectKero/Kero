@@ -9,8 +9,6 @@
 #include "game/ByteSwap.h"
 #include "game/TextureCatalog.h"
 #include "game/SaveSlotSelect.h"
-#include "game/SaveSlotSelectPhases.h"
-#include "game/MemoryCardConfirmPopup.h"
 #include "game/PadTriggerPopup.h"
 #include "game/GameSettings.h"
 #include "game/ResourceSlotTable.h"
@@ -19,7 +17,6 @@
 #include "game/RenderPipeline.h"
 #include "game/Quads.h"
 #include "game/FontAtlas.h"
-#include "game/PsVec.h"
 #include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
@@ -30,7 +27,6 @@
 #include "game/LocalizedText.h"
 #include "game/CardWorker.h"
 #include "game/SaveScreen.h"
-#include "game/FrontEnd.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -51,15 +47,68 @@
 #include "game/LoadLevelThread.h"
 #include "game/Movie.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
-#include "dolphin/pad.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/pad.h>
 #include "game/DrawItemList.h"
 #include "musyx/musyx.h"
 #include "game/ScaleFloatUvRect.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include <dolphin/gx/GXStruct.h>
+#include "game/TextLinePair.h"
+
+/* The save slot picker's (GAME_STATE_SAVE_SLOT_SELECT's and
+ * GAME_STATE_SAVE_SLOT_DELETE's) phase: an index into
+ * g_saveSlotSelectPhaseHandlers. Each tick UpdateSaveSlotSelectState calls
+ * the current phase's handler and moves to the phase it returns (-1 stays).
+ * Stored as a u8 (SaveSlotSelectState.phase/.prevPhase). The save screen
+ * (SaveScreen.c) uses the same state struct with its own phase table. */
+typedef enum SaveSlotSelectPhase {
+    SAVE_SLOT_SELECT_PHASE_INIT = 0,                /* SaveSlotPhaseInit: resets the picker and unmounts the card */
+    SAVE_SLOT_SELECT_PHASE_PROBE_CARD = 1,          /* SaveSlotPhaseProbeCard: waits for a card to show up in slot A */
+    SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW = 2, /* SaveSlotPhaseExit: fade out, then GAME_STATE_HOLE_PREVIEW */
+    SAVE_SLOT_SELECT_PHASE_EXIT_TO_FRONT_END = 3,   /* SaveSlotPhaseExit: fade out, then back to GAME_STATE_FRONT_END */
+    SAVE_SLOT_SELECT_PHASE_MOUNT_CARD = 4,          /* SaveSlotPhaseMountCard */
+    SAVE_SLOT_SELECT_PHASE_SCAN_CARD = 5,           /* SaveSlotPhaseScanCard: lists the card's files */
+    SAVE_SLOT_SELECT_PHASE_READ_SAVE_FILE = 6,      /* SaveSlotPhaseReadSaveFile: loads "RibbitKing" into g_saveDataBuffer */
+    SAVE_SLOT_SELECT_PHASE_PICK_SLOT = 7,           /* SaveSlotPhasePickSlot: the slot picker itself */
+    SAVE_SLOT_SELECT_PHASE_CONFIRM_DELETE_FILE = 8, /* SaveSlotPhaseConfirmDeleteFile: offers to delete a broken save file */
+    SAVE_SLOT_SELECT_PHASE_CONFIRM_FORMAT = 9,      /* SaveSlotPhaseConfirmFormat: offers to format an unreadable card */
+    SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON = 10,    /* SaveSlotPhaseWaitForButton: shows an error until A or B */
+    SAVE_SLOT_SELECT_PHASE_HOLD_11 = 11,            /* SaveSlotPhaseHold11: always stays; nothing goes here */
+    SAVE_SLOT_SELECT_PHASE_CONFIRM_ERASE = 12,      /* SaveSlotPhaseConfirmErase: "Erase Ribbit King save data?" (delete mode) */
+    SAVE_SLOT_SELECT_PHASE_WRITE_SAVE_FILE = 13,    /* SaveSlotPhaseWriteSaveFile */
+    SAVE_SLOT_SELECT_PHASE_CONFIRM_SAVE = 14,       /* SaveSlotPhaseConfirmSave: "Do you want to save your game data...?" */
+    SAVE_SLOT_SELECT_PHASE_CONFIRM_CONTINUE = 15,   /* SaveSlotPhaseConfirmContinue: "you won't be able to save" - start anyway? */
+    SAVE_SLOT_SELECT_PHASE_HOLD_16 = 16,            /* SaveSlotPhaseHold16: always stays; nothing goes here */
+    SAVE_SLOT_SELECT_PHASE_HOLD_17 = 17             /* SaveSlotPhaseHold17: always stays; nothing goes here */
+} SaveSlotSelectPhase;
+
+/* One save slot select phase: returns the next phase, or -1 to stay. */
+typedef s32 (*SaveSlotSelectPhaseHandler)(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+
+/* Opens the Memory Card Manager's two-item confirmation popup (g_confirmPrompts's
+ * line pair for the current language) at (`x`, `y`), with item `selected`
+ * (0 or 1) highlighted. The popup is already fully open and stays open once
+ * answered; MemoryCardConfirmPopupCallback draws it. OpenMemoryCardConfirmPopupAt
+ * is its out-of-line copy. */
+static inline PadTriggerPopupRecord *OpenMemoryCardConfirmPopup(s32 x, s32 y, s32 selected) {
+    s32 language = g_gameSettings.language;
+    PadTriggerPopupRecord *popup = AllocPadTriggerPopupRecord();
+
+    if (popup != NULL) {
+        AddPadTriggerPopupItem(popup, 0, g_confirmPrompts[language].line0, selected == 0 ? PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED : 0);
+        AddPadTriggerPopupItem(popup, 1, g_confirmPrompts[language].line1, selected == 1 ? PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED : 0);
+        SetPadTriggerPopupPos(popup, x, y, 1);
+        SetPadTriggerPopupSlidePos(popup, x, y, 1);
+        popup->flags = popup->flags & ~0x4005;
+        InitPadTriggerPopupRecord(popup, MemoryCardConfirmPopupCallback, 0x10, 0);
+        popup->openness = 1.0f;
+    }
+    return popup;
+}
 
 SaveDataBuffer g_saveDataBuffer;
 
@@ -312,14 +361,14 @@ void InitSaveSlotSelectState(void) {
  * @note Address: 0x8009D74C
  * @note Size: 0x118
  *
- * Exit for the save-slot select state. Leaving for the front end (state 0)
+ * Exit for the save-slot select state. Leaving for the front end (GAME_STATE_FRONT_END)
  * silences the ambient channel; otherwise, if the chosen slot has a BGM
  * volume, applies its sound settings and copies them into g_gameSettings.
  * Then frees the state's widget, help popup, movie and DVD asset list, the
  * shared widget/popup records, and the state block itself.
  */
 void ExitSaveSlotSelectState(void) {
-    if (g_nextGameStateIndex == 0) {
+    if (g_nextGameStateIndex == GAME_STATE_FRONT_END) {
         SetAmbientSoundChannel(0, 0);
     } else if (g_currentSaveSlot->bgmVolume != 0) {
         SetSoundMode((g_currentSaveSlot->flags & OPTION_FLAG_MONO) ^ 1);
@@ -1868,10 +1917,7 @@ void BindTextRenderState(void) {
  * read.
  */
 void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *text, s32 colorArg) {
-    union {
-        s32 i;
-        u8 b[4];
-    } color;
+    PackedColor color;
     DrawGlyphParams params;
     FloatRect quad ATTRIBUTE_ALIGN(8);
     GlyphMetric glyphs[256];
@@ -1879,16 +1925,16 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
     s32 r, g, b;
     s32 i;
 
-    color.i = colorArg;
+    color.packed = colorArg;
 
     count = LayoutText(text, glyphs, &params);
     if (count <= 0) {
         return;
     }
 
-    r = KERO_COLOR_BYTES(color.i)[0];
-    g = KERO_COLOR_BYTES(color.i)[1];
-    b = KERO_COLOR_BYTES(color.i)[2];
+    r = KERO_COLOR_BYTES(color.packed)[0];
+    g = KERO_COLOR_BYTES(color.packed)[1];
+    b = KERO_COLOR_BYTES(color.packed)[2];
 
     FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
@@ -1940,10 +1986,7 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
  */
 void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
     s32 width;
-    union {
-        s32 i;
-        u8 b[4];
-    } color;
+    PackedColor color;
     f32 pivot[2];
     DrawGlyphParams params;
     FloatRect quad ATTRIBUTE_ALIGN(8);
@@ -1954,7 +1997,7 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
     s32 r, g, b;
     s32 i;
 
-    color.i = colorArg;
+    color.packed = colorArg;
 
     count = LayoutTextLine(text, glyphs, &params, &width);
 
@@ -1966,9 +2009,9 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
         return;
     }
 
-    r = KERO_COLOR_BYTES(color.i)[0];
-    g = KERO_COLOR_BYTES(color.i)[1];
-    b = KERO_COLOR_BYTES(color.i)[2];
+    r = KERO_COLOR_BYTES(color.packed)[0];
+    g = KERO_COLOR_BYTES(color.packed)[1];
+    b = KERO_COLOR_BYTES(color.packed)[2];
 
     FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);

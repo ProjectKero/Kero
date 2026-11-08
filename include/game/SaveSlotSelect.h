@@ -3,10 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
-#include <dolphin/card.h>
 #include "game/SaveSlotSelectState.h"
 #include "game/GameSystem.h"
-#include <stddef.h>
 #include "game/SaveSlotState.h"
 #include "game/Quads.h"
 

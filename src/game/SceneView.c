@@ -24,7 +24,7 @@
  * @note Address: 0x80083E58
  * @note Size: 0x3C
  *
- * Sets up the camera shake of mode 12 (UpdateSceneViewShake) on `view`:
+ * Sets up the SCENE_VIEW_SHAKE camera shake (UpdateSceneViewShake) on `view`:
  * the shake is centred on the active view's current eye, swings `rightAmp`
  * and `upAmp` along the camera's axes and fades over `duration` seconds
  * from now.
@@ -42,7 +42,7 @@ void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 
  * @note Address: 0x80083CC0
  * @note Size: 0x198
  *
- * Camera mode 12 (entry 12 of the status table): looks at the look target
+ * SCENE_VIEW_SHAKE: looks at the look target
  * from the fixed eye in anchorEye, moved along the camera's right and up axes
  * by triangle waves of the scene time (ten cycles per five seconds, phased
  * by the eye's own x and y) scaled by the two amplitudes and a fade. The
@@ -90,7 +90,7 @@ void UpdateSceneViewIdle13(SceneView *view, f32 dt) {
  * @note Address: 0x80083B50
  * @note Size: 0x16C
  *
- * Starts camera mode 15 (a timed blend between two eyes) on `view`, which
+ * Starts SCENE_VIEW_BLEND_ORBIT (a timed blend between two eyes) on `view`, which
  * follows `target`: takes the direction from `from` to `target`, turns it
  * by a fixed angle about Y and puts the two eyes on it, `nearDistance` and
  * `farDistance` from `from`. Runs the blend for `duration` seconds,
@@ -120,7 +120,7 @@ void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f3
  * @note Address: 0x80083794
  * @note Size: 0x3BC
  *
- * Camera mode 15 (entry 15 of the status table): for `blendDuration`
+ * SCENE_VIEW_BLEND_ORBIT: for `blendDuration`
  * seconds, an orbit camera like UpdateSceneViewOrbitFollow (with the pitch
  * goalPitch used as is, and no course mesh push) around a point that moves from
  * `blendTo` to `blendFrom` along a quarter cosine. The look target eases
@@ -187,7 +187,7 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
  * @note Address: 0x80083540
  * @note Size: 0x254
  *
- * Starts a view's two-actor framing camera (status 18, see
+ * Starts a view's two-actor framing camera (SCENE_VIEW_DUEL, see
  * UpdateSceneViewDuel) on `target` and `partner`: stores the orbit
  * `radius`, `angle`, `height`, `lift` and `blend`, places the eye on the
  * orbit `radius` from the partner (on the line from it to the target turned
@@ -235,7 +235,7 @@ void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, f32 radi
  * @note Address: 0x800831D0
  * @note Size: 0x370
  *
- * Camera mode 18 (entry 18 of the status table): a camera for two actors
+ * SCENE_VIEW_DUEL: a camera for two actors
  * facing each other. The follow distance eases toward goalDistance, and the eye
  * is pulled along its line to eyeGoal by the spring on that distance (as
  * in UpdateSceneViewSpringFollow, with no approach speed). When `duelOrbit`
@@ -379,7 +379,7 @@ void SetCornerShotBase(Actor *actor) {
  * @note Address: 0x80082ECC
  * @note Size: 0x1DC
  *
- * Camera mode 11 (entry 11 of the status table): puts the eye at the corner
+ * SCENE_VIEW_CORNER_SHOT: puts the eye at the corner
  * shot's base point, raised by its spread when the corner index is below 4
  * and moved out by the spread in x and z to the corner the index picks
  * (x+ z-, x+ z+, x- z-, x- z-), then eases the look target toward the

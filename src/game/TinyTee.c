@@ -26,10 +26,9 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "game/ActorAlloc.h"
 #endif
 
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/MathConstants.h"
 
-#include "game/AsmQualifier.h"
 #include "game/ModelExtraData.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
@@ -95,7 +94,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
  * @note Address: 0x80037AC4
  * @note Size: 0x290
  *
- * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
+ * Makes `actor` an ACTOR_CODE_TINY_TEE actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the
  * list after `link` (the direction from `link` to it is kept, or its own
  * facing when it is first) and its child is given seven history entries
@@ -216,7 +215,7 @@ static inline void PullPlayerOntoTee(Actor *player, f32 dt, Actor *target, Actor
  * @note Address: 0x80037710
  * @note Size: 0x38C
  *
- * TINY_TEE_STATE_HOLDING of a code 7 actor: the player is held (in
+ * TINY_TEE_STATE_HOLDING of an ACTOR_CODE_TINY_TEE actor: the player is held (in
  * MOVEMENT_POSE_GRABBED) and eased towards the actor (or, while the actor's
  * child is in REST, towards the next actor of the list). When it gets near the
  * next actor the actor hands it on (WAIT_LEAVE, the next actor goes to
@@ -305,7 +304,7 @@ static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *b
  * @note Address: 0x80037240
  * @note Size: 0x4D0
  *
- * Per-frame update of a Tiny Tee (actor code 7, Bottle Cap #26), one of a list of them that hand the
+ * Per-frame update of a Tiny Tee (ACTOR_CODE_TINY_TEE, Bottle Cap #26), one of a list of them that hand the
  * player on. `state` runs WAITING (the actor swells while the player is
  * near and takes it, once armed, into HOLDING), HOLDING
  * (TickTinyTeeHolding), THROW (a walker launch along the actor's
@@ -427,7 +426,7 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
     register void *sub;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         lfs        ps_5, 0x40(ctx)
         lfs        ps_6, 0x38(ctx)
         fneg       ps_0, angleDeg

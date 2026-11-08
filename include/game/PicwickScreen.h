@@ -8,13 +8,13 @@
 
 void UpdatePicwickState(s32 elapsedFrames);
 
-/* The Picwick screen's (game state 4) real outer per-catch-up-frame loop
+/* The Picwick screen's (GAME_STATE_PICWICK) real outer per-catch-up-frame loop
  * - called once per frame from PicwickState_2's UpdatePicwickState
  * as `UpdatePicwickScreenFrame(g_picwickState, arg)`. See UpdatePicwickScreenFrame for the
  * full writeup. */
 void UpdatePicwickScreenFrame(struct PicwickScreen *state, s32 frames);
 
-/* The Picwick screen's (game state 4, see GAME_STATE_PICWICK)
+/* The Picwick screen's (GAME_STATE_PICWICK)
  * per-catch-up-frame state-machine body - called once per frame from
  * UpdatePicwickScreenFrame, the outer pad-polling loop (PicwickState_2's
  * UpdatePicwickState forwards to that) as
@@ -22,7 +22,7 @@ void UpdatePicwickScreenFrame(struct PicwickScreen *state, s32 frames);
  * PadSlot. See game/PicwickScreen.c for the full writeup. */
 void UpdatePicwickMenuGrid(struct PicwickScreen *state, PadSlot *pad);
 
-/* Picwick's own (game state 4) real top-level per-frame draw dispatcher -
+/* Picwick's own (GAME_STATE_PICWICK) real top-level per-frame draw dispatcher -
  * called once per frame from PicwickState_2's UpdatePicwickState.
  * See DrawPicwickScreenFrame for the full writeup. */
 void DrawPicwickScreenFrame(struct PicwickScreen *state);

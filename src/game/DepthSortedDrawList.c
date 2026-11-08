@@ -10,6 +10,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
+#include <dolphin/gx/GXEnum.h>
 
 /**
  * @note Address: 0x8012E504

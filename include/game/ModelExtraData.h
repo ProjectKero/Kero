@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/AnimSkeleton.h"
-#include "game/FrogKind.h"
 #include "game/ModelKeyLookup.h"
 #include "game/ShapeRecord.h"
 
@@ -65,16 +64,16 @@ typedef struct ModelExtraData {
     struct Actor *supportNode; /* 0x04: the steppable collision node the actor stands on or faces (FindSteppableNodeAhead; the movement states) */
     struct Actor *contact; /* 0x08: the node the walker stands on or last hit, NULL for none */
     u8 pad0C[4];
-    f32 poseParam;   /* 0x10: per pose: seconds in the pose (cleared entering poses 6 and 0x20; the
+    f32 poseParam;   /* 0x10: per pose: seconds in the pose (cleared entering MOVEMENT_POSE_RESTING and MOVEMENT_POSE_LAVA_SINK; the
                       * fly-jump crouch, resting), or the ground reach fraction
                       * that scales the root motion's stride (splashing down, swimming) */
     f32 crouchDuration; /* 0x14: seconds the crouch before a jump to a fly lasts (0.7) */
     f32 scale;       /* 0x18: default kModelDefaultScale, mirrored at 0xC4 */
     struct Actor *groundNode; /* 0x1C: the node the actor was last found standing on (a conveyor belt's, for the conveyor-belt movement state) */
-    Vec replayEndPos; /* 0x20: movement state 5 puts the actor here once its replay reaches replayPathEnd */
+    Vec replayEndPos; /* 0x20: MOVEMENT_POSE_PATH_REPLAY puts the actor here once its replay reaches replayPathEnd */
     union {
         Vec moveVelocity; /* 0x2C: the walker's integrated velocity; copied to `velocity` after each step */
-        u32 replayPathEnd; /* 0x2C: movement state 5 walks the sweep path up to this point index */
+        u32 replayPathEnd; /* 0x2C: MOVEMENT_POSE_PATH_REPLAY walks the sweep path up to this point index */
     };
     u8 pad38[0x44 - 0x38];
     union {
@@ -85,7 +84,7 @@ typedef struct ModelExtraData {
     u8 swimStage;    /* 0x46: the swim and hop-out poses' sub-stage, advanced at fixed animation times */
     u8 rippleFrames;  /* 0x47: frames left of sparks under the actor (SpawnRippleAhead) */
     u8 pad48[0x60 - 0x48];
-    Vec wallNormal;  /* 0x60: the normal of the steep face that stopped the actor (pose 0x17) */
+    Vec wallNormal;  /* 0x60: the normal of the steep face that stopped the actor (MOVEMENT_POSE_WALL_SPLAT) */
     union {
         Vec moveAccel;   /* 0x6C: a walker's: added into moveVelocity each step, then cleared */
         struct {
@@ -101,7 +100,7 @@ typedef struct ModelExtraData {
         u8 markerTime;  /* 0x7E: the animation time at which a walker plays markerSfx (ActorWalker) */
         u8 lavaBounces; /* 0x7E: the frog's bounces on a liquid (0x1000) surface it cannot swim
                          * in; past 4 the shot is lost (LEVEL_FLAG_SHOT_LOST). Cleared at rest
-                         * (pose 1) and when a spiderweb catches the frog. */
+                         * (MOVEMENT_POSE_CATAPULT_READY) and when a spiderweb catches the frog. */
     };
     f32 collisionRadius; /* 0x80: the radius every sweep, push and step test uses for the actor */
     f32 verticalOffset; /* 0x84: a scripted sway (UpdateAnimationNode kind 4) sets it */

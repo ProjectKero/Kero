@@ -21,7 +21,7 @@ typedef enum SpiderwebEvent {
     SPIDERWEB_EVENT_SETTLED = 4   /* six seconds later the web is at rest again */
 } SpiderwebEvent;
 
-/* TrampolineExtraData.state of a scripted web (code 0x13, TickTargetWeb); Trampoline.c's webs use SPIDERWEB_* above. */
+/* TrampolineExtraData.state of a scripted web (ACTOR_CODE_TARGET_WEB, TickTargetWeb); Trampoline.c's webs use SPIDERWEB_* above. */
 #define TARGET_WEB_STATE_IDLE 0
 #define TARGET_WEB_STATE_WAIT_LANDING 1 /* a frog is held; waits for it to land on a spoke */
 #define TARGET_WEB_STATE_PRESS 2        /* presses the spoke down along a cosine for 0.8 seconds, then runs TARGET_WEB_EVENT_PRESSED */

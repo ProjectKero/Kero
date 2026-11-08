@@ -2,13 +2,11 @@
 #include "game/TrigPoly.h"
 #include "game/Quat.h"
 #include "game/Mtx44.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/MathConstants.h"
 #include "game/FastSqrt.h"
-#include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/AlignedQuaternion.h"
-#include "game/AsmQualifier.h"
 
 /**
  * @note Address: 0x80143340
@@ -25,7 +23,7 @@ Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAn
 
     SinCosPoly(&sinHalf, &cosHalf, axisAngle->angle * kHalf);
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         lfs     f0, sinHalf
         psq_l   f2, 8(axisAngle), 1, 0
         psq_l   f1, 0(axisAngle), 0, 0

@@ -15,10 +15,10 @@
 #include "game/Font.h"
 #include "game/PadTriggerPopup.h"
 #include "game/PsVec.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
-#include "dolphin/mtx.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/mtx.h>
 #include "game/GlyphQuadCursor.h"
 #include "game/ShapeRecord.h"
 #include "game/VsArenaIcon.h"

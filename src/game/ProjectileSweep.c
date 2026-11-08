@@ -32,9 +32,9 @@
 #include "game/CourseMeshCollision.h"
 #include "game/TrigPoly.h"
 #include "game/FastSqrt.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/MathConstants.h"
 #include "game/MotionSweep.h"
 #include "game/CourseMeshNode.h"

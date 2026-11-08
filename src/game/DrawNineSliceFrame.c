@@ -1,7 +1,7 @@
 #include "game/DrawNineSliceFrame.h"
 
 #include "game/RenderPipeline.h"
-#include "dolphin/types.h"
+#include <dolphin/types.h>
 #include "game/Quads.h"
 
 /* A texture sub-rectangle in texels. */

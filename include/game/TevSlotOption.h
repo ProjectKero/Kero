@@ -1,8 +1,6 @@
 #ifndef GAME_TEVSLOTOPTION_H
 #define GAME_TEVSLOTOPTION_H
 
-#include <dolphin/types.h>
-
 /* SetSlotOption's `code` values (0-0x1E; see SetSlotOption's doc comment).
  * Every value not named here (0, 7-10, 12-25) does nothing.
  *

@@ -10,8 +10,10 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 #include "doom/z_zone.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/ActorShape.h"
+#include "game/macros.h"
+#include "game/MathConstants.h"
 
 /* Sizes the actor's blend vertex buffer from its shape's primitives: one
  * vertex per primitive vertex, 0x18 bytes each if any primitive has vertex

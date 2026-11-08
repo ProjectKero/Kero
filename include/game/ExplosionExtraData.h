@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include <dolphin/gx.h>
 #include "game/AnimBlendState.h"
+#include <dolphin/gx/GXStruct.h>
 
 struct Actor;
 
@@ -24,7 +24,7 @@ typedef enum ExplosionState {
     EXPLOSION_STATE_OVER = 3   /* alpha 0 */
 } ExplosionState;
 
-/* An explosion (code 0x33): a fireball that grows from v[0] to v[1] times
+/* An explosion (ACTOR_CODE_EXPLOSION): a fireball that grows from v[0] to v[1] times
  * its scale, then fades its colour and alpha through three timed states;
  * the linked actor (LinkAlphaFollower, a smoke shell) fades with it. The
  * Meteor Crater's Super-Whack sets one off at the meteor (space2). */

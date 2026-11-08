@@ -10,7 +10,6 @@
 #include "game/GimmickNatives.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ActorCode.h"
-#include "game/FrontEnd.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
@@ -96,6 +95,8 @@
 #include "game/SceneLight.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
+#include "game/ParticleHeader.h"
+#include "game/GameSettings.h"
 
 
 /* Padding after the switch table; kept here so the next split starts 8-byte aligned. */
@@ -2378,7 +2379,7 @@ void OpSetSquareTargetBubble(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x8002C33C
  * @note Size: 0x88
  *
- * Makes the stack[-2] actor an event bonus bubble (code 0x42). A nonzero stack[-1] becomes its
+ * Makes the stack[-2] actor an event bonus bubble (ACTOR_CODE_EVENT_BONUS_BUBBLE). A nonzero stack[-1] becomes its
  * points; with bit 0x8000 set, the low 15 bits are stored and multiplier is
  * set to 1. Does nothing for a NULL actor.
  */
@@ -3541,7 +3542,7 @@ void OpSetViewEyeAroundActor(KeroFiber *record, s32 *stack) {
  * @note Size: 0x20
  *
  * Requests a transition of the top-level game-state machine (see
- * include/game/GameState.h) to state 4, a 3-tab FROGS/ITEMS/OPTIONS
+ * include/game/GameState.h) to GAME_STATE_PICWICK, a 3-tab FROGS/ITEMS/OPTIONS
  * management screen shown by the hub-world companion character
  * "Basket-kun" (English localization: Picwick): sets the 0x1000
  * "transition pending" bit and the next-state index MainLoop reads.
@@ -3557,7 +3558,7 @@ void RequestPicwickTransition(KeroFiber *record, s32 *stack) {
  * @note Address: 0x8002AE5C
  * @note Size: 0x18
  *
- * Requests a transition to game state 5. Like
+ * Requests a transition to GAME_STATE_SHOP. Like
  * RequestBottleCapTransition.
  */
 void RequestShopTransition(KeroFiber *record, s32 *stack) {
@@ -3636,7 +3637,7 @@ void OpCompleteStickWiggle(KeroFiber *unused, s32 *stack) {
  * @note Address: 0x8002AD44
  * @note Size: 0x18
  *
- * Requests a transition to game state 6. Like
+ * Requests a transition to GAME_STATE_SOUND_TEST. Like
  * RequestBottleCapTransition.
  */
 void RequestSoundTestTransition(KeroFiber *record, s32 *stack) {
@@ -3705,7 +3706,7 @@ void OpGetTimingPressError(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x8002AC50
  * @note Size: 0x18
  *
- * Requests a transition to game state 8. Like
+ * Requests a transition to GAME_STATE_GASHAPON. Like
  * RequestBottleCapTransition.
  */
 void RequestGashaponTransition(KeroFiber *record, s32 *stack) {
@@ -3935,7 +3936,7 @@ void OpGrowFrogs(KeroFiber *record, s32 *stack) {
  * @note Address: 0x8002A838
  * @note Size: 0x18
  *
- * Requests a transition to game state 9. Like
+ * Requests a transition to GAME_STATE_SCORECARD. Like
  * RequestBottleCapTransition.
  */
 void RequestScorecardTransition(KeroFiber *record, s32 *stack) {
@@ -3964,7 +3965,7 @@ void OpRequestScorecardTransition(KeroFiber *record, s32 *stack) {
  * @note Address: 0x8002A7E8
  * @note Size: 0x18
  *
- * Requests a transition to game state 13. Like
+ * Requests a transition to GAME_STATE_VS_SETUP. Like
  * RequestBottleCapTransition.
  */
 void RequestVsSetupTransition(KeroFiber *record, s32 *stack) {
@@ -4021,7 +4022,7 @@ void OpStartFollowLimitTimer(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x8002A718
  * @note Size: 0x18
  *
- * Requests a transition to game state 15 ("bocap" feature) by setting
+ * Requests a transition to GAME_STATE_BOTTLE_CAP ("bocap" feature) by setting
  * g_nextGameStateIndex and MainLoop's own pending-transition bit
  * (g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING).
  */

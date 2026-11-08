@@ -8,8 +8,6 @@
 #include "game/ActorSnapshot.h"
 #include "game/AttractMode.h"
 #include "game/MathConstants.h"
-#include "game/CurveKey.h"
-#include "game/CurveChannel.h"
 #include "game/Scene.h"
 #include "game/GameSystem.h"
 #include "game/PsVec.h"
@@ -29,14 +27,10 @@
 #include "game/WidgetRecords.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ChampionLevel.h"
-#include "game/FrontEnd.h"
 #include "game/Actor.h"
 #include "game/ModelExtraData.h"
 #include "game/AimTurnHelpers.h"
-#include "game/DrawItemList.h"
-#include "game/TexCacheEntries.h"
 #include "game/RenderPipeline.h"
-#include "game/ShapeRecord.h"
 #include "game/PickNextUnfinishedPlayer.h"
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
@@ -59,7 +53,6 @@
 #include "game/IndexedElementArray.h"
 #include "game/LevelPicwickMenu.h"
 #include "game/CourseMeshCollision.h"
-#include "game/RenderPipelineState.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
@@ -87,6 +80,8 @@
 #include "game/GameSettings.h"
 #include "game/ItemId.h"
 #include "game/ActorShape.h"
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/pad.h>
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -156,13 +151,15 @@ f32 g_attractShakeX = 1.0f;
  * called as `(ctx, activePad, dt)`, activePad NULL when no pad slot is
  * assigned.
  *
- * Slot 4 (UpdateAttractModeNextCoursePhase), in place of the next-turn
- * phase, moves the demo on to its next course (AdvanceAttractModeCourse)
- * and goes back to the front end once all four have played. Slots 8
- * (SkipAttractModeCourseIntro) and 9 (UpdateAttractModeFlyoverPhase) are
- * never entered: the init starts at 0 and no handler returns 8 or 9. If
- * slot 8 ran, it would return LEVEL_PHASE_FLYOVER (10), Champion mode's
- * fly-over slot, which is one past the end of this table.
+ * ATTRACT_SUBSTATE_NEXT_COURSE (UpdateAttractModeNextCoursePhase), in place
+ * of the next-turn phase, moves the demo on to its next course
+ * (AdvanceAttractModeCourse) and goes back to the front end once all four
+ * have played. ATTRACT_SUBSTATE_COURSE_INTRO (SkipAttractModeCourseIntro)
+ * and ATTRACT_SUBSTATE_FLYOVER (UpdateAttractModeFlyoverPhase) are never
+ * entered: the init starts at ATTRACT_SUBSTATE_SETUP_POWER_TURN and no
+ * handler returns either. If the course intro ran, it would return
+ * LEVEL_PHASE_FLYOVER, Champion mode's fly-over slot, which is one past the
+ * end of this table.
  *
  * `AttractSubstate` names the slots after their handlers. Storage stays a
  * plain `u8` in `g_levelData`; the enum names the slot values compared. */
@@ -323,7 +320,7 @@ s32 AdvanceAttractModeCourse(void) {
  * @note Address: 0x80098018
  * @note Size: 0x5B4
  *
- * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a sibling of
+ * GAME_STATE_ATTRACT_MODE's `init` - a sibling of
  * LevelState's InitLevelState: allocates and zeroes the SAME
  * 0x86B0-byte `g_levelData` blob, copies the same course index and mode
  * byte out of `g_levelTransitionParams`, and sets up the same shared screen-fade overlay
@@ -332,9 +329,10 @@ s32 AdvanceAttractModeCourse(void) {
  * 3 structural differences from Champion's own init:
  *
  * 1) NO DVD-asset-streaming state machine at all: unlike Champion's init
- *    (which sets `level->subState` to 8 or 9 and calls `LoadDvdAssetEntry`/
+ *    (which sets `level->subState` to LEVEL_PHASE_COURSE_INTRO or
+ *    LEVEL_PHASE_LOADING_SCREEN and calls `LoadDvdAssetEntry`/
  *    `SetDvdReadMode(1)` to stream a new course archive off the disc), this
- *    function leaves `level->subState` at its zeroed value (state 0) and instead
+ *    function leaves `level->subState` at its zeroed value (ATTRACT_SUBSTATE_SETUP_POWER_TURN) and instead
  *    calls the SAME shared "populate the 3D scene from a template list"
  *    helper (`LoadStateScene`) that the Picwick and Shop screens' inits
  *    also use - passed the SAME per-course
@@ -399,7 +397,7 @@ void InitLevelStateAttractMode(void) {
     g_levelData = level;
     memset(level, 0, 0x86B0);
 
-    level->subState = 0;
+    level->subState = ATTRACT_SUBSTATE_SETUP_POWER_TURN;
     level->courseIndex = g_levelTransitionParams.courseIndex;
     level->levelMode = g_levelTransitionParams.exitReason;
 
@@ -544,7 +542,7 @@ void InitLevelStateAttractMode(void) {
  * @note Address: 0x80097E0C
  * @note Size: 0x20C
  *
- * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `exit`: ExitLevelState's
+ * GAME_STATE_ATTRACT_MODE's `exit`: ExitLevelState's
  * teardown without the stocked-item copy, the exit-reason-7 case or the
  * banner data free, stopping only ambient channels 7 down to 4.
  */
@@ -630,7 +628,7 @@ void ExitLevelStateAttractMode(void) {
  * @note Address: 0x800977A8
  * @note Size: 0x664
  *
- * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - sibling of
+ * GAME_STATE_ATTRACT_MODE's `update` - sibling of
  * UpdateLevelState (same `g_levelData`
  * blob, same per-elapsed-frame pad-polling/scene-tick/draw
  * structure), but substantially SIMPLER and structurally different in 3
@@ -653,7 +651,7 @@ void ExitLevelStateAttractMode(void) {
  *    pad's `trg` (newly-pressed-this-frame buttons) has ANY of bits
  *    0x1F70 set (A|B|X|Y|START|Z|R|L - every real button except the
  *    D-pad and C-stick), this IMMEDIATELY sets
- *    `g_nextGameStateIndex = GAME_STATE_FRONT_END` (0) and
+ *    `g_nextGameStateIndex = GAME_STATE_FRONT_END` and
  *    `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`, queuing an unconditional transition
  *    back to the loading/hub screen. Champion mode has nothing resembling
  *    this: its own "reset" check requires the SPECIFIC combo
@@ -663,13 +661,13 @@ void ExitLevelStateAttractMode(void) {
  *    skippable Attract Mode demo loop rather than competitive gameplay -
  *    see include/game/GameState.h's enum comment.
  *
- * The live-gameplay tick (scene ticks, per-level timer, "state 6" countdown,
+ * The live-gameplay tick (scene ticks, per-level timer, ATTRACT_SUBSTATE_CAMERA countdown,
  * shadow-quantization) is otherwise structurally identical to Champion's own
  * (see UpdateLevelState's comment for the shared mechanics) -
  * `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` are called
  * with pad slot 0's own `trg` directly.
  *
- * The draw path runs unconditionally every call (no state 8/9 loading/
+ * The draw path runs unconditionally every call (no course intro or loading screen/
  * movie sub-dispatch like Champion has): the same trail-quantization
  * block and the SAME `DrawChampionTrailMarkerDecal`/
  * `DrawChampionAimRibbon` calls, but Champion's entire "draw other players"
@@ -934,7 +932,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
  *
- * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
+ * ATTRACT_SUBSTATE_SETUP_POWER_TURN, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
  * scripted throw kinds: the launch comes from the selected course's record
  * in `g_levelTable` (found through the shuffled course list at
@@ -1074,8 +1072,8 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (pad == NULL || level->prevSubState != 1 || (pad->trg & PAD_BUTTON_A)) {
-        return 1;
+    if (pad == NULL || level->prevSubState != ATTRACT_SUBSTATE_SETUP_AIM_TURN || (pad->trg & PAD_BUTTON_A)) {
+        return ATTRACT_SUBSTATE_SETUP_AIM_TURN;
     }
 
     {
@@ -1094,22 +1092,22 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
         SteerActorWithStick(lv->playerStates[lv->activePlayer].parts[0], magX, magY, g_scene->activeView);
     }
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
  *
- * `g_attractModePhaseHandlers[1]`, attract mode's aim phase and the twin of stroke play's
+ * ATTRACT_SUBSTATE_SETUP_AIM_TURN, attract mode's aim phase and the twin of stroke play's
  * SetupStrokePlayAimTurnState (game/StrokePlay.c), without
  * the tutorial throw kinds. The first call poses the frog's parts for
  * aiming, sets up the aim and the scene view and previews the throw. With no
- * pad it counts to 3 seconds and ends the phase (2) unless the level asks
- * (LEVEL_FLAG_CPU_AIMING and _RESIMULATE) for a new preview. With a pad: 0x200 cancels (0),
+ * pad it counts to 3 seconds and ends the phase (ATTRACT_SUBSTATE_POWER) unless the level asks
+ * (LEVEL_FLAG_CPU_AIMING and _RESIMULATE) for a new preview. With a pad: 0x200 cancels (ATTRACT_SUBSTATE_SETUP_POWER_TURN),
  * 0x800 swaps views (the overview, or back to the throw chase), 0x100 returns
- * to the aim view or confirms (2), 0x400 starts the in-level Picwick menu
- * (or beeps when the player's throw record is past 5) and ends with 7. The
+ * to the aim view or confirms (ATTRACT_SUBSTATE_POWER), 0x400 starts the in-level Picwick menu
+ * (or beeps when the player's throw record is past 5) and ends with ATTRACT_SUBSTATE_PICWICK_MENU. The
  * substick pans the view or the chase, then ApplyAttractAimInput applies the
  * pad to the aim, and the target lock and the frog's parts are refreshed.
  */
@@ -1144,7 +1142,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     if (pad == NULL) {
         level->phaseTime += dt;
         if (!(lv->flags & LEVEL_FLAG_CPU_AIMING) && level->phaseTime > 3.0f) {
-            return 2;
+            return ATTRACT_SUBSTATE_POWER;
         }
         if ((lv->flags & LEVEL_FLAG_CPU_AIMING) && (lv->flags & LEVEL_FLAG_CPU_RESIMULATE)) {
             if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
@@ -1152,7 +1150,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
             lv->flags &= ~LEVEL_FLAG_CPU_RESIMULATE;
         }
-        return -1;
+        return LEVEL_PHASE_STAY;
     }
 
     {
@@ -1161,7 +1159,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         view = scene->activeView;
         if (mask & PAD_BUTTON_B) {
             SlideShotHud(&level->shot, 0);
-            return 0;
+            return ATTRACT_SUBSTATE_SETUP_POWER_TURN;
         }
         if (mask & PAD_BUTTON_Y) {
             if (view != &scene->views[1]) {
@@ -1185,7 +1183,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 SlideShotHud(&level->shot, 1);
                 lv->flags |= LEVEL_FLAG_SHOT_HUD;
             } else {
-                return 2;
+                return ATTRACT_SUBSTATE_POWER;
             }
         } else if (mask & PAD_BUTTON_X) {
             if (level->playerStates[level->activePlayer].usedItemSlot > 5) {
@@ -1193,7 +1191,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             } else {
                 StartLevelPicwickMenu(&level->picwickMenu);
             }
-            return 7;
+            return ATTRACT_SUBSTATE_PICWICK_MENU;
         }
     }
 
@@ -1239,21 +1237,22 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     }
     UpdateAimTargetLock(level, 4.0f, 2.0f);
     SettleAimParts(rec);
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
  * @note Address: 0x80096540
  * @note Size: 0x17C
  *
- * `g_attractModePhaseHandlers[2]`, attract mode's power phase and the twin of stroke
+ * ATTRACT_SUBSTATE_POWER, attract mode's power phase and the twin of stroke
  * play's UpdateStrokePlayPowerPhase: the
  * first call arms the oscillating power meter (LevelData.shot). With no pad
  * the meter stops by itself once it passes the selected course's target
  * (`g_levelTable[g_attractCourseOrder[g_attractCourseStep]].power`, read through a NULL
  * record when the new-game step is outside 0 to 3) minus
- * 0.02, and the phase ends with 3. With a pad it ends with 1 on the cancel
- * bit and with 3 on the confirm bit, snapping the meter to 1.0 first when
+ * 0.02, and the phase ends with ATTRACT_SUBSTATE_AIM_REACTION. With a pad it
+ * ends with ATTRACT_SUBSTATE_SETUP_AIM_TURN on the cancel bit and with
+ * ATTRACT_SUBSTATE_AIM_REACTION on the confirm bit, snapping the meter to 1.0 first when
  * the 0x40 button is held.
  */
 s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
@@ -1282,33 +1281,34 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if (level->shot.power > (target - 0.02f)) {
             level->shot.power = target;
             LockShotMeterPower(&level->shot);
-            return 3;
+            return ATTRACT_SUBSTATE_AIM_REACTION;
         }
     } else {
         if (pad->trg & PAD_BUTTON_B) {
-            return 1;
+            return ATTRACT_SUBSTATE_SETUP_AIM_TURN;
         }
         if (pad->trg & PAD_BUTTON_A) {
             LockShotMeterPower(&level->shot);
             if (pad->held & PAD_TRIGGER_L) {
                 level->shot.power = 1.0f;
             }
-            return 3;
+            return ATTRACT_SUBSTATE_AIM_REACTION;
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
  *
- * `g_attractModePhaseHandlers[3]`, attract mode's twin of stroke play's
+ * ATTRACT_SUBSTATE_AIM_REACTION, attract mode's twin of stroke play's
  * DispatchStrokePlayAimReaction (game/StrokePlay.c): the
  * per-frame reaction to where the thrown frog (`anim`) is. Differences from
- * that one: no reset of the frog's 0x114 field, the camera swing in state 6
- * always takes the dot product, and the rebound states 14 to 17 do not mark
+ * that one: no reset of the frog's 0x114 field, the camera swing in
+ * MOVEMENT_POSE_RESTING always takes the dot product, and the rebound poses
+ * MOVEMENT_POSE_LAND_PROBED to MOVEMENT_POSE_SPLASH_DOWN do not mark
  * the frog's parts, and the swing pulls goalDistance in toward 1.0 (stroke
  * play's stops at 1.75).
  */
@@ -1334,7 +1334,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         level->swingStartRot[1] = anim->rot[1];
         level->swingStartRot[2] = anim->rot[2];
         SetSceneViewFollowTarget(actor, anim, 0.0f, 1.0f, 0.0f);
-        actor->status = 4;
+        actor->status = SCENE_VIEW_CHASE_TARGET;
 
         if (lv->flags & LEVEL_FLAG_PUTT) {
             SetCharacterReaction(rec, 5);
@@ -1392,7 +1392,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             level->bannerHoldTime += dt;
             if (level->bannerHoldTime > 3.0f || IsTextBannerFinished(level->banner) != 0) {
                 StopSmokePuffs();
-                return 4;
+                return ATTRACT_SUBSTATE_NEXT_COURSE;
             }
         }
     }
@@ -1456,7 +1456,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             break;
 
         case MOVEMENT_POSE_RESTING:
-            if (actor->status != 1) {
+            if (actor->status != SCENE_VIEW_ORBIT_FOLLOW) {
                 StartSceneViewFollow(actor, anim, 1);
             } else if (lv->flags & LEVEL_FLAG_SHOT_LOST) {
                 /* Never true: the shot-lost check above has already put up the OB banner,
@@ -1506,7 +1506,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
         case MOVEMENT_POSE_SWIM:
         case MOVEMENT_POSE_CONVEYOR:
-            if (actor->status != 0x11) {
+            if (actor->status != SCENE_VIEW_CLOSE_ORBIT) {
                 StartSceneViewCloseOrbit(actor, anim);
             }
             break;
@@ -1547,7 +1547,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             break;
 
         case MOVEMENT_POSE_TUBE:
-            if (actor->status != 1) {
+            if (actor->status != SCENE_VIEW_ORBIT_FOLLOW) {
                 StartSceneViewFollow(actor, anim, 1);
             }
             if (!(lv->flags & LEVEL_FLAG_CAMERA_DISTANCE_SAVED)) {
@@ -1561,24 +1561,24 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
         case MOVEMENT_POSE_IDLE:
         case MOVEMENT_POSE_RESTED:
-            return 4;
+            return ATTRACT_SUBSTATE_NEXT_COURSE;
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
  * @note Address: 0x80095B94
  * @note Size: 0x68
  *
- * `g_attractModePhaseHandlers[4]`, in the next-turn slot: moves the demo
+ * ATTRACT_SUBSTATE_NEXT_COURSE, in the next-turn slot: moves the demo
  * on to its next course (AdvanceAttractModeCourse) and sets
  * LEVEL_FLAG_TURN_ENDED. Once all four courses have played it goes back to
  * GAME_STATE_FRONT_END (with `g_pendingStageIndex` 0) instead. `pad` and
  * `dt` are unused.
  *
- * Always returns 0.
+ * Always returns ATTRACT_SUBSTATE_SETUP_POWER_TURN.
  */
 s32 UpdateAttractModeNextCoursePhase(LevelData *level, PadSlot *pad, f32 dt) {
 
@@ -1588,10 +1588,10 @@ s32 UpdateAttractModeNextCoursePhase(LevelData *level, PadSlot *pad, f32 dt) {
         g_nextGameStateIndex = GAME_STATE_FRONT_END;
     } else {
         level->flags |= LEVEL_FLAG_TURN_ENDED;
-        return 0;
+        return ATTRACT_SUBSTATE_SETUP_POWER_TURN;
     }
 
-    return 0;
+    return ATTRACT_SUBSTATE_SETUP_POWER_TURN;
 }
 
 /**
@@ -1890,7 +1890,7 @@ void PickAttractModeKinds(void) {
  * @note Address: 0x80095194
  * @note Size: 0x1A0
  *
- * `g_attractModePhaseHandlers[5]` - Attract Mode's own dispatch-table slot 5, called as
+ * ATTRACT_SUBSTATE_DIALOG, Attract Mode's "Quit?" dialog, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx` actually read,
  * like UpdateAttractModeNextCoursePhase).
  *
@@ -1908,13 +1908,14 @@ void PickAttractModeKinds(void) {
  *
  * Every call thereafter: polls `GetPadTriggerPopupResult(ctx->708, &result)` (the same
  * "has this UI widget been dismissed, and how" pattern its header
- * documents). While still pending, returns -1
- * (stay). Once it resolves, tears down both widgets
+ * documents). While still pending, it stays
+ * (LEVEL_PHASE_STAY). Once it resolves, tears down both widgets
  * (`CloseWidgetRecord`/`ReleasePadTriggerPopupRecord`, clearing `ctx->704`/`ctx->708`), clears
  * pad-slot repeat state (`ClearPadSlotFlags(1)`), and - only if the
  * dismiss result was exactly 1 - bails straight to `GAME_STATE_FRONT_END`
  * by setting the global transition bits directly (the same bail-out as
- * UpdateAttractModeNextCoursePhase); either way returns 0 (done).
+ * UpdateAttractModeNextCoursePhase); either way returns
+ * ATTRACT_SUBSTATE_SETUP_POWER_TURN.
  */
 s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
     s32 language = GetLanguage();
@@ -1954,26 +1955,26 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_FRONT_END;
             }
-            return 0;
+            return ATTRACT_SUBSTATE_SETUP_POWER_TURN;
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
  * @note Address: 0x80094F40
  * @note Size: 0x254
  *
- * `g_attractModePhaseHandlers[6]`, attract mode's scene view camera phase: the same code
+ * ATTRACT_SUBSTATE_CAMERA, attract mode's scene view camera phase: the same code
  * as stroke play's UpdateStrokePlayCameraPhase (game/StrokePlay.c)
- * without the g_strokePlayCameraStarted flag. State 0 claims scene view 1, marks the
- * active player's actors and takes them off their parents, points the view
- * at the player from the side of `g_actorTable[6]` and moves on to state 2,
- * picking the phase code at `ctx+0x778` by whether round data byte 0xF has
- * reached the player count. State 1 waits for the player's actor to reach
- * its state 8. States 2 and 3 only run the clock at `ctx+0x77C`. Always
- * returns -1.
+ * without the g_strokePlayCameraStarted flag. Step 0 (`phaseStep`) claims
+ * scene view 1, hides the active player's frog parts and catapult, points
+ * the view at the player from the side of `g_actorTable[6]` in
+ * SCENE_VIEW_CHASE_TARGET and moves on to step 2, picking
+ * LEVEL_OVERLAY_FROG_IN or LEVEL_OVERLAY_FROG_IN_ONE by whether every player
+ * has taken a turn. Step 1 waits for the frog to reach MOVEMENT_POSE_CARRIED.
+ * Steps 2 and 3 only run the overlay clock. Always stays (LEVEL_PHASE_STAY).
  */
 s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     LevelData *lv = (LevelData *) level;
@@ -2010,7 +2011,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             ScaleAddVec(&obj->camera.eye, &delta, 4.0f, &target->pos);
             obj->camera.eye.y += 1.0f;
             SetSceneViewFollowTarget(obj, target, 0.0f, 0.5f, 0.0f);
-            obj->status = 4;
+            obj->status = SCENE_VIEW_CHASE_TARGET;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
         }
 
@@ -2043,7 +2044,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         break;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -2051,10 +2052,10 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Size: 0x2C
  *
  * The same code as stroke play's SkipStrokePlayCourseIntro: on its first
- * call makes player 0 active and moves on to phase 0xA (Champion mode's
- * LEVEL_PHASE_FLYOVER, one past the end of attract mode's table, whose
- * fly-over is slot 9); otherwise stays (-1). Unreachable: nothing moves
- * attract mode into slot 8.
+ * call makes player 0 active and moves on to LEVEL_PHASE_FLYOVER (Champion
+ * mode's fly-over, one past the end of attract mode's table, whose own
+ * fly-over is ATTRACT_SUBSTATE_FLYOVER); otherwise stays (LEVEL_PHASE_STAY).
+ * Unreachable: nothing moves attract mode into ATTRACT_SUBSTATE_COURSE_INTRO.
  */
 s32 SkipAttractModeCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
 
@@ -2063,7 +2064,7 @@ s32 SkipAttractModeCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
         ctx->activePlayer = 0;
         return 0xA;
     }
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 static s32 FlyIntroCurve(LevelData *level, SceneView *view);
@@ -2145,10 +2146,10 @@ s32 UpdateAttractModeFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
     case 4:
         level->overlayMode = LEVEL_OVERLAY_TURN_INTRO;
         level->turnIntroTime = 0.0f;
-        return 0;
+        return ATTRACT_SUBSTATE_SETUP_POWER_TURN;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 #include "game/FlyIntroCurve.h"

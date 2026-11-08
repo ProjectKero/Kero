@@ -42,7 +42,7 @@ typedef enum VsWizardPhase {
 #define VS_WIZARD_SUB_PICK_LIST 1
 #define VS_WIZARD_SUB_ITEM_GRID 2
 
-/* The Vs setup wizard (game state 13), 0x9170 bytes, allocated by
+/* The Vs setup wizard (GAME_STATE_VS_SETUP), 0x9170 bytes, allocated by
  * InitVsSetupState and freed by ExitVsSetupState. Its icon positions
  * follow g_vsWizardIconPos: each player's 17 items, each player's 5
  * picks, then the list cursor. */

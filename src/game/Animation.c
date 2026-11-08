@@ -17,7 +17,6 @@
 #include "game/SpinAnimation.h"
 #include "game/FollowAnimation.h"
 #include "game/KeroAssert.h"
-#include "game/AnimationProgress.h"
 #include "game/PsVec.h"
 #include "game/Quat.h"
 #include "game/CameraMatrices.h"
@@ -27,7 +26,7 @@
 #include "game/SceneCamera.h"
 #include "game/Vec3Math.h"
 #include "game/ShapeSkinning.h"
-#include "dolphin/os/OSCache.h"
+#include <dolphin/os/OSCache.h>
 #include "game/RenderPipelineState.h"
 
 /* Animation time is counted in 4800ths of a second. */
@@ -40,6 +39,58 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AnimBlendState.h"
 #include "game/ActorShape.h"
+#include "game/fabsf.h"
+
+/* Whether a timed motion still has anything to do. */
+#define ANIMATION_IS_RUNNING(state) ((state)->time < (state)->duration || ((state)->flags & ANIMATION_FLAG_LOOP))
+
+/* Steps the shared timer by dt: a motion that is not looping stops at its
+ * duration and is flagged done, one that is looping runs on and wraps at
+ * twice the duration. Returns how far along it is, eased by its curve. */
+static inline f32 StepAnimationProgress(AnimationNodeState *state, f32 dt) {
+    f32 progress;
+
+    state->time += dt;
+    if (state->time > state->duration) {
+        if (!(state->flags & ANIMATION_FLAG_LOOP)) {
+            state->time = state->duration;
+            state->flags |= ANIMATION_FLAG_DONE;
+        } else {
+            f32 wrap = 2.0f * state->duration;
+            if (state->time >= wrap) {
+                state->time -= wrap;
+            }
+        }
+    }
+
+    if (fabsf(state->duration) > kFloatEpsilon) {
+        progress = state->time / state->duration;
+    } else {
+        progress = 0.0f;
+    }
+
+    switch (state->easing) {
+    default:
+    case ANIMATION_EASING_LINEAR:
+        if (progress > 1.0f) {
+            progress = 2.0f - progress;
+        }
+        break;
+    case ANIMATION_EASING_SMOOTHSTEP:
+        if (progress > 1.0f) {
+            progress = 2.0f - progress;
+        }
+        progress = (3.0f - 2.0f * progress) * (progress * progress);
+        break;
+    case ANIMATION_EASING_EASE_OUT:
+        progress = SinPoly(PI_F * progress / 2.0f);
+        break;
+    case ANIMATION_EASING_EASE_IN:
+        progress = 1.0f - CosPoly(PI_F * progress / 2.0f);
+        break;
+    }
+    return progress;
+}
 
 /* One quad of a model's face stream: four corners, each a vertex index and a
  * texture coordinate row index. */
@@ -314,7 +365,7 @@ void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
  *
  * The ANIMATION_KIND_FRAMES case of UpdateAnimationNode: plays a sequence of
  * frames, each held for its own time, and reports the current frame to the
- * node's parent when that is a type 12 node (frame, next frame and the blend
+ * node's parent when that is an ACTOR_TYPE_ANIM_BLEND node (frame, next frame and the blend
  * between them are copied into its extraData).
  *
  * Once any pause is over, a finished entry starts the next one: the
@@ -379,7 +430,7 @@ void UpdateFrameSequenceAnimation(Actor *node, AnimationNodeState *state, f32 dt
  * UpdateScrollAnimation does for one shape. The shift is worked out once, from
  * the speeds, the frame time and the smallest coordinates of the last step
  * (kept in the state); then each child that is enabled, is not a face mesh and
- * has type 3 has every primitive of its shape shifted and flushed from the data
+ * is an ACTOR_TYPE_SHAPE node has every primitive of its shape shifted and flushed from the data
  * cache.
  */
 void UpdateGroupScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {

@@ -14,11 +14,11 @@ struct Actor;
 typedef enum ClodState {
     CLOD_STATE_WAIT_FOR_FROG = 0, /* TickClodWaitForFrog */
     CLOD_STATE_CRUSH = 1,         /* TickClodCrush */
-    CLOD_STATE_EVENT_A = 2,       /* runs the trigger's event 0xA */
-    CLOD_STATE_EVENT_B = 3,       /* runs event 0xB and switches the carried frog to FROG_ANIM_FACEDOWN_RE */
+    CLOD_STATE_EVENT_A = 2,       /* runs the trigger's CLOD_EVENT_CRUSH_DONE */
+    CLOD_STATE_EVENT_B = 3,       /* runs CLOD_EVENT_CARRY and switches the carried frog to FROG_ANIM_FACEDOWN_RE */
     CLOD_STATE_CARRIED_ANIM = 4,  /* waits for the carried actor's animation to end, then hands it back */
     CLOD_STATE_RESET = 5,         /* restarts at WAIT_FOR_FROG (also the state after Init) */
-    CLOD_STATE_LET_GO_WAIT = 6,   /* waits for the trigger's event, then runs event 0xC and lets the actor go */
+    CLOD_STATE_LET_GO_WAIT = 6,   /* waits for the trigger's event, then runs CLOD_EVENT_LET_GO and lets the actor go */
     CLOD_STATE_DONE = 7
 } ClodState;
 
@@ -38,7 +38,7 @@ typedef enum ClodEvent {
     CLOD_EVENT_LET_GO = 0xC        /* the frog is let go (CLOD_STATE_LET_GO_WAIT) */
 } ClodEvent;
 
-/* Actor.extraData of a Clod (extra data code 0x21; its two ends are the two potholes it jumps between): built by
+/* Actor.extraData of a Clod (extra data ACTOR_CODE_CLOD; its two ends are the two potholes it jumps between): built by
  * InitClod and stepped by TickClod. The trigger can be taken at
  * either end of a line; `basis` faces across that line and sits at `home`. */
 typedef struct ClodExtraData {
@@ -47,12 +47,12 @@ typedef struct ClodExtraData {
 #define CLOD_FLAG_SECOND_END 1            /* the player was at the second end */
 #define CLOD_FLAG_EXITING 2               /* the exit sequence is playing */
 #define CLOD_FLAG_LET_GO 4                /* the player was let go */
-#define CLOD_FLAG_EVENT_5_RAN 8           /* event 5 has run, 2.057 seconds in */
-#define CLOD_FLAG_EVENT_4_RAN 0x10        /* event 4 has run, 1.057 seconds in */
-#define CLOD_FLAG_EVENT_3_RAN 0x20        /* event 3 has run, at the start */
-#define CLOD_FLAG_EVENT_6_RAN 0x40        /* event 6 has run */
-#define CLOD_FLAG_EVENT_9_RAN 0x80        /* event 9 has run */
-#define CLOD_FLAG_EVENT_7_8_RAN 0x100     /* event 7 or 8 has run */
+#define CLOD_FLAG_EVENT_5_RAN 8           /* CLOD_EVENT_CRUSH_2S has run, 2.057 seconds in */
+#define CLOD_FLAG_EVENT_4_RAN 0x10        /* CLOD_EVENT_CRUSH_1S has run, 1.057 seconds in */
+#define CLOD_FLAG_EVENT_3_RAN 0x20        /* CLOD_EVENT_CRUSH_BEGIN has run, at the start */
+#define CLOD_FLAG_EVENT_6_RAN 0x40        /* CLOD_EVENT_EXIT_RELEASE has run */
+#define CLOD_FLAG_EVENT_9_RAN 0x80        /* CLOD_EVENT_EXIT_LAUNCH has run */
+#define CLOD_FLAG_EVENT_7_8_RAN 0x100     /* CLOD_EVENT_EXIT_AT_END_A or CLOD_EVENT_EXIT_AT_END_B has run */
 #define CLOD_FLAG_LAND_SOUND_PLAYED 0x200 /* the landing sound has played */
 
     struct Actor *carried;  /* 0x1C */

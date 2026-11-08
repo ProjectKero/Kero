@@ -2,7 +2,7 @@
 #define _GAME_VERTEXFORMATS
 
 #include <dolphin/types.h>
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 #include "game/RenderPipeline.h"
 
 /* The game's vertex formats: which GX format slot each kind of draw uses,

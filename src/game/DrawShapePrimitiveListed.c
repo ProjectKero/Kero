@@ -6,8 +6,8 @@
 #include "game/DrawShapePrimitiveListed.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawPrimitiveStreams.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
 #include "game/VertexFormats.h"
 
 /* Points texture coordinate set i's array at offset 0x18 + i * 4 of each

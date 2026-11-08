@@ -3,7 +3,6 @@
 #include <stddef.h>
 #include <dolphin/mtx.h>
 
-#include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/ActorPool.h"
 #include "game/Actor.h"
@@ -13,7 +12,6 @@
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 #include "game/AccumulateCornerExtents.h"
-#include "game/AsmQualifier.h"
 #include "game/Scene.h"
 
 /**
@@ -256,7 +254,7 @@ void BuildNodeWorldAabbCorners(register Vec *out, register Actor *node, Mtx44 sc
 #endif
 
 #ifdef __MWERKS__ // clang-format off
-        ASM {
+        asm {
             psq_l    ps_2, 0x20(node), 0, 0
             psq_l    ps_3, 0x28(node), 1, 0
             psq_l    ps_4, 0x2c(node), 0, 0
@@ -269,7 +267,7 @@ void BuildNodeWorldAabbCorners(register Vec *out, register Actor *node, Mtx44 sc
 
         if (node->flags & ACTOR_FLAG_SCALED) {
 #ifdef __MWERKS__ // clang-format off
-            ASM {
+            asm {
                 psq_l    ps_0, 0x68(node), 0, 0
                 psq_l    ps_1, 0x70(node), 1, 0
                 ps_mul   ps_2, ps_2, ps_0
@@ -288,7 +286,7 @@ void BuildNodeWorldAabbCorners(register Vec *out, register Actor *node, Mtx44 sc
         }
 
 #ifdef __MWERKS__ // clang-format off
-        ASM {
+        asm {
             psq_l      ps_0, 0x38(node), 0, 0
             psq_l      ps_1, 0x40(node), 1, 0
             ps_add     ps_4, ps_4, ps_0

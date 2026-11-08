@@ -24,7 +24,7 @@ typedef enum FlyingWhaleEvent {
     FLYING_WHALE_EVENT_RUN_END = 4  /* it has run out of path and resets */
 } FlyingWhaleEvent;
 
-/* Actor.extraData of the Flying Whale (code 0x29, ice; InitFlyingWhale): it
+/* Actor.extraData of the Flying Whale (ACTOR_CODE_FLYING_WHALE, ice; InitFlyingWhale): it
  * waits at `home`, picks up a frog that lands on its tour button, carries
  * it round and flings it out. `owner` is the actor that is drawn and moved
  * along the paths. The block is shared by the states, so several fields are

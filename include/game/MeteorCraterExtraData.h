@@ -39,7 +39,7 @@ typedef enum MeteorCraterEvent {
     METEOR_CRATER_EVENT_LAUNCHED = 6     /* the player has been launched */
 } MeteorCraterEvent;
 
-/* A Meteor Crater (code 0x2D, Hypnotron): the eye-marked pad under a floating
+/* A Meteor Crater (ACTOR_CODE_METEOR_CRATER, Hypnotron): the eye-marked pad under a floating
  * meteor. A frog that lands within `radius` is held (the Super-Whack event),
  * drawn in and launched. Only the fields TickMeteorCrater uses are named. */
 typedef struct MeteorCraterExtraData {

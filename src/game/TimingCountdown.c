@@ -14,6 +14,7 @@
 #include "game/SoundPlayback.h"
 #include "game/macros.h"
 #include "game/SfxIds.h"
+#include <dolphin/gx/GXEnum.h>
 
 TimingCountdown g_timingCountdown;
 

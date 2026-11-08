@@ -17,12 +17,6 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
 
 void DrawBootSplashBackground(TextureCacheEntry *cache);
 
-void SetGameLanguage(s32 language);
-
-s32 GetLanguage(void);
-
-void ResetLanguageToDefault(void);
-
 s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 
 /* The Options menu's update handler (FRONT_END_PHASE_OPTIONS_MENU of g_frontEndPhaseHandlers),
@@ -35,9 +29,9 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
  * (bit 0 the Stereo/Mono choice, bit 2 a second on/off toggle).
  * Reached from the main menu (UpdateMainMenuState, FRONT_END_PHASE_MAIN_MENU) with "Options"
  * selected, or from FrontEndEntry (FRONT_END_PHASE_ENTRY) when resuming from a paused
- * Hole Preview (state 19). The confirm button (PAD_BUTTON_A) always
- * returns to FRONT_END_PHASE_MAIN_MENU; the back button (PAD_BUTTON_B) re-requests state 19
- * if g_prevGameStateIndex is still 19, resuming the paused round, else
+ * Hole Preview (GAME_STATE_HOLE_PREVIEW). The confirm button (PAD_BUTTON_A) always
+ * returns to FRONT_END_PHASE_MAIN_MENU; the back button (PAD_BUTTON_B) re-requests GAME_STATE_HOLE_PREVIEW
+ * if g_prevGameStateIndex is still GAME_STATE_HOLE_PREVIEW, resuming the paused round, else
  * returns to the main menu. Both save every row back into g_gameSettings
  * first. */
 s32 UpdateSoundOptionsMenu(struct FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds);
@@ -61,8 +55,8 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * PAD_BUTTON_A (the "confirm" SFX, 0x179) picks the highlighted item:
  * cursor 2 ("Options") opens the Options menu (FRONT_END_PHASE_OPTIONS_MENU), while cursor 0
  * ("Start a game") and cursor 1 ("Delete a saved game") both go to FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD
- * (FrontEndAwaitSaveSlotSelectLoad), which then queues game state 11 or 21
- * by the same cursor. States 11 and 21 share their init/update/exit
+ * (FrontEndAwaitSaveSlotSelectLoad), which then queues GAME_STATE_SAVE_SLOT_SELECT or GAME_STATE_SAVE_SLOT_DELETE
+ * by the same cursor. The two states share their init/update/exit
  * handlers (InitSaveSlotSelectState/UpdateSaveSlotSelectState/
  * ExitSaveSlotSelectState); InitSaveSlotSelectState records
  * `deleteMode = (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE)` and the

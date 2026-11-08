@@ -25,7 +25,7 @@ typedef enum ChompEvent {
     CHOMP_EVENT_SPIT_OVER = 3  /* the spit log is over */
 } ChompEvent;
 
-/* Actor.extraData of a code 0x1E actor (InitChomp): a launcher that
+/* Actor.extraData of an ACTOR_CODE_CHOMP actor (InitChomp): a launcher that
  * takes hold of the level's player when it comes close, holds it over the
  * actor for a while and shoots it out. */
 typedef struct ChompExtraData {

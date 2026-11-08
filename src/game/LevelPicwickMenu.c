@@ -23,7 +23,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/SaveSlotState.h"
 #include "game/LayoutGlyphCells.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 #include "game/ApproachValue.h"
 #include "game/LevelPicwickMenuState.h"
 #include "game/RandomAndFloatSplitUtils.h"

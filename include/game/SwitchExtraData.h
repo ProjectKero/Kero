@@ -25,7 +25,7 @@ typedef enum SwitchEvent {
     SWITCH_EVENT_RAISED = 7       /* the platform and rod are back up */
 } SwitchEvent;
 
-/* The extra data of a Switch (code 0x37, Hypnotron and Techtron): it stops
+/* The extra data of a Switch (ACTOR_CODE_SWITCH, Hypnotron and Techtron): it stops
  * the frog that lands on it, presses down, flips between its two textures and rises again. Only the fields TickSwitch
  * uses are named. */
 typedef struct SwitchExtraData {
@@ -36,7 +36,7 @@ typedef struct SwitchExtraData {
     u8 state;               /* 0x28: a SwitchState */
     Actor *platform;        /* 0x2C */
     Actor *lift;            /* 0x30: the lift actor; the rider stands on it once let go */
-    KeroFiber *event; /* 0x34: the event of state 3 while it runs */
+    KeroFiber *event; /* 0x34: the event of SWITCH_STATE_WAIT_EVENT while it runs */
 } SwitchExtraData;
 
 #endif

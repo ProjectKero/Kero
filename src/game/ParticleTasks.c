@@ -18,6 +18,7 @@
 #include "game/TrigPoly.h"
 #include "game/fabsf.h"
 #include <stddef.h>
+#include "game/ParticleHeader.h"
 
 #pragma explicit_zero_data on
 

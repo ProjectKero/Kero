@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include <dolphin/mtx.h>
 #include "game/AnimationNodeState.h"
 
 void UpdateFollowAnimation(Actor *node, AnimationNodeState *state, f32 dt);
@@ -15,7 +14,7 @@ void ApplyActorInitValue35(s32 arg);
 
 void SetFollowAnimationWaiting(void *actor);
 
-/* Spawns a positioned emitter actor (type 8, kind 0x1D) at (x, y, z) from `parent`. */
+/* Spawns a positioned emitter actor (ACTOR_TYPE_ANIMATION, kind 0x1D) at (x, y, z) from `parent`. */
 Actor *SpawnFollowAnimation(Actor *parent, f32 x, f32 y, f32 z);
 
 #endif

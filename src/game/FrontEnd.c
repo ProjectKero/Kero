@@ -15,13 +15,11 @@
 #include "game/SaveSlotSelect.h"
 #include "game/Quads.h"
 #include "game/PadTriggerPopup.h"
-#include "game/FrontEndLayout.h"
 #include "game/LocalizedText.h"
 #include "game/LanguageMenu.h"
 #include "game/SetLanguageStringTables.h"
 #include "game/TextureCacheEntry.h"
 #include "game/GameState.h"
-#include "game/FrontEndPhase.h"
 #include "game/ScreenFade.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/SoundPlayback.h"
@@ -43,7 +41,7 @@
 #include "game/Scene.h"
 #include "game/LevelTransitionParams.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
+#include <dolphin/gx/GXEnum.h>
 #include "game/DrawItemList.h"
 #include "musyx/musyx.h"
 #include "game/ScaleFloatUvRect.h"
@@ -51,6 +49,26 @@
 #include "game/AlphaBlend.h"
 #include "game/SfxIds.h"
 
+/* A front-end phase, called each frame with the front-end state, the pad
+ * and the frame time; returns the phase to switch to, or -1 to stay. */
+typedef s32 (*FrontEndPhaseHandler)(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
+
+/* The front end's (GAME_STATE_FRONT_END's) phase: an index into
+ * g_frontEndPhaseHandlers. Each tick UpdateFrontEndState calls the
+ * current phase's handler and moves to the phase it returns (-1 stays).
+ * Stored as a u8 (FrontEndState.phase/.prevPhase). */
+typedef enum FrontEndPhase {
+    FRONT_END_PHASE_LOAD_SEQUENCE = 0,           /* RunFrontEndLoadSequence: the asset-streaming load into the title screen */
+    FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN = 1, /* FrontEndForwardToTitleScreen; no handler returns 1 */
+    FRONT_END_PHASE_TITLE_SCREEN = 2,            /* UpdateTitleScreenState: "press START", with the attract-mode timeout */
+    FRONT_END_PHASE_MAIN_MENU = 3,               /* UpdateMainMenuState: Start a game / Delete a saved game / Options */
+    FRONT_END_PHASE_OPTIONS_MENU = 4,            /* UpdateSoundOptionsMenu */
+    FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD = 5, /* FrontEndAwaitSaveSlotSelectLoad: waits out the load into save-slot select/delete */
+    FRONT_END_PHASE_FIRST_BOOT = 6,              /* FrontEndFirstBoot: sets the default language on a genuine first boot */
+    FRONT_END_PHASE_ENTRY = 7,                   /* FrontEndEntry: the first phase; loads title%s.cat and picks the next phase */
+    FRONT_END_PHASE_LANGUAGE_SETTING = 8,        /* UpdateLanguageSettingScreen: the Options menu's language screen */
+    FRONT_END_PHASE_IDLE = 9                     /* FrontEndIdle: always stays */
+} FrontEndPhase;
 
 FrontEndState *g_frontEndState;
 
@@ -91,7 +109,6 @@ TexturedRect g_frontEndMenuRects[10] = {
 FloatUvRect g_frontEndTitleBox = {27.0f, 378.0f, 307.0f, 418.0f, {0x1000, 0x2200, 0x3300, 0x2700}};
 
 TexturedRect g_frontEndLoadingRectEarly = {192, 144, 448, 336, 0, 0, 16384, 16384};
-
 
 TexturedRect g_frontEndLoadingRectLate = {192, 112, 448, 368, 0, 0, 16384, 16384};
 
@@ -392,7 +409,7 @@ static inline void DrawLanguageSelectBackground(FrontEndState *item) {
  *
  * Allocates the 0x500-byte FrontEndState (Z_Malloc, zeroed), sets its
  * `phase` to FRONT_END_PHASE_ENTRY, the dispatcher's first phase (see
- * include/game/FrontEndPhase.h), and stores it into g_frontEndState.
+ * FrontEndPhase), and stores it into g_frontEndState.
  *
  * Finishes by starting a full-screen fade from opaque to transparent black
  * on g_screenFadeOverlay (there is no loading progress bar), configuring
@@ -515,7 +532,7 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * @note Address: 0x80024D28
  * @note Size: 0xB4C
  *
- * State 0 (GAME_STATE_FRONT_END)'s update. Runs the current phase's
+ * GAME_STATE_FRONT_END's update. Runs the current phase's
  * handler from g_frontEndPhaseHandlers `tickCount`
  * times, then draws the current phase once.
  *
@@ -650,7 +667,6 @@ void UpdateFrontEndState(s32 tickCount) {
         MovieDrawDone(item->movie);
     }
 }
-
 
 /**
  * @note Address: 0x80024C5C

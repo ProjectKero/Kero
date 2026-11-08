@@ -2,7 +2,6 @@
 #define GAME_CURVECHANNEL_H
 
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
 #include "game/CurveKey.h"
 
 void LoadCurveChannel(CurveChannel *channel, CurveResource *resource);

@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/ByteSwap.h"
 #include "game/Quads.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/TevSlotOption.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"

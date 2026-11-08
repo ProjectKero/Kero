@@ -27,7 +27,7 @@ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex);
 BOOL SnapActorToGroundHeight(struct Actor *actor);
 void PoolNodeReleaseHook(Actor *actor);
 
-/* Makes `actor` a render slot (type 4) showing the model `link`. */
+/* Makes `actor` a render slot (ACTOR_TYPE_MODEL) showing the model `link`. */
 void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link);
 
 Actor *AllocActorFromKey(char **msfPath, char *key);

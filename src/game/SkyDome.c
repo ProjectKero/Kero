@@ -14,11 +14,11 @@
 #include "game/RenderPipelineState.h"
 #include "game/TrigPoly.h"
 #include "game/MathConstants.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
-#include "dolphin/mtx.h"
-#include "dolphin/os/OSCache.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
+#include <dolphin/mtx.h>
+#include <dolphin/os/OSCache.h>
 #include "game/Scene.h"
 
 /* Stores `value` into `*out` as an s16 with 10 fraction bits, through the

@@ -7,13 +7,11 @@
 #include "game/ElectricBall.h"
 #include "game/JitteredWaves.h"
 #include "game/PsVec.h"
-#include "game/ShapeJitterState.h"
 #include "game/ShapeRecord.h"
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
 #include "game/DrawItemList.h"
 #include "game/RenderPipelineState.h"
-#include "game/ShapeShimmerState.h"
 #include "game/Mtx44.h"
 #include "game/ModelNodeDraw.h"
 #include "game/AlignedMtx44.h"
@@ -24,11 +22,25 @@
 #include "game/GameState.h"
 #include "game/ActorCode.h"
 #include "game/DispatchActorHit.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/Scene.h"
 #include "game/VertexFormats.h"
+
+/* The extra data of the node DrawJitteredShapePrimitive draws for; only the
+ * wave clock is modeled. */
+typedef struct ShapeJitterState {
+    u8 pad00[0x3C];
+    f32 time; /* 0x3C: the clock the texture coordinate jitter follows */
+} ShapeJitterState;
+
+/* The extra data of the node DrawShimmerShapePrimitive draws for; only the
+ * wave clock is modeled. */
+typedef struct ShapeShimmerState {
+    u8 pad00[0x40];
+    f32 clock; /* 0x40: the time the shimmer's wave follows */
+} ShapeShimmerState;
 
 f32 g_uvJitterScratch[2];
 
@@ -136,7 +148,7 @@ static inline void StopElectricBall(ElectricBallExtraData *extra) {
  * @note Address: 0x80057210
  * @note Size: 0x110
  *
- * Makes an electric ball of `owner` (code 0x18, draw kind 5) and its shell
+ * Makes an electric ball of `owner` (ACTOR_CODE_ELECTRIC_BALL, draw kind 5) and its shell
  * `other`, both hidden until it runs. Its
  * extra data keeps both nodes (+0x20 owner, +0x24 other), `other`'s scale
  * (+0x30) and zeroes for its counters and float fields (+0x28, +0x2C,
@@ -203,7 +215,7 @@ void StartElectricBall(Actor *ctx, Actor *link, f32 duration) {
  * @note Address: 0x80056FC4
  * @note Size: 0x18C
  *
- * Per-frame update of an electric ball (code 0x18), the crackling ball
+ * Per-frame update of an electric ball (ACTOR_CODE_ELECTRIC_BALL), the crackling ball
  * around the frog; it runs in state 1. Counts its timer up by the frame time;
  * once it reaches the duration it ends: state 0, the two actors flagged 0x20000040
  * and its values cleared. Otherwise it derives a wobble from the running

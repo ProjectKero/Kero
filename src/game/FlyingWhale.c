@@ -4,7 +4,7 @@
 #include "game/FlyingWhaleExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/DispatchActorHit.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/FlyingWhale.h"
 #include <stddef.h>
 #include "game/KeroVM.h"
@@ -36,7 +36,7 @@
  * @note Address: 0x80074248
  * @note Size: 0xA4
  *
- * Allocates a Flying Whale's extra data (code 0x29) for `owner` (the actor it
+ * Allocates a Flying Whale's extra data (ACTOR_CODE_FLYING_WHALE) for `owner` (the actor it
  * draws and moves, which is flagged 0x8000000), sets it at `pos` and at its
  * first state (6, TickFlyingWhale puts it at rest), 2 points of pathB and no
  * colliders. Returns the new actor.
@@ -107,7 +107,7 @@ void AppendSecondTimedPoint(Actor *actor, Vec *point, f32 time) {
  * `ring`, and `value + 1` (truncated to a byte) into the extra data's
  * ringValues[ring]. Sole caller: OpSetFlyingWhaleRing.
  *
- * The extra data is the code 0x29 gadget's (FlyingWhaleExtraData).
+ * The extra data is the ACTOR_CODE_FLYING_WHALE gadget's (FlyingWhaleExtraData).
  */
 void SetFlyingWhaleRing(Actor *actor, s32 ring, f32 radius, s32 value) {
     FlyingWhaleExtraData *obj = actor->extraData;
@@ -122,7 +122,7 @@ void SetFlyingWhaleRing(Actor *actor, s32 ring, f32 radius, s32 value) {
  * Appends `collider` to the actor's `colliders` (indexed by the byte counter
  * `colliderCount`), then advances the counter.
  *
- * The extra data is the code 0x29 gadget's (FlyingWhaleExtraData); its
+ * The extra data is the ACTOR_CODE_FLYING_WHALE gadget's (FlyingWhaleExtraData); its
  * counter is only a byte, so the index wraps at 256 although `colliders`
  * holds 6.
  */
@@ -147,14 +147,14 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
  * @note Size: 0x3B8
  *
  * A state handler (returns 1 when the state is over) of a gadget that waits
- * for the level player. When the player is standing (pose 6), not in state
- * 0x80, no round is ending (level flags 0x820) and within
+ * for the level player. When the player is standing (MOVEMENT_POSE_RESTING), not
+ * MODEL_REWOUND, no round is ending (LEVEL_FLAGS_ROUND_ENDING) and within
  * g_flyingWhaleRingRadii[0] of the gadget on the ground, it is caught: held by
  * GrabFrog, its position noted, the owner actor turned to face
  * `lookAt` and put just past the player (by -6.927f along the way it faces,
  * raised by 7.327f), the ring worked out (the last of the three radii the player is
  * still inside, 0 if it is only inside the first) and its value taken from `ringValues`, the
- * visual's FLYING_WHALE_ANIM_EAT and flag 0x40000000, event 1 and a sound. Otherwise a
+ * visual's FLYING_WHALE_ANIM_EAT and flag 0x40000000, FLYING_WHALE_EVENT_CATCH and a sound. Otherwise a
  * sound timer counts to 10.0f seconds and plays a sound on a coin
  * flip. Returns 0 until a catch.
  */
@@ -222,7 +222,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, Actor *unused, FlyingWhaleExtraData *
  * @note Address: 0x80073AFC
  * @note Size: 0x290
  *
- * Moves the owner of a type 0x29 actor along its path for `dt` seconds:
+ * Moves the owner of an ACTOR_CODE_FLYING_WHALE actor along its path for `dt` seconds:
  * copies the owner's position into its data (+0xEC), then, by the flags,
  * walks pathB once (flag 4, returning 0 and resetting when it runs out) or
  * pathA in a loop (flag 2), advancing through the segments whose time has
@@ -446,19 +446,20 @@ static inline void EndFlyingWhaleRun(Scene *scene, Actor *actor, FlyingWhaleExtr
  * @note Address: 0x80073530
  * @note Size: 0x5CC
  *
- * Per-frame update of the Flying Whale (code 0x29, InitFlyingWhale), which waits for the
- * level's player, catches it and flings it out. 0: waiting for the player
- * (UpdateFlyingWhaleWaiting). 1: the creature's animation reaches a point
- * (animTime 0xA64) where a sound starts, and when it has finished its event 2
- * runs, the player's position is noted and state 2 begins. 2: counts the
- * rounds; with one left for `ringValue` rounds the creature goes to state 3,
- * otherwise a timer of whole seconds runs the hazard event. 3: holds the
- * player and, once the creature's animation has reached its throwing frame,
- * flings it (the walker launched along the owner's forward at a random speed
- * plus the distance carried), ending the sound; state 4. 6: puts the creature
- * back at rest (state 0) and un-holds its colliders. Every state, the
- * player's bumps into the colliders are tested, the owner is moved along its
- * path (MoveFlyingWhaleOwner, which ends at state 6) and, holding the player, the
+ * Per-frame update of the Flying Whale (ACTOR_CODE_FLYING_WHALE, InitFlyingWhale), which waits for the
+ * level's player, catches it and flings it out. WAITING: waits for the
+ * player (UpdateFlyingWhaleWaiting). CATCH: the creature's animation reaches
+ * a point (animTime 0xA64) where a sound starts, and when it has finished
+ * FLYING_WHALE_EVENT_CARRY runs, the player's position is noted and CARRY
+ * begins. CARRY: counts the rounds; with one left for `ringValue` rounds the
+ * creature goes to THROW, otherwise a timer of whole seconds runs the hazard
+ * event. THROW: holds the player and, once the creature's animation has
+ * reached its throwing frame, flings it (the walker launched along the
+ * owner's forward at a random speed plus the distance carried), ending the
+ * sound, and goes to THROWN. RESET: puts the creature back at rest (WAITING)
+ * and un-holds its colliders. Every state, the player's bumps into the
+ * colliders are tested, the owner is moved along its path
+ * (MoveFlyingWhaleOwner, which ends at RESET) and, holding the player, the
  * player is carried between the owner's attach points.
  */
 void TickFlyingWhale(Scene *scene, Actor *actor) {

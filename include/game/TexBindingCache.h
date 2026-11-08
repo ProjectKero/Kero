@@ -2,8 +2,8 @@
 #define GAME_TEXBINDINGCACHE_H
 
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include "game/TextureCacheEntry.h"
+#include <dolphin/gx/GXStruct.h>
 
 struct TextureCacheEntry;
 

@@ -22,13 +22,11 @@
 #include "game/ModelNodeDraw.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
-#include "dolphin/mtx.h"
-#include "dolphin/pad.h"
+#include <dolphin/mtx.h>
+#include <dolphin/pad.h>
 #include "game/MathConstants.h"
-#include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 
-#include "game/AsmQualifier.h"
 #include <string.h>
 
 #include "game/Font.h"
@@ -43,8 +41,8 @@
 
 #include "game/DepthSortedDrawList.h"
 #include "game/main.h"
-#include "game/VsArenaIcon.h"
 #include "game/SfxIds.h"
+#include "game/ActorShape.h"
 
 
 BottleCapGallery *g_bottleCapState;
@@ -424,7 +422,7 @@ static inline void DrawBottleCapTexts(BottleCapGallery *ctx) {
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
  *
- * The Bottle Cap gallery screen's (game state 15, see InitBottleCapState)
+ * The Bottle Cap gallery screen's (GAME_STATE_BOTTLE_CAP, see InitBottleCapState)
  * top-level per-frame update+draw routine - called from UpdateBottleCapState
  * whenever frame updates aren't suspended:
  *
@@ -590,7 +588,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
     register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         ps_rsqrte y0, x
         psq_l     coef, 0(pNRCoef), 0, 0
         fmuls     y1, y0, y0
@@ -945,7 +943,7 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
  * @note Address: 0x8008AF50
  * @note Size: 0x4C
  *
- * Per-frame update for game state 15 (bocap) - sibling of
+ * Per-frame update for GAME_STATE_BOTTLE_CAP - sibling of
  * ExitBottleCapState. Same shape as
  * UpdatePicwickState/UpdateVsSetupState.
  */

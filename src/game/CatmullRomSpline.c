@@ -3,7 +3,7 @@
 #include "game/CatmullRomSpline.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/PsVec.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 
 /**
  * @note Address: 0x80143570

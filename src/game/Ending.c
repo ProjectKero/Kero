@@ -20,10 +20,8 @@
 #include "game/SceneCamera.h"
 #include "game/Color4f.h"
 #include "game/Actor.h"
-#include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
-#include "game/VsArenaIcon.h"
 #include "game/MathConstants.h"
 
 u8 g_endingVariant;
@@ -135,7 +133,7 @@ u16 g_endingSizes1[18][2] = {
  * @note Address: 0x800A0044
  * @note Size: 0x23C
  *
- * Init handler for game state 18 (ending) - allocates+zeroes a 0x70-byte
+ * Init handler for GAME_STATE_ENDING - allocates+zeroes a 0x70-byte
  * context (Z_Malloc, stored to g_endingState, freed by
  * ExitEndingState below), fills most of it with a fixed 480.0f
  * default value (offsets 0x10-0x6c) plus 2 exceptions (offset 4 = -2.0f,
@@ -229,7 +227,7 @@ void InitEndingState(void) {
  * @note Address: 0x800A0004
  * @note Size: 0x40
  *
- * Exit handler for game state 18 (ending): resets the ambient sound
+ * Exit handler for GAME_STATE_ENDING: resets the ambient sound
  * channel and scene, then frees and clears the state blob
  * InitEndingState below allocated (g_endingState).
  */
@@ -347,7 +345,7 @@ static inline void DrawEndingBanners(EndingState *blob, TexturedRect *rect, u16 
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
  *
- * Update handler for game state 18 (ending). Forwards the elapsed frames to
+ * Update handler for GAME_STATE_ENDING. Forwards the elapsed frames to
  * AdvanceEnding, then, unless frame updates are suspended, resets the render
  * state and draws: the scrolling name banners (14 or 17 quads depending on
  * the variant, each centred at X 320 with its width and height from a

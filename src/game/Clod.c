@@ -31,7 +31,7 @@
  * @note Address: 0x8006312C
  * @note Size: 0x204
  *
- * Makes a coded actor for `source` with extra data code 0x21: it keeps
+ * Makes a coded actor for `source` with extra data ACTOR_CODE_CLOD: it keeps
  * the three vectors `from`, `to` and `toEnd`, a timer setup, and the
  * unit direction from `from` to `toEnd` crossed with Y (its
  * basis is built from that), and lays `source`'s own basis out the same
@@ -97,12 +97,12 @@ void SetClodField25(Actor *actor, s32 value) {
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
  *
- * State 0 of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
- * of the trigger while the player stands (state 6, not hurt). Within one unit
+ * CLOD_STATE_WAIT_FOR_FROG of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
+ * of the trigger while the player stands (MOVEMENT_POSE_RESTING, not hurt). Within one unit
  * of an end, the trigger takes the player: the trigger orientation is copied
  * without its translation and applied to the trigger children, the player is
- * made the carried actor and the state moves to 1. Returns after placing the
- * first child (type 5) over the end that was taken.
+ * made the carried actor and the state moves to CLOD_STATE_CRUSH. Returns after placing the
+ * first child (ACTOR_TYPE_PARTICLE) over the end that was taken.
  */
 s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
     Actor *player = g_levelData->player;
@@ -159,7 +159,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
  * @note Address: 0x80062AE0
  * @note Size: 0x378
  *
- * State 1 of a Clod: the frog is held while the Clod model (the trigger) jumps and crushes it. Runs the
+ * CLOD_STATE_CRUSH of a Clod: the frog is held while the Clod model (the trigger) jumps and crushes it. Runs the
  * trigger animation (its extra data counts frames at +0xB8) and starts the
  * trigger events and sounds as the animation reaches fixed frames; places the
  * trigger by the animation position. Flags in `extra->flags` remember which
@@ -240,14 +240,16 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
  * @note Address: 0x800628AC
  * @note Size: 0x234
  *
- * The tick of a Clod (actor code 0x21, Bottle Cap #40; fire3 places 2), dispatched on extraData+0x24: 0 and 1
- * run TickClodWaitForFrog and TickClodCrush. 2 runs the trigger's event 0xA (when it
- * has events) and moves to 3. 3 runs its event 0xB, switches the carried
- * actor to FROG_ANIM_FACEDOWN_RE and clears and sets flags in its state, then moves
- * to 4. 4 waits for the carried actor to finish (flag 0x80000000), then hands
- * it back (state -1) and moves to 6. 5 restarts at 0. 6 waits for the trigger
- * (or for its `event` to reach a condition), runs event 0xC, lets the
- * carried actor go (ChooseGroundPose) and moves to 7.
+ * The tick of a Clod (ACTOR_CODE_CLOD, Bottle Cap #40; fire3 places 2), dispatched on its ClodState:
+ * WAIT_FOR_FROG and CRUSH run TickClodWaitForFrog and TickClodCrush. EVENT_A
+ * runs the trigger's CLOD_EVENT_CRUSH_DONE (when it has events) and moves to
+ * EVENT_B. EVENT_B runs its CLOD_EVENT_CARRY, switches the carried actor to
+ * FROG_ANIM_FACEDOWN_RE and clears and sets flags in its state, then moves to
+ * CARRIED_ANIM. CARRIED_ANIM waits for the carried actor to finish (flag
+ * 0x80000000), then hands it back (state -1) and moves to LET_GO_WAIT. RESET
+ * restarts at WAIT_FOR_FROG. LET_GO_WAIT waits for the trigger (or for its
+ * `event` to reach a condition), runs CLOD_EVENT_LET_GO, lets the carried
+ * actor go (ChooseGroundPose) and moves to DONE.
  */
 void TickClod(Scene *scene, Actor *actor) {
     ClodExtraData *extra = actor->extraData;

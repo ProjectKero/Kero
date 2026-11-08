@@ -1,7 +1,6 @@
 #ifndef GAME_DRAWPARTICLELINES_H
 #define GAME_DRAWPARTICLELINES_H
 
-#include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
 

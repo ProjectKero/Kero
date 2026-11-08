@@ -16,9 +16,10 @@
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/KeroVM.h"
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/PsVec.h"
 
 /**
  * @note Address: 0x80074958
@@ -173,12 +174,13 @@ static inline s32 IsInTargetBox(Actor *actor, Actor *player, f32 sizeX, f32 size
  * @note Address: 0x80074548
  * @note Size: 0x2B4
  *
- * State 0 of a Target: with the level's player on the ground (state
- * 6), not locked out and not flagged 0x80, finds the innermost ring or box of
+ * TARGET_STATE_WAITING of a Target: with the level's player on the ground
+ * (MOVEMENT_POSE_RESTING), not locked out and not MODEL_REWOUND, finds the innermost ring or box of
  * the actor's zone set (`table`: a ring set when it is not negative, a box
  * set when it is) that holds the player. If one does, the actor's event is
- * started twice (0 and ring number + 1), the carried actor is moved to the
- * actor, the player gets movement event 8 and the actor goes to state 1.
+ * started twice (TARGET_EVENT_CATCH_OR_RELEASE and TARGET_EVENT_BOX_FIRST +
+ * the ring number), the carried actor is moved to the
+ * actor, the player goes to MOVEMENT_POSE_CARRIED and the actor goes to TARGET_STATE_PULL_IN.
  *
  * The box test is an inline that halves the box's sizes itself.
  */
@@ -314,11 +316,11 @@ static inline void TickTargetReset(Scene *scene, Actor *actor, TargetExtraData *
  * @note Address: 0x800742EC
  * @note Size: 0x25C
  *
- * Per-frame update of a Target (code 0x2A), one helper per state. State 0
- * waits for a frog to
- * land in it (TickTargetIdle), 1 pulls the carried actor in while a timer runs, 2 lets the player go and starts the
- * actor's event, 3 waits for that event and for the player to be gone and 4
- * puts the carried actor back.
+ * Per-frame update of a Target (ACTOR_CODE_TARGET), one helper per state.
+ * TARGET_STATE_WAITING waits for a frog to land in it (TickTargetIdle),
+ * PULL_IN pulls the carried actor in while a timer runs, LET_GO lets the
+ * player go and starts the actor's event, WAIT_EVENT waits for that event and
+ * for the player to be gone and RESET puts the carried actor back.
  */
 void TickTarget(Scene *scene, Actor *actor) {
     TargetExtraData *extra = actor->extraData;

@@ -5,7 +5,7 @@
 #include "game/GameHeap.h"
 #include "game/IndexedElementArray.h"
 #include "game/CourseMeshNode.h"
-#include "dolphin/os/OSCache.h"
+#include <dolphin/os/OSCache.h>
 
 /* Replaces `data` with room for exactly `initialCapacity` elements. */
 inline BOOL ResetIndexedElementCapacity(IndexedElementArray *array) {

@@ -38,7 +38,7 @@ enum AnimationKind {
 };
 
 /* AnimationNodeState::easing: the curve that turns timer progress into eased progress
- * (AnimationProgress.h). Linear and smoothstep ping-pong past 1. */
+ * (StepAnimationProgress in Animation.c). Linear and smoothstep ping-pong past 1. */
 enum AnimationEasing {
     ANIMATION_EASING_LINEAR = 0,
     ANIMATION_EASING_SMOOTHSTEP = 1,

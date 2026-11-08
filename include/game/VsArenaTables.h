@@ -1,8 +1,6 @@
 #ifndef GAME_VSARENATABLES_H
 #define GAME_VSARENATABLES_H
 
-#include <dolphin/types.h>
-
 /* g_vsArenaRects is one flat table, indexed with offsets
  * (g_vsArenaRects[cursor + 8], [id + 0x1B]). The regions: */
 enum VsArenaRect {

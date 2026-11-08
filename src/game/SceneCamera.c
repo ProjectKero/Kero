@@ -12,7 +12,6 @@
 #include "game/RenderPipeline.h"
 #include "game/PSMathAsm.h" // IWYU pragma: keep
 
-#include "game/AsmQualifier.h"
 
 static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f);
 
@@ -255,7 +254,7 @@ s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
     register f32 ps_1, ps_2;
     register f32 *pp = point;
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         psq_l    ps_1, 0(pp), 0, 0
         psq_l    ps_2, 8(pp), 1, 0
     }
@@ -269,7 +268,7 @@ s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
             register f32 ps_0, ps_3, ps_4;
             register Plane *ppl = pl;
 #ifdef __MWERKS__ // clang-format off
-            ASM {
+            asm {
                 psq_l    ps_3, 0(ppl), 0, 0
                 psq_l    ps_4, 8(ppl), 0, 0
                 ps_mul   ps_3, ps_3, ps_1

@@ -33,10 +33,10 @@
 #include "game/LevelTransitionParams.h"
 #include "game/DispatchActorHit.h"
 #include "game/ActorSlots.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/MotionSweep.h"
 #include "game/SpunQuadCorners.h"
 #include "game/AlphaBlend.h"
@@ -48,7 +48,7 @@
  * @note Address: 0x80051DF4
  * @note Size: 0x148
  *
- * Sets up a type 0x12 actor: allocates its extra data, clears its counters,
+ * Sets up an ACTOR_CODE_FROG_TELEPORTER actor: allocates its extra data, clears its counters,
  * stores the two ints and two floats it is given and starts its fade
  * values. Its group (extraData+0x1F) follows the current course: 1 for
  * courses 12-15, 2 for 20-23, 3 for 24-27 and 0 otherwise. Returns the actor.
@@ -404,8 +404,8 @@ static inline void TickFrogTeleporterCooldown(Scene *scene, Actor *actor, FrogTe
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
- * while armed (the frog's pose 7), start an effect emitter and take hold of
- * the frog (pose 8); settle the frog onto it and turn it tangent to its orbit;
+ * while armed (the frog's MOVEMENT_POSE_GRABBED), start an effect emitter and take hold of
+ * the frog (MOVEMENT_POSE_CARRIED); settle the frog onto it and turn it tangent to its orbit;
  * tilt forward with the frog on it until the frog is at its height; spiral
  * the frog in (TickFrogTeleporterSpiral); launch it
  * (LaunchFromFrogTeleporter); and a short cooldown that ends with its last
@@ -451,7 +451,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
  *
  * The Frog Teleporter's hit handler (DispatchActorHit; it reads only the target, so
  * OpHitFrogTeleporter calls it with no mover): arms the teleporter (TickFrogTeleporter takes the
- * frog once the frog is in pose 7) and puts the level's player into pose 7,
+ * frog once the frog is in MOVEMENT_POSE_GRABBED) and puts the level's player into MOVEMENT_POSE_GRABBED,
  * the frog landing on it. Returns the teleporter's armed flag, 1.
  */
 s32 HitFrogTeleporter(Actor *target, Actor *mover, Vec *moverPos) {

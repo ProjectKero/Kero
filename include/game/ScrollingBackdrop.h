@@ -5,9 +5,6 @@
 #include "game/Actor.h"
 #include "game/ActorShape.h"
 #include "game/Quads.h"
-#include "game/RenderPipeline.h"
-#include "game/Scene.h"
-#include "game/ShapeRecord.h"
 
 /* Tiles `rect` 9 rows by 6 columns, scrolled by the low bits of `*scroll`. */
 static inline void DrawBackdropTiles(TexturedRect *rect, u8 *scroll) {

@@ -20,9 +20,9 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ShapeRecord.h"
 #include "game/CameraMatrices.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXVert.h"
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXVert.h>
 #include "game/ActorShape.h"
 #include "game/MathConstants.h"
 

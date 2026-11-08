@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/RipplePool.h"
 #include "game/Scene.h"
 #include "game/ParticleEmitter.h"
 

@@ -9,7 +9,7 @@
  * `memset(s, 0, 0x80)`). Every actor comes from one shared fixed-size pool
  * (`g_scene->actorPool`): this struct is the part every actor type shares,
  * and per-type data lives behind the `extraData` pointer instead (ActorTree
- * sizes it per type: 0 for most types, 0x120 for type 8, 0x84 for type 13
+ * sizes it per type: 0 for most types, 0x120 for ACTOR_TYPE_ANIMATION, 0x84 for ACTOR_TYPE_SOUND_EMITTER
  * via GetSfxEmitterExtraDataSize). `poolBackLink` (+0x0C) and `listNext`
  * (+0x1C) are two different fields, so a freed slot's list linkage never
  * overlaps the allocated back-link.
@@ -44,13 +44,13 @@ enum ActorType {
     ACTOR_TYPE_SHAPE = 3,           /* a node drawn from a shape-table model (DrawShapeNode), with no actor code yet: giving it one (InitCtxSubtypeAndAllocExtraData) makes it ANIM_BLEND */
     ACTOR_TYPE_MODEL = 4,     /* a model drawn from a render slot (ModelExtraData) */
     ACTOR_TYPE_PARTICLE = 5,        /* a particle node carrying up to four particle tasks */
-    ACTOR_TYPE_PARTICLE_POOL = 6,   /* allocated like type 5 (position floats zeroed) */
+    ACTOR_TYPE_PARTICLE_POOL = 6,   /* allocated like ACTOR_TYPE_PARTICLE (position floats zeroed) */
     ACTOR_TYPE_COURSE_MESH = 7,     /* the course's static geometry, baked into one mesh: one per course
                                      * load, the course's first static node repurposed to carry the mesh
                                      * (a CourseMesh in extraData, also scene->courseMesh - every static
                                      * shape merged into one mesh by LoadStateScene). Drawn via
                                      * DrawCourseMesh, collision via the CourseMesh find/push probes; the
-                                     * other merged statics keep type 3 and are freed, their geometry
+                                     * other merged statics keep ACTOR_TYPE_SHAPE and are freed, their geometry
                                      * living on in the mesh. Released via FreeCourseMesh */
     ACTOR_TYPE_ANIMATION = 8,          /* an animation node (AnimationNodeState) */
     ACTOR_TYPE_COLLISION_STOP = 9,  /* tree traversal does not descend below it */
@@ -108,7 +108,7 @@ typedef struct Actor {
             Vec scale;          /* 0x68 - scale, AllocActorSlot defaults to (1,1,1), AllocActor overrides for types 5/6; BuildNodeWorldToLocalMtx applies it when ACTOR_FLAG_SCALED */
             void *extraData;    /* 0x74 - per-type-sized polymorphic sub-object, see the struct-level comment above */
         };
-        void *particleTasks[4]; /* 0x68 - a particle node's (type 5) tasks, in place of scale and extraData */
+        void *particleTasks[4]; /* 0x68 - a particle node's (ACTOR_TYPE_PARTICLE) tasks, in place of scale and extraData */
     };
     ActorDrawHook callback;     /* 0x78 */
     u8 unused[4];
@@ -128,7 +128,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_CEILING_ONLY 0x00000400 /* a collision node that only counts as a ceiling in FindSurfacesAboveAndBelow */
 #define ACTOR_FLAG_LIQUID 0x00000800 /* a liquid surface (water or lava) the frog swims in: FindSurfacesAboveAndBelow tracks it apart from the floor and ceiling, and DetachFlaggedSceneNodes keeps these nodes in their own list */
 #define ACTOR_FLAG_LAVA 0x00001000 /* a liquid that is lava: the frog bounces off it (lavaBounces) unless it is lava-proof or Insta-Ice is active */
-#define ACTOR_FLAG_TRIGGER_STANDING 0x00002000 /* an event trigger that fires only while the frog stands in it (pose 6),
+#define ACTOR_FLAG_TRIGGER_STANDING 0x00002000 /* an event trigger that fires only while the frog stands in it (MOVEMENT_POSE_RESTING),
                                                 * not as it passes through (CheckObjectTrigger) */
 #define ACTOR_FLAG_TRIGGER_FIRED 0x00004000 /* the trigger fired and waits for the frog to leave (CheckObjectTrigger) */
 #define ACTOR_FLAG_MARKER 0x00020000 /* casts a ground marker: queued for QueueActorMarkerNode once drawn */

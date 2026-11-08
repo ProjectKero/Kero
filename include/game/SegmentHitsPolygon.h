@@ -1,7 +1,6 @@
 #ifndef GAME_SEGMENTHITSPOLYGON_H
 #define GAME_SEGMENTHITSPOLYGON_H
 
-#include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
 /* A line segment to test: it runs from `origin` by `delta`; SegmentHitsPolygon

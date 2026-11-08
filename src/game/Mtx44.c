@@ -2,7 +2,6 @@
 #include <dolphin/mtx.h>
 #include "game/MathConstants.h"
 
-#include "game/AsmQualifier.h"
 #include "game/Mtx44.h"
 
 const f32 kZeroFloat;
@@ -21,7 +20,7 @@ void Mtx44Identity(register Mtx44 dst) {
     register const f32 *pZero = &kZeroFloat;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         lfs        ps_1, 0(pOne)
         lfs        ps_0, 0(pZero)
         ps_merge00 ps_2, ps_0, ps_1
@@ -63,7 +62,7 @@ void RotatePoint(register void *dst, register void *src, register void *mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         psq_l     ps_0, 0(src), 0, 0
         psq_l     ps_2, 0(mtx), 0, 0
         psq_l     ps_3, 8(mtx), 0, 0
@@ -111,7 +110,7 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         psq_l     ps_0, 0(pt), 0, 0
         psq_l     ps_2, 0(mtx), 0, 0
         psq_l     ps_4, 0x30(mtx), 0, 0
@@ -162,7 +161,7 @@ void RotateVectors(register void *mtx, register void *dst, register void *src, r
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         psq_l     ps_0, 0(mtx), 0, 0
         psq_l     ps_1, 8(mtx), 0, 0
         psq_l     ps_2, 0x10(mtx), 0, 0
@@ -222,7 +221,7 @@ void TransformAndNormalizeVectors(register void *mtx, register void *dst, regist
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11, ps_12, ps_13, ps_c;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         mtctr     count
         la        count, kRsqrtNRCoeffs(r0) /* count is dead after mtctr; its register takes the coefficients */
         psq_l     ps_c, 0(count), 0, 0
@@ -305,7 +304,7 @@ void TransformPoints(register void *mtx, register void *dst, register void *src,
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         psq_l     ps_0, 0(mtx), 0, 0
         psq_l     ps_1, 8(mtx), 0, 0
         psq_l     ps_2, 0x10(mtx), 0, 0
@@ -364,7 +363,7 @@ void ConcatMtx44(register void *dst, register void *rowSrc, register void *heldM
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         psq_l     ps_0, 0(heldMtx), 0, 0
         psq_l     ps_8, 0(rowSrc), 0, 0
         psq_l     ps_1, 8(heldMtx), 0, 0
@@ -458,7 +457,7 @@ void TransposeMtx44InPlace(register Mtx44 mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         psq_l      ps_0, 0(mtx), 0, 0
         psq_l      ps_2, 0x10(mtx), 0, 0
         psq_l      ps_4, 0x20(mtx), 0, 0
@@ -516,7 +515,7 @@ void TransposeMtx44(register Mtx44 dst, register Mtx44 src) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
 
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         psq_l      ps_0, 0(src), 0, 0
         psq_l      ps_2, 0x10(src), 0, 0
         psq_l      ps_4, 0x20(src), 0, 0
@@ -573,7 +572,7 @@ void TransposeMtx44(register Mtx44 dst, register Mtx44 src) {
  */
 void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         psq_l   f0, 0(scale), 0, 0
         psq_l   f2, 0(outMtx), 0, 0
         psq_l   f1, 8(scale), 1, 0
@@ -625,7 +624,7 @@ void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
  */
 void ScaleMtx44Rows3(register void *outMtx, register void *scale) {
 #ifdef __MWERKS__ // clang-format off
-    ASM {
+    asm {
         psq_l   f0, 0(scale), 0, 0
         psq_l   f2, 0(outMtx), 0, 0
         psq_l   f3, 8(outMtx), 0, 0

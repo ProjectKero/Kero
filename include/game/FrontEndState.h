@@ -34,8 +34,8 @@
  * fires (see DrawAwaitSaveSlotSelectLoadBackground in game/FrontEnd.c).
  */
 typedef struct FrontEndState {
-    u8 phase;             /* 0x00 - a FrontEndPhase value (game/FrontEndPhase.h) */
-    u8 prevPhase;         /* 0x01 - a FrontEndPhase value (game/FrontEndPhase.h) */
+    u8 phase;             /* 0x00 - a FrontEndPhase value (FrontEnd.c) */
+    u8 prevPhase;         /* 0x01 - a FrontEndPhase value (FrontEnd.c) */
     u8 initialized;       /* 0x02 - also used by
                             * FRONT_END_PHASE_LANGUAGE_SETTING (UpdateLanguageSettingScreen) as
                             * a 0/1/2 sub-step counter, same "own byte 2"

@@ -19,6 +19,7 @@
 #include "game/StickWiggle.h"
 #include "game/TableSearch.h"
 #include "game/TimingCountdown.h"
+#include "game/GameState.h"
 
 struct LevelData;
 
