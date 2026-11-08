@@ -544,7 +544,7 @@ void ResumeBlizzardMonster(Actor *actor) {
     extraData->body.paused -= 1;
 }
 
-/* Whether the player is in one of the walking poses (9 to 0x1D). */
+/* Whether the player is in one of the poses MOVEMENT_POSE_LAUNCH_LOCKED to MOVEMENT_POSE_SLIP_700. */
 static inline BOOL IsPlayerInWalkingPose(Actor *player) {
     s32 pose;
     BOOL walking;
@@ -562,7 +562,7 @@ static inline BOOL IsPlayerInWalkingPose(Actor *player) {
 
 /* Whether the player is inside the monster's cone: within 0.5 below to 14
  * above its ground and closer than a radius that widens with height. Shared
- * by the idle check and state 3. */
+ * by the idle check and BLIZZARD_STATE_BLOW. */
 static inline s32 IsPlayerNearBlizzard(Actor *player, Actor *actor) {
     f32 dx = player->pos.x - actor->pos.x;
     f32 playerY = player->pos.y;
@@ -592,10 +592,11 @@ static inline s32 IsPlayerNearBlizzard(Actor *player, Actor *actor) {
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
  *
- * State 0 of the Blizzard Monster: waits for the player (in one of its
- * states 9-29) to come within a cone that widens with the player's height
- * above the monster. When it does, the monster notices it: state 1 with the
- * player locked into its state 8, a sound emitter, the direction and distance
+ * BLIZZARD_STATE_WAIT of the Blizzard Monster: waits for the player (in one of
+ * the poses MOVEMENT_POSE_LAUNCH_LOCKED to MOVEMENT_POSE_SLIP_700) to come
+ * within a cone that widens with the player's height above the monster. When
+ * it does, the monster notices it: BLIZZARD_STATE_WOBBLE with the player
+ * locked into MOVEMENT_POSE_CARRIED, a sound emitter, the direction and distance
  * to the player saved, and one of its launch parameter rows (or a sideways
  * default) picked for later.
  */
@@ -614,7 +615,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                 f32 oz;
                 f32 inv;
 
-                ((ModelExtraData *) player->extraData)->pose = 8;
+                ((ModelExtraData *) player->extraData)->pose = MOVEMENT_POSE_CARRIED;
                 body->state = BLIZZARD_STATE_WOBBLE;
                 body->mode = BLIZZARD_MODE_NOTICE;
                 body->holdingPlayer = 1;
@@ -732,12 +733,12 @@ void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
  * @note Address: 0x800588B0
  * @note Size: 0x34C
  *
- * State 2 of the Blizzard Monster: swirls the player around itself while
+ * BLIZZARD_STATE_SWIRL of the Blizzard Monster: swirls the player around itself while
  * lifting it, pulling its distance towards 1 and turning its direction by
  * the swirl. Once it has gone round long enough, or the config word's
  * fraction is nearly whole, it flings the player off along a direction
  * turned a little at random (a walker launch with randomly spread speeds)
- * and goes to state 3.
+ * and goes to BLIZZARD_STATE_BLOW.
  */
 void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     Vec launchDir;
@@ -831,7 +832,7 @@ static inline void FaceCamera(Scene *scene, Actor *turned) {
     }
 }
 
-/* Enters state 4: the steps restarted, restTimer at 5 and the event fiber
+/* Enters BLIZZARD_STATE_REST: the steps restarted, restTimer at 5 and the event fiber
  * at step 4. */
 static inline void StartBlizzardState4(BlizzardMonsterBody *body, Actor *actor) {
     body->state = BLIZZARD_STATE_REST;
@@ -941,7 +942,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
     }
     body->hit = 0;
     if (body->holdingPlayer != 0) {
-        ((ModelExtraData *) g_levelData->player->extraData)->pose = 8;
+        ((ModelExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
     }
     return 0;
 }

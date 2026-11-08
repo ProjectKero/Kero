@@ -153,12 +153,13 @@ void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
  * A state handler (returns 1 when the state is over) of a gadget that hands
  * the actor it holds on to the next gadget. Past 5.0f seconds the
  * object is given to the next gadget's context (put at the dest actor's
- * position, event 2 on it, its state 4) and this gadget goes to state 3
+ * position, BLACK_HOLE_EVENT_RECEIVE on it, and it goes to
+ * BLACK_HOLE_STATE_RECEIVE) and this gadget goes to BLACK_HOLE_STATE_SENT_WAIT
  * with nothing held. Before 1.0f seconds the object is moved from
  * `from` toward the dest actor along an easing curve, spun about the path
  * direction, and its basis re-orthogonalised. Throughout, the dest actor
  * turns about its own facing and its basis is re-orthogonalised; once the
- * object is within 2.25f (squared) of `actor` the arrival event 5
+ * object is within 2.25f (squared) of `actor` the arrival BLACK_HOLE_EVENT_BURST
  * runs, once. Returns 0 until the handoff.
  */
 s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
@@ -226,8 +227,9 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
  * go: its drop point is the dest actor's facing turned around, its basis is
  * the dest actor's with the first and third rows turned around, and it is
  * launched by LaunchFrog at `launchSpeed` plus a random fraction
- * (Fmodf by 0.5f). The events 3 and 5 of the dest actor run, the
- * effect actor is released, a sound plays and the gadget goes to state 6.
+ * (Fmodf by 0.5f). The dest actor's BLACK_HOLE_EVENT_LAUNCH and
+ * BLACK_HOLE_EVENT_BURST run, the
+ * effect actor is released, a sound plays and the gadget goes to BLACK_HOLE_STATE_CLOSING.
  * Otherwise the dest actor turns about its own facing and its basis is
  * re-orthogonalised. Returns 0 until then.
  */
@@ -383,16 +385,17 @@ static inline void TickBlackHoleReset(Scene *scene, Actor *actor, BlackHoleExtra
  * @note Size: 0x3F8
  *
  * Tick callback of a code 0x2E actor, a gadget that takes the level player's
- * ball on to a second gadget (`next`) and then lets it go. The state byte picks
- * the step. 1 runs event 1 on the dest actor and starts the handoff (state 2,
- * UpdateBlackHoleTransfer); 3 waits for the level player to be gone (state 8);
- * 4 lowers flag 4 on the gadget's three parts and the next gadget's, starts a
- * sound emitter (kept in `effect`) and goes to 5, the release
- * (UpdateBlackHoleRelease); 6 counts to 1.0f seconds while the dest
- * actor turns down, then runs event 4 (state 7); 7 waits for the player to be
- * gone (state 8); 8 copies the paired event logs onto the two log actors,
+ * ball on to a second gadget (`next`) and then lets it go. The state picks
+ * the step. ENTER runs BLACK_HOLE_EVENT_ENTER on the dest actor and starts
+ * the handoff (TRANSFER, UpdateBlackHoleTransfer); SENT_WAIT waits for the
+ * level player to be gone (RESET); RECEIVE lowers flag 4 on the gadget's
+ * three parts and the next gadget's, starts a sound emitter (kept in
+ * `effect`) and goes to RELEASE (UpdateBlackHoleRelease); CLOSING counts to
+ * 1.0f seconds while the dest actor turns down, then runs
+ * BLACK_HOLE_EVENT_CLOSED (CLOSED_WAIT); CLOSED_WAIT waits for the player to
+ * be gone (RESET); RESET copies the paired event logs onto the two log actors,
  * raises flag 4 on all six parts again, clears flag 2 and `resetValue`
- * and goes back to state 0.
+ * and goes back to BLACK_HOLE_STATE_IDLE.
  */
 void TickBlackHole(Scene *scene, Actor *actor) {
     BlackHoleExtraData *ctx = actor->extraData;

@@ -85,9 +85,9 @@ typedef struct BlizzardMonsterBody {
     f32 swirlTurns;         /* 0xB8: turns swirled so far; the fling comes after 20 at most */
     f32 pullSpeed;          /* 0xBC: how fast the wobble pulls the player in, growing every frame */
     f32 wobbleSpinSpeed;    /* 0xC0: how fast the wobble turns the player round, growing every frame */
-    f32 blowTimer;          /* 0xC4: seconds state 3 blows before checking the player's range */
+    f32 blowTimer;          /* 0xC4: seconds BLIZZARD_STATE_BLOW blows before checking the player's range */
     f32 wigglePhase;        /* 0xC8: swirl turns fed to the stick-wiggle stage; once the player escapes, the fling waits for a whole turn */
-    f32 restTimer;          /* 0xCC: seconds state 4 rests */
+    f32 restTimer;          /* 0xCC: seconds BLIZZARD_STATE_REST rests */
     u16 shapes[19];         /* 0xD0: shape index of each of the 19 poses the script names */
     s32 eventIndex;         /* 0xF8: the script event its states start */
 } BlizzardMonsterBody;

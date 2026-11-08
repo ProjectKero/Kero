@@ -36,7 +36,7 @@ void AppendTimedEventToLog(StepTracker *ctx, s32 threshold, s32 id, f32 time) {
     ctx->count += 1;
 }
 
-/* Puts the tracker back to its start: no pad slot, step 0, state 4. */
+/* Puts the tracker back to its start: no pad slot, step 0, STEP_TRACKER_IDLE. */
 static inline void ResetStepTrackerState(StepTracker *tracker) {
     tracker->wigglePadSlot = -1;
     tracker->timer = 0.0f;
@@ -67,10 +67,10 @@ void StartStepTracker(StepTracker *tracker, s32 unused) {
  * @note Address: 0x8006DC78
  * @note Size: 0xF8
  *
- * Advances a running tracker (state 1) by `dt`: each step whose end time the
+ * Advances a running tracker (STEP_TRACKER_RUNNING) by `dt`: each step whose end time the
  * timer has passed is left behind (the meter's stage is set to the new
- * step), and running out of steps ends the run (state 3, the step stays on
- * the last one). Otherwise the run ends with state 2 once the wiggle amount
+ * step), and running out of steps ends the run (STEP_TRACKER_FINISHED, the step stays on
+ * the last one). Otherwise the run ends with STEP_TRACKER_GOAL_REACHED once the wiggle amount
  * has reached the current step's goal. Returns the state.
  */
 s32 StepTimedTracker(StepTracker *tracker, f32 dt) {
@@ -133,7 +133,7 @@ void StopTrackerStickWiggle(StepTracker *tracker) {
  * @note Size: 0x34
  *
  * Guarded reset: if the tracker has left step -1 behind, puts it back to idle:
- * config -1, timer 0, step 0, state 4.
+ * config -1, timer 0, step 0, STEP_TRACKER_IDLE.
  */
 void ResetStepTracker(StepTracker *tracker) {
     if (tracker->step != -1) {
