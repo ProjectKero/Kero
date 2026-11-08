@@ -29,6 +29,7 @@ static void WaitAnimationFrame(void) {
             exit(0);
         }
     }
+    PortUpdateKeySticks();
 }
 
 #define RETRACE_MS (1000.0 / 60.0)

@@ -28,6 +28,65 @@ EM_JS(int, PortAutopressButtons, (void), {
 #define AUTOPRESS_PERIOD 30 /* reads between presses */
 #define AUTOPRESS_HOLD 4    /* reads each press is held */
 
+/* Key-driven stick axes: arrows for the control stick, IJKL for the C stick.
+ * A held key pushes its axis all the way at once; once let go, the axis
+ * springs back over a few 60Hz frames (a third of the way each frame) like
+ * a real stick. A quick tap between two pad reads then still shows up in
+ * the next one instead of being missed. */
+enum { KEY_STICK_X, KEY_STICK_Y, KEY_SUBSTICK_X, KEY_SUBSTICK_Y, KEY_AXIS_COUNT };
+
+#define KEY_AXIS_FULL 100
+#define KEY_AXIS_KEEP 0.67f
+#define KEY_AXIS_TICK_MS (1000.0 / 60.0)
+
+static const struct {
+    SDL_Scancode plus;
+    SDL_Scancode minus;
+} kKeyAxes[KEY_AXIS_COUNT] = {
+    {SDL_SCANCODE_RIGHT, SDL_SCANCODE_LEFT},
+    {SDL_SCANCODE_UP, SDL_SCANCODE_DOWN},
+    {SDL_SCANCODE_L, SDL_SCANCODE_J},
+    {SDL_SCANCODE_I, SDL_SCANCODE_K},
+};
+static f32 sKeyAxes[KEY_AXIS_COUNT];
+
+void PortUpdateKeySticks(void) {
+    static double sLastTick;
+    const bool *keys = SDL_GetKeyboardState(NULL);
+    double now = emscripten_get_now();
+    s32 ticks = (s32) ((now - sLastTick) / KEY_AXIS_TICK_MS);
+    s32 i;
+
+    if (keys == NULL) {
+        return;
+    }
+    if (ticks > 10) {
+        ticks = 10;
+        sLastTick = now;
+    } else {
+        sLastTick += ticks * KEY_AXIS_TICK_MS;
+    }
+    for (i = 0; i < KEY_AXIS_COUNT; i++) {
+        s32 held = (keys[kKeyAxes[i].plus] ? KEY_AXIS_FULL : 0) - (keys[kKeyAxes[i].minus] ? KEY_AXIS_FULL : 0);
+        s32 tick;
+
+        if (held != 0) {
+            sKeyAxes[i] = (f32) held;
+            continue;
+        }
+        for (tick = 0; tick < ticks; tick++) {
+            sKeyAxes[i] *= KEY_AXIS_KEEP;
+        }
+        if (sKeyAxes[i] > -1.0f && sKeyAxes[i] < 1.0f) {
+            sKeyAxes[i] = 0.0f;
+        }
+    }
+}
+
+static s8 KeyAxis(s32 axis) {
+    return (s8) sKeyAxes[axis];
+}
+
 /* Keyboard play on controller 1, on top of any gamepad: arrows are the
  * control stick, IJKL the C stick, TFGH the d-pad, X/Space A, Z B, C X, V Y,
  * Enter START, Q/W the L/R triggers, E Z. */
@@ -46,10 +105,10 @@ static void ReadKeyboard(PADStatus *pad) {
     };
     const bool *keys = SDL_GetKeyboardState(NULL);
     u16 buttons = 0;
-    s32 stickX = 0;
-    s32 stickY = 0;
-    s32 substickX = 0;
-    s32 substickY = 0;
+    s8 stickX;
+    s8 stickY;
+    s8 substickX;
+    s8 substickY;
     u32 i;
 
     if (keys == NULL) {
@@ -60,10 +119,11 @@ static void ReadKeyboard(PADStatus *pad) {
             buttons |= kButtons[i].button;
         }
     }
-    stickX = (keys[SDL_SCANCODE_RIGHT] ? 100 : 0) - (keys[SDL_SCANCODE_LEFT] ? 100 : 0);
-    stickY = (keys[SDL_SCANCODE_UP] ? 100 : 0) - (keys[SDL_SCANCODE_DOWN] ? 100 : 0);
-    substickX = (keys[SDL_SCANCODE_L] ? 100 : 0) - (keys[SDL_SCANCODE_J] ? 100 : 0);
-    substickY = (keys[SDL_SCANCODE_I] ? 100 : 0) - (keys[SDL_SCANCODE_K] ? 100 : 0);
+    PortUpdateKeySticks();
+    stickX = KeyAxis(KEY_STICK_X);
+    stickY = KeyAxis(KEY_STICK_Y);
+    substickX = KeyAxis(KEY_SUBSTICK_X);
+    substickY = KeyAxis(KEY_SUBSTICK_Y);
     /* The keyboard is always plugged in, so with no gamepad on port 1 it is
      * an idle controller there, not a missing one. */
     if (pad->err == PAD_ERR_NO_CONTROLLER) {
@@ -77,12 +137,12 @@ static void ReadKeyboard(PADStatus *pad) {
         pad->triggerRight = 255;
     }
     if (stickX != 0 || stickY != 0) {
-        pad->stickX = (s8) stickX;
-        pad->stickY = (s8) stickY;
+        pad->stickX = stickX;
+        pad->stickY = stickY;
     }
     if (substickX != 0 || substickY != 0) {
-        pad->substickX = (s8) substickX;
-        pad->substickY = (s8) substickY;
+        pad->substickX = substickX;
+        pad->substickY = substickY;
     }
 }
 

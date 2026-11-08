@@ -14,6 +14,9 @@ void PortYield(void);
 void PortPollPoint(void);
 void PortWakePollers(void);
 
+/* port_input.c: steps the keyboard's stick axes; called every browser frame. */
+void PortUpdateKeySticks(void);
+
 /* port_vi.c: lets one frame go by (the browser presents and time passes). */
 void PortIdleTick(void);
 
