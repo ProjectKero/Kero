@@ -8,7 +8,7 @@
 
 struct Actor;
 
-/* Actor.extraData of a water splash (code 0x40), thrown up when the
+/* Actor.extraData of a water splash (ACTOR_CODE_WATER_SPLASH), thrown up when the
  * Salamander leaps out of the water: a flipbook of up to eight models, each
  * shown for a number of 1/30 s frames, fading between their colours. */
 typedef struct WaterSplashExtraData {

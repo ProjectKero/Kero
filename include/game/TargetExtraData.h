@@ -25,7 +25,7 @@ typedef enum TargetEvent {
     TARGET_EVENT_BOX_FIRST = 1         /* BOX_FIRST + n: the frog landed in box n */
 } TargetEvent;
 
-/* A Target (code 0x2A, Hypnotron and Planet Frosticle): a bullseye whose
+/* A Target (ACTOR_CODE_TARGET, Hypnotron and Planet Frosticle): a bullseye whose
  * rings (or boxes) score 30/50/70/100 for the frog that lands in them.
  * Only the fields TickTarget and its idle state touch are named. */
 typedef struct TargetExtraData {

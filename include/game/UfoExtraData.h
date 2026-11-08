@@ -37,7 +37,7 @@ typedef enum UfoEvent {
     UFO_EVENT_BLOWUP_DONE = 7  /* the blow-up animation is over */
 } UfoEvent;
 
-/* The UFO ("つりさげUFO", the hanging UFO; code 0x28, InitUfo's dome): it waits for the frog near `home`, takes hold of it, swings it to
+/* The UFO ("つりさげUFO", the hanging UFO; ACTOR_CODE_UFO, InitUfo's dome): it waits for the frog near `home`, takes hold of it, swings it to
  * `target` and lets it go with a launch (TickUfo). A frog that lands on it
  * blows it up (HitUfo). */
 typedef struct UfoExtraData {
@@ -57,7 +57,7 @@ typedef struct UfoExtraData {
     struct Actor *model;     /* 0x2C: the animated creature; HitUfo starts its UFO_ALIEN_ANIM_STAND_BAD */
     struct Actor *dome;     /* 0x30: this actor; it and the saucer are hidden when it blows up */
     struct Actor *saucer;     /* 0x34 */
-    struct Actor *beam;      /* 0x38: the optional third part, its beam (code 0x3D, TickUfoBeam) */
+    struct Actor *beam;      /* 0x38: the optional third part, its beam (ACTOR_CODE_UFO_BEAM, TickUfoBeam) */
     Vec home;                /* 0x3C */
     Vec pos;                 /* 0x48: the swing's centre */
     Vec target;              /* 0x54: where the held player is pulled to */
@@ -70,7 +70,7 @@ typedef struct UfoExtraData {
                                 * in front of dome, toward the camera; released when it blows up */
 } UfoExtraData;
 
-/* Actor.extraData of the UFO's saucer (code 0x2C): hits on it go to the dome. */
+/* Actor.extraData of the UFO's saucer (ACTOR_CODE_UFO_SAUCER): hits on it go to the dome. */
 typedef struct UfoSaucerExtraData {
     AnimBlendState anim;
     struct Actor *dome;      /* 0x1C */

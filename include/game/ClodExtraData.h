@@ -38,7 +38,7 @@ typedef enum ClodEvent {
     CLOD_EVENT_LET_GO = 0xC        /* the frog is let go (CLOD_STATE_LET_GO_WAIT) */
 } ClodEvent;
 
-/* Actor.extraData of a Clod (extra data code 0x21; its two ends are the two potholes it jumps between): built by
+/* Actor.extraData of a Clod (extra data ACTOR_CODE_CLOD; its two ends are the two potholes it jumps between): built by
  * InitClod and stepped by TickClod. The trigger can be taken at
  * either end of a line; `basis` faces across that line and sits at `home`. */
 typedef struct ClodExtraData {

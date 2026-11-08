@@ -22,7 +22,7 @@ typedef enum BubblePostEvent {
     BUBBLE_POST_EVENT_REARMED = 3      /* solid again after 1.5 seconds */
 } BubblePostEvent;
 
-/* Actor.extraData of a Bubble Post (code 0x35, space2): one of 40 posts,
+/* Actor.extraData of a Bubble Post (ACTOR_CODE_BUBBLE_POST, space2): one of 40 posts,
  * each with a 100-point bonus bubble on top. Hitting any post flips the
  * bubbles of all of them between shown and hidden (TickBubblePost). */
 typedef struct BubblePostExtraData {

@@ -36,7 +36,7 @@
  * @note Address: 0x80074248
  * @note Size: 0xA4
  *
- * Allocates a Flying Whale's extra data (code 0x29) for `owner` (the actor it
+ * Allocates a Flying Whale's extra data (ACTOR_CODE_FLYING_WHALE) for `owner` (the actor it
  * draws and moves, which is flagged 0x8000000), sets it at `pos` and at its
  * first state (6, TickFlyingWhale puts it at rest), 2 points of pathB and no
  * colliders. Returns the new actor.
@@ -107,7 +107,7 @@ void AppendSecondTimedPoint(Actor *actor, Vec *point, f32 time) {
  * `ring`, and `value + 1` (truncated to a byte) into the extra data's
  * ringValues[ring]. Sole caller: OpSetFlyingWhaleRing.
  *
- * The extra data is the code 0x29 gadget's (FlyingWhaleExtraData).
+ * The extra data is the ACTOR_CODE_FLYING_WHALE gadget's (FlyingWhaleExtraData).
  */
 void SetFlyingWhaleRing(Actor *actor, s32 ring, f32 radius, s32 value) {
     FlyingWhaleExtraData *obj = actor->extraData;
@@ -122,7 +122,7 @@ void SetFlyingWhaleRing(Actor *actor, s32 ring, f32 radius, s32 value) {
  * Appends `collider` to the actor's `colliders` (indexed by the byte counter
  * `colliderCount`), then advances the counter.
  *
- * The extra data is the code 0x29 gadget's (FlyingWhaleExtraData); its
+ * The extra data is the ACTOR_CODE_FLYING_WHALE gadget's (FlyingWhaleExtraData); its
  * counter is only a byte, so the index wraps at 256 although `colliders`
  * holds 6.
  */
@@ -446,7 +446,7 @@ static inline void EndFlyingWhaleRun(Scene *scene, Actor *actor, FlyingWhaleExtr
  * @note Address: 0x80073530
  * @note Size: 0x5CC
  *
- * Per-frame update of the Flying Whale (code 0x29, InitFlyingWhale), which waits for the
+ * Per-frame update of the Flying Whale (ACTOR_CODE_FLYING_WHALE, InitFlyingWhale), which waits for the
  * level's player, catches it and flings it out. WAITING: waits for the
  * player (UpdateFlyingWhaleWaiting). CATCH: the creature's animation reaches
  * a point (animTime 0xA64) where a sound starts, and when it has finished

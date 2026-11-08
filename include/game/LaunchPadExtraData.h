@@ -39,7 +39,7 @@ typedef enum LaunchPadEvent {
     LAUNCH_PAD_EVENT_RESET = 8         /* the player is gone: the pad resets */
 } LaunchPadEvent;
 
-/* The extra data of a Launch Pad (code 0x3B): it takes hold of the frog,
+/* The extra data of a Launch Pad (ACTOR_CODE_LAUNCH_PAD): it takes hold of the frog,
  * aims it and fires it. Only the fields TickLaunchPad and its helpers
  * use are named. */
 typedef struct LaunchPadExtraData {

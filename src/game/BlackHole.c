@@ -384,7 +384,7 @@ static inline void TickBlackHoleReset(Scene *scene, Actor *actor, BlackHoleExtra
  * @note Address: 0x80076B50
  * @note Size: 0x3F8
  *
- * Tick callback of a code 0x2E actor, a gadget that takes the level player's
+ * Tick callback of an ACTOR_CODE_BLACK_HOLE actor, a gadget that takes the level player's
  * ball on to a second gadget (`next`) and then lets it go. The state picks
  * the step. ENTER runs BLACK_HOLE_EVENT_ENTER on the dest actor and starts
  * the handoff (TRANSFER, UpdateBlackHoleTransfer); SENT_WAIT waits for the

@@ -203,7 +203,7 @@ static inline BOOL IsAnyFrogNearGhost(Actor *actor) {
  * @note Address: 0x80060BEC
  * @note Size: 0x1FC
  *
- * Sets up `actor` with extra data code 0x20 with the bonus bubble `bubble` that replaces it:
+ * Sets up `actor` with extra data ACTOR_CODE_BUBBLE_GHOST with the bonus bubble `bubble` that replaces it:
  * a child actor, the actor's position as its home, the bubble and the
  * point tier (row 0 of kBubbleGhostPointTable, given to the bubble), two effect
  * actors (one for the ghost, one for the bubble, configured with the timed log's
@@ -370,7 +370,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
  * @note Address: 0x80060490
  * @note Size: 0x478
  *
- * BUBBLE_GHOST_STATE_SPIN of a code 0x20 gadget: the carried player is turned round the gadget
+ * BUBBLE_GHOST_STATE_SPIN of an ACTOR_CODE_BUBBLE_GHOST gadget: the carried player is turned round the gadget
  * about `spinAxis` (a growing angle, `liftY` above it) while the timer runs.
  * When the timer reaches the timed log's third time the player is let go from
  * the gadget's bubble: with the tracker running (flag 2) the log is only
@@ -621,7 +621,7 @@ static inline s32 TickBubbleGhostCooldown(Scene *scene, Actor *actor, BubbleGhos
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
  *
- * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), with its bonus bubble (InitBubbleGhost): it turns to
+ * Tick of a Bubble Ghost (ACTOR_CODE_BUBBLE_GHOST, Bottle Cap #32), with its bonus bubble (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
  * 0: it waits (the level's player in range of it, TickBubbleGhostPairState's
  * test, takes hold of it); 1-3 are TickBubbleGhostPairState's. 4: the player is

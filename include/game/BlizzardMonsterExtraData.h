@@ -43,7 +43,7 @@ typedef struct BlizzardMonsterPart {
     u16 step;                     /* 0x0E: where in the current animation it is */
 } BlizzardMonsterPart;
 
-/* The part of the extra data of code 0x1C (made by InitBlizzardMonster) from
+/* The part of the extra data of ACTOR_CODE_BLIZZARD_MONSTER (made by InitBlizzardMonster) from
  * +0x1C. Only the fields the code sets are named; offsets in the comments
  * are from the start of the body. */
 /* One row of launch parameters the script can leave in the body. */
@@ -92,7 +92,7 @@ typedef struct BlizzardMonsterBody {
     s32 eventIndex;         /* 0xF8: the script event its states start */
 } BlizzardMonsterBody;
 
-/* Actor.extraData of code 0x1C (InitBlizzardMonster). */
+/* Actor.extraData of ACTOR_CODE_BLIZZARD_MONSTER (InitBlizzardMonster). */
 typedef struct BlizzardMonsterExtraData {
     AnimBlendState anim;
     BlizzardMonsterBody body; /* 0x1C */

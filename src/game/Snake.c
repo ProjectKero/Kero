@@ -585,7 +585,7 @@ static inline void TickSnakeAmbientEmerge(Scene *scene, Actor *actor, SnakeState
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
  *
- * Tick callback of the snake (actor code 0xC): it bites a frog that comes
+ * Tick callback of the snake (ACTOR_CODE_SNAKE): it bites a frog that comes
  * near (SFX_SNAKE_BITE, then SFX_SNAKE_HOLD), holds it at its mouth while the player shakes the
  * C stick (SNAKE_PHASE_HOLD: up to 5 rounds of the input check), then lets it go with
  * a launch toward (launchAimX, launchAimZ) (SNAKE_PHASE_LAUNCH), counting one more
@@ -769,7 +769,7 @@ static void SpawnGrassBurst(Actor *target, s32 value) {
  * @note Address: 0x8004AD78
  * @note Size: 0x44
  *
- * Touch handler of the snake (DispatchActorHit, code 0xC): when the level's
+ * Touch handler of the snake (DispatchActorHit, ACTOR_CODE_SNAKE): when the level's
  * frog is in MOVEMENT_POSE_RESTING, marks the target touched (extra data +0x1F = 1) and
  * returns 1; otherwise returns 0. Reads only the target. The course scripts
  * also call it on other actors through OpHitSnake.

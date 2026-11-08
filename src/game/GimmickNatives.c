@@ -2379,7 +2379,7 @@ void OpSetSquareTargetBubble(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x8002C33C
  * @note Size: 0x88
  *
- * Makes the stack[-2] actor an event bonus bubble (code 0x42). A nonzero stack[-1] becomes its
+ * Makes the stack[-2] actor an event bonus bubble (ACTOR_CODE_EVENT_BONUS_BUBBLE). A nonzero stack[-1] becomes its
  * points; with bit 0x8000 set, the low 15 bits are stored and multiplier is
  * set to 1. Does nothing for a NULL actor.
  */

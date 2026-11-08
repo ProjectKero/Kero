@@ -45,9 +45,9 @@ static BOOL IsAboveRingTop(Vec *topPos, Actor *player);
  * @note Address: 0x80068DC0
  * @note Size: 0x2C4
  *
- * Sets up a Bubble Tower (Bottle Cap #35) on `actor` (extra data code 0x22). The hub, the six
- * ring actors and the top actor get extra data code 0x24 that says which part
- * of the ring they are; the bubbles become tower bonus bubbles (code 0x25). With a `shapeSource` a
+ * Sets up a Bubble Tower (Bottle Cap #35) on `actor` (extra data ACTOR_CODE_BUBBLE_TOWER). The hub, the six
+ * ring actors and the top actor get extra data ACTOR_CODE_BUBBLE_TOWER_PART that says which part
+ * of the ring they are; the bubbles become tower bonus bubbles (ACTOR_CODE_TOWER_BONUS_BUBBLE). With a `shapeSource` a
  * shadow actor is made that shows the textures of `actor` and `shapeSource`.
  * Finally a sound emitter is started on `actor` and the ring is placed.
  */
@@ -454,7 +454,7 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
  * @note Address: 0x80067A94
  * @note Size: 0x524
  *
- * Tick callback of a code 0x22 actor, the orbit ring (see BubbleTowerExtraData). First
+ * Tick callback of an ACTOR_CODE_BUBBLE_TOWER actor, the orbit ring (see BubbleTowerExtraData). First
  * it hits the six bubbles against the level player when the player is above
  * the hub and not in the state flagged 0x80: a bubble within its own radius of
  * the player runs HitBonusBubble. Then it runs the ring's `state`:
@@ -643,7 +643,7 @@ static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *poi
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
  *
- * Hit handler of the actors that make up an orbit ring (code 0x24, see
+ * Hit handler of the actors that make up an orbit ring (ACTOR_CODE_BUBBLE_TOWER_PART, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
  * actor and `mover` whatever touched it. Does nothing while `mover` is
  * MODEL_REWOUND, the round is ending (LEVEL_FLAGS_ROUND_ENDING) or the ring is

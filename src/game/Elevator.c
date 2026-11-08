@@ -38,7 +38,7 @@
  * @note Address: 0x8008F370
  * @note Size: 0x158
  *
- * Makes `actor` an Elevator (code 0x3A) that carries at `speed` and launches
+ * Makes `actor` an Elevator (ACTOR_CODE_ELEVATOR) that carries at `speed` and launches
  * at `launchSpeed`, turned by `launchAngle` degrees (a random 0-359 when
  * negative). Its own position is its first waypoint (the script appends the
  * second), its two face textures are those of its shape's first two

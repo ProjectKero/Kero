@@ -25,7 +25,7 @@
  * Makes a coded actor that copies `source`'s vectors (position, basis
  * rows, scale and the two unnamed ones), its shapeIndex, and flags it as a copy
  * (bit 0x40, low six bits of byte 0x1B cleared). `source` gets
- * flag bit 0x08000000. The copy's extra data (code 0xA) remembers `source`
+ * flag bit 0x08000000. The copy's extra data (ACTOR_CODE_MAMMOTH_EVENT) remembers `source`
  * and the two values `nearActor` and `eventIndex`. Returns the copy.
  */
 Actor *SpawnMammothEvent(Actor *source, s32 nearActor, s32 eventIndex) {

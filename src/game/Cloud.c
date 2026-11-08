@@ -135,7 +135,7 @@ static inline f32 SegmentLengthSq(Vec *segment) {
  * @note Address: 0x800432E4
  * @note Size: 0x5A0
  *
- * Tick callback of a Cloud (actor code 9, Bottle Cap #36), which takes the level player and
+ * Tick callback of a Cloud (ACTOR_CODE_CLOUD, Bottle Cap #36), which takes the level player and
  * sends it along a track. While `busy` is set nothing runs. By CloudPhase:
  * WAITING waits for a standing (MOVEMENT_POSE_RESTING) player within 3.0f on the ground
  * (kinds other than 0) or, failing that, within 0.8f in 3D: either puts the

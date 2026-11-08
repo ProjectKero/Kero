@@ -373,7 +373,7 @@ static inline void ThrowFrog(Actor *actor, Actor *frog, FrogLauncherExtraData *m
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
  *
- * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
+ * Tick of a Frog Launcher (ACTOR_CODE_FROG_LAUNCHER, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog
  * will land): advances the phase timer and steps the `phase` machine.
  * WAIT waits for the level's player and, once TryLauncherGrab says the

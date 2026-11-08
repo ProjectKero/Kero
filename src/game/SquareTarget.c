@@ -47,7 +47,7 @@ static inline BOOL SquareTargetContains(Actor *actor, Actor *player) {
  * @note Address: 0x80099C50
  * @note Size: 0x50
  *
- * Makes `actor` a square target (code 0x41): stores `param` and starts it in
+ * Makes `actor` a square target (ACTOR_CODE_SQUARE_TARGET): stores `param` and starts it in
  * SQUARE_TARGET_STATE_RESET, so its first tick resets it. Returns `actor`.
  */
 Actor *InitSquareTarget(Actor *actor, s32 param) {
@@ -164,7 +164,7 @@ static inline void TickSquareTargetReset(Scene *scene, Actor *actor, SquareTarge
  * @note Address: 0x80099944
  * @note Size: 0x300
  *
- * Tick of a square target (code 0x41). SQUARE_TARGET_STATE_WAITING waits for the level player,
+ * Tick of a square target (ACTOR_CODE_SQUARE_TARGET). SQUARE_TARGET_STATE_WAITING waits for the level player,
  * standing (MOVEMENT_POSE_RESTING) and not MODEL_REWOUND, to be within its height
  * range and, in the target's own space, inside its box (`vecA` to `vecB` on
  * x and z): SQUARE_TARGET_EVENT_CATCH runs and the frog is held. SQUARE_TARGET_STATE_WAIT_EVENT waits for that event

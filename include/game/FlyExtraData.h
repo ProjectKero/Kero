@@ -21,7 +21,7 @@ typedef enum FlyEvent {
     FLY_EVENT_GONE = 3   /* it has faded out */
 } FlyEvent;
 
-/* Actor.extraData of a fly (actor code 3), set up by InitFly and ticked by
+/* Actor.extraData of a fly (ACTOR_CODE_FLY), set up by InitFly and ticked by
  * TickFly: it hovers until the level's frog falls past within reach, holds the
  * frog for a second, then the frog jumps to it and eats it (EatFly). */
 typedef struct FlyExtraData {

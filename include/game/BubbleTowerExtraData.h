@@ -33,7 +33,7 @@ typedef enum BubbleTowerEvent {
     BUBBLE_TOWER_EVENT_LANDED_AWAY = 7     /* a frog lands on the top away from every ring: the catch is skipped */
 } BubbleTowerEvent;
 
-/* Actor.extraData of code 0x22: a ring of six actors orbiting a centre actor. */
+/* Actor.extraData of ACTOR_CODE_BUBBLE_TOWER: a ring of six actors orbiting a centre actor. */
 typedef struct BubbleTowerExtraData {
     AnimBlendState anim;
     Actor *held;        /* 0x1C: the actor the ring is carrying, or NULL */
@@ -59,7 +59,7 @@ typedef struct BubbleTowerExtraData {
     Actor *emitter;     /* 0xDC: the sound emitter that follows the centre */
 } BubbleTowerExtraData;
 
-/* Actor.extraData of a Bubble Tower part (code 0x24): the hub, a ring car
+/* Actor.extraData of a Bubble Tower part (ACTOR_CODE_BUBBLE_TOWER_PART): the hub, a ring car
  * or the top, and which one it is. */
 typedef struct BubbleTowerPartExtraData {
     AnimBlendState anim;

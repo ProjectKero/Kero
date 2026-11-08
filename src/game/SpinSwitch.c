@@ -193,8 +193,8 @@ static inline void TickSpinSwitchTurnBack(Scene *scene, Actor *actor, SpinSwitch
  * @note Address: 0x8004F024
  * @note Size: 0x454
  *
- * Per-frame update of a code 0x11 actor, the main half of the pair
- * InitSpinSwitch makes (the code 0x16 partner is what a mover hits to start
+ * Per-frame update of an ACTOR_CODE_SPIN_SWITCH actor, the main half of the pair
+ * InitSpinSwitch makes (the ACTOR_CODE_SPIN_SWITCH_BASE partner is what a mover hits to start
  * it; what the pair is in the game is not identified yet). `state` runs
  * 0 idle, 1 the actor turns about Y by its swing angle while sinking and
  * carries the player that hit it round with it, 2 a short pause, 3 it rises
@@ -247,7 +247,7 @@ BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *actor, void *item) {
  * @note Address: 0x8004EFB0
  * @note Size: 0x38
  *
- * The draw hook InitSpinSwitch gives the Spin Switch base (code 0x16): binds texture
+ * The draw hook InitSpinSwitch gives the Spin Switch base (ACTOR_CODE_SPIN_SWITCH_BASE): binds texture
  * slot 0 to the current item texture (u.keys.out0) of the texture keyframe
  * child InitSpinSwitch hung on it (Actor.child, the AllocAnimationNode
  * kind 0x11 actor). Always returns 1.
@@ -320,7 +320,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Address: 0x8004EAE8
  * @note Size: 0x26C
  *
- * Hit handler of code 0x16, the partner InitSpinSwitch makes for a code 0x11
+ * Hit handler of ACTOR_CODE_SPIN_SWITCH_BASE, the partner InitSpinSwitch makes for an ACTOR_CODE_SPIN_SWITCH
  * actor (its parent). A mover in MOVEMENT_POSE_LAND_PROBED within 2.2 units of the pair
  * sets it off: the mover goes to MOVEMENT_POSE_CARRIED, the pair remembers the
  * level's player and the mover's position and basis, notes on which side

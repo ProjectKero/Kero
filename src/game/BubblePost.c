@@ -33,7 +33,7 @@ void ClearBubblePosts(void) {
  * @note Address: 0x8008699C
  * @note Size: 0x5C
  *
- * Makes `actor` a Bubble Post (code 0x35) and registers it in g_bubblePosts.
+ * Makes `actor` a Bubble Post (ACTOR_CODE_BUBBLE_POST) and registers it in g_bubblePosts.
  * It starts in BUBBLE_POST_STATE_REARM, so its first tick arms it.
  */
 void InitBubblePost(Actor *actor) {

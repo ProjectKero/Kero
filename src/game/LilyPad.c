@@ -332,7 +332,7 @@ static inline void TickLilyPadSettle(Scene *scene, Actor *actor, LilyPadExtraDat
  * @note Address: 0x80053970
  * @note Size: 0x408
  *
- * Per-frame update of a Lily Pad (code 0x04): it dips and swings under the
+ * Per-frame update of a Lily Pad (ACTOR_CODE_LILY_PAD): it dips and swings under the
  * frog and flings it, by the state in its extra data, one helper per state.
  * SWING_BACK swings the rider back
  * the other way until the settle time is up, then fires event 2 and goes to
@@ -367,7 +367,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
  * @note Address: 0x80053664
  * @note Size: 0x30C
  *
- * A frog lands on a Lily Pad (code 0x04); `moverPos` is unused.
+ * A frog lands on a Lily Pad (ACTOR_CODE_LILY_PAD); `moverPos` is unused.
  *
  * Fails (returns 0) if `mover`'s own `extraData->0x0` bit `0x80` is
  * set, or `g_levelData->0x4` has bits `0x820` set, or `target`'s own

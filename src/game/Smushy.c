@@ -34,7 +34,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
  * @note Address: 0x80042580
  * @note Size: 0x180
  *
- * Sets up a smushy gadget (actor code 8) on `actor`: marks it (flag 0x100000 set, 0x60000040
+ * Sets up a smushy gadget (ACTOR_CODE_SMUSHY) on `actor`: marks it (flag 0x100000 set, 0x60000040
  * cleared, low six bits of byte 0x1B cleared, FlagAncestorGroups with mask 4), gives it extra data with a child actor and the shape indices of the
  * six actors whose render slot ids `slotIds` lists, keeps `eventCode`, starts its
  * timers, and queues history entries on the child for the first, fifth and
@@ -286,7 +286,7 @@ static inline void TickSmushyGoneWait(Scene *scene, Actor *actor, SmushyState *s
  * @note Address: 0x80041CD4
  * @note Size: 0x5BC
  *
- * Tick callback of a Smushy (actor code 8, Bottle Cap #33), which grabs the level player, plays
+ * Tick callback of a Smushy (ACTOR_CODE_SMUSHY, Bottle Cap #33), which grabs the level player, plays
  * a scripted sequence and throws it. While `busy` is set nothing runs.
  * By SmushyPhase: WAITING waits for a standing (MOVEMENT_POSE_RESTING) player within 3.0f
  * of the gadget on the ground and takes it (MOVEMENT_POSE_CARRIED, `grabbed`, script event

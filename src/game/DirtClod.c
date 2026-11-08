@@ -35,7 +35,7 @@
  * @note Address: 0x8008FDF4
  * @note Size: 0x70
  *
- * Makes `ctx` a Dirt Clod (code 0x3C), waiting for the player. Its dust is
+ * Makes `ctx` a Dirt Clod (ACTOR_CODE_DIRT_CLOD), waiting for the player. Its dust is
  * picked by the texture of `dustSource`, or the plain preset with none.
  * Returns `ctx`.
  */

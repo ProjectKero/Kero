@@ -25,7 +25,7 @@ typedef enum SwitchEvent {
     SWITCH_EVENT_RAISED = 7       /* the platform and rod are back up */
 } SwitchEvent;
 
-/* The extra data of a Switch (code 0x37, Hypnotron and Techtron): it stops
+/* The extra data of a Switch (ACTOR_CODE_SWITCH, Hypnotron and Techtron): it stops
  * the frog that lands on it, presses down, flips between its two textures and rises again. Only the fields TickSwitch
  * uses are named. */
 typedef struct SwitchExtraData {

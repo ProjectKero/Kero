@@ -82,7 +82,7 @@ SwitchList g_switchList;
  * @note Address: 0x80087FC0
  * @note Size: 0xD8
  *
- * Makes a Switch of `owner` and `partner` (which gets code 0x37): the
+ * Makes a Switch of `owner` and `partner` (which gets ACTOR_CODE_SWITCH): the
  * partner's extra data keeps a float, `owner`'s height (+0x24), the value 4
  * (+0x28) and both actors (+0x2C owner, +0x30 partner). `owner` draws with
  * BindSwitchFirstTexture and `partner` with BindSwitchSecondTexture; both get the 0x20 flag and
@@ -189,7 +189,7 @@ static inline void TickSwitchWaitPlayerGone(Scene *scene, Actor *actor, SwitchEx
  * @note Address: 0x80087C80
  * @note Size: 0x340
  *
- * Per-frame update of a Switch (code 0x37), which stops the frog that lands
+ * Per-frame update of a Switch (ACTOR_CODE_SWITCH), which stops the frog that lands
  * on it and rewards it. SWITCH_STATE_LOWERING presses the switch down (and the rod on it) by 0.15f units over that many
  * seconds; at the end it flips which of the two linked-actor textures is
  * current, runs SWITCH_EVENT_TOGGLED_ON or SWITCH_EVENT_TOGGLED_OFF by that, plays a sound chosen by the course and

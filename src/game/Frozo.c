@@ -271,7 +271,7 @@ static inline void TickFrozoIdleAnim(Scene *scene, Actor *actor, FrozoExtraData 
  * @note Address: 0x80066F40
  * @note Size: 0x398
  *
- * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
+ * Tick of Frozo (ACTOR_CODE_FROZO, Bottle Cap #37; ice4 places 2), whose
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs
  * the 1-2-3 timing countdown around it. Per-frame state machine for the actor kind InitFlyingWhale's own
  * sibling family spawns into (same `extra->0x74`/state-at-`+0x24`/

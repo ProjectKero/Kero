@@ -23,7 +23,7 @@ typedef enum TinyTeeEvent {
     TINY_TEE_EVENT_TICK = 5       /* every second while it is the active tee */
 } TinyTeeEvent;
 
-/* The part of the extra data of a code 7 actor (made by InitTinyTee)
+/* The part of the extra data of an ACTOR_CODE_TINY_TEE actor (made by InitTinyTee)
  * from +0x1C. Offsets in the comments are from the start of the body. Only
  * the fields the code touches are named. */
 typedef struct TinyTeeBody {

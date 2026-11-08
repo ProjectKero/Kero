@@ -457,7 +457,7 @@ static inline f32 XZDistanceBetween(Vec *a, Vec *b) {
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
  *
- * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
+ * The tick of a Salamander (ACTOR_CODE_SALAMANDER, Bottle Cap #24), the controller of a creature that picks the
  * player up. WAITING waits for the player to come within 1.2 units in front
  * of it while it swims (MOVEMENT_POSE_SPLASH_DOWN or SWIM) and takes it: the creature goes
  * to TURN when the player is facing the way it faces, and otherwise straight
@@ -603,7 +603,7 @@ static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *r
  * @note Address: 0x8008CAB0
  * @note Size: 0x6C
  *
- * Makes `node` a water splash (code 0x40), hidden until StartWaterSplash,
+ * Makes `node` a water splash (ACTOR_CODE_WATER_SPLASH), hidden until StartWaterSplash,
  * drawn as kind 2, with a child actor to play its frames. Returns `node`.
  */
 Actor *InitWaterSplash(Actor *node) {

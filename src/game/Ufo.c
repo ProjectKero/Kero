@@ -60,11 +60,11 @@ static inline void FadeGlowAlpha(GXColor *color, u8 maxAlpha, f32 fraction) {
  * @note Address: 0x800798E0
  * @note Size: 0x1C4
  *
- * Builds a UFO: `dome` gets code 0x28, `saucer` code 0x2C pointing back at
+ * Builds a UFO: `dome` gets ACTOR_CODE_UFO, `saucer` ACTOR_CODE_UFO_SAUCER pointing back at
  * the dome, and `model` is its animated creature. The
  * model is snapped to the ground, the UFO's home is worked out from it, a
  * sound emitter starts on the saucer and the UFO waits in UFO_STATE_RESET.
- * `beamActor`, if any, becomes its tractor beam (code 0x3D), coloured from its own
+ * `beamActor`, if any, becomes its tractor beam (ACTOR_CODE_UFO_BEAM), coloured from its own
  * texture slot. Returns `dome`.
  */
 Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
@@ -137,7 +137,7 @@ void ReleaseUfoPlayer(Actor *actor) {
  * @note Address: 0x800794F0
  * @note Size: 0x3CC
  *
- * Poses code 0x28's two swing nodes about `pos`. Most states shake the first
+ * Poses ACTOR_CODE_UFO's two swing nodes about `pos`. Most states shake the first
  * node by noise and tilt it from the same noise; UFO_STATE_RELEASE_DELAY swings it by a
  * jittered triangle wave and keeps the tilt it ends on in `tiltX` and
  * `tiltZ`; UFO_STATE_BEAM_ON, UFO_STATE_PULL, UFO_STATE_LAUNCH and UFO_STATE_RESPAWN_WAIT reuse that tilt. The second node follows
@@ -442,7 +442,7 @@ static inline void TickUfoReset(Scene *scene, Actor *actor, UfoExtraData *extra)
  * @note Address: 0x80078E10
  * @note Size: 0x6E0
  *
- * Per-frame update of the UFO (code 0x28). In UFO_STATE_WAITING it waits until the
+ * Per-frame update of the UFO (ACTOR_CODE_UFO). In UFO_STATE_WAITING it waits until the
  * player is walking within two units of `home`, then takes hold of it
  * (UFO_EVENT_GRAB) and starts its alien's UFO_ALIEN_ANIM_STAND_CALL. When that has played (UFO_EVENT_GRABBED) the
  * state steps on through UFO_STATE_GRAB_ANIM to UFO_STATE_RESET as animations
@@ -504,7 +504,7 @@ void TickUfo(Scene *scene, Actor *actor) {
  * @note Address: 0x80078C4C
  * @note Size: 0x1C4
  *
- * A frog touches the UFO (the dome, code 0x28, or the saucer, code 0x2C,
+ * A frog touches the UFO (the dome, ACTOR_CODE_UFO, or the saucer, ACTOR_CODE_UFO_SAUCER,
  * which points at the dome). The first touch rewinds the frog (snapshot 10)
  * and runs the UFO's UFO_EVENT_FIRST_TOUCH. After that, a frog that may land on it, while
  * the UFO is idle, blows it up: the alien plays UFO_ALIEN_ANIM_STAND_BAD, both parts are
@@ -580,7 +580,7 @@ void SetUfoFrontEffect(Actor *actor, s32 value) {
  * @note Address: 0x800788B4
  * @note Size: 0x38C
  *
- * Tick callback of a code 0x3D actor, a coloured glow round the child (+0x30)
+ * Tick callback of an ACTOR_CODE_UFO_BEAM actor, a coloured glow round the child (+0x30)
  * of the actor it follows. It is drawn at a fixed scale (1.5 by 1.0 by 1.5, the
  * middle one the fade-in or out fraction while it fades). Over half a second
  * it fades in (UFO_BEAM_FADE_IN, the alpha of both colours rising to `maxAlpha`), then

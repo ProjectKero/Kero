@@ -30,7 +30,7 @@ typedef enum SmushyEvent {
     SMUSHY_EVENT_PLAYER_GONE = 7  /* the player is gone or has moved away */
 } SmushyEvent;
 
-/* The part of a code 8 actor's extra data its state machine runs on (it
+/* The part of an ACTOR_CODE_SMUSHY actor's extra data its state machine runs on (it
  * starts at +0x1C of the extra data): a gadget that grabs the level player,
  * plays a scripted sequence and throws it. Only the fields TickSmushy
  * uses are named. */

@@ -135,7 +135,7 @@ void ResetFlyKindCounts(void) {
  * @note Address: 0x8004D9A8
  * @note Size: 0x1A0
  *
- * Sets up `actor` as a fly (actor code 3): flags 0x20020 set, the low six
+ * Sets up `actor` as a fly (ACTOR_CODE_FLY): flags 0x20020 set, the low six
  * bits of byte 0x1B set to 3. `kind` 3 asks for a random kind: 0 gives 2
  * (1 in 10), 1-2 give 1 (and count one more in g_flyKind1Count), 3-9 give 0,
  * and either counter above 8 forces 3-9. Nothing ever increments
@@ -280,7 +280,7 @@ static inline s32 TickFlyEaten(Scene *scene, Actor *actor, FlyExtraData *extra) 
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
  *
- * Tick callback of a fly (actor code 3). Its clock runs on and, until the
+ * Tick callback of a fly (ACTOR_CODE_FLY). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
  * x from noise and its y from an easing curve. FLY_STATE_HOVER waits for the frog to
  * come within reach (FrogInFlyReach): the buzz for its kind starts, the fly

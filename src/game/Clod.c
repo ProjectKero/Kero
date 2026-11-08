@@ -31,7 +31,7 @@
  * @note Address: 0x8006312C
  * @note Size: 0x204
  *
- * Makes a coded actor for `source` with extra data code 0x21: it keeps
+ * Makes a coded actor for `source` with extra data ACTOR_CODE_CLOD: it keeps
  * the three vectors `from`, `to` and `toEnd`, a timer setup, and the
  * unit direction from `from` to `toEnd` crossed with Y (its
  * basis is built from that), and lays `source`'s own basis out the same
@@ -240,7 +240,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
  * @note Address: 0x800628AC
  * @note Size: 0x234
  *
- * The tick of a Clod (actor code 0x21, Bottle Cap #40; fire3 places 2), dispatched on its ClodState:
+ * The tick of a Clod (ACTOR_CODE_CLOD, Bottle Cap #40; fire3 places 2), dispatched on its ClodState:
  * WAIT_FOR_FROG and CRUSH run TickClodWaitForFrog and TickClodCrush. EVENT_A
  * runs the trigger's CLOD_EVENT_CRUSH_DONE (when it has events) and moves to
  * EVENT_B. EVENT_B runs its CLOD_EVENT_CARRY, switches the carried actor to

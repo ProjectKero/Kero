@@ -148,7 +148,7 @@ static inline void StopElectricBall(ElectricBallExtraData *extra) {
  * @note Address: 0x80057210
  * @note Size: 0x110
  *
- * Makes an electric ball of `owner` (code 0x18, draw kind 5) and its shell
+ * Makes an electric ball of `owner` (ACTOR_CODE_ELECTRIC_BALL, draw kind 5) and its shell
  * `other`, both hidden until it runs. Its
  * extra data keeps both nodes (+0x20 owner, +0x24 other), `other`'s scale
  * (+0x30) and zeroes for its counters and float fields (+0x28, +0x2C,
@@ -215,7 +215,7 @@ void StartElectricBall(Actor *ctx, Actor *link, f32 duration) {
  * @note Address: 0x80056FC4
  * @note Size: 0x18C
  *
- * Per-frame update of an electric ball (code 0x18), the crackling ball
+ * Per-frame update of an electric ball (ACTOR_CODE_ELECTRIC_BALL), the crackling ball
  * around the frog; it runs in state 1. Counts its timer up by the frame time;
  * once it reaches the duration it ends: state 0, the two actors flagged 0x20000040
  * and its values cleared. Otherwise it derives a wobble from the running

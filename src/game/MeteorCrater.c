@@ -216,7 +216,7 @@ static inline void TickMeteorCraterReset(Scene *scene, Actor *actor, MeteorCrate
  * @note Address: 0x80078114
  * @note Size: 0x4D0
  *
- * Per-frame update of a Meteor Crater (code 0x2D). METEOR_CRATER_STATE_WAITING waits for the
+ * Per-frame update of a Meteor Crater (ACTOR_CODE_METEOR_CRATER). METEOR_CRATER_STATE_WAITING waits for the
  * level player, standing (MOVEMENT_POSE_RESTING), to come within `radius` of `meteor`: METEOR_CRATER_EVENT_GRAB runs,
  * the marker is hidden, the actor is put at the origin, the player is handed
  * to GrabFrog and held, and a sound plays. METEOR_CRATER_STATE_PULL_IN pulls the
@@ -306,7 +306,7 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
  * @note Size: 0xB0
  *
  * Makes `follower` a follower of `owner`: gives it extra data if it has
- * none (code 0x3F), stores it at +0xC0 of the owner's extra data, moves it
+ * none (ACTOR_CODE_METEOR_SMOKE), stores it at +0xC0 of the owner's extra data, moves it
  * to the owner's position, clears its 0x20000000 flag, sets 0x40 and makes
  * ApplyOwnerAlphaToDrawList its callback, keeping the owner at +0x1C of its
  * extra data. Does nothing if either is NULL.
@@ -331,7 +331,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
  * @note Address: 0x80077B4C
  * @note Size: 0x370
  *
- * Tick callback of a code 0x33 actor, an effect that swells, holds and fades
+ * Tick callback of an ACTOR_CODE_EXPLOSION actor, an effect that swells, holds and fades
  * (the actor and its `linked` node). The state byte picks the stage. In 0 the
  * time counts to v[2] seconds while the scale eases from v[0] to v[1] along a
  * cosine and the colour is faded from words[1] to words[2]; then the linked

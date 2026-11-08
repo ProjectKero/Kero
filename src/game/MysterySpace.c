@@ -383,7 +383,7 @@ static inline void TickMysterySpaceReset(Scene *scene, Actor *actor, MysterySpac
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
  *
- * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
+ * Tick of a Mystery Space (ACTOR_CODE_MYSTERY_SPACE, the red ? balloon; InitMysterySpace).
  * WAITING: armed and the level's player (a kind-6 carriable the level lets
  * act) lands inside its radius: runs MYSTERY_SPACE_EVENT_GRAB with a sound,
  * takes hold of the player and goes to WAIT_GRAB_EVENT, which waits for that
@@ -450,7 +450,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
  * @note Address: 0x8007CBF0
  * @note Size: 0x110
  *
- * Makes `node` a crane arm (code 0x32), saves its
+ * Makes `node` a crane arm (ACTOR_CODE_CRANE_ARM), saves its
  * orientation and position in it, and resets it to them (which also clears
  * the elapsed time and the mode).
  */
@@ -507,7 +507,7 @@ void StartCraneArm(Actor *node) {
  * @note Address: 0x8007CA00
  * @note Size: 0xBC
  *
- * Per-frame update of a crane arm (code 0x32), the robotic bird that holds a
+ * Per-frame update of a crane arm (ACTOR_CODE_CRANE_ARM), the robotic bird that holds a
  * Mystery Space: while its mode is 1 the elapsed
  * time grows by the frame time; at two seconds the mode becomes 2 and a sound
  * plays; before that the node's three basis vectors are the saved ones

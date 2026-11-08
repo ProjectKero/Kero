@@ -29,7 +29,7 @@ typedef enum BubbleGhostEvent {
     BUBBLE_GHOST_EVENT_LAUNCHED = 3  /* the player has been sent out */
 } BubbleGhostEvent;
 
-/* Actor.extraData of a code 0x20 gadget (InitBubbleGhost): a ghost and its
+/* Actor.extraData of an ACTOR_CODE_BUBBLE_GHOST gadget (InitBubbleGhost): a ghost and its
  * bonus bubble, `bubble`, which takes its place every few seconds. The player
  * that steps into range is carried round the gadget (`spin` about `spinAxis`)
  * and let out of `bubble`. */

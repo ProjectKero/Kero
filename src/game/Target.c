@@ -316,7 +316,7 @@ static inline void TickTargetReset(Scene *scene, Actor *actor, TargetExtraData *
  * @note Address: 0x800742EC
  * @note Size: 0x25C
  *
- * Per-frame update of a Target (code 0x2A), one helper per state.
+ * Per-frame update of a Target (ACTOR_CODE_TARGET), one helper per state.
  * TARGET_STATE_WAITING waits for a frog to land in it (TickTargetIdle),
  * PULL_IN pulls the carried actor in while a timer runs, LET_GO lets the
  * player go and starts the actor's event, WAIT_EVENT waits for that event and

@@ -28,8 +28,8 @@ typedef enum SpinSwitchEvent {
     SPIN_SWITCH_EVENT_TURNED_BACK = 4  /* it is back at its starting basis */
 } SpinSwitchEvent;
 
-/* The extra data of a code 0x11 actor (made by InitSpinSwitch, which also makes
- * its code 0x16 partner). Only the fields the pair's code touches are named. */
+/* The extra data of an ACTOR_CODE_SPIN_SWITCH actor (made by InitSpinSwitch, which also makes
+ * its ACTOR_CODE_SPIN_SWITCH_BASE partner). Only the fields the pair's code touches are named. */
 typedef struct SpinSwitchExtraData {
     AnimBlendState anim;
     Actor *hitter;     /* 0x1C: the level's player, set when the partner is hit */
@@ -41,7 +41,7 @@ typedef struct SpinSwitchExtraData {
     Vec basis[3];      /* 0x30: its orientation basis at link time */
     Vec hitPos;        /* 0x54: where the hitter was */
     Vec hitBasis[3];   /* 0x60: the hitter's basis */
-    Actor *partner;    /* 0x84: the Spin Switch base (code 0x16) */
+    Actor *partner;    /* 0x84: the Spin Switch base (ACTOR_CODE_SPIN_SWITCH_BASE) */
     f32 launchSpeed;   /* 0x88: speed a hit launches the player at */
     u8 pad8C[4];
     Actor *markerB;    /* 0x90: child actors, see InitSpinSwitch */

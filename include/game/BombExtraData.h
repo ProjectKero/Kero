@@ -30,7 +30,7 @@ typedef enum BombEvent {
     BOMB_EVENT_LAUNCH = 7       /* the hold flag is set: the bomb hides and throws the player */
 } BombEvent;
 
-/* Actor.extraData of a code 0x1D actor (InitBomb): it takes hold of the
+/* Actor.extraData of an ACTOR_CODE_BOMB actor (InitBomb): it takes hold of the
  * level's player when the player is close, swells and flashes, then lets it
  * go launched. */
 typedef struct BombExtraData {

@@ -33,7 +33,7 @@ typedef enum MysterySpaceEvent {
     MYSTERY_SPACE_EVENT_RELEASE = 4     /* it lets the frog go */
 } MysterySpaceEvent;
 
-/* Actor.extraData of a Mystery Space (actor code 0x31), the red ? balloon
+/* Actor.extraData of a Mystery Space (ACTOR_CODE_MYSTERY_SPACE), the red ? balloon
  * hovering over a spot the player can land on: it bobs about `home` until the
  * level's player lands inside its radius, then pops and shows one of the
  * g_gimmickModelActors prizes. */

@@ -21,7 +21,7 @@ typedef enum SquareTargetEvent {
     SQUARE_TARGET_EVENT_CATCH = 0  /* a resting frog inside it is caught */
 } SquareTargetEvent;
 
-/* Actor.extraData of a square target (code 0x41): a square bullseye that
+/* Actor.extraData of a square target (ACTOR_CODE_SQUARE_TARGET): a square bullseye that
  * catches the frog landing in its box and raises a bonus bubble under it.
  * Only the fields this unit uses are named. */
 typedef struct SquareTargetExtraData {

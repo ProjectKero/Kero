@@ -214,7 +214,7 @@ static inline void TickBombLaunch(Scene *scene, Actor *actor, BombExtraData *ext
  * @note Address: 0x8005AEE8
  * @note Size: 0x458
  *
- * Tick of a Bomb (actor code 0x1D, Bottle Cap #39; InitBomb; the course script runs the timing countdown around it): it takes hold of the level's player
+ * Tick of a Bomb (ACTOR_CODE_BOMB, Bottle Cap #39; InitBomb; the course script runs the timing countdown around it): it takes hold of the level's player
  * when the player gets close (BOMB_STATE_IDLE: runs BOMB_EVENT_GRAB, shows its
  * linked actor, goes to BOMB_STATE_GRABBED), waits for that event (GRABBED)
  * and runs BOMB_EVENT_HELD (SWELL), swells and flashes for 3.0f seconds,

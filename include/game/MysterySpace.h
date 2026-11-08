@@ -21,7 +21,7 @@ void StartCraneArm(Actor *node);
  * turn (mode 0). Does nothing for NULL. */
 void ResetCraneArm(Actor *node);
 
-/* Makes `node` a crane arm (code 0x32) and saves its
+/* Makes `node` a crane arm (ACTOR_CODE_CRANE_ARM) and saves its
  * orientation and position in it, then resets it to them. */
 void InitCraneArm(Actor *node);
 

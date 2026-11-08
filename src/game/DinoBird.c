@@ -112,7 +112,7 @@ DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b
  * @note Size: 0x1A4
  *
  * Makes a coded actor for `source` (flagging `source` 0x08000000) with extra
- * data code 0xD: a polyline that starts with two points, remembering `target`
+ * data ACTOR_CODE_DINO_BIRD: a polyline that starts with two points, remembering `target`
  * and `source`. Returns the actor. The points are added by AppendPoint,
  * which leaves their coordinates unset.
  */
@@ -647,7 +647,7 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
  * @note Address: 0x8004869C
  * @note Size: 0x454
  *
- * Tick callback of a Dino-Bird (actor code 0x0D, Bottle Cap #22), which carries an actor along a
+ * Tick callback of a Dino-Bird (ACTOR_CODE_DINO_BIRD, Bottle Cap #22), which carries an actor along a
  * looping spline; its extra data is the DinoBirdExtraData the state
  * handlers below work on. The carrier actor's animation clock is advanced
  * first. The state picks the handler: DINO_BIRD_STATE_CATCH runs

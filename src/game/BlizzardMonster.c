@@ -854,7 +854,7 @@ static inline f32 SpinBasisAxisX(Actor *layer, f32 cosA, f32 z, f32 sinA) {
  * @note Address: 0x80058454
  * @note Size: 0x45C
  *
- * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
+ * Per-frame update of the Blizzard Monster (ACTOR_CODE_BLIZZARD_MONSTER). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),
  * 1 wobbles it (UpdateWobbleSpring), 2 swirls it around (the function
  * below), 3 keeps the sound going and blows until the player leaves its
@@ -951,7 +951,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
  * @note Address: 0x80058440
  * @note Size: 0x14
  *
- * Touch handler of the Blizzard Monster (DispatchActorHit, code 0x1C): marks
+ * Touch handler of the Blizzard Monster (DispatchActorHit, ACTOR_CODE_BLIZZARD_MONSTER): marks
  * it hit (body.hit = 1) and returns 1.
  */
 s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos) {

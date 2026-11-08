@@ -164,7 +164,7 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
  * @note Address: 0x800530D8
  * @note Size: 0x238
  *
- * Per-frame update of a scripted web (code 0x13): state 1 waits for the
+ * Per-frame update of a scripted web (ACTOR_CODE_TARGET_WEB): state 1 waits for the
  * landing, 2 presses the spoke down along a cosine for 0.8 s carrying the
  * frog with it, then runs event 3; 3 launches (TickTargetWebLaunch); 4 puts
  * the web back to rest. A frog held off-centre wobbles while it is held.
@@ -242,7 +242,7 @@ static inline void HitTargetWebSide(TrampolineExtraData *targetExtra, s32 side, 
  * @note Address: 0x80052F14
  * @note Size: 0x1C4
  *
- * A frog lands on a target web (code 0x13, Techtron): unless the level is locked or
+ * A frog lands on a target web (ACTOR_CODE_TARGET_WEB, Techtron): unless the level is locked or
  * the frog is rewound to a snapshot (MODEL_REWOUND), it is held on the web's nearest spoke (MOVEMENT_POSE_CARRIED),
  * and the web starts its press (state 1). Landing in the inner two thirds of
  * the web runs event 1 and SFX_SPIDER_WEB_CATCH_INNER, further out event 2 and

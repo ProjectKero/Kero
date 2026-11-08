@@ -25,7 +25,7 @@ typedef enum CloudEvent {
     CLOUD_EVENT_RELEASE_UNUSED = 4  /* sent right after RELEASE; no stage's cloud script handles it */
 } CloudEvent;
 
-/* Actor.extraData of a Cloud (code 0x09, InitCloud). Only the fields that
+/* Actor.extraData of a Cloud (ACTOR_CODE_CLOUD, InitCloud). Only the fields that
  * function writes are named. */
 typedef struct CloudExtraData {
     AnimBlendState anim;

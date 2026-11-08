@@ -41,7 +41,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
  * @note Address: 0x8008EA6C
  * @note Size: 0x108
  *
- * Makes `actor` a Launch Pad (code 0x3B) with the 0x20 flag, and fills its
+ * Makes `actor` a Launch Pad (ACTOR_CODE_LAUNCH_PAD) with the 0x20 flag, and fills its
  * extra data: `value` (+0x6C), zeroes (+0x68, +0x7C, +0x64), 7 at +0x65 and
  * the two angles in degrees (+0x84 `yaw`, +0x86 `pitch`, both s16). The
  * direction at +0x70 is the third world axis turned by the pitch about X
@@ -375,7 +375,7 @@ static inline void TickLaunchPadReset(Scene *scene, Actor *actor, LaunchPadExtra
  * @note Address: 0x8008DF74
  * @note Size: 0x40C
  *
- * Per-frame update of a Launch Pad (code 0x3B), which takes the frog and
+ * Per-frame update of a Launch Pad (ACTOR_CODE_LAUNCH_PAD), which takes the frog and
  * fires it. The state picks the step. WAITING waits for the player
  * (LaunchPadCatchPlayer). CLOSING closes the launch pad bubbles one after
  * another at 0.1f seconds apart (a sound and the bubble counter reset for the

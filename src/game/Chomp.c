@@ -189,7 +189,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
  * @note Address: 0x8005AC24
  * @note Size: 0xC0
  *
- * Sets `ctx` up as a code 0x1E launcher (ChompExtraData): the actor
+ * Sets `ctx` up as an ACTOR_CODE_CHOMP launcher (ChompExtraData): the actor
  * that records its phase logs, the actor itself and its position as home,
  * CHOMP_STATE_RESET (TickChomp puts it at rest), a yaw spread of 0x1E degrees and
  * a launch speed ceiling of 5.5. When ctx has flag 0x10000000 the grab radius
@@ -235,7 +235,7 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
  *
- * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
+ * Tick of Chomp (ACTOR_CODE_CHOMP, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs (TimedEventPhaseLogs). By ChompState: WAITING, after
  * a rest of 1.0f seconds, takes hold of the level's player when the player
  * is within g_chompGrabRadius of it on the ground plane and just above it

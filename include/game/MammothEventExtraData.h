@@ -34,7 +34,7 @@ typedef enum MammothEventMessage {
 } MammothEventMessage;
 
 /* Actor.extraData of the type set up by SpawnMammothEvent (InitCtxSubtypeAndAllocExtraData
- * code 0xA): a copy of another actor, ticked by TickMammothEvent. */
+ * ACTOR_CODE_MAMMOTH_EVENT): a copy of another actor, ticked by TickMammothEvent. */
 typedef struct MammothEventExtraData {
     AnimBlendState anim;
     u8 state;              /* 0x1C: a MammothEventState */
