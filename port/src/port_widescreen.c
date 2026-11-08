@@ -1,8 +1,10 @@
-/* Widescreen play field. While a course is being played, the frame is as
- * wide as the window and every projection is narrowed back to the 4:3 middle,
- * so the HUD and 2D screens stay where they are on 4:3 while the 3D scene runs
- * on past the old edges. 2D drawing is clipped to the 4:3 middle. Everything
- * else keeps 4:3 with black bars. */
+/* Widescreen play field. When the window is wider than 4:3, the frame is as
+ * wide as the window and every full-screen projection is narrowed back to the
+ * 4:3 middle, so the HUD and 2D screens stay where they are on 4:3. While a
+ * course is being played, the 3D scene runs on past the old edges and only 2D
+ * drawing is clipped to the middle. On every other screen, all drawing is
+ * clipped to the middle and only the middle is presented, so the sides are
+ * black. */
 #include <dolphin/gx.h>
 #include <dolphin/gx/GXAurora.h>
 #include <string.h>
@@ -24,18 +26,30 @@ static GXProjectionType sProjectionType;
 static BOOL sHaveProjection;
 static BOOL sFullViewport = TRUE;
 static f32 sWidth = 1.0f;
+static BOOL sWidePlay;
+static BOOL sFullWidth;
 static AuroraViewportPolicy sPolicy = AURORA_VIEWPORT_FIT;
 static u32 sScissor[4] = {0, 0, 640, 480};
 
+/* A course is on screen, as opposed to a menu or the title card and loading
+ * screen shown before a hole. */
 static BOOL IsPlayingCourse(void) {
     switch (g_gameStateIndex) {
     case GAME_STATE_CHAMPION:
     case GAME_STATE_ATTRACT_MODE:
     case GAME_STATE_STROKE_PLAY:
-        return TRUE;
+        break;
     default:
         return FALSE;
     }
+    if (g_levelData != NULL) {
+        switch (g_levelData->subState) {
+        case LEVEL_PHASE_COURSE_INTRO:
+        case LEVEL_PHASE_LOADING_SCREEN:
+            return FALSE;
+        }
+    }
+    return TRUE;
 }
 
 /* How many times wider than 4:3 a width x height frame is (1 when it is not
@@ -57,10 +71,10 @@ f32 PortCullWidth(void) {
     return wide > CULL_WIDTH_MIN ? wide : CULL_WIDTH_MIN;
 }
 
-/* 2D drawing stays in the 4:3 middle, so anything the game puts just off the
- * old screen edges, waiting to slide in, stays hidden. */
+/* Clips to the 4:3 middle, where the game's own scissor would be on 4:3, or
+ * to the game's scissor as it is. */
 static void SendScissor(BOOL narrow) {
-    u32 wd = sScissor[2];
+    u32 wd;
 
     if (narrow) {
         wd = (u32) (sScissor[2] / sWidth);
@@ -76,12 +90,12 @@ static void SendProjection(void) {
     if (!sHaveProjection) {
         return;
     }
-    if (sWidth == 1.0f || !sFullViewport) {
+    if (sWidth == 1.0f || !sFullViewport || sFullWidth) {
         __real_GXSetProjection(sProjection, sProjectionType);
         SendScissor(FALSE);
         return;
     }
-    SendScissor(sProjectionType == GX_ORTHOGRAPHIC);
+    SendScissor(!sWidePlay || sProjectionType == GX_ORTHOGRAPHIC);
     memcpy(narrowed, sProjection, sizeof(Mtx44));
     narrowed[0][0] /= sWidth;
     narrowed[0][1] /= sWidth;
@@ -90,8 +104,9 @@ static void SendProjection(void) {
     __real_GXSetProjection(narrowed, sProjectionType);
 }
 
-/* Called once a frame: picks the frame shape for the current game state. A
- * window narrower than 4:3 keeps 4:3 with bars. */
+/* Called once a frame, before any drawing: matches the frame to the window's
+ * shape, and decides whether this frame shows the wide play field. A window
+ * narrower than 4:3 keeps 4:3 with bars. */
 void PortUpdateWidescreen(void) {
     AuroraWindowSize window = aurora_get_window_size();
     AuroraViewportPolicy policy = AURORA_VIEWPORT_FIT;
@@ -99,23 +114,28 @@ void PortUpdateWidescreen(void) {
     u32 height;
     f32 wide = 1.0f;
 
-    if (IsPlayingCourse() && WidthOf(window.native_fb_width, window.native_fb_height) > 1.0f) {
+    if (WidthOf(window.native_fb_width, window.native_fb_height) > 1.0f) {
         policy = AURORA_VIEWPORT_STRETCH;
     }
     if (policy != sPolicy) {
         sPolicy = policy;
         AuroraSetViewportPolicy(policy);
     }
-    /* The new shape takes effect at the next frame; until then, go by the
+    /* A new shape takes effect at the next frame; until then, go by the
      * frame as it is. */
     if (sPolicy == AURORA_VIEWPORT_STRETCH) {
         AuroraGetRenderSize(&width, &height);
         wide = WidthOf(width, height);
     }
-    if (wide != sWidth) {
-        sWidth = wide;
-        SendProjection();
-    }
+    sWidth = wide;
+    sWidePlay = IsPlayingCourse();
+    AuroraSetPresentWidth(sWidePlay ? 1.0f : 1.0f / sWidth);
+    SendProjection();
+}
+
+void PortDrawFullWidth(BOOL full) {
+    sFullWidth = full;
+    SendProjection();
 }
 
 void __wrap_GXSetProjection(const Mtx44 mtx, GXProjectionType type) {

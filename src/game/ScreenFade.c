@@ -149,6 +149,9 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
 
     color = quantColor;
 
+#ifdef KERO_PORT
+    PortDrawFullWidth(TRUE);
+#endif
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
     GXPosition3f32(0.0f, 0.0f, overlay->z);
@@ -163,4 +166,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     GXPosition3f32(0.0f, viewportRect.height, overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
     GXEnd();
+#ifdef KERO_PORT
+    PortDrawFullWidth(FALSE);
+#endif
 }

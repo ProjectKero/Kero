@@ -56,6 +56,35 @@ index 4d39d1e..dceb297 100644
  
  // CARDWrite
  s32 CARDWriteAsync(const CARDFileInfo*  fileInfo, const void* addr, s32 length, s32 offset, CARDCallback callback);
+diff --git a/include/dolphin/gx/GXAurora.h b/include/dolphin/gx/GXAurora.h
+index 60a64be..e98fc82 100644
+--- a/include/dolphin/gx/GXAurora.h
++++ b/include/dolphin/gx/GXAurora.h
+@@ -111,6 +111,12 @@ extern "C" {
+ /** Sets whether subsequent draws wait for pipeline compilation. Followed by a u8 boolean. */
+ #define GX_AURORA_SET_DRAWS_BLOCKING 0x0042
+ 
++/**
++ * Sets the fraction of the frame's width, centered, that is presented; the rest is black.
++ * Must be followed by one f32 value.
++ */
++#define GX_AURORA_SET_PRESENT_WIDTH 0x0043
++
+ /**
+  * Asynchronous readback of EFB points.
+  *
+@@ -190,6 +196,11 @@ void AuroraSetViewportPolicy(AuroraViewportPolicy policy);
+  */
+ void AuroraGetRenderSize(u32* width, u32* height);
+ 
++/**
++ * Presents only the middle `fraction` of the frame's width, leaving the sides black. 1 presents the whole frame.
++ */
++void AuroraSetPresentWidth(f32 fraction);
++
+ /**
+  * Flush pending GX state and wait for FIFO processing without signaling a draw-done callback.
+  */
 diff --git a/include/dolphin/gx/GXStruct.h b/include/dolphin/gx/GXStruct.h
 index 3a4e3ec..200f361 100644
 --- a/include/dolphin/gx/GXStruct.h
@@ -165,6 +194,22 @@ index 24b537e..f7937de 100644
  }
  
  s32 CARDGetCurrentMode(const s32 chan, u32* mode [[maybe_unused]]) {
+diff --git a/lib/dolphin/gx/GXAurora.cpp b/lib/dolphin/gx/GXAurora.cpp
+index 6cfb354..843de04 100644
+--- a/lib/dolphin/gx/GXAurora.cpp
++++ b/lib/dolphin/gx/GXAurora.cpp
+@@ -56,6 +56,11 @@ void AuroraSetDrawsBlocking(bool blocking) {
+   GX_WRITE_U8(blocking);
+ }
+ 
++void AuroraSetPresentWidth(f32 fraction) {
++  GX_WRITE_AURORA(GX_AURORA_SET_PRESENT_WIDTH);
++  GX_WRITE_F32(fraction);
++}
++
+ void GXSetViewportRender(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz) {
+   GX_WRITE_AURORA(GX_AURORA_LOAD_VIEWPORT_RENDER);
+   GX_WRITE_F32(left);
 diff --git a/lib/dolphin/gx/GXLighting.cpp b/lib/dolphin/gx/GXLighting.cpp
 index 4a88255..e65a8c3 100644
 --- a/lib/dolphin/gx/GXLighting.cpp
@@ -509,7 +554,7 @@ index 46a9903..a13954c 100644
    rebuild_pipeline_cache();
    if (!g_pipelineCacheBroken && loadedCount > 0) {
 diff --git a/lib/gfx/present_target.cpp b/lib/gfx/present_target.cpp
-index 672fb8f..307cbbb 100644
+index 672fb8f..b0f87cb 100644
 --- a/lib/gfx/present_target.cpp
 +++ b/lib/gfx/present_target.cpp
 @@ -50,6 +50,21 @@ struct TargetState {
@@ -569,7 +614,7 @@ index 672fb8f..307cbbb 100644
    const auto encoderLabel = target.label + " encoder";
    const wgpu::CommandEncoderDescriptor encoderDesc{
        .label = encoderLabel.c_str(),
-@@ -404,10 +425,10 @@ void submit(const Request& request) {
+@@ -404,10 +425,11 @@ void submit(const Request& request) {
    auto pass = encoder.BeginRenderPass(&passDesc);
    const auto& viewport = request.viewport;
    pass.SetViewport(viewport.left, viewport.top, viewport.width, viewport.height, 0.f, 1.f);
@@ -577,14 +622,15 @@ index 672fb8f..307cbbb 100644
 -  const auto y = scissor_coord(std::floor(viewport.top), height);
 -  pass.SetScissorRect(x, y, scissor_coord(std::ceil(viewport.left + viewport.width), width) - x,
 -                      scissor_coord(std::ceil(viewport.top + viewport.height), height) - y);
-+  const auto x = scissor_coord(std::floor(viewport.left), texWidth);
++  const auto margin = viewport.width * (1.f - std::clamp(request.presentWidth, 0.f, 1.f)) / 2.f;
++  const auto x = scissor_coord(std::floor(viewport.left + margin), texWidth);
 +  const auto y = scissor_coord(std::floor(viewport.top), texHeight);
-+  pass.SetScissorRect(x, y, scissor_coord(std::ceil(viewport.left + viewport.width), texWidth) - x,
++  pass.SetScissorRect(x, y, scissor_coord(std::ceil(viewport.left + viewport.width - margin), texWidth) - x,
 +                      scissor_coord(std::ceil(viewport.top + viewport.height), texHeight) - y);
  
    pass.SetPipeline(webgpu::copy_pipeline(snapshot.format));
    pass.SetBindGroup(0, request.rmlBindGroup && !request.rmlOverlay ? request.rmlBindGroup
-@@ -433,8 +454,8 @@ void submit(const Request& request) {
+@@ -433,8 +455,8 @@ void submit(const Request& request) {
          .timestampWrites = webgpu::gpu_prof::pass_writes("ImGui"),
      };
      const auto imguiPass = encoder.BeginRenderPass(&imguiPassDesc);
@@ -595,7 +641,7 @@ index 672fb8f..307cbbb 100644
      imgui::render(imguiPass, request.imguiDrawData);
      imguiPass.End();
    }
-@@ -451,7 +472,11 @@ void submit(const Request& request) {
+@@ -451,7 +473,11 @@ void submit(const Request& request) {
    wgpu::ConvertibleStatus status = wgpu::Status::Error;
    {
      ZoneScopedN("Present");
@@ -607,11 +653,31 @@ index 672fb8f..307cbbb 100644
    }
    if (status) {
      target.status = PresentTargetStatus::Ready;
+diff --git a/lib/gfx/present_target.hpp b/lib/gfx/present_target.hpp
+index ee960cb..ae64064 100644
+--- a/lib/gfx/present_target.hpp
++++ b/lib/gfx/present_target.hpp
+@@ -31,6 +31,7 @@ struct Request {
+   wgpu::BindGroup rmlBindGroup;
+   bool rmlOverlay = false;
+   bool primary = false;
++  float presentWidth = 1.f;
+   imgui::DrawData imguiDrawData;
+ };
+ 
 diff --git a/lib/gfx/recording.cpp b/lib/gfx/recording.cpp
-index c2e51f5..eac3572 100644
+index c2e51f5..2194174 100644
 --- a/lib/gfx/recording.cpp
 +++ b/lib/gfx/recording.cpp
-@@ -831,6 +831,30 @@ void queue_texture_upload_data(const uint8_t* data, uint32_t bytesPerRow, uint32
+@@ -702,6 +702,7 @@ void record_xfb_present(imgui::DrawData drawData, wgpu::BindGroup rmlBindGroup,
+   const bool resample = !rmlBindGroup || rmlOverlay;
+   auto request = record_present(efb.xfb, xfb_present_source(), resample);
+   request.primary = true;
++  request.presentWidth = gx::g_gxState.presentWidth;
+   request.imguiDrawData = std::move(drawData);
+   request.rmlBindGroup = std::move(rmlBindGroup);
+   request.rmlOverlay = rmlOverlay;
+@@ -831,6 +832,30 @@ void queue_texture_upload_data(const uint8_t* data, uint32_t bytesPerRow, uint32
    }
  
    const uint64_t uploadSize = copyBytesPerRow * rowsPerImage;
@@ -642,7 +708,7 @@ index c2e51f5..eac3572 100644
    const wgpu::BufferDescriptor descriptor{
        .label = "Overflow Texture Upload Buffer",
        .usage = wgpu::BufferUsage::MapWrite | wgpu::BufferUsage::CopySrc,
-@@ -845,6 +869,7 @@ void queue_texture_upload_data(const uint8_t* data, uint32_t bytesPerRow, uint32
+@@ -845,6 +870,7 @@ void queue_texture_upload_data(const uint8_t* data, uint32_t bytesPerRow, uint32
      dst += copyBytesPerRow;
    }
    buffer.Unmap();
@@ -715,7 +781,7 @@ index 03dda46..5af0f94 100644
    uint64_t o = 0;
    const auto append = [&](const ByteBuffer& d) noexcept -> bool {
 diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
-index e846a89..87e044a 100644
+index e846a89..87cefde 100644
 --- a/lib/gx/command_processor.cpp
 +++ b/lib/gx/command_processor.cpp
 @@ -263,7 +263,7 @@ ProcessResult process(const u8* data, u32 size) noexcept {
@@ -827,7 +893,16 @@ index e846a89..87e044a 100644
  
    vtxCount = trunc_vtx_count(prim, vtxCount);
    if (vtxCount == 0)
-@@ -631,6 +699,7 @@ void handle_aurora(ByteReader& reader) noexcept {
+@@ -604,6 +672,8 @@ void handle_aurora(ByteReader& reader) noexcept {
+     const s32 width = reader.read<s32>();
+     const s32 height = reader.read<s32>();
+     set_render_scissor({left, top, width, height});
++  } else if (subCmd == GX_AURORA_SET_PRESENT_WIDTH) {
++    g_gxState.presentWidth = reader.read<f32>();
+   } else if (subCmd == GX_AURORA_LOAD_PROJECTION_FULL) {
+     auto& proj = g_gxState.proj;
+     for (int r = 0; r < 4; ++r) {
+@@ -631,6 +701,7 @@ void handle_aurora(ByteReader& reader) noexcept {
        }
        array.data = newData;
        array.size = arraySize;
@@ -835,7 +910,7 @@ index e846a89..87e044a 100644
        array.le = le;
        array.cachedRange = {};
        g_gxState.dirty |= DirtyImmediates;
-@@ -795,6 +864,7 @@ void handle_aurora(ByteReader& reader) noexcept {
+@@ -795,6 +866,7 @@ void handle_aurora(ByteReader& reader) noexcept {
      }
      const u32 totalVtxBytes = vtxCount * vtxSize;
      const auto vertexData = reader.take(totalVtxBytes);
@@ -843,7 +918,7 @@ index e846a89..87e044a 100644
      const gfx::Range vertRange = gfx::push_verts(vertexData.data(), vertexData.size(), 4);
      if (indexCount != 0) {
        push_gx_draw(prim, fmt, vtxCount, vertRange, idxRange, indexCount);
-@@ -815,7 +885,11 @@ void handle_aurora(ByteReader& reader) noexcept {
+@@ -815,7 +887,11 @@ void handle_aurora(ByteReader& reader) noexcept {
          .width = static_cast<int32_t>(reader.read<u32>()),
          .height = static_cast<int32_t>(reader.read<u32>()),
      };
@@ -871,7 +946,7 @@ index 490de4c..86a3013 100644
      sPipelineLayout = g_device.CreatePipelineLayout(&desc);
    }
 diff --git a/lib/gx/gx.hpp b/lib/gx/gx.hpp
-index 257f127..aad50d9 100644
+index 257f127..b9794bb 100644
 --- a/lib/gx/gx.hpp
 +++ b/lib/gx/gx.hpp
 @@ -298,6 +298,7 @@ struct AttrArray {
@@ -882,6 +957,14 @@ index 257f127..aad50d9 100644
    gfx::Range cachedRange;
  };
  inline bool operator==(const AttrArray& lhs, const AttrArray& rhs) {
+@@ -398,6 +399,7 @@ struct GXState {
+ 
+   // View state
+   AuroraViewportPolicy viewportPolicy = AURORA_VIEWPORT_FIT;
++  float presentWidth = 1.f;
+   gfx::Viewport logicalViewport{0.f, 0.f, 640.f, 480.f, 0.f, 1.f};
+   gfx::Viewport renderViewport{0.f, 0.f, 640.f, 480.f, 0.f, 1.f};
+   gfx::ClipRect logicalScissor{0, 0, 640, 480};
 diff --git a/lib/gx/pipeline.cpp b/lib/gx/pipeline.cpp
 index aaf7c60..c553d6b 100644
 --- a/lib/gx/pipeline.cpp

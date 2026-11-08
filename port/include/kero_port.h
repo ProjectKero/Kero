@@ -24,6 +24,10 @@ void GXClearGPMetric(void);
  * (port/src/port_widescreen.c). */
 f32 PortCullWidth(void);
 
+/* While TRUE, 2D drawing spans the whole widescreen frame instead of its 4:3
+ * middle: for full-screen fades, which must cover the widened play field. */
+void PortDrawFullWidth(BOOL full);
+
 /* The game's data files are big-endian and parsed in place. These convert
  * a freshly loaded buffer to native byte order (port/src/port_swap.c). */
 struct TexturePair;
