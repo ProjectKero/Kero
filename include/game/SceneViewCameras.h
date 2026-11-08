@@ -13,7 +13,20 @@ void StartSceneViewTransition(SceneView *view, f32 duration, Vec *eye, Vec *targ
 void StartSceneViewCloseOrbit(struct SceneView *view, struct Actor *target);
 void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget);
 void StartSceneViewRebound(SceneView *view, Actor *target);
-void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 shot);
+/* The framings StartSceneViewReactionShot picks from (SceneView.shot). */
+typedef enum ReactionShot {
+    REACTION_SHOT_RANDOM = -1,          /* picks 1 to 8 at random (8 falls back to the overhead shot) */
+    REACTION_SHOT_OVERHEAD = 0,         /* SCENE_VIEW_FACING_UP: straight down from above the target */
+    REACTION_SHOT_OVERHEAD_1 = 1,       /* the same as OVERHEAD */
+    REACTION_SHOT_SIDE_BEHIND = 2,      /* SCENE_VIEW_SIDE_ORBIT: behind and above, to the left or right at random */
+    REACTION_SHOT_NODE_OFFSET = 3,      /* SCENE_VIEW_LOOK_AT_TARGET: an offset turned by the target's node matrix */
+    REACTION_SHOT_ABOVE_FRONT = 4,      /* SCENE_VIEW_SIDE_ORBIT: above and in front */
+    REACTION_SHOT_ABOVE_BEHIND = 5,     /* SCENE_VIEW_SIDE_ORBIT: above and behind */
+    REACTION_SHOT_BELOW_BEHIND = 6,     /* SCENE_VIEW_SIDE_ORBIT: below and behind */
+    REACTION_SHOT_HEADING_OFFSET = 7    /* SCENE_VIEW_SIDE_LOOK: an offset turned by the target's heading */
+} ReactionShot;
+
+void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, ReactionShot shot);
 void PlaceFollowViewEye(SceneView *view, f32 yaw, f32 pitch, f32 distance);
 void SetArcChaseGoals(struct SceneView *view, struct MotionSweep *sweep);
 

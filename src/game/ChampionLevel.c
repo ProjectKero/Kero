@@ -1774,7 +1774,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         rank = PickRewindRank(frog, 0x14);
                         if (rank > 0) {
                             RewindActorSnapshot(frog, rank);
-                            StartSceneViewReactionShot(view, frog, &pos, -1);
+                            StartSceneViewReactionShot(view, frog, &pos, REACTION_SHOT_RANDOM);
                         }
                     }
                     break;

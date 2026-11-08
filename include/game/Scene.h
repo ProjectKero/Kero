@@ -139,7 +139,7 @@ typedef struct SceneView {
             };
             struct {                 /* the reaction shots (StartSceneViewReactionShot) */
                 u8 pad35CShot[0x20];
-                u8 shot;             /* +0x37C: which shot was started, 0 to 7 */
+                u8 shot;             /* +0x37C: the ReactionShot that was started */
             };
             struct {                 /* SCENE_VIEW_SHAKE, a camera shake (StartSceneViewShake) */
                 u8 shakeTag;         /* +0x35C: set from the script; UpdateSceneViewShake ignores it */
