@@ -32,7 +32,7 @@ EMDAWNWEBGPU_VERSION = "v20260423.175430"
 LIBRARIES = [
     ("encounter/aurora", "f77492f74b0a81895511220bafa6bdc7e8bb9734", "aurora", "aurora-web.patch"),
     ("libsdl-org/SDL", "release-3.4.2", "sdl3", None),
-    ("abseil/abseil-cpp", "20240722.0", "abseil", None),
+    ("abseil/abseil-cpp", "20240722.0", "abseil", "abseil-web.patch"),
     ("Cyan4973/xxHash", "v0.8.3", "xxhash", None),
     ("fmtlib/fmt", "12.1.0", "fmt", None),
     ("ocornut/imgui", "v1.91.9b-docking", "imgui", "imgui-web.patch"),

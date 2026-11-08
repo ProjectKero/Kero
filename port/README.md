@@ -27,6 +27,8 @@ headless Chromium (WebGPU on SwiftShader) and screenshots it.
 - `patches/aurora-web.patch`: Aurora on Emscripten (emdawnwebgpu instead of
   Dawn, per-draw immediates in a uniform buffer, render worker and FIFO run
   inline on the main thread, canvas surface, yield to the browser each frame).
+- `patches/abseil-web.patch`: abseil master's switch to Emscripten's uppercase
+  version macros (the lowercase ones are deprecated). Drop it once a release has it.
 - `patches/imgui-web.patch`: lets imgui's Dawn backend build against emdawnwebgpu.
 
 ## The disc

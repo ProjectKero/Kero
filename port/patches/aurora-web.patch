@@ -296,19 +296,31 @@ index 4a88255..e65a8c3 100644
  }
  
 diff --git a/lib/dolphin/gx/GXManage.cpp b/lib/dolphin/gx/GXManage.cpp
-index 895ba49..197ffad 100644
+index 895ba49..821ec24 100644
 --- a/lib/dolphin/gx/GXManage.cpp
 +++ b/lib/dolphin/gx/GXManage.cpp
-@@ -16,9 +16,9 @@ extern "C" {
+@@ -13,12 +13,21 @@ static GXFifoObj sFifoObj;
+ constexpr u32 kDrawDoneCommand = static_cast<u32>(GX_BP_REG_DRAWDONE) << 24 | 2;
+ 
+ extern "C" {
++static GXColor make_color(u8 r, u8 g, u8 b, u8 a) {
++  GXColor color;
++  color.r = r;
++  color.g = g;
++  color.b = b;
++  color.a = a;
++  return color;
++}
++
  GXFifoObj* GXInit(void* base, u32 size) {
    GXRenderModeObj* rmode;
    f32 identity_mtx[3][4];
 -  GXColor clear = {64, 64, 64, 255};
 -  GXColor black = {0, 0, 0, 0};
 -  GXColor white = {255, 255, 255, 255};
-+  GXColor clear = {.r = 64, .g = 64, .b = 64, .a = 255};
-+  GXColor black = {.r = 0, .g = 0, .b = 0, .a = 0};
-+  GXColor white = {.r = 255, .g = 255, .b = 255, .a = 255};
++  GXColor clear = make_color(64, 64, 64, 255);
++  GXColor black = make_color(0, 0, 0, 0);
++  GXColor white = make_color(255, 255, 255, 255);
    u32 i;
  
    std::memset(&sGXData, 0, sizeof(sGXData));
