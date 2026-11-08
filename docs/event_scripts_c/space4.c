@@ -783,7 +783,7 @@ orphan_017EE() {
     return;
 }
 
-orphan_017F2(arg0) {
+mark_slimy_seen(arg0) {  // 017F2
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -795,7 +795,7 @@ orphan_017F2(arg0) {
     return;
 }
 
-orphan_01844(arg0) {
+mark_tiny_tee_seen(arg0) {  // 01844
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -807,7 +807,7 @@ orphan_01844(arg0) {
     return;
 }
 
-orphan_018A5(arg0) {
+mark_salamander_seen(arg0) {  // 018A5
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -819,7 +819,7 @@ orphan_018A5(arg0) {
     return;
 }
 
-orphan_01915(arg0) {
+mark_black_hole_seen(arg0) {  // 01915
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -831,7 +831,7 @@ orphan_01915(arg0) {
     return;
 }
 
-orphan_01955(arg0) {
+mark_frog_launcher_seen(arg0) {  // 01955
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -843,7 +843,7 @@ orphan_01955(arg0) {
     return;
 }
 
-orphan_01995(arg0) {
+mark_blizzard_monster_seen(arg0) {  // 01995
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -855,7 +855,7 @@ orphan_01995(arg0) {
     return;
 }
 
-orphan_019D5(arg0) {
+mark_chomp_seen(arg0) {  // 019D5
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -867,7 +867,7 @@ orphan_019D5(arg0) {
     return;
 }
 
-orphan_01A15(arg0) {
+mark_woolly_seen(arg0) {  // 01A15
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -879,7 +879,7 @@ orphan_01A15(arg0) {
     return;
 }
 
-orphan_01A55(arg0) {
+mark_frozo_seen(arg0) {  // 01A55
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -891,7 +891,7 @@ orphan_01A55(arg0) {
     return;
 }
 
-orphan_01A95(arg0) {
+mark_bomb_seen(arg0) {  // 01A95
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -908,7 +908,7 @@ orphan_01A95(arg0) {
     return;
 }
 
-orphan_01B54(arg0) {
+mark_dino_bird_seen(arg0) {  // 01B54
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -920,7 +920,7 @@ orphan_01B54(arg0) {
     return;
 }
 
-orphan_01B94(arg0) {
+mark_flying_whale_seen(arg0) {  // 01B94
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -932,7 +932,7 @@ orphan_01B94(arg0) {
     return;
 }
 
-orphan_01BD4(arg0) {
+mark_smushy_seen(arg0) {  // 01BD4
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -948,7 +948,7 @@ orphan_01BD4(arg0) {
     return;
 }
 
-orphan_01C40(arg0) {
+mark_clod_seen(arg0) {  // 01C40
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -960,7 +960,7 @@ orphan_01C40(arg0) {
     return;
 }
 
-orphan_01C80(arg0) {
+mark_bubble_ghost_seen(arg0) {  // 01C80
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -972,7 +972,7 @@ orphan_01C80(arg0) {
     return;
 }
 
-orphan_01CC0(arg0) {
+mark_bubble_tower_seen(arg0) {  // 01CC0
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -984,7 +984,7 @@ orphan_01CC0(arg0) {
     return;
 }
 
-orphan_01D00(arg0) {
+mark_cloud_seen(arg0) {  // 01D00
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -1580,7 +1580,7 @@ sub_0304A(arg0, arg1) {
     return;
 }
 
-scooter_very_happy_reaction(arg0, arg1) {  // 030A3
+goal_scooter_very_happy_reaction(arg0, arg1) {  // 030A3
     PlayUISound(arg1 + 196);
     Wait(13);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -1590,7 +1590,7 @@ scooter_very_happy_reaction(arg0, arg1) {  // 030A3
     return;
 }
 
-scooter_happy_reaction(arg0, arg1) {  // 030DC
+goal_scooter_happy_reaction(arg0, arg1) {  // 030DC
     PlayUISound(arg1 + 197);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 5, 0, 3);
@@ -1602,7 +1602,7 @@ scooter_happy_reaction(arg0, arg1) {  // 030DC
     return;
 }
 
-scooter_good_reaction(arg0, arg1) {  // 0312A
+goal_scooter_good_reaction(arg0, arg1) {  // 0312A
     PlayUISound(arg1 + 198);
     Wait(23);
     SetShapePrimitiveTexture(arg0, 5, 0, 3);
@@ -1612,7 +1612,7 @@ scooter_good_reaction(arg0, arg1) {  // 0312A
     return;
 }
 
-scooter_bad_reaction(arg0, arg1) {  // 03163
+goal_scooter_bad_reaction(arg0, arg1) {  // 03163
     PlayUISound(arg1 + 199);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 5, 0, 4);
@@ -1621,7 +1621,7 @@ scooter_bad_reaction(arg0, arg1) {  // 03163
     return;
 }
 
-scooter_very_bad_reaction(arg0, arg1) {  // 0318E
+goal_scooter_very_bad_reaction(arg0, arg1) {  // 0318E
     PlayUISound(arg1 + 200);
     Wait(7);
     SetShapePrimitiveTexture(arg0, 5, 0, 5);
@@ -1630,7 +1630,7 @@ scooter_very_bad_reaction(arg0, arg1) {  // 0318E
     return;
 }
 
-pan_pan_1_very_happy_reaction(arg0, arg1) {  // 031B9
+goal_pan_pan_1_very_happy_reaction(arg0, arg1) {  // 031B9
     PlayUISound(arg1 + 173);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 1, 3);
@@ -1648,7 +1648,7 @@ pan_pan_1_very_happy_reaction(arg0, arg1) {  // 031B9
     return;
 }
 
-pan_pan_1_happy_reaction(arg0, arg1) {  // 03246
+goal_pan_pan_1_happy_reaction(arg0, arg1) {  // 03246
     PlayUISound(arg1 + 174);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 1, 3);
@@ -1666,7 +1666,7 @@ pan_pan_1_happy_reaction(arg0, arg1) {  // 03246
     return;
 }
 
-pan_pan_1_good_reaction(arg0, arg1) {  // 032D3
+goal_pan_pan_1_good_reaction(arg0, arg1) {  // 032D3
     PlayUISound(arg1 + 175);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 1, 5);
@@ -1676,7 +1676,7 @@ pan_pan_1_good_reaction(arg0, arg1) {  // 032D3
     return;
 }
 
-pan_pan_1_bad_reaction(arg0, arg1) {  // 0330C
+goal_pan_pan_1_bad_reaction(arg0, arg1) {  // 0330C
     PlayUISound(arg1 + 176);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 1, 7);
@@ -1687,7 +1687,7 @@ pan_pan_1_bad_reaction(arg0, arg1) {  // 0330C
     return;
 }
 
-pan_pan_2_very_happy_reaction(arg0, arg1) {  // 0334C
+goal_pan_pan_2_very_happy_reaction(arg0, arg1) {  // 0334C
     PlayUISound(arg1 + 173);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -1705,7 +1705,7 @@ pan_pan_2_very_happy_reaction(arg0, arg1) {  // 0334C
     return;
 }
 
-pan_pan_2_happy_reaction(arg0, arg1) {  // 033D9
+goal_pan_pan_2_happy_reaction(arg0, arg1) {  // 033D9
     PlayUISound(arg1 + 174);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -1723,7 +1723,7 @@ pan_pan_2_happy_reaction(arg0, arg1) {  // 033D9
     return;
 }
 
-pan_pan_2_good_reaction(arg0, arg1) {  // 03466
+goal_pan_pan_2_good_reaction(arg0, arg1) {  // 03466
     PlayUISound(arg1 + 175);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 5);
@@ -1733,7 +1733,7 @@ pan_pan_2_good_reaction(arg0, arg1) {  // 03466
     return;
 }
 
-pan_pan_2_bad_reaction(arg0, arg1) {  // 0349F
+goal_pan_pan_2_bad_reaction(arg0, arg1) {  // 0349F
     PlayUISound(arg1 + 176);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 7);
@@ -1744,7 +1744,7 @@ pan_pan_2_bad_reaction(arg0, arg1) {  // 0349F
     return;
 }
 
-picwick_very_happy_reaction(arg0, arg1) {  // 034DF
+goal_picwick_very_happy_reaction(arg0, arg1) {  // 034DF
     PlayUISound(arg1 + 182);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -1758,7 +1758,7 @@ picwick_very_happy_reaction(arg0, arg1) {  // 034DF
     return;
 }
 
-picwick_happy_reaction(arg0, arg1) {  // 03542
+goal_picwick_happy_reaction(arg0, arg1) {  // 03542
     PlayUISound(arg1 + 183);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -1768,7 +1768,7 @@ picwick_happy_reaction(arg0, arg1) {  // 03542
     return;
 }
 
-picwick_good_reaction(arg0, arg1) {  // 0357B
+goal_picwick_good_reaction(arg0, arg1) {  // 0357B
     PlayUISound(arg1 + 184);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 10);
@@ -1782,7 +1782,7 @@ picwick_good_reaction(arg0, arg1) {  // 0357B
     return;
 }
 
-picwick_bad_reaction(arg0, arg1) {  // 035DE
+goal_picwick_bad_reaction(arg0, arg1) {  // 035DE
     PlayUISound(arg1 + 185);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 0, 4);
@@ -1793,7 +1793,7 @@ picwick_bad_reaction(arg0, arg1) {  // 035DE
     return;
 }
 
-lunk_1_very_happy_reaction(arg0, arg1) {  // 0361E
+goal_lunk_1_very_happy_reaction(arg0, arg1) {  // 0361E
     PlayUISound(arg1 + 135);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1803,7 +1803,7 @@ lunk_1_very_happy_reaction(arg0, arg1) {  // 0361E
     return;
 }
 
-lunk_1_happy_reaction(arg0, arg1) {  // 03657
+goal_lunk_1_happy_reaction(arg0, arg1) {  // 03657
     PlayUISound(arg1 + 136);
     Wait(15);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1813,7 +1813,7 @@ lunk_1_happy_reaction(arg0, arg1) {  // 03657
     return;
 }
 
-lunk_1_good_reaction(arg0, arg1) {  // 03690
+goal_lunk_1_good_reaction(arg0, arg1) {  // 03690
     PlayUISound(arg1 + 137);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1823,7 +1823,7 @@ lunk_1_good_reaction(arg0, arg1) {  // 03690
     return;
 }
 
-lunk_1_bad_reaction(arg0, arg1) {  // 036C9
+goal_lunk_1_bad_reaction(arg0, arg1) {  // 036C9
     PlayUISound(arg1 + 138);
     Wait(26);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -1831,7 +1831,7 @@ lunk_1_bad_reaction(arg0, arg1) {  // 036C9
     return;
 }
 
-lunk_2_very_happy_reaction(arg0, arg1) {  // 036ED
+goal_lunk_2_very_happy_reaction(arg0, arg1) {  // 036ED
     PlayUISound(arg1 + 135);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1841,7 +1841,7 @@ lunk_2_very_happy_reaction(arg0, arg1) {  // 036ED
     return;
 }
 
-lunk_2_happy_reaction(arg0, arg1) {  // 03726
+goal_lunk_2_happy_reaction(arg0, arg1) {  // 03726
     PlayUISound(arg1 + 136);
     Wait(15);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1851,7 +1851,7 @@ lunk_2_happy_reaction(arg0, arg1) {  // 03726
     return;
 }
 
-lunk_2_good_reaction(arg0, arg1) {  // 0375F
+goal_lunk_2_good_reaction(arg0, arg1) {  // 0375F
     PlayUISound(arg1 + 137);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1861,7 +1861,7 @@ lunk_2_good_reaction(arg0, arg1) {  // 0375F
     return;
 }
 
-lunk_2_bad_reaction(arg0, arg1) {  // 03798
+goal_lunk_2_bad_reaction(arg0, arg1) {  // 03798
     PlayUISound(arg1 + 138);
     Wait(26);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -1869,7 +1869,7 @@ lunk_2_bad_reaction(arg0, arg1) {  // 03798
     return;
 }
 
-tippi_1_very_happy_reaction(arg0, arg1) {  // 037BC
+goal_tippi_1_very_happy_reaction(arg0, arg1) {  // 037BC
     PlayUISound(arg1 + 163);
     Wait(17);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1883,7 +1883,7 @@ tippi_1_very_happy_reaction(arg0, arg1) {  // 037BC
     return;
 }
 
-tippi_1_happy_reaction(arg0, arg1) {  // 0381F
+goal_tippi_1_happy_reaction(arg0, arg1) {  // 0381F
     PlayUISound(arg1 + 164);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 2, 0, 5);
@@ -1895,7 +1895,7 @@ tippi_1_happy_reaction(arg0, arg1) {  // 0381F
     return;
 }
 
-tippi_1_good_reaction(arg0, arg1) {  // 0386D
+goal_tippi_1_good_reaction(arg0, arg1) {  // 0386D
     PlayUISound(arg1 + 165);
     SetShapePrimitiveTexture(arg0, 2, 0, 7);
     Wait(32);
@@ -1906,7 +1906,7 @@ tippi_1_good_reaction(arg0, arg1) {  // 0386D
     return;
 }
 
-tippi_1_bad_reaction(arg0, arg1) {  // 038B4
+goal_tippi_1_bad_reaction(arg0, arg1) {  // 038B4
     PlayUISound(arg1 + 166);
     Wait(2);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1918,7 +1918,7 @@ tippi_1_bad_reaction(arg0, arg1) {  // 038B4
     return;
 }
 
-tippi_2_very_happy_reaction(arg0, arg1) {  // 03902
+goal_tippi_2_very_happy_reaction(arg0, arg1) {  // 03902
     PlayUISound(arg1 + 163);
     Wait(17);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1932,7 +1932,7 @@ tippi_2_very_happy_reaction(arg0, arg1) {  // 03902
     return;
 }
 
-tippi_2_happy_reaction(arg0, arg1) {  // 03965
+goal_tippi_2_happy_reaction(arg0, arg1) {  // 03965
     PlayUISound(arg1 + 164);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 2, 0, 5);
@@ -1944,7 +1944,7 @@ tippi_2_happy_reaction(arg0, arg1) {  // 03965
     return;
 }
 
-tippi_2_good_reaction(arg0, arg1) {  // 039B3
+goal_tippi_2_good_reaction(arg0, arg1) {  // 039B3
     PlayUISound(arg1 + 165);
     SetShapePrimitiveTexture(arg0, 2, 0, 7);
     Wait(32);
@@ -1955,7 +1955,7 @@ tippi_2_good_reaction(arg0, arg1) {  // 039B3
     return;
 }
 
-tippi_2_bad_reaction(arg0, arg1) {  // 039FA
+goal_tippi_2_bad_reaction(arg0, arg1) {  // 039FA
     PlayUISound(arg1 + 166);
     Wait(2);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1967,7 +1967,7 @@ tippi_2_bad_reaction(arg0, arg1) {  // 039FA
     return;
 }
 
-sluggy_very_happy_reaction(arg0, arg1) {  // 03A48
+goal_sluggy_very_happy_reaction(arg0, arg1) {  // 03A48
     PlayUISound(arg1 + 84);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -1980,13 +1980,13 @@ sluggy_very_happy_reaction(arg0, arg1) {  // 03A48
     return;
 }
 
-sluggy_happy_reaction(arg0, arg1) {  // 03A9D
+goal_sluggy_happy_reaction(arg0, arg1) {  // 03A9D
     PlayUISound(arg1 + 85);
     end_event();
     return;
 }
 
-sluggy_good_reaction(arg0, arg1) {  // 03AAC
+goal_sluggy_good_reaction(arg0, arg1) {  // 03AAC
     PlayUISound(arg1 + 86);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -1996,7 +1996,7 @@ sluggy_good_reaction(arg0, arg1) {  // 03AAC
     return;
 }
 
-sluggy_bad_reaction(arg0, arg1) {  // 03AE5
+goal_sluggy_bad_reaction(arg0, arg1) {  // 03AE5
     PlayUISound(arg1 + 87);
     Wait(19);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -2006,7 +2006,7 @@ sluggy_bad_reaction(arg0, arg1) {  // 03AE5
     return;
 }
 
-pappy_very_happy_reaction(arg0, arg1) {  // 03B1E
+goal_pappy_very_happy_reaction(arg0, arg1) {  // 03B1E
     PlayUISound(arg1 + 154);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2016,7 +2016,7 @@ pappy_very_happy_reaction(arg0, arg1) {  // 03B1E
     return;
 }
 
-pappy_happy_reaction(arg0, arg1) {  // 03B57
+goal_pappy_happy_reaction(arg0, arg1) {  // 03B57
     PlayUISound(arg1 + 155);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2026,7 +2026,7 @@ pappy_happy_reaction(arg0, arg1) {  // 03B57
     return;
 }
 
-pappy_good_reaction(arg0, arg1) {  // 03B90
+goal_pappy_good_reaction(arg0, arg1) {  // 03B90
     PlayUISound(arg1 + 156);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2036,7 +2036,7 @@ pappy_good_reaction(arg0, arg1) {  // 03B90
     return;
 }
 
-pappy_bad_reaction(arg0, arg1) {  // 03BC9
+goal_pappy_bad_reaction(arg0, arg1) {  // 03BC9
     PlayUISound(arg1 + 157);
     Wait(25);
     SetActorShapeHidden(arg0, 6, 1);
@@ -2046,7 +2046,7 @@ pappy_bad_reaction(arg0, arg1) {  // 03BC9
     return;
 }
 
-pepe_pappy_papoo_very_happy_reaction(arg0, arg1) {  // 03BFE
+goal_pepe_pappy_papoo_very_happy_reaction(arg0, arg1) {  // 03BFE
     StartSfx(arg1 + 145, 90);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2056,7 +2056,7 @@ pepe_pappy_papoo_very_happy_reaction(arg0, arg1) {  // 03BFE
     return;
 }
 
-pepe_pappy_papoo_happy_reaction(arg0, arg1) {  // 03C3A
+goal_pepe_pappy_papoo_happy_reaction(arg0, arg1) {  // 03C3A
     StartSfx(arg1 + 146, 90);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2066,7 +2066,7 @@ pepe_pappy_papoo_happy_reaction(arg0, arg1) {  // 03C3A
     return;
 }
 
-pepe_pappy_papoo_good_reaction(arg0, arg1) {  // 03C76
+goal_pepe_pappy_papoo_good_reaction(arg0, arg1) {  // 03C76
     StartSfx(arg1 + 147, 90);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2076,7 +2076,7 @@ pepe_pappy_papoo_good_reaction(arg0, arg1) {  // 03C76
     return;
 }
 
-pepe_pappy_papoo_bad_reaction(arg0, arg1) {  // 03CB2
+goal_pepe_pappy_papoo_bad_reaction(arg0, arg1) {  // 03CB2
     StartSfx(arg1 + 148, 90);
     Wait(25);
     SetActorShapeHidden(arg0, 6, 1);
@@ -2086,7 +2086,7 @@ pepe_pappy_papoo_bad_reaction(arg0, arg1) {  // 03CB2
     return;
 }
 
-pepe_pappy_papoo_very_happy_reaction_models_2_3(arg0, arg1) {  // 03CEA
+goal_pepe_pappy_papoo_very_happy_reaction_models_2_3(arg0, arg1) {  // 03CEA
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
     Wait(50);
@@ -2095,7 +2095,7 @@ pepe_pappy_papoo_very_happy_reaction_models_2_3(arg0, arg1) {  // 03CEA
     return;
 }
 
-pepe_pappy_papoo_happy_reaction_models_2_3(arg0, arg1) {  // 03D19
+goal_pepe_pappy_papoo_happy_reaction_models_2_3(arg0, arg1) {  // 03D19
     Wait(6);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
     Wait(40);
@@ -2104,7 +2104,7 @@ pepe_pappy_papoo_happy_reaction_models_2_3(arg0, arg1) {  // 03D19
     return;
 }
 
-pepe_pappy_papoo_good_reaction_models_2_3(arg0, arg1) {  // 03D48
+goal_pepe_pappy_papoo_good_reaction_models_2_3(arg0, arg1) {  // 03D48
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
     Wait(30);
@@ -2113,7 +2113,7 @@ pepe_pappy_papoo_good_reaction_models_2_3(arg0, arg1) {  // 03D48
     return;
 }
 
-pepe_pappy_papoo_bad_reaction_models_2_3(arg0, arg1) {  // 03D77
+goal_pepe_pappy_papoo_bad_reaction_models_2_3(arg0, arg1) {  // 03D77
     Wait(25);
     SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
@@ -2122,7 +2122,7 @@ pepe_pappy_papoo_bad_reaction_models_2_3(arg0, arg1) {  // 03D77
     return;
 }
 
-gumbah_goo_very_happy_reaction(arg0, arg1) {  // 03DA2
+goal_gumbah_goo_very_happy_reaction(arg0, arg1) {  // 03DA2
     PlayUISound(arg1 + 93);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 0, 0, 6);
@@ -2136,7 +2136,7 @@ gumbah_goo_very_happy_reaction(arg0, arg1) {  // 03DA2
     return;
 }
 
-gumbah_goo_happy_reaction(arg0, arg1) {  // 03E05
+goal_gumbah_goo_happy_reaction(arg0, arg1) {  // 03E05
     PlayUISound(arg1 + 94);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 0, 0, 7);
@@ -2146,7 +2146,7 @@ gumbah_goo_happy_reaction(arg0, arg1) {  // 03E05
     return;
 }
 
-gumbah_goo_good_reaction(arg0, arg1) {  // 03E3E
+goal_gumbah_goo_good_reaction(arg0, arg1) {  // 03E3E
     PlayUISound(arg1 + 95);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 0, 0, 1);
@@ -2156,7 +2156,7 @@ gumbah_goo_good_reaction(arg0, arg1) {  // 03E3E
     return;
 }
 
-gumbah_goo_bad_reaction(arg0, arg1) {  // 03E77
+goal_gumbah_goo_bad_reaction(arg0, arg1) {  // 03E77
     PlayUISound(arg1 + 96);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 0, 0, 6);
@@ -2168,7 +2168,7 @@ gumbah_goo_bad_reaction(arg0, arg1) {  // 03E77
     return;
 }
 
-king_hippity_hop_very_happy_reaction(arg0, arg1) {  // 03EC5
+goal_king_hippity_hop_very_happy_reaction(arg0, arg1) {  // 03EC5
     PlayUISound(arg1 + 12);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 0, 2);
@@ -2177,7 +2177,7 @@ king_hippity_hop_very_happy_reaction(arg0, arg1) {  // 03EC5
     return;
 }
 
-king_hippity_hop_happy_reaction(arg0, arg1) {  // 03EF0
+goal_king_hippity_hop_happy_reaction(arg0, arg1) {  // 03EF0
     PlayUISound(arg1 + 13);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -2186,7 +2186,7 @@ king_hippity_hop_happy_reaction(arg0, arg1) {  // 03EF0
     return;
 }
 
-king_hippity_hop_good_reaction(arg0, arg1) {  // 03F1B
+goal_king_hippity_hop_good_reaction(arg0, arg1) {  // 03F1B
     PlayUISound(arg1 + 14);
     Wait(24);
     SetShapePrimitiveTexture(arg0, 3, 0, 4);
@@ -2195,7 +2195,7 @@ king_hippity_hop_good_reaction(arg0, arg1) {  // 03F1B
     return;
 }
 
-king_hippity_hop_bad_reaction(arg0, arg1) {  // 03F46
+goal_king_hippity_hop_bad_reaction(arg0, arg1) {  // 03F46
     PlayUISound(arg1 + 15);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 0, 5);
@@ -2204,7 +2204,7 @@ king_hippity_hop_bad_reaction(arg0, arg1) {  // 03F46
     return;
 }
 
-captain_oinka_very_happy_reaction(arg0, arg1) {  // 03F71
+goal_captain_oinka_very_happy_reaction(arg0, arg1) {  // 03F71
     PlayUISound(arg1 + 4);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -2215,7 +2215,7 @@ captain_oinka_very_happy_reaction(arg0, arg1) {  // 03F71
     return;
 }
 
-captain_oinka_happy_reaction(arg0, arg1) {  // 03FB1
+goal_captain_oinka_happy_reaction(arg0, arg1) {  // 03FB1
     PlayUISound(arg1 + 5);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 4);
@@ -2224,7 +2224,7 @@ captain_oinka_happy_reaction(arg0, arg1) {  // 03FB1
     return;
 }
 
-captain_oinka_good_reaction(arg0, arg1) {  // 03FDC
+goal_captain_oinka_good_reaction(arg0, arg1) {  // 03FDC
     PlayUISound(arg1 + 6);
     Wait(11);
     SetShapePrimitiveTexture(arg0, 0, 0, 4);
@@ -2233,7 +2233,7 @@ captain_oinka_good_reaction(arg0, arg1) {  // 03FDC
     return;
 }
 
-captain_oinka_bad_reaction(arg0, arg1) {  // 04007
+goal_captain_oinka_bad_reaction(arg0, arg1) {  // 04007
     PlayUISound(arg1 + 7);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -2244,7 +2244,7 @@ captain_oinka_bad_reaction(arg0, arg1) {  // 04007
     return;
 }
 
-orphan_04047(arg0, arg1) {
+scooter_blink_loop(arg0, arg1) {  // 04047
     var local_2;
 L04049:
     local_2 = Random() % 2;
@@ -2265,7 +2265,7 @@ L04049:
   04098  0x0018  OpReturn
 */
 
-orphan_04099(arg0, arg1) {
+results_scooter_very_happy_reaction(arg0, arg1) {  // 04099
     PlayUISound(arg1 + 196);
     Wait(13);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -2275,7 +2275,7 @@ orphan_04099(arg0, arg1) {
     return;
 }
 
-orphan_040D2(arg0, arg1) {
+results_scooter_happy_reaction(arg0, arg1) {  // 040D2
     PlayUISound(arg1 + 197);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 5, 0, 3);
@@ -2287,7 +2287,7 @@ orphan_040D2(arg0, arg1) {
     return;
 }
 
-orphan_04120(arg0, arg1) {
+results_scooter_good_reaction(arg0, arg1) {  // 04120
     PlayUISound(arg1 + 198);
     Wait(23);
     SetShapePrimitiveTexture(arg0, 5, 0, 3);
@@ -2297,7 +2297,7 @@ orphan_04120(arg0, arg1) {
     return;
 }
 
-orphan_04159(arg0, arg1) {
+results_scooter_bad_reaction(arg0, arg1) {  // 04159
     PlayUISound(arg1 + 199);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 5, 0, 4);
@@ -2317,7 +2317,7 @@ orphan_04192(arg0, arg1) {
     return;
 }
 
-orphan_041CB(arg0, arg1) {
+results_pan_pan_1_very_happy_reaction(arg0, arg1) {  // 041CB
     PlayUISound(arg1 + 173);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 1, 3);
@@ -2335,7 +2335,7 @@ orphan_041CB(arg0, arg1) {
     return;
 }
 
-orphan_04258(arg0, arg1) {
+results_pan_pan_1_happy_reaction(arg0, arg1) {  // 04258
     PlayUISound(arg1 + 174);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 1, 3);
@@ -2353,7 +2353,7 @@ orphan_04258(arg0, arg1) {
     return;
 }
 
-orphan_042E5(arg0, arg1) {
+results_pan_pan_1_good_reaction(arg0, arg1) {  // 042E5
     PlayUISound(arg1 + 175);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 1, 5);
@@ -2363,7 +2363,7 @@ orphan_042E5(arg0, arg1) {
     return;
 }
 
-orphan_0431E(arg0, arg1) {
+results_pan_pan_1_bad_reaction(arg0, arg1) {  // 0431E
     PlayUISound(arg1 + 176);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 1, 7);
@@ -2375,7 +2375,7 @@ orphan_0431E(arg0, arg1) {
     return;
 }
 
-orphan_0436C(arg0, arg1) {
+results_pan_pan_2_very_happy_reaction(arg0, arg1) {  // 0436C
     PlayUISound(arg1 + 173);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -2393,7 +2393,7 @@ orphan_0436C(arg0, arg1) {
     return;
 }
 
-orphan_043F9(arg0, arg1) {
+results_pan_pan_2_happy_reaction(arg0, arg1) {  // 043F9
     PlayUISound(arg1 + 174);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -2411,7 +2411,7 @@ orphan_043F9(arg0, arg1) {
     return;
 }
 
-orphan_04486(arg0, arg1) {
+results_pan_pan_2_good_reaction(arg0, arg1) {  // 04486
     PlayUISound(arg1 + 175);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 5);
@@ -2421,7 +2421,7 @@ orphan_04486(arg0, arg1) {
     return;
 }
 
-orphan_044BF(arg0, arg1) {
+results_pan_pan_2_bad_reaction(arg0, arg1) {  // 044BF
     PlayUISound(arg1 + 176);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 7);
@@ -2433,7 +2433,7 @@ orphan_044BF(arg0, arg1) {
     return;
 }
 
-orphan_0450D(arg0, arg1) {
+results_picwick_very_happy_reaction(arg0, arg1) {  // 0450D
     PlayUISound(arg1 + 182);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -2447,7 +2447,7 @@ orphan_0450D(arg0, arg1) {
     return;
 }
 
-orphan_04570(arg0, arg1) {
+results_picwick_happy_reaction(arg0, arg1) {  // 04570
     PlayUISound(arg1 + 183);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -2457,7 +2457,7 @@ orphan_04570(arg0, arg1) {
     return;
 }
 
-orphan_045A9(arg0, arg1) {
+results_picwick_good_reaction(arg0, arg1) {  // 045A9
     PlayUISound(arg1 + 184);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 10);
@@ -2471,7 +2471,7 @@ orphan_045A9(arg0, arg1) {
     return;
 }
 
-orphan_0460C(arg0, arg1) {
+results_picwick_bad_reaction(arg0, arg1) {  // 0460C
     PlayUISound(arg1 + 185);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 0, 4);
@@ -2483,7 +2483,7 @@ orphan_0460C(arg0, arg1) {
     return;
 }
 
-orphan_0465A(arg0, arg1) {
+results_lunk_1_very_happy_reaction(arg0, arg1) {  // 0465A
     PlayUISound(arg1 + 135);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2493,7 +2493,7 @@ orphan_0465A(arg0, arg1) {
     return;
 }
 
-orphan_04693(arg0, arg1) {
+results_lunk_1_happy_reaction(arg0, arg1) {  // 04693
     PlayUISound(arg1 + 136);
     Wait(15);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2503,7 +2503,7 @@ orphan_04693(arg0, arg1) {
     return;
 }
 
-orphan_046CC(arg0, arg1) {
+results_lunk_1_good_reaction(arg0, arg1) {  // 046CC
     PlayUISound(arg1 + 137);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2513,7 +2513,7 @@ orphan_046CC(arg0, arg1) {
     return;
 }
 
-orphan_04705(arg0, arg1) {
+results_lunk_1_bad_reaction(arg0, arg1) {  // 04705
     PlayUISound(arg1 + 138);
     Wait(26);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -2523,7 +2523,7 @@ orphan_04705(arg0, arg1) {
     return;
 }
 
-orphan_0473E(arg0, arg1) {
+results_lunk_2_very_happy_reaction(arg0, arg1) {  // 0473E
     PlayUISound(arg1 + 135);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2533,7 +2533,7 @@ orphan_0473E(arg0, arg1) {
     return;
 }
 
-orphan_04777(arg0, arg1) {
+results_lunk_2_happy_reaction(arg0, arg1) {  // 04777
     PlayUISound(arg1 + 136);
     Wait(15);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2543,7 +2543,7 @@ orphan_04777(arg0, arg1) {
     return;
 }
 
-orphan_047B0(arg0, arg1) {
+results_lunk_2_good_reaction(arg0, arg1) {  // 047B0
     PlayUISound(arg1 + 137);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2553,7 +2553,7 @@ orphan_047B0(arg0, arg1) {
     return;
 }
 
-orphan_047E9(arg0, arg1) {
+results_lunk_2_bad_reaction(arg0, arg1) {  // 047E9
     PlayUISound(arg1 + 138);
     Wait(26);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -2563,7 +2563,7 @@ orphan_047E9(arg0, arg1) {
     return;
 }
 
-orphan_04822(arg0, arg1) {
+results_tippi_1_very_happy_reaction(arg0, arg1) {  // 04822
     PlayUISound(arg1 + 163);
     Wait(17);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -2577,7 +2577,7 @@ orphan_04822(arg0, arg1) {
     return;
 }
 
-orphan_04885(arg0, arg1) {
+results_tippi_1_happy_reaction(arg0, arg1) {  // 04885
     PlayUISound(arg1 + 164);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 2, 0, 5);
@@ -2589,7 +2589,7 @@ orphan_04885(arg0, arg1) {
     return;
 }
 
-orphan_048D3(arg0, arg1) {
+results_tippi_1_good_reaction(arg0, arg1) {  // 048D3
     PlayUISound(arg1 + 165);
     SetShapePrimitiveTexture(arg0, 2, 0, 7);
     Wait(32);
@@ -2600,7 +2600,7 @@ orphan_048D3(arg0, arg1) {
     return;
 }
 
-orphan_0491A(arg0, arg1) {
+results_tippi_1_bad_reaction(arg0, arg1) {  // 0491A
     PlayUISound(arg1 + 166);
     Wait(2);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -2612,7 +2612,7 @@ orphan_0491A(arg0, arg1) {
     return;
 }
 
-orphan_04968(arg0, arg1) {
+results_tippi_2_very_happy_reaction(arg0, arg1) {  // 04968
     PlayUISound(arg1 + 163);
     Wait(17);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -2626,7 +2626,7 @@ orphan_04968(arg0, arg1) {
     return;
 }
 
-orphan_049CB(arg0, arg1) {
+results_tippi_2_happy_reaction(arg0, arg1) {  // 049CB
     PlayUISound(arg1 + 164);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 2, 0, 5);
@@ -2638,7 +2638,7 @@ orphan_049CB(arg0, arg1) {
     return;
 }
 
-orphan_04A19(arg0, arg1) {
+results_tippi_2_good_reaction(arg0, arg1) {  // 04A19
     PlayUISound(arg1 + 165);
     SetShapePrimitiveTexture(arg0, 2, 0, 7);
     Wait(32);
@@ -2649,7 +2649,7 @@ orphan_04A19(arg0, arg1) {
     return;
 }
 
-orphan_04A60(arg0, arg1) {
+results_tippi_2_bad_reaction(arg0, arg1) {  // 04A60
     PlayUISound(arg1 + 166);
     Wait(2);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -2681,7 +2681,7 @@ orphan_04B11(arg0) {
     return;
 }
 
-orphan_04B20(arg0, arg1) {
+results_sluggy_good_reaction(arg0, arg1) {  // 04B20
     PlayUISound(arg1 + 86);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -2691,7 +2691,7 @@ orphan_04B20(arg0, arg1) {
     return;
 }
 
-orphan_04B59(arg0, arg1) {
+results_sluggy_bad_reaction(arg0, arg1) {  // 04B59
     PlayUISound(arg1 + 87);
     Wait(19);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -2701,7 +2701,7 @@ orphan_04B59(arg0, arg1) {
     return;
 }
 
-orphan_04B92(arg0, arg1) {
+results_pappy_very_happy_reaction(arg0, arg1) {  // 04B92
     PlayUISound(arg1 + 154);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2711,7 +2711,7 @@ orphan_04B92(arg0, arg1) {
     return;
 }
 
-orphan_04BCB(arg0, arg1) {
+results_pappy_happy_reaction(arg0, arg1) {  // 04BCB
     PlayUISound(arg1 + 155);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2721,7 +2721,7 @@ orphan_04BCB(arg0, arg1) {
     return;
 }
 
-orphan_04C04(arg0, arg1) {
+results_pappy_good_reaction(arg0, arg1) {  // 04C04
     PlayUISound(arg1 + 156);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2731,7 +2731,7 @@ orphan_04C04(arg0, arg1) {
     return;
 }
 
-orphan_04C3D(arg0, arg1) {
+results_pappy_bad_reaction(arg0, arg1) {  // 04C3D
     PlayUISound(arg1 + 157);
     Wait(25);
     SetActorShapeHidden(arg0, 6, 1);
@@ -2741,7 +2741,7 @@ orphan_04C3D(arg0, arg1) {
     return;
 }
 
-orphan_04C72(arg0, arg1) {
+results_pepe_pappy_papoo_very_happy_reaction(arg0, arg1) {  // 04C72
     var local_2, local_3, local_4;
     local_2 = GetResultsCharacterPart(arg0, 0);
     local_3 = GetResultsCharacterPart(arg0, 1);
@@ -2759,7 +2759,7 @@ orphan_04C72(arg0, arg1) {
     return;
 }
 
-orphan_04D0D(arg0, arg1) {
+results_pepe_pappy_papoo_happy_reaction(arg0, arg1) {  // 04D0D
     var local_2, local_3, local_4;
     local_2 = GetResultsCharacterPart(arg0, 0);
     local_3 = GetResultsCharacterPart(arg0, 1);
@@ -2795,7 +2795,7 @@ orphan_04DA8(arg0, arg1) {
     return;
 }
 
-orphan_04E43(arg0, arg1) {
+results_pepe_pappy_papoo_bad_reaction(arg0, arg1) {  // 04E43
     var local_2, local_3, local_4;
     local_2 = GetResultsCharacterPart(arg0, 0);
     local_3 = GetResultsCharacterPart(arg0, 1);
@@ -2829,7 +2829,7 @@ orphan_04ED2(arg0, arg1) {
     return;
 }
 
-orphan_04F4A(arg0, arg1) {
+results_gumbah_goo_happy_reaction(arg0, arg1) {  // 04F4A
     PlayUISound(arg1 + 94);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 0, 0, 7);
@@ -2841,7 +2841,7 @@ orphan_04F4A(arg0, arg1) {
     return;
 }
 
-orphan_04F98(arg0, arg1) {
+results_gumbah_goo_good_reaction(arg0, arg1) {  // 04F98
     PlayUISound(arg1 + 95);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 0, 0, 1);
@@ -2851,7 +2851,7 @@ orphan_04F98(arg0, arg1) {
     return;
 }
 
-orphan_04FD1(arg0, arg1) {
+results_gumbah_goo_bad_reaction(arg0, arg1) {  // 04FD1
     PlayUISound(arg1 + 96);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 0, 0, 6);
@@ -2873,7 +2873,7 @@ orphan_0501F(arg0, arg1) {
     return;
 }
 
-orphan_05058(arg0, arg1) {
+results_king_hippity_hop_happy_reaction(arg0, arg1) {  // 05058
     PlayUISound(arg1 + 13);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -2893,7 +2893,7 @@ orphan_05091(arg0, arg1) {
     return;
 }
 
-orphan_050CA(arg0, arg1) {
+results_king_hippity_hop_bad_reaction(arg0, arg1) {  // 050CA
     PlayUISound(arg1 + 15);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 0, 5);
@@ -2915,7 +2915,7 @@ orphan_05103(arg0, arg1) {
     return;
 }
 
-orphan_05151(arg0, arg1) {
+results_captain_oinka_happy_reaction(arg0, arg1) {  // 05151
     PlayUISound(arg1 + 5);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 4);
@@ -2935,7 +2935,7 @@ orphan_0518A(arg0, arg1) {
     return;
 }
 
-orphan_051C3(arg0, arg1) {
+results_captain_oinka_bad_reaction(arg0, arg1) {  // 051C3
     PlayUISound(arg1 + 7);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -3117,42 +3117,42 @@ sub_05377() {
     if (local_14 == CHARACTER_ANIM_VERY_HAPPY) {
         switch (local_17) {
         case CHARACTER_SCOOTER:
-            StartScript(scooter_very_happy_reaction, local_7, local_6);
+            StartScript(goal_scooter_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(picwick_very_happy_reaction, local_7, local_6);
+            StartScript(goal_picwick_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(sluggy_very_happy_reaction, local_7, local_6);
+            StartScript(goal_sluggy_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(pan_pan_1_very_happy_reaction, local_7, local_6);
+            StartScript(goal_pan_pan_1_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(pan_pan_2_very_happy_reaction, local_7, local_6);
+            StartScript(goal_pan_pan_2_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(lunk_1_very_happy_reaction, local_7, local_6);
+            StartScript(goal_lunk_1_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(lunk_2_very_happy_reaction, local_7, local_6);
+            StartScript(goal_lunk_2_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(tippi_1_very_happy_reaction, local_7, local_6);
+            StartScript(goal_tippi_1_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(tippi_2_very_happy_reaction, local_7, local_6);
+            StartScript(goal_tippi_2_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(pappy_very_happy_reaction, local_7, local_6);
+            StartScript(goal_pappy_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(pepe_pappy_papoo_very_happy_reaction, local_7, local_6);
+            StartScript(goal_pepe_pappy_papoo_very_happy_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(pepe_pappy_papoo_very_happy_reaction_models_2_3, local_11, 0);
+                StartScript(goal_pepe_pappy_papoo_very_happy_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(pepe_pappy_papoo_very_happy_reaction_models_2_3, local_12, 0);
+                StartScript(goal_pepe_pappy_papoo_very_happy_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3174,54 +3174,54 @@ sub_05377() {
             PlayUISound(local_6 + 104);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(gumbah_goo_very_happy_reaction, local_7, local_6);
+            StartScript(goal_gumbah_goo_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(king_hippity_hop_very_happy_reaction, local_7, local_6);
+            StartScript(goal_king_hippity_hop_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(captain_oinka_very_happy_reaction, local_7, local_6);
+            StartScript(goal_captain_oinka_very_happy_reaction, local_7, local_6);
             break;
         }
     } else if (local_14 == CHARACTER_ANIM_HAPPY) {
         switch (local_17) {
         case CHARACTER_SCOOTER:
-            StartScript(scooter_happy_reaction, local_7, local_6);
+            StartScript(goal_scooter_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(picwick_happy_reaction, local_7, local_6);
+            StartScript(goal_picwick_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(sluggy_happy_reaction, local_7, local_6);
+            StartScript(goal_sluggy_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(pan_pan_1_happy_reaction, local_7, local_6);
+            StartScript(goal_pan_pan_1_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(pan_pan_2_happy_reaction, local_7, local_6);
+            StartScript(goal_pan_pan_2_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(lunk_1_happy_reaction, local_7, local_6);
+            StartScript(goal_lunk_1_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(lunk_2_happy_reaction, local_7, local_6);
+            StartScript(goal_lunk_2_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(tippi_1_happy_reaction, local_7, local_6);
+            StartScript(goal_tippi_1_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(tippi_2_happy_reaction, local_7, local_6);
+            StartScript(goal_tippi_2_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(pappy_happy_reaction, local_7, local_6);
+            StartScript(goal_pappy_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(pepe_pappy_papoo_happy_reaction, local_7, local_6);
+            StartScript(goal_pepe_pappy_papoo_happy_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(pepe_pappy_papoo_happy_reaction_models_2_3, local_11, 0);
+                StartScript(goal_pepe_pappy_papoo_happy_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(pepe_pappy_papoo_happy_reaction_models_2_3, local_12, 0);
+                StartScript(goal_pepe_pappy_papoo_happy_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3243,54 +3243,54 @@ sub_05377() {
             PlayUISound(local_6 + 105);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(gumbah_goo_happy_reaction, local_7, local_6);
+            StartScript(goal_gumbah_goo_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(king_hippity_hop_happy_reaction, local_7, local_6);
+            StartScript(goal_king_hippity_hop_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(captain_oinka_happy_reaction, local_7, local_6);
+            StartScript(goal_captain_oinka_happy_reaction, local_7, local_6);
             break;
         }
     } else if (local_14 == CHARACTER_ANIM_GOOD) {
         switch (local_17) {
         case CHARACTER_SCOOTER:
-            StartScript(scooter_good_reaction, local_7, local_6);
+            StartScript(goal_scooter_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(picwick_good_reaction, local_7, local_6);
+            StartScript(goal_picwick_good_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(sluggy_good_reaction, local_7, local_6);
+            StartScript(goal_sluggy_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(pan_pan_1_good_reaction, local_7, local_6);
+            StartScript(goal_pan_pan_1_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(pan_pan_2_good_reaction, local_7, local_6);
+            StartScript(goal_pan_pan_2_good_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(lunk_1_good_reaction, local_7, local_6);
+            StartScript(goal_lunk_1_good_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(lunk_2_good_reaction, local_7, local_6);
+            StartScript(goal_lunk_2_good_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(tippi_1_good_reaction, local_7, local_6);
+            StartScript(goal_tippi_1_good_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(tippi_2_good_reaction, local_7, local_6);
+            StartScript(goal_tippi_2_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(pappy_good_reaction, local_7, local_6);
+            StartScript(goal_pappy_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(pepe_pappy_papoo_good_reaction, local_7, local_6);
+            StartScript(goal_pepe_pappy_papoo_good_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(pepe_pappy_papoo_good_reaction_models_2_3, local_11, 0);
+                StartScript(goal_pepe_pappy_papoo_good_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(pepe_pappy_papoo_good_reaction_models_2_3, local_12, 0);
+                StartScript(goal_pepe_pappy_papoo_good_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3312,54 +3312,54 @@ sub_05377() {
             PlayUISound(local_6 + 106);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(gumbah_goo_good_reaction, local_7, local_6);
+            StartScript(goal_gumbah_goo_good_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(king_hippity_hop_good_reaction, local_7, local_6);
+            StartScript(goal_king_hippity_hop_good_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(captain_oinka_good_reaction, local_7, local_6);
+            StartScript(goal_captain_oinka_good_reaction, local_7, local_6);
             break;
         }
     } else if (local_14 == CHARACTER_ANIM_BAD) {
         switch (local_17) {
         case CHARACTER_SCOOTER:
-            StartScript(scooter_bad_reaction, local_7, local_6);
+            StartScript(goal_scooter_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(picwick_bad_reaction, local_7, local_6);
+            StartScript(goal_picwick_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(sluggy_bad_reaction, local_7, local_6);
+            StartScript(goal_sluggy_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(pan_pan_1_bad_reaction, local_7, local_6);
+            StartScript(goal_pan_pan_1_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(pan_pan_2_bad_reaction, local_7, local_6);
+            StartScript(goal_pan_pan_2_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(lunk_1_bad_reaction, local_7, local_6);
+            StartScript(goal_lunk_1_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(lunk_2_bad_reaction, local_7, local_6);
+            StartScript(goal_lunk_2_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(tippi_1_bad_reaction, local_7, local_6);
+            StartScript(goal_tippi_1_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(tippi_2_bad_reaction, local_7, local_6);
+            StartScript(goal_tippi_2_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(pappy_bad_reaction, local_7, local_6);
+            StartScript(goal_pappy_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(pepe_pappy_papoo_bad_reaction, local_7, local_6);
+            StartScript(goal_pepe_pappy_papoo_bad_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(pepe_pappy_papoo_bad_reaction_models_2_3, local_11, 0);
+                StartScript(goal_pepe_pappy_papoo_bad_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(pepe_pappy_papoo_bad_reaction_models_2_3, local_12, 0);
+                StartScript(goal_pepe_pappy_papoo_bad_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3381,19 +3381,19 @@ sub_05377() {
             PlayUISound(local_6 + 107);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(gumbah_goo_bad_reaction, local_7, local_6);
+            StartScript(goal_gumbah_goo_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(king_hippity_hop_bad_reaction, local_7, local_6);
+            StartScript(goal_king_hippity_hop_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(captain_oinka_bad_reaction, local_7, local_6);
+            StartScript(goal_captain_oinka_bad_reaction, local_7, local_6);
             break;
         }
     } else {
         switch (local_17) {
         case CHARACTER_SCOOTER:
-            StartScript(scooter_very_bad_reaction, local_7, local_6);
+            StartScript(goal_scooter_very_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_SPARKY_WHOOSH_1:
             PlayUISound(local_6 + 108);

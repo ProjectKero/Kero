@@ -22,9 +22,10 @@ Usage as a library:
 
 Usage from the command line:
     python tools/kerovm_sim.py <path.db> <off30> <off34> [target_opcode_hex]
-    python tools/kerovm_sim.py --disasm <path.db> [off30 off34]
+    python tools/kerovm_sim.py --disasm <path.db> [off30 off34] [--names <dump.c>]
         (disassembles every code word with native handler names; the
-        container offsets default to the u32s at +0x30/+0x34)
+        container offsets default to the u32s at +0x30/+0x34; --names
+        labels functions by the names the C dump gives them)
 
 `off30`/`off34` are the decompressed blob's own byte offset/length for
 the actor-script container (found by tracing the writer of
@@ -311,7 +312,7 @@ def format_insn(codes, pos, high):
     return f"  {pos:05X}  {op:#06x}  {name}{operands}"
 
 
-def disassemble(path, off30=None, off34=None, out=sys.stdout):
+def disassemble(path, off30=None, off34=None, out=sys.stdout, names_from=None):
     """Print every code word of the file, in address order, with low ops and
     native handler names, operands, jump and call targets.
 
@@ -320,7 +321,11 @@ def disassemble(path, off30=None, off34=None, out=sys.stdout):
     starts named by StartScript and the gadget inits' code-index arguments,
     and orphan functions nothing reaches). Whatever is still left over (dead jumps after a jump,
     the OpNop module markers, a module's trailing pushes) is decoded in place
-    under an `; unreachable` line."""
+    under an `; unreachable` line.
+
+    names_from: the file's C dump (kerovm_decompile.py); the functions it
+    names (a header line ending in `// <address>`) are labeled by those
+    names."""
     table, codes = load_container(path, off30, off34)
     high = load_high_op_names()
     n = len(codes)
@@ -328,17 +333,20 @@ def disassemble(path, off30=None, off34=None, out=sys.stdout):
     for entry in table:
         reach |= simulate(codes, [entry], -1)[1]
     visited = set(reach)
-    scripts, orphans, script_names = set(), set(), {}
+    scripts, orphans = set(), set()
+    names = {}
+    if names_from:
+        with open(names_from, encoding='utf-8') as fh:
+            names = {int(m.group(2), 16): m.group(1)
+                     for m in re.finditer(r'^(\w+)\(.*\) \{  // ([0-9A-F]{5})$', fh.read(), re.M)}
     if off30 is None:
         # the decompiler's functions: a call also falls through, even into
         # code after a call that never returns
-        from kerovm_decompile import Decompiler, name_anim_channels, name_scripts
+        from kerovm_decompile import Decompiler
         d = Decompiler(path)
-        funcs, texts = d.discover()
-        for f in funcs:
+        for f in d.discover()[0]:
             visited |= d.body(f.start)
         scripts, orphans = d.script_roots, d.orphan_roots
-        script_names = name_scripts(name_anim_channels(texts), scripts, path)
     # Leftovers: decode each uncovered span linearly
     dead = set()
     for lo, hi in uncovered_spans(n, covered_words(codes, visited)):
@@ -366,15 +374,14 @@ def disassemble(path, off30=None, off34=None, out=sys.stdout):
             print("  ; end unreachable", file=out)
         if pos in entries:
             print(f"\nentry_{entries[pos]}:", file=out)
+        elif (pos in scripts or pos in orphans) and pos in names:
+            print(f"\n{names[pos]}:  ; {pos:05X}", file=out)
         elif pos in scripts:
-            if pos in script_names:
-                print(f"\n{script_names[pos]}:  ; {pos:05X}", file=out)
-            else:
-                print(f"\nscript_{pos:05X}:", file=out)
+            print(f"\nscript_{pos:05X}:", file=out)
         elif pos in orphans:
             print(f"\norphan_{pos:05X}:", file=out)
         elif pos in targets:
-            print(f"L{pos:05X}:", file=out)
+            print(f"L{pos:05X}:" + (f"  ; {names[pos]}" if pos in names else ""), file=out)
         if is_dead and not prev_dead:
             print("  ; unreachable", file=out)
         prev_dead = is_dead
@@ -407,7 +414,13 @@ def analyze(path, off30, off34, target_opcode=0x21F):
 
 if __name__ == '__main__':
     if len(sys.argv) >= 3 and sys.argv[1] == '--disasm':
-        disassemble(sys.argv[2], *(int(a, 0) for a in sys.argv[3:5]))
+        argv = sys.argv[2:]
+        names_from = None
+        if '--names' in argv:
+            i = argv.index('--names')
+            names_from = argv[i + 1]
+            del argv[i:i + 2]
+        disassemble(argv[0], *(int(a, 0) for a in argv[1:3]), names_from=names_from)
         sys.exit(0)
     if len(sys.argv) < 4:
         print(__doc__)

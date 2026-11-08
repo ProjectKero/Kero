@@ -13,12 +13,13 @@ into C-like code:
 - A script the code starts on its own fiber (`StartScript`, or the code
   index a gimmick's init native stores for its event messages) is named
   after what starts it, with its code address in a comment:
-  - `<character>_<animation>_reaction` is a character's reaction (a voice
-    line and face texture changes), started from a `case CHARACTER_X:` for
-    one reaction animation: the reactions when a player's frog reaches the
-    goal on the courses, and the results-screen reactions in the award
-    files. `_models_2_3` marks one that runs only on the second and third
-    models of Pepe, Pappy & Papoo.
+  - `goal_<character>_<animation>_reaction` and
+    `results_<character>_<animation>_reaction` are a character's reactions
+    (a voice line and face texture changes), started from a
+    `case CHARACTER_X:` for one reaction animation: `goal_` when a player's
+    frog reaches the goal on a course, `results_` on the award files'
+    results screen. `_models_2_3` marks one that runs on the second and
+    third models of Pepe, Pappy & Papoo.
   - `<gimmick>_events` is a gimmick's event handler (`InitSnake`,
     `InitCloud`, `InitFrogTeleporter`, ...). When a stage has several, the
     name carries the actor ids their init calls give
@@ -28,6 +29,20 @@ into C-like code:
     cutscenes after a Champion rival is beaten.
   Rules and the per-file exceptions are in `name_scripts` / `SCRIPT_NAMES`
   in the tool.
+- Every stage file carries the same libraries of script functions, so most
+  of a file's `orphan_XXXXX` functions are copies of functions another file
+  uses. The tool aligns the files' function lists and names an orphan after
+  the function it lines up with, or after the named reaction it is a copy
+  of (both reaction sets sit in every course and award file; the
+  `results_` set's GOOD reactions are never started). Helpers named by
+  what they do, called or not:
+  - `mark_<gimmick>_seen(bit)`, in solo and Champion play, ORs one placed
+    instance's bit into `SaveSlotData.gimmickSeen[index]` and unlocks the
+    gimmick's Bottle Cap once every instance has been seen (indices in
+    docs/bottle_caps.md).
+  The rest of the course library (camera, scoring and turn helpers) is
+  still `orphan_` / `sub_`. A named function keeps its code address in a
+  comment, and the disassembly dumps use the same names.
 - Native calls are named after their handler in `g_keroNatives`
   (src/game/KeroNativeTable.c) without the `Op` prefix; arguments
   are in push order (the handler reads the last one as `stack[-1]`).
@@ -70,6 +85,11 @@ into C-like code:
 The output is for reading only; it is not meant to be compiled back.
 
 ## Notes on the scripts
+
+- fire4 starts Pepe, Pappy & Papoo's eyes-only `_models_2_3` very-happy
+  reaction on the main model too (every other course starts the voiced
+  `goal_pepe_pappy_papoo_very_happy_reaction`, left unused in fire4), so
+  their hole-in-one reaction there has no voice line.
 
 - The CPU AI's "leading human" scan (`sub_079DA` in city1, the subroutine
   that sets `g_bestHumanScore` / `g_bestHumanPlayer` in every stage) reads
