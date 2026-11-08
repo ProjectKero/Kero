@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4398,36 +4398,36 @@ event_41(arg0, arg1) {
     SetActorFlags(GetActor(354), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetActorFlags(GetActor(355), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetActorFlags(GetActor(88), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-    sub_011D4(177);
-    sub_011D4(178);
-    sub_011D4(179);
-    sub_011D4(180);
-    sub_011D4(181);
-    sub_011D4(182);
-    sub_011D4(183);
-    sub_011D4(184);
-    sub_011D4(185);
-    sub_011D4(186);
-    sub_011D4(187);
-    sub_011D4(188);
-    sub_011D4(189);
-    sub_011D4(190);
-    sub_011D4(191);
-    sub_011D4(192);
-    sub_011D4(193);
-    sub_011D4(194);
-    sub_011D4(195);
-    sub_011D4(232);
-    sub_011D4(233);
-    sub_011D4(234);
-    sub_011D4(235);
-    sub_011D4(236);
-    sub_011D4(237);
-    sub_011D4(356);
-    sub_011D4(357);
-    sub_011D4(358);
-    InitFly(89, 0, 0);
-    sub_011D4(453);
+    init_random_fly(177);
+    init_random_fly(178);
+    init_random_fly(179);
+    init_random_fly(180);
+    init_random_fly(181);
+    init_random_fly(182);
+    init_random_fly(183);
+    init_random_fly(184);
+    init_random_fly(185);
+    init_random_fly(186);
+    init_random_fly(187);
+    init_random_fly(188);
+    init_random_fly(189);
+    init_random_fly(190);
+    init_random_fly(191);
+    init_random_fly(192);
+    init_random_fly(193);
+    init_random_fly(194);
+    init_random_fly(195);
+    init_random_fly(232);
+    init_random_fly(233);
+    init_random_fly(234);
+    init_random_fly(235);
+    init_random_fly(236);
+    init_random_fly(237);
+    init_random_fly(356);
+    init_random_fly(357);
+    init_random_fly(358);
+    InitFly(89, FLY_KIND_NORMAL, 0);
+    init_random_fly(453);
     sub_01261(100, 110);
     sub_013A5(100, 200);
     InitFrogLauncher(50, 51, 60.0f, 51.5f);

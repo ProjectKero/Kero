@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4390,61 +4390,61 @@ event_17(arg0, arg1) {
     } else if (local_6 == 2 && local_7 == 3 || local_6 == 3 && local_7 == 2) {
         ClearActorFlags(GetActor(104), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
-    sub_011D4(60);
-    sub_011D4(61);
-    sub_011D4(62);
-    sub_011D4(63);
-    sub_011D4(64);
-    sub_011D4(65);
-    sub_011D4(66);
-    sub_011D4(67);
-    sub_011D4(68);
-    sub_011D4(83);
-    sub_011D4(84);
-    sub_011D4(85);
-    sub_011D4(86);
-    sub_011D4(87);
-    sub_011D4(88);
-    sub_011D4(89);
-    sub_011D4(90);
-    sub_011D4(91);
-    sub_011D4(92);
-    sub_011D4(147);
-    sub_011D4(148);
-    sub_011D4(149);
-    sub_011D4(150);
-    sub_011D4(151);
-    sub_011D4(152);
-    sub_011D4(153);
-    sub_011D4(154);
-    sub_011D4(174);
-    sub_011D4(175);
-    sub_011D4(176);
-    sub_011D4(177);
-    sub_011D4(178);
-    sub_011D4(179);
-    sub_011D4(180);
-    sub_011D4(181);
-    sub_011D4(182);
-    sub_011D4(183);
-    sub_011D4(192);
-    sub_011D4(207);
-    sub_011D4(208);
-    sub_011D4(211);
-    sub_011D4(333);
-    sub_011D4(334);
-    sub_011D4(335);
-    sub_011D4(336);
-    sub_011D4(337);
-    sub_011D4(338);
-    sub_011D4(339);
-    sub_011D4(340);
-    sub_011D4(341);
-    sub_011D4(342);
-    sub_011D4(343);
-    sub_011D4(344);
-    sub_011D4(345);
-    sub_011D4(346);
+    init_random_fly(60);
+    init_random_fly(61);
+    init_random_fly(62);
+    init_random_fly(63);
+    init_random_fly(64);
+    init_random_fly(65);
+    init_random_fly(66);
+    init_random_fly(67);
+    init_random_fly(68);
+    init_random_fly(83);
+    init_random_fly(84);
+    init_random_fly(85);
+    init_random_fly(86);
+    init_random_fly(87);
+    init_random_fly(88);
+    init_random_fly(89);
+    init_random_fly(90);
+    init_random_fly(91);
+    init_random_fly(92);
+    init_random_fly(147);
+    init_random_fly(148);
+    init_random_fly(149);
+    init_random_fly(150);
+    init_random_fly(151);
+    init_random_fly(152);
+    init_random_fly(153);
+    init_random_fly(154);
+    init_random_fly(174);
+    init_random_fly(175);
+    init_random_fly(176);
+    init_random_fly(177);
+    init_random_fly(178);
+    init_random_fly(179);
+    init_random_fly(180);
+    init_random_fly(181);
+    init_random_fly(182);
+    init_random_fly(183);
+    init_random_fly(192);
+    init_random_fly(207);
+    init_random_fly(208);
+    init_random_fly(211);
+    init_random_fly(333);
+    init_random_fly(334);
+    init_random_fly(335);
+    init_random_fly(336);
+    init_random_fly(337);
+    init_random_fly(338);
+    init_random_fly(339);
+    init_random_fly(340);
+    init_random_fly(341);
+    init_random_fly(342);
+    init_random_fly(343);
+    init_random_fly(344);
+    init_random_fly(345);
+    init_random_fly(346);
     SetActorFlags(GetActor(356), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(358), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(360), ACTOR_FLAG_TRIGGER_STANDING);

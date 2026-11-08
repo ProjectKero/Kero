@@ -328,7 +328,7 @@ sub_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4166,18 +4166,18 @@ event_29(arg0, arg1) {
     InitTargetWeb(261, 3.0f + 0.05f, 5.0f);
     InitTargetWeb(373, 3.0f + 0.05f, 5.0f);
     InitElectricBall(GetActor(64), GetActor(65));
-    sub_011D4(374);
-    sub_011D4(375);
-    sub_011D4(376);
-    sub_011D4(377);
-    sub_011D4(378);
-    sub_011D4(379);
-    sub_011D4(380);
-    sub_011D4(381);
-    sub_011D4(382);
-    sub_011D4(383);
-    sub_011D4(581);
-    sub_011D4(582);
+    init_random_fly(374);
+    init_random_fly(375);
+    init_random_fly(376);
+    init_random_fly(377);
+    init_random_fly(378);
+    init_random_fly(379);
+    init_random_fly(380);
+    init_random_fly(381);
+    init_random_fly(382);
+    init_random_fly(383);
+    init_random_fly(581);
+    init_random_fly(582);
     InitBomb(GetActor(410), 3.0f);
     InitBomb(GetActor(411), 3.0f);
     InitBomb(GetActor(412), 3.0f);

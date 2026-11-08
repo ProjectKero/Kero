@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4559,44 +4559,44 @@ event_24(arg0, arg1) {
     AppendWaterSplashFrame(local_5, GetActor(330), 5, 0xFFFF50);
     AddSalamanderBonusBubble(local_4, GetActor(157));
     AddSalamanderBonusBubble(local_4, GetActor(158));
-    sub_011D4(110);
-    sub_011D4(111);
-    sub_011D4(112);
-    sub_011D4(113);
-    sub_011D4(114);
-    sub_011D4(115);
-    sub_011D4(116);
-    sub_011D4(117);
-    sub_011D4(118);
-    sub_011D4(119);
-    sub_011D4(120);
-    sub_011D4(121);
-    sub_011D4(122);
-    sub_011D4(123);
-    sub_011D4(124);
-    sub_011D4(125);
-    sub_011D4(126);
-    sub_011D4(127);
-    sub_011D4(128);
-    sub_011D4(130);
-    sub_011D4(131);
-    sub_011D4(132);
-    sub_011D4(133);
-    sub_011D4(134);
-    sub_011D4(135);
-    sub_011D4(136);
-    sub_011D4(290);
-    sub_011D4(291);
-    sub_011D4(292);
-    sub_011D4(293);
-    sub_011D4(294);
-    sub_011D4(295);
-    sub_011D4(331);
-    sub_011D4(332);
-    sub_011D4(333);
-    sub_011D4(334);
-    sub_011D4(335);
-    sub_011D4(344);
+    init_random_fly(110);
+    init_random_fly(111);
+    init_random_fly(112);
+    init_random_fly(113);
+    init_random_fly(114);
+    init_random_fly(115);
+    init_random_fly(116);
+    init_random_fly(117);
+    init_random_fly(118);
+    init_random_fly(119);
+    init_random_fly(120);
+    init_random_fly(121);
+    init_random_fly(122);
+    init_random_fly(123);
+    init_random_fly(124);
+    init_random_fly(125);
+    init_random_fly(126);
+    init_random_fly(127);
+    init_random_fly(128);
+    init_random_fly(130);
+    init_random_fly(131);
+    init_random_fly(132);
+    init_random_fly(133);
+    init_random_fly(134);
+    init_random_fly(135);
+    init_random_fly(136);
+    init_random_fly(290);
+    init_random_fly(291);
+    init_random_fly(292);
+    init_random_fly(293);
+    init_random_fly(294);
+    init_random_fly(295);
+    init_random_fly(331);
+    init_random_fly(332);
+    init_random_fly(333);
+    init_random_fly(334);
+    init_random_fly(335);
+    init_random_fly(344);
     InitBonusBubble(GetActor(138), 100);
     InitBonusBubble(GetActor(139), 100);
     InitBonusBubble(GetActor(140), 100);

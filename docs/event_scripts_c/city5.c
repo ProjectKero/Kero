@@ -328,7 +328,7 @@ sub_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4624,34 +4624,34 @@ event_48(arg0, arg1) {
     InitSnake(GetActor(455), GetActor(458), snake_events, 72.0f, 73.0f);
     InitSnake(GetActor(456), GetActor(459), snake_events, 14.0f, 50.0f);
     InitSnake(GetActor(457), GetActor(460), snake_events, 38.0f, 8.5f);
-    sub_011D4(407);
-    sub_011D4(408);
-    sub_011D4(409);
-    sub_011D4(410);
-    sub_011D4(411);
-    sub_011D4(412);
-    sub_011D4(413);
-    sub_011D4(414);
-    sub_011D4(415);
-    sub_011D4(416);
-    sub_011D4(417);
-    sub_011D4(418);
-    sub_011D4(419);
-    sub_011D4(420);
-    sub_011D4(421);
-    sub_011D4(422);
-    sub_011D4(423);
-    sub_011D4(424);
-    sub_011D4(425);
-    sub_011D4(426);
-    sub_011D4(427);
-    sub_011D4(428);
-    sub_011D4(429);
-    sub_011D4(430);
-    sub_011D4(431);
-    sub_011D4(432);
-    sub_011D4(433);
-    sub_011D4(454);
+    init_random_fly(407);
+    init_random_fly(408);
+    init_random_fly(409);
+    init_random_fly(410);
+    init_random_fly(411);
+    init_random_fly(412);
+    init_random_fly(413);
+    init_random_fly(414);
+    init_random_fly(415);
+    init_random_fly(416);
+    init_random_fly(417);
+    init_random_fly(418);
+    init_random_fly(419);
+    init_random_fly(420);
+    init_random_fly(421);
+    init_random_fly(422);
+    init_random_fly(423);
+    init_random_fly(424);
+    init_random_fly(425);
+    init_random_fly(426);
+    init_random_fly(427);
+    init_random_fly(428);
+    init_random_fly(429);
+    init_random_fly(430);
+    init_random_fly(431);
+    init_random_fly(432);
+    init_random_fly(433);
+    init_random_fly(454);
     end;
 }
 

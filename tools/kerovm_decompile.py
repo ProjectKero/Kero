@@ -389,7 +389,8 @@ def enum_names(header, prefix):
 
 
 # handler: (index of its enum argument, enumerator names)
-ENUM_ARGS = {'SetFrogEnergy': (0, enum_names('include/game/GameState.h', 'FROG_ENERGY_'))}
+ENUM_ARGS = {'SetFrogEnergy': (0, enum_names('include/game/GameState.h', 'FROG_ENERGY_')),
+             'InitFly': (1, enum_names('include/game/Fly.h', 'FLY_KIND_'))}
 
 
 # the unlock-mask bits, and the courses of the cleared-courses bit set (`1 << bit` in scripts)
@@ -1457,6 +1458,7 @@ def name_scripts(texts, roots, path):
 #     with no named one but has the body of a named reaction takes that
 #     reaction's name, with the character and the goal_/results_ set of the
 #     named reaction just before it;
+#   - a course library helper named in LIBRARY_NAMES (read by hand);
 #   - a gimmick's "seen" helper (in solo and Champion play, ORs one placed
 #     instance's bit into SaveSlotData.gimmickSeen[index] and unlocks the
 #     gimmick's Bottle Cap once all are set): `mark_<gimmick>_seen`, by
@@ -1465,6 +1467,14 @@ GIMMICK_SEEN = ['slimy', 'tiny_tee', 'salamander', 'black_hole', 'frog_launcher'
                 'blizzard_monster', 'chomp', 'woolly', 'frozo', 'bomb', 'dino_bird',
                 'flying_whale', 'smushy', 'clod', 'bubble_ghost', 'bubble_tower', 'cloud']
 GENERIC = re.compile(r'^(?:orphan|sub|event|cpu_ai|script)_')
+# Course library helpers named by reading them, by their address in city1.db
+# (alignment carries the names to every other file's copy).
+LIBRARY_NAMES = {
+    0x009BD: 'attach_gold_fly_effect',    # particle tasks 26-28 on a gold fly
+    0x00A85: 'attach_poison_fly_effect',  # particle tasks 29-30 on a poison fly
+    0x011D4: 'init_random_fly',           # InitFly(FLY_KIND_RANDOM) + the kind's effect
+}
+LIBRARY_SEED = 'city1'
 
 
 def function_key(text):
@@ -1503,13 +1513,18 @@ def name_library(files):
             n = rule_name(text) if label.startswith(('orphan_', 'sub_')) else None
             if n:
                 out[f][st] = n
-    # alignment votes
+        if os.path.splitext(os.path.basename(f))[0] == LIBRARY_SEED:
+            for st, label, _, _ in seq:
+                if st in LIBRARY_NAMES and GENERIC.match(label):
+                    out[f][st] = LIBRARY_NAMES[st]
+    # alignment votes: orphans take the names of named functions they line
+    # up with, and so do subroutines of the named library helpers
     keyid = {}
     ids = {f: [keyid.setdefault(k, len(keyid)) for _, _, k, _ in seq] for f, seq in seqs.items()}
-    named_files = [f for f, seq in seqs.items() if any(not GENERIC.match(l) for _, l, _, _ in seq)]
+    eff = {f: [out[f].get(st, l) for st, l, _, _ in seq] for f, seq in seqs.items()}
+    helpers = set(LIBRARY_NAMES.values())
+    named_files = [f for f in seqs if any(not GENERIC.match(l) for l in eff[f])]
     for f, seq in seqs.items():
-        if not any(l.startswith('orphan_') for _, l, _, _ in seq):
-            continue
         votes = {}
         for g in named_files:
             if g == f:
@@ -1518,8 +1533,10 @@ def name_library(files):
             for a, b, size in sm.get_matching_blocks():
                 for i in range(size):
                     st, label = seq[a + i][:2]
-                    other = seqs[g][b + i][1]
-                    if label.startswith('orphan_') and st not in out[f] and not GENERIC.match(other):
+                    other = eff[g][b + i]
+                    if st in out[f] or GENERIC.match(other):
+                        continue
+                    if label.startswith('orphan_') or (label.startswith('sub_') and other in helpers):
                         votes.setdefault(st, Counter())[other] += 1
         for st, c in votes.items():
             out[f][st] = c.most_common(1)[0][0]

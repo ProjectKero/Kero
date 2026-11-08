@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4556,47 +4556,47 @@ event_27(arg0, arg1) {
     AppendWaterSplashFrame(local_11, GetActor(373), 3, 0xFFFFFF);
     AppendWaterSplashFrame(local_11, GetActor(374), 4, 0xFFFFA0);
     AppendWaterSplashFrame(local_11, GetActor(375), 5, 0xFFFF50);
-    sub_011D4(140);
-    sub_011D4(141);
-    sub_011D4(142);
-    sub_011D4(143);
-    sub_011D4(144);
-    sub_011D4(145);
-    sub_011D4(146);
-    sub_011D4(147);
-    sub_011D4(148);
-    sub_011D4(149);
-    sub_011D4(150);
-    sub_011D4(152);
-    sub_011D4(153);
-    sub_011D4(154);
-    sub_011D4(155);
-    sub_011D4(156);
-    sub_011D4(157);
-    sub_011D4(158);
-    sub_011D4(159);
-    sub_011D4(160);
-    sub_011D4(161);
-    sub_011D4(162);
-    sub_011D4(163);
-    sub_011D4(164);
-    sub_011D4(165);
-    sub_011D4(166);
-    sub_011D4(167);
-    sub_011D4(168);
-    sub_011D4(169);
-    sub_011D4(170);
-    sub_011D4(171);
-    sub_011D4(172);
-    sub_011D4(173);
-    sub_011D4(174);
-    sub_011D4(175);
-    sub_011D4(176);
-    sub_011D4(99);
-    sub_011D4(349);
-    sub_011D4(350);
-    sub_011D4(351);
-    sub_011D4(366);
+    init_random_fly(140);
+    init_random_fly(141);
+    init_random_fly(142);
+    init_random_fly(143);
+    init_random_fly(144);
+    init_random_fly(145);
+    init_random_fly(146);
+    init_random_fly(147);
+    init_random_fly(148);
+    init_random_fly(149);
+    init_random_fly(150);
+    init_random_fly(152);
+    init_random_fly(153);
+    init_random_fly(154);
+    init_random_fly(155);
+    init_random_fly(156);
+    init_random_fly(157);
+    init_random_fly(158);
+    init_random_fly(159);
+    init_random_fly(160);
+    init_random_fly(161);
+    init_random_fly(162);
+    init_random_fly(163);
+    init_random_fly(164);
+    init_random_fly(165);
+    init_random_fly(166);
+    init_random_fly(167);
+    init_random_fly(168);
+    init_random_fly(169);
+    init_random_fly(170);
+    init_random_fly(171);
+    init_random_fly(172);
+    init_random_fly(173);
+    init_random_fly(174);
+    init_random_fly(175);
+    init_random_fly(176);
+    init_random_fly(99);
+    init_random_fly(349);
+    init_random_fly(350);
+    init_random_fly(351);
+    init_random_fly(366);
     InitFrogTeleporter(GetActor(262), GetActor(265), frog_teleporter_262_events, 44.0f, 38.0f);
     SetFrogTeleporterOrbitRadius(GetActor(262), 0.7f);
     SetFrogTeleporterLaunch(GetActor(262), 3.0f, 74.0f);

@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4375,30 +4375,30 @@ event_22(arg0, arg1) {
     SpawnPositionedSfxActor(293, 0, 26.75f, 1.0f, 21.75f, 4.0f, 63, 0);
     SpawnPositionedSfxActor(293, 0, 37.0f, 1.75f, 26.25f, 4.0f, 63, 0);
     SpawnPositionedSfxActor(293, 0, 43.25f, 3.0f, 19.75f, 4.0f, 63, 0);
-    sub_011D4(209);
-    sub_011D4(210);
-    sub_011D4(211);
-    sub_011D4(212);
-    sub_011D4(213);
-    sub_011D4(214);
-    sub_011D4(215);
-    sub_011D4(216);
-    sub_011D4(217);
-    sub_011D4(218);
-    sub_011D4(219);
-    sub_011D4(220);
-    sub_011D4(221);
-    sub_011D4(222);
-    sub_011D4(223);
-    sub_011D4(224);
-    sub_011D4(225);
-    sub_011D4(226);
-    sub_011D4(227);
-    sub_011D4(228);
-    sub_011D4(229);
-    sub_011D4(372);
-    sub_011D4(373);
-    sub_011D4(374);
+    init_random_fly(209);
+    init_random_fly(210);
+    init_random_fly(211);
+    init_random_fly(212);
+    init_random_fly(213);
+    init_random_fly(214);
+    init_random_fly(215);
+    init_random_fly(216);
+    init_random_fly(217);
+    init_random_fly(218);
+    init_random_fly(219);
+    init_random_fly(220);
+    init_random_fly(221);
+    init_random_fly(222);
+    init_random_fly(223);
+    init_random_fly(224);
+    init_random_fly(225);
+    init_random_fly(226);
+    init_random_fly(227);
+    init_random_fly(228);
+    init_random_fly(229);
+    init_random_fly(372);
+    init_random_fly(373);
+    init_random_fly(374);
     InitFrogTeleporter(GetActor(230), GetActor(252), frog_teleporter_230_events, 45.0f, 31.0f);
     AttachMatrixSpinAnimation(GetActor(231), 1);
     SetFrogTeleporterTextures(GetActor(230), GetActor(231), 256, 257, 258, 259);

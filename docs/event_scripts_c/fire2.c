@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4110,16 +4110,16 @@ event_11(arg0, arg1) {
         ClearActorFlags(GetActor(149), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
     InitCloud(GetActor(71), cloud_events, 0, GetActor(71), GetActor(72), GetActor(73));
-    sub_011D4(74);
-    sub_011D4(75);
-    sub_011D4(76);
-    sub_011D4(77);
-    sub_011D4(78);
-    sub_011D4(113);
-    sub_011D4(114);
-    sub_011D4(115);
-    sub_011D4(340);
-    sub_011D4(341);
+    init_random_fly(74);
+    init_random_fly(75);
+    init_random_fly(76);
+    init_random_fly(77);
+    init_random_fly(78);
+    init_random_fly(113);
+    init_random_fly(114);
+    init_random_fly(115);
+    init_random_fly(340);
+    init_random_fly(341);
     InitFrogTeleporter(GetActor(126), GetActor(128), frog_teleporter_126_events, 41.5f, 29.0f);
     InitFrogTeleporter(GetActor(128), GetActor(126), frog_teleporter_128_events, 52.0f, 66.0f);
     AttachMatrixSpinAnimation(GetActor(125), 1);

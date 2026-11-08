@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4025,24 +4025,24 @@ event_14(arg0, arg1) {
     AddSpiderWebCandidate(GetActor(121));
     AddSpiderWebCandidate(GetActor(123));
     PlaceSpidersUnderRandomWebs(local_4);
-    InitFly(200, 0, 0);
-    sub_011D4(201);
-    sub_011D4(202);
-    sub_011D4(203);
-    sub_011D4(204);
-    sub_011D4(205);
-    sub_011D4(251);
-    sub_011D4(252);
-    sub_011D4(253);
-    sub_011D4(254);
-    sub_011D4(255);
-    sub_011D4(260);
-    sub_011D4(289);
-    sub_011D4(290);
-    sub_011D4(291);
-    sub_011D4(292);
-    sub_011D4(293);
-    sub_011D4(294);
+    InitFly(200, FLY_KIND_NORMAL, 0);
+    init_random_fly(201);
+    init_random_fly(202);
+    init_random_fly(203);
+    init_random_fly(204);
+    init_random_fly(205);
+    init_random_fly(251);
+    init_random_fly(252);
+    init_random_fly(253);
+    init_random_fly(254);
+    init_random_fly(255);
+    init_random_fly(260);
+    init_random_fly(289);
+    init_random_fly(290);
+    init_random_fly(291);
+    init_random_fly(292);
+    init_random_fly(293);
+    init_random_fly(294);
     SetActorFlags(GetActor(208), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(210), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(263), ACTOR_FLAG_TRIGGER_STANDING);

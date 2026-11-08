@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4983,35 +4983,35 @@ event_41(arg0, arg1) {
     InitCloud(GetActor(155), cloud_155_events, 2, GetActor(129), GetActor(130), GetActor(131));
     SpawnCloudElectricity(GetActor(155), GetActor(132), 61);
     InitElectricBall(GetActor(247), GetActor(248));
-    sub_011D4(69);
-    sub_011D4(160);
-    sub_011D4(161);
-    sub_011D4(162);
-    sub_011D4(163);
-    sub_011D4(164);
-    sub_011D4(165);
-    sub_011D4(166);
-    sub_011D4(167);
-    sub_011D4(168);
-    sub_011D4(169);
-    sub_011D4(170);
-    sub_011D4(171);
-    sub_011D4(173);
-    InitFly(175, 0, 0);
-    InitFly(176, 0, 0);
-    InitFly(177, 0, 0);
-    sub_011D4(179);
-    sub_011D4(180);
-    sub_011D4(182);
-    sub_011D4(183);
-    sub_011D4(189);
-    sub_011D4(191);
-    sub_011D4(219);
-    sub_011D4(220);
-    InitFly(222, 0, 0);
-    sub_011D4(223);
-    sub_011D4(224);
-    sub_011D4(225);
+    init_random_fly(69);
+    init_random_fly(160);
+    init_random_fly(161);
+    init_random_fly(162);
+    init_random_fly(163);
+    init_random_fly(164);
+    init_random_fly(165);
+    init_random_fly(166);
+    init_random_fly(167);
+    init_random_fly(168);
+    init_random_fly(169);
+    init_random_fly(170);
+    init_random_fly(171);
+    init_random_fly(173);
+    InitFly(175, FLY_KIND_NORMAL, 0);
+    InitFly(176, FLY_KIND_NORMAL, 0);
+    InitFly(177, FLY_KIND_NORMAL, 0);
+    init_random_fly(179);
+    init_random_fly(180);
+    init_random_fly(182);
+    init_random_fly(183);
+    init_random_fly(189);
+    init_random_fly(191);
+    init_random_fly(219);
+    init_random_fly(220);
+    InitFly(222, FLY_KIND_NORMAL, 0);
+    init_random_fly(223);
+    init_random_fly(224);
+    init_random_fly(225);
     sub_030A3();
     SpawnGimmickModels();
     InitMysterySpace(192, 241, 2.0f);

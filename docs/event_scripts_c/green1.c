@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4167,29 +4167,29 @@ event_21(arg0, arg1) {
     InitFrogTeleporter(GetActor(196), GetActor(195), frog_teleporter_196_events, 28.0f, 25.0f);
     AttachMatrixSpinAnimation(GetActor(68), 1);
     SetFrogTeleporterTextures(GetActor(196), GetActor(68), 110, 111, 112, 113);
-    sub_011D4(173);
-    sub_011D4(174);
-    sub_011D4(175);
-    sub_011D4(176);
-    sub_011D4(177);
-    sub_011D4(178);
-    sub_011D4(180);
-    sub_011D4(182);
-    sub_011D4(183);
-    sub_011D4(184);
-    sub_011D4(185);
-    sub_011D4(186);
-    sub_011D4(187);
-    sub_011D4(189);
-    sub_011D4(190);
-    sub_011D4(191);
-    sub_011D4(192);
-    sub_011D4(193);
-    sub_011D4(329);
-    sub_011D4(330);
-    sub_011D4(331);
-    sub_011D4(333);
-    sub_011D4(335);
+    init_random_fly(173);
+    init_random_fly(174);
+    init_random_fly(175);
+    init_random_fly(176);
+    init_random_fly(177);
+    init_random_fly(178);
+    init_random_fly(180);
+    init_random_fly(182);
+    init_random_fly(183);
+    init_random_fly(184);
+    init_random_fly(185);
+    init_random_fly(186);
+    init_random_fly(187);
+    init_random_fly(189);
+    init_random_fly(190);
+    init_random_fly(191);
+    init_random_fly(192);
+    init_random_fly(193);
+    init_random_fly(329);
+    init_random_fly(330);
+    init_random_fly(331);
+    init_random_fly(333);
+    init_random_fly(335);
     InitLilyPad(50, 4.0f, 15.0f, 0.4f, 0.1f);
     InitCloud(GetActor(90), cloud_events, 0, GetActor(90), GetActor(91), GetActor(92));
     sub_030A3();

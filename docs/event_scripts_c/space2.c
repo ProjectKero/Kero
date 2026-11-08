@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ sub_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4853,24 +4853,24 @@ event_34(arg0, arg1) {
     SetFrogTeleporterLaunchSpread(GetActor(199), 0.1f, 0.2f, 0.2f);
     AttachMatrixSpinAnimation(GetActor(200), 1);
     SetFrogTeleporterTextures(GetActor(199), GetActor(200), 167, 168, 169, 170);
-    sub_011D4(110);
-    sub_011D4(177);
-    sub_011D4(178);
-    sub_011D4(179);
-    sub_011D4(180);
-    sub_011D4(181);
-    sub_011D4(182);
-    InitFly(183, 0, 0);
-    sub_011D4(183);
-    sub_011D4(264);
-    sub_011D4(265);
-    sub_011D4(266);
-    sub_011D4(267);
-    sub_011D4(268);
-    sub_011D4(227);
-    sub_011D4(391);
-    sub_011D4(392);
-    sub_011D4(408);
+    init_random_fly(110);
+    init_random_fly(177);
+    init_random_fly(178);
+    init_random_fly(179);
+    init_random_fly(180);
+    init_random_fly(181);
+    init_random_fly(182);
+    InitFly(183, FLY_KIND_NORMAL, 0);
+    init_random_fly(183);
+    init_random_fly(264);
+    init_random_fly(265);
+    init_random_fly(266);
+    init_random_fly(267);
+    init_random_fly(268);
+    init_random_fly(227);
+    init_random_fly(391);
+    init_random_fly(392);
+    init_random_fly(408);
     SetActorFlags(GetActor(216), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(217), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(218), ACTOR_FLAG_TRIGGER_STANDING);

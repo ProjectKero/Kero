@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ sub_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4514,14 +4514,14 @@ event_36(arg0, arg1) {
     InitSwitch(GetActor(237), GetActor(218));
     InitSwitch(GetActor(238), GetActor(219));
     InitSwitch(GetActor(239), GetActor(220));
-    sub_011D4(272);
-    InitFly(273, 0, 0);
-    sub_011D4(275);
-    sub_011D4(276);
-    sub_011D4(279);
-    sub_011D4(280);
-    sub_011D4(281);
-    sub_011D4(282);
+    init_random_fly(272);
+    InitFly(273, FLY_KIND_NORMAL, 0);
+    init_random_fly(275);
+    init_random_fly(276);
+    init_random_fly(279);
+    init_random_fly(280);
+    init_random_fly(281);
+    init_random_fly(282);
     end;
 }
 

@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -580,15 +580,15 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
@@ -4559,22 +4559,22 @@ event_21(arg0, arg1) {
     InitSnake(GetActor(355), GetActor(356), snake_events, 71.0f, 57.0f);
     InitSnake(GetActor(363), GetActor(362), snake_events, 3.0f, 38.0f);
     InitSnake(GetActor(233), GetActor(232), snake_events, 51.0f, 26.0f);
-    sub_011D4(141);
-    sub_011D4(142);
-    sub_011D4(143);
-    sub_011D4(144);
-    sub_011D4(145);
-    sub_011D4(146);
-    sub_011D4(147);
-    sub_011D4(148);
-    sub_011D4(149);
-    sub_011D4(150);
-    sub_011D4(349);
-    sub_011D4(350);
-    sub_011D4(351);
-    sub_011D4(352);
-    sub_011D4(353);
-    sub_011D4(354);
+    init_random_fly(141);
+    init_random_fly(142);
+    init_random_fly(143);
+    init_random_fly(144);
+    init_random_fly(145);
+    init_random_fly(146);
+    init_random_fly(147);
+    init_random_fly(148);
+    init_random_fly(149);
+    init_random_fly(150);
+    init_random_fly(349);
+    init_random_fly(350);
+    init_random_fly(351);
+    init_random_fly(352);
+    init_random_fly(353);
+    init_random_fly(354);
     sub_03148();
     SpawnGimmickModels();
     InitMysterySpace(100, 364, 2.0f);
