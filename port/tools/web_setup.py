@@ -139,12 +139,12 @@ def build_env():
     paths = [EMSDK, EMSDK / "upstream" / "emscripten", venv_bin("cmake").parent]
     env["PATH"] = os.pathsep.join([str(p) for p in paths] + [env.get("PATH", "")])
     env["EMSDK"] = str(EMSDK)
-    env["EMSDK_PY"] = sys.executable  # what Emscripten's .bat wrappers run on Windows
+    env["EMSDK_PYTHON"] = sys.executable  # what Emscripten's .exe launchers run on Windows
     return env
 
 
 def configure():
-    emcmake = EMSDK / "upstream" / "emscripten" / ("emcmake.bat" if WINDOWS else "emcmake")
+    emcmake = EMSDK / "upstream" / "emscripten" / ("emcmake.exe" if WINDOWS else "emcmake")
     run(emcmake, venv_bin("cmake"), "-G", "Ninja", "-S", PORT, "-B", BUILD, "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
         f"-DCMAKE_MAKE_PROGRAM={venv_bin('ninja')}", env=build_env())
 
