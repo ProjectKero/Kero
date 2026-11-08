@@ -71,7 +71,6 @@ then never compiled or linked. Run `rm build/GKREB2/config.json` afterwards and 
   the disassembly, but the web port's GX layer (Aurora) relies on it to finish each draw.
 - Masks in disassembly such as `x & 0xFFFF` usually mean the destination is a `u16`; type it that way instead of
   writing the mask. Likewise `& 0xFF` means `u8`, and `extsh` / `extsb` mean `s16` / `s8`.
-- The game has its own words for golf terms ([docs/terminology.md](docs/terminology.md)).
 
 Documentation
 -------------
