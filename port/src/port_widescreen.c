@@ -2,16 +2,16 @@
  * wide as the window and every full-screen projection is narrowed back to the
  * 4:3 middle, so the HUD and 2D screens stay where they are on 4:3. While a
  * course is being played, the 3D scene runs on past the old edges and only 2D
- * drawing is clipped to the middle. On every other screen, all drawing is
- * clipped to the middle and only the middle is presented, so the sides are
- * black. */
+ * drawing is clipped to the middle. Planet Select does the same, but shows
+ * no more than 16:9. On every other screen, all drawing is clipped to the
+ * middle and only the middle is presented, so the sides are black. */
 #include <dolphin/gx.h>
 #include <dolphin/gx/GXAurora.h>
 #include <string.h>
 
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "game/SceneCamera.h"
+#include "game/TrigPoly.h"
 #include <aurora/aurora.h>
 #include "kero_port.h"
 #include "game/PortHooks.h"
@@ -23,6 +23,9 @@ void __real_GXSetScissor(u32 left, u32 top, u32 wd, u32 ht);
 
 /* The widest the game culls for when the window is narrower: 21:9. */
 #define CULL_WIDTH_MIN 1.75f
+
+/* 16:9, as a width relative to 4:3. */
+#define WIDTH_16_9 (4.0f / 3.0f)
 
 static Mtx44 sProjection;
 static GXProjectionType sProjectionType;
@@ -54,6 +57,19 @@ static BOOL IsPlayingCourse(void) {
         }
     }
     return TRUE;
+}
+
+/* How much wider than 4:3 this frame's 3D scene may show: no limit while
+ * playing a course, 16:9 on Planet Select (its planets fit in 16:9 but the
+ * carousel runs on past it), and 1 (4:3) everywhere else. */
+static f32 WideLimit(void) {
+    if (IsPlayingCourse()) {
+        return sWidth;
+    }
+    if (g_gameStateIndex == GAME_STATE_PLANET_SELECT) {
+        return WIDTH_16_9;
+    }
+    return 1.0f;
 }
 
 /* How many times wider than 4:3 a width x height frame is (1 when it is not
@@ -108,6 +124,23 @@ static void SendProjection(void) {
     __real_GXSetProjection(narrowed, sProjectionType);
 }
 
+/* The game builds its culling planes only when a view is set up, so the
+ * left and right ones are rebuilt here when the window changes shape, as
+ * UpdateSceneViewProjection builds them. Only those two: the rest of that
+ * function also resets state a screen may have changed since, such as the
+ * fog range. */
+static void UpdateSideCullPlanes(SceneView *view) {
+    f32 s;
+    f32 c;
+
+    SinCosPoly(&s, &c, view->fovY / 2.0f);
+    SinCosPoly(&s, &c, ArcTanPoly(s / (KERO_CULL_ASPECT(view->aspect) * c)));
+    view->cameraPlanes[0].normal.x = -c;
+    view->cameraPlanes[0].normal.z = s;
+    view->cameraPlanes[2].normal.x = c;
+    view->cameraPlanes[2].normal.z = s;
+}
+
 /* Called once a frame, before any drawing: matches the frame to the window's
  * shape, and decides whether this frame shows the wide play field. A window
  * narrower than 4:3 keeps 4:3 with bars. */
@@ -117,6 +150,7 @@ void PortUpdateWidescreen(void) {
     u32 width;
     u32 height;
     f32 wide = 1.0f;
+    f32 limit;
 
     if (WidthOf(window.native_fb_width, window.native_fb_height) > 1.0f) {
         policy = AURORA_VIEWPORT_STRETCH;
@@ -132,14 +166,13 @@ void PortUpdateWidescreen(void) {
         wide = WidthOf(width, height);
     }
     sWidth = wide;
-    /* The game builds its culling planes only when a view is set up, so
-     * rebuild them when the window changes shape. */
     if (PortCullWidth() != sCullWidth && g_scene != NULL && g_scene->activeView != NULL) {
         sCullWidth = PortCullWidth();
-        UpdateSceneViewProjection(g_scene->activeView);
+        UpdateSideCullPlanes(g_scene->activeView);
     }
-    sWidePlay = IsPlayingCourse();
-    AuroraSetPresentWidth(sWidePlay ? 1.0f : 1.0f / sWidth);
+    limit = WideLimit();
+    sWidePlay = limit > 1.0f;
+    AuroraSetPresentWidth(limit < sWidth ? limit / sWidth : 1.0f);
     SendProjection();
 }
 
