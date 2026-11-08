@@ -106,7 +106,7 @@ typedef enum FrogGrowth {
 #define UNLOCK_MASK_EGG_POUNCER 0x10000
 
 /* SaveSlotData.championFlags */
-#define CHAMPION_FLAGS_WORLDS 0x1F      /* bit per course group (world) whose Champion run is won */
+#define CHAMPION_FLAGS_PICWICK_PLANETS 0x1F /* bit per planet whose Picwick course is won */
 #define CHAMPION_FLAG_ENDING_SEEN 0x40  /* the movie for all 15 courses cleared has played */
 #define CHAMPION_FLAG_TUTORIAL_DONE 0x80 /* the tutorial exit was taken */
 
@@ -148,14 +148,15 @@ typedef struct SaveSlotData {
     u8 worldMask; /* +0x40 - worlds shown on the world hub even without an
                    * unlocked course */
     u8 courseHole; /* +0x41 - hole of the active course being played */
-    u8 championFlags; /* +0x42 - bits 0-4: a bit per course group (world) whose Champion
-                       * course was won with character 1 in the field, all five
-                       * unlocking Bottle Cap 1; 0x40: set when the player goes on to the
+    u8 championFlags; /* +0x42 - bits 0-4: a bit per planet whose Picwick course (the
+                       * world hub's random four-hole row against Picwick) was won,
+                       * all five unlocking Bottle Cap 1; 0x40: set when the player goes on to the
                        * world hub from the title menu; 0x80: set by an exit-reason-7
                        * win (ExitResultsState). Zero sends the title menu to the
                        * first-time path (JpTitleState, UpdateHolePreviewLogic). */
-    u8 soloClears;    /* +0x43 - rival-less course finishes (exit reason 0), up to 10;
-                       * the 10th unlocks Bottle Cap 0x28 */
+    u8 soloClears;    /* +0x43 - solo courses finished (the world hub's random four-hole
+                       * row with no opponent, exit reason 0), up to 10; the 10th
+                       * unlocks Bottle Cap 0x28 */
     u16 rivalsBeatenMask; /* +0x44 - bit per rival (characterId) beaten */
     u16 rivalWins[18]; /* +0x46 - Champion course wins against each rival
                         * (characterId), +1 per win. Nonzero means the rival is
@@ -168,8 +169,8 @@ typedef struct SaveSlotData {
     u32 money; /* +0x70 - money/points total, seeded to 0x7D0 (2000) at
                 * fresh-slot creation; see ShopMenuGrid's own
                 * comment. */
-    u32 soloWorldMask : 8; /* +0x74 - a bit per course group finished without a rival;
-                            * all five unlock Bottle Cap 0x2E */
+    u32 soloWorldMask : 8; /* +0x74 - a bit per planet (Planet) on which a solo course
+                            * was finished; all five unlock Bottle Cap 0x2E */
     u32 moviesSeen : 24; /* +0x74 - bit per world hub movie (WorldHubState.movieIndex)
                           * already watched; START skips a watched one */
     u32 playSeconds; /* +0x78 - seconds played, ticked once per second while
@@ -184,8 +185,8 @@ typedef struct SaveSlotData {
     u8 pad82[0x84 - 0x82];
     u16 saveCount; /* +0x84 - saves made, counted up to 50; the 50th unlocks King
                     * Hippity-Hop (SaveScreenPhaseDialogue) */
-    u16 championLosses; /* +0x86 - Champion holes not won, up to 10; the 10th unlocks Bottle Cap 0x2A */
-    u16 championWins;   /* +0x88 - Champion holes won, up to 40; 20 and 40 unlock Bottle Caps 0x2C and 0x2B */
+    u16 championLosses; /* +0x86 - Champion courses lost (a tie for the top score counts), up to 10; the 10th unlocks Bottle Cap 0x2A */
+    u16 championWins;   /* +0x88 - Champion courses won, up to 40; 20 and 40 unlock Bottle Caps 0x2C and 0x2B */
     u16 purchaseCount;  /* +0x8A - shop purchases, up to 50; the 50th unlocks Bottle Cap 0x2F */
     u8 pad8C[2];
     u16 fliesEaten;     /* +0x8E - flies eaten (UpdateJumpToFlyMovementState), up to 50;
@@ -212,7 +213,7 @@ typedef struct SaveSlotData {
                               * applies after the unlocksNotice popup */
     u8 clipNotice;      /* +0xF0 - show the world hub's "Got a new clip!" popup */
     u8 clipUnlocks[3];  /* +0xF1 - a bit per unlocked clip, set by SetUnlockFlag */
-    u16 winStreak;      /* +0xF4 - Champion holes won in a row, up to 10 (reset by a loss);
+    u16 winStreak;      /* +0xF4 - Champion courses won in a row, up to 10 (reset by a loss);
                          * 5 and 10 set unlock flags 2 and 5 */
     u16 unlock3Progress; /* +0xF6 - bumped (up to 10) by UpdateChampionCameraPhase when a Champion
                           * hole ends with exit reason 1 short of the last hole;

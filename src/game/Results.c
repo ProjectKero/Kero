@@ -446,21 +446,23 @@ void InitResultsState(void) {
  *
  * First raises unlocksNotice if the save slot has pending unlocks. Then, by
  * exit reason:
- *  - 0: bumps soloClears (up to 10; the 10th unlocks Bottle Cap 0x28) and
- *    sets the course's world in soloWorldMask; all 5 worlds unlock Bottle
- *    Cap 0x2E. Course 28 counts as world 4 and course 29 (the tutorial) as
- *    world 0; any other course is world (courseIndex - COURSE_FIRST) / COURSES_PER_PLANET.
- *  - 1 and 7: if the best-time player (FindBestTimePlayer) placed 1st, adds
+ *  - 0 (a solo course: the world hub's random four-hole row with no
+ *    opponent): bumps soloClears (up to 10; the 10th unlocks Bottle Cap 0x28)
+ *    and sets the course's planet in soloWorldMask; all 5 planets unlock
+ *    Bottle Cap 0x2E. Finishing is enough, as there is no one to beat.
+ *    Course 28 counts as planet 4 and course 29 (the tutorial) as planet 0;
+ *    any other course is planet (courseIndex - COURSE_FIRST) / COURSES_PER_PLANET.
+ *  - 1 and 7: if Scooter alone has the top score (FindBestTimePlayer), adds
  *    the round's moneyClamped into money (kept within 0..999999). For
  *    reason 1 with an active course, also sets the course's world in
  *    worldMask and its rival in rivalsBeatenMask, marks the course cleared
  *    (counting progress) unless the rival is character 1, counts
  *    rivalWins, and calls SetUnlockFlag(CLIP_ALL_WORLDS_WON) once all 5 worlds are set.
- *    Reason 1 then sets the course's world in championFlags for the first
- *    finisher whose +4 byte is 1 (all 5 worlds unlock Bottle Cap 1), and
+ *    Reason 1 then, if Picwick (character 1) was in the field, sets the
+ *    course's planet in championFlags (all 5 planets unlock Bottle Cap 1), and
  *    bumps championWins (up to 40; 20 and 40 unlock Bottle Caps 0x2C and
  *    0x2B) and winStreak (up to 10; 5 and 10 call SetUnlockFlag(CLIP_WIN_STREAK_5)/(5)).
- *    A reason-1 loss instead bumps championLosses (up to 10; the 10th
+ *    A reason-1 loss (including a tie for the top score) instead bumps championLosses (up to 10; the 10th
  *    unlocks Bottle Cap 0x2A) and resets winStreak.
  *  - 7 also sets championFlags bit 0x80. Reason 7 is the tutorial exit
  *    (OpStartTutorialPreset plays course 29, "tutorial%s.db"),
@@ -536,8 +538,7 @@ void ExitResultsState(void) {
             }
 
             if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
-                /* Stops at the first finisher whose +4 byte is 1: only
-                 * that finisher's course group is recorded. */
+                /* Looks for Picwick among the players. */
                 {
                     u8 *rec = (u8 *) &g_levelTransitionParams;
                     s32 n = g_levelTransitionParams.playerCount;
@@ -552,7 +553,7 @@ void ExitResultsState(void) {
                             default: group = (g_levelTransitionParams.courseIndex - COURSE_FIRST) / COURSES_PER_PLANET; break;
                             }
                             g_currentSaveSlot->championFlags = (g_currentSaveSlot->championFlags | (1 << group));
-                            if ((g_currentSaveSlot->championFlags & CHAMPION_FLAGS_WORLDS) == CHAMPION_FLAGS_WORLDS) {
+                            if ((g_currentSaveSlot->championFlags & CHAMPION_FLAGS_PICWICK_PLANETS) == CHAMPION_FLAGS_PICWICK_PLANETS) {
                                 UnlockBottleCap(BOTTLE_CAP_PICWICK);
                             }
                             break;
