@@ -108,14 +108,12 @@ void RumbleWaveformRamp(VibrationWaveformChannel *channel, f32 dt) {
  * @note Address: 0x8013FAC8
  * @note Size: 0xAC
  *
- * Vibration-waveform table entry 1 of 4 (g_rumbleWaveformSteps[1]). Ramps +0x10
- * down by rate +0x18 each call; once it drops to/below zero, clears
- * the "active" bit and pins both +0x10 and +0x14 to zero. Otherwise
- * decrements the level (+0x4) by `dt`, and once THAT drops to/below
- * zero, flips a 2-state toggle (+0x2, 0/1) and re-seeds +0x4/+0x14 from
- * one of 2 fixed alternate sub-records at `channel + toggle*4` (+0x8/
- * +0x1C respectively). Quantizes the final +0x14 value to the output
- * byte (+0x3).
+ * Vibration-waveform table entry 1 of 4 (g_rumbleWaveformSteps[1]). Ramps
+ * `value` down by `rateDown` each call; once it drops to zero, clears the
+ * waveform and zeroes `value` and `rateUp`. Otherwise counts `level` down by
+ * `dt`, and once that drops to zero, flips `direction` and restarts `level`
+ * and `rateUp` from that direction's pulseLevels and pulseStrengths.
+ * `output` is `rateUp` as a byte.
  */
 void RumbleWaveformPulse(VibrationWaveformChannel *channel, f32 dt) {
     f32 newValue;
@@ -132,10 +130,8 @@ void RumbleWaveformPulse(VibrationWaveformChannel *channel, f32 dt) {
         channel->level = newLevel;
         if (newLevel <= 0.0f) {
             channel->direction = (channel->direction == 0);
-            /* Variable-offset loads (channel + direction*4 + 8 / +0x1C) - not fixed
-             * fields, so they stay raw. */
-            channel->level = ((f32 *) ((u8 *) channel + 8))[channel->direction];
-            channel->rateUp = ((f32 *) ((u8 *) channel + 0x1C))[channel->direction];
+            channel->level = channel->pulseLevels[channel->direction];
+            channel->rateUp = channel->pulseStrengths[channel->direction];
         }
     }
     channel->output = channel->rateUp;
