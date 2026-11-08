@@ -107,7 +107,7 @@ void ResumeSmushy(Actor *actor) {
  * a random fraction of `spreadDir`, becomes the drop point of the player
  * walker, and the player is launched with `launchSpeed` and `launchAngle`
  * plus random fractions of their spreads. Then `grabbed` is cleared and
- * script event 6 runs.
+ * script SMUSHY_EVENT_THROWN runs.
  */
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     Actor *log = sub->log;
@@ -291,12 +291,12 @@ static inline void TickSmushyGoneWait(Scene *scene, Actor *actor, SmushyState *s
  * By SmushyPhase: WAITING waits for a standing (MOVEMENT_POSE_RESTING) player within 3.0f
  * of the gadget on the ground and takes it (MOVEMENT_POSE_CARRIED, `grabbed`, script event
  * 1, GRAB). GRAB logs the squish sequence on the `log` actor and plays a
- * sound (event 2, SQUISH_1); SQUISH_1, SQUISH_2 and SQUISH_3 count the
+ * sound (SMUSHY_EVENT_SQUISH, SQUISH_1); SQUISH_1, SQUISH_2 and SQUISH_3 count the
  * timer down to 2.0f, 1.0f and 0.0f seconds, each ending with the next
  * script event; THROW throws the player (ThrowFrogFromSmushy, which goes
  * to RECOVER); RECOVER counts out its timer and logs the idle loop
  * (RELEASE_WAIT). RELEASE_WAIT waits for the player to be gone or away
- * (event 7, GONE_WAIT); AWAY and GONE_WAIT go back to WAITING once the
+ * (SMUSHY_EVENT_PLAYER_GONE, GONE_WAIT); AWAY and GONE_WAIT go back to WAITING once the
  * player is away or gone. Whenever `grabbed` is set the player is kept in
  * MOVEMENT_POSE_CARRIED. Returns 0.
  */

@@ -95,7 +95,7 @@ void AddFrozoBonusBubble(Actor *actor, Actor *bubble) {
  * it (`NormalizeVec3`), computes a launch speed from that sweep's gravity
  * scale (`CalcProjectileSpeed(15.0f, -0.96f, sweep->0x10)`), fires
  * `LaunchFrog(target, 0, speed, -0.96f)`, clears `extra->0x1c`,
- * forwards event 7 to the owner (flags bit `0x800000` gate), clears owner
+ * forwards FROZO_EVENT_THROWN to the owner (flags bit `0x800000` gate), clears owner
  * flags bit `0x4`, advances to FROZO_STATE_WAIT_PLAYER_GONE, clears 2 bits
  * (`0x8`/`0x4`) of `g_levelData->0x4`, and returns.
  *
@@ -104,10 +104,10 @@ void AddFrozoBonusBubble(Actor *actor, Actor *bubble) {
  * (a small "already fired" bitmask), each firing once: at `>=3000`
  * (bit `0x4`) - sweeps `extra->0x28`'s own 10-entry actor-pointer array,
  * calling `HitBonusBubble` on each non-null entry whose own flags bit
- * `0x20000000` is clear, then forwards event 5 (flags-bit-`0x100`
+ * `0x20000000` is clear, then forwards FROZO_EVENT_SWING_3000 (flags-bit-`0x100`
  * gated), plays SFX `0x160`, sets `extra->0x26` bit `0x4`, plays SFX
- * `0xeb`; at `>=1000` (bit `0x1`) - forwards event 3, sets the bit; at
- * `>=2000` (bit `0x2`) - forwards event 4, sets the bit. Returns 1 when
+ * `0xeb`; at `>=1000` (bit `0x1`) - forwards FROZO_EVENT_SWING_1000, sets the bit; at
+ * `>=2000` (bit `0x2`) - forwards FROZO_EVENT_SWING_2000, sets the bit. Returns 1 when
  * it launched the target and 0 otherwise (the only caller ignores it).
  */
 s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
@@ -288,7 +288,7 @@ static inline void TickFrozoIdleAnim(Scene *scene, Actor *actor, FrozoExtraData 
  * target and `extra->0x54/0x5c` (a cached position) is at most `56.25f`
  * (56.25, i.e. within 7.5 units) - plays SFX `0xea`, switches the owner's
  * anim channel to 4, caches the target into `extra->0x1c`, and advances to
- * FROZO_STATE_GRAB_ANIM. ONLY on that successful-hit path: forwards event 1 to the owner
+ * FROZO_STATE_GRAB_ANIM. ONLY on that successful-hit path: forwards FROZO_EVENT_GRAB to the owner
  * (if its own flags bit `0x800000` is set), calls `GrabFrog(target, -1, 1)`,
  * and resets `extra->0x20` to 0.
  *
@@ -300,7 +300,7 @@ static inline void TickFrozoIdleAnim(Scene *scene, Actor *actor, FrozoExtraData 
  * FROZO_STATE_GRAB_ANIM: reads `extra->0x1c`'s own target-extraData `+0xbc`
  * field; if it equals 4, sets bit `0x40000000` unconditionally
  * on the target's own `+0x0` word, then - if that word's own MSB (bit
- * `0x80000000`) is clear - forwards event 2 to the owner (same flags-bit
+ * `0x80000000`) is clear - forwards FROZO_EVENT_SWING to the owner (same flags-bit
  * `0x100` gate) and clears the target's own low 2-bit sub-field, sets
  * `extra->0xc0` to `0x5`, and advances to FROZO_STATE_SWING (TickFrozoSwing's
  * launch logic runs from the next frame on).

@@ -190,8 +190,8 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
  *
  * SALAMANDER_STATE_CARRY of ACTOR_CODE_SALAMANDER: the creature faces the rider until
  * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
- * players are frozen with flag 0x40, the rider's animation reset, events 3 and
- * 0xB run and a sound plays). Once carrying it turns toward `target`, before
+ * players are frozen with flag 0x40, the rider's animation reset, SALAMANDER_EVENT_PICK_UP and
+ * SALAMANDER_EVENT_SPLASH run and a sound plays). Once carrying it turns toward `target`, before
  * that toward the rider. Walks on by its root motion and, when its animation
  * has come to 2, ends the carry: SALAMANDER_STATE_WALK and the sound of its steps. Returns 1
  * when it ended.
@@ -240,11 +240,11 @@ inline struct Actor *LevelItemIcon(LevelData *level)
  * SALAMANDER_STATE_PUT_DOWN of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
  * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
  * ends the state (SALAMANDER_STATE_FINISH, cleared value at +0x4C). At tick 0x1D7 of the
- * creature's timer it runs the creature's event 0xB and plays a sound
+ * creature's timer it runs the creature's SALAMANDER_EVENT_SPLASH and plays a sound
  * (once). At tick 0x2FC, if it is carrying an actor (flag 2), it gives that
  * actor the creature's basis, keeps the creature's drop point, hands the
  * level's two actors their flag (0x40 cleared), lets go of it, runs the
- * creature's event 9 and plays another sound. Returns 0.
+ * creature's SALAMANDER_EVENT_THROW and plays another sound. Returns 0.
  */
 static s32 StepSalamanderPutDown(Scene *scene, Actor *actor, SalamanderExtraData *state)
 {

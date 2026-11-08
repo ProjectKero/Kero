@@ -141,12 +141,12 @@ static inline f32 SegmentLengthSq(Vec *segment) {
  * (kinds other than 0) or, failing that, within 0.8f in 3D: either puts the
  * player in MOVEMENT_POSE_GRABBED and holds it; the near grab goes to GRAB_EVENTS (the
  * special kind 2 also switches the player to FROG_ANIM_THUNDER and flags it
- * 0x40000000; script event 1), the far one to LAUNCH (FROG_ANIM_AWAY, a
- * sound by the kind, event 3). LAUNCH launches the player along the track
+ * 0x40000000; script CLOUD_EVENT_GRAB), the far one to LAUNCH (FROG_ANIM_AWAY, a
+ * sound by the kind, CLOUD_EVENT_TOUCH). LAUNCH launches the player along the track
  * segment its walker is on, at 20.0f times the segment length
  * (LaunchFrogAlong), and lets go of it (LAUNCHED). LAUNCHED returns to
  * WAITING when no round is ending and the player is gone, or repeats the
- * near grab. GRAB_EVENTS runs events 2 and 4 and goes to RELEASE; RELEASE
+ * near grab. GRAB_EVENTS runs CLOUD_EVENT_RELEASE and CLOUD_EVENT_RELEASE_UNUSED and goes to RELEASE; RELEASE
  * puts the player back in MOVEMENT_POSE_RESTING and lets go (WAIT_PLAYER_GONE), which waits
  * for the player to be gone. While `held` is set the player is kept in
  * MOVEMENT_POSE_GRABBED. Returns 0.

@@ -10,7 +10,7 @@
 typedef enum FlyState {
     FLY_STATE_HOVER = 0,     /* hovers until the frog comes within reach */
     FLY_STATE_HOLD_FROG = 1, /* holds the frog for a second, then it jumps for the fly */
-    FLY_STATE_EATEN = 2,     /* the frog ate it: fades, then runs event 3 */
+    FLY_STATE_EATEN = 2,     /* the frog ate it: fades, then runs FLY_EVENT_GONE */
     FLY_STATE_DONE = 4       /* settled: the frog is jumping for it, or it has been eaten */
 } FlyState;
 

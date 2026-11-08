@@ -407,7 +407,7 @@ static inline void TickSnakeDormant(Scene *scene, Actor *actor, SnakeState *st) 
     }
 }
 
-/* SNAKE_PHASE_EMERGE_ANIM: the pop-up animation plays; at its end event 2. */
+/* SNAKE_PHASE_EMERGE_ANIM: the pop-up animation plays; at its end SNAKE_EVENT_CHASE. */
 static inline void TickSnakeEmergeAnim(Scene *scene, Actor *actor, SnakeState *st) {
     Actor *rec;
     ModelExtraData *obj;
