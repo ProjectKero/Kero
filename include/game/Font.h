@@ -75,7 +75,7 @@ extern GlyphTableEntry g_fontGlyphTable1[0xC0];
  * this struct to the first image, the second image and the end of the
  * buffer. g_fontAtlasData holds the two font atlases' pixels (read by
  * InitFontAndBootImages), and g_bootImages the boot language menu and
- * splash textures (LoadLanguageMenuImage / LoadSplashImage). */
+ * license logo textures (LoadLanguageMenuImage / LoadLicenseScreenImage). */
 typedef struct TexturePair {
     u32 pad00;
     u32 firstOffset;
@@ -101,7 +101,7 @@ static inline s32 TexturePairSecondSize(TexturePair *pair) {
 }
 
 /* Decompressed buffers cached by InitFontAndBootImages: the font atlas glyph
- * data, and the boot language menu and splash textures. */
+ * data, and the boot language menu and license logo textures. */
 extern TexturePair *g_fontAtlasData;
 
 /* The two font atlas contexts; the storage is in game/DolphinRuntimeState.c. */
@@ -132,7 +132,7 @@ void ResetFontAtlases(void);
 
 void LoadLanguageMenuImage(TextureCacheEntry *entry);
 
-void LoadSplashImage(TextureCacheEntry *entry);
+void LoadLicenseScreenImage(TextureCacheEntry *entry);
 
 /* Draws one line of localized text: measures the string against a global
  * font resource (glyph widths/kerning), sets up GX render state, then

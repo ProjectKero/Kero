@@ -25,13 +25,13 @@ void LoadLanguageMenuImage(TextureCacheEntry *entry) {
 }
 
 /**
- * @note Address: 0x800CE738 (LoadSplashImage), 0x800CE770 (LoadLanguageMenuImage)
+ * @note Address: 0x800CE738 (LoadLicenseScreenImage), 0x800CE770 (LoadLanguageMenuImage)
  * @note Size: 0x38 each
  *
- * Loads the boot splash texture, the second image of g_bootImages, into
+ * Loads the "Licensed by Nintendo" logo texture, the second image of g_bootImages, into
  * `entry`.
  */
-void LoadSplashImage(TextureCacheEntry *entry) {
+void LoadLicenseScreenImage(TextureCacheEntry *entry) {
     TexturePair *pair = g_bootImages;
     LoadTextureCacheImage(entry, TexturePairSecond(pair), TexturePairSecondSize(pair), 0);
 }

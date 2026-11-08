@@ -15,7 +15,7 @@ void DrawSoundOptionsMenu(struct FrontEndState *menuState);
 
 void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState);
 
-void DrawBootSplashBackground(TextureCacheEntry *cache);
+void DrawLicenseScreen(TextureCacheEntry *cache);
 
 s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 
@@ -82,7 +82,7 @@ s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSecond
 
 void StartBootFinalLoadFade(void);
 
-void StartBootSplashExitFade(void);
+void StartFadeInFromBlack(void);
 
 void UpdateFrontEndState(s32 tickCount);
 
@@ -115,7 +115,7 @@ extern TexturedRect g_languageSelectChoiceRects[2];     /* each choice's label *
 
 extern TexturedRect g_languageSelectDecorRects[4];
 
-extern TexturedRect g_bootSplashRect;                   /* DrawBootSplashBackground's quad */
+extern TexturedRect g_licenseLogoRect;                  /* DrawLicenseScreen's quad */
 
 extern TexturedRect g_soundOptionsRects[49];            /* each selectable pair: [n] selected, [n + 1] not */
 
