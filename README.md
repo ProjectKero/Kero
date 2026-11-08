@@ -83,10 +83,9 @@ The game:
 
 The build system ([decomp-toolkit](https://github.com/encounter/decomp-toolkit)):
 
-- [Dependencies](docs/dependencies.md), [Getting started](docs/getting_started.md)
+- [Dependencies](docs/dependencies.md)
 - [`symbols.txt`](docs/symbols.md), [`splits.txt`](docs/splits.md)
 - [Common BSS](docs/common_bss.md), [`.comment` section](docs/comment_section.md)
-- [GitHub Actions](docs/github_actions.md)
 - [Setting up a Windows machine](docs/worker_setup_windows.md) for the compiler-oracle tools in `tools/oracle/`
 
 References
