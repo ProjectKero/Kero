@@ -513,7 +513,7 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * @note Address: 0x80024D28
  * @note Size: 0xB4C
  *
- * State 0 (GAME_STATE_FRONT_END)'s update. Runs the current phase's
+ * GAME_STATE_FRONT_END's update. Runs the current phase's
  * handler from g_frontEndPhaseHandlers `tickCount`
  * times, then draws the current phase once.
  *

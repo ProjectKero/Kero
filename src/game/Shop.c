@@ -178,7 +178,7 @@ static inline void StockShopItems(ShopState *ctx, SaveSlotData *slot) {
  * @note Address: 0x80066540
  * @note Size: 0x5BC
  *
- * Init handler for game state 5 (the shop). Allocates and clears the
+ * Init handler for GAME_STATE_SHOP. Allocates and clears the
  * ShopState, loads the shop scene, sets up the catalog display and its
  * pointing hand (scaled to 0.7, SHOP_HAND_ANIM_STAND_2), configures the pad
  * repeat, makes the first actor's texture 10% transparent, gives the two
@@ -337,7 +337,7 @@ void InitShopState(void) {
  * @note Address: 0x800664E8
  * @note Size: 0x58
  *
- * Exit handler for game state 5 (shop). Tears down the same pool node
+ * Exit handler for GAME_STATE_SHOP. Tears down the same pool node
  * (`ctx+0x334`) InitShopState's own InitCatalogDisplay call
  * sets up, resets the scene, and frees the shared state block.
  */
@@ -1071,7 +1071,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
  * @note Address: 0x80063D0C
  * @note Size: 0x278
  *
- * Update handler for game state 5 (the shop): runs UpdateShopMenuGrid, then,
+ * Update handler for GAME_STATE_SHOP: runs UpdateShopMenuGrid, then,
  * unless frame updates are suspended, draws the shop: a flat background, the
  * glow panels and readouts, the grid badges, the name and description of the
  * item under the cursor, the scene, the bought item's popup spinning about

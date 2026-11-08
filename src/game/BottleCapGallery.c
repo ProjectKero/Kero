@@ -422,7 +422,7 @@ static inline void DrawBottleCapTexts(BottleCapGallery *ctx) {
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
  *
- * The Bottle Cap gallery screen's (game state 15, see InitBottleCapState)
+ * The Bottle Cap gallery screen's (GAME_STATE_BOTTLE_CAP, see InitBottleCapState)
  * top-level per-frame update+draw routine - called from UpdateBottleCapState
  * whenever frame updates aren't suspended:
  *
@@ -943,7 +943,7 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
  * @note Address: 0x8008AF50
  * @note Size: 0x4C
  *
- * Per-frame update for game state 15 (bocap) - sibling of
+ * Per-frame update for GAME_STATE_BOTTLE_CAP - sibling of
  * ExitBottleCapState. Same shape as
  * UpdatePicwickState/UpdateVsSetupState.
  */

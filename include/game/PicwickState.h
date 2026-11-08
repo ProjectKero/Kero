@@ -47,7 +47,7 @@ typedef enum PicwickOptionRow {
     PICWICK_OPTION_CONTROLLER = 4   /* controller layout */
 } PicwickOptionRow;
 
-/* The Picwick screen (game state 4: the FROGS/ITEMS/OPTIONS menu), 0x7F4
+/* The Picwick screen (GAME_STATE_PICWICK: the FROGS/ITEMS/OPTIONS menu), 0x7F4
  * bytes, allocated by InitPicwickState and freed by ExitPicwickState.
  * Every on-screen position is an ApproachValue easing toward where the
  * cursor or an icon should be; UpdatePicwickScreenFrame ticks all 113 of

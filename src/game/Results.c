@@ -285,7 +285,7 @@ static inline void DrawResultsPromptRows(PadTriggerPopupRecord *record) {
  * @note Address: 0x8007177C
  * @note Size: 0x418
  *
- * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes the
+ * GAME_STATE_RESULTS's `init`. Allocates and zeroes the
  * results context (`g_resultsScreenContext`), resets the scene, font
  * atlases and UI, opens the typewriter message box (`messageText`), and
  * loads the course's scene (`g_stateAssetTable[g_pendingStageIndex]`, the
@@ -438,7 +438,7 @@ void InitResultsState(void) {
  * @note Address: 0x800712F0
  * @note Size: 0x48C
  *
- * Game state 7 (GAME_STATE_RESULTS)'s `exit`: turns the round's outcome,
+ * GAME_STATE_RESULTS's `exit`: turns the round's outcome,
  * already decided before this state was entered, into save-file rewards
  * (money, progress counters, Bottle Caps and unlock flags).
  *
@@ -621,7 +621,7 @@ void ExitResultsState(void) {
  * @note Address: 0x800710A4
  * @note Size: 0x24C
  *
- * Game state 7 (GAME_STATE_RESULTS)'s `update`, on the context
+ * GAME_STATE_RESULTS's `update`, on the context
  * InitResultsState allocated (`g_resultsScreenContext`).
  *
  * For each of `elapsedFrames` ticks: polls the 4 pads, runs the current

@@ -3558,7 +3558,7 @@ void RequestPicwickTransition(KeroFiber *record, s32 *stack) {
  * @note Address: 0x8002AE5C
  * @note Size: 0x18
  *
- * Requests a transition to game state 5. Like
+ * Requests a transition to GAME_STATE_SHOP. Like
  * RequestBottleCapTransition.
  */
 void RequestShopTransition(KeroFiber *record, s32 *stack) {
@@ -3637,7 +3637,7 @@ void OpCompleteStickWiggle(KeroFiber *unused, s32 *stack) {
  * @note Address: 0x8002AD44
  * @note Size: 0x18
  *
- * Requests a transition to game state 6. Like
+ * Requests a transition to GAME_STATE_SOUND_TEST. Like
  * RequestBottleCapTransition.
  */
 void RequestSoundTestTransition(KeroFiber *record, s32 *stack) {
@@ -3706,7 +3706,7 @@ void OpGetTimingPressError(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x8002AC50
  * @note Size: 0x18
  *
- * Requests a transition to game state 8. Like
+ * Requests a transition to GAME_STATE_GASHAPON. Like
  * RequestBottleCapTransition.
  */
 void RequestGashaponTransition(KeroFiber *record, s32 *stack) {
@@ -3936,7 +3936,7 @@ void OpGrowFrogs(KeroFiber *record, s32 *stack) {
  * @note Address: 0x8002A838
  * @note Size: 0x18
  *
- * Requests a transition to game state 9. Like
+ * Requests a transition to GAME_STATE_SCORECARD. Like
  * RequestBottleCapTransition.
  */
 void RequestScorecardTransition(KeroFiber *record, s32 *stack) {
@@ -3965,7 +3965,7 @@ void OpRequestScorecardTransition(KeroFiber *record, s32 *stack) {
  * @note Address: 0x8002A7E8
  * @note Size: 0x18
  *
- * Requests a transition to game state 13. Like
+ * Requests a transition to GAME_STATE_VS_SETUP. Like
  * RequestBottleCapTransition.
  */
 void RequestVsSetupTransition(KeroFiber *record, s32 *stack) {
@@ -4022,7 +4022,7 @@ void OpStartFollowLimitTimer(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x8002A718
  * @note Size: 0x18
  *
- * Requests a transition to game state 15 ("bocap" feature) by setting
+ * Requests a transition to GAME_STATE_BOTTLE_CAP ("bocap" feature) by setting
  * g_nextGameStateIndex and MainLoop's own pending-transition bit
  * (g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING).
  */

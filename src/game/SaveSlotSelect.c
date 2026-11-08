@@ -309,14 +309,14 @@ void InitSaveSlotSelectState(void) {
  * @note Address: 0x8009D74C
  * @note Size: 0x118
  *
- * Exit for the save-slot select state. Leaving for the front end (state 0)
+ * Exit for the save-slot select state. Leaving for the front end (GAME_STATE_FRONT_END)
  * silences the ambient channel; otherwise, if the chosen slot has a BGM
  * volume, applies its sound settings and copies them into g_gameSettings.
  * Then frees the state's widget, help popup, movie and DVD asset list, the
  * shared widget/popup records, and the state block itself.
  */
 void ExitSaveSlotSelectState(void) {
-    if (g_nextGameStateIndex == 0) {
+    if (g_nextGameStateIndex == GAME_STATE_FRONT_END) {
         SetAmbientSoundChannel(0, 0);
     } else if (g_currentSaveSlot->bgmVolume != 0) {
         SetSoundMode((g_currentSaveSlot->flags & OPTION_FLAG_MONO) ^ 1);

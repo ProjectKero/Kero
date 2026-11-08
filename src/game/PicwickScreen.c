@@ -242,7 +242,7 @@ TexturedRect g_picwickBadgeRects[18] = {
  * @note Address: 0x8005F200
  * @note Size: 0x9EC
  *
- * Init handler for game state 4 (GAME_STATE_PICWICK): allocates and clears
+ * Init handler for GAME_STATE_PICWICK: allocates and clears
  * the PicwickScreen, opens on the ITEMS tab, counts the stocked items
  * and the party frogs, and resets every tween to rest (rate 0,
  * threshold 0.0001). The cursor starts on the ITEMS tab and the options
@@ -384,7 +384,7 @@ void InitPicwickState(void) {
  * @note Address: 0x8005F1A0
  * @note Size: 0x60
  *
- * Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
+ * Exit handler for GAME_STATE_PICWICK, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun"
  * (English localization: Picwick, whose avatar appears in the screen's
  * own corner).
@@ -860,7 +860,7 @@ static inline void HighlightPicwickFrog(PicwickScreen *state, f32 rate) {
  * @note Address: 0x8005B898
  * @note Size: 0x249C
  *
- * The Picwick screen's per-frame input handling (game state 4), called by
+ * The Picwick screen's per-frame input handling (GAME_STATE_PICWICK), called by
  * UpdatePicwickScreenFrame with player 0's pad. The stick repeats as
  * d-pad presses, then the mode runs:
  *  - 0: idle;
@@ -1837,7 +1837,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  * @note Address: 0x8005B45C
  * @note Size: 0x4C
  *
- * Per-frame update for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
+ * Per-frame update for GAME_STATE_PICWICK, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun" (English
  * localization: Picwick, whose avatar appears in the screen's own corner).
  * Same shape as UpdateVsSetupState/UpdateBottleCapState: forwards to the

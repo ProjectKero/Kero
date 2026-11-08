@@ -6,7 +6,7 @@
 #include "game/GameSystem.h"
 #include "game/CatalogDisplay.h"
 
-/* The Gashapon screen (state 8): the 0x788C-byte blob g_gashaponState points
+/* The Gashapon screen (GAME_STATE_GASHAPON): the 0x788C-byte blob g_gashaponState points
  * to. Only the fields the update steps touch are named. */
 typedef struct GashaponState {
     PadSlot *pads[4];   /* 0x00: the four controller ports, refreshed every step */

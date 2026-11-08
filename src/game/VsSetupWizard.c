@@ -504,7 +504,7 @@ void InitVsSetupState(void) {
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 
-    if (g_prevGameStateIndex != 0xC) {
+    if (g_prevGameStateIndex != GAME_STATE_JP_TITLE) {
         SetAmbientSoundChannel(0, 0);
         UpdateAmbientSoundChannel();
         SetAmbientSoundChannel(0, 3);

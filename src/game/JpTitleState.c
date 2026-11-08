@@ -152,7 +152,7 @@ static inline void OpenJpTitleMenuWidget(JpTitleState *ctx, s32 y) {
  * @note Address: 0x80082D30
  * @note Size: 0x19C
  *
- * Init handler for game state 12 (the JP title screen): allocates and
+ * Init handler for GAME_STATE_JP_TITLE: allocates and
  * zeroes the 0x38-byte context (g_jpTitleState, freed by ExitJpTitleState),
  * resets the scene and font atlases and the widget and pad-popup records,
  * loads the mode-select catalog (two sub-images go into the texture cache),
@@ -236,7 +236,7 @@ void ExitJpTitleState(void) {
  * @note Address: 0x80082AB4
  * @note Size: 0x1F8
  *
- * Update handler for game state 12 (the JP title screen), run once per
+ * Update handler for GAME_STATE_JP_TITLE, run once per
  * elapsed frame: advances the state's timer by a fixed per-frame rate,
  * wrapping it past a threshold; then, each iteration, advances a wraparound
  * counter (+8, wraps at 0x780), refreshes the pad status

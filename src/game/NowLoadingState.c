@@ -9,7 +9,7 @@ u8 g_pendingLevelKind;
  * @note Address: 0x80022DAC
  * @note Size: 0x4
  *
- * Init for game state 1, a no-op. The state draws nothing and waits for
+ * Init for GAME_STATE_NOW_LOADING, a no-op. The state draws nothing and waits for
  * nothing: UpdateNowLoadingState routes to the queued destination on its first
  * tick.
  */

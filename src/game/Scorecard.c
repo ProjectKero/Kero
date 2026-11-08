@@ -121,7 +121,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * @note Address: 0x80075FB0
  * @note Size: 0x808
  *
- * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
+ * GAME_STATE_SCORECARD's `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `ScorecardState`'s
  * own `ExitScorecardState` frees) and sets its own
  * view-mode byte (`ctx+0x18`: exit reason 4 -> 1, reason 5 -> 2, anything
@@ -402,7 +402,7 @@ void InitScorecardState(void) {
  * @note Address: 0x80075F70
  * @note Size: 0x40
  *
- * Exit handler for game state 9 (scorecard). See
+ * Exit handler for GAME_STATE_SCORECARD. See
  * InitScorecardState (InitScorecardState) and
  * UpdateScorecardState (UpdateScorecardState) for this same
  * state's `init`/`update`.
@@ -419,7 +419,7 @@ void ExitScorecardState(void) {
  * @note Address: 0x80075838
  * @note Size: 0x738
  *
- * Runs `elapsedFrames` ticks of the scorecard screen (game state 9). Each tick
+ * Runs `elapsedFrames` ticks of the scorecard screen (GAME_STATE_SCORECARD). Each tick
  * reads the four pads (any button pressed counts, and the screen moves on by
  * itself once `timer` has run out), then steps the intro by `state`. 1 sets
  * the first three sprites' targets by the view (the Match Play card, a head to
@@ -831,7 +831,7 @@ static inline void DrawScorecardTieBanner(void) {
  * @note Address: 0x800749B0
  * @note Size: 0x2C8
  *
- * Game state 9 (GAME_STATE_SCORECARD)'s `update`. Runs the screen's ticks
+ * GAME_STATE_SCORECARD's `update`. Runs the screen's ticks
  * (TickScorecardState), then, unless frame updates are suspended, draws the
  * gradient background and a scrolling 9 x 6 grid of backdrop tiles (scrolled
  * by `ctx->scroll`) and the card for the view mode: the ranking for mode 0,

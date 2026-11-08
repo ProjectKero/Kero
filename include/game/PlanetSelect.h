@@ -19,7 +19,7 @@ void ExitPlanetSelectState(void);
 /* GAME_STATE_PLANET_SELECT (14)'s init (update and exit are above) - see
  * game/PlanetSelectState.h for the state struct. This is VS mode's planet
  * picker, the 3D carousel of the five planets; Champion mode's opponent
- * picker in the world hub (state 3) shows the same carousel through its own
+ * picker in the world hub (GAME_STATE_WORLD_HUB) shows the same carousel through its own
  * code (RotateWorldCarousel is shared). */
 void InitPlanetSelectState(void);
 

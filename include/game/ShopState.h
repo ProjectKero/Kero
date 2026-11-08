@@ -21,7 +21,7 @@ typedef struct ShopItem {
     u16 price;    /* 0x6 */
 } ShopItem;
 
-/* The shop (game state 5), 0x77C0 bytes, allocated by InitShopState and
+/* The shop (GAME_STATE_SHOP), 0x77C0 bytes, allocated by InitShopState and
  * freed by ExitShopState. */
 typedef struct ShopState {
     u8 mode;                 /* 0x000: SHOP_GRID_MODE_* */

@@ -11,14 +11,14 @@ void UpdateShopState(s32 elapsedFrames);
 void UpdateShopMenuGrid(struct ShopState *state, s32 catchUpFrames);
 
 /*
- * The Shop screen's (game state 5) second per-frame draw helper, called
+ * The Shop screen's (GAME_STATE_SHOP) second per-frame draw helper, called
  * from UpdateShopState with the shop state block (g_shopState): draws the
  * background pattern, 2 highlight-glow panels and 2 numeric HUD readouts
  * (see the function's own comment).
  */
 void DrawShopGlowPanelsAndReadouts(struct ShopState *ctx);
 
-/* The Shop screen's (game state 5) third per-frame draw helper - called
+/* The Shop screen's (GAME_STATE_SHOP) third per-frame draw helper - called
  * from UpdateShopState right after DrawShopGlowPanelsAndReadouts, with the
  * same shop state block (g_shopState). See the function's own comment. */
 void DrawShopGridBadges(struct ShopState *ctx);

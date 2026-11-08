@@ -96,16 +96,18 @@ typedef enum GameStateIndex {
                                        * path, and UpdateWorldHubTransitionOut's pendingTransitionKind == 1. See
                                        * GAME_STATE_SAVE_SLOT_DELETE, which shares this implementation. */
     GAME_STATE_JP_TITLE = 12,         /* the Japanese release's title/mode-select screen. No code sets the next state to
-                                       * 12. It loads "modesel.cat" (no language suffix; the US disc only has
+                                       * GAME_STATE_JP_TITLE. It loads "modesel.cat" (no language suffix; the US disc only has
                                        * modesel_en.cat), draws the JP menu atlas, plays movies in two phases, and can
-                                       * still leave for VS setup (13), which checks for a previous state of 12. */
+                                       * still leave for GAME_STATE_VS_SETUP, which checks for a previous state of
+                                       * GAME_STATE_JP_TITLE. */
     GAME_STATE_VS_SETUP = 13,         /* the "VS SETTINGS" ruleset picker (Stroke vs Match Play), shown between SELECT
                                        * MODE's "VS Mode" choice and the ENTRY/ASSIGN PLAYERS screens (loads vsset.db).
                                        * Reached by RequestVsSetupTransition, which is ActorEvent opcode 369 (fired from
                                        * the SELECT MODE menu script). Per-frame update is UpdateVsSetupState, which runs
-                                       * UpdateVsSetupWizard for each active player: a state byte at +0x30 drives the
-                                       * ruleset picker (states 1/2) and the rest of the VS setup flow (Assign Players,
-                                       * Character+Frog select, Get Ready item shop: states 3-6). It is the one-time
+                                       * UpdateVsSetupWizard for each active player: its VsWizardPhase drives the
+                                       * ruleset picker (VS_WIZARD_PHASE_RULESET, VS_WIZARD_PHASE_OPTIONS) and the
+                                       * rest of the VS setup flow (VS_WIZARD_PHASE_ASSIGN_PLAYERS through
+                                       * VS_WIZARD_PHASE_GET_READY). It is the one-time
                                        * initial setup of a VS session; GAME_STATE_VS_ARENA is the recurring per-hole
                                        * re-setup. */
     GAME_STATE_PLANET_SELECT = 14,    /* VS mode's planet picker: the 3D carousel of the five planets, reached from
@@ -184,11 +186,11 @@ typedef enum GameStateIndex {
                                        * up/down: mode 0 "Course Select" (confirm checks the save slot's world-cleared
                                        * bitmask and tutorial gate before requesting GAME_STATE_WORLD_HUB, or sets a
                                        * one-shot "not ready" flag), mode 1 "VS Arena" (confirm goes to
-                                       * GAME_STATE_VS_ARENA; this is the only place in the game that stores 20 into
+                                       * GAME_STATE_VS_ARENA; this is the only place in the game that stores it into
                                        * g_nextGameStateIndex). B requests GAME_STATE_SAVE_SLOT_SELECT. */
     GAME_STATE_VS_ARENA = 20,         /* the recurring per-hole VS re-setup: Entry / Assign Players / Character+Frog
                                        * select / Get Ready item loadout (UpdateVsArenaSetupState), reached only through
-                                       * GAME_STATE_HOLE_PREVIEW. Its entry screen returns to state 19 on cancel. */
+                                       * GAME_STATE_HOLE_PREVIEW. Its entry screen returns to GAME_STATE_HOLE_PREVIEW on cancel. */
     GAME_STATE_SAVE_SLOT_DELETE = 21, /* the "Delete a saved game" main-menu destination: its init/update/exit pointers
                                        * are identical to GAME_STATE_SAVE_SLOT_SELECT's. InitSaveSlotSelectState sets
                                        * SaveSlotSelectState.deleteMode (include/game/SaveSlotSelectState.h) when entered
@@ -304,7 +306,7 @@ typedef struct PlayerState {
     s16 counts[3];           /* 0x98: the level's PlayerCount stats (AddPlayerSlotCounterDelta) */
 } PlayerState; /* 0xA0 */
 
-/* The level session (state 2, 0x86B0 bytes, Z_Malloc'd by InitLevelState):
+/* The level session (GAME_STATE_CHAMPION and the other level modes, 0x86B0 bytes, Z_Malloc'd by InitLevelState):
  * the per-player records at the start (whose first bytes also hold the
  * session header) followed by the camera, aim and scoring scratch. */
 typedef struct LevelData {

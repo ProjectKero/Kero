@@ -87,7 +87,7 @@ TexturedRect g_holePreviewMapRects[18] = {
  * @note Address: 0x800C6708
  * @note Size: 0x180
  *
- * Init handler for game state 19 (hole preview) - allocates+zeroes this
+ * Init handler for GAME_STATE_HOLE_PREVIEW - allocates+zeroes this
  * state's own 0x40-byte context (Z_Malloc, stored to g_holePreviewState,
  * freed by ExitHolePreviewState above), resets scene/font
  * atlases, sets a computed float into its own +0x1c field, forces
@@ -143,7 +143,7 @@ void InitHolePreviewState(void) {
  * @note Address: 0x800C66CC
  * @note Size: 0x3C
  *
- * Exit handler for game state 19 (hole preview): clears pad-slot 0x1F's
+ * Exit handler for GAME_STATE_HOLE_PREVIEW: clears pad-slot 0x1F's
  * flags, resets the scene, then frees and clears this state's own
  * context (g_holePreviewState, allocated by InitHolePreviewState below).
  */

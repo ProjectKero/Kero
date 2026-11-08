@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
 
-/* Sound-test debug menu (game state 6) context: allocated by
+/* Sound-test debug menu (GAME_STATE_SOUND_TEST) context: allocated by
  * InitSoundTestState, freed by ExitSoundTestState
  * (game/SoundTest.c). */
 typedef struct SoundTestState {
@@ -17,7 +17,7 @@ typedef struct SoundTestState {
     u32 sfxHandle;     /* 0x20: PlaySfx return, closed via StopSfx */
 } SoundTestState;      /* 0x24 */
 
-/* The sound-test menu's context while game state 6 is active; NULL otherwise. */
+/* The sound-test menu's context while GAME_STATE_SOUND_TEST is active; NULL otherwise. */
 extern SoundTestState *g_soundTestState;
 
 #endif
