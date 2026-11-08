@@ -103,7 +103,7 @@ static inline void FreeCourseMeshDecals(CourseMesh *root) {
  * @note Address: 0x800AA6A8
  * @note Size: 0x124
  *
- * Frees a course mesh (a type 7 scene node's extra data) with every
+ * Frees a course mesh (an ACTOR_TYPE_COURSE_MESH scene node's extra data) with every
  * pool it owns, including the decals' vertex arrays. The root is cleared
  * back to AllocCourseMesh's empty state before it is freed.
  */

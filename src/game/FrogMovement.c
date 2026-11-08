@@ -555,7 +555,7 @@ static inline BOOL HopOffGround(Actor *actor, ModelExtraData *obj) {
 
 /* Sweeps the probe box from the previous position to `pos` and lets the node
  * it hits react to the actor (DispatchActorHit, or TouchMammothEventChild for
- * a type 4 node). Returns the node, or NULL when nothing was hit or a type 12
+ * an ACTOR_TYPE_MODEL node). Returns the node, or NULL when nothing was hit or an ACTOR_TYPE_ANIM_BLEND
  * node of subtype 2 or 0x13 answered 2. */
 static inline Actor *SweepProbeAt(Actor *actor, ModelExtraData *obj, Vec *pos) {
     Actor *hit;

@@ -97,10 +97,10 @@ void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
  * The load-time pass over every node in the actor pool `base` (the node
  * count at +8, the 0x80-byte nodes from +0x10, the shape table at +0): sets
  * their bounds and turns flagged boxes into trigger volumes.
- * A shape node (type 3) takes its shape's box; a box flagged
+ * A shape node (ACTOR_TYPE_SHAPE) takes its shape's box; a box flagged
  * ACTOR_FLAG_TRIGGER also becomes a trigger volume (ACTOR_TYPE_TRIGGER) and
  * drops ACTOR_FLAG_HAS_EVENT and ACTOR_FLAG_STEPPABLE. A
- * branch (type 2) starts empty, then every root branch with a child
+ * branch (ACTOR_TYPE_BRANCH) starts empty, then every root branch with a child
  * is merged up from its subtree (MergeAabbTreeRecursive).
  */
 void PrepareLoadedPoolNodes(ActorPool *base) {
@@ -417,8 +417,8 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
  * template's, OpAllocActor a script word), starts hidden and is pooled
  * under `owner` (with no owner for NULL or -1). Animation nodes clear
  * their subtype; types 5 and 6 also zero their scale and set flag
- * 0x80000000. Called from SpawnGlowRingNode (type 5), OpAllocAnimationNode
- * (type 8) and the script natives (any type).
+ * 0x80000000. Called from SpawnGlowRingNode (ACTOR_TYPE_PARTICLE), OpAllocAnimationNode
+ * (ACTOR_TYPE_ANIMATION) and the script natives (any type).
  */
 Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
     Actor *actor;
@@ -487,8 +487,8 @@ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
  * @note Address: 0x800B1588
  * @note Size: 0x450
  *
- * Moves each node's position by `offset`. Does not descend below nodes in
- * type 9.
+ * Moves each node's position by `offset`. Does not descend below
+ * ACTOR_TYPE_COLLISION_STOP nodes.
  */
 void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
     AddVecInPlace(&node->pos, offset);
@@ -505,7 +505,7 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
  * @note Size: 0x4F4
  *
  * Rotates each node's basis by `rot` and marks it rotated. Does not
- * descend below nodes in type 9.
+ * descend below ACTOR_TYPE_COLLISION_STOP nodes.
  */
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
     RotateVectors(rot, &node->rot[0], &node->rot[0], 3);
@@ -550,7 +550,7 @@ void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
  * @note Address: 0x800B0A2C
  * @note Size: 0x44
  *
- * Flags the chain of group nodes (type 2 or 9) above `actor` with
+ * Flags the chain of group nodes (ACTOR_TYPE_BRANCH or ACTOR_TYPE_COLLISION_STOP) above `actor` with
  * `mask`, nearest first. It stops at the first ancestor that is not a group
  * node or that already has every bit of `mask`.
  */
@@ -574,7 +574,7 @@ void FlagAncestorGroups(Actor *actor, u32 mask) {
  * @note Address: 0x800B09FC
  * @note Size: 0x30
  *
- * If the parent of `actor` is a group node (type 2 or 9), flags it
+ * If the parent of `actor` is a group node (ACTOR_TYPE_BRANCH or ACTOR_TYPE_COLLISION_STOP), flags it
  * with 0x01000000.
  */
 void FlagParentGroup(Actor *actor) {

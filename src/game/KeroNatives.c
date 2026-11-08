@@ -746,7 +746,7 @@ void OpGetActorSlot(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x800298F0
  * @note Size: 0x60
  *
- * If the parent of node stack[-1] is a branch (type 2), empties its bounds
+ * If the parent of node stack[-1] is a branch (ACTOR_TYPE_BRANCH), empties its bounds
  * and regrows them over its children (MergeAabbTreeRecursive).
  */
 void OpRefitParentBounds(KeroFiber *dest, s32 *stack) {
@@ -1026,7 +1026,7 @@ void OpGetActorSubtype(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x80029550
  * @note Size: 0x68
  *
- * Allocates an animation node (actor type 8) from stack[-3], sets its kind to
+ * Allocates an animation node (ACTOR_TYPE_ANIMATION) from stack[-3], sets its kind to
  * stack[-2] and easing to stack[-1], and returns it (NULL on failure).
  */
 void OpAllocAnimationNode(KeroFiber *ctx, s32 *stack) {

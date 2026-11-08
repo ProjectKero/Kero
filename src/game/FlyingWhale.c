@@ -222,7 +222,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, Actor *unused, FlyingWhaleExtraData *
  * @note Address: 0x80073AFC
  * @note Size: 0x290
  *
- * Moves the owner of a type 0x29 actor along its path for `dt` seconds:
+ * Moves the owner of an ACTOR_CODE_FLYING_WHALE actor along its path for `dt` seconds:
  * copies the owner's position into its data (+0xEC), then, by the flags,
  * walks pathB once (flag 4, returning 0 and resetting when it runs out) or
  * pathA in a loop (flag 2), advancing through the segments whose time has

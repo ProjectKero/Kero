@@ -242,9 +242,9 @@ void ResetScene(Scene *scene) {
  *    only if there are any.
  * 4) Fires the course's start event (startEventId) if it has one, then
  *    `onLoaded`.
- * 5) With `mergeStaticNodes`, folds every static (type 3) root node into
+ * 5) With `mergeStaticNodes`, folds every static (ACTOR_TYPE_SHAPE) root node into
  *    the course mesh (`courseMesh`), releasing all but the first node,
- *    which becomes the course-mesh node (type 7); otherwise clears `courseMesh`.
+ *    which becomes the course-mesh node (ACTOR_TYPE_COURSE_MESH); otherwise clears `courseMesh`.
  * 6) Detaches flagged nodes, then resets the active view's fog-style
  *    parameters from the course data and invalidates the GX caches.
  */

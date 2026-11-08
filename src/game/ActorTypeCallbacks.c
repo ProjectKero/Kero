@@ -32,7 +32,7 @@
 typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
 
 /* Indexed by Actor::type (0-12; the table is only sized for that range -
- * type 13 reaches the same dispatch path in TickCollisionTreeSiblings'
+ * ACTOR_TYPE_SOUND_EMITTER reaches the same dispatch path in TickCollisionTreeSiblings'
  * switch and reads 1 past the table's end). NULL slots mean "no callback
  * for this type". TickPositionedSoundEmitter returns nothing, hence its
  * cast; the others return 0 and the dispatcher ignores the result. */
@@ -56,7 +56,7 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
  * @note Address: 0x80022B8C
  * @note Size: 0x130
  *
- * The per-frame callback of render-slot nodes (type 4, entry 3 of the
+ * The per-frame callback of render-slot nodes (ACTOR_TYPE_MODEL, entry 3 of the
  * table TickCollisionTreeSiblings dispatches through): the node's pose byte (subtype)
  * picks which updater steps it by the frame time. Poses 1/14 and 13/15
  * share updaters (UpdateActorWalker, UpdateFollowerActor), 2 is the movement state
@@ -123,7 +123,7 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
  * start out empty; a pool that has flag 0x20 in its +0x18 is stepped with the
  * extents emptied again, so it can grow them from its particles, and its result
  * is moved by the actor's position and merged with what was there before.
- * Then flags the first type 2 actor in the actor's sibling list, unless it is
+ * Then flags the first ACTOR_TYPE_BRANCH actor in the actor's sibling list, unless it is
  * the scene's own root, with 0x01000000. Returns 0.
  */
 s32 TickActorTrailPools(Scene *scene, Actor *actor) {
@@ -254,8 +254,8 @@ s32 TickBranchActor(Scene *scene, Actor *actor) {
 }
 
 /**
- * The tick callbacks of shape nodes (type 3, table slot 2) and of branch
- * nodes (type 2, slot 1, TickBranchActor), in reverse address order: those
+ * The tick callbacks of shape nodes (ACTOR_TYPE_SHAPE, table slot 2) and of branch
+ * nodes (ACTOR_TYPE_BRANCH, slot 1, TickBranchActor), in reverse address order: those
  * two types have nothing to do, so both callbacks just return 0.
  *
  * @note Address: 0x80022848
@@ -271,7 +271,7 @@ s32 TickShapeActor(Scene *scene, Actor *actor) {
  *
  * Walks a collision-tree sibling chain (`node`, then `node->next`),
  * dispatching each node's own callback (`g_actorTypeCallbacks[type - 1]`;
- * type 0 has no entry, gated on `subtype != 0xff` and the
+ * ACTOR_TYPE_NONE has no entry, gated on `subtype != 0xff` and the
  * `ACTOR_FLAG_DISABLED` bit), then recurses into `node->child`
  * (skipped for a disabled `type == 2` node), then - for a
  * `type == 2` node with ACTOR_FLAG_BOUNDS_DIRTY set -

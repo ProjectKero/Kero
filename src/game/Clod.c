@@ -102,7 +102,7 @@ void SetClodField25(Actor *actor, s32 value) {
  * of an end, the trigger takes the player: the trigger orientation is copied
  * without its translation and applied to the trigger children, the player is
  * made the carried actor and the state moves to CLOD_STATE_CRUSH. Returns after placing the
- * first child (type 5) over the end that was taken.
+ * first child (ACTOR_TYPE_PARTICLE) over the end that was taken.
  */
 s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
     Actor *player = g_levelData->player;

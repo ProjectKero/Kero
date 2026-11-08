@@ -365,7 +365,7 @@ void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
  *
  * The ANIMATION_KIND_FRAMES case of UpdateAnimationNode: plays a sequence of
  * frames, each held for its own time, and reports the current frame to the
- * node's parent when that is a type 12 node (frame, next frame and the blend
+ * node's parent when that is an ACTOR_TYPE_ANIM_BLEND node (frame, next frame and the blend
  * between them are copied into its extraData).
  *
  * Once any pause is over, a finished entry starts the next one: the
@@ -430,7 +430,7 @@ void UpdateFrameSequenceAnimation(Actor *node, AnimationNodeState *state, f32 dt
  * UpdateScrollAnimation does for one shape. The shift is worked out once, from
  * the speeds, the frame time and the smallest coordinates of the last step
  * (kept in the state); then each child that is enabled, is not a face mesh and
- * has type 3 has every primitive of its shape shifted and flushed from the data
+ * is an ACTOR_TYPE_SHAPE node has every primitive of its shape shifted and flushed from the data
  * cache.
  */
 void UpdateGroupScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {

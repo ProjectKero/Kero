@@ -48,7 +48,7 @@
  * @note Address: 0x80051DF4
  * @note Size: 0x148
  *
- * Sets up a type 0x12 actor: allocates its extra data, clears its counters,
+ * Sets up an ACTOR_CODE_FROG_TELEPORTER actor: allocates its extra data, clears its counters,
  * stores the two ints and two floats it is given and starts its fade
  * values. Its group (extraData+0x1F) follows the current course: 1 for
  * courses 12-15, 2 for 20-23, 3 for 24-27 and 0 otherwise. Returns the actor.

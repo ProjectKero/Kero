@@ -114,7 +114,7 @@ void SetNumberPopupMode(Actor *ctx, s32 kind, f32 timer, f32 unused) {
  * @note Address: 0x800529E4
  * @note Size: 0x4EC
  *
- * Spawns a number popup (an actor of type 10 whose extra data holds one
+ * Spawns a number popup (an actor of ACTOR_TYPE_CALLBACK_DRAW whose extra data holds one
  * quad per glyph): `value` as decimal digits, at least `minDigits` of them
  * (0 for as many as it needs, 1 at least), led by a minus when `signFlags`
  * has bit 0 (a negative value flips that bit) or a plus when it has bit 1.
@@ -425,7 +425,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
  * @note Address: 0x80051F3C
  * @note Size: 0x22C
  *
- * For a callback-drawn node (type 10): if its box, placed at its
+ * For a callback-drawn node (ACTOR_TYPE_CALLBACK_DRAW): if its box, placed at its
  * position (plus its parent's), is at least partly in view, queues
  * DrawNumberPopup as its depth-sorted draw at the view depth of its position.
  */

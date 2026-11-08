@@ -254,7 +254,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
  * @note Address: 0x80077F6C
  * @note Size: 0x1A8
  *
- * Sets up `actor` as a type 0x33 actor drawn by PreDrawExplosion (its callback):
+ * Sets up `actor` as an ACTOR_CODE_EXPLOSION actor drawn by PreDrawExplosion (its callback):
  * allocates its extra data if it has none, flags it (0x10040000 set,
  * 0x20000040 cleared, low six bits of byte 0x1B set to 0xF), puts it at `pos`
  * (turned by `parent`'s matrix when there is one), keeps that as its home
