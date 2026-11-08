@@ -40,13 +40,13 @@ typedef struct MammothEventExtraData {
     u8 state;              /* 0x1C: a MammothEventState */
     u8 paused;             /* 0x1D: TickMammothEvent does nothing while it is set */
     u8 touched;            /* 0x1E: set by MarkMammothEventTouched, cleared every tick */
-    u8 sfxPlayed;          /* 0x1F: set once state 4's sound has played */
+    u8 sfxPlayed;          /* 0x1F: set once MAMMOTH_EVENT_STATE_ANIM_1's sound has played */
     u8 holdPlayer;         /* 0x20: while set, the player's pose is held at 8 */
-    f32 countdown;         /* 0x24: state 7's countdown, seconds */
+    f32 countdown;         /* 0x24: MAMMOTH_EVENT_STATE_RELEASE_WAIT's countdown, seconds */
     struct Actor *source;  /* 0x28: the actor it copies */
     struct Actor *nearActor; /* 0x2C: SpawnMammothEvent's `b`; the player must come within 6 units of it */
     s32 eventIndex;        /* 0x30: SpawnMammothEvent's `c`; the event the states start */
-    f32 recoverTime;       /* 0x34: seconds state 9 has waited */
+    f32 recoverTime;       /* 0x34: seconds MAMMOTH_EVENT_STATE_RECOVER has waited */
 } MammothEventExtraData; /* size 0x38 */
 
 #endif
