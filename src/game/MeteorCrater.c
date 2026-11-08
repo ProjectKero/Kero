@@ -217,7 +217,7 @@ static inline void TickMeteorCraterReset(Scene *scene, Actor *actor, MeteorCrate
  * @note Size: 0x4D0
  *
  * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
- * level player, standing (frog state 6), to come within `radius` of `meteor`: event 0 runs,
+ * level player, standing (MOVEMENT_POSE_RESTING), to come within `radius` of `meteor`: event 0 runs,
  * the marker is hidden, the actor is put at the origin, the player is handed
  * to GrabFrog and held, and a sound plays. State 1 pulls the
  * marker in: after 3.0f seconds it moves along the way from `from` to

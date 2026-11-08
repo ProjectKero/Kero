@@ -1557,7 +1557,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * or an unscaled sweep, by the throw's flags and power) and sets the frog's
  * parts to it. Every call then measures the distance to the aim target,
  * ends the phase (LEVEL_PHASE_NEXT_TURN) once the result banner has had its time, and reacts to
- * the frog's state (`anim->extraData[0x7A]`, 31 of them) by steering the scene
+ * the frog's MovementPose by steering the scene
  * view camera: follow it, rebound after it, rank its position, or swing the
  * view around it.
  */

@@ -31,7 +31,7 @@
 #include "game/MathConstants.h"
 #include "game/ModelAnim.h"
 
-/* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
+/* Whether `actor` is a live actor in one of the airborne poses MOVEMENT_POSE_LAUNCH_LOCKED to MOVEMENT_POSE_HOP_OUT_RISE. */
 
 
 /**

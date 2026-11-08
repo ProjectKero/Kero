@@ -137,9 +137,9 @@ static inline f32 SegmentLengthSq(Vec *segment) {
  *
  * Tick callback of a Cloud (actor code 9, Bottle Cap #36), which takes the level player and
  * sends it along a track. While `busy` is set nothing runs. By CloudPhase:
- * WAITING waits for a standing (pose 6) player within 3.0f on the ground
+ * WAITING waits for a standing (MOVEMENT_POSE_RESTING) player within 3.0f on the ground
  * (kinds other than 0) or, failing that, within 0.8f in 3D: either puts the
- * player in pose 7 and holds it; the near grab goes to GRAB_EVENTS (the
+ * player in MOVEMENT_POSE_GRABBED and holds it; the near grab goes to GRAB_EVENTS (the
  * special kind 2 also switches the player to FROG_ANIM_THUNDER and flags it
  * 0x40000000; script event 1), the far one to LAUNCH (FROG_ANIM_AWAY, a
  * sound by the kind, event 3). LAUNCH launches the player along the track
@@ -147,9 +147,9 @@ static inline f32 SegmentLengthSq(Vec *segment) {
  * (LaunchFrogAlong), and lets go of it (LAUNCHED). LAUNCHED returns to
  * WAITING when no round is ending and the player is gone, or repeats the
  * near grab. GRAB_EVENTS runs events 2 and 4 and goes to RELEASE; RELEASE
- * puts the player back in pose 6 and lets go (WAIT_PLAYER_GONE), which waits
+ * puts the player back in MOVEMENT_POSE_RESTING and lets go (WAIT_PLAYER_GONE), which waits
  * for the player to be gone. While `held` is set the player is kept in
- * pose 7. Returns 0.
+ * MOVEMENT_POSE_GRABBED. Returns 0.
  */
 s32 TickCloud(Scene *scene, Actor *actor) {
     CloudExtraData *extra = actor->extraData;

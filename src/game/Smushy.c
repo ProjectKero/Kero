@@ -288,8 +288,8 @@ static inline void TickSmushyGoneWait(Scene *scene, Actor *actor, SmushyState *s
  *
  * Tick callback of a Smushy (actor code 8, Bottle Cap #33), which grabs the level player, plays
  * a scripted sequence and throws it. While `busy` is set nothing runs.
- * By SmushyPhase: WAITING waits for a standing (pose 6) player within 3.0f
- * of the gadget on the ground and takes it (pose 8, `grabbed`, script event
+ * By SmushyPhase: WAITING waits for a standing (MOVEMENT_POSE_RESTING) player within 3.0f
+ * of the gadget on the ground and takes it (MOVEMENT_POSE_CARRIED, `grabbed`, script event
  * 1, GRAB). GRAB logs the squish sequence on the `log` actor and plays a
  * sound (event 2, SQUISH_1); SQUISH_1, SQUISH_2 and SQUISH_3 count the
  * timer down to 2.0f, 1.0f and 0.0f seconds, each ending with the next
@@ -298,7 +298,7 @@ static inline void TickSmushyGoneWait(Scene *scene, Actor *actor, SmushyState *s
  * (RELEASE_WAIT). RELEASE_WAIT waits for the player to be gone or away
  * (event 7, GONE_WAIT); AWAY and GONE_WAIT go back to WAITING once the
  * player is away or gone. Whenever `grabbed` is set the player is kept in
- * pose 8. Returns 0.
+ * MOVEMENT_POSE_CARRIED. Returns 0.
  */
 s32 TickSmushy(Scene *scene, Actor *actor) {
     SmushyExtraData *extra = actor->extraData;

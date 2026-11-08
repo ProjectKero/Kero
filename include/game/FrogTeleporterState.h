@@ -30,7 +30,7 @@ typedef struct FrogTeleporterState {
     u8 armed;         /* 0x01: set by whoever wants the frog taken; cleared every tick */
     u8 paused;        /* 0x02: nothing runs while it is set */
     u8 courseGroup;   /* 0x03: 0-3 by the current course's index, in bands of 4 from 12; picks the sounds */
-    u8 launched;      /* 0x04: the frog is held (pose 8) while it is set */
+    u8 launched;      /* 0x04: the frog is held (MOVEMENT_POSE_CARRIED) while it is set */
     struct Actor *owner; /* 0x08: SetFrogTeleporterTextures' owner, searched for a kind 0x15 child */
     Actor *follower;  /* 0x0C: the emitter trailing the frog's orbit, or NULL */
     s16 textures[4];  /* 0x10: scene texture ids from SetFrogTeleporterTextures */

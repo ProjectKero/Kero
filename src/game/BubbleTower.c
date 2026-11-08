@@ -40,7 +40,7 @@ f32 g_bubbleTowerParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f,
 
 static BOOL IsAboveRingTop(Vec *topPos, Actor *player);
 
-/* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
+/* Whether `actor` is a live actor in one of the airborne poses MOVEMENT_POSE_LAUNCH_LOCKED to MOVEMENT_POSE_HOP_OUT_RISE. */
 
 /**
  * @note Address: 0x80068DC0

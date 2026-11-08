@@ -71,7 +71,7 @@ SpriteFrameOffset g_flyKindUvOffsets[4] = {
 
 typedef struct { u32 a; u32 b; } U32Pair;
 
-/* Whether `frog`, the level's frog, comes within the fly's reach: in pose 6, without
+/* Whether `frog`, the level's frog, comes within the fly's reach: in MOVEMENT_POSE_RESTING, without
  * flag 0x80, no round ending (level flags 0x820), less than 5.0f below the
  * fly, and within 3.0f of it on the ground. The active item (activeItem, see
  * UseStockedItem) changes the reach: FlyDar (6) widens it 1.5 times, Fly-Bye
@@ -285,7 +285,7 @@ static inline s32 TickFlyEaten(Scene *scene, Actor *actor, FlyExtraData *extra) 
  * x from noise and its y from an easing curve. State 0 waits for the frog to
  * come within reach (FrogInFlyReach): the buzz for its kind starts, the fly
  * moves to 3.0f from the frog (lifted a little above any ground) and hovers
- * there, event 1 runs, the frog is held in pose 7 (GrabFrog)
+ * there, event 1 runs, the frog is held in MOVEMENT_POSE_GRABBED (GrabFrog)
  * and the state is 1. State 1 holds the frog 1.0f seconds, then makes it jump
  * to the fly with StartJumpToFly (state 4, settled); the frog eats it on
  * arrival (EatFly). State 2, set by EatFly, fades: after 0.5f seconds event 3
@@ -323,7 +323,7 @@ void TickFly(Scene *scene, Actor *actor) {
  * @note Size: 0x78
  *
  * The frog lost the fly it was jumping for (its movement event 8/0x1E, or
- * UpdateJumpToFlyMovementState leaving pose 0x1F without eating it): stops
+ * UpdateJumpToFlyMovementState leaving MOVEMENT_POSE_JUMP_TO_FLY without eating it): stops
  * the fly's buzz, puts it back where it was placed (FlyExtraData.home) and
  * sets it hovering again (settled and state cleared), so it can catch a frog
  * again.

@@ -507,7 +507,7 @@ void TickUfo(Scene *scene, Actor *actor) {
  * which points at the dome). The first touch rewinds the frog (snapshot 10)
  * and runs the UFO's UFO_EVENT_FIRST_TOUCH. After that, a frog that may land on it, while
  * the UFO is idle, blows it up: the alien plays UFO_ALIEN_ANIM_STAND_BAD, both parts are
- * hidden, the frog takes pose 8, the UFO's UFO_EVENT_BLOWN_UP runs, its sound emitter
+ * hidden, the frog takes MOVEMENT_POSE_CARRIED, the UFO's UFO_EVENT_BLOWN_UP runs, its sound emitter
  * and front effect are released and a sound plays. Returns whether it blew
  * up. For any other subtype the UFO is read from an unset local.
  */

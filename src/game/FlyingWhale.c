@@ -147,8 +147,8 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
  * @note Size: 0x3B8
  *
  * A state handler (returns 1 when the state is over) of a gadget that waits
- * for the level player. When the player is standing (pose 6), not in state
- * 0x80, no round is ending (level flags 0x820) and within
+ * for the level player. When the player is standing (MOVEMENT_POSE_RESTING), not
+ * MODEL_REWOUND, no round is ending (LEVEL_FLAGS_ROUND_ENDING) and within
  * g_flyingWhaleRingRadii[0] of the gadget on the ground, it is caught: held by
  * GrabFrog, its position noted, the owner actor turned to face
  * `lookAt` and put just past the player (by -6.927f along the way it faces,

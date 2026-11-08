@@ -243,7 +243,7 @@ static inline void HitTargetWebSide(TrampolineExtraData *targetExtra, s32 side, 
  * @note Size: 0x1C4
  *
  * A frog lands on a target web (code 0x13, Techtron): unless the level is locked or
- * the frog is rewound to a snapshot (MODEL_REWOUND), it is held on the web's nearest spoke (pose 8),
+ * the frog is rewound to a snapshot (MODEL_REWOUND), it is held on the web's nearest spoke (MOVEMENT_POSE_CARRIED),
  * and the web starts its press (state 1). Landing in the inner two thirds of
  * the web runs event 1 and SFX_SPIDER_WEB_CATCH_INNER, further out event 2 and
  * SFX_SPIDER_WEB_CATCH_OUTER. The course script answers event 2 by starting the

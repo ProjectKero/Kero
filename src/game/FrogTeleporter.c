@@ -404,8 +404,8 @@ static inline void TickFrogTeleporterCooldown(Scene *scene, Actor *actor, FrogTe
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
- * while armed (the frog's pose 7), start an effect emitter and take hold of
- * the frog (pose 8); settle the frog onto it and turn it tangent to its orbit;
+ * while armed (the frog's MOVEMENT_POSE_GRABBED), start an effect emitter and take hold of
+ * the frog (MOVEMENT_POSE_CARRIED); settle the frog onto it and turn it tangent to its orbit;
  * tilt forward with the frog on it until the frog is at its height; spiral
  * the frog in (TickFrogTeleporterSpiral); launch it
  * (LaunchFromFrogTeleporter); and a short cooldown that ends with its last
@@ -451,7 +451,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
  *
  * The Frog Teleporter's hit handler (DispatchActorHit; it reads only the target, so
  * OpHitFrogTeleporter calls it with no mover): arms the teleporter (TickFrogTeleporter takes the
- * frog once the frog is in pose 7) and puts the level's player into pose 7,
+ * frog once the frog is in MOVEMENT_POSE_GRABBED) and puts the level's player into MOVEMENT_POSE_GRABBED,
  * the frog landing on it. Returns the teleporter's armed flag, 1.
  */
 s32 HitFrogTeleporter(Actor *target, Actor *mover, Vec *moverPos) {

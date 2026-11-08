@@ -215,7 +215,7 @@ s32 StepActorTrailTasks(Scene *scene, Actor *actor) {
  * hole's cup. When it has an event (eventIndex >= 0) and the player's frog
  * (the world hub's player character in the hub) is inside it
  * (TestPointInsideConvexFaceRegion), and
- * the trigger isn't ACTOR_FLAG_TRIGGER_STANDING or the frog stands (pose 6),
+ * the trigger isn't ACTOR_FLAG_TRIGGER_STANDING or the frog stands (MOVEMENT_POSE_RESTING),
  * starts the trigger's event once (ACTOR_FLAG_TRIGGER_FIRED); otherwise
  * clears ACTOR_FLAG_TRIGGER_FIRED so it fires again on the next entry.
  */

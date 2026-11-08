@@ -128,7 +128,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_CEILING_ONLY 0x00000400 /* a collision node that only counts as a ceiling in FindSurfacesAboveAndBelow */
 #define ACTOR_FLAG_LIQUID 0x00000800 /* a liquid surface (water or lava) the frog swims in: FindSurfacesAboveAndBelow tracks it apart from the floor and ceiling, and DetachFlaggedSceneNodes keeps these nodes in their own list */
 #define ACTOR_FLAG_LAVA 0x00001000 /* a liquid that is lava: the frog bounces off it (lavaBounces) unless it is lava-proof or Insta-Ice is active */
-#define ACTOR_FLAG_TRIGGER_STANDING 0x00002000 /* an event trigger that fires only while the frog stands in it (pose 6),
+#define ACTOR_FLAG_TRIGGER_STANDING 0x00002000 /* an event trigger that fires only while the frog stands in it (MOVEMENT_POSE_RESTING),
                                                 * not as it passes through (CheckObjectTrigger) */
 #define ACTOR_FLAG_TRIGGER_FIRED 0x00004000 /* the trigger fired and waits for the frog to leave (CheckObjectTrigger) */
 #define ACTOR_FLAG_MARKER 0x00020000 /* casts a ground marker: queued for QueueActorMarkerNode once drawn */

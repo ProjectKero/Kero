@@ -165,7 +165,7 @@ static inline void TickSquareTargetReset(Scene *scene, Actor *actor, SquareTarge
  * @note Size: 0x300
  *
  * Tick of a square target (code 0x41). State 0 waits for the level player,
- * standing (frog state 6) and not in state 0x80, to be within its height
+ * standing (MOVEMENT_POSE_RESTING) and not MODEL_REWOUND, to be within its height
  * range and, in the target's own space, inside its box (`vecA` to `vecB` on
  * x and z): event 0 runs and the frog is held. State 1 waits for that event
  * to be over; with a bonus bubble it brings the bubble back under the frog

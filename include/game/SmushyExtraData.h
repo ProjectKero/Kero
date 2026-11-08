@@ -37,7 +37,7 @@ typedef enum SmushyEvent {
 typedef struct SmushyState {
     u8 phase;               /* 0x00: a SmushyPhase */
     u8 busy;                /* 0x01: nonzero freezes the machine */
-    u8 grabbed;             /* 0x02: nonzero holds the player in pose 8 */
+    u8 grabbed;             /* 0x02: nonzero holds the player in MOVEMENT_POSE_CARRIED */
     f32 timer;              /* 0x04: seconds left in the phase */
     u8 pad08[4];
     Actor *log;             /* 0x0C: the actor the sequence is logged on */

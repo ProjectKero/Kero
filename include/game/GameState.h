@@ -242,7 +242,7 @@ typedef struct PlayerKindPreset {
     u8 pad24;
     u8 bounces;      /* 0x25: landing bounces a shot gets (ModelExtraData.bounceLimit is this plus a random bit) */
     u8 abilityFlags; /* 0x26: 1 does what ITEM_SCUBA_FROG does for the events of subtype-0x42 actors
-                      * touched in pose 0x13; 2 does what ITEM_INSTA_ICE does on lava (flag 0x1000)
+                      * touched in MOVEMENT_POSE_SWIM; 2 does what ITEM_INSTA_ICE does on lava (flag 0x1000)
                       * ground: no lava bounce */
     /* 0x27: the frog's energy, a FrogEnergy: indexes the 8-entry
      * g_launchSpeedScales table, the portraits and the ring colours. 0 in the table;

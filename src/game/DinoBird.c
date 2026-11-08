@@ -269,7 +269,7 @@ static inline f32 GetCarrierSplineBParam(DinoBirdExtraData *ctx) {
  * @note Size: 0x5AC
  *
  * The Dino-Bird's catching state. It waits for the level player,
- * standing (pose 6) and not in state 0x80, with a rise of at least 0.03f
+ * standing (MOVEMENT_POSE_RESTING) and not MODEL_REWOUND, with a rise of at least 0.03f
  * in its field 0x10, to come within 4.0f (squared flat distance) of the
  * anchor actor: the player is then taken as the rider and its position becomes
  * the home position. On a catch the spline time is rewound to the first knot,
@@ -697,7 +697,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
     ctx->prevPos.z = ctx->carrier->pos.z;
 }
 
-/* Takes the level player as the rider if it is standing (pose 6), not in state 0x80 and
+/* Takes the level player as the rider if it is standing (MOVEMENT_POSE_RESTING), not MODEL_REWOUND and
  * rising enough, and close enough to the anchor: its position becomes the home position.
  * A player that is not there at all clears the rider; one that is there but not catchable
  * leaves it. */

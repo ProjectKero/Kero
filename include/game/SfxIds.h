@@ -148,7 +148,7 @@ enum SfxId {
     SFX_LAUNCHED_FROG_PERFECT = 0x147,         /* launched frog, perfect launch */
     SFX_GROUND_TOUCH = 0x148,                /* first touch of the ground; Wadsworth's is 0x149 */
     SFX_GROUND_TOUCH_WADSWORTH = 0x149,
-    SFX_LANDING_BOUNCE = 0x14A,              /* an accepted landing bounce; poses 9 and 10; Wadsworth's is 0x14B */
+    SFX_LANDING_BOUNCE = 0x14A,              /* an accepted landing bounce; MOVEMENT_POSE_LAUNCH_LOCKED and MOVEMENT_POSE_LAUNCH; Wadsworth's is 0x14B */
     SFX_LANDING_BOUNCE_WADSWORTH = 0x14B,
     SFX_TRACK_ENTER = 0x14C,
     SFX_LAVA_BOUNCE_EXTRA = 0x14D,           /* with SFX_LAVA_BOUNCE */

@@ -212,7 +212,7 @@ static inline void JitterHeading(ModelExtraData *obj, f32 range) {
 }
 
 /* Launches the actor off the ground on a short hop along its heading at
- * -60 degrees, faster the faster it was sliding, and takes pose 0xA.
+ * -60 degrees, faster the faster it was sliding, and takes MOVEMENT_POSE_LAUNCH.
  * Returns whether the hop finds a landing. */
 static inline BOOL HopOffGround(Actor *actor, ModelExtraData *obj) {
     f32 speed = ComputeDistance3D(&obj->moveVelocity.x) / 6.0f;
@@ -255,7 +255,7 @@ static inline Actor *SweepProbeAt(Actor *actor, ModelExtraData *obj, Vec *pos) {
     return NULL;
 }
 
-/* Whether the actor is in pose 7 or 8, the poses after which a movement state
+/* Whether the actor is in MOVEMENT_POSE_GRABBED or MOVEMENT_POSE_CARRIED, the poses after which a movement state
  * stops once its probe sweep hit something. */
 static inline BOOL IsStoppedPose(ModelExtraData *obj) {
     u8 pose = obj->pose;
@@ -268,7 +268,7 @@ static inline BOOL IsStoppedPose(ModelExtraData *obj) {
 }
 
 /* Makes the wall node `wall` the support node, pushes the actor back out of
- * it and takes pose 0x17. */
+ * it and takes MOVEMENT_POSE_WALL_SPLAT. */
 static inline void StopAgainstWall(Actor *actor, ModelExtraData *obj, Actor *wall) {
     Vec start;
     Vec end;
@@ -285,8 +285,8 @@ static inline void StopAgainstWall(Actor *actor, ModelExtraData *obj, Actor *wal
 
 /* The shared end of the trajectory movement states: sweeps the probe box to
  * the actor's position, and when it hits a wall node (and the hit did not
- * put the actor in pose 7 or 8) makes that node the support node, pushes the
- * actor back out of it and takes pose 0x17. */
+ * put the actor in MOVEMENT_POSE_GRABBED or MOVEMENT_POSE_CARRIED) makes that node the support node, pushes the
+ * actor back out of it and takes MOVEMENT_POSE_WALL_SPLAT. */
 static inline void ProbeForWall(Actor *actor, ModelExtraData *obj) {
     Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
 
@@ -1159,7 +1159,7 @@ void UpdateLavaBounceMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
             actor->pos = *node;
 
             if (atEnd) {
-                /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
+                /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, MOVEMENT_POSE_LAND_PROBED);
                  * earlier ones play the bounce sounds, start the smoke puffs and
                  * steer along the stick. Without a stick direction (and always after
                  * the fifth) the bounce turns a random amount; then the frog hops off
@@ -1289,7 +1289,7 @@ static inline s32 ProbeDownOnto(Actor *node, Actor *actor, ModelExtraData *obj, 
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
  *
- * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
+ * Movement state of a frog jumping to a fly (MOVEMENT_POSE_JUMP_TO_FLY, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
  * on animIndex (+0xBC):
  * - FROG_ANIM_STAND: the crouch. Plays the anim until poseParam reaches crouchDuration (0.7f), then
@@ -1300,13 +1300,13 @@ static inline s32 ProbeDownOnto(Actor *node, Actor *actor, ModelExtraData *obj, 
  *   testing what it passes (FindNodeHitBySweep/DispatchActorHit); reaching
  *   the fly, or dropping below where it started with a fly still targeted,
  *   eats it: SFX_EAT_FLY, EatFly, one more fly in the save slot's +0x8E count
- *   (Bottle Cap #19, "Fly", at 50), and the frog falls on (pose 0xC rising,
- *   0xD falling). Missing it, it searches the path ahead for something to
+ *   (Bottle Cap #19, "Fly", at 50), and the frog falls on (MOVEMENT_POSE_FLY_RISING, then
+ *   MOVEMENT_POSE_FLY_FALLING). Missing it, it searches the path ahead for something to
  *   land on (TestPointVsActor/TestVerticalProbeVsActor) and re-levels.
  * - default: advances the anim and, from animTime 0xD8, moves the frog
  *   8 path points a frame along the sweep, turning it to face its motion.
  *
- * Leaving pose 0x1F without having eaten the fly releases it (ReleaseFly).
+ * Leaving MOVEMENT_POSE_JUMP_TO_FLY without having eaten the fly releases it (ReleaseFly).
  */
 void UpdateJumpToFlyMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Actor *cachedHit = obj->supportNode;
@@ -2350,7 +2350,7 @@ void UpdateSplashDownMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
                         band2 = FindLiquidSurface(&hitProbe);
 
                         if (band2 != 0 && (hitProbe.liquidNode->flags & ACTOR_FLAG_LAVA)) {
-                            /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
+                            /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, MOVEMENT_POSE_LAND_PROBED);
                              * earlier ones play the bounce sounds, start the smoke puffs and
                              * steer along the stick. Without a stick direction (and always after
                              * the fifth) the bounce turns a random amount; then the frog hops off
@@ -2515,7 +2515,7 @@ void UpdateLavaDropMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         bound = LiquidSurfaceAt(&probe, &actor->pos);
 
         if (bound > actor->pos.y + actor->extentMin.y) {
-            /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
+            /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, MOVEMENT_POSE_LAND_PROBED);
              * earlier ones play the bounce sounds, start the smoke puffs and
              * steer along the stick. Without a stick direction (and always after
              * the fifth) the bounce turns a random amount; then the frog hops off
@@ -2951,7 +2951,7 @@ void UpdateRestingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
 
 /* Lands the actor on `found` when the vertical probe from path point `pathPoint`
  * (plus the probe offset) hits it: `found` becomes the support node, the
- * contact is cleared, the actor stands upright and takes pose 0xE. */
+ * contact is cleared, the actor stands upright and takes MOVEMENT_POSE_LAND_PROBED. */
 static inline void LandIfProbeHits(Actor *actor, ModelExtraData *obj, Actor *found, Vec *pathPoint) {
     Vec out;
     Vec point;
@@ -3090,7 +3090,7 @@ s32 EnterLiquid(Actor *actor, ModelExtraData *obj, f32 dt) {
 
         if ((probe.liquidNode->flags & ACTOR_FLAG_LAVA) && !(obj->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF)) {
             if (GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE) {
-                /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
+                /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, MOVEMENT_POSE_LAND_PROBED);
                  * earlier ones play the bounce sounds, start the smoke puffs and
                  * steer along the stick. Without a stick direction (and always after
                  * the fifth) the bounce turns a random amount; then the frog hops off
@@ -3162,14 +3162,14 @@ steered:
  * course mode 3 starts the splat camera. Once the animation has ended
  * (0x80000000) it copies the active view's camera into view 0 (mode 3),
  * seats the actor on the ground and ends: with no ground, or ground marked
- * 0x8000, it plays SFX_RIBBETOPIA_NO_GROUND_LAND once and takes pose 6, otherwise it abandons
+ * 0x8000, it plays SFX_RIBBETOPIA_NO_GROUND_LAND once and takes MOVEMENT_POSE_RESTING, otherwise it abandons
  * ground movement.
  *
  * While none of flags 0x1A are set it follows the sweep path: the next path
  * point is pushed out of the floor while the path runs, and at its end the
  * splat is announced (sound, count, rumble). With a support node the probe
  * box is swept to the point, and a hit announces the splat and pushes the
- * point back out of the support node. Poses 7 and 8 end the state after a
+ * point back out of the support node. MOVEMENT_POSE_GRABBED and MOVEMENT_POSE_CARRIED end the state after a
  * sweep.
  *
  * Below frame 0x425 it moves along the root motion and sweeps the probe box.

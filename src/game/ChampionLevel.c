@@ -1522,7 +1522,7 @@ static inline void UpdateTargetDistance(LevelData *level, Vec *pos) {
  * flight (6) follows the frog, counting a landing on the target with
  * AddPlayerSlotCounterDelta, or fades in the HUD and turns the camera
  * toward the frog's heading; the other poses start the matching camera
- * shots, and poses 0 and 4 end the throw (LEVEL_PHASE_NEXT_TURN). Otherwise it
+ * shots, and MOVEMENT_POSE_IDLE and MOVEMENT_POSE_RESTED end the throw (LEVEL_PHASE_NEXT_TURN). Otherwise it
  * stays (LEVEL_PHASE_STAY).
  */
 s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
