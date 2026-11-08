@@ -744,10 +744,9 @@ void DrawBillboardNumber(BillboardNumber *number) {
  * Draws `value` (a sign and two digits below 100, else a sign and three) as
  * glyph quads from the level's positive number texture, faded by `alpha`
  * (clamped to 0 to 1 and fed to the texture stage's constant colour). With
- * `small` it uses the rows at 0.7 scale. A negative value under 100 takes its
- * sign from glyph 21, which is past the 12 glyphs of the table (it reads
- * the small position rows there), so only non-negative values are ever drawn
- * that way.
+ * `small` it uses the rows at 0.7 scale. A negative value would take its
+ * sign from glyph 21 and its digits from negative glyph indices, all outside
+ * the 12-glyph table, so only non-negative values are ever drawn this way.
  */
 void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
     UvRect *rects[4];

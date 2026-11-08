@@ -31,11 +31,12 @@
 
 typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
 
-/* Indexed by Actor::type (0-12; the table is only sized for that range -
- * ACTOR_TYPE_SOUND_EMITTER reaches the same dispatch path in TickCollisionTreeSiblings'
- * switch and reads 1 past the table's end). NULL slots mean "no callback
- * for this type". TickPositionedSoundEmitter returns nothing, hence its
- * cast; the others return 0 and the dispatcher ignores the result. */
+/* Indexed by Actor::type - 1, so it covers types 1 to 13 (ACTOR_TYPE_NONE
+ * never dispatches). TickCollisionTreeSiblings' switch sends any type above
+ * ACTOR_TYPE_SOUND_EMITTER to the dispatch too, which would read past the
+ * table, but no actor has such a type. NULL slots mean "no callback for this
+ * type". TickPositionedSoundEmitter returns nothing, hence its cast; the
+ * others return 0 and the dispatcher ignores the result. */
 ActorTypeCallback g_actorTypeCallbacks[13] = {
     NULL,
     TickBranchActor,
@@ -280,7 +281,8 @@ s32 TickShapeActor(Scene *scene, Actor *actor) {
  * that bit afterward.
  *
  * The switch on `type` picks where each node enters that sequence; a
- * `type > 0xD` node enters at the subtype check.
+ * `type > 0xD` node enters at the subtype check and would index past the
+ * table, but no actor type goes above ACTOR_TYPE_SOUND_EMITTER.
  *
  * Flag 0x200 has no name yet: a node with it skips its update callback.
  */
