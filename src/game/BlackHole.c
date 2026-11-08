@@ -365,9 +365,8 @@ static inline void TickBlackHoleReset(Scene *scene, Actor *actor, BlackHoleExtra
     logs = &g_pairedTimedEventLogs;
     log = &logs->log0;
     for (i = 0; i < logs->counts[0]; i++) {
-        AppendAnimationFrame(ctx->logA, log->idsA[0]->shapeIndex, log->times[0], 0);
-        AppendAnimationFrame(ctx->logB, log->idsB[0]->shapeIndex, log->times[0], 0);
-        log = (PairedTimedEventLog *) ((u8 *) log + 4);
+        AppendAnimationFrame(ctx->logA, log->idsA[i]->shapeIndex, log->times[i], 0);
+        AppendAnimationFrame(ctx->logB, log->idsB[i]->shapeIndex, log->times[i], 0);
     }
     SetAnimationFramesRepeats(ctx->logA, -1);
     SetAnimationFramesRepeats(ctx->logB, -1);
