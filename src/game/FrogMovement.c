@@ -4129,7 +4129,7 @@ static inline void TallyDistanceMoved(Actor *actor, ModelExtraData *extra) {
  * TUBE_POSE_SECOND). From GRABBED on, the distance moved is tallied. For the
  * active player's frog it snaps to the item icon, counts frames out of bounds
  * on courses 0x14 to 0x17, loses the shot when it falls 5 units below the
- * course (LEVEL_FLAG_SHOT_LOST, the camera set to status 4) and pushes a
+ * course (LEVEL_FLAG_SHOT_LOST, the camera set to SCENE_VIEW_CHASE_TARGET) and pushes a
  * rewind snapshot. The skid/conveyor sound loop is released once the frog
  * leaves those poses.
  */

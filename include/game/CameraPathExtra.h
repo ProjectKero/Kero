@@ -6,7 +6,7 @@
 
 struct Actor;
 
-/* The extra data of the actor a path camera (SceneView status 6) follows
+/* The extra data of the actor a path camera (SCENE_VIEW_PATH_FOLLOW) follows
  * along: a looping Catmull-Rom path through `points`, with the time each
  * segment ends at in `keyTimes`. Only the fields the camera reads are named. */
 typedef struct CameraPathExtra {

@@ -2202,8 +2202,8 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
     } else {
         PlaceAimTurnChildActors(player, actor, NULL);
     }
-    /* Keep the camera's goal on the aim line: the eye goal in status 1
-     * (flagging the view), the arc-chase point in status 3 (keeping its
+    /* Keep the camera's goal on the aim line: the eye goal in SCENE_VIEW_ORBIT_FOLLOW
+     * (flagging the view), the arc-chase point in SCENE_VIEW_SPRING_FOLLOW (keeping its
      * height). */
     switch (view->status) {
     case 3:
@@ -3725,9 +3725,9 @@ void CountFrogOutOfBoundsFrame(void) {
  * which becomes the facing of the active player's frog; the rest of its basis
  * is rebuilt from that (side = up x facing, up = facing x side). Its aim marker
  * parts are put back in place (the marker too unless the aim target is locked,
- * flag 1). The view then follows: in view status 1 the eye goal is put on the
+ * flag 1). The view then follows: in SCENE_VIEW_ORBIT_FOLLOW the eye goal is put on the
  * line behind the frog at the eye's current distance and the view is flagged
- * 2; in status 3 the arc-chase eye point is kept on that line likewise, with
+ * 2; in SCENE_VIEW_SPRING_FOLLOW the arc-chase eye point is kept on that line likewise, with
  * its height left alone. Other statuses are left as they are.
  */
 void PointAimAt(Vec *target) {

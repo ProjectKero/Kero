@@ -102,7 +102,7 @@ typedef struct SceneView {
     struct Actor *followTarget; /* +0x300 */
     Vec lookTarget;          /* +0x304: where the camera points */
     Vec lookTargetStart;     /* +0x310: lookTarget when the follow began */
-    Vec lookGoal;            /* +0x31C: status 3 eases lookTarget toward this */
+    Vec lookGoal;            /* +0x31C: SCENE_VIEW_SPRING_FOLLOW eases lookTarget toward this */
     Vec eyeGoal;             /* +0x328: where the eye is headed; the aim-input steps put it
                               * on the aim line, at its current distance and height */
     /* The orbit/follow camera's tuning (ResetSceneViewOrbit sets defaults): */
@@ -121,16 +121,16 @@ typedef struct SceneView {
         union {
             struct {
                 union {
-                    Vec eyeStart;    /* +0x35C: status 14 (a transition) blends from this eye */
-                    Vec sideAxis;    /* status 10 makes the camera's up vector perpendicular to it */
+                    Vec eyeStart;    /* +0x35C: SCENE_VIEW_TRANSITION blends from this eye */
+                    Vec sideAxis;    /* SCENE_VIEW_SIDE_LOOK makes the camera's up vector perpendicular to it */
                 };
                 u8 pad368[8];
                 union {
                     Quaternion startRot; /* +0x370: and from this orientation */
-                    f32 sideDistance;    /* status 7 puts the eye this far along sideAxis */
+                    f32 sideDistance;    /* SCENE_VIEW_FACING_UP puts the eye this far along sideAxis */
                 };
             };
-            struct {                 /* status 3, the chase of a thrown arc (StartArcChaseCamera) */
+            struct {                 /* SCENE_VIEW_SPRING_FOLLOW, the chase of a thrown arc (StartArcChaseCamera) */
                 Vec arcDir;          /* +0x35C: the arc's launch heading */
                 f32 arcApexTime;     /* +0x368: seconds from launch to the arc's apex */
                 f32 arcRise;         /* +0x36C */
@@ -141,7 +141,7 @@ typedef struct SceneView {
                 u8 pad35CShot[0x20];
                 u8 shot;             /* +0x37C: which shot was started, 0 to 7 */
             };
-            struct {                 /* status 12, a camera shake (StartSceneViewShake) */
+            struct {                 /* SCENE_VIEW_SHAKE, a camera shake (StartSceneViewShake) */
                 u8 shakeTag;         /* +0x35C: set from the script; UpdateSceneViewShake ignores it */
                 u8 pad35D[7];
                 f32 shakeRightAmp;   /* +0x364: how far it swings along the camera's right axis */
@@ -154,7 +154,7 @@ typedef struct SceneView {
         f32 transitionTime;      /* +0x390: seconds into the transition */
         f32 transitionDuration;  /* +0x394 */
     };
-    struct {                 /* status 18, a two-actor framing camera */
+    struct {                 /* SCENE_VIEW_DUEL, a two-actor framing camera */
         struct Actor *partner;   /* +0x350: the second actor it keeps in frame */
         union {
             struct {
@@ -167,7 +167,7 @@ typedef struct SceneView {
                 u8 pad38C;
                 u8 duelOrbit;            /* +0x38D: nonzero re-places the eye on that orbit */
             };
-            struct {                 /* status 15, a timed blend between two eyes */
+            struct {                 /* SCENE_VIEW_BLEND_ORBIT, a timed blend between two eyes */
                 f32 blendTime;       /* +0x354: seconds into the blend */
                 f32 blendDuration;   /* +0x358 */
                 Vec blendFrom;       /* +0x35C: the point the blend ends at */

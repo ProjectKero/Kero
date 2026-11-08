@@ -33,31 +33,31 @@ void SetSceneViewFollowTarget(struct SceneView *actor, void *srcVec, f32 f1, f32
 void StepSceneViewFrames(SceneView *view, s32 frames);
 void UpdateSceneViews(Scene *scene);
 
-/* Camera mode 14: blends the view's eye and orientation from where it started
+/* SCENE_VIEW_TRANSITION: blends the view's eye and orientation from where it started
  * to where it is going over the transition's duration, then goes back to
- * status 0. */
+ * SCENE_VIEW_IDLE. */
 void UpdateSceneViewTransition(SceneView *view, f32 dt);
 
-/* Camera mode 10: looks at the followed actor plus the offset, with an up
+/* SCENE_VIEW_SIDE_LOOK: looks at the followed actor plus the offset, with an up
  * vector perpendicular to both the line of sight and `sideAxis`. */
 void UpdateSceneViewSideLook(SceneView *view, f32 dt);
 
 void UpdateSceneViewLookAtTarget(SceneView *view, f32 dt);
 
-/* Camera mode 8: the eye sits off the followed actor along `sideAxis`,
+/* SCENE_VIEW_SIDE_ORBIT: the eye sits off the followed actor along `sideAxis`,
  * turned into the actor's heading, looking at the actor. */
 void UpdateSceneViewSideOrbit(SceneView *view, f32 dt);
 
-/* Camera mode 7: eye offset from the followed actor along `sideAxis`,
+/* SCENE_VIEW_FACING_UP: eye offset from the followed actor along `sideAxis`,
  * looking at the actor with a horizontal up vector. */
 void UpdateSceneViewFacingUp(SceneView *view, f32 dt);
 
 void UpdateFollowSceneViewCamera(SceneView *view, f32 dt);
 
-/* Camera mode 4: the look target eases toward the followed actor. */
+/* SCENE_VIEW_CHASE_TARGET: the look target eases toward the followed actor. */
 void UpdateSceneViewChaseTarget(SceneView *view, f32 dt);
 
-/* Camera mode 3: the eye is pulled toward the follow distance from eyeGoal
+/* SCENE_VIEW_SPRING_FOLLOW: the eye is pulled toward the follow distance from eyeGoal
  * as on a damped spring, and pushed out of the level geometry. */
 void UpdateSceneViewSpringFollow(SceneView *view, f32 dt);
 
