@@ -58,6 +58,23 @@ endif ()
 add_compile_definitions(AURORA_GXCOLOR_WORD_ORDER)
 add_subdirectory("${AURORA_DIR}" aurora)
 
+# Aurora and the libraries it pulls in are other people's code: don't show
+# their warnings, so the build's own stand out.
+function(kero_quiet_targets dir)
+  get_property(_targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)
+  foreach(_target IN LISTS _targets)
+    get_target_property(_type ${_target} TYPE)
+    if (_type MATCHES "^(STATIC_LIBRARY|OBJECT_LIBRARY|SHARED_LIBRARY|MODULE_LIBRARY|EXECUTABLE)$")
+      target_compile_options(${_target} PRIVATE -w)
+    endif ()
+  endforeach()
+  get_property(_subdirs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)
+  foreach(_subdir IN LISTS _subdirs)
+    kero_quiet_targets("${_subdir}")
+  endforeach()
+endfunction()
+kero_quiet_targets("${AURORA_DIR}")
+
 option(KERO_SAFE_HEAP "Check every wasm memory access (slow; turns out-of-bounds accesses into stack traces)" OFF)
 
 if (EMSCRIPTEN)
@@ -73,14 +90,6 @@ if (EMSCRIPTEN)
   if (KERO_SAFE_HEAP)
     list(APPEND KERO_WEB_LINK_OPTIONS -sSAFE_HEAP=2)
   endif ()
-endif ()
-
-# Aurora's minimal sample, used to bring up the web renderer.
-add_executable(aurora_simple "${AURORA_DIR}/examples/simple.c")
-target_link_libraries(aurora_simple PRIVATE aurora::core aurora::gx aurora::main aurora::vi)
-if (EMSCRIPTEN)
-  set_target_properties(aurora_simple PROPERTIES SUFFIX ".html")
-  target_link_options(aurora_simple PRIVATE ${KERO_WEB_LINK_OPTIONS})
 endif ()
 
 # ---------------------------------------------------------------------------
@@ -117,7 +126,8 @@ set_source_files_properties("${KERO_ROOT}/src/game/main.c" PROPERTIES COMPILE_DE
 
 if (EMSCRIPTEN)
   set_target_properties(kero PROPERTIES SUFFIX ".html")
-  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog,--wrap=GXSetProjection,--wrap=GXSetViewport,--wrap=GXSetViewportJitter,--wrap=GXSetScissor" "SHELL:-Wl,--undefined=OSReport")
+  # Debug info is wanted (source-level stacks), so binaryen optimizing less is expected.
+  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} -Wno-limited-postlink-optimizations "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog,--wrap=GXSetProjection,--wrap=GXSetViewport,--wrap=GXSetViewportJitter,--wrap=GXSetScissor" "SHELL:-Wl,--undefined=OSReport")
   # Memory cards are kept in IndexedDB (src/port_card.c, web/save.js).
   target_link_options(kero PRIVATE -lidbfs.js
     "SHELL:-Wl,--wrap=CARDWrite,--wrap=CARDCreate,--wrap=CARDFastDelete,--wrap=CARDRename,--wrap=CARDFormat,--wrap=CARDSetStatus")
