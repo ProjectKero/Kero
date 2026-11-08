@@ -43,14 +43,14 @@ LIBRARIES = [
 ]
 
 
-def run(*args, cwd=None, check=True, quiet=False, env=None):
+def run(*args, cwd=None, check=True, quiet=False, env=None, input=None):
     out = subprocess.DEVNULL if quiet else None
-    return subprocess.run([str(a) for a in args], cwd=cwd, check=check, stdout=out, stderr=out, env=env)
+    return subprocess.run([str(a) for a in args], cwd=cwd, check=check, stdout=out, stderr=out, env=env, input=input)
 
 
-def git(repo, *args, check=True, quiet=False):
+def git(repo, *args, check=True, quiet=False, input=None):
     # Patches apply byte for byte, so never let git convert line endings.
-    return run("git", "-c", "core.autocrlf=false", "-C", repo, *args, check=check, quiet=quiet)
+    return run("git", "-c", "core.autocrlf=false", "-C", repo, *args, check=check, quiet=quiet, input=input)
 
 
 def fetch_library(repo, ref, name):
@@ -74,13 +74,21 @@ def apply_patch(name, patch):
     older version of the patch is reset first; changes of your own there are
     lost."""
     path = THIRD_PARTY / name
-    patch = PATCHES / patch
-    if git(path, "apply", "--reverse", "--check", patch, check=False, quiet=True).returncode == 0:
+    # A Windows checkout may have given the patch CRLF line endings.
+    diff = (PATCHES / patch).read_bytes().replace(b"\r\n", b"\n")
+    if git(path, "apply", "--reverse", "--check", "-", check=False, quiet=True, input=diff).returncode == 0:
         return
-    print(f"Applying {patch.name}")
+    print(f"Applying {patch}")
     git(path, "reset", "-q", "--hard")
     git(path, "clean", "-qfdx")
-    git(path, "apply", "--intent-to-add", patch)
+    git(path, "apply", "-", input=diff)
+    # Mark the files the patch adds, so that `git diff` there shows the whole
+    # patch. (git apply --intent-to-add would do this, but empties the index
+    # in some git versions.)
+    lines = diff.decode().splitlines()
+    added = [lines[i + 1][len("+++ b/"):] for i, line in enumerate(lines[:-1]) if line == "--- /dev/null"]
+    if added:
+        git(path, "add", "--intent-to-add", *added)
 
 
 def fetch_libraries():
