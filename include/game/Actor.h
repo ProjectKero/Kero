@@ -131,7 +131,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_TRIGGER_STANDING 0x00002000 /* an event trigger that fires only while the frog stands in it (MOVEMENT_POSE_RESTING),
                                                 * not as it passes through (CheckObjectTrigger) */
 #define ACTOR_FLAG_TRIGGER_FIRED 0x00004000 /* the trigger fired and waits for the frog to leave (CheckObjectTrigger) */
-#define ACTOR_FLAG_MARKER 0x00020000 /* casts a ground marker: queued for QueueActorMarkerNode once drawn */
+#define ACTOR_FLAG_SHADOW 0x00020000 /* casts a blob shadow: queued for QueueActorShadow once drawn */
 #define ACTOR_FLAG_DEFER_DRAW 0x00040000 /* particle node drawn late (DeferNode) instead of queued at once */
 #define ACTOR_FLAG_FLICKER 0x00080000 /* a billboard number that flickers and draws its sparkle slot (BillboardNumberActor) */
 #define ACTOR_FLAG_DYNAMIC 0x00100000 /* set when an actor is spawned or shown at run time; MergeAabbTreeRecursive

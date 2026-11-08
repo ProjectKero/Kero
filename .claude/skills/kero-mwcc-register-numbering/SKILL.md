@@ -228,7 +228,7 @@ Lowest to highest:
   numbers below the call sites in the body and changes nothing above them.
   Dead `@` objects (propagated inline parameters and locals) take a colour
   without neighbours, so adding or removing them shifts the live numbers
-  with the graph unchanged. DrawActorMarkerGeometry: SendMarkerFace typed
+  with the graph unchanged. DrawActorShadow: SendProjectedDecalFace typed
   as `ClipVertex *` in and out (no `(ClipVertex *) cursor` argument inside
   it) drops one dead object per expansion, moving the triangle site's
   cursor copy from `%r62` (next instruction `ps_sub %f62`) to `%r60`

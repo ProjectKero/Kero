@@ -1,5 +1,5 @@
-#ifndef GAME_MARKERVERTEX_H
-#define GAME_MARKERVERTEX_H
+#ifndef GAME_PROJECTEDDECAL_H
+#define GAME_PROJECTEDDECAL_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
@@ -12,9 +12,9 @@
 /* Sends one clipped course mesh vertex of a ground decal (vertex format 7):
  * position, normal, and as its texture coordinate the offset from `center`
  * along `side` and `across`, mapped from [-scale, scale] to [1, 0] (`step`
- * is 0.5 / scale). Used by DrawActorMarkerGeometry and
- * DrawChampionTrailMarkerDecal, and per face by SendMarkerFace. */
-static inline void SendMarkerVertex(ClipVertex *v, Vec *center, Vec *side, Vec *across, f32 step) {
+ * is 0.5 / scale). Used by DrawActorShadow and
+ * DrawChampionTrailMarkerDecal, and per face by SendProjectedDecalFace. */
+static inline void SendProjectedDecalVertex(ClipVertex *v, Vec *center, Vec *side, Vec *across, f32 step) {
     Vec rel;
     f32 s;
     f32 t;
@@ -28,13 +28,13 @@ static inline void SendMarkerVertex(ClipVertex *v, Vec *center, Vec *side, Vec *
 }
 
 /* Sends one `count`-vertex face of ClipVertex records as a `prim`
- * primitive with SendMarkerVertex; returns the record after the face. */
-static inline ClipVertex *SendMarkerFace(ClipVertex *v, GXPrimitive prim, s32 count, Vec *center, Vec *side, Vec *across, f32 step) {
+ * primitive with SendProjectedDecalVertex; returns the record after the face. */
+static inline ClipVertex *SendProjectedDecalFace(ClipVertex *v, GXPrimitive prim, s32 count, Vec *center, Vec *side, Vec *across, f32 step) {
     s32 j;
 
     GXBegin(prim, GX_VTXFMT7, count);
     for (j = 0; j < count; j++) {
-        SendMarkerVertex(v, center, side, across, step);
+        SendProjectedDecalVertex(v, center, side, across, step);
         v++;
     }
     GXEnd();

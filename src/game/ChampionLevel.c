@@ -2821,7 +2821,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, "capapult")) != NULL) {
         actor = GetCatapult(rec);
         actor->pos = level->startPos;
-        actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | ACTOR_FLAG_HIDDEN;
+        actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_SHADOW) | ACTOR_FLAG_HIDDEN;
         actor->subtype = MODEL_MODE_WALKER_POSE;
         ((ModelExtraData *) actor->extraData)->scale = 0.2f;
         ((ModelExtraData *) actor->extraData)->modelKind = entry->catapultKind;
@@ -2868,7 +2868,7 @@ Actor *SpawnAttachedGimmickModels(PlayerState *player, s32 kind) {
     if (actor != NULL) {
         actor->pos = player->parts[0]->pos;
         actor->flags |= player->parts[0]->flags;
-        actor->flags &= ~ACTOR_FLAG_MARKER;
+        actor->flags &= ~ACTOR_FLAG_SHADOW;
         actor->subtype = MODEL_MODE_WALKER_PART;
         extra = actor->extraData;
         ((ModelExtraData *) extra)->scale = ((ModelExtraData *) player->parts[0]->extraData)->scale;

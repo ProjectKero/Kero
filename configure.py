@@ -922,7 +922,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/ParticleBlades.c"),
             Object(Matching, "game/Scene.c"),
-            Object(Matching, "game/ActorMarkerQueue.c"),
+            Object(Matching, "game/ActorShadowQueue.c"),
             Object(Matching, "game/ModelKeyLookup.c"),
             Object(Matching, "game/ModelKeyTable.c"),
             Object(Matching, "game/SweepCollision.c"),

@@ -1157,8 +1157,8 @@ s32 PushSphereOutOfCourseMeshNode(CourseMeshNode *node, SphereSweep *query) {
     return result;
 }
 
-/* The five clip planes of a marker decal (x, y, z normal and distance, filled in per decal). */
-f32 g_markerDecalCorners[20] = {
+/* The five clip planes of a course decal (x, y, z normal and distance, filled in per decal). */
+f32 g_courseDecalPlanes[20] = {
     0.0f, 0.0f, -1.0f, 0.0f,
     -1.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 1.0f, 0.0f,
@@ -1175,11 +1175,11 @@ f32 g_markerDecalCorners[20] = {
  * `shapeIndex` in the root's shapeTable, and the shape's first primitive's
  * textureId seeds the new decal's textureId. Allocates an
  * IndexedElementArray via CreateIndexedElementArray(4, 0x200, 0x100) -
- * same allocator/args as FlushActorMarkerQueue's own
- * `trail` local - into the decal's `vertices`.
+ * same allocator/args as FlushActorShadowQueue uses for the shadow
+ * faces - into the decal's `vertices`.
  *
  * If that allocation succeeds, fills in the decal's 5 clip planes in
- * the shared `g_markerDecalCorners` buffer: for each fixed plane normal
+ * the shared `g_courseDecalPlanes` buffer: for each fixed plane normal
  * (four sides and the floor), dots the normal against the actor's `pos`
  * and stores `radius - dot` as the plane's distance. Hands that buffer to SetGqr6AndCullCourseMesh (4 arguments) along
  * with the slot's own vertex-record list
@@ -1187,8 +1187,8 @@ f32 g_markerDecalCorners[20] = {
  *
  * If that produced any vertex-record words (`vertices->count > 0`), commits
  * the new decal: caches the actor's position, a back-pointer to it and
- * `radius` (as `radius`), marks the actor's flags bit 0x40 (a "marker already spawned" latch,
- * plausibly), increments the slot count, and returns 1. Otherwise frees
+ * `radius` (as `radius`), hides the actor (ACTOR_FLAG_HIDDEN), since
+ * the decal now stands in for it, increments the slot count, and returns 1. Otherwise frees
  * the just-allocated (but empty) list via FreeIndexedElementArray
  * and returns 0 (also the return value whenever the slot array is
  * already full).
@@ -1212,7 +1212,7 @@ s32 ProjectActorDecal(CourseMesh *mesh, Actor *actor, f32 radius) {
             f32 dot0, dot1, dot2, dot3, dot4;
 
             {
-                register f32 *corners = g_markerDecalCorners;
+                register f32 *corners = g_courseDecalPlanes;
                 register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
                 register f32 *pQuery = (f32 *) actor;
 #ifdef __MWERKS__ // clang-format off
@@ -1259,13 +1259,13 @@ s32 ProjectActorDecal(CourseMesh *mesh, Actor *actor, f32 radius) {
                 dot4 = ps_11;
             }
 
-            g_markerDecalCorners[3] = radius - dot0;
-            g_markerDecalCorners[7] = radius - dot1;
-            g_markerDecalCorners[11] = radius - dot2;
-            g_markerDecalCorners[15] = radius - dot3;
-            g_markerDecalCorners[19] = radius - dot4;
+            g_courseDecalPlanes[3] = radius - dot0;
+            g_courseDecalPlanes[7] = radius - dot1;
+            g_courseDecalPlanes[11] = radius - dot2;
+            g_courseDecalPlanes[15] = radius - dot3;
+            g_courseDecalPlanes[19] = radius - dot4;
 
-            SetGqr6AndCullCourseMesh(mesh, 5, (Plane *) g_markerDecalCorners, ctx->vertices);
+            SetGqr6AndCullCourseMesh(mesh, 5, (Plane *) g_courseDecalPlanes, ctx->vertices);
 
             if ((s32) ctx->vertices->count > 0) {
                 SealIndexedElementArray(ctx->vertices, TRUE);

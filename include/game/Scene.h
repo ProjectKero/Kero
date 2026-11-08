@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/ModelKeyTable.h"
 #include "game/TexBindingCache.h"
-#include "game/ActorMarkerQueue.h"
+#include "game/ActorShadowQueue.h"
 #include <dolphin/mtx.h>
 #include "game/KeroVM.h"
 #include "game/AlignedMtx44.h"
@@ -308,7 +308,7 @@ typedef struct Scene {
      * ResetScene. Looked up via LookupModelKeyRecordFast/
      * LookupModelKeyRecordSlow/InsertModelKeyRecordFast/InsertModelKeyRecordSlow in AllocActorFromKey. */
     ModelKeyTable *modelKeyTable;
-    ActorMarkerQueue *markerQueue;   /* +0x64 */
+    ActorShadowQueue *shadowQueue;   /* +0x64 */
     /* +0x68 / +0x6C: both lazily-allocated pointers, freed via
      * Z_Free (each only if non-NULL, then nulled) by
      * ResetScene's own teardown step 4. No allocation
