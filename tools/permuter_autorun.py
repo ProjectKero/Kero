@@ -1,4 +1,4 @@
-# Start with handoffs/autorun/README.md (how to run this) and the
+# Start with the usage below (how to run this) and the
 # kero-permuter-workflow skill (the rules). Do not re-derive them from the code.
 """Run the permuter over a queue of functions, unattended, and land what is safe.
 
