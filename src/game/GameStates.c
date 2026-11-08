@@ -298,7 +298,7 @@ void MainLoop(void) {
  * the screen fade (AdvanceScreenFadeOverlay/g_screenFadeOverlay) for stages
  * 2 and 10, the language-select menu (UpdateLanguageSelectMenu) for stage
  * 3. Stage 3 only runs on the very first boot: it is the one-time language
- * menu right after the boot splash, outside the g_gameStates machine. The
+ * menu right after the "Licensed by Nintendo" screen, outside the g_gameStates machine. The
  * stages are named by include/game/GameBoot.h's BootStage enum.
  *
  * `cardState` is a BootCardState (game/GameBoot.h, 0x2E39A0 bytes):
@@ -330,13 +330,13 @@ void RunBootSequence(void) {
     BootCardState* cardState;
     PadSlot* pad;
     TextureCacheEntry languageMenuTextureCache;
-    TextureCacheEntry splashTextureCache;
+    TextureCacheEntry licenseTextureCache;
     LanguageCodePair languageCode;
     f32 elapsedSeconds;
     f32 elapsedAccum;
     f32 targetSeconds;
 
-    tableOffset = BOOT_STAGE_SPLASH;
+    tableOffset = BOOT_STAGE_LICENSE_SCREEN;
     g_resetInProgress = 0;
     elapsedAccum = 0.0f;
     done = FALSE;
@@ -348,7 +348,7 @@ void RunBootSequence(void) {
 
     ResetFontAtlases();
     LoadLanguageMenuImage(&languageMenuTextureCache);
-    LoadSplashImage(&splashTextureCache);
+    LoadLicenseScreenImage(&licenseTextureCache);
 
     saveBlob = Z_Malloc(0x800000);
     cardState = Z_Malloc(sizeof(BootCardState));
@@ -381,15 +381,15 @@ void RunBootSequence(void) {
         g_padStatus = pad;
 
         switch (tableOffset) {
-            case BOOT_STAGE_SPLASH:
+            case BOOT_STAGE_LICENSE_SCREEN:
                 elapsedAccum += elapsedSeconds;
                 if (elapsedAccum <= 1.5f) {
                     break;
                 }
                 tableOffset++;
                 /* fallthrough */
-            case BOOT_STAGE_SPLASH_EXIT:
-                StartBootSplashExitFade();
+            case BOOT_STAGE_LICENSE_SCREEN_EXIT:
+                StartFadeInFromBlack();
                 tableOffset++;
                 break;
             case BOOT_STAGE_CARD_LOAD:
@@ -467,8 +467,8 @@ void RunBootSequence(void) {
         if (g_frameUpdateSuspended == 0) {
             ResetRenderState();
             SetScreenRenderState();
-            if (tableOffset == BOOT_STAGE_SPLASH) {
-                DrawBootSplashBackground(&splashTextureCache);
+            if (tableOffset == BOOT_STAGE_LICENSE_SCREEN) {
+                DrawLicenseScreen(&licenseTextureCache);
             } else {
                 DrawLanguageSelectMenu(&languageMenuTextureCache, &cardState->languageMenu);
             }

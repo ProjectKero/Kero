@@ -182,7 +182,7 @@ s32 LoadTextureCacheEntryWithAlpha(TextureCacheEntry *entry, void *image, s32 un
  * found) sets the first item's color and alpha presets (type, alphaPreset)
  * and texture remaps (colorRemapTex, alphaRemapTex) to 2.
  *
- * All 11 callers pass `size`, which is not read. LoadLanguageMenuImage and LoadSplashImage
+ * All 11 callers pass `size`, which is not read. LoadLanguageMenuImage and LoadLicenseScreenImage
  * forward their own `entry` unmodified (see their comments).
  */
 void LoadTextureCacheImage(void *entry, void *srcPtr, s32 size, s32 flags) {
