@@ -234,7 +234,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
         break;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -285,7 +285,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
         }
         break;
     }
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /* Draws a player's character name in the intro banner, scaled by the

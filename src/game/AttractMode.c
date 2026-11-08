@@ -398,7 +398,7 @@ void InitLevelStateAttractMode(void) {
     g_levelData = level;
     memset(level, 0, 0x86B0);
 
-    level->subState = 0;
+    level->subState = ATTRACT_SUBSTATE_SETUP_POWER_TURN;
     level->courseIndex = g_levelTransitionParams.courseIndex;
     level->levelMode = g_levelTransitionParams.exitReason;
 
@@ -1073,8 +1073,8 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (pad == NULL || level->prevSubState != 1 || (pad->trg & PAD_BUTTON_A)) {
-        return 1;
+    if (pad == NULL || level->prevSubState != ATTRACT_SUBSTATE_SETUP_AIM_TURN || (pad->trg & PAD_BUTTON_A)) {
+        return ATTRACT_SUBSTATE_SETUP_AIM_TURN;
     }
 
     {
@@ -1093,7 +1093,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
         SteerActorWithStick(lv->playerStates[lv->activePlayer].parts[0], magX, magY, g_scene->activeView);
     }
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -1143,7 +1143,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     if (pad == NULL) {
         level->phaseTime += dt;
         if (!(lv->flags & LEVEL_FLAG_CPU_AIMING) && level->phaseTime > 3.0f) {
-            return 2;
+            return ATTRACT_SUBSTATE_POWER;
         }
         if ((lv->flags & LEVEL_FLAG_CPU_AIMING) && (lv->flags & LEVEL_FLAG_CPU_RESIMULATE)) {
             if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
@@ -1151,7 +1151,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
             lv->flags &= ~LEVEL_FLAG_CPU_RESIMULATE;
         }
-        return -1;
+        return LEVEL_PHASE_STAY;
     }
 
     {
@@ -1160,7 +1160,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         view = scene->activeView;
         if (mask & PAD_BUTTON_B) {
             SlideShotHud(&level->shot, 0);
-            return 0;
+            return ATTRACT_SUBSTATE_SETUP_POWER_TURN;
         }
         if (mask & PAD_BUTTON_Y) {
             if (view != &scene->views[1]) {
@@ -1184,7 +1184,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 SlideShotHud(&level->shot, 1);
                 lv->flags |= LEVEL_FLAG_SHOT_HUD;
             } else {
-                return 2;
+                return ATTRACT_SUBSTATE_POWER;
             }
         } else if (mask & PAD_BUTTON_X) {
             if (level->playerStates[level->activePlayer].usedItemSlot > 5) {
@@ -1192,7 +1192,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             } else {
                 StartLevelPicwickMenu(&level->picwickMenu);
             }
-            return 7;
+            return ATTRACT_SUBSTATE_PICWICK_MENU;
         }
     }
 
@@ -1238,7 +1238,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     }
     UpdateAimTargetLock(level, 4.0f, 2.0f);
     SettleAimParts(rec);
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -1281,22 +1281,22 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if (level->shot.power > (target - 0.02f)) {
             level->shot.power = target;
             LockShotMeterPower(&level->shot);
-            return 3;
+            return ATTRACT_SUBSTATE_AIM_REACTION;
         }
     } else {
         if (pad->trg & PAD_BUTTON_B) {
-            return 1;
+            return ATTRACT_SUBSTATE_SETUP_AIM_TURN;
         }
         if (pad->trg & PAD_BUTTON_A) {
             LockShotMeterPower(&level->shot);
             if (pad->held & PAD_TRIGGER_L) {
                 level->shot.power = 1.0f;
             }
-            return 3;
+            return ATTRACT_SUBSTATE_AIM_REACTION;
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -1391,7 +1391,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             level->bannerHoldTime += dt;
             if (level->bannerHoldTime > 3.0f || IsTextBannerFinished(level->banner) != 0) {
                 StopSmokePuffs();
-                return 4;
+                return ATTRACT_SUBSTATE_NEXT_COURSE;
             }
         }
     }
@@ -1560,11 +1560,11 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
         case MOVEMENT_POSE_IDLE:
         case MOVEMENT_POSE_RESTED:
-            return 4;
+            return ATTRACT_SUBSTATE_NEXT_COURSE;
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -1587,10 +1587,10 @@ s32 UpdateAttractModeNextCoursePhase(LevelData *level, PadSlot *pad, f32 dt) {
         g_nextGameStateIndex = GAME_STATE_FRONT_END;
     } else {
         level->flags |= LEVEL_FLAG_TURN_ENDED;
-        return 0;
+        return ATTRACT_SUBSTATE_SETUP_POWER_TURN;
     }
 
-    return 0;
+    return ATTRACT_SUBSTATE_SETUP_POWER_TURN;
 }
 
 /**
@@ -1953,11 +1953,11 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_FRONT_END;
             }
-            return 0;
+            return ATTRACT_SUBSTATE_SETUP_POWER_TURN;
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -2042,7 +2042,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         break;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -2062,7 +2062,7 @@ s32 SkipAttractModeCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
         ctx->activePlayer = 0;
         return 0xA;
     }
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 static s32 FlyIntroCurve(LevelData *level, SceneView *view);
@@ -2144,10 +2144,10 @@ s32 UpdateAttractModeFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
     case 4:
         level->overlayMode = LEVEL_OVERLAY_TURN_INTRO;
         level->turnIntroTime = 0.0f;
-        return 0;
+        return ATTRACT_SUBSTATE_SETUP_POWER_TURN;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 #include "game/FlyIntroCurve.h"
