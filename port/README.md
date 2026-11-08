@@ -8,10 +8,16 @@ never look here, and nothing here changes what the matching build compiles.
 
 ## Building
 
-    ./port/setup.sh                      # clone dependencies, apply patches/
-    source <emsdk>/emsdk_env.sh
-    emcmake cmake -G Ninja -S port -B port/build/web -DCMAKE_BUILD_TYPE=RelWithDebInfo
-    ninja -C port/build/web
+Needs git and Python 3.9 or later, on Windows, macOS or Linux.
+
+    python port/tools/web_setup.py           # once: Emscripten, CMake, Ninja, libraries
+    python port/tools/web_build.py --serve   # build, then serve http://localhost:8000/kero.html
+
+`web_setup.py` puts everything in `port/third_party`. `web_build.py` brings the
+libraries up to `patches/` first, so after a pull it is the only step. Local
+changes inside `port/third_party` are discarded when a patch changes; to change
+Aurora, edit it there and regenerate `patches/aurora-web.patch` with
+`git -C port/third_party/aurora diff`.
 
 `port/tools/run_web.js <dir> <page.html> <out.png> [seconds]` loads a page in
 headless Chromium (WebGPU on SwiftShader) and screenshots it.

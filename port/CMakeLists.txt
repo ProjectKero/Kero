@@ -7,7 +7,7 @@ set(KERO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
 set(AURORA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/aurora" CACHE PATH "Aurora checkout (patched)")
 set(KERO_DEPS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party" CACHE PATH "Pre-cloned dependency sources")
 
-# Dependencies are cloned by port/setup.sh; point FetchContent at them so
+# Dependencies are cloned by port/tools/web_setup.py; point FetchContent at them so
 # configure never downloads anything.
 foreach(_dep IN ITEMS ABSEIL-CPP:abseil XXHASH:xxhash FMT:fmt IMGUI:imgui
                       TRACY:tracy PNG:libpng NLOHMANN_JSON:json SDL:sdl3)
