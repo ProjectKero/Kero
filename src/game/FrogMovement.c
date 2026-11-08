@@ -4316,8 +4316,8 @@ void DispatchFrogMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
                 SceneView *am = g_scene->activeView;
 
                 g_levelData->flags |= LEVEL_FLAG_SCRIPT_CAMERA | LEVEL_FLAG_SHOT_LOST;
-                if (am->status != 4) {
-                    am->status = 4;
+                if (am->status != SCENE_VIEW_CHASE_TARGET) {
+                    am->status = SCENE_VIEW_CHASE_TARGET;
                 }
             }
 
@@ -5410,7 +5410,7 @@ static void StartWallSplatCamera(Actor *actor, ModelExtraData *obj) {
     SetSceneViewFollowTarget(fx, actor, 0.0f, 0.4f, 0.0f);
     SetVec3(&fx->camera.eye, delta.x, 0.8f + delta.y, delta.z);
     SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, &actor->pos, &g_unitAxes[1]);
-    fx->status = 4;
+    fx->status = SCENE_VIEW_CHASE_TARGET;
 }
 
 /**

@@ -998,7 +998,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
                 {
                     SceneView *newActor = ActivateSceneView(scene, 0);
-                    newActor->status = 1;
+                    newActor->status = SCENE_VIEW_ORBIT_FOLLOW;
                     ResetSceneViewOrbit(newActor);
                     SetSceneViewFollowTarget(newActor, rec->frog, 0.0f, 1.0f, 0.0f);
                     OrbitSceneViewCamera(newActor, &level->aimDir, TRUE);
@@ -1357,7 +1357,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         SlideShotHud(&level->shot, 0);
     }
 
-    if (marker->status == 3) {
+    if (marker->status == SCENE_VIEW_SPRING_FOLLOW) {
         if (tiltY) {
             marker->arcProgress = (marker->arcProgress + ((2.0f * (tiltY * dt)) / 74.0f));
             if (marker->arcProgress > 1.0f) {

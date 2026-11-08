@@ -4029,7 +4029,7 @@ void OpStartScriptCameraBeside(KeroFiber *record, s32 *stack) {
 
             SetSceneViewFollowTarget(newActor, obj2, 0.0f, 0.0f, 0.0f);
 
-            newActor->status = 0;
+            newActor->status = SCENE_VIEW_IDLE;
             SetSceneCameraLookAt(&newActor->camera, &newActor->camera.eye, &newActor->lookTarget, &g_unitAxes[1]);
         }
     }

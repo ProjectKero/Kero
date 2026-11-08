@@ -267,7 +267,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * @note Address: 0x800945BC
  * @note Size: 0x514
  *
- * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
+ * GAME_STATE_STROKE_PLAY's `init` - a near-verbatim
  * sibling of attract mode's InitLevelStateAttractMode
  * (itself a sibling of Champion mode's InitLevelState): allocates and
  * zeroes the same 0x86B0-byte `g_levelData` blob, copies the same
@@ -486,7 +486,7 @@ void InitLevelStateStrokePlay(void) {
  * @note Address: 0x800943F0
  * @note Size: 0x1CC
  *
- * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit`. Copies each
+ * GAME_STATE_STROKE_PLAY's `exit`. Copies each
  * player's score and result fields into g_levelTransitionParams.players,
  * then tears the level down with the same sequence as ExitLevelState
  * (Champion) and ExitLevelStateAttractMode.
@@ -591,7 +591,7 @@ static inline void RestorePadInput(LevelData *level, s8 slot, u32 held, u32 trg)
  * @note Address: 0x80093D60
  * @note Size: 0x690
  *
- * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
+ * GAME_STATE_STROKE_PLAY's `update` - structurally the
  * closest sibling of Champion mode's `UpdateLevelState`, not a simplified
  * "bumper screen" clone like Attract Mode's own update:
  *
@@ -629,7 +629,7 @@ static inline void RestorePadInput(LevelData *level, s8 slot, u32 held, u32 trg)
  *    which direction `g_strokePlayRamp` ramps (toward `1.0f`=1.0 via
  *    `0.1f`, or toward 0 via `0.05f`).
  *
- * The live-gameplay tick (per-level timer, "state 6" countdown,
+ * The live-gameplay tick (per-level timer, LEVEL_PHASE_CAMERA countdown,
  * `TickLevelPicwickMenuApproachValues`,
  * `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` fed pad slot 0's own `trg` directly - NOT an
  * OR across every active player like Champion's own equivalent block -,
@@ -880,11 +880,11 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * @note Address: 0x80093C88
  * @note Size: 0xD8
  *
- * `g_strokePlayPhaseHandlers[7]`, stroke play's Picwick menu phase. With a pad it just
+ * LEVEL_PHASE_PICWICK_MENU, stroke play's Picwick menu phase. With a pad it just
  * runs UpdateLevelPicwickMenu. Without one it runs it on a zeroed pad
  * that the throw kind (`g_strokePlayThrowKind`) presses for it: kind 15 presses
  * 0x100 and 16 presses 0x200, both resetting the kind, kind 14 only resets
- * it, and kind 17 resets it and ends the phase with 1 without running the
+ * it, and kind 17 resets it and ends the phase with LEVEL_PHASE_AIM without running the
  * update.
  */
 s32 AutoAdvanceStrokePlayPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
@@ -921,7 +921,7 @@ s32 AutoAdvanceStrokePlayPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
  *
- * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
+ * LEVEL_PHASE_TURN_SETUP, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
  * (`g_strokePlayThrowKind` 0). On its first call it ends the previous turn
  * (restoring the frog's saved pose, counting the turn and picking the next
@@ -1120,15 +1120,15 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Address: 0x80092000
  * @note Size: 0xEF0
  *
- * `g_strokePlayPhaseHandlers[1]`, stroke play's aim phase and the twin of attract mode's
+ * LEVEL_PHASE_AIM, stroke play's aim phase and the twin of attract mode's
  * SetupAimTurnState (game/AttractMode.c). `g_strokePlayThrowKind` is the
  * throw the phase is demonstrating (kinds 4, 10 to 13 and 18 inject fake pad
  * input for the tutorial throws); with none (0) the phase does nothing.
  * The first call poses the frog's parts for aiming, sets up the aim and
  * the scene view (view 0, then a copy in slot 2) and previews the throw.
- * Then, by the kind: 0 with no pad just times out after 3 seconds (2); 1, 6,
+ * Then, by the kind: 0 with no pad just times out after 3 seconds (LEVEL_PHASE_POWER); 1, 6,
  * 7, 19, 20 and 21 time out after 1 second; 14 shows the Picwick menu
- * screen and ends the phase with 7; 17 resets the kind; every other kind and
+ * screen and ends the phase with LEVEL_PHASE_PICWICK_MENU; 17 resets the kind; every other kind and
  * a pad go on to the shared tail. The tail applies the (real or injected) pad
  * to the aim, refreshes the target lock and the frog's parts, and handles
  * the buttons: 0x200 cancels (returning to the aim camera), 0x800 swaps to the
@@ -1460,7 +1460,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Address: 0x80091E3C
  * @note Size: 0x1C4
  *
- * `g_strokePlayPhaseHandlers[2]`, stroke play's POWER phase: the same state as
+ * LEVEL_PHASE_POWER, stroke play's power phase: the same phase as
  * UpdateChampionPowerPhase and attract mode's UpdateAttractModePowerPhase. The first call
  * arms the oscillating power meter (LevelData.shot) (see
  * StartShotMeterCharge) and picks the random level the
@@ -1468,12 +1468,13 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  *
  * With no pad the meter stops by itself once it passes the level for the
  * current throw kind (`g_strokePlayThrowKind`), which is a little under 1.0 for most
- * kinds, and the phase ends with 3. With a pad it ends with 1 on the cancel
- * bit and with 3 on the confirm bit, which freezes the meter and records its
+ * kinds, and the phase ends with LEVEL_PHASE_STRIKE. With a pad it ends with
+ * LEVEL_PHASE_AIM on the cancel bit and with LEVEL_PHASE_STRIKE on the
+ * confirm bit, which freezes the meter and records its
  * value in `g_strokePlayFrozenPower`; holding the 0x40 button while confirming snaps the
  * meter to the full 1.0 first. Pads whose player uses control scheme 2
  * confirm and cancel with the 0x40 and 0x20 buttons. Throw kind 6 has no
- * meter and leaves the phase running (-1).
+ * meter and leaves the phase running (LEVEL_PHASE_STAY).
  */
 s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
@@ -1553,13 +1554,13 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Address: 0x80091460
  * @note Size: 0x9DC
  *
- * `g_strokePlayPhaseHandlers[3]`, stroke play's twin of attract mode's
+ * LEVEL_PHASE_STRIKE, stroke play's twin of attract mode's
  * DispatchAttractModeAimReaction: the per-frame reaction to where the
  * thrown frog (`anim`) is. On its first call it saves the frog's position and
  * basis at `ctx+0x780`, picks a reaction kind (a sweep launch, a random lob,
  * or an unscaled sweep, by the throw's flags and power) and sets the frog's
  * parts to it. Every call then measures the distance to the aim target,
- * ends the phase (4) once the result banner has had its time, and reacts to
+ * ends the phase (LEVEL_PHASE_NEXT_TURN) once the result banner has had its time, and reacts to
  * the frog's state (`anim->extraData[0x7A]`, 31 of them) by steering the scene
  * view camera: follow it, rebound after it, rank its position, or swing the
  * view around it.
@@ -1587,7 +1588,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         level->swingStartRot[2] = anim->rot[2];
         ((ModelExtraData *) anim->extraData)->markerSfx = 0;
         SetSceneViewFollowTarget(actor, anim, 0.0f, 1.0f, 0.0f);
-        actor->status = 4;
+        actor->status = SCENE_VIEW_CHASE_TARGET;
 
         if (lv->flags & LEVEL_FLAG_PUTT) {
             SetCharacterReaction(rec, 5);
@@ -1709,7 +1710,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             break;
 
         case MOVEMENT_POSE_RESTING:
-            if (actor->status != 1) {
+            if (actor->status != SCENE_VIEW_ORBIT_FOLLOW) {
                 StartSceneViewFollow(actor, anim, 1);
             } else if (lv->flags & LEVEL_FLAG_SHOT_LOST) {
                 /* Never true: the shot-lost check above has already put up the OB banner,
@@ -1762,7 +1763,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
         case MOVEMENT_POSE_SWIM:
         case MOVEMENT_POSE_CONVEYOR:
-            if (actor->status != 0x11) {
+            if (actor->status != SCENE_VIEW_CLOSE_ORBIT) {
                 StartSceneViewCloseOrbit(actor, anim);
             }
             break;
@@ -1811,7 +1812,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             break;
 
         case MOVEMENT_POSE_TUBE:
-            if (actor->status != 1) {
+            if (actor->status != SCENE_VIEW_ORBIT_FOLLOW) {
                 StartSceneViewFollow(actor, anim, 1);
             }
             if (!(lv->flags & LEVEL_FLAG_CAMERA_DISTANCE_SAVED)) {
@@ -1836,7 +1837,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Address: 0x80091080
  * @note Size: 0x3E0
  *
- * `g_strokePlayPhaseHandlers[4]`, stroke play's "advance to the next turn" phase: the twin
+ * LEVEL_PHASE_NEXT_TURN, stroke play's "advance to the next turn" phase: the twin
  * of AdvanceChampionTurn. It advances on any pad press, on the 0x800 flag
  * of `ctx->4`, or once `ctx[2]` has counted past 0x5A frames.
  *
@@ -1845,7 +1846,8 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * turn counter and, when that reaches 8 with the player idle, appends the
  * player to the finished list at `g_levelData+0x10`. It then turns the
  * player's frog and its attached parts toward the target (the same turn
- * AimPlayerAtTarget makes), resets the throw kind and returns 0.
+ * AimPlayerAtTarget makes), resets the throw kind and returns
+ * LEVEL_PHASE_TURN_SETUP.
  */
 s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
     PlayerState *rec = &levelData->playerStates[levelData->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
@@ -2284,7 +2286,8 @@ void PickStrokePlayKinds(void) {
  * prompt text and constants, and confirming quit goes to the world hub
  * rather than the front end. On the first call opens the prompt widget
  * and the two-item popup; then, once the popup is answered, tears both
- * down and returns 0 (done), or -1 while it is still open.
+ * down and returns LEVEL_PHASE_TURN_SETUP, or LEVEL_PHASE_STAY while it is
+ * still open.
  */
 s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
     s32 language = GetLanguage();
@@ -2335,14 +2338,15 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Address: 0x800901FC
  * @note Size: 0x224
  *
- * `g_strokePlayPhaseHandlers[6]`, a stroke play phase that frames the active player with
- * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase. State 0
- * claims scene view 1, takes the active player's actors off their parents
- * (SetModelPose on each non-NULL one), points the view
- * at the player from the side of `g_actorTable[6]` and moves on to state 2,
- * picking the phase code at `ctx+0x778` by whether round data byte 0xF has
- * reached byte 0xC. State 1 waits for the player's actor to reach its state
- * 8. States 2 and 3 only run the clock at `ctx+0x77C`. Always returns -1.
+ * LEVEL_PHASE_CAMERA, a stroke play phase that frames the active player with
+ * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase.
+ * Step 0 (`phaseStep`) claims scene view 1, hides the active player's
+ * frog parts and catapult, points the view at the player from the side of
+ * `g_actorTable[6]` in SCENE_VIEW_CHASE_TARGET and moves on to step 2,
+ * picking LEVEL_OVERLAY_FROG_IN or LEVEL_OVERLAY_FROG_IN_ONE by whether
+ * every player has taken a turn. Step 1 waits for the frog to reach
+ * MOVEMENT_POSE_CARRIED. Steps 2 and 3 only run the overlay clock. Always
+ * stays (LEVEL_PHASE_STAY).
  */
 s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     LevelData *lv = (LevelData *) level;
@@ -2374,7 +2378,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             ScaleAddVec(&obj->camera.eye, &delta, 4.0f, &target->pos);
             obj->camera.eye.y += 1.0f;
             SetSceneViewFollowTarget(obj, target, 0.0f, 0.5f, 0.0f);
-            obj->status = 4;
+            obj->status = SCENE_VIEW_CHASE_TARGET;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
         }
 
@@ -2415,9 +2419,10 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * Stroke play's LEVEL_PHASE_COURSE_INTRO slot, which skips the intro: on
  * its first call (`phaseStep` 0) makes player 0 active and moves on to
  * LEVEL_PHASE_FLYOVER, one past the end of stroke play's table; otherwise
- * stays (-1). Unreachable, like the fly-over in slot 9: the init starts at
- * LEVEL_PHASE_TURN_SETUP and no stroke play handler returns 8 or 9, so
- * the out-of-range 10 never reaches the table.
+ * stays (LEVEL_PHASE_STAY). Unreachable, like the fly-over in the table's
+ * last slot: the init starts at LEVEL_PHASE_TURN_SETUP and no stroke play
+ * handler returns LEVEL_PHASE_COURSE_INTRO or the slot after it, so the
+ * out-of-range LEVEL_PHASE_FLYOVER never reaches the table.
  */
 s32 SkipStrokePlayCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
 
@@ -2435,7 +2440,8 @@ static s32 FlyIntroCurve(LevelData *level, SceneView *view);
  * @note Address: 0x8008FE64
  * @note Size: 0x36C
  *
- * `g_strokePlayPhaseHandlers[9]`, stroke play's fly-over and the twin of
+ * The last entry of g_strokePlayPhaseHandlers (the LEVEL_PHASE_LOADING_SCREEN
+ * slot), stroke play's fly-over and the twin of
  * attract mode's UpdateAttractModeFlyoverPhase: sets the background tint
  * for the course's planet, points the camera straight down at the tee,
  * waits, then plays the camera curve picked by the start and aim zones
