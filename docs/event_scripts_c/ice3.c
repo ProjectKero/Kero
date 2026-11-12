@@ -709,12 +709,12 @@ set_black_hole_idle_frames(arg0, arg1) {  // 0163F
     return;
 }
 
-sub_0167D(arg0) {
+bob_mystery_space_on_string(arg0) {  // 0167D
     SetMysterySpaceBobMode(arg0, 1);
     return;
 }
 
-orphan_0168B(arg0) {
+bob_mystery_space(arg0) {  // 0168B
     SetMysterySpaceBobMode(arg0, 2);
     return;
 }
@@ -1578,7 +1578,7 @@ score_shot_lost(arg0, arg1) {  // 03025
     return;
 }
 
-orphan_0307E(arg0) {
+score_combo_25_without_popup(arg0) {  // 0307E
     var local_2;
     local_2 = ScoreComboEvent(25, arg0);
     AddToScore(local_2);
@@ -4263,26 +4263,26 @@ event_28(arg0, arg1) {
     InitMysterySpace(256, 431, 2.0f);
     InitMysterySpace(257, 432, 1.0f);
     init_mystery_space_effect();
-    sub_0167D(GetActor(106));
-    sub_0167D(GetActor(108));
-    sub_0167D(GetActor(109));
-    sub_0167D(GetActor(110));
-    sub_0167D(GetActor(111));
-    sub_0167D(GetActor(112));
-    sub_0167D(GetActor(113));
-    sub_0167D(GetActor(114));
-    sub_0167D(GetActor(115));
-    sub_0167D(GetActor(116));
-    sub_0167D(GetActor(117));
-    sub_0167D(GetActor(248));
-    sub_0167D(GetActor(250));
-    sub_0167D(GetActor(251));
-    sub_0167D(GetActor(252));
-    sub_0167D(GetActor(253));
-    sub_0167D(GetActor(254));
-    sub_0167D(GetActor(255));
-    sub_0167D(GetActor(256));
-    sub_0167D(GetActor(257));
+    bob_mystery_space_on_string(GetActor(106));
+    bob_mystery_space_on_string(GetActor(108));
+    bob_mystery_space_on_string(GetActor(109));
+    bob_mystery_space_on_string(GetActor(110));
+    bob_mystery_space_on_string(GetActor(111));
+    bob_mystery_space_on_string(GetActor(112));
+    bob_mystery_space_on_string(GetActor(113));
+    bob_mystery_space_on_string(GetActor(114));
+    bob_mystery_space_on_string(GetActor(115));
+    bob_mystery_space_on_string(GetActor(116));
+    bob_mystery_space_on_string(GetActor(117));
+    bob_mystery_space_on_string(GetActor(248));
+    bob_mystery_space_on_string(GetActor(250));
+    bob_mystery_space_on_string(GetActor(251));
+    bob_mystery_space_on_string(GetActor(252));
+    bob_mystery_space_on_string(GetActor(253));
+    bob_mystery_space_on_string(GetActor(254));
+    bob_mystery_space_on_string(GetActor(255));
+    bob_mystery_space_on_string(GetActor(256));
+    bob_mystery_space_on_string(GetActor(257));
     local_4 = InitFlyingWhale(105, 87);
     ProjectActorDecal(GetActor(87), 1.5f);
     SetFlyingWhaleRing(local_4, 0, 1.5f, 5);

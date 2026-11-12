@@ -709,12 +709,12 @@ set_black_hole_idle_frames(arg0, arg1) {  // 0163F
     return;
 }
 
-sub_0167D(arg0) {
+bob_mystery_space_on_string(arg0) {  // 0167D
     SetMysterySpaceBobMode(arg0, 1);
     return;
 }
 
-orphan_0168B(arg0) {
+bob_mystery_space(arg0) {  // 0168B
     SetMysterySpaceBobMode(arg0, 2);
     return;
 }
@@ -1578,7 +1578,7 @@ score_shot_lost(arg0, arg1) {  // 03025
     return;
 }
 
-orphan_0307E(arg0) {
+score_combo_25_without_popup(arg0) {  // 0307E
     var local_2;
     local_2 = ScoreComboEvent(25, arg0);
     AddToScore(local_2);
@@ -3932,12 +3932,12 @@ event_12(arg0, arg1) {
     InitMysterySpace(171, 176, 1.0f);
     InitMysterySpace(178, 177, 1.0f);
     init_mystery_space_effect();
-    sub_0167D(GetActor(140));
-    sub_0167D(GetActor(141));
-    sub_0167D(GetActor(142));
-    sub_0167D(GetActor(143));
-    sub_0167D(GetActor(171));
-    sub_0167D(GetActor(178));
+    bob_mystery_space_on_string(GetActor(140));
+    bob_mystery_space_on_string(GetActor(141));
+    bob_mystery_space_on_string(GetActor(142));
+    bob_mystery_space_on_string(GetActor(143));
+    bob_mystery_space_on_string(GetActor(171));
+    bob_mystery_space_on_string(GetActor(178));
     SetActorFlags(GetActor(162), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(144), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(145), ACTOR_FLAG_TRIGGER_STANDING);

@@ -1558,12 +1558,18 @@ def rule_name(text):
     if m and 'AddToScore(' in text and 'SpawnNumberPopup(' in text and text.count('\n') < 16:
         n = int(m.group(1))
         return 'score_%s' % COMBO_NAMES.get(n, 'combo_%d' % n)
+    if m and 'AddToScore(' in text and text.count('\n') < 8:
+        n = int(m.group(1))
+        return 'score_%s_without_popup' % COMBO_NAMES.get(n, 'combo_%d' % n)
     m = re.search(r'\bPlayMode\(\);\n(?:.*\n){0,2}?\s*(?:if \(arg0 < 15\) \{\n\s*)?SetGimmickSeenBits\((\d+), 1 << arg0\);', text)
     if m and int(m.group(1)) < len(GIMMICK_SEEN):
         return 'mark_%s_seen' % GIMMICK_SEEN[int(m.group(1))]
-    m = re.fullmatch(r'\s*\w+\([^)]*\) \{\n\s*StartSceneViewDuel\((.*)\);\n\s*return;\n\}\s*', text)
-    if m:
-        return DUEL_VIEW_WRAPPERS.get(m.group(1))
+    m = re.fullmatch(r'\s*\w+\([^)]*\) \{\n\s*(\w+)\((.*)\);\n\s*return;\n\}\s*', text)
+    if m and m.group(1) == 'StartSceneViewDuel':
+        return DUEL_VIEW_WRAPPERS.get(m.group(2))
+    if m and m.group(1) == 'SetMysterySpaceBobMode':
+        # both modes bob the balloon; mode 1 also draws its string
+        return {'arg0, 1': 'bob_mystery_space_on_string', 'arg0, 2': 'bob_mystery_space'}.get(m.group(2))
     return None
 
 

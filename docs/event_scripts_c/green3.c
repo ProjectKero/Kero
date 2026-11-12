@@ -709,12 +709,12 @@ set_black_hole_idle_frames(arg0, arg1) {  // 0163F
     return;
 }
 
-sub_0167D(arg0) {
+bob_mystery_space_on_string(arg0) {  // 0167D
     SetMysterySpaceBobMode(arg0, 1);
     return;
 }
 
-orphan_0168B(arg0) {
+bob_mystery_space(arg0) {  // 0168B
     SetMysterySpaceBobMode(arg0, 2);
     return;
 }
@@ -1403,7 +1403,7 @@ score_shot_lost(arg0, arg1) {  // 02A13
     return;
 }
 
-orphan_02A6C(arg0) {
+score_combo_25_without_popup(arg0) {  // 02A6C
     var local_2;
     local_2 = ScoreComboEvent(25, arg0);
     AddToScore(local_2);
@@ -4623,14 +4623,14 @@ event_24(arg0, arg1) {
     InitMysterySpace(296, 324, 2.0f);
     InitMysterySpace(345, 346, 2.0f);
     init_mystery_space_effect();
-    sub_0167D(GetActor(178));
-    sub_0167D(GetActor(179));
-    sub_0167D(GetActor(180));
-    sub_0167D(GetActor(217));
-    sub_0167D(GetActor(218));
-    sub_0167D(GetActor(219));
-    sub_0167D(GetActor(296));
-    sub_0167D(GetActor(345));
+    bob_mystery_space_on_string(GetActor(178));
+    bob_mystery_space_on_string(GetActor(179));
+    bob_mystery_space_on_string(GetActor(180));
+    bob_mystery_space_on_string(GetActor(217));
+    bob_mystery_space_on_string(GetActor(218));
+    bob_mystery_space_on_string(GetActor(219));
+    bob_mystery_space_on_string(GetActor(296));
+    bob_mystery_space_on_string(GetActor(345));
     InitFrogTeleporter(GetActor(182), GetActor(185), frog_teleporter_182_events, 31.0f, 64.0f);
     InitFrogTeleporter(GetActor(185), GetActor(182), frog_teleporter_185_events, 4.0f, 47.0f);
     AttachMatrixSpinAnimation(GetActor(183), 1);

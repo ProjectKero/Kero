@@ -709,12 +709,12 @@ set_black_hole_idle_frames(arg0, arg1) {  // 0163F
     return;
 }
 
-sub_0167D(arg0) {
+bob_mystery_space_on_string(arg0) {  // 0167D
     SetMysterySpaceBobMode(arg0, 1);
     return;
 }
 
-orphan_0168B(arg0) {
+bob_mystery_space(arg0) {  // 0168B
     SetMysterySpaceBobMode(arg0, 2);
     return;
 }
@@ -1403,7 +1403,7 @@ score_shot_lost(arg0, arg1) {  // 02A13
     return;
 }
 
-orphan_02A6C(arg0) {
+score_combo_25_without_popup(arg0) {  // 02A6C
     var local_2;
     local_2 = ScoreComboEvent(25, arg0);
     AddToScore(local_2);
@@ -4526,10 +4526,10 @@ event_22(arg0, arg1) {
     InitMysterySpace(199, 265, 2.0f);
     InitMysterySpace(208, 266, 2.0f);
     init_mystery_space_effect();
-    sub_0167D(GetActor(158));
-    sub_0167D(GetActor(159));
-    sub_0167D(GetActor(199));
-    sub_0167D(GetActor(208));
+    bob_mystery_space_on_string(GetActor(158));
+    bob_mystery_space_on_string(GetActor(159));
+    bob_mystery_space_on_string(GetActor(199));
+    bob_mystery_space_on_string(GetActor(208));
     InitDirtClod(GetActor(261), GetActor(262));
     end;
 }

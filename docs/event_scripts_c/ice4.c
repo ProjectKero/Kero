@@ -709,12 +709,12 @@ set_black_hole_idle_frames(arg0, arg1) {  // 0163F
     return;
 }
 
-sub_0167D(arg0) {
+bob_mystery_space_on_string(arg0) {  // 0167D
     SetMysterySpaceBobMode(arg0, 1);
     return;
 }
 
-orphan_0168B(arg0) {
+bob_mystery_space(arg0) {  // 0168B
     SetMysterySpaceBobMode(arg0, 2);
     return;
 }
@@ -1540,7 +1540,7 @@ score_shot_lost(arg0, arg1) {  // 02F26
     return;
 }
 
-orphan_02F7F(arg0) {
+score_combo_25_without_popup(arg0) {  // 02F7F
     var local_2;
     local_2 = ScoreComboEvent(25, arg0);
     AddToScore(local_2);
@@ -4697,15 +4697,15 @@ event_25(arg0, arg1) {
     InitMysterySpace(212, 396, 2.0f);
     InitMysterySpace(75, 397, 2.0f);
     init_mystery_space_effect();
-    sub_0167D(GetActor(209));
-    sub_0167D(GetActor(210));
-    sub_0167D(GetActor(211));
-    sub_0167D(GetActor(213));
-    sub_0167D(GetActor(214));
-    sub_0167D(GetActor(215));
-    sub_0167D(GetActor(216));
-    sub_0167D(GetActor(212));
-    sub_0167D(GetActor(75));
+    bob_mystery_space_on_string(GetActor(209));
+    bob_mystery_space_on_string(GetActor(210));
+    bob_mystery_space_on_string(GetActor(211));
+    bob_mystery_space_on_string(GetActor(213));
+    bob_mystery_space_on_string(GetActor(214));
+    bob_mystery_space_on_string(GetActor(215));
+    bob_mystery_space_on_string(GetActor(216));
+    bob_mystery_space_on_string(GetActor(212));
+    bob_mystery_space_on_string(GetActor(75));
     end;
 }
 

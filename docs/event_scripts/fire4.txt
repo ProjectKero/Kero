@@ -3613,7 +3613,7 @@ set_black_hole_idle_frames:  ; 0163F
   0167B  0x0020  OpRestoreFrame
   0167C  0x0018  OpReturn
 
-orphan_0167D:
+bob_mystery_space_on_string:  ; 0167D
   0167D  0x001f  OpEnterFrame 1
   0167F  0x0032  OpPushLocal -2
   01681  0x0019  OpPushImmediate16 1
@@ -3624,7 +3624,7 @@ orphan_0167D:
   01689  0x0020  OpRestoreFrame
   0168A  0x0018  OpReturn
 
-orphan_0168B:
+bob_mystery_space:  ; 0168B
   0168B  0x001f  OpEnterFrame 1
   0168D  0x0032  OpPushLocal -2
   0168F  0x0019  OpPushImmediate16 2
@@ -7898,7 +7898,7 @@ L03025:  ; score_shot_lost
   0307C  0x0020  OpRestoreFrame
   0307D  0x0018  OpReturn
 
-orphan_0307E:
+score_combo_25_without_popup:  ; 0307E
   0307E  0x001f  OpEnterFrame 2
   03080  0x001b  OpPushLocalRef 2
   03082  0x0019  OpPushImmediate16 25
