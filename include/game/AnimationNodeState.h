@@ -312,12 +312,12 @@ typedef struct AnimationNodeState {
             u8 running;      /* 0x14: 1 while the matrices are updated */
             s8 index;        /* 0x15: 0 to 3 */
             u8 pad16[2];
-            s16 frame;       /* 0x18 */
+            s16 frame;       /* 0x18: the texture the owner's DrawWeightBlendedActor binds while running, -1 for the item's own */
             u8 pad1A[2];
             f32 timer;       /* 0x1C: seconds since the last frame change */
             Mtx44 clipToTexture; /* 0x20: AttachMatrixSpinAnimation fills it with a mapping that
                               * halves x and y (y flipped) and moves them by 0.5 */
-            Mtx44 shown;     /* 0x60: the spin re-centered, for drawing */
+            Mtx44 shown;     /* 0x60: the spin re-centered, for drawing (channel 6's texture matrix) */
             Mtx44 spin;      /* 0xA0: the spin so far */
         } spinner;
         struct {             /* ANIMATION_KIND_SCROLL and ANIMATION_KIND_GROUP_SCROLL */
