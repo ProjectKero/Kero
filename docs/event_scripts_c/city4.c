@@ -2345,7 +2345,7 @@ results_scooter_bad_reaction(arg0, arg1) {  // 04258
     return;
 }
 
-orphan_04291(arg0, arg1) {
+results_scooter_very_bad_reaction(arg0, arg1) {  // 04291
     PlayUISound(arg1 + 199);
     Wait(7);
     SetShapePrimitiveTexture(arg0, 5, 0, 5);
@@ -2713,7 +2713,7 @@ orphan_04BAD(arg0, arg1) {
     return;
 }
 
-orphan_04C10(arg0) {
+results_sluggy_happy_reaction(arg0) {  // 04C10
     PlayUISound(arg0 + 85);
     end_event();
     return;
@@ -2815,7 +2815,7 @@ results_pepe_pappy_papoo_happy_reaction(arg0, arg1) {  // 04E0C
     return;
 }
 
-orphan_04EA7(arg0, arg1) {
+results_pepe_pappy_papoo_good_reaction(arg0, arg1) {  // 04EA7
     var local_2, local_3, local_4;
     local_2 = GetResultsCharacterPart(arg0, 0);
     local_3 = GetResultsCharacterPart(arg0, 1);
@@ -2851,7 +2851,7 @@ results_pepe_pappy_papoo_bad_reaction(arg0, arg1) {  // 04F42
     return;
 }
 
-orphan_04FD1(arg0, arg1) {
+results_gumbah_goo_very_happy_reaction(arg0, arg1) {  // 04FD1
     PlayUISound(arg1 + 93);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 0, 0, 6);
@@ -2901,7 +2901,7 @@ results_gumbah_goo_bad_reaction(arg0, arg1) {  // 050D0
     return;
 }
 
-orphan_0511E(arg0, arg1) {
+results_king_hippity_hop_very_happy_reaction(arg0, arg1) {  // 0511E
     PlayUISound(arg1 + 12);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 0, 2);
@@ -2921,7 +2921,7 @@ results_king_hippity_hop_happy_reaction(arg0, arg1) {  // 05157
     return;
 }
 
-orphan_05190(arg0, arg1) {
+results_king_hippity_hop_good_reaction(arg0, arg1) {  // 05190
     PlayUISound(arg1 + 14);
     Wait(24);
     SetShapePrimitiveTexture(arg0, 3, 0, 4);
@@ -2941,7 +2941,7 @@ results_king_hippity_hop_bad_reaction(arg0, arg1) {  // 051C9
     return;
 }
 
-orphan_05202(arg0, arg1) {
+results_captain_oinka_very_happy_reaction(arg0, arg1) {  // 05202
     PlayUISound(arg1 + 4);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -2963,7 +2963,7 @@ results_captain_oinka_happy_reaction(arg0, arg1) {  // 05250
     return;
 }
 
-orphan_05289(arg0, arg1) {
+results_captain_oinka_good_reaction(arg0, arg1) {  // 05289
     PlayUISound(arg1 + 6);
     Wait(11);
     SetShapePrimitiveTexture(arg0, 0, 0, 4);

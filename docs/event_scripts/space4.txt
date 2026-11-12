@@ -10869,7 +10869,7 @@ results_scooter_bad_reaction:  ; 04159
   04190  0x0020  OpRestoreFrame
   04191  0x0018  OpReturn
 
-orphan_04192:
+results_scooter_very_bad_reaction:  ; 04192
   04192  0x001f  OpEnterFrame 1
   04194  0x0032  OpPushLocal -2
   04196  0x0019  OpPushImmediate16 199
@@ -12484,7 +12484,7 @@ orphan_04AAE:
   04B0F  0x0020  OpRestoreFrame
   04B10  0x0018  OpReturn
 
-orphan_04B11:
+results_sluggy_happy_reaction:  ; 04B11
   04B11  0x001f  OpEnterFrame 1
   04B13  0x0032  OpPushLocal -2
   04B15  0x0019  OpPushImmediate16 85
@@ -12925,7 +12925,7 @@ results_pepe_pappy_papoo_happy_reaction:  ; 04D0D
   04DA6  0x0020  OpRestoreFrame
   04DA7  0x0018  OpReturn
 
-orphan_04DA8:
+results_pepe_pappy_papoo_good_reaction:  ; 04DA8
   04DA8  0x001f  OpEnterFrame 4
   04DAA  0x001b  OpPushLocalRef 2
   04DAC  0x0032  OpPushLocal -3
@@ -13115,7 +13115,7 @@ results_pepe_pappy_papoo_bad_reaction:  ; 04E43
   04ED0  0x0020  OpRestoreFrame
   04ED1  0x0018  OpReturn
 
-orphan_04ED2:
+results_gumbah_goo_very_happy_reaction:  ; 04ED2
   04ED2  0x001f  OpEnterFrame 1
   04ED4  0x0032  OpPushLocal -2
   04ED6  0x0019  OpPushImmediate16 93
@@ -13336,7 +13336,7 @@ results_gumbah_goo_bad_reaction:  ; 04FD1
   0501D  0x0020  OpRestoreFrame
   0501E  0x0018  OpReturn
 
-orphan_0501F:
+results_king_hippity_hop_very_happy_reaction:  ; 0501F
   0501F  0x001f  OpEnterFrame 1
   05021  0x0032  OpPushLocal -2
   05023  0x0019  OpPushImmediate16 12
@@ -13414,7 +13414,7 @@ results_king_hippity_hop_happy_reaction:  ; 05058
   0508F  0x0020  OpRestoreFrame
   05090  0x0018  OpReturn
 
-orphan_05091:
+results_king_hippity_hop_good_reaction:  ; 05091
   05091  0x001f  OpEnterFrame 1
   05093  0x0032  OpPushLocal -2
   05095  0x0019  OpPushImmediate16 14
@@ -13492,7 +13492,7 @@ results_king_hippity_hop_bad_reaction:  ; 050CA
   05101  0x0020  OpRestoreFrame
   05102  0x0018  OpReturn
 
-orphan_05103:
+results_captain_oinka_very_happy_reaction:  ; 05103
   05103  0x001f  OpEnterFrame 1
   05105  0x0032  OpPushLocal -2
   05107  0x0019  OpPushImmediate16 4
@@ -13583,7 +13583,7 @@ results_captain_oinka_happy_reaction:  ; 05151
   05188  0x0020  OpRestoreFrame
   05189  0x0018  OpReturn
 
-orphan_0518A:
+results_captain_oinka_good_reaction:  ; 0518A
   0518A  0x001f  OpEnterFrame 1
   0518C  0x0032  OpPushLocal -2
   0518E  0x0019  OpPushImmediate16 6
