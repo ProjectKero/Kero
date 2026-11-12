@@ -88,6 +88,38 @@ The build system ([decomp-toolkit](https://github.com/encounter/decomp-toolkit))
 - [Common BSS](docs/common_bss.md), [`.comment` section](docs/comment_section.md)
 - [Setting up a Windows machine](docs/worker_setup_windows.md) for the compiler-oracle tools in `tools/oracle/`
 
+Contributions
+-------------
+
+Ribbit King links the same Nintendo SDK, Metrowerks runtime and sound engine as many other GameCube games, and
+other decompilation projects had already done that work. Rather than decompile it again, we took their source and
+adjusted it to the versions this game shipped with. Thanks to everyone who worked on these projects.
+
+- **[doldecomp/dolsdk2004](https://github.com/doldecomp/dolsdk2004)** (doldecomp): the Dolphin SDK headers and
+  sources in `include/dolphin` and `src/dolphin`, including CARD, EXI, OS, DVD, ARQ and GX. Ribbit King uses an
+  older 2003 revision of the SDK, so some files carry small blocks for the differences.
+- **[projectPiki/pikmin2](https://github.com/projectPiki/pikmin2)** (projectPiki): Pikmin 2 links the same build of
+  the Dolphin SDK, so it was our first source for the SDK headers and for VI, DVD, EXI BIOS, OS, CARD, GX and pad
+  code before the move to dolsdk2004. Also MSL headers and sources (including `errno.h`), the PowerPC EABI runtime,
+  the OdemuExi2 debugger driver and the AMC stubs.
+- **[ACreTeam/ac-decomp](https://github.com/ACreTeam/ac-decomp)** (ACreTeam): the whole MetroTRK debugger library in
+  `src/TRK_MINNOW_DOLPHIN`, and some MSL functions such as `__two_exp`.
+- **[zeldaret/tww](https://github.com/zeldaret/tww)** (zeldaret): MSL and SDK functions not covered by the projects
+  above, such as `OSGetLanguage`, `dvdFatal.c` and `math.h`'s inline `sqrt`.
+- **[yannicksuter/smstrikers-decomp](https://github.com/yannicksuter/smstrikers-decomp)** (yannicksuter): MSL's
+  `qsort`, `floor` and `wcstombs`, and the runtime's `__div2i`.
+- **[AxioDL/musyx](https://github.com/AxioDL/musyx)** (AxioDL): the MusyX sound engine in `src/musyx` and
+  `include/musyx`, built as version 2.0.0. It is MIT licensed; its license is kept in
+  `include/musyx/LICENSE.axiodl`.
+- **[doldecomp/ttyd](https://github.com/doldecomp/ttyd)** (doldecomp): our first copy of MusyX came from the Paper
+  Mario: The Thousand-Year Door decomp's `libs/musyx` before we switched to AxioDL's repository. The DSP microcode
+  in `dsp_import.c` is still ttyd's copy.
+- **[zeldaret/tp](https://github.com/zeldaret/tp)** (zeldaret): the function and field names for the THP movie
+  player in `src/thp`.
+- **[encounter/dtk-template](https://github.com/encounter/dtk-template)** (encounter, Luke Street): the build system,
+  `configure.py` and the scripts in `tools/` that came with it (`project.py`, `download_tool.py`, `decompctx.py`
+  and others).
+
 References
 ----------
 
