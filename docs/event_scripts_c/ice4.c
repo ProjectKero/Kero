@@ -4740,7 +4740,7 @@ find_leading_human() {  // 08E17
     return;
 }
 
-sub_08E7D(arg0) {
+finish_cpu_aim(arg0) {  // 08E7D
     var local_2, local_3, local_4;
     if (arg0 >= 0) {
         SetCpuAimPoint(arg0);
@@ -4748,17 +4748,17 @@ sub_08E7D(arg0) {
         local_3 = ReadSearchTableWord(arg0, 1);
         local_4 = ReadSearchTableWord(arg0, 2);
         AimAt(local_2, local_3, local_4);
-        sub_094E8();
+        tune_shot_to_aim();
     } else {
         AimAtAimTarget();
         SetCpuAimPoint(-1);
-        sub_09A20();
+        lower_angle_while_improving();
     }
     EndCpuAim();
     return;
 }
 
-sub_08EE8(arg0) {
+aim_point_actor_usable(arg0) {  // 08EE8
     var local_2, local_3;
     if (arg0 > 0 && arg0 < 1000) {
         local_3 = GetActor(arg0);
@@ -4774,7 +4774,7 @@ sub_08EE8(arg0) {
     return local_2;
 }
 
-sub_08F3B(arg0) {
+target_kind_score(arg0) {  // 08F3B
     var local_2, local_3;
     if (arg0 == 0) {
         g_targetKind = 0;
@@ -4810,7 +4810,7 @@ sub_08F3B(arg0) {
     return local_2;
 }
 
-sub_09005(arg0) {
+preferred_distance_score(arg0) {  // 09005
     var local_2, local_3;
     if (g_preferredDistance == 0) {
         local_2 = 0;
@@ -4825,7 +4825,7 @@ sub_09005(arg0) {
     return local_2;
 }
 
-sub_0904F(arg0) {
+pick_best_aim_point(arg0) {  // 0904F
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12;
     local_4 = 1 | HI;
     local_11 = 0;
@@ -4840,10 +4840,10 @@ sub_0904F(arg0) {
                 local_10 = ReadSearchTableWord(local_3, 2);
                 AimAt(local_8, local_9, local_10);
                 local_7 = ReadSearchTableWord(local_3, 3);
-                if (!(!sub_08EE8(local_7))) {
+                if (!(!aim_point_actor_usable(local_7))) {
                     local_6 = AimDistanceXZ();
-                    if (local_5 >= local_6 && sub_09418()) {
-                        local_7 = sub_09005(local_6) + sub_08F3B(local_7);
+                    if (local_5 >= local_6 && can_reach_aim_point()) {
+                        local_7 = preferred_distance_score(local_6) + target_kind_score(local_7);
                         if (local_7 > local_11) {
                             local_11 = local_7;
                             local_4 = local_3;
@@ -4860,7 +4860,7 @@ sub_0904F(arg0) {
     return local_2;
 }
 
-sub_09147(arg0) {
+pick_farthest_aim_point(arg0) {  // 09147
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
     local_4 = 1 | HI;
     local_5 = 0;
@@ -4876,7 +4876,7 @@ sub_09147(arg0) {
                 AimAt(local_8, local_9, local_10);
                 local_7 = AimDistanceXZ();
                 if (local_6 >= local_7 && local_7 > local_5) {
-                    if (sub_09418()) {
+                    if (can_reach_aim_point()) {
                         local_4 = local_3;
                         local_5 = local_7;
                     }
@@ -4889,7 +4889,7 @@ sub_09147(arg0) {
     return local_2;
 }
 
-orphan_09209(arg0) {
+pick_nearest_aim_point(arg0) {  // 09209
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
     local_4 = 1 | HI;
     local_6 = ShotRange();
@@ -4918,7 +4918,7 @@ orphan_09209(arg0) {
     return local_2;
 }
 
-sub_092C6(arg0) {
+pick_aim_point_nearest_target(arg0) {  // 092C6
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
     local_4 = 1 | HI;
     local_6 = ShotRange();
@@ -4948,21 +4948,21 @@ sub_092C6(arg0) {
     return local_2;
 }
 
-sub_09392() {
+try_direct_shot() {  // 09392
     var local_2, local_3, local_4;
     local_3 = ShotRange();
     local_4 = TargetDistanceXZ();
     if (local_3 > local_4) {
         if (local_4 * 0.5f > LandingDistanceXZ()) {
-            sub_09A20();
+            lower_angle_while_improving();
             g_landingDistance = LandingDistanceXZ();
             if (local_4 * 0.5f < g_landingDistance) {
-                if (sub_094E8()) {
+                if (tune_shot_to_aim()) {
                     return 1;
                 }
             }
         } else {
-            local_2 = sub_094E8();
+            local_2 = tune_shot_to_aim();
         }
     } else {
         local_2 = 0;
@@ -4970,7 +4970,7 @@ sub_09392() {
     return local_2;
 }
 
-sub_09418() {
+can_reach_aim_point() {  // 09418
     var local_2, local_3, local_4, local_5, local_6;
     local_5 = ShotAngle();
     local_6 = ShotSpeed();
@@ -4985,8 +4985,8 @@ sub_09418() {
     g_overshoot = g_landingDistance - g_aimDistance;
     local_3 = 1;
     if (fabsf(g_overshoot) > 0.2f) {
-        sub_09859();
-        local_3 = sub_09704();
+        lower_angle_for_distance();
+        local_3 = refine_shot_speed_quick();
     }
     SetShotAngle(local_5);
     SetShotSpeed(local_6);
@@ -4994,7 +4994,7 @@ sub_09418() {
     return local_2;
 }
 
-sub_094E8() {
+tune_shot_to_aim() {  // 094E8
     var local_2;
     g_aimDistance = AimDistanceXZ();
     g_aimDistanceFromFrog = AimDistanceFromFrog();
@@ -5006,16 +5006,16 @@ sub_094E8() {
     g_landingDistance = LandingDistanceXZ();
     g_overshoot = g_landingDistance - g_aimDistance;
     if (fabsf(g_overshoot) > 0.25f) {
-        sub_09859();
-        sub_0957F();
-        sub_0991A();
+        lower_angle_for_distance();
+        refine_shot_speed();
+        lower_angle_to_fit();
         CloseEventMessageWidget();
     }
     CloseEventMessageWidget();
     return;
 }
 
-sub_0957F() {
+refine_shot_speed() {  // 0957F
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11;
     local_10 = g_landingDistance;
     local_4 = ShotSpeed();
@@ -5042,7 +5042,7 @@ sub_0957F() {
             AddShotSpeed(local_7 | HI);
             local_11 = 0;
         }
-        sub_09831(g_landingDistance);
+        turn_aim_toward_landing(g_landingDistance);
         SimulateShot();
         g_landingDistance = LandingDistanceXZ();
         g_overshoot = fabsf(g_landingDistance - g_aimDistance);
@@ -5064,7 +5064,7 @@ sub_0957F() {
             local_6 += 1;
         }
         if (!local_9) {
-            sub_099AA();
+            lower_angle_until_short();
         }
         g_landingDistance = LandingDistanceXZ();
         local_3 += 1;
@@ -5077,7 +5077,7 @@ sub_0957F() {
     return local_2;
 }
 
-sub_09704() {
+refine_shot_speed_quick() {  // 09704
     var local_2, local_3, local_4, local_6, local_7, local_8, local_9, local_10, local_11;
     local_10 = g_landingDistance;
     local_4 = ShotSpeed();
@@ -5103,7 +5103,7 @@ sub_09704() {
             AddShotSpeed(local_6 | HI);
             local_11 = 0;
         }
-        sub_09831(g_landingDistance);
+        turn_aim_toward_landing(g_landingDistance);
         SimulateShot();
         g_landingDistance = LandingDistanceXZ();
         g_overshoot = g_landingDistance - g_aimDistance;
@@ -5128,7 +5128,7 @@ sub_09704() {
     return local_2;
 }
 
-sub_09831(arg0) {
+turn_aim_toward_landing(arg0) {  // 09831
     var local_2;
     local_2 = LandingToAimAngle();
     if (fabsf(local_2) >= 0.5f) {
@@ -5137,7 +5137,7 @@ sub_09831(arg0) {
     return;
 }
 
-sub_09859() {
+lower_angle_for_distance() {  // 09859
     var local_2, local_3, local_4, local_5, local_6, local_7;
     local_3 = ShotRange();
     if (local_3 > g_landingDistance) {
@@ -5167,7 +5167,7 @@ sub_09859() {
     return local_2;
 }
 
-sub_0991A() {
+lower_angle_to_fit() {  // 0991A
     var local_2, local_3, local_4, local_5;
     g_aimDistance = AimDistanceXZ();
     g_landingDistance = LandingDistanceXZ();
@@ -5184,7 +5184,7 @@ sub_0991A() {
     return;
 }
 
-sub_099AA() {
+lower_angle_until_short() {  // 099AA
     var local_2, local_3, local_4, local_5, local_6;
     local_4 = ShotAngle();
     local_6 = local_4;
@@ -5211,7 +5211,7 @@ sub_099AA() {
     return;
 }
 
-sub_09A20() {
+lower_angle_while_improving() {  // 09A20
     var local_2, local_3, local_4, local_5;
     g_aimDistance = AimDistanceXZ();
     g_landingDistance = LandingDistanceXZ();
@@ -5221,7 +5221,7 @@ sub_09A20() {
         local_3 = local_2;
         local_5 = local_4;
         local_4 = AddShotAngle(-1.0f);
-        sub_09831(local_2);
+        turn_aim_toward_landing(local_2);
         SimulateShot();
         local_2 = LandingDistanceXZ();
     } while (local_2 > local_3 && local_2 < g_aimDistance);
@@ -5245,47 +5245,47 @@ cpu_ai_26(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 1:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 2:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 3:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 4:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 5:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     }
-    sub_08E7D(1 | HI);
+    finish_cpu_aim(1 | HI);
     end;
 }
 
@@ -5305,47 +5305,47 @@ event_27(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 1:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 2:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 3:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 4:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 5:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     }
-    sub_08E7D(1 | HI);
+    finish_cpu_aim(1 | HI);
     end;
 }
 
@@ -5369,42 +5369,42 @@ cpu_ai_28(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 1:
         SetCpuPowerTarget(0.96f);
         g_preferredDistance = 0;
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 2:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 3:
         SetCpuPowerTarget(0.85f + RandomFloat() * 0.02f);
         g_preferredDistance = 0;
-        local_2 = sub_0904F(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 4:
         SetCpuPowerTarget(0.99f);
         g_preferredDistance = 20.0f;
-        local_2 = sub_0904F(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 5:
-        local_2 = sub_0904F(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     case 6:
         SetCpuPowerTarget(0.98f);
-        local_2 = sub_0904F(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     case 7:
-        local_2 = sub_0904F(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5426,35 +5426,35 @@ cpu_ai_29(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = 10.0f;
-        local_2 = sub_0904F(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 1:
-        local_2 = sub_09147(30.0f);
+        local_2 = pick_farthest_aim_point(30.0f);
         break;
     case 2:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 5:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5476,33 +5476,33 @@ cpu_ai_30(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
-        local_2 = sub_0904F(50.0f);
+        local_2 = pick_best_aim_point(50.0f);
         break;
     case 1:
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 2:
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 3:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 5:
-        local_2 = sub_0904F(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 6:
-        local_2 = sub_0904F(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5524,35 +5524,35 @@ cpu_ai_31(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
-        local_2 = sub_0904F(50.0f);
+        local_2 = pick_best_aim_point(50.0f);
         break;
     case 1:
         SetCpuPowerTarget(0.99f);
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 2:
         SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
-        local_2 = sub_0904F(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     case 3:
-        local_2 = sub_0904F(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     case 4:
-        local_2 = sub_0904F(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     case 5:
-        local_2 = sub_0904F(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 6:
-        local_2 = sub_0904F(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5573,33 +5573,33 @@ event_32(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_0904F(80.0f);
+        local_2 = pick_best_aim_point(80.0f);
         break;
     case 1:
-        local_2 = sub_0904F(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 2:
-        local_2 = sub_0904F(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 3:
-        local_2 = sub_092C6(20.0f);
+        local_2 = pick_aim_point_nearest_target(20.0f);
         break;
     case 4:
-        local_2 = sub_092C6(10.0f);
+        local_2 = pick_aim_point_nearest_target(10.0f);
         break;
     case 5:
-        local_2 = sub_092C6(10.0f);
+        local_2 = pick_aim_point_nearest_target(10.0f);
         break;
     case 6:
-        local_2 = sub_092C6(10.0f);
+        local_2 = pick_aim_point_nearest_target(10.0f);
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(180.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(180.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5621,33 +5621,33 @@ cpu_ai_33(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 10 + 11);
-        local_2 = sub_0904F(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 1:
-        local_2 = sub_09147(30.0f);
+        local_2 = pick_farthest_aim_point(30.0f);
         break;
     case 2:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 5:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 6:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5676,35 +5676,35 @@ event_34(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 10 + 4);
-        local_2 = sub_0904F(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 1:
-        local_2 = sub_0904F(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 2:
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 3:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_092C6(20.0f);
+        local_2 = pick_aim_point_nearest_target(20.0f);
         break;
     case 5:
-        local_2 = sub_092C6(10.0f);
+        local_2 = pick_aim_point_nearest_target(10.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(180.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(180.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5728,39 +5728,39 @@ cpu_ai_35(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(40.0f);
+        local_2 = pick_best_aim_point(40.0f);
         break;
     case 1:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 2:
         g_preferredDistance = 18.0f;
-        local_2 = sub_0904F(40.0f);
+        local_2 = pick_best_aim_point(40.0f);
         break;
     case 3:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_0904F(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     case 5:
-        local_2 = sub_0904F(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     case 6:
-        local_2 = sub_092C6(10.0f);
+        local_2 = pick_aim_point_nearest_target(10.0f);
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5781,34 +5781,34 @@ cpu_ai_36(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 1:
         g_preferredDistance = 10.0f;
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 2:
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 3:
-        local_2 = sub_092C6(20.0f);
+        local_2 = pick_aim_point_nearest_target(20.0f);
         break;
     case 4:
-        local_2 = sub_092C6(10.0f);
+        local_2 = pick_aim_point_nearest_target(10.0f);
         break;
     case 5:
-        local_2 = sub_092C6(10.0f);
+        local_2 = pick_aim_point_nearest_target(10.0f);
         break;
     case 6:
-        local_2 = sub_092C6(10.0f);
+        local_2 = pick_aim_point_nearest_target(10.0f);
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(180.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(180.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5829,43 +5829,43 @@ cpu_ai_37(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_0904F(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 1:
-        if (!sub_09392()) {
+        if (!try_direct_shot()) {
             SetCpuPowerTarget(0.95f + RandomFloat() * 0.04f);
             g_preferredDistance = 0;
-            local_2 = sub_09147(30.0f);
+            local_2 = pick_farthest_aim_point(30.0f);
         }
         break;
     case 2:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 3:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 4:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 5:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5886,36 +5886,36 @@ cpu_ai_38(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_0904F(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 1:
         SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
-        local_2 = sub_0904F(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 2:
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 3:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 5:
-        local_2 = sub_0904F(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5942,37 +5942,37 @@ cpu_ai_39(arg0, arg1) {
     switch (local_3) {
     case 0:
         SetCpuPowerTarget(0.9f + RandomFloat() * 0.01f);
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 1:
         SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
-        local_2 = sub_0904F(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 2:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 3:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 5:
-        local_2 = sub_0904F(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6003,41 +6003,41 @@ event_40(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
-        local_2 = sub_0904F(40.0f);
+        local_2 = pick_best_aim_point(40.0f);
         break;
     case 1:
         g_preferredDistance = 14.0f;
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 2:
         g_preferredDistance = 14.0f;
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
         g_preferredDistance = 14.0f;
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_0904F(15.0f);
+        local_2 = pick_best_aim_point(15.0f);
         break;
     case 5:
-        local_2 = sub_0904F(15.0f);
+        local_2 = pick_best_aim_point(15.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(15.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(180.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(180.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6061,40 +6061,40 @@ cpu_ai_41(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 1:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 2:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 3:
-        local_2 = sub_0904F(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     case 4:
-        local_2 = sub_0904F(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     case 5:
-        local_2 = sub_0904F(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6115,35 +6115,35 @@ event_42(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_0904F(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 1:
-        local_2 = sub_0904F(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 2:
-        local_2 = sub_0904F(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 3:
-        local_2 = sub_092C6(20.0f);
+        local_2 = pick_aim_point_nearest_target(20.0f);
         break;
     case 4:
-        local_2 = sub_092C6(10.0f);
+        local_2 = pick_aim_point_nearest_target(10.0f);
         break;
     case 5:
-        local_2 = sub_092C6(10.0f);
+        local_2 = pick_aim_point_nearest_target(10.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(180.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(180.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6165,35 +6165,35 @@ cpu_ai_43(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 10 + 11);
-        local_2 = sub_0904F(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 1:
-        local_2 = sub_09147(30.0f);
+        local_2 = pick_farthest_aim_point(30.0f);
         break;
     case 2:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 5:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6217,41 +6217,41 @@ cpu_ai_44(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 1:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(40.0f);
+        local_2 = pick_best_aim_point(40.0f);
         break;
     case 2:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_0904F(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 5:
-        local_2 = sub_0904F(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(20.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(15.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6272,35 +6272,35 @@ cpu_ai_45(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 1:
-        local_2 = sub_0904F(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 2:
-        local_2 = sub_0904F(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 3:
-        local_2 = sub_092C6(45.0f);
+        local_2 = pick_aim_point_nearest_target(45.0f);
         break;
     case 4:
-        local_2 = sub_092C6(45.0f);
+        local_2 = pick_aim_point_nearest_target(45.0f);
         break;
     case 5:
-        local_2 = sub_092C6(45.0f);
+        local_2 = pick_aim_point_nearest_target(45.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(45.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(45.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_092C6(45.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(45.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6324,39 +6324,39 @@ event_46(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 1:
         g_preferredDistance = 0;
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 2:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_0904F(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 5:
-        local_2 = sub_0904F(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6378,35 +6378,35 @@ cpu_ai_47(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 1:
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 2:
-        local_2 = sub_0904F(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 3:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 5:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 6:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6427,33 +6427,33 @@ cpu_ai_48(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_0904F(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 1:
-        local_2 = sub_0904F(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 2:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
-        local_2 = sub_0904F(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 4:
-        local_2 = sub_0904F(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 5:
-        local_2 = sub_0904F(15.0f);
+        local_2 = pick_best_aim_point(15.0f);
         break;
     case 6:
-        local_2 = sub_0904F(15.0f);
+        local_2 = pick_best_aim_point(15.0f);
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6474,37 +6474,37 @@ cpu_ai_49(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_0904F(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 1:
-        local_2 = sub_09147(90.0f);
+        local_2 = pick_farthest_aim_point(90.0f);
         break;
     case 2:
         g_preferredDistance = 5.0f;
-        local_2 = sub_0904F(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 3:
         g_preferredDistance = 3.0f;
-        local_2 = sub_0904F(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 4:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 5:
-        local_2 = sub_0904F(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 6:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_09392()) {
-            local_2 = sub_0904F(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08E7D(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 

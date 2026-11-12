@@ -1502,6 +1502,25 @@ LIBRARY_NAMES = {
     0x0154D: 'set_bubble_ghost_timed_logs',     # ends in SetBubbleGhostTimes (fire1)
     0x0163F: 'set_black_hole_idle_frames',      # before InitBlackHolePair (space2/3)
     0x079DA: 'find_leading_human',              # sets g_bestHumanScore/Player (CPU AI)
+    # CPU aiming: g_aimPointTable search, shot tuning by simulation
+    0x07A40: 'finish_cpu_aim',                  # aim at a table point (or the aim target), EndCpuAim
+    0x07AAB: 'aim_point_actor_usable',
+    0x07AFE: 'target_kind_score',               # liked/disliked kinds; sets g_targetKind
+    0x07BC8: 'preferred_distance_score',
+    0x07C12: 'pick_best_aim_point',
+    0x07D0A: 'pick_farthest_aim_point',
+    0x07DCC: 'pick_nearest_aim_point',
+    0x07E89: 'pick_aim_point_nearest_target',
+    0x07F55: 'try_direct_shot',
+    0x07FDB: 'can_reach_aim_point',             # tunes, then restores angle and speed
+    0x080AB: 'tune_shot_to_aim',
+    0x08142: 'refine_shot_speed',
+    0x082C7: 'refine_shot_speed_quick',
+    0x083F4: 'turn_aim_toward_landing',
+    0x0841C: 'lower_angle_for_distance',
+    0x084DD: 'lower_angle_to_fit',
+    0x0856D: 'lower_angle_until_short',
+    0x085E3: 'lower_angle_while_improving',
 }
 # A score helper (ScoreComboEvent(n, ...) + number popup + AddToScore) is
 # `score_<event>` for the g_comboScoreTable entries its call sites show,

@@ -21239,7 +21239,7 @@ L07F0A:
 L07F11:
   07F11  0x0020  OpRestoreFrame
   07F12  0x0018  OpReturn
-L07F13:
+L07F13:  ; finish_cpu_aim
   07F13  0x001f  OpEnterFrame 4
   07F15  0x0032  OpPushLocal -2
   07F17  0x0019  OpPushImmediate16 0
@@ -21307,7 +21307,7 @@ L07F72:
   07F7B  0x001c  OpPop
   07F7C  0x0020  OpRestoreFrame
   07F7D  0x0018  OpReturn
-L07F7E:
+L07F7E:  ; aim_point_actor_usable
   07F7E  0x001f  OpEnterFrame 3
   07F80  0x0032  OpPushLocal -2
   07F82  0x0019  OpPushImmediate16 0
@@ -21365,7 +21365,7 @@ L07FCB:
   07FCE  0x001c  OpPop
   07FCF  0x0020  OpRestoreFrame
   07FD0  0x0018  OpReturn
-L07FD1:
+L07FD1:  ; target_kind_score
   07FD1  0x001f  OpEnterFrame 3
   07FD3  0x0032  OpPushLocal -2
   07FD5  0x0019  OpPushImmediate16 0
@@ -21501,7 +21501,7 @@ L08095:
   08098  0x001c  OpPop
   08099  0x0020  OpRestoreFrame
   0809A  0x0018  OpReturn
-L0809B:
+L0809B:  ; preferred_distance_score
   0809B  0x001f  OpEnterFrame 3
   0809D  0x0031  OpPushGlobal 4108
   0809F  0x0019  OpPushImmediate16 0
@@ -21551,7 +21551,7 @@ L080DF:
   080E2  0x001c  OpPop
   080E3  0x0020  OpRestoreFrame
   080E4  0x0018  OpReturn
-L080E5:
+L080E5:  ; pick_best_aim_point
   080E5  0x001f  OpEnterFrame 12
   080E7  0x001b  OpPushLocalRef 4
   080E9  0x0019  OpPushImmediate16 1
@@ -21712,7 +21712,7 @@ L081D7:
   081DA  0x001c  OpPop
   081DB  0x0020  OpRestoreFrame
   081DC  0x0018  OpReturn
-L081DD:
+L081DD:  ; pick_farthest_aim_point
   081DD  0x001f  OpEnterFrame 11
   081DF  0x001b  OpPushLocalRef 4
   081E1  0x0019  OpPushImmediate16 1
@@ -21840,7 +21840,7 @@ L08299:
   0829D  0x0020  OpRestoreFrame
   0829E  0x0018  OpReturn
 
-orphan_0829F:
+pick_nearest_aim_point:  ; 0829F
   0829F  0x001f  OpEnterFrame 10
   082A1  0x001b  OpPushLocalRef 4
   082A3  0x0019  OpPushImmediate16 1
@@ -21964,7 +21964,7 @@ L08356:
   08359  0x001c  OpPop
   0835A  0x0020  OpRestoreFrame
   0835B  0x0018  OpReturn
-L0835C:
+L0835C:  ; pick_aim_point_nearest_target
   0835C  0x001f  OpEnterFrame 10
   0835E  0x001b  OpPushLocalRef 4
   08360  0x0019  OpPushImmediate16 1
@@ -22097,7 +22097,7 @@ L08422:
   08425  0x001c  OpPop
   08426  0x0020  OpRestoreFrame
   08427  0x0018  OpReturn
-L08428:
+L08428:  ; try_direct_shot
   08428  0x001f  OpEnterFrame 4
   0842A  0x001b  OpPushLocalRef 3
   0842C  0x0019  OpPushImmediate16 18
@@ -22183,7 +22183,7 @@ L084A8:
   084AB  0x001c  OpPop
   084AC  0x0020  OpRestoreFrame
   084AD  0x0018  OpReturn
-L084AE:
+L084AE:  ; can_reach_aim_point
   084AE  0x001f  OpEnterFrame 6
   084B0  0x001b  OpPushLocalRef 5
   084B2  0x0019  OpPushImmediate16 1
@@ -22315,7 +22315,7 @@ L08578:
   0857B  0x001c  OpPop
   0857C  0x0020  OpRestoreFrame
   0857D  0x0018  OpReturn
-L0857E:
+L0857E:  ; tune_shot_to_aim
   0857E  0x001f  OpEnterFrame 5
   08580  0x0019  OpPushImmediate16 4097
   08582  0x0019  OpPushImmediate16 9
@@ -22410,7 +22410,7 @@ L0860F:
   08612  0x001c  OpPop
   08613  0x0020  OpRestoreFrame
   08614  0x0018  OpReturn
-L08615:
+L08615:  ; refine_shot_speed
   08615  0x001f  OpEnterFrame 11
   08617  0x001b  OpPushLocalRef 10
   08619  0x0031  OpPushGlobal 4101
@@ -22656,7 +22656,7 @@ L08794:
   08797  0x001c  OpPop
   08798  0x0020  OpRestoreFrame
   08799  0x0018  OpReturn
-L0879A:
+L0879A:  ; refine_shot_speed_quick
   0879A  0x001f  OpEnterFrame 11
   0879C  0x001b  OpPushLocalRef 10
   0879E  0x0031  OpPushGlobal 4101
@@ -22847,7 +22847,7 @@ L088C1:
   088C4  0x001c  OpPop
   088C5  0x0020  OpRestoreFrame
   088C6  0x0018  OpReturn
-L088C7:
+L088C7:  ; turn_aim_toward_landing
   088C7  0x001f  OpEnterFrame 2
   088C9  0x001b  OpPushLocalRef 2
   088CB  0x0019  OpPushImmediate16 0
@@ -22873,7 +22873,7 @@ L088C7:
 L088ED:
   088ED  0x0020  OpRestoreFrame
   088EE  0x0018  OpReturn
-L088EF:
+L088EF:  ; lower_angle_for_distance
   088EF  0x001f  OpEnterFrame 7
   088F1  0x001b  OpPushLocalRef 3
   088F3  0x0019  OpPushImmediate16 18
@@ -22998,7 +22998,7 @@ L089AA:
   089AD  0x001c  OpPop
   089AE  0x0020  OpRestoreFrame
   089AF  0x0018  OpReturn
-L089B0:
+L089B0:  ; lower_angle_to_fit
   089B0  0x001f  OpEnterFrame 5
   089B2  0x0019  OpPushImmediate16 4097
   089B4  0x0019  OpPushImmediate16 9
@@ -23090,7 +23090,7 @@ L089EE:
   08A3D  0x001c  OpPop
   08A3E  0x0020  OpRestoreFrame
   08A3F  0x0018  OpReturn
-L08A40:
+L08A40:  ; lower_angle_until_short
   08A40  0x001f  OpEnterFrame 6
   08A42  0x001b  OpPushLocalRef 4
   08A44  0x0019  OpPushImmediate16 1
@@ -23167,7 +23167,7 @@ L08AAA:
   08AB3  0x001c  OpPop
   08AB4  0x0020  OpRestoreFrame
   08AB5  0x0018  OpReturn
-L08AB6:
+L08AB6:  ; lower_angle_while_improving
   08AB6  0x001f  OpEnterFrame 5
   08AB8  0x0019  OpPushImmediate16 4097
   08ABA  0x0019  OpPushImmediate16 9
