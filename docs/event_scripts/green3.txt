@@ -3675,7 +3675,7 @@ orphan_01699:
   016DD  0x001c  OpPop
   016DE  0x0020  OpRestoreFrame
   016DF  0x0018  OpReturn
-L016E0:
+L016E0:  ; ease_to_duel_view_no_lift
   016E0  0x001f  OpEnterFrame 1
   016E2  0x0032  OpPushLocal -7
   016E4  0x0032  OpPushLocal -6
@@ -3691,7 +3691,7 @@ L016E0:
   016F7  0x001c  OpPop
   016F8  0x0020  OpRestoreFrame
   016F9  0x0018  OpReturn
-L016FA:
+L016FA:  ; cut_to_raised_reverse_duel_view
   016FA  0x001f  OpEnterFrame 1
   016FC  0x0032  OpPushLocal -7
   016FE  0x0032  OpPushLocal -8
@@ -3714,7 +3714,7 @@ L016FA:
   0171C  0x0020  OpRestoreFrame
   0171D  0x0018  OpReturn
 
-orphan_0171E:
+cut_to_duel_view_1:  ; 0171E
   0171E  0x001f  OpEnterFrame 1
   01720  0x0032  OpPushLocal -8
   01722  0x0032  OpPushLocal -7
@@ -3731,7 +3731,7 @@ orphan_0171E:
   01736  0x0020  OpRestoreFrame
   01737  0x0018  OpReturn
 
-orphan_01738:
+cut_to_duel_view_2:  ; 01738
   01738  0x001f  OpEnterFrame 1
   0173A  0x0032  OpPushLocal -8
   0173C  0x0032  OpPushLocal -7
@@ -3748,7 +3748,7 @@ orphan_01738:
   01750  0x0020  OpRestoreFrame
   01751  0x0018  OpReturn
 
-orphan_01752:
+ease_to_duel_view_1:  ; 01752
   01752  0x001f  OpEnterFrame 1
   01754  0x0032  OpPushLocal -8
   01756  0x0032  OpPushLocal -7
@@ -3765,7 +3765,7 @@ orphan_01752:
   0176A  0x0020  OpRestoreFrame
   0176B  0x0018  OpReturn
 
-orphan_0176C:
+cut_to_duel_view_3:  ; 0176C
   0176C  0x001f  OpEnterFrame 1
   0176E  0x0032  OpPushLocal -8
   01770  0x0032  OpPushLocal -7
@@ -3782,7 +3782,7 @@ orphan_0176C:
   01784  0x0020  OpRestoreFrame
   01785  0x0018  OpReturn
 
-orphan_01786:
+ease_to_duel_view_2:  ; 01786
   01786  0x001f  OpEnterFrame 1
   01788  0x0032  OpPushLocal -8
   0178A  0x0032  OpPushLocal -7
@@ -3799,7 +3799,7 @@ orphan_01786:
   0179E  0x0020  OpRestoreFrame
   0179F  0x0018  OpReturn
 
-orphan_017A0:
+ease_to_duel_view_3:  ; 017A0
   017A0  0x001f  OpEnterFrame 1
   017A2  0x0032  OpPushLocal -8
   017A4  0x0032  OpPushLocal -7
@@ -3816,7 +3816,7 @@ orphan_017A0:
   017B8  0x0020  OpRestoreFrame
   017B9  0x0018  OpReturn
 
-orphan_017BA:
+cut_to_reverse_duel_view:  ; 017BA
   017BA  0x001f  OpEnterFrame 1
   017BC  0x0032  OpPushLocal -7
   017BE  0x0032  OpPushLocal -8
@@ -3833,7 +3833,7 @@ orphan_017BA:
   017D2  0x0020  OpRestoreFrame
   017D3  0x0018  OpReturn
 
-orphan_017D4:
+cut_to_duel_view_4:  ; 017D4
   017D4  0x001f  OpEnterFrame 1
   017D6  0x0032  OpPushLocal -8
   017D8  0x0032  OpPushLocal -7

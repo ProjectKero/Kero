@@ -1542,7 +1542,22 @@ def rule_name(text):
     m = re.search(r'\bPlayMode\(\);\n(?:.*\n){0,2}?\s*(?:if \(arg0 < 15\) \{\n\s*)?SetGimmickSeenBits\((\d+), 1 << arg0\);', text)
     if m and int(m.group(1)) < len(GIMMICK_SEEN):
         return 'mark_%s_seen' % GIMMICK_SEEN[int(m.group(1))]
+    m = re.fullmatch(r'\s*\w+\([^)]*\) \{\n\s*StartSceneViewDuel\((.*)\);\n\s*return;\n\}\s*', text)
+    if m:
+        return DUEL_VIEW_WRAPPERS.get(m.group(1))
     return None
+
+
+# Wrappers whose whole body is one StartSceneViewDuel call. A keep-view flag
+# of 0 cuts the camera to the new framing, 1 eases it there; "reverse"
+# swaps the target and partner.
+DUEL_VIEW_WRAPPERS = {
+    'arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0': 'cut_to_duel_view',
+    'arg0, arg1, arg2, arg3, arg4, arg5, arg6, 1': 'ease_to_duel_view',
+    'arg0, arg1, arg2, arg3, arg4, 0, arg5, 1': 'ease_to_duel_view_no_lift',
+    'arg1, arg0, arg2, arg3, arg4, arg5, arg6, 0': 'cut_to_reverse_duel_view',
+    'arg1, arg0, arg2, arg3, arg4 + 0.5f, arg5, arg6, 0': 'cut_to_raised_reverse_duel_view',
+}
 
 
 def reaction_parts(name):

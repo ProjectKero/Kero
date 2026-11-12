@@ -729,52 +729,52 @@ orphan_01699(arg0, arg1) {
     return;
 }
 
-sub_016E0(arg0, arg1, arg2, arg3, arg4, arg5) {
+ease_to_duel_view_no_lift(arg0, arg1, arg2, arg3, arg4, arg5) {  // 016E0
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, 0, arg5, 1);
     return;
 }
 
-sub_016FA(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_raised_reverse_duel_view(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 016FA
     StartSceneViewDuel(arg1, arg0, arg2, arg3, arg4 + 0.5f, arg5, arg6, 0);
     return;
 }
 
-orphan_0171E(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_duel_view_1(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 0171E
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
     return;
 }
 
-orphan_01738(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_duel_view_2(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 01738
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
     return;
 }
 
-orphan_01752(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+ease_to_duel_view_1(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 01752
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 1);
     return;
 }
 
-orphan_0176C(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_duel_view_3(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 0176C
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
     return;
 }
 
-sub_01786(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+ease_to_duel_view_2(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 01786
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 1);
     return;
 }
 
-orphan_017A0(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+ease_to_duel_view_3(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 017A0
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 1);
     return;
 }
 
-orphan_017BA(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_reverse_duel_view(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 017BA
     StartSceneViewDuel(arg1, arg0, arg2, arg3, arg4, arg5, arg6, 0);
     return;
 }
 
-orphan_017D4(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_duel_view_4(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 017D4
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
     return;
 }
@@ -3512,7 +3512,7 @@ event_2(arg0, arg1) {
     switch (arg1) {
     case 1:
         StartSceneView(arg0, 1, 1);
-        sub_016E0(ActiveFrog(), arg0, 2.0f, 75.0f, 0.6f, 0.7f);
+        ease_to_duel_view_no_lift(ActiveFrog(), arg0, 2.0f, 75.0f, 0.6f, 0.7f);
         SetCameraMode(18);
         break;
     case 2:
@@ -3624,7 +3624,7 @@ event_5(arg0, arg1) {
         Wait(20);
         local_2 = ActiveFrog();
         StartSceneView(arg0, 2, 1);
-        sub_01786(local_2, arg0, 4.0f, -30.0f, 0, 0, 0);
+        ease_to_duel_view_2(local_2, arg0, 4.0f, -30.0f, 0, 0, 0);
         SetCameraMode(18);
         break;
     case 10:
@@ -3719,7 +3719,7 @@ event_6(arg0, arg1) {
         Wait(20);
         local_2 = ActiveFrog();
         StartSceneView(arg0, 2, 1);
-        sub_01786(local_2, arg0, 4.0f, -30.0f, 0, 0, 0);
+        ease_to_duel_view_2(local_2, arg0, 4.0f, -30.0f, 0, 0, 0);
         SetCameraMode(18);
         break;
     case 10:
@@ -4071,7 +4071,7 @@ snake_events(arg0, arg1) {  // 070EC
     switch (arg1) {
     case 1:
         StartSceneView(arg0, 1, 0);
-        sub_016FA(ActiveFrog(), GetSnakeTarget(arg0), 2.0f, 80.0f, 0.3f, 0.65f, 0.3f);
+        cut_to_raised_reverse_duel_view(ActiveFrog(), GetSnakeTarget(arg0), 2.0f, 80.0f, 0.3f, 0.65f, 0.3f);
         SetCameraMode(18);
         Wait(30);
         break;
