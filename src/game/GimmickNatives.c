@@ -119,7 +119,7 @@ static inline void SetParticleTask(Actor *owner, s32 index, ParticleHeader *task
  */
 void OpSetYawSpinRate(KeroFiber *record, s32 *stack) {
 
-    SetYawSpinRate((Actor *) stack[-2], *(f32 *) &stack[-1]);
+    SetYawSpinRate(KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -141,7 +141,7 @@ void OpInitFly(KeroFiber *record, s32 *stack) {
  * Returns the fly stack[-1]'s kind (GetFlyKind).
  */
 void OpGetFlyKind(KeroFiber *dest, s32 *stack) {
-    dest->result = GetFlyKind((Actor *) stack[-1]);
+    dest->result = GetFlyKind(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -175,7 +175,7 @@ void OpLoadSpiders(KeroFiber *dest, s32 *stack) {
  * Adds actor stack[-1] to the candidate pool (AddSpiderWebCandidate).
  */
 void OpAddSpiderWebCandidate(KeroFiber *owner, s32 *stack) {
-    AddSpiderWebCandidate((Actor *) stack[-1]);
+    AddSpiderWebCandidate(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -196,7 +196,7 @@ void OpPlaceSpidersUnderRandomWebs(KeroFiber *owner, s32 *stack) {
  * Returns IsSpiderUnderWeb for the stack[-1] actor.
  */
 void OpIsSpiderUnderWeb(KeroFiber *dest, s32 *stack) {
-    dest->result = IsSpiderUnderWeb((Actor *) stack[-1]);
+    dest->result = IsSpiderUnderWeb(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -354,7 +354,7 @@ void OpAppendDinoBirdPathPoint(KeroFiber *record, s32 *stack) {
     v.y = *(f32 *) &stack[-3];
     v.z = *(f32 *) &stack[-2];
 
-    AppendDinoBirdPathPoint((Actor *) stack[-5], &v, *(f32 *) &stack[-1]);
+    AppendDinoBirdPathPoint(KERO_VALUE_PTR(Actor, stack[-5]), &v, *(f32 *) &stack[-1]);
 }
 
 /**
@@ -371,7 +371,7 @@ void OpAppendDinoBirdSecondPathPoint(KeroFiber *record, s32 *stack) {
     v.y = *(f32 *) &stack[-3];
     v.z = *(f32 *) &stack[-2];
 
-    AppendDinoBirdSecondPathPoint((Actor *) stack[-5], &v, *(f32 *) &stack[-1]);
+    AppendDinoBirdSecondPathPoint(KERO_VALUE_PTR(Actor, stack[-5]), &v, *(f32 *) &stack[-1]);
 }
 
 /**
@@ -381,7 +381,7 @@ void OpAppendDinoBirdSecondPathPoint(KeroFiber *record, s32 *stack) {
  * Calls AddDinoBirdLastSegmentChoice on the stack[-2] actor with stack[-1].
  */
 void OpAddDinoBirdLastSegmentChoice(KeroFiber *dest, s32 *stack) {
-    AddDinoBirdLastSegmentChoice((Actor *) stack[-2], stack[-1]);
+    AddDinoBirdLastSegmentChoice(KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
 }
 
 /**
@@ -391,7 +391,7 @@ void OpAddDinoBirdLastSegmentChoice(KeroFiber *dest, s32 *stack) {
  * Calls AddDinoBirdBonusBubble on the stack[-2] actor with stack[-1].
  */
 void OpAddDinoBirdBonusBubble(KeroFiber *dest, s32 *stack) {
-    AddDinoBirdBonusBubble((Actor *) stack[-2], (Actor *) stack[-1]);
+    AddDinoBirdBonusBubble(KERO_VALUE_PTR(Actor, stack[-2]), KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -415,7 +415,7 @@ void OpInitFlyingWhale(KeroFiber *record, s32 *stack) {
  * stack[-2]) and the float stack[-1].
  */
 void OpAppendTimedPoint(KeroFiber *record, s32 *stack) {
-    Actor *actor = (Actor *) stack[-5];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-5]);
     Vec v;
 
     v.x = *(f32 *) &stack[-4];
@@ -433,7 +433,7 @@ void OpAppendTimedPoint(KeroFiber *record, s32 *stack) {
  * stack[-3], stack[-2]) and the float stack[-1].
  */
 void OpAppendSecondTimedPoint(KeroFiber *record, s32 *stack) {
-    Actor *actor = (Actor *) stack[-5];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-5]);
     Vec v;
 
     v.x = *(f32 *) &stack[-4];
@@ -451,7 +451,7 @@ void OpAppendSecondTimedPoint(KeroFiber *record, s32 *stack) {
  * and stack[-1].
  */
 void OpSetFlyingWhaleRing(KeroFiber *dest, s32 *stack) {
-    SetFlyingWhaleRing((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
+    SetFlyingWhaleRing(KERO_VALUE_PTR(Actor, stack[-4]), stack[-3], *(f32 *) &stack[-2], stack[-1]);
 }
 
 /**
@@ -461,7 +461,7 @@ void OpSetFlyingWhaleRing(KeroFiber *dest, s32 *stack) {
  * Calls AddFlyingWhaleCollider(stack[-2], stack[-1]).
  */
 void OpAddFlyingWhaleCollider(KeroFiber *dest, s32 *stack) {
-    AddFlyingWhaleCollider((Actor *) stack[-2], (Actor *) stack[-1]);
+    AddFlyingWhaleCollider(KERO_VALUE_PTR(Actor, stack[-2]), KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -471,7 +471,7 @@ void OpAddFlyingWhaleCollider(KeroFiber *dest, s32 *stack) {
  * Returns SpawnSalamanderController for the stack[-1] parent.
  */
 void OpSpawnSalamanderController(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnSalamanderController((Actor *) stack[-1]);
+    dest->result = (s32) SpawnSalamanderController(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -488,7 +488,7 @@ void OpSetSalamanderPoint(KeroFiber *dest, s32 *stack) {
     point.y = 0.0f;
     point.z = *(f32 *) &stack[-1];
 
-    SetSalamanderPoint((Actor *) stack[-4], &point, stack[-3]);
+    SetSalamanderPoint(KERO_VALUE_PTR(Actor, stack[-4]), &point, stack[-3]);
 }
 
 /**
@@ -498,7 +498,7 @@ void OpSetSalamanderPoint(KeroFiber *dest, s32 *stack) {
  * Calls AddSalamanderBonusBubble(stack[-2], stack[-1]).
  */
 void OpAddSalamanderBonusBubble(KeroFiber *dest, s32 *stack) {
-    AddSalamanderBonusBubble((Actor *) stack[-2], (Actor *) stack[-1]);
+    AddSalamanderBonusBubble(KERO_VALUE_PTR(Actor, stack[-2]), KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /* The body of OpInitSpinSwitch2 and OpInitSpinSwitch. */
@@ -595,7 +595,7 @@ Actor *FindNthChildOfType(Actor *parent, s32 type, s32 wantedIndex) {
  * type is stack[-2], or 0 if there are fewer.
  */
 void OpFindNthChildOfType(KeroFiber *dest, s32 *stack) {
-    Actor *container = (Actor *) stack[-3];
+    Actor *container = KERO_VALUE_PTR(Actor, stack[-3]);
     s32 type = stack[-2];
     s32 wantedIndex = stack[-1];
 
@@ -677,7 +677,7 @@ void InitTaskFromSpawnTemplate(ParticleEmitter *task, EmitterTemplate *tmpl) {
  * binds it to the actor.
  */
 void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, s32 *stack) {
-    Actor *owner = (Actor *) stack[-4];
+    Actor *owner = KERO_VALUE_PTR(Actor, stack[-4]);
     s32 idx3 = stack[-3];
     ParticleEmitter *task;
 
@@ -706,7 +706,7 @@ void OpEmpty471(KeroFiber *record, s32 *stack) {
  * Calls InitElectricBall with the stack[-2] owner and the stack[-1] actor.
  */
 void OpInitElectricBall(KeroFiber *dest, s32 *stack) {
-    InitElectricBall((Actor *) stack[-2], (Actor *) stack[-1]);
+    InitElectricBall(KERO_VALUE_PTR(Actor, stack[-2]), KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -716,7 +716,7 @@ void OpInitElectricBall(KeroFiber *dest, s32 *stack) {
  * Calls StartElectricBall with stack[-3], link stack[-2] and duration stack[-1].
  */
 void OpStartElectricBall(KeroFiber *dest, s32 *stack) {
-    StartElectricBall((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
+    StartElectricBall(KERO_VALUE_PTR(Actor, stack[-3]), KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -727,7 +727,7 @@ void OpStartElectricBall(KeroFiber *dest, s32 *stack) {
  */
 void OpInitBomb(KeroFiber *record, s32 *stack) {
 
-    InitBomb((Actor *) stack[-2], *(f32 *) &stack[-1]);
+    InitBomb(KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -803,7 +803,7 @@ void OpInitChomp(KeroFiber *record, s32 *stack) {
  * the float stack[-1].
  */
 void OpSetChompLaunch(KeroFiber *dest, s32 *stack) {
-    SetChompLaunch((void *) stack[-4], stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    SetChompLaunch(KERO_VALUE_PTR(void, stack[-4]), stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -850,7 +850,7 @@ void OpInitClod(KeroFiber *dest, s32 *stack) {
  */
 void OpSetClodLinkedActor(KeroFiber *dest, s32 *stack) {
 
-    SetClodLinkedActor((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    SetClodLinkedActor(KERO_VALUE_PTR(Actor, stack[-3]), stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -861,7 +861,7 @@ void OpSetClodLinkedActor(KeroFiber *dest, s32 *stack) {
  * stack[-1].
  */
 void OpSetClodField25(KeroFiber *dest, s32 *stack) {
-    SetClodField25((Actor *) stack[-2], stack[-1]);
+    SetClodField25(KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
 }
 
 /**
@@ -949,7 +949,7 @@ void OpSetBubbleGhostTimes(KeroFiber *dest, s32 *stack) {
  */
 void OpSetBubbleGhostLaunch(KeroFiber *record, s32 *stack) {
 
-    SetBubbleGhostLaunch((void *) stack[-5], stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetBubbleGhostLaunch(KERO_VALUE_PTR(void, stack[-5]), stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -969,7 +969,7 @@ void OpTriggerBubbleGhostEffect(KeroFiber *owner, s32 *stack) {
  * Sets the stack[-2] bubble ghost's point tier to stack[-1].
  */
 void OpSetBubbleGhostPointTier(KeroFiber *dest, s32 *stack) {
-    SetBubbleGhostPointTier((void *) stack[-2], stack[-1]);
+    SetBubbleGhostPointTier(KERO_VALUE_PTR(void, stack[-2]), stack[-1]);
 }
 
 /**
@@ -1031,7 +1031,7 @@ void OpSpawnFrozo(KeroFiber *record, s32 *stack) {
  * Calls AddFrozoBonusBubble(stack[-2], stack[-1]).
  */
 void OpAddFrozoBonusBubble(KeroFiber *dest, s32 *stack) {
-    AddFrozoBonusBubble((Actor *) stack[-2], (Actor *) stack[-1]);
+    AddFrozoBonusBubble(KERO_VALUE_PTR(Actor, stack[-2]), KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1065,7 +1065,7 @@ void OpResetBonusBubble(KeroFiber *owner, s32 *stack) {
  * is not brought back. No NULL check.
  */
 void OpSetBonusBubbleOneShot(KeroFiber *dest, s32 *stack) {
-    BonusBubbleExtraData *extraData = ((Actor *) stack[-1])->extraData;
+    BonusBubbleExtraData *extraData = (KERO_VALUE_PTR(Actor, stack[-1]))->extraData;
 
     extraData->mode |= BONUS_BUBBLE_MODE_ONE_SHOT;
 }
@@ -1078,7 +1078,7 @@ void OpSetBonusBubbleOneShot(KeroFiber *dest, s32 *stack) {
  * (SetBonusBubblePoints).
  */
 void OpSetBonusBubblePoints(KeroFiber *dest, s32 *stack) {
-    SetBonusBubblePoints((Actor *) stack[-2], stack[-1]);
+    SetBonusBubblePoints(KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
 }
 
 /**
@@ -1118,7 +1118,7 @@ void OpSetCornerShotCorner(KeroFiber *dest, s32 *stack) {
  * Calls SetCornerShotBase with the stack[-1] actor.
  */
 void OpSetCornerShotBase(KeroFiber *dest, s32 *stack) {
-    SetCornerShotBase((Actor *) stack[-1]);
+    SetCornerShotBase(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1197,7 +1197,7 @@ void OpSetCurrentBonusBubblePoints(KeroFiber *record, s32 *stack) {
     if (stack[0] == 1) {
         SetCurrentBonusBubblePoints(stack[-1]);
     } else if (stack[0] == 2) {
-        ArmCurrentBonusBubble((Actor *) stack[-2], stack[-1]);
+        ArmCurrentBonusBubble(KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
     }
 }
 
@@ -1208,7 +1208,7 @@ void OpSetCurrentBonusBubblePoints(KeroFiber *record, s32 *stack) {
  * Calls SetTargetTable on the stack[-2] actor with stack[-1].
  */
 void OpSetTargetTable(KeroFiber *dest, s32 *stack) {
-    SetTargetTable((Actor *) stack[-2], stack[-1]);
+    SetTargetTable(KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
 }
 
 /**
@@ -1232,7 +1232,7 @@ void OpInitUfo(KeroFiber *record, s32 *stack) {
  * stack[-1].
  */
 void OpSetUfoLaunch(KeroFiber *dest, s32 *stack) {
-    SetUfoLaunch((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    SetUfoLaunch(KERO_VALUE_PTR(Actor, stack[-3]), stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1242,7 +1242,7 @@ void OpSetUfoLaunch(KeroFiber *dest, s32 *stack) {
  * Calls SetUfoFrontEffect on the stack[-2] actor with stack[-1].
  */
 void OpSetUfoFrontEffect(KeroFiber *dest, s32 *stack) {
-    SetUfoFrontEffect((Actor *) stack[-2], stack[-1]);
+    SetUfoFrontEffect(KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
 }
 
 /**
@@ -1276,7 +1276,7 @@ void OpInitBlackHolePair(KeroFiber *record, s32 *stack) {
  */
 void OpSetBlackHoleLaunchSpeed(KeroFiber *record, s32 *stack) {
 
-    SetBlackHoleLaunchSpeed((Actor *) stack[-2], *(f32 *) &stack[-1]);
+    SetBlackHoleLaunchSpeed(KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1335,7 +1335,7 @@ void OpInitMeteorCrater(KeroFiber *record, s32 *stack) {
  * float stack[-1].
  */
 void OpSetMeteorCraterLaunch(KeroFiber *dest, s32 *stack) {
-    SetMeteorCraterLaunch((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    SetMeteorCraterLaunch(KERO_VALUE_PTR(Actor, stack[-3]), stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1345,7 +1345,7 @@ void OpSetMeteorCraterLaunch(KeroFiber *dest, s32 *stack) {
  * Returns GetMeteorCraterMeteor for the stack[-1] actor.
  */
 void OpGetMeteorCraterMeteor(KeroFiber *dest, s32 *stack) {
-    dest->result = GetMeteorCraterMeteor((Actor *) stack[-1]);
+    dest->result = GetMeteorCraterMeteor(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1355,7 +1355,7 @@ void OpGetMeteorCraterMeteor(KeroFiber *dest, s32 *stack) {
  * Returns GetMeteorCraterSize for the stack[-1] actor.
  */
 void OpGetMeteorCraterSize(KeroFiber *dest, s32 *stack) {
-    dest->result = GetMeteorCraterSize((Actor *) stack[-1]);
+    dest->result = GetMeteorCraterSize(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1373,7 +1373,7 @@ void OpInitExplosion(KeroFiber *record, s32 *stack) {
     pos.y = *(f32 *) &stack[-2];
     pos.z = *(f32 *) &stack[-1];
 
-    record->result = (s32) InitExplosion((Actor *) stack[-6], (Actor *) stack[-5],
+    record->result = (s32) InitExplosion(KERO_VALUE_PTR(Actor, stack[-6]), KERO_VALUE_PTR(Actor, stack[-5]),
                                   GetKeroResource(record->vm, stack[-4]), &pos);
 }
 
@@ -1385,7 +1385,7 @@ void OpInitExplosion(KeroFiber *record, s32 *stack) {
  * (LinkAlphaFollower).
  */
 void OpLinkAlphaFollower(KeroFiber *dest, s32 *stack) {
-    LinkAlphaFollower((Actor *) stack[-2], (Actor *) stack[-1]);
+    LinkAlphaFollower(KERO_VALUE_PTR(Actor, stack[-2]), KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1469,7 +1469,7 @@ void OpInitMysterySpace(KeroFiber *dest, s32 *stack) {
  * Calls SetMysterySpacePrize(stack[-2], stack[-1]).
  */
 void OpSetMysterySpacePrize(KeroFiber *dest, s32 *stack) {
-    SetMysterySpacePrize((Actor *) stack[-2], stack[-1]);
+    SetMysterySpacePrize(KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
 }
 
 /**
@@ -1479,7 +1479,7 @@ void OpSetMysterySpacePrize(KeroFiber *dest, s32 *stack) {
  * Returns the stack[-1] mystery space's kind.
  */
 void OpGetMysterySpaceKind(KeroFiber *dest, s32 *stack) {
-    dest->result = GetMysterySpaceKind((Actor *) stack[-1]);
+    dest->result = GetMysterySpaceKind(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1489,7 +1489,7 @@ void OpGetMysterySpaceKind(KeroFiber *dest, s32 *stack) {
  * Sets the stack[-2] mystery space's bob mode to stack[-1].
  */
 void OpSetMysterySpaceBobMode(KeroFiber *dest, s32 *stack) {
-    SetMysterySpaceBobMode((void *) stack[-2], stack[-1]);
+    SetMysterySpaceBobMode(KERO_VALUE_PTR(void, stack[-2]), stack[-1]);
 }
 
 /**
@@ -1500,7 +1500,7 @@ void OpSetMysterySpaceBobMode(KeroFiber *dest, s32 *stack) {
  * lift stack[-1].
  */
 void OpSetActorPosFromExtraData(KeroFiber *dest, s32 *stack) {
-    PlaceActorOnMysterySpace((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
+    PlaceActorOnMysterySpace(KERO_VALUE_PTR(Actor, stack[-3]), KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1510,7 +1510,7 @@ void OpSetActorPosFromExtraData(KeroFiber *dest, s32 *stack) {
  * Returns the stack[-1] mystery space's radius, truncated to an integer.
  */
 void OpGetMysterySpaceRadius(KeroFiber *dest, s32 *stack) {
-    dest->result = GetMysterySpaceRadius((Actor *) stack[-1]);
+    dest->result = GetMysterySpaceRadius(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1520,7 +1520,7 @@ void OpGetMysterySpaceRadius(KeroFiber *dest, s32 *stack) {
  * Makes the stack[-1] actor a turning actor (InitCraneArm).
  */
 void OpInitCraneArm(KeroFiber *unused, s32 *stack) {
-    InitCraneArm((Actor *) stack[-1]);
+    InitCraneArm(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1531,7 +1531,7 @@ void OpInitCraneArm(KeroFiber *unused, s32 *stack) {
  * it (ResetCraneArm).
  */
 void OpResetCraneArm(KeroFiber *unused, s32 *stack) {
-    ResetCraneArm((Actor *) stack[-1]);
+    ResetCraneArm(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1541,7 +1541,7 @@ void OpResetCraneArm(KeroFiber *unused, s32 *stack) {
  * Starts the stack[-1] turning actor turning (StartCraneArm).
  */
 void OpStartCraneArm(KeroFiber *unused, s32 *stack) {
-    StartCraneArm((Actor *) stack[-1]);
+    StartCraneArm(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1584,7 +1584,7 @@ void OpGetActivePlayer(KeroFiber *dest, s32 *stack) {
  * Makes the stack[-1] actor a Bubble Post (InitBubblePost).
  */
 void OpInitBubblePost(KeroFiber *unused, s32 *stack) {
-    InitBubblePost((Actor *) stack[-1]);
+    InitBubblePost(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1605,7 +1605,7 @@ void OpClearBubblePosts(KeroFiber *record, s32 *stack) {
  */
 void OpResetSwitchList(KeroFiber *record, s32 *stack) {
 
-    ResetSwitchList((Actor *) stack[-4], (Actor *) stack[-3], (Actor *) stack[-2], (Actor *) stack[-1]);
+    ResetSwitchList(KERO_VALUE_PTR(Actor, stack[-4]), KERO_VALUE_PTR(Actor, stack[-3]), KERO_VALUE_PTR(Actor, stack[-2]), KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1616,7 +1616,7 @@ void OpResetSwitchList(KeroFiber *record, s32 *stack) {
  * partner.
  */
 void OpInitSwitch(KeroFiber *dest, s32 *stack) {
-    InitSwitch((Actor *) stack[-2], (Actor *) stack[-1]);
+    InitSwitch(KERO_VALUE_PTR(Actor, stack[-2]), KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1627,7 +1627,7 @@ void OpInitSwitch(KeroFiber *dest, s32 *stack) {
  * (TryPickUpItem).
  */
 void OpTryPickUpItem(KeroFiber *dest, s32 *stack) {
-    TryPickUpItem((Actor *) stack[-2], (Actor *) stack[-1]);
+    TryPickUpItem(KERO_VALUE_PTR(Actor, stack[-2]), KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1639,7 +1639,7 @@ void OpTryPickUpItem(KeroFiber *dest, s32 *stack) {
  * hook; does nothing if the actor or the task is NULL.
  */
 void OpSetTaskParticleSpin(KeroFiber *record, s32 *stack) {
-    Actor *iterBase = (Actor *) stack[-3];
+    Actor *iterBase = KERO_VALUE_PTR(Actor, stack[-3]);
     ParticleEmitter *task;
 
     if (iterBase == NULL) {
@@ -1663,7 +1663,7 @@ void OpSetTaskParticleSpin(KeroFiber *record, s32 *stack) {
  * EaseParticleSize, without a NULL check.
  */
 void OpInstallParticleSizeEase(KeroFiber *dest, s32 *stack) {
-    void **channels = ((Actor *) stack[-2])->particleTasks;
+    void **channels = (KERO_VALUE_PTR(Actor, stack[-2]))->particleTasks;
     ParticleEmitter *target = channels[stack[-1]];
 
     target->header.hook = EaseParticleSize;
@@ -1681,8 +1681,8 @@ void OpInstallParticleSizeEase(KeroFiber *dest, s32 *stack) {
  * nothing for a NULL stack[-6].
  */
 void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
-    Actor *iterBase = (Actor *) stack[-6];
-    Actor *axisBase = (Actor *) stack[-5];
+    Actor *iterBase = KERO_VALUE_PTR(Actor, stack[-6]);
+    Actor *axisBase = KERO_VALUE_PTR(Actor, stack[-5]);
     s32 selector = stack[-4];
     AlignedMtx44 mtx;
     ParticleEmitter *task;
@@ -1759,7 +1759,7 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, s32 *stack) {
  */
 void OpStartCameraBlendBetweenEyes(KeroFiber *record, s32 *stack) {
 
-    StartCameraBlendBetweenEyes(g_scene->activeView, (Actor *) stack[-5], (Actor *) stack[-4], *(f32 *) &stack[-3],
+    StartCameraBlendBetweenEyes(g_scene->activeView, KERO_VALUE_PTR(Actor, stack[-5]), KERO_VALUE_PTR(Actor, stack[-4]), *(f32 *) &stack[-3],
                 *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -1773,7 +1773,7 @@ void OpStartCameraBlendBetweenEyes(KeroFiber *record, s32 *stack) {
  */
 void OpStartSceneViewDuel(KeroFiber *record, s32 *stack) {
 
-    StartSceneViewDuel(g_scene->activeView, (Actor *) stack[-8], (Actor *) stack[-7], *(f32 *) &stack[-6],
+    StartSceneViewDuel(g_scene->activeView, KERO_VALUE_PTR(Actor, stack[-8]), KERO_VALUE_PTR(Actor, stack[-7]), *(f32 *) &stack[-6],
                 *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], stack[-1]);
 }
 
@@ -1784,7 +1784,7 @@ void OpStartSceneViewDuel(KeroFiber *record, s32 *stack) {
  * Returns the stack[-1] actor's vecB.x, truncated to an integer.
  */
 void OpGetActorExtentMaxX(KeroFiber *dest, s32 *stack) {
-    Actor *actor = (Actor *) stack[-1];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-1]);
     dest->result = actor->extentMax.x;
 }
 
@@ -1815,7 +1815,7 @@ void OpSetSceneViewLookAt(KeroFiber *record, s32 *stack) {
  * Returns GetSnakeTarget for the stack[-1] actor.
  */
 void OpGetSnakeTarget(KeroFiber *dest, s32 *stack) {
-    dest->result = GetSnakeTarget((Actor *) stack[-1]);
+    dest->result = GetSnakeTarget(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1826,7 +1826,7 @@ void OpGetSnakeTarget(KeroFiber *dest, s32 *stack) {
  * copying the camera when stack[-1] is set.
  */
 void OpStartSceneView(KeroFiber *dest, s32 *stack) {
-    StartSceneView(g_scene, (Actor *) stack[-3], stack[-2], stack[-1]);
+    StartSceneView(g_scene, KERO_VALUE_PTR(Actor, stack[-3]), stack[-2], stack[-1]);
 }
 
 /**
@@ -1837,7 +1837,7 @@ void OpStartSceneView(KeroFiber *dest, s32 *stack) {
  * (HandOverSceneView), copying the camera when stack[-1] is set.
  */
 void OpHandOverSceneView(KeroFiber *dest, s32 *stack) {
-    HandOverSceneView(g_scene, (Actor *) stack[-3], stack[-2], stack[-1]);
+    HandOverSceneView(g_scene, KERO_VALUE_PTR(Actor, stack[-3]), stack[-2], stack[-1]);
 }
 
 /**
@@ -1859,7 +1859,7 @@ void OpGetLevelEffectActor(KeroFiber *dest, s32 *stack) {
  */
 void OpStartCloseOrbitCamera(KeroFiber *dest, s32 *stack) {
     if (stack[-1] != 0) {
-        StartSceneViewCloseOrbit(g_scene->activeView, (Actor *) stack[-1]);
+        StartSceneViewCloseOrbit(g_scene->activeView, KERO_VALUE_PTR(Actor, stack[-1]));
     }
 }
 
@@ -1872,7 +1872,7 @@ void OpStartCloseOrbitCamera(KeroFiber *dest, s32 *stack) {
  */
 void OpInitLaunchPad(KeroFiber *record, s32 *stack) {
 
-    record->result = (s32) InitLaunchPad((Actor *) stack[-4], *(f32 *) &stack[-3], stack[-2], stack[-1]);
+    record->result = (s32) InitLaunchPad(KERO_VALUE_PTR(Actor, stack[-4]), *(f32 *) &stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -1882,7 +1882,7 @@ void OpInitLaunchPad(KeroFiber *record, s32 *stack) {
  * Calls AddLaunchPadBubble with stack[-3], stack[-2] and the float stack[-1].
  */
 void OpAddLaunchPadBubble(KeroFiber *dest, s32 *stack) {
-    AddLaunchPadBubble((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
+    AddLaunchPadBubble(KERO_VALUE_PTR(Actor, stack[-3]), KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1893,7 +1893,7 @@ void OpAddLaunchPadBubble(KeroFiber *dest, s32 *stack) {
  */
 void OpSetLaunchPadRange(KeroFiber *record, s32 *stack) {
 
-    SetLaunchPadRange((Actor *) stack[-2], *(f32 *) &stack[-1]);
+    SetLaunchPadRange(KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1930,7 +1930,7 @@ void OpGetSceneViewEyeComponent(KeroFiber *record, s32 *stack) {
  * floats stack[-2] and stack[-1].
  */
 void OpInitElevator(KeroFiber *dest, s32 *stack) {
-    InitElevator((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    InitElevator(KERO_VALUE_PTR(Actor, stack[-4]), stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1947,7 +1947,7 @@ void OpAppendElevatorWaypoint(KeroFiber *record, s32 *stack) {
     pos.y = *(f32 *) &stack[-2];
     pos.z = *(f32 *) &stack[-1];
 
-    AppendElevatorWaypoint((Actor *) stack[-4], &pos);
+    AppendElevatorWaypoint(KERO_VALUE_PTR(Actor, stack[-4]), &pos);
 }
 
 /**
@@ -1958,8 +1958,8 @@ void OpAppendElevatorWaypoint(KeroFiber *record, s32 *stack) {
  * (stack[-3], stack[-2], stack[-1]); does nothing if either is NULL.
  */
 void OpPlaceActorAtOffset(KeroFiber *record, s32 *stack) {
-    Actor *src = (Actor *) stack[-4];
-    Actor *dst = (Actor *) stack[-5];
+    Actor *src = KERO_VALUE_PTR(Actor, stack[-4]);
+    Actor *dst = KERO_VALUE_PTR(Actor, stack[-5]);
 
     if (src == NULL) {
         return;
@@ -1984,9 +1984,9 @@ void OpPlaceActorAtOffset(KeroFiber *record, s32 *stack) {
  * stack[-1] actor's shape texture when vertexArray is 0, and sets kind 0xF.
  */
 void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, s32 *stack) {
-    Actor *base = (Actor *) stack[-5];
+    Actor *base = KERO_VALUE_PTR(Actor, stack[-5]);
     s32 index = stack[-4];
-    Actor *actor = (Actor *) stack[-1];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-1]);
 
     if (actor != NULL) {
         ParticleEmitter *task = AllocParticleTask(stack[-3], &base->pos, NULL, NULL, 0x70);
@@ -2019,9 +2019,9 @@ void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, s32 *stack) {
  * actor's shape, kind 0x10.
  */
 void OpSpawnQuadParticleTask(KeroFiber *record, s32 *stack) {
-    Actor *base = (Actor *) stack[-5];
+    Actor *base = KERO_VALUE_PTR(Actor, stack[-5]);
     s32 index = stack[-4];
-    Actor *actor = (Actor *) stack[-1];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-1]);
 
     if (actor != NULL) {
         f32 k2;
@@ -2079,7 +2079,7 @@ void OpSpawnQuadParticleTask(KeroFiber *record, s32 *stack) {
  * task stack[-2] (-1: all four); does nothing for a NULL actor.
  */
 void OpSetTaskDrawFlags(KeroFiber *dest, s32 *stack) {
-    Actor *base = (Actor *) stack[-3];
+    Actor *base = KERO_VALUE_PTR(Actor, stack[-3]);
     s32 index;
     s32 i;
     QuadParticleTask *target;
@@ -2117,9 +2117,9 @@ void OpSetTaskDrawFlags(KeroFiber *dest, s32 *stack) {
  * textured from the stack[-1] actor's shape, kind 0x10.
  */
 void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
-    Actor *base = (Actor *) stack[-5];
+    Actor *base = KERO_VALUE_PTR(Actor, stack[-5]);
     s32 index = stack[-4];
-    Actor *actor = (Actor *) stack[-1];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-1]);
 
     if (actor != NULL) {
         f32 k2;
@@ -2179,7 +2179,7 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
  * stack[-2] (-1: all four) to stack[-1].
  */
 void OpSetTaskCone(KeroFiber *dest, s32 *stack) {
-    Actor *owner = (Actor *) stack[-3];
+    Actor *owner = KERO_VALUE_PTR(Actor, stack[-3]);
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
     s32 i;
@@ -2216,7 +2216,7 @@ void OpSetTaskCone(KeroFiber *dest, s32 *stack) {
  * rot to the stack[-4] actor.
  */
 void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, s32 *stack) {
-    Actor *base = (Actor *) stack[-4];
+    Actor *base = KERO_VALUE_PTR(Actor, stack[-4]);
     s32 index = stack[-3];
     ParticleEmitter *task = AllocParticleTask(stack[-2], &base->pos, UpdateParticleBoxEmitter, NULL, 0x70);
     Actor *src;
@@ -2227,7 +2227,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, s32 *stack) {
         task->header.bounds = base;
     }
 
-    src = (Actor *) stack[-5];
+    src = KERO_VALUE_PTR(Actor, stack[-5]);
     if (src != NULL) {
         f32 sizeX = src->scale.x * (src->extentMax.x - src->extentMin.x);
         f32 sizeZ = src->scale.z * (src->extentMax.z - src->extentMin.z);
@@ -2251,7 +2251,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, s32 *stack) {
  * stack[-1].
  */
 void OpProjectActorDecal(KeroFiber *dest, s32 *stack) {
-    ProjectActorDecal(g_scene->courseMesh, (Actor *) stack[-2], *(f32 *) &stack[-1]);
+    ProjectActorDecal(g_scene->courseMesh, KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2284,7 +2284,7 @@ void OpRestoreSceneLightColor(KeroFiber *dest, s32 *stack) {
  * Returns InitWaterSplash for the stack[-1] node.
  */
 void OpInitWaterSplash(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) InitWaterSplash((Actor *) stack[-1]);
+    dest->result = (s32) InitWaterSplash(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2311,7 +2311,7 @@ void OpStartWaterSplash(KeroFiber *record, s32 *stack) {
     pos.y = *(f32 *) &stack[-2];
     pos.z = *(f32 *) &stack[-1];
 
-    StartWaterSplash((Actor *) stack[-5], (Actor *) stack[-4], &pos);
+    StartWaterSplash(KERO_VALUE_PTR(Actor, stack[-5]), KERO_VALUE_PTR(Actor, stack[-4]), &pos);
 }
 
 /**
@@ -2321,7 +2321,7 @@ void OpStartWaterSplash(KeroFiber *record, s32 *stack) {
  * Returns InitSquareTarget for the stack[-2] actor with stack[-1].
  */
 void OpInitSquareTarget(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) InitSquareTarget((Actor *) stack[-2], stack[-1]);
+    dest->result = (s32) InitSquareTarget(KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
 }
 
 /**
@@ -2339,7 +2339,7 @@ void OpIsInLocalRadius(KeroFiber *record, s32 *stack) {
     pos.y = y;
     pos.z = *(f32 *) &stack[-3];
 
-    record->result = IsInLocalRadius((Actor *) stack[-5], &pos, *(f32 *) &stack[-2], (Actor *) stack[-1]);
+    record->result = IsInLocalRadius(KERO_VALUE_PTR(Actor, stack[-5]), &pos, *(f32 *) &stack[-2], KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2361,7 +2361,7 @@ void OpIsInLocalBox(KeroFiber *record, s32 *stack) {
     pos.y = 0.0f;
     pos.z = *(f32 *) &stack[-6];
 
-    record->result = IsInLocalBox((Actor *) stack[-8], &pos, b, c, d, e, (Actor *) stack[-1]);
+    record->result = IsInLocalBox(KERO_VALUE_PTR(Actor, stack[-8]), &pos, b, c, d, e, KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2372,7 +2372,7 @@ void OpIsInLocalBox(KeroFiber *record, s32 *stack) {
  * (SetSquareTargetBubble).
  */
 void OpSetSquareTargetBubble(KeroFiber *dest, s32 *stack) {
-    SetSquareTargetBubble((Actor *) stack[-2], (Actor *) stack[-1]);
+    SetSquareTargetBubble(KERO_VALUE_PTR(Actor, stack[-2]), KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2384,7 +2384,7 @@ void OpSetSquareTargetBubble(KeroFiber *dest, s32 *stack) {
  * set to 1. Does nothing for a NULL actor.
  */
 void OpInitEventBonusBubble(KeroFiber *record, s32 *stack) {
-    Actor *actor = (Actor *) stack[-2];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-2]);
     s32 flags;
 
     if (actor == NULL) {
@@ -2427,7 +2427,7 @@ void OpSetScriptCamera(KeroFiber *dest, s32 *stack) {
  * (SettleYOnGround); does nothing for NULL.
  */
 void OpSettleYOnGround(KeroFiber *dest, s32 *stack) {
-    void *ctx = (void *) stack[-1];
+    void *ctx = KERO_VALUE_PTR(void, stack[-1]);
 
     if (ctx != NULL) {
         SettleYOnGround(ctx, &((Actor *) ctx)->pos);
@@ -2451,7 +2451,7 @@ void OpGetLanguage(KeroFiber *dest, s32 *stack) {
  * Returns AllocShapeFramesAnimation for the stack[-1] parent.
  */
 void OpAllocShapeFramesAnimation(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) AllocShapeFramesAnimation((Actor *) stack[-1]);
+    dest->result = (s32) AllocShapeFramesAnimation(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2461,7 +2461,7 @@ void OpAllocShapeFramesAnimation(KeroFiber *dest, s32 *stack) {
  * Calls ReleaseActorPoolNode on the stack[-1] node reference.
  */
 void OpReleaseActorPoolNode(KeroFiber *unused, s32 *stack) {
-    ReleaseActorPoolNode((Actor *) stack[-1]);
+    ReleaseActorPoolNode(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2473,7 +2473,7 @@ void OpReleaseActorPoolNode(KeroFiber *unused, s32 *stack) {
  */
 void OpAppendAnimationFrame(KeroFiber *record, s32 *stack) {
 
-    AppendAnimationFrame((void *) stack[-4], ((Actor *) stack[-3])->shapeIndex, *(f32 *) &stack[-2], stack[-1]);
+    AppendAnimationFrame(KERO_VALUE_PTR(void, stack[-4]), (KERO_VALUE_PTR(Actor, stack[-3]))->shapeIndex, *(f32 *) &stack[-2], stack[-1]);
 }
 
 /**
@@ -2484,7 +2484,7 @@ void OpAppendAnimationFrame(KeroFiber *record, s32 *stack) {
  * stack[-1].
  */
 void OpSetAnimationFramesRepeats(KeroFiber *dest, s32 *stack) {
-    SetAnimationFramesRepeats((Actor *) stack[-2], stack[-1]);
+    SetAnimationFramesRepeats(KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
 }
 
 /**
@@ -2494,7 +2494,7 @@ void OpSetAnimationFramesRepeats(KeroFiber *dest, s32 *stack) {
  * Returns AllocAnimationFrames(stack[-1]).
  */
 void OpAllocAnimationFrames(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) AllocAnimationFrames((Actor *) stack[-1]);
+    dest->result = (s32) AllocAnimationFrames(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2504,7 +2504,7 @@ void OpAllocAnimationFrames(KeroFiber *dest, s32 *stack) {
  * Calls ReleaseActorFromScene(stack[-1]).
  */
 void OpReleasePoolNodeFromScene(KeroFiber *unused, s32 *stack) {
-    ReleaseActorFromScene((Actor *) stack[-1]);
+    ReleaseActorFromScene(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2515,7 +2515,7 @@ void OpReleasePoolNodeFromScene(KeroFiber *unused, s32 *stack) {
  * stack[-1].
  */
 void OpSetTaskKind(KeroFiber *dest, s32 *stack) {
-    Actor *owner = (Actor *) stack[-3];
+    Actor *owner = KERO_VALUE_PTR(Actor, stack[-3]);
     s32 index = stack[-2];
     s32 i;
 
@@ -2541,11 +2541,11 @@ void OpSetTaskKind(KeroFiber *dest, s32 *stack) {
 void OpInitTinyTee(KeroFiber *record, s32 *stack) {
 
     record->result = (s32) InitTinyTee(
-        (Actor *) stack[-11], (Actor *) stack[-10], stack[-9], stack[-8],
-        ((Actor *) stack[-7])->shapeIndex, ((Actor *) stack[-6])->shapeIndex,
-        ((Actor *) stack[-5])->shapeIndex, ((Actor *) stack[-4])->shapeIndex,
-        ((Actor *) stack[-3])->shapeIndex, ((Actor *) stack[-2])->shapeIndex,
-        ((Actor *) stack[-1])->shapeIndex);
+        KERO_VALUE_PTR(Actor, stack[-11]), KERO_VALUE_PTR(Actor, stack[-10]), stack[-9], stack[-8],
+        (KERO_VALUE_PTR(Actor, stack[-7]))->shapeIndex, (KERO_VALUE_PTR(Actor, stack[-6]))->shapeIndex,
+        (KERO_VALUE_PTR(Actor, stack[-5]))->shapeIndex, (KERO_VALUE_PTR(Actor, stack[-4]))->shapeIndex,
+        (KERO_VALUE_PTR(Actor, stack[-3]))->shapeIndex, (KERO_VALUE_PTR(Actor, stack[-2]))->shapeIndex,
+        (KERO_VALUE_PTR(Actor, stack[-1]))->shapeIndex);
 }
 
 /**
@@ -2556,7 +2556,7 @@ void OpInitTinyTee(KeroFiber *record, s32 *stack) {
  * (PauseTinyTee).
  */
 void OpPauseTinyTee(KeroFiber *unused, s32 *stack) {
-    PauseTinyTee((Actor *) stack[-1]);
+    PauseTinyTee(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2567,7 +2567,7 @@ void OpPauseTinyTee(KeroFiber *unused, s32 *stack) {
  * (ResumeTinyTee).
  */
 void OpResumeTinyTee(KeroFiber *unused, s32 *stack) {
-    ResumeTinyTee((Actor *) stack[-1]);
+    ResumeTinyTee(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2579,7 +2579,7 @@ void OpResumeTinyTee(KeroFiber *unused, s32 *stack) {
  * g_keroNatives, entry 264.
  */
 void OpAimTinyTeeLaunch(KeroFiber *unused, s32 *stack) {
-    AimTinyTeeLaunch((void *) stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    AimTinyTeeLaunch(KERO_VALUE_PTR(void, stack[-5]), *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2590,7 +2590,7 @@ void OpAimTinyTeeLaunch(KeroFiber *unused, s32 *stack) {
  * speed stack[-2] and angle (degrees) stack[-1] (SetTinyTeeLaunchSpread).
  */
 void OpSetTinyTeeLaunchSpread(KeroFiber *dest, s32 *stack) {
-    SetTinyTeeLaunchSpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetTinyTeeLaunchSpread(KERO_VALUE_PTR(Actor, stack[-4]), *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2601,7 +2601,7 @@ void OpSetTinyTeeLaunchSpread(KeroFiber *dest, s32 *stack) {
  * (CountActorChainLength).
  */
 void OpCountActorChainLength(KeroFiber *dest, s32 *stack) {
-    dest->result = CountActorChainLength((void *) stack[-1]);
+    dest->result = CountActorChainLength(KERO_VALUE_PTR(void, stack[-1]));
 }
 
 /**
@@ -2613,7 +2613,7 @@ void OpCountActorChainLength(KeroFiber *dest, s32 *stack) {
  * is the actor.
  */
 void OpInitSlimy(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) InitSlimy((Actor *) stack[-3], GetKeroResourceBody(dest->vm, stack[-2]), stack[-1]);
+    dest->result = (s32) InitSlimy(KERO_VALUE_PTR(Actor, stack[-3]), GetKeroResourceBody(dest->vm, stack[-2]), stack[-1]);
 }
 
 /**
@@ -2623,7 +2623,7 @@ void OpInitSlimy(KeroFiber *dest, s32 *stack) {
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpPauseSlimy(KeroFiber *unused, s32 *stack) {
-    PauseSlimy((Actor *) stack[-1]);
+    PauseSlimy(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2633,7 +2633,7 @@ void OpPauseSlimy(KeroFiber *unused, s32 *stack) {
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpResumeSlimy(KeroFiber *unused, s32 *stack) {
-    ResumeSlimy((Actor *) stack[-1]);
+    ResumeSlimy(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2644,7 +2644,7 @@ void OpResumeSlimy(KeroFiber *unused, s32 *stack) {
  * (AnimateSlimyToFirstPose).
  */
 void OpAnimateSlimyToFirstPose(KeroFiber *unused, s32 *stack) {
-    AnimateSlimyToFirstPose((Actor *) stack[-1]);
+    AnimateSlimyToFirstPose(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2655,7 +2655,7 @@ void OpAnimateSlimyToFirstPose(KeroFiber *unused, s32 *stack) {
  * (AnimateSlimyToSecondPose).
  */
 void OpAnimateSlimyToSecondPose(KeroFiber *unused, s32 *stack) {
-    AnimateSlimyToSecondPose((Actor *) stack[-1]);
+    AnimateSlimyToSecondPose(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2666,7 +2666,7 @@ void OpAnimateSlimyToSecondPose(KeroFiber *unused, s32 *stack) {
  * least 7, else 0 (IsSlimyInSecondPose).
  */
 void OpIsSlimyInSecondPose(KeroFiber *dest, s32 *stack) {
-    dest->result = IsSlimyInSecondPose((void *) stack[-1]);
+    dest->result = IsSlimyInSecondPose(KERO_VALUE_PTR(void, stack[-1]));
 }
 
 /**
@@ -2696,7 +2696,7 @@ void OpSetSlimyLaunchParams(KeroFiber *unused, s32 *stack) {
  */
 void OpSetSlimyBounceSpeed(KeroFiber *record, s32 *stack) {
 
-    SetSlimyBounceSpeed((Actor *) stack[-2], *(f32 *) &stack[-1]);
+    SetSlimyBounceSpeed(KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2708,7 +2708,7 @@ void OpSetSlimyBounceSpeed(KeroFiber *record, s32 *stack) {
  * param stack[-1]; the result is the actor.
  */
 void OpInitBlizzardMonster(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) InitBlizzardMonster((Actor *) stack[-3], GetKeroResourceBody(dest->vm, stack[-2]), stack[-1]);
+    dest->result = (s32) InitBlizzardMonster(KERO_VALUE_PTR(Actor, stack[-3]), GetKeroResourceBody(dest->vm, stack[-2]), stack[-1]);
 }
 
 /**
@@ -2718,7 +2718,7 @@ void OpInitBlizzardMonster(KeroFiber *dest, s32 *stack) {
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpPauseBlizzardMonster(KeroFiber *unused, s32 *stack) {
-    PauseBlizzardMonster((Actor *) stack[-1]);
+    PauseBlizzardMonster(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2728,7 +2728,7 @@ void OpPauseBlizzardMonster(KeroFiber *unused, s32 *stack) {
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpResumeBlizzardMonster(KeroFiber *unused, s32 *stack) {
-    ResumeBlizzardMonster((Actor *) stack[-1]);
+    ResumeBlizzardMonster(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2739,7 +2739,7 @@ void OpResumeBlizzardMonster(KeroFiber *unused, s32 *stack) {
  * stack[-4..-1].
  */
 void OpAddBlizzardMonsterLaunch(KeroFiber *unused, s32 *stack) {
-    AddBlizzardMonsterLaunch((Actor *) stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    AddBlizzardMonsterLaunch(KERO_VALUE_PTR(Actor, stack[-5]), *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2750,7 +2750,7 @@ void OpAddBlizzardMonsterLaunch(KeroFiber *unused, s32 *stack) {
  * stack[-3], speed stack[-2] and angle (degrees) stack[-1].
  */
 void OpSetBlizzardMonsterLaunchSpread(KeroFiber *dest, s32 *stack) {
-    SetBlizzardMonsterLaunchSpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetBlizzardMonsterLaunchSpread(KERO_VALUE_PTR(Actor, stack[-4]), *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2761,7 +2761,7 @@ void OpSetBlizzardMonsterLaunchSpread(KeroFiber *dest, s32 *stack) {
  * about the emitter (SetParticleRotateHook).
  */
 void OpSetParticleRotateHook(KeroFiber *dest, s32 *stack) {
-    SetParticleRotateHook((Actor *) stack[-2], stack[-1]);
+    SetParticleRotateHook(KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
 }
 
 /**
@@ -2773,7 +2773,7 @@ void OpSetParticleRotateHook(KeroFiber *dest, s32 *stack) {
  * stack[-4..-1]; the result is the burst actor.
  */
 void OpSpawnMeshParticleBurstActor(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnMeshParticleBurstActor((Actor *) stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnMeshParticleBurstActor(KERO_VALUE_PTR(Actor, stack[-5]), *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2783,7 +2783,7 @@ void OpSpawnMeshParticleBurstActor(KeroFiber *dest, s32 *stack) {
  * Copies actor stack[-1]'s shapeIndex (+0x14) into actor stack[-2]'s.
  */
 void OpCopyActorShapeIndex(KeroFiber *unused, s32 *stack) {
-    ((Actor *) stack[-2])->shapeIndex = ((Actor *) stack[-1])->shapeIndex;
+    (KERO_VALUE_PTR(Actor, stack[-2]))->shapeIndex = (KERO_VALUE_PTR(Actor, stack[-1]))->shapeIndex;
 }
 
 /**
@@ -2795,7 +2795,7 @@ void OpCopyActorShapeIndex(KeroFiber *unused, s32 *stack) {
  * stack[-1]; the result is the actor.
  */
 void OpInitSmushy(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) InitSmushy((Actor *) stack[-3], GetKeroResourceBody(dest->vm, stack[-2]), stack[-1]);
+    dest->result = (s32) InitSmushy(KERO_VALUE_PTR(Actor, stack[-3]), GetKeroResourceBody(dest->vm, stack[-2]), stack[-1]);
 }
 
 /**
@@ -2805,7 +2805,7 @@ void OpInitSmushy(KeroFiber *dest, s32 *stack) {
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpPauseSmushy(KeroFiber *unused, s32 *stack) {
-    PauseSmushy((Actor *) stack[-1]);
+    PauseSmushy(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2815,7 +2815,7 @@ void OpPauseSmushy(KeroFiber *unused, s32 *stack) {
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpResumeSmushy(KeroFiber *unused, s32 *stack) {
-    ResumeSmushy((Actor *) stack[-1]);
+    ResumeSmushy(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2826,7 +2826,7 @@ void OpResumeSmushy(KeroFiber *unused, s32 *stack) {
  * stack[-1] (SpawnSmushyEmitter); the result is the emitter.
  */
 void OpSpawnSmushyEmitter(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnSmushyEmitter((Actor *) stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnSmushyEmitter(KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2837,7 +2837,7 @@ void OpSpawnSmushyEmitter(KeroFiber *dest, s32 *stack) {
  * stack[-1] (SetSmushyLaunch).
  */
 void OpSetSmushyLaunch(KeroFiber *dest, s32 *stack) {
-    SetSmushyLaunch((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetSmushyLaunch(KERO_VALUE_PTR(Actor, stack[-3]), *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2848,7 +2848,7 @@ void OpSetSmushyLaunch(KeroFiber *dest, s32 *stack) {
  * stack[-2] and angle (degrees) stack[-1] (SetSmushySpread).
  */
 void OpSetSmushySpread(KeroFiber *dest, s32 *stack) {
-    SetSmushySpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetSmushySpread(KERO_VALUE_PTR(Actor, stack[-4]), *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2860,10 +2860,10 @@ void OpSetSmushySpread(KeroFiber *dest, s32 *stack) {
  * stack[-1]; the result is the actor.
  */
 void OpInitCloud(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) InitCloud((Actor *) stack[-6], stack[-5], stack[-4],
-        ((Actor *) stack[-3])->shapeIndex,
-        ((Actor *) stack[-2])->shapeIndex,
-        ((Actor *) stack[-1])->shapeIndex);
+    dest->result = (s32) InitCloud(KERO_VALUE_PTR(Actor, stack[-6]), stack[-5], stack[-4],
+        (KERO_VALUE_PTR(Actor, stack[-3]))->shapeIndex,
+        (KERO_VALUE_PTR(Actor, stack[-2]))->shapeIndex,
+        (KERO_VALUE_PTR(Actor, stack[-1]))->shapeIndex);
 }
 
 /**
@@ -2873,7 +2873,7 @@ void OpInitCloud(KeroFiber *dest, s32 *stack) {
  * Increments the byte at actor stack[-1]'s extraData + 0x1E.
  */
 void OpPauseCloud(KeroFiber *unused, s32 *stack) {
-    PauseCloud((Actor *) stack[-1]);
+    PauseCloud(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2883,7 +2883,7 @@ void OpPauseCloud(KeroFiber *unused, s32 *stack) {
  * Decrements the byte at actor stack[-1]'s extraData + 0x1E.
  */
 void OpResumeCloud(KeroFiber *unused, s32 *stack) {
-    ResumeCloud((Actor *) stack[-1]);
+    ResumeCloud(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2895,7 +2895,7 @@ void OpResumeCloud(KeroFiber *unused, s32 *stack) {
  * stack[-1], past its 4-byte header; the result is its actor.
  */
 void OpSpawnCloudElectricity(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnCloudElectricity((Actor *) stack[-3], (Actor *) stack[-2], GetKeroResourceBody(dest->vm, stack[-1]));
+    dest->result = (s32) SpawnCloudElectricity(KERO_VALUE_PTR(Actor, stack[-3]), KERO_VALUE_PTR(Actor, stack[-2]), GetKeroResourceBody(dest->vm, stack[-1]));
 }
 
 /**
@@ -2907,7 +2907,7 @@ void OpSpawnCloudElectricity(KeroFiber *dest, s32 *stack) {
  * (SpawnCloudLightning); the result is the actor.
  */
 void OpSpawnCloudLightning(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnCloudLightning((Actor *) stack[-2], GetKeroResourceBody(dest->vm, stack[-1]));
+    dest->result = (s32) SpawnCloudLightning(KERO_VALUE_PTR(Actor, stack[-2]), GetKeroResourceBody(dest->vm, stack[-1]));
 }
 
 /**
@@ -2918,7 +2918,7 @@ void OpSpawnCloudLightning(KeroFiber *dest, s32 *stack) {
  * (SpawnMammothEvent); the result is the copy.
  */
 void OpSpawnMammothEvent(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnMammothEvent((Actor *) stack[-3], stack[-2], stack[-1]);
+    dest->result = (s32) SpawnMammothEvent(KERO_VALUE_PTR(Actor, stack[-3]), stack[-2], stack[-1]);
 }
 
 /**
@@ -2928,7 +2928,7 @@ void OpSpawnMammothEvent(KeroFiber *dest, s32 *stack) {
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpPauseMammothEvent(KeroFiber *unused, s32 *stack) {
-    PauseMammothEvent((Actor *) stack[-1]);
+    PauseMammothEvent(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2938,7 +2938,7 @@ void OpPauseMammothEvent(KeroFiber *unused, s32 *stack) {
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpResumeMammothEvent(KeroFiber *unused, s32 *stack) {
-    ResumeMammothEvent((Actor *) stack[-1]);
+    ResumeMammothEvent(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2976,7 +2976,7 @@ void OpEmpty374(KeroFiber *record, s32 *stack) {
  * stack[-3], stack[-2] and stack[-1]; the result is the snake.
  */
 void OpInitSnake(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) InitSnake((void *) stack[-5], (void *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) InitSnake(KERO_VALUE_PTR(void, stack[-5]), KERO_VALUE_PTR(void, stack[-4]), stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2986,7 +2986,7 @@ void OpInitSnake(KeroFiber *dest, s32 *stack) {
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpPauseSnake(KeroFiber *unused, s32 *stack) {
-    PauseSnake((Actor *) stack[-1]);
+    PauseSnake(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -2996,7 +2996,7 @@ void OpPauseSnake(KeroFiber *unused, s32 *stack) {
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpResumeSnake(KeroFiber *unused, s32 *stack) {
-    ResumeSnake((Actor *) stack[-1]);
+    ResumeSnake(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -3007,7 +3007,7 @@ void OpResumeSnake(KeroFiber *unused, s32 *stack) {
  * stack[-1] degrees, in radians (SetSnakeLaunch).
  */
 void OpSetSnakeLaunch(KeroFiber *dest, s32 *stack) {
-    SetSnakeLaunch((Actor *) stack[-3], *(f32 *) &stack[-2], 0.01745323f * *(f32 *) &stack[-1]);
+    SetSnakeLaunch(KERO_VALUE_PTR(Actor, stack[-3]), *(f32 *) &stack[-2], 0.01745323f * *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3019,7 +3019,7 @@ void OpSetSnakeLaunch(KeroFiber *dest, s32 *stack) {
  * the actor.
  */
 void OpSpawnShapeEffect(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnShapeEffect(stack[-4], (Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnShapeEffect(stack[-4], KERO_VALUE_PTR(Actor, stack[-3]), KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3031,7 +3031,7 @@ void OpSpawnShapeEffect(KeroFiber *dest, s32 *stack) {
  * stack[-2] and init data stack[-1]; the result is the popup actor.
  */
 void OpSpawnNumberPopup(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnNumberPopup(stack[-5], stack[-4], 0, stack[-3], stack[-2], (Actor *) stack[-1]);
+    dest->result = (s32) SpawnNumberPopup(stack[-5], stack[-4], 0, stack[-3], stack[-2], KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -3043,7 +3043,7 @@ void OpSpawnNumberPopup(KeroFiber *dest, s32 *stack) {
  * (SetNumberPopupMode).
  */
 void OpSetNumberPopupMode(KeroFiber *dest, s32 *stack) {
-    SetNumberPopupMode((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetNumberPopupMode(KERO_VALUE_PTR(Actor, stack[-4]), stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3054,7 +3054,7 @@ void OpSetNumberPopupMode(KeroFiber *dest, s32 *stack) {
  * g_scene->actorPool (ReleasePoolNodeTree).
  */
 void OpReleaseActorTree(KeroFiber *dest, s32 *stack) {
-    ReleasePoolNodeTree(g_scene->actorPool, (void *) stack[-1]);
+    ReleasePoolNodeTree(g_scene->actorPool, KERO_VALUE_PTR(void, stack[-1]));
 }
 
 /**
@@ -3065,7 +3065,7 @@ void OpReleaseActorTree(KeroFiber *dest, s32 *stack) {
  * stack[-3], stack[-2] and stack[-1]; the result is the actor.
  */
 void OpInitFrogTeleporter(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) InitFrogTeleporter((Actor *) stack[-5], (Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) InitFrogTeleporter(KERO_VALUE_PTR(Actor, stack[-5]), KERO_VALUE_PTR(Actor, stack[-4]), stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3075,7 +3075,7 @@ void OpInitFrogTeleporter(KeroFiber *dest, s32 *stack) {
  * Increments the byte at actor stack[-1]'s extraData + 0x1E.
  */
 void OpPauseFrogTeleporter(KeroFiber *unused, s32 *stack) {
-    PauseFrogTeleporter((Actor *) stack[-1]);
+    PauseFrogTeleporter(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -3085,7 +3085,7 @@ void OpPauseFrogTeleporter(KeroFiber *unused, s32 *stack) {
  * Decrements the byte at actor stack[-1]'s extraData + 0x1E.
  */
 void OpResumeFrogTeleporter(KeroFiber *unused, s32 *stack) {
-    ResumeFrogTeleporter((Actor *) stack[-1]);
+    ResumeFrogTeleporter(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -3096,7 +3096,7 @@ void OpResumeFrogTeleporter(KeroFiber *unused, s32 *stack) {
  * stack[-1] degrees (SetFrogTeleporterLaunch).
  */
 void OpSetFrogTeleporterLaunch(KeroFiber *dest, s32 *stack) {
-    SetFrogTeleporterLaunch((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetFrogTeleporterLaunch(KERO_VALUE_PTR(Actor, stack[-3]), *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3108,7 +3108,7 @@ void OpSetFrogTeleporterLaunch(KeroFiber *dest, s32 *stack) {
  */
 void OpSetFrogTeleporterOrbitRadius(KeroFiber *record, s32 *stack) {
 
-    SetFrogTeleporterOrbitRadius((Actor *) stack[-2], *(f32 *) &stack[-1]);
+    SetFrogTeleporterOrbitRadius(KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3119,7 +3119,7 @@ void OpSetFrogTeleporterOrbitRadius(KeroFiber *record, s32 *stack) {
  * the teleporter (HitFrogTeleporter).
  */
 void OpHitFrogTeleporter(KeroFiber *dest, s32 *stack) {
-    HitFrogTeleporter((void *) stack[-1], NULL, NULL);
+    HitFrogTeleporter(KERO_VALUE_PTR(void, stack[-1]), NULL, NULL);
 }
 
 /**
@@ -3130,7 +3130,7 @@ void OpHitFrogTeleporter(KeroFiber *dest, s32 *stack) {
  * stack[-2] and angle (degrees) stack[-1] (SetFrogTeleporterLaunchSpread).
  */
 void OpSetFrogTeleporterLaunchSpread(KeroFiber *dest, s32 *stack) {
-    SetFrogTeleporterLaunchSpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetFrogTeleporterLaunchSpread(KERO_VALUE_PTR(Actor, stack[-4]), *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3141,7 +3141,7 @@ void OpSetFrogTeleporterLaunchSpread(KeroFiber *dest, s32 *stack) {
  * 1-based g_actorTable slots stack[-4..-1] (SetFrogTeleporterTextures).
  */
 void OpSetFrogTeleporterTextures(KeroFiber *dest, s32 *stack) {
-    SetFrogTeleporterTextures((Actor *) stack[-6], (Actor *) stack[-5], &stack[-4]);
+    SetFrogTeleporterTextures(KERO_VALUE_PTR(Actor, stack[-6]), KERO_VALUE_PTR(Actor, stack[-5]), &stack[-4]);
 }
 
 /**
@@ -3152,7 +3152,7 @@ void OpSetFrogTeleporterTextures(KeroFiber *dest, s32 *stack) {
  * (HitSnake).
  */
 void OpHitSnake(KeroFiber *dest, s32 *stack) {
-    HitSnake((void *) stack[-1], NULL, NULL);
+    HitSnake(KERO_VALUE_PTR(void, stack[-1]), NULL, NULL);
 }
 
 /**
@@ -3163,7 +3163,7 @@ void OpHitSnake(KeroFiber *dest, s32 *stack) {
  * (AttachMatrixSpinAnimation); the result is the controller.
  */
 void OpAttachMatrixSpinAnimation(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) AttachMatrixSpinAnimation((Actor *) stack[-2], stack[-1]);
+    dest->result = (s32) AttachMatrixSpinAnimation(KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
 }
 
 /**
@@ -3307,7 +3307,7 @@ void OpSetSfxChorus(KeroFiber *dest, s32 *stack) {
  * PlaySfxAtPositionB.
  */
 void OpPlaySfxAtActorB(KeroFiber *record, s32 *stack) {
-    Actor *actor = (Actor *) stack[-2];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-2]);
     Vec pos = {0.0f, 0.0f, 0.0f};
 
     while (actor != NULL) {
@@ -3327,7 +3327,7 @@ void OpPlaySfxAtActorB(KeroFiber *record, s32 *stack) {
  * PlaySfxAtPositionA.
  */
 void OpPlaySfxAtActorA(KeroFiber *record, s32 *stack) {
-    Actor *actor = (Actor *) stack[-3];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-3]);
     Vec pos = {0.0f, 0.0f, 0.0f};
 
     while (actor != NULL) {
@@ -3347,7 +3347,7 @@ void OpPlaySfxAtActorA(KeroFiber *record, s32 *stack) {
  * through PlaySfxAtPositionB.
  */
 void OpPlaySfxAtActorOffsetB(KeroFiber *record, s32 *stack) {
-    Actor *actor = (Actor *) stack[-5];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-5]);
     Vec pos;
 
     pos.x = *(f32 *) &stack[-4];
@@ -3371,7 +3371,7 @@ void OpPlaySfxAtActorOffsetB(KeroFiber *record, s32 *stack) {
  * parents'), through PlaySfxAtPositionA.
  */
 void OpPlaySfxAtActorOffsetA(KeroFiber *record, s32 *stack) {
-    Actor *actor = (Actor *) stack[-6];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-6]);
     Vec pos;
 
     pos.x = *(f32 *) &stack[-5];
@@ -3395,7 +3395,7 @@ void OpPlaySfxAtActorOffsetA(KeroFiber *record, s32 *stack) {
  * actor.
  */
 void OpSpawnSfxEmitterActor(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnSfxEmitterActor(stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnSfxEmitterActor(stack[-3], KERO_VALUE_PTR(void, stack[-2]), *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3408,7 +3408,7 @@ void OpSpawnSfxEmitterActor(KeroFiber *dest, s32 *stack) {
  */
 void OpSpawnSfxActor(KeroFiber *record, s32 *stack) {
 
-    record->result = (s32) SpawnSfxActor(stack[-5], (Actor *) stack[-4], *(f32 *) &stack[-3], stack[-2], stack[-1]);
+    record->result = (s32) SpawnSfxActor(stack[-5], KERO_VALUE_PTR(Actor, stack[-4]), *(f32 *) &stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -3421,7 +3421,7 @@ void OpSpawnSfxActor(KeroFiber *record, s32 *stack) {
  */
 void OpSpawnPositionedSfxEmitterActor(KeroFiber *dest, s32 *stack) {
 
-    dest->result = (s32) SpawnPositionedSfxEmitterActor(stack[-6], (Actor *) stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnPositionedSfxEmitterActor(stack[-6], KERO_VALUE_PTR(Actor, stack[-5]), *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3434,7 +3434,7 @@ void OpSpawnPositionedSfxEmitterActor(KeroFiber *dest, s32 *stack) {
  */
 void OpSpawnPositionedSfxActor(KeroFiber *record, s32 *stack) {
 
-    record->result = (s32) SpawnPositionedSfxActor(stack[-8], (Actor *) stack[-7], *(f32 *) &stack[-6], *(f32 *) &stack[-5],
+    record->result = (s32) SpawnPositionedSfxActor(stack[-8], KERO_VALUE_PTR(Actor, stack[-7]), *(f32 *) &stack[-6], *(f32 *) &stack[-5],
                                         *(f32 *) &stack[-4], *(f32 *) &stack[-3], stack[-2], stack[-1]);
 }
 
@@ -3449,7 +3449,7 @@ void OpSpawnPositionedSfxActor(KeroFiber *record, s32 *stack) {
  */
 void OpSpawnSfxEmitterActorEx(KeroFiber *dest, s32 *stack) {
 
-    s32 result = (s32) SpawnSfxEmitterActor(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
+    s32 result = (s32) SpawnSfxEmitterActor(stack[-4], KERO_VALUE_PTR(void, stack[-3]), *(f32 *) &stack[-2]);
     ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }
@@ -3465,7 +3465,7 @@ void OpSpawnSfxEmitterActorEx(KeroFiber *dest, s32 *stack) {
  */
 void OpSpawnSfxActorEx(KeroFiber *dest, s32 *stack) {
 
-    s32 result = (s32) SpawnSfxActor(stack[-6], (Actor *) stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
+    s32 result = (s32) SpawnSfxActor(stack[-6], KERO_VALUE_PTR(Actor, stack[-5]), *(f32 *) &stack[-4], stack[-3], stack[-2]);
 
     ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
@@ -3482,7 +3482,7 @@ void OpSpawnSfxActorEx(KeroFiber *dest, s32 *stack) {
  */
 void OpSpawnPositionedSfxEmitterActorEx(KeroFiber *dest, s32 *stack) {
 
-    s32 result = (s32) SpawnPositionedSfxEmitterActor(stack[-7], (Actor *) stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
+    s32 result = (s32) SpawnPositionedSfxEmitterActor(stack[-7], KERO_VALUE_PTR(Actor, stack[-6]), *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
     ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }
@@ -3498,7 +3498,7 @@ void OpSpawnPositionedSfxEmitterActorEx(KeroFiber *dest, s32 *stack) {
  * actor.
  */
 void OpSpawnPositionedSfxActorEx(KeroFiber *record, s32 *stack) {
-    Actor *obj = SpawnPositionedSfxActor(stack[-9], (Actor *) stack[-8], *(f32 *) &stack[-7], *(f32 *) &stack[-6], *(f32 *) &stack[-5],
+    Actor *obj = SpawnPositionedSfxActor(stack[-9], KERO_VALUE_PTR(Actor, stack[-8]), *(f32 *) &stack[-7], *(f32 *) &stack[-6], *(f32 *) &stack[-5],
                              *(f32 *) &stack[-4], stack[-3], stack[-2]);
 
     ConfigureSpawnedSfxActor(obj, *(f32 *) &stack[-1]);
@@ -3515,7 +3515,7 @@ void OpSpawnPositionedSfxActorEx(KeroFiber *record, s32 *stack) {
  */
 void OpSetViewEyeAroundActor(KeroFiber *record, s32 *stack) {
     f32 *dest = (f32 *) g_scene->activeView;
-    Actor *base = (Actor *) stack[-4];
+    Actor *base = KERO_VALUE_PTR(Actor, stack[-4]);
     f32 angle = DEG_TO_RAD(1.0f) * *(f32 *) &stack[-3];
     f32 dx = base->rot[2].z;
     f32 dz = base->rot[2].x;
@@ -3983,7 +3983,7 @@ void RequestVsSetupTransition(KeroFiber *record, s32 *stack) {
  */
 void OpSpawnFollowAnimation(KeroFiber *dest, s32 *stack) {
 
-    dest->result = (s32) SpawnFollowAnimation((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnFollowAnimation(KERO_VALUE_PTR(Actor, stack[-4]), *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3994,7 +3994,7 @@ void OpSpawnFollowAnimation(KeroFiber *dest, s32 *stack) {
  * (SetFollowAnimationWaiting).
  */
 void OpSetFollowAnimationWaiting(KeroFiber *unused, s32 *stack) {
-    SetFollowAnimationWaiting((void *) stack[-1]);
+    SetFollowAnimationWaiting(KERO_VALUE_PTR(void, stack[-1]));
 }
 
 /**
@@ -4015,7 +4015,7 @@ void OpApplyActorInitValue35(KeroFiber *unused, s32 *stack) {
  * no hooks (StartFollowLimitTimer).
  */
 void OpStartFollowLimitTimer(KeroFiber *dest, s32 *stack) {
-    StartFollowLimitTimer((Actor *) stack[-2], *(f32 *) &stack[-1], NULL, NULL);
+    StartFollowLimitTimer(KERO_VALUE_PTR(Actor, stack[-2]), *(f32 *) &stack[-1], NULL, NULL);
 }
 
 /**
@@ -4049,7 +4049,7 @@ void OpCheckMusicEnabled(KeroFiber *dest, s32 *stack) {
  * (InitDirtClod).
  */
 void OpInitDirtClod(KeroFiber *dest, s32 *stack) {
-    InitDirtClod((void *) stack[-2], (void *) stack[-1]);
+    InitDirtClod(KERO_VALUE_PTR(void, stack[-2]), KERO_VALUE_PTR(void, stack[-1]));
 }
 
 /**

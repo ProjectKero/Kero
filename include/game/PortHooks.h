@@ -51,13 +51,17 @@ void PortSwapDemoArchiveSection(int index, void *data);
 
 /* A bone's child list. The skeleton data holds `count` 32-bit bone indices,
  * which the game turns into AnimBone pointers in place; where a pointer is
- * wider than that, the list is copied out to room of its own first. */
+ * wider than that, the list is copied out to room of its own first, which
+ * PortFreeAnimBoneChildren gives back when the skeleton is freed. */
 struct AnimBone **PortAnimBoneChildren(struct AnimBone **indices, s32 count);
+void PortFreeAnimBoneChildren(struct AnimBone **children);
 
 /* A model's shape table: `count` 32-bit offsets the game turns into
- * ShapeRecord pointers in place. Where a pointer is wider, it gets a table
- * of its own holding the same offsets. */
-struct ShapeRecord **PortShapeRecordTable(void *offsets, s32 count);
+ * ShapeRecord pointers in place. Where a pointer is wider, the table is
+ * rebuilt in `room`, which the model's allocation sets aside past its data:
+ * PortShapeTableRoom(data) bytes, none where a pointer is 32 bits. */
+s32 PortShapeTableRoom(void *data);
+struct ShapeRecord **PortShapeRecordTable(void *offsets, s32 count, void *room);
 #else
 #define KERO_CULL_ASPECT(aspect) (aspect)
 #define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN
@@ -68,7 +72,9 @@ struct ShapeRecord **PortShapeRecordTable(void *offsets, s32 count);
 #define KERO_FOLLOW_COS_LIMIT(view) COS_15_DEG
 #define PortSwapDemoArchiveSection(index, data) ((void) 0)
 #define PortAnimBoneChildren(indices, count) (indices)
-#define PortShapeRecordTable(offsets, count) ((struct ShapeRecord **) (offsets))
+#define PortFreeAnimBoneChildren(children) ((void) 0)
+#define PortShapeTableRoom(data) 0
+#define PortShapeRecordTable(offsets, count, room) ((struct ShapeRecord **) (offsets))
 #endif
 
 #endif

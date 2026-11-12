@@ -320,6 +320,7 @@ void FreeAnimSkeleton(AnimSkeleton *skeleton) {
             bone->tracks = NULL;
             bone->childCount = 0;
             bone->parent = NULL;
+            PortFreeAnimBoneChildren(bone->children);
             bone->children = NULL;
             bone->tracks = NULL;
         }

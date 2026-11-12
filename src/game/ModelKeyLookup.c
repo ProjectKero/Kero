@@ -61,7 +61,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
     ShapeRecord *record;
     TexBindingCache *texBindingCache;
 
-    node = Z_Malloc((dataSize + sizeof(ParsedBlobHeader) + 0xF) & ~0xF);
+    node = Z_Malloc((dataSize + sizeof(ParsedBlobHeader) + PortShapeTableRoom(data) + 0xF) & ~0xF);
     if (node != NULL) {
         texObjCache = g_renderState.texObjCache;
         texBindingCache = g_renderState.texBindingCache;
@@ -95,7 +95,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
             max->z = max->y = max->x = -FLT_MAX;
         }
 
-        table = PortShapeRecordTable((u8 *) blob + blob->shapeTableOffset, blob->shapeCount);
+        table = PortShapeRecordTable((u8 *) blob + blob->shapeTableOffset, blob->shapeCount, (u8 *) blob + dataSize);
 
         for (n = 0; n < blob->shapeCount; n++) {
             u32 *slotAsWord = (u32 *) (table + n);
