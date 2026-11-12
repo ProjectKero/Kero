@@ -49,6 +49,11 @@ const server = http.createServer((req, res) => {
   }
   if (process.env.PAGE_BG) await tab.evaluate((bg) => { document.body.style.background = bg; document.querySelectorAll('canvas').forEach((c) => c.style.background = bg); }, process.env.PAGE_BG);
   if (process.env.RESIZE_AT) { await tab.waitForTimeout(parseFloat(process.env.RESIZE_AT) * 1000); await tab.setViewportSize({ width: 1900, height: 1100 }); await tab.evaluate(() => { const c = document.querySelector('canvas'); c.style.width = '1800px'; c.style.height = '1000px'; }); }
+  if (process.env.HOLD_KEYS) {
+    // HOLD_KEYS=ArrowDown+ArrowLeft@60 holds those keys down from 60 seconds in.
+    const [keys, at] = process.env.HOLD_KEYS.split('@');
+    setTimeout(async () => { for (const key of keys.split('+')) await tab.keyboard.down(key); }, parseFloat(at || '0') * 1000);
+  }
   if (process.env.PRESS_KEY) { for (let i = 0; i < 20; i++) { await tab.waitForTimeout(1000); await tab.keyboard.down(process.env.PRESS_KEY); await tab.waitForTimeout(150); await tab.keyboard.up(process.env.PRESS_KEY); } }
   if (process.env.SHOT_EVERY) {
     // Also a screenshot every SHOT_EVERY seconds, as out-1.png, out-2.png...

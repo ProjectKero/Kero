@@ -28,6 +28,7 @@
 #include "game/DinoBird.h"
 #include "game/SceneView.h"
 #include "game/ModelExtraData.h"
+#include "game/PortHooks.h"
 
 f32 kSceneViewCatchUpRate = 5.0f;
 
@@ -348,10 +349,10 @@ void UpdateFollowSceneViewCamera(SceneView *view, f32 dt) {
          * from the eye's height. */
         SubVecSingleXZ(&dir, &goal, &view->camera.eye);
         dist = NormalizeVec3(&dir);
-        if (DotVec(&dir, &g_unitAxes[2]) < COS_15_DEG) {
+        if (DotVec(&dir, &g_unitAxes[2]) < KERO_FOLLOW_COS_LIMIT(view)) {
             CrossVec(&dir, &g_unitAxes[2], &axis);
             NormalizeVec3(&axis);
-            AxisAngleToMtx44(rot.m, &axis, -DEG_TO_RAD(15.0f));
+            AxisAngleToMtx44(rot.m, &axis, -KERO_FOLLOW_ANGLE_LIMIT(view));
             RotatePoint(&axis, &g_unitAxes[2], rot.m);
             ScaleVec(&axis, &axis, dist);
             goal.x = axis.x + view->camera.eye.x;
