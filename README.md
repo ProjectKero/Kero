@@ -106,7 +106,7 @@ adjusted it to the versions this game shipped with. Thanks to everyone who worke
   `src/TRK_MINNOW_DOLPHIN`, and some MSL functions such as `__two_exp`.
 - **[zeldaret/tww](https://github.com/zeldaret/tww)** (zeldaret): MSL and SDK functions not covered by the projects
   above, such as `OSGetLanguage`, `dvdFatal.c` and `math.h`'s inline `sqrt`.
-- **[yannicksuter/smstrikers-decomp](https://github.com/yannicksuter/smstrikers-decomp)** (yannicksuter): MSL's
+- **[yannicksuter/smstrikers-decomp](https://github.com/yannicksuter/smstrikers-decomp)** (Yannick Suter): MSL's
   `qsort`, `floor` and `wcstombs`, and the runtime's `__div2i`.
 - **[AxioDL/musyx](https://github.com/AxioDL/musyx)** (AxioDL): the MusyX sound engine in `src/musyx` and
   `include/musyx`, built as version 2.0.0. It is MIT licensed; its license is kept in
@@ -116,7 +116,7 @@ adjusted it to the versions this game shipped with. Thanks to everyone who worke
   in `dsp_import.c` is still ttyd's copy.
 - **[zeldaret/tp](https://github.com/zeldaret/tp)** (zeldaret): the function and field names for the THP movie
   player in `src/thp`.
-- **[encounter/dtk-template](https://github.com/encounter/dtk-template)** (encounter, Luke Street): the build system,
+- **[encounter/dtk-template](https://github.com/encounter/dtk-template)** (Luke Street): the build system,
   `configure.py` and the scripts in `tools/` that came with it (`project.py`, `download_tool.py`, `decompctx.py`
   and others).
 - **[zlib 1.1.3](https://zlib.net/)** (Jean-loup Gailly and Mark Adler): the inflate code in `src/zlib` and its
