@@ -597,7 +597,7 @@ s32 FindNodeHitBySweep(Actor *actor, Actor **hitNode, Vec *from, Vec *to, f32 ra
                     *hitNode = node;
                     return 1;
                 }
-                mesh = mesh->faceMesh.next;
+                mesh = FaceMeshNext(mesh);
             } while (mesh != NULL);
             continue;
         }
@@ -737,7 +737,7 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
                         if (mesh->flags & SHAPE_RECORD_COLLIDES) {
                             hit = TestSegmentVsFaceNode(&record, node, mesh);
                         }
-                        mesh = mesh->faceMesh.next;
+                        mesh = FaceMeshNext(mesh);
                     } while (hit == 0 && mesh != NULL);
                 } else {
                     switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
@@ -821,7 +821,7 @@ s32 TestPointVsActor(Actor *actor, Actor *node, Vec *pos, f32 threshold) {
                 TestSegmentVsFaceNode(&record, node, mesh) != 0) {
                 return 1;
             }
-            mesh = mesh->faceMesh.next;
+            mesh = FaceMeshNext(mesh);
         } while (mesh != NULL);
     } else {
         switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
@@ -1066,7 +1066,7 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
                             hit = node;
                             break;
                         }
-                        mesh = mesh->faceMesh.next;
+                        mesh = FaceMeshNext(mesh);
                     } while (mesh != NULL);
                 } else {
                     switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
@@ -2607,7 +2607,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 ra
                 if (mesh->flags & SHAPE_RECORD_COLLIDES) {
                     hit = TestSweepVsFaceMesh(&ctx, node, mesh);
                 }
-                mesh = mesh->faceMesh.next;
+                mesh = FaceMeshNext(mesh);
             } while (hit == 0 && mesh != NULL);
         } else {
             switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {

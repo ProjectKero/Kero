@@ -62,6 +62,15 @@ void PortFreeAnimBoneChildren(struct AnimBone **children);
  * PortShapeTableRoom(data) bytes, none where a pointer is 32 bits. */
 s32 PortShapeTableRoom(void *data);
 struct ShapeRecord **PortShapeRecordTable(void *offsets, s32 count, void *room);
+
+#ifdef KERO_PORT_64BIT
+/* A pointer kept in one of the game's 32-bit slots (a script value, a face
+ * mesh link): the pointer's offset from the start of main memory, which
+ * reaches the game's heap and, with main memory mapped near the program,
+ * its globals. NULL stays 0 and the (void *) -1 marker stays -1. */
+s32 PortOffsetFromPtr(const void *ptr);
+void *PortPtrFromOffset(s32 offset);
+#endif
 #else
 #define KERO_CULL_ASPECT(aspect) (aspect)
 #define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN

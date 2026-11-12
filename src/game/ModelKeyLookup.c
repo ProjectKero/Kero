@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
+#include <stdint.h>
 #include <dolphin/mtx.h>
 #include <float.h>
 
@@ -36,6 +37,16 @@ static inline void AppendTextureBindings(TexBindingCache *cache, ResourceBlob *b
     }
 }
 
+
+/* Turns a shape table entry from an offset into the model's data into the
+ * shape's address. */
+static inline void RelocateShapeRecord(ShapeRecord **slot, void *data) {
+#ifdef KERO_PORT_64BIT
+    *slot = (ShapeRecord *) ((u8 *) data + (uintptr_t) *slot);
+#else
+    *(u32 *) slot += (u32) data;
+#endif
+}
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
@@ -98,10 +109,9 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
         table = PortShapeRecordTable((u8 *) blob + blob->shapeTableOffset, blob->shapeCount, (u8 *) blob + dataSize);
 
         for (n = 0; n < blob->shapeCount; n++) {
-            u32 *slotAsWord = (u32 *) (table + n);
             u8 recFlags;
 
-            *slotAsWord += (u32) blob;
+            RelocateShapeRecord(table + n, blob);
             record = table[n];
             recFlags = record->flags;
 

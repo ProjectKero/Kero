@@ -62,11 +62,8 @@ ShapeRecord **PortShapeRecordTable(void *offsets, s32 count, void *room) {
 #include <stdio.h>
 #include <dolphin/os.h>
 
-/* A script value holds a pointer as its offset from the start of main
- * memory, which reaches the game's heap and, as long as main memory is
- * mapped within 2GB of the program, its globals too. NULL stays 0 and the
- * (void *) -1 marker stays -1. */
-static u8 *ValueBase(void) {
+/* Where the offsets in the game's 32-bit pointer slots count from. */
+static u8 *OffsetBase(void) {
     static u8 *base;
 
     if (base == NULL) {
@@ -75,7 +72,7 @@ static u8 *ValueBase(void) {
     return base;
 }
 
-s32 PortValueFromPtr(const void *ptr) {
+s32 PortOffsetFromPtr(const void *ptr) {
     intptr_t offset;
 
     if (ptr == NULL) {
@@ -84,21 +81,21 @@ s32 PortValueFromPtr(const void *ptr) {
     if (ptr == (const void *) -1) {
         return -1;
     }
-    offset = (const u8 *) ptr - ValueBase();
+    offset = (const u8 *) ptr - OffsetBase();
     if (offset != (s32) offset) {
-        fprintf(stderr, "kero: pointer %p is too far from main memory to keep in a script value\n", ptr);
+        fprintf(stderr, "kero: pointer %p is too far from main memory to keep in 32 bits\n", ptr);
         abort();
     }
     return (s32) offset;
 }
 
-void *PortPtrFromValue(s32 value) {
-    if (value == 0) {
+void *PortPtrFromOffset(s32 offset) {
+    if (offset == 0) {
         return NULL;
     }
-    if (value == -1) {
+    if (offset == -1) {
         return (void *) -1;
     }
-    return ValueBase() + value;
+    return OffsetBase() + offset;
 }
 #endif

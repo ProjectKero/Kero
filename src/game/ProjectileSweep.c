@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <dolphin/types.h>
 #include <float.h>
 #include <dolphin/mtx.h>
@@ -404,7 +405,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     AlignedMtx44 mtx;
     CourseMesh *world;
     Plane *plane;
-    u32 planeBits;
+    uintptr_t planeBits;
     Plane *ground;
     CourseMeshNode *leaf;
     s32 step;
@@ -451,7 +452,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 
     sweep->apexStep = -1;
     plane = &world->cachedPlane;
-    planeBits = (u32) plane; /* Artificial: integer round trip, kept for register allocation. */
+    planeBits = (uintptr_t) plane; /* Artificial: integer round trip, kept for register allocation. */
     minFall = -40.0f;
     step = 0;
     sweep->touchedNodes = NULL;

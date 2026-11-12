@@ -5,6 +5,7 @@
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXStruct.h>
 #include "game/SkinnedMeshEntry.h"
+#include "game/PortHooks.h"
 
 /* ShapeRecord.flags */
 #define SHAPE_RECORD_COLLISION_MESH 0x1 /* a collision mesh: left out of a model's bounds and vertex buffer, tested by the sweeps */
@@ -93,10 +94,10 @@ typedef struct ShapeFaceMesh {
     u16 pad28;
     u16 unused2A;     /* 0x2A: zeroed on load, never read */
 #ifdef KERO_PORT_64BIT
-    u32 next; /* the data's 32-bit slot; always NULL (nothing links meshes) */
+    s32 next; /* the data's 32-bit slot, holding the next mesh as PortOffsetFromPtr does */
 #else
     struct ShapeRecord *next; /* 0x2C: NULL on load; the sweep tests (game/SweepCollision.c)
-                               * walks a chain of face meshes through it */
+                               * walk a chain of face meshes through it (FaceMeshNext) */
 #endif
     Vec vertices[1];  /* 0x30: really `vertexCount`, followed by the normals */
 } ShapeFaceMesh;
@@ -119,6 +120,21 @@ typedef struct ShapeRecord {
         SkinnedMeshEntry skinnedMesh;  /* 0x20: a model's collision mesh (SHAPE_RECORD_COLLISION_MESH), skinned or not */
     };
 } ShapeRecord;
+
+/* The next face mesh in a chain (see ShapeTableEntry.faceMeshes), or NULL. */
+#ifdef KERO_PORT_64BIT
+#define FaceMeshNext(mesh) ((ShapeRecord *) PortPtrFromOffset((mesh)->faceMesh.next))
+#else
+#define FaceMeshNext(mesh) ((mesh)->faceMesh.next)
+#endif
+
+static inline void SetFaceMeshNext(ShapeRecord *mesh, ShapeRecord *next) {
+#ifdef KERO_PORT_64BIT
+    mesh->faceMesh.next = PortOffsetFromPtr(next);
+#else
+    mesh->faceMesh.next = next;
+#endif
+}
 
 /* Sets GQR6 to the quantization of a skinned vertex's normal: s16 with 14
  * fraction bits.

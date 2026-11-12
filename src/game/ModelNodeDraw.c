@@ -97,10 +97,10 @@ ShapeRecord *LinkPoolNodeToChain(ShapeTable *base, s32 idx1, s32 idx2) {
         return node;
     }
 
-    while (cur->faceMesh.next != NULL) {
-        cur = cur->faceMesh.next;
+    while (FaceMeshNext(cur) != NULL) {
+        cur = FaceMeshNext(cur);
     }
-    cur->faceMesh.next = node;
+    SetFaceMeshNext(cur, node);
     return node;
 }
 
@@ -490,7 +490,7 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
                         hidesFocus = TRUE;
                         break;
                     }
-                    faceMesh = faceMesh->faceMesh.next;
+                    faceMesh = FaceMeshNext(faceMesh);
                 } while (faceMesh != NULL);
             }
         }

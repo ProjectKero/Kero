@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <dolphin/types.h>
 #include <stddef.h>
 #include <string.h>
@@ -65,7 +66,7 @@ static inline void AddShapeRecord(ShapeTable *shapeTable, ShapeRecord *shape, s3
     AppendShapeTableEntry(shapeTable, shape);
 
     if (shape->flags & SHAPE_RECORD_COLLISION_MESH) {
-        shape->faceMesh.next = NULL;
+        SetFaceMeshNext(shape, NULL);
         shape->faceMesh.unused2A = 0;
     } else if (bias > 0) {
         RebasePrimitiveTextures(shape, bias);
@@ -132,7 +133,7 @@ static inline void LoadCourseSections(Scene *scene, ResolvedCourseHandle *ch, vo
         shapeBlob = Z_Malloc(size);
         memcpy(shapeBlob, shapeBlobRaw, size);
         offsetTable = (u32 *) shapeBlob;
-        shape = (ShapeRecord *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF);
+        shape = (ShapeRecord *) (((uintptr_t) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF);
 
         for (i = 0; i < count; i++) {
             AddShapeRecord(table, shape, bindingIndexBias);
