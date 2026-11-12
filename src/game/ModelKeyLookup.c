@@ -60,7 +60,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
     ShapeRecord *record;
     TexBindingCache *texBindingCache;
 
-    node = Z_Malloc((dataSize + 0x6F) & ~0xF);
+    node = Z_Malloc((dataSize + sizeof(ParsedBlobHeader) + 0xF) & ~0xF);
     if (node != NULL) {
         texObjCache = g_renderState.texObjCache;
         texBindingCache = g_renderState.texBindingCache;

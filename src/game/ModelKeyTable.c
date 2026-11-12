@@ -12,11 +12,11 @@
  * @note Address: 0x8013BB58
  * @note Size: 0x64
  *
- * Allocates a `count*0x30+0x88`-byte buffer via Z_Malloc, zeroes
+ * Allocates room for the table and `count` nodes via Z_Malloc, zeroes
  * it, and on success stores `count` at offset 0.
  */
 ModelKeyTable *AllocModelKeyTable(s32 count) {
-    s32 size = count * 0x30 + 0x88;
+    s32 size = count * sizeof(ModelKeyNode) + offsetof(ModelKeyTable, nodes);
     void *buf = AllocFromGameHeap(size);
 
     if (buf != NULL) {

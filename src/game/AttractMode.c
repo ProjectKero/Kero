@@ -220,7 +220,7 @@ void ShuffleAttractModeCourses(void) {
     }
 
     g_attractCourseStep = -1;
-    memset(used, 0, 0x28);
+    memset(used, 0, sizeof(used));
 
     for (i = 0; i < 4; i++) {
         slot = MTRandom() & 7;
@@ -392,9 +392,9 @@ void InitLevelStateAttractMode(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    level = Z_Malloc(0x86B0);
+    level = Z_Malloc(sizeof(LevelData));
     g_levelData = level;
-    memset(level, 0, 0x86B0);
+    memset(level, 0, sizeof(LevelData));
 
     level->subState = ATTRACT_SUBSTATE_SETUP_POWER_TURN;
     level->courseIndex = g_levelTransitionParams.courseIndex;

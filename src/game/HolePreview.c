@@ -105,10 +105,10 @@ TexturedRect g_holePreviewMapRects[18] = {
  */
 void InitHolePreviewState(void) {
     Scene *scene = g_scene;
-    HolePreviewState *ctx = Z_Malloc(0x40);
+    HolePreviewState *ctx = Z_Malloc(sizeof(HolePreviewState));
 
     g_holePreviewState = ctx;
-    memset(ctx, 0, 0x40);
+    memset(ctx, 0, sizeof(HolePreviewState));
     ctx->timer = 20.0f;
 
     ResetScene(scene);

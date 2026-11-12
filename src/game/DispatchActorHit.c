@@ -109,7 +109,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
         size = 0x0;
         break;
     case ACTOR_CODE_MESH_PARTICLE_BURST:
-        size = MeshBurstGroupsSize(ctx) + 0x34;
+        size = MeshBurstGroupsSize(ctx) + offsetof(MeshBurstExtraData, groups);
         break;
     case ACTOR_CODE_TRAMPOLINE:
         size = sizeof(TrampolineExtraData);

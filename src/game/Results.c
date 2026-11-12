@@ -1092,8 +1092,8 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
             } else {
                 g_levelTransitionParams.players[p].score = 0;
             }
-            memcpy(ctx->prevBonusDigits[p], ctx->bonusDigits[p], 6);
-            memset(ctx->bonusDigits[p], 0xFF, 6);
+            memcpy(ctx->prevBonusDigits[p], ctx->bonusDigits[p], sizeof(ctx->bonusDigits[p]));
+            memset(ctx->bonusDigits[p], 0xFF, sizeof(ctx->bonusDigits[p]));
             WriteScoreDigits(ctx->bonusDigits[p], g_levelTransitionParams.time[p]);
         }
         ctx->moneyStart = ctx->moneyClamped = ctx->moneyCounter;

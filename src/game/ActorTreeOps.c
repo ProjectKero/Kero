@@ -209,7 +209,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
 
     PoolActor(g_scene->poolNodeListHead, actor);
 
-    extraData = AllocExtraBuffer(actor, 0x180, 0);
+    extraData = AllocExtraBuffer(actor, sizeof(ModelExtraData), 0);
     {
         f32 scale = 1.0f;
         extraData->scale = scale;
@@ -239,7 +239,7 @@ void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
     actor->type = ACTOR_TYPE_MODEL;
     PoolActor(g_scene->poolNodeListHead, actor);
 
-    extraData = AllocExtraBuffer(actor, 0x180, 0);
+    extraData = AllocExtraBuffer(actor, sizeof(ModelExtraData), 0);
     scale = 1.0f;
     extraData->scale = scale;
     extraData->pendingAnim = -1;

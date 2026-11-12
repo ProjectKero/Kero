@@ -24,7 +24,7 @@ Actor *SpawnFollowAnimation(Actor *parent, f32 x, f32 y, f32 z) {
     AnimationFollow *extra = &sub->u.follow;
 
     sub->kind = ANIMATION_KIND_FOLLOW;
-    memset(extra, 0, 0x24);
+    memset(extra, 0, sizeof(*extra));
     extra->offset.x = x;
     extra->offset.y = y;
     extra->offset.z = z;

@@ -351,7 +351,7 @@ void InitLevelStateStrokePlay(void) {
 
     level = Z_Malloc(sizeof(*level));
     g_levelData = level;
-    memset(level, 0, 0x86B0);
+    memset(level, 0, sizeof(*level));
     level->subState = LEVEL_PHASE_TURN_SETUP;
 
     ResetScene(scene);
