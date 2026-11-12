@@ -60,6 +60,9 @@ s32 PortDiscFind(const char *path, u32 *offset);
 /* Reads `length` bytes at `offset` in the disc image into `addr`. Returns the
  * count read, or -1. */
 s32 PortDiscRead(void *addr, s32 length, u32 offset);
+/* Handles the command line before anything starts. Returns an exit code
+ * to stop with, or -1 to go on. */
+s32 PortPlatformArgs(int argc, char **argv);
 /* Plays `count` (right, left) frames at `rate` on stream 0 (DMA) or 1 (DTK). */
 void PortAudioSubmit(s32 stream, const s16 *frames, s32 count, s32 rate);
 

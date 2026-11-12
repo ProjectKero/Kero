@@ -325,10 +325,10 @@ index 895ba49..821ec24 100644
  
    std::memset(&sGXData, 0, sizeof(sGXData));
 diff --git a/lib/dolphin/os/OSMemory.cpp b/lib/dolphin/os/OSMemory.cpp
-index 2a963a5..37d7ebe 100644
+index 2a963a5..9f63478 100644
 --- a/lib/dolphin/os/OSMemory.cpp
 +++ b/lib/dolphin/os/OSMemory.cpp
-@@ -7,6 +7,8 @@
+@@ -7,12 +7,14 @@
  #include "fmt/base.h"
  
  #include <cassert>
@@ -337,26 +337,51 @@ index 2a963a5..37d7ebe 100644
  
  #include "internal.hpp"
  #include <dolphin/os.h>
-@@ -137,10 +139,32 @@ static void* AllocMEM1(u32 size) {
-   return result;
- }
- #else
-+#if defined(__linux__) && defined(AURORA_MEM1_ADDRESS)
-+#include <sys/mman.h>
+ #include "dolphin/types.h"
+ 
+-#if !NDEBUG && (INTPTR_MAX > INT32_MAX)
++#if !NDEBUG && (INTPTR_MAX > INT32_MAX) && !defined(AURORA_MEM1_ADDRESS)
+ #define GUARD_MEMORY 1
+ #endif
+ 
+@@ -92,7 +94,31 @@ static void GuardGCMemory() {
+ static void GuardGCMemory() { }
+ #endif
+ 
+-#if _WIN64 && !NDEBUG
++#if defined(AURORA_MEM1_ADDRESS)
 +// For games that keep pointers in 32-bit integers: MEM1 at a fixed address
 +// below 2GB, so such a pointer survives the round trip, sign-extended or not.
- static void* AllocMEM1(u32 size) {
--  return calloc(1, size);
++#ifndef _WIN32
++#include <sys/mman.h>
++#endif
++static void* AllocMEM1(u32 size) {
 +  void* want = reinterpret_cast<void*>(static_cast<uintptr_t>(AURORA_MEM1_ADDRESS));
-+  void* mem1 = mmap(want, (size + 0xFFFF) & ~0xFFFFu, PROT_READ | PROT_WRITE,
-+                    MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
++  size = (size + 0xFFFF) & ~0xFFFFu;
++#ifdef _WIN32
++  void* mem1 = VirtualAlloc(want, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
++#else
++#ifdef MAP_FIXED_NOREPLACE
++  const int flags = MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE;
++#else
++  const int flags = MAP_PRIVATE | MAP_ANONYMOUS;
++#endif
++  void* mem1 = mmap(want, size, PROT_READ | PROT_WRITE, flags, -1, 0);
++#endif
 +  if (mem1 != want) {
 +    Log.fatal("Failed to map MEM1 at {}", want);
 +  }
 +  return mem1;
 +}
-+#else
-+static void* AllocMEM1(u32 size) {
++#elif _WIN64 && !NDEBUG
+ static void* AllocMEM1(u32 size) {
+   // Allocate an entire 32-bit's worth of memory and allocate the real MEM1 in that.
+   // This way, if a 64-bit pointer gets truncated to 32-bit, it will still fall in our guard pages.
+@@ -138,7 +164,14 @@ static void* AllocMEM1(u32 size) {
+ }
+ #else
+ static void* AllocMEM1(u32 size) {
+-  return calloc(1, size);
 +  // Games assume MEM1 starts on a large boundary (it is at 0x80000000), so
 +  // memory carved from the arena keeps the alignment it would have on hardware.
 +  void* mem1 = aligned_alloc(0x10000, (size + 0xFFFF) & ~0xFFFFu);
@@ -367,10 +392,7 @@ index 2a963a5..37d7ebe 100644
 +  return mem1;
  }
  #endif
-+#endif
  
- u32 OSGetPhysicalMemSize() {
-   const auto info = static_cast<OSBootInfo*>(OSPhysicalToCached(0));
 diff --git a/lib/gfx/clear.cpp b/lib/gfx/clear.cpp
 index 8b224f7..9e6c129 100644
 --- a/lib/gfx/clear.cpp

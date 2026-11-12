@@ -18,7 +18,8 @@
 #include "kero_port.h"
 #include "game/PortHooks.h"
 
-void __real_GXSetProjection(const Mtx44 mtx, GXProjectionType type);
+/* Aurora takes the matrix as const void *. */
+void __real_GXSetProjection(const void *mtx, GXProjectionType type);
 void __real_GXSetViewport(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz);
 void __real_GXSetViewportJitter(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz, u32 field);
 void __real_GXSetScissor(u32 left, u32 top, u32 wd, u32 ht);

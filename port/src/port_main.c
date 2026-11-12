@@ -41,6 +41,11 @@ int aurora_main(int argc, char *argv[]) {
 
     /* A software renderer (lavapipe, SwiftShader) is too slow to play on,
      * but fine for tests: allow one when asked (?cpu / KERO_CPU=1). */
+    s32 exitCode = PortPlatformArgs(argc, argv);
+
+    if (exitCode >= 0) {
+        return exitCode;
+    }
     config.allowCpuAdapter = PortQueryNumber("cpu", 0.0) != 0.0;
     aurora_initialize(argc, argv, &config);
     PortInitOptions();

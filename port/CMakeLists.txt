@@ -21,7 +21,13 @@ endforeach()
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(ZLIB_BUILD_SHARED OFF CACHE BOOL "" FORCE)
-set(AURORA_ENABLE_DVD OFF CACHE BOOL "" FORCE)
+if (EMSCRIPTEN)
+  set(AURORA_ENABLE_DVD OFF CACHE BOOL "" FORCE)
+else ()
+  # For nod, which reads the player's disc image (.iso, .rvz and the rest).
+  set(AURORA_ENABLE_DVD ON CACHE BOOL "" FORCE)
+  set(AURORA_NOD_LINKAGE static CACHE STRING "" FORCE)
+endif ()
 set(AURORA_ENABLE_THP ON CACHE BOOL "" FORCE) # its decoder stands in for the SDK's asm one
 set(AURORA_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
 set(AURORA_CACHE_USE_ZSTD OFF CACHE BOOL "" FORCE)
@@ -134,13 +140,44 @@ target_link_libraries(kero PRIVATE aurora::core aurora::gx aurora::main aurora::
 # The game's main() becomes kero_main(); port_main.c's aurora_main() calls it.
 set_source_files_properties("${KERO_ROOT}/src/game/main.c" PROPERTIES COMPILE_DEFINITIONS "main=kero_main")
 
-target_link_options(kero PRIVATE "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog,--wrap=GXSetProjection,--wrap=GXSetViewport,--wrap=GXSetViewportJitter,--wrap=GXSetScissor" "SHELL:-Wl,--undefined=OSReport")
+# The port stands between the game and a few SDK calls (port_input.c,
+# port_misc.c, port_widescreen.c): the game's calls to each go to
+# __wrap_<name>, which calls the SDK's as __real_<name>.
+set(KERO_WRAPPED PADRead GXSetFog GXSetProjection GXSetViewport GXSetViewportJitter GXSetScissor)
+if (EMSCRIPTEN)
+  list(JOIN KERO_WRAPPED ",--wrap=" _wraps)
+  target_link_options(kero PRIVATE "SHELL:-Wl,--wrap=${_wraps}" "SHELL:-Wl,--undefined=OSReport")
+else ()
+  # Not every desktop linker has --wrap, so the names are swapped as the
+  # sources are compiled instead.
+  foreach (_name IN LISTS KERO_WRAPPED)
+    list(APPEND _game_defs "${_name}=__wrap_${_name}")
+    list(APPEND _port_defs "__real_${_name}=${_name}")
+  endforeach ()
+  set_property(SOURCE ${KERO_GAME_SOURCES} ${KERO_MUSYX_SOURCES} ${KERO_LIB_SOURCES}
+               APPEND PROPERTY COMPILE_DEFINITIONS ${_game_defs})
+  set_property(SOURCE ${KERO_PORT_SOURCES} APPEND PROPERTY COMPILE_DEFINITIONS ${_port_defs})
 
-if (NOT EMSCRIPTEN)
-  # Like wasm-ld, leave out code nothing calls, so SDK calls in dead code
-  # (ARQ, zlib's dictionary support) need no stand-ins.
+  # nod reads the player's disc image. It comes with Aurora's DVD library,
+  # which the port doesn't use (port_dvd.c reads through nod itself).
+  target_link_libraries(kero PRIVATE aurora::dvd)
+
+  # Leave out code nothing calls, so SDK calls in dead code (ARQ, zlib's
+  # dictionary support) need no stand-ins.
   target_compile_options(kero PRIVATE -ffunction-sections -fdata-sections)
-  target_link_options(kero PRIVATE -fuse-ld=lld "SHELL:-Wl,--gc-sections" -no-pie)
+  # The game keeps pointers in 32-bit integers, so everything it points at
+  # has to sit below 2GB: the program itself too, not just MEM1.
+  if (WIN32)
+    target_link_options(kero PRIVATE -fuse-ld=lld "SHELL:-Wl,/OPT:REF" "SHELL:-Wl,/DYNAMICBASE:NO"
+                        "SHELL:-Wl,/HIGHENTROPYVA:NO" "SHELL:-Wl,/BASE:0x400000" "SHELL:-Wl,/STACK:8388608")
+  elseif (APPLE)
+    # x86-64 only (Apple silicon runs it through Rosetta): an arm64 program
+    # can't use memory below 4GB.
+    target_link_options(kero PRIVATE "SHELL:-Wl,-dead_strip" "SHELL:-Wl,-pagezero_size,0x10000"
+                        "SHELL:-Wl,-image_base,0x400000" "SHELL:-Wl,-no_pie")
+  else ()
+    target_link_options(kero PRIVATE -fuse-ld=lld "SHELL:-Wl,--gc-sections" -no-pie)
+  endif ()
 endif ()
 
 if (EMSCRIPTEN)

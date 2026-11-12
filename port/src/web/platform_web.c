@@ -137,3 +137,10 @@ PortFiber *PortFiberCreate(PortFiberEntry entry, void *arg) {
 }
 
 void PortFiberSwap(PortFiber *from, PortFiber *to) { emscripten_fiber_swap(&from->fiber, &to->fiber); }
+
+/* The page's options come from its URL, and the disc from the page. */
+s32 PortPlatformArgs(int argc, char **argv) {
+    (void) argc;
+    (void) argv;
+    return -1;
+}
