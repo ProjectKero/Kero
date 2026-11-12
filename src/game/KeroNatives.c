@@ -596,7 +596,7 @@ void OpGetScriptResourceEntry(KeroFiber *record, s32 *stack) {
 void OpGetActor(KeroFiber *record, s32 *stack) {
 
     if ((u32) stack[-1] <= 0x280) {
-        record->result = (s32) g_actorTable[stack[-1] - 1];
+        record->result = KERO_VALUE_FROM_PTR(g_actorTable[stack[-1] - 1]);
     } else {
         record->result = 0;
     }
@@ -609,10 +609,10 @@ void OpGetActor(KeroFiber *record, s32 *stack) {
  * Returns actor stack[-1]'s flags, or 0 for a NULL actor.
  */
 void OpGetActorFlags(KeroFiber *dest, s32 *stack) {
-    s32 raw = stack[-1];
+    s32 value = stack[-1];
 
-    if (raw != 0) {
-        dest->result = ((Actor *) raw)->flags;
+    if (value != 0) {
+        dest->result = KERO_VALUE_PTR(Actor, value)->flags;
         return;
     }
     dest->result = 0;
@@ -625,10 +625,10 @@ void OpGetActorFlags(KeroFiber *dest, s32 *stack) {
  * Sets flags stack[-1] on actor stack[-2]; does nothing for a NULL actor.
  */
 void OpSetActorFlags(KeroFiber *dest, s32 *stack) {
-    s32 raw = stack[-2];
+    s32 value = stack[-2];
 
-    if (raw != 0) {
-        ((Actor *) raw)->flags |= stack[-1];
+    if (value != 0) {
+        KERO_VALUE_PTR(Actor, value)->flags |= stack[-1];
     }
 }
 
@@ -639,10 +639,10 @@ void OpSetActorFlags(KeroFiber *dest, s32 *stack) {
  * Clears flags stack[-1] on actor stack[-2]; does nothing for a NULL actor.
  */
 void OpClearActorFlags(KeroFiber *dest, s32 *stack) {
-    s32 raw = stack[-2];
+    s32 value = stack[-2];
 
-    if (raw != 0) {
-        ((Actor *) raw)->flags &= ~stack[-1];
+    if (value != 0) {
+        KERO_VALUE_PTR(Actor, value)->flags &= ~stack[-1];
     }
 }
 
@@ -697,7 +697,7 @@ void OpSetActorPosZ(KeroFiber *unused, s32 *stack) {
  * Allocates an actor of type stack[-3] (AllocActor, with stack[-2] and stack[-1]) and returns it.
  */
 void OpAllocActor(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) AllocActor(stack[-3], KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]);
+    dest->result = KERO_VALUE_FROM_PTR(AllocActor(stack[-3], KERO_VALUE_PTR(Actor, stack[-2]), stack[-1]));
 }
 
 /**
@@ -718,12 +718,12 @@ void OpReleaseActor(KeroFiber *dest, s32 *stack) {
  * registers it in g_actorTable[stack[-1] - 1]. Does nothing for a NULL actor.
  */
 void OpSetActorSlot(KeroFiber *record, s32 *stack) {
-    s32 base = stack[-2];
+    s32 value = stack[-2];
 
-    if (base != 0) {
+    if (value != 0) {
         u32 val = stack[-1];
 
-        ((Actor *) base)->actorSlot = val;
+        KERO_VALUE_PTR(Actor, value)->actorSlot = val;
 
         if (val <= 0x280) {
             SetActorInSlot(val, KERO_VALUE_PTR(Actor, stack[-2]));
@@ -785,7 +785,7 @@ void OpInitCtxSubtypeAndAllocExtraData(KeroFiber *dest, s32 *stack) {
  */
 void OpGetActorChild(KeroFiber *dest, s32 *stack) {
     Actor *actor = KERO_VALUE_PTR(Actor, stack[-1]);
-    dest->result = (s32) actor->child;
+    dest->result = KERO_VALUE_FROM_PTR(actor->child);
 }
 
 /**
@@ -1036,7 +1036,7 @@ void OpAllocAnimationNode(KeroFiber *ctx, s32 *stack) {
         ((AnimationNodeState *) slot->extraData)->kind = stack[-2];
         ((AnimationNodeState *) slot->extraData)->easing = stack[-1];
     }
-    ctx->result = (s32) slot;
+    ctx->result = KERO_VALUE_FROM_PTR(slot);
 }
 
 /**
@@ -1683,9 +1683,9 @@ void OpInitTubePath(KeroFiber *unused, s32 *stack) {
  * degrees per second.
  */
 void OpInitUvRotateAnimation(KeroFiber *record, s32 *stack) {
-    void *base = KERO_VALUE_PTR(void, stack[-4]);
+    Actor *node = KERO_VALUE_PTR(Actor, stack[-4]);
 
-    InitUvRotateAnimation(((Actor *) base)->extraData, KERO_VALUE_PTR(Actor, stack[-3]), stack[-2], *(f32 *) &stack[-1]);
+    InitUvRotateAnimation(node->extraData, KERO_VALUE_PTR(Actor, stack[-3]), stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1780,7 +1780,7 @@ void OpAddSceneLight(KeroFiber *record, s32 *stack) {
         }
     }
 
-    record->result = (s32) light;
+    record->result = KERO_VALUE_FROM_PTR(light);
 }
 
 /**
@@ -1915,7 +1915,7 @@ void OpSetSceneLightDirection(KeroFiber *dest, s32 *stack) {
  */
 void OpGetSceneLight(KeroFiber *dest, s32 *stack) {
 
-    dest->result = (s32) GetSceneLight(g_scene->lights, stack[-1]);
+    dest->result = KERO_VALUE_FROM_PTR(GetSceneLight(g_scene->lights, stack[-1]));
 }
 
 /**
@@ -2530,11 +2530,11 @@ void OpSetTaskLifeSpread(KeroFiber *dest, s32 *stack) {
  * with the TrailPoolParams in script resource stack[-1], past its first word.
  */
 void OpStepTrailPool(KeroFiber *record, s32 *stack) {
-    void *a = KERO_VALUE_PTR(void, stack[-4]);
-    void *b = KERO_VALUE_PTR(void, stack[-3]);
+    Actor *owner = KERO_VALUE_PTR(Actor, stack[-4]);
+    s32 index = stack[-3];
     u8 *resolved = GetKeroResource(record->vm, stack[-1]);
 
-    StepTrailPool(a, (s32) b, stack[-2], resolved + 4);
+    StepTrailPool(owner, index, stack[-2], resolved + 4);
 }
 
 /**
@@ -2941,7 +2941,7 @@ void OpGetSelectScreenPhase(KeroFiber *dest, s32 *stack) {
  * Spawns character stack[-1]'s model actors and returns the primary one.
  */
 void OpSpawnCharacterActor(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnCharacterActor(stack[-1]);
+    dest->result = KERO_VALUE_FROM_PTR(SpawnCharacterActor(stack[-1]));
 }
 
 /**
@@ -3147,7 +3147,7 @@ void OpIsScreenMessageFinished(KeroFiber *dest, s32 *stack) {
  * Returns the results screen's characterParts[stack[-2]][stack[-1]].
  */
 void OpGetResultsCharacterPart(KeroFiber *record, s32 *stack) {
-    record->result = (s32) g_resultsScreenContext->characterParts[stack[-2]][stack[-1]];
+    record->result = KERO_VALUE_FROM_PTR(g_resultsScreenContext->characterParts[stack[-2]][stack[-1]]);
 }
 
 /**

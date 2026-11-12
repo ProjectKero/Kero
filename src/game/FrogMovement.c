@@ -1505,7 +1505,7 @@ void UpdateLavaBounceMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                     g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
-                    StartSmokePuffs(&actor->pos, (s32) actor, 9999.9f);
+                    StartSmokePuffs(&actor->pos, actor, 9999.9f);
 
                     if (GetStickWorldDirection(&stickDir) != 0) {
                         obj->moveDir = stickDir;
@@ -2699,7 +2699,7 @@ void UpdateSplashDownMovementState(Actor *actor, ModelExtraData *extra, f32 dt) 
                                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                                 g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
-                                StartSmokePuffs(&actor->pos, (s32) actor, 9999.9f);
+                                StartSmokePuffs(&actor->pos, actor, 9999.9f);
 
                                 if (GetStickWorldDirection(&stickDir) != 0) {
                                     extra->moveDir = stickDir;
@@ -2862,7 +2862,7 @@ void UpdateLavaDropMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                 g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
-                StartSmokePuffs(&actor->pos, (s32) actor, 9999.9f);
+                StartSmokePuffs(&actor->pos, actor, 9999.9f);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
                     obj->moveDir = stickDir;
@@ -3436,7 +3436,7 @@ s32 EnterLiquid(Actor *actor, ModelExtraData *obj, f32 dt) {
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                     g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
-                    StartSmokePuffs(&actor->pos, (s32) actor, 9999.9f);
+                    StartSmokePuffs(&actor->pos, actor, 9999.9f);
 
                     if (GetStickWorldDirection(&aim) != 0) {
                         obj->moveDir = aim;

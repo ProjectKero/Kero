@@ -649,7 +649,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                     body->launchSpeed = 5.0f;
                     body->launchAngle = -1.3f;
                 }
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, BLIZZARD_EVENT_GRAB);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, KERO_VALUE_FROM_PTR(actor), BLIZZARD_EVENT_GRAB);
             }
         }
     }
@@ -726,7 +726,7 @@ void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     ResetBlizzardSteps(body);
     body->dirX = body->launchDirX;
     body->dirZ = body->launchDirZ;
-    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, BLIZZARD_EVENT_SWIRL);
+    StartKeroFiberAt(g_scene->vm, body->eventIndex, KERO_VALUE_FROM_PTR(actor), BLIZZARD_EVENT_SWIRL);
 }
 
 /**
@@ -804,7 +804,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
         spreadA = RANDOM_SPREAD(body->speedSpread);
         spreadB = RANDOM_SPREAD(body->angleSpread);
         LaunchFrogAlong(player, &launchDir, body->launchSpeed + spreadA, body->launchAngle + spreadB);
-        StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, BLIZZARD_EVENT_BLOW);
+        StartKeroFiberAt(g_scene->vm, body->eventIndex, KERO_VALUE_FROM_PTR(actor), BLIZZARD_EVENT_BLOW);
         body->holdingPlayer = 0;
     }
 }
@@ -838,7 +838,7 @@ static inline void StartBlizzardState4(BlizzardMonsterBody *body, Actor *actor) 
     body->state = BLIZZARD_STATE_REST;
     ResetBlizzardSteps(body);
     body->restTimer = 5.0f;
-    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, BLIZZARD_EVENT_REST);
+    StartKeroFiberAt(g_scene->vm, body->eventIndex, KERO_VALUE_FROM_PTR(actor), BLIZZARD_EVENT_REST);
 }
 
 /* Turns the basis row's x toward its z by the (cos, sin) pair and returns the x it had. */

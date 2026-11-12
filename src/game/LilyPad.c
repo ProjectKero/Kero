@@ -317,7 +317,7 @@ static inline void TickLilyPadSettle(Scene *scene, Actor *actor, LilyPadExtraDat
         extra->timer = 0.0f;
         extra->state = LILY_PAD_STATE_IDLE;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, LILY_PAD_EVENT_SETTLED);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), LILY_PAD_EVENT_SETTLED);
             return;
         }
     } else {

@@ -50,7 +50,7 @@ void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs);
 
 /* Does nothing; see PreloadMusicFile's doc comment for why it takes an
  * argument. */
-void PreloadMusicFile(s32 value);
+void PreloadMusicFile(char *filename);
 
 void RequestMusicStreamStart(char *filename, s32 flags);
 void CancelMusicStream(void);

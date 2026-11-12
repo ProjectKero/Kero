@@ -140,7 +140,7 @@ static inline void TickBombGrabbed(Scene *scene, Actor *actor, BombExtraData *ex
             extra->event = NULL;
         }
     } else {
-        extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_HELD);
+        extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), BOMB_EVENT_HELD);
         extra->flags &= ~BOMB_FLAG_UNUSED_4;
         extra->state = BOMB_STATE_SWELL;
         extra->timer = 0.0f;
@@ -158,7 +158,7 @@ static inline void TickBombSwell(Scene *scene, Actor *actor, BombExtraData *extr
         if (extra->timer >= 3.0f) {
             extra->state = BOMB_STATE_WAIT_HOLD;
             extra->timer = 0.0f;
-            StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_DONE);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), BOMB_EVENT_SWELL_DONE);
             PlaySfxAtPositionB(SFX_HIT_BOMB_LAUNCH_PAD_UFO, &actor->pos, 50.0f);
         } else {
             f32 swell = EvaluateEasingCurve(0, extra->timer, 4.0f);
@@ -171,15 +171,15 @@ static inline void TickBombSwell(Scene *scene, Actor *actor, BombExtraData *extr
             actor->scale.z = extra->baseScale.z + grow;
             actor->flags |= ACTOR_FLAG_SCALED;
             if (!(extra->flags & BOMB_FLAG_SWELL_BEGUN)) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_BEGIN);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), BOMB_EVENT_SWELL_BEGIN);
                 extra->flags |= BOMB_FLAG_SWELL_BEGUN;
             }
             if (extra->timer >= 1.0f && !(extra->flags & BOMB_FLAG_SWELL_MID)) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_MID);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), BOMB_EVENT_SWELL_MID);
                 extra->flags |= BOMB_FLAG_SWELL_MID;
             }
             if (extra->timer >= 2.0f && !(extra->flags & BOMB_FLAG_SWELL_END)) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BOMB_EVENT_SWELL_END);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), BOMB_EVENT_SWELL_END);
                 extra->flags |= BOMB_FLAG_SWELL_END;
             }
         }

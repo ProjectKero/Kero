@@ -408,7 +408,7 @@ typedef struct LevelData {
     u8 levelMode;                /* 0x85F1: LevelMode (g_levelTransitionParams.exitReason when the level starts) */
     u8 outOfBoundsFrames;        /* 0x85F2: frames the frog has been out of bounds; CountFrogOutOfBoundsFrame loses the shot at 3 */
     struct TextBanner *banner; /* 0x85F4 */
-    void **introCurveTable;     /* 0x85F8: the course intro fly-over curves, by start and aim zone */
+    s32 *introCurveTable;       /* 0x85F8: the course intro fly-over curves (script resources), by start and aim zone */
     s32 *introCurve;            /* 0x85FC: a curve key table: a word count, then 11 words per key */
     f32 landingViewHeight;      /* 0x8600: the overhead landing view's height; 25 by default */
     f32 turnIntroTime;          /* 0x8604: seconds into the turn intro overlay; it ends at 5 (2.5 in Champion mode) */

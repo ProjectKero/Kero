@@ -2610,12 +2610,12 @@ s32 UpdateChampionFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->phaseTime += dt;
 
         if (level->phaseTime > 2.0f) {
-            void **table = level->introCurveTable;
+            s32 *table = level->introCurveTable;
 
             if (table != NULL) {
                 u8 idx = g_championZoneEntries[level->startZone][level->aimZone];
 
-                level->introCurve = GetKeroResource(g_scene->vm, (s32) table[idx]);
+                level->introCurve = GetKeroResource(g_scene->vm, table[idx]);
                 level->phaseStep = 2;
             } else {
                 level->phaseStep = 3;
@@ -3640,16 +3640,16 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
         result = level->turnsTaken + 1;
         break;
     case 4:
-        result = (s32) level->playerStates[level->activePlayer].parts[0];
+        result = KERO_VALUE_FROM_PTR(level->playerStates[level->activePlayer].parts[0]);
         break;
     case 17:
-        result = (s32) level->playerStates[level->activePlayer].parts[1];
+        result = KERO_VALUE_FROM_PTR(level->playerStates[level->activePlayer].parts[1]);
         break;
     case 18:
-        result = (s32) level->playerStates[level->activePlayer].parts[2];
+        result = KERO_VALUE_FROM_PTR(level->playerStates[level->activePlayer].parts[2]);
         break;
     case 5:
-        result = (s32) level->playerStates[level->activePlayer].frog;
+        result = KERO_VALUE_FROM_PTR(level->playerStates[level->activePlayer].frog);
         break;
     case 6:
         result = ((ModelExtraData *) level->playerStates[player].parts[0]->extraData)->modelKind;

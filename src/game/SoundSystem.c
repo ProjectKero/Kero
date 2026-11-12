@@ -352,7 +352,7 @@ void RequestMusicStreamStart(char *filename, s32 flags) {
  *
  * Does nothing. Its caller (PreloadMusicTrack) passes one argument.
  */
-void PreloadMusicFile(s32 value) {
+void PreloadMusicFile(char *filename) {
 }
 
 /**

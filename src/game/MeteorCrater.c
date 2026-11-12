@@ -83,13 +83,12 @@ void SetMeteorCraterLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
  * @note Address: 0x8007860C
  * @note Size: 0xC
  *
- * Reads a s32 from the actor's own extra-data buffer at +0x28.
- * Called by OpGetMeteorCraterMeteor, reached only through
- * g_keroNatives.
+ * Returns the meteor above the crater. Called by OpGetMeteorCraterMeteor,
+ * reached only through g_keroNatives.
  */
-s32 GetMeteorCraterMeteor(Actor *actor) {
+Actor *GetMeteorCraterMeteor(Actor *actor) {
     MeteorCraterExtraData *extraData = actor->extraData;
-    return (s32) extraData->meteor;
+    return extraData->meteor;
 }
 
 /**
