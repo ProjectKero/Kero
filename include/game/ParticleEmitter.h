@@ -55,7 +55,8 @@ typedef struct TaskParticle {
  * readings are the second member of each union below. */
 typedef struct ParticleEmitter {
     ParticleHeader header;    /* 0x00 */
-    u8 pad1C[0x34 - 0x1C];
+    Vec boundsMin;          /* 0x1C: a task filled from a shape (FillBurstPoolFromShape): the shape's bounds, */
+    Vec boundsMax;          /* 0x28: which its tick gives `bounds` */
     s32 emitRate;           /* 0x34: particles per second */
     s32 liveCount;          /* 0x38: how many the last step kept alive */
     union {

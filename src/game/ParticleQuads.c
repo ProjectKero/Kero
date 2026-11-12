@@ -16,7 +16,6 @@
 #include "game/ParticleBlades.h"
 #include "game/PsVec.h"
 #include "game/TrigPoly.h"
-#include "game/BurstPool.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ShapeRecord.h"
 #include "game/CameraMatrices.h"
@@ -163,7 +162,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
  * the bounds of the shape the pool was filled from. Always returns 0.
  */
 s32 SetBurstPoolOwnerExtents(void *task, f32 dt) {
-    BurstPool *pool = task;
+    ParticleEmitter *pool = task;
 
     pool->header.bounds->extentMin = pool->boundsMin;
     pool->header.bounds->extentMax = pool->boundsMax;
@@ -174,19 +173,21 @@ s32 SetBurstPoolOwnerExtents(void *task, f32 dt) {
  * @note Address: 0x80055B60
  * @note Size: 0x198
  *
- * Fills task `index` of particle node `node` (a BurstPool) from the shape of `actor` (its
+ * Fills task `index` of particle node `node` from the shape of `actor` (its
  * shape table entry), when that shape has bit 0 of its flags set: one
- * particle per point of the shape's point list (at most the pool's slots),
- * each at its point, with a random value and four values integrated from
- * the pool's ranges. Then points the pool's callback at SetBurstPoolOwnerExtents, gives it
- * the shape's bounding box, and marks it filled (state 9, flag 0x20). The
- * points are the shape's ShapeFaceMesh vertices.
+ * particle per point of the shape's point list (at most the task's slots),
+ * each at its point with a random roll and a color drawn from the task's
+ * colorStart and colorSpread. Clearing the top byte of rollRate stops the
+ * spin. Then stops the emission, points the tick at SetBurstPoolOwnerExtents,
+ * gives the task the shape's bounding box, and makes it draw as flipbook
+ * quads (DrawParticleFlipbookQuads) in the node's space. The points are the shape's
+ * ShapeFaceMesh vertices.
  */
 void FillBurstPoolFromShape(Actor *node, s32 index, Actor *actor) {
-    BurstPool *pool = node->particleTasks[index];
+    ParticleEmitter *pool = node->particleTasks[index];
     ShapeRecord *shape = GetActorShape(actor);
     Vec *point;
-    BurstParticle *p;
+    TaskParticle *p;
     s32 i;
     int count;
     f32 zero;
@@ -202,17 +203,17 @@ void FillBurstPoolFromShape(Actor *node, s32 index, Actor *actor) {
         for (i = 0; i < count; i++) {
             p->age = zero;
             p->pos = *point++;
-            p->random = MTRandomFloat();
+            p->roll = MTRandomFloat();
             p->size = pool->size;
-            p->values[0] = RandomSpreadClamped(pool->rangeStart[0], pool->rangeEnd[0], 0.0f, 1.0f);
-            p->values[1] = RandomSpreadClamped(pool->rangeStart[1], pool->rangeEnd[1], 0.0f, 1.0f);
-            p->values[2] = RandomSpreadClamped(pool->rangeStart[2], pool->rangeEnd[2], 0.0f, 1.0f);
-            p->values[3] = RandomSpreadClamped(pool->rangeStart[3], pool->rangeEnd[3], 0.0f, 1.0f);
-            p->rollRateHi = 0;
+            p->color[0] = RandomSpreadClamped(pool->colorStart[0], pool->colorSpread[0], 0.0f, 1.0f);
+            p->color[1] = RandomSpreadClamped(pool->colorStart[1], pool->colorSpread[1], 0.0f, 1.0f);
+            p->color[2] = RandomSpreadClamped(pool->colorStart[2], pool->colorSpread[2], 0.0f, 1.0f);
+            p->color[3] = RandomSpreadClamped(pool->colorStart[3], pool->colorSpread[3], 0.0f, 1.0f);
+            *(u8 *) &p->rollRate = 0;
             p++;
         }
         pool->emitRate = 0;
-        pool->filled = count;
+        pool->liveCount = count;
         pool->header.tick = SetBurstPoolOwnerExtents;
         pool->boundsMin.x = shape->min.x;
         pool->boundsMin.y = shape->min.y;
@@ -220,7 +221,7 @@ void FillBurstPoolFromShape(Actor *node, s32 index, Actor *actor) {
         pool->boundsMax.x = shape->max.x;
         pool->boundsMax.y = shape->max.y;
         pool->boundsMax.z = shape->max.z;
-        pool->header.flags |= BURST_POOL_FLAG_FILLED;
+        pool->header.flags |= PARTICLE_TASK_LOCAL_SPACE;
         pool->header.kind = 9;
     }
 }

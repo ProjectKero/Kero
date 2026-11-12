@@ -9,7 +9,7 @@
 #include "game/Mtx44.h"
 #include "game/ParticleBlades.h"
 #include "game/Slimy.h"
-#include "game/BurstPool.h"
+#include "game/ParticleEmitter.h"
 #include "game/AlignedMtx44.h"
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/gx/GXGeometry.h>
@@ -1342,7 +1342,7 @@ s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {
 /* The render state DrawParticleTexturedQuads draws with: no fog or
  * lighting, `owner`'s texture, blended over what is there. Returns whether
  * fog was on. */
-static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *owner) {
+static inline s32 SetSlimyParticleBlendState(ParticleEmitter *pool, SlimyExtraData *owner) {
     s32 fogWasOn;
 
     GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
@@ -1369,7 +1369,7 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
  * @note Address: 0x80032EF8
  * @note Size: 0x480
  *
- * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
+ * g_particleItemDrawFns[14]: draws a task filled by FillBurstPoolFromShape as textured quads,
  * one per live particle (age >= 0), in the particle's own color (quantized
  * through GQR2) and `size` either side of its position, turned by its
  * angle when that is nonzero. The quads are laid out by
@@ -1379,7 +1379,7 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
  * afterwards if it was on.
  */
 void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
-    BurstPool *pool = item;
+    ParticleEmitter *pool = item;
     AlignedMtx44 viewMtx;
     AlignedMtx44 worldMtx;
     s32 fogWasOn;
@@ -1389,12 +1389,12 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
     f32 cosA;
     s32 i;
     f32 corners[4][3];
-    BurstParticle *p;
+    TaskParticle *p;
 
-    if (pool->filled > 0) {
+    if (pool->liveCount > 0) {
         GetInverseViewRotation(item, node, viewMtx.m);
         fogWasOn = SetSlimyParticleBlendState(pool, node->parent->parent->extraData);
-        if (pool->header.flags & BURST_POOL_FLAG_FILLED) {
+        if (pool->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -1405,12 +1405,12 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
         p = pool->particles;
         for (i = 0; i < pool->header.count; i++, p++) {
             if (p->age >= 0.0f) {
-                color = QuantizedColor(p->values);
-                if (p->random) {
+                color = QuantizedColor(p->color);
+                if (p->roll) {
                     f32 a;
                     f32 b;
 
-                    SinCosPoly(&sinA, &cosA, p->random);
+                    SinCosPoly(&sinA, &cosA, p->roll);
                     a = p->size * (cosA + sinA);
                     b = p->size * (cosA - sinA);
                     SetSpunQuadCorners(quad, a, b);
@@ -1419,7 +1419,7 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(quad, size, size);
                 }
-                if (pool->header.flags & BURST_POOL_FLAG_FILLED) {
+                if (pool->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&viewMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     viewMtx.m[3][0] = p->pos.x;
