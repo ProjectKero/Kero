@@ -162,9 +162,11 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
  * The pool's tick (FillBurstPoolFromShape installs it): gives the pool's owner
  * the bounds of the shape the pool was filled from. Always returns 0.
  */
-s32 SetBurstPoolOwnerExtents(BurstPool *pool, f32 dt) {
-    pool->owner->extentMin = pool->boundsMin;
-    pool->owner->extentMax = pool->boundsMax;
+s32 SetBurstPoolOwnerExtents(void *task, f32 dt) {
+    BurstPool *pool = task;
+
+    pool->header.bounds->extentMin = pool->boundsMin;
+    pool->header.bounds->extentMax = pool->boundsMax;
     return 0;
 }
 
@@ -172,7 +174,7 @@ s32 SetBurstPoolOwnerExtents(BurstPool *pool, f32 dt) {
  * @note Address: 0x80055B60
  * @note Size: 0x198
  *
- * Fills the pool `table[index]` (a BurstPool) from the shape of `actor` (its
+ * Fills task `index` of particle node `node` (a BurstPool) from the shape of `actor` (its
  * shape table entry), when that shape has bit 0 of its flags set: one
  * particle per point of the shape's point list (at most the pool's slots),
  * each at its point, with a random value and four values integrated from
@@ -180,8 +182,8 @@ s32 SetBurstPoolOwnerExtents(BurstPool *pool, f32 dt) {
  * the shape's bounding box, and marks it filled (state 9, flag 0x20). The
  * points are the shape's ShapeFaceMesh vertices.
  */
-void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
-    BurstPool *pool = ((BurstPool **) ((Actor *) table)->particleTasks)[index];
+void FillBurstPoolFromShape(Actor *node, s32 index, Actor *actor) {
+    BurstPool *pool = node->particleTasks[index];
     ShapeRecord *shape = GetActorShape(actor);
     Vec *point;
     BurstParticle *p;
@@ -193,8 +195,8 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
         count = shape->faceMesh.vertexCount;
         point = shape->faceMesh.vertices;
         p = pool->particles;
-        if (count > pool->count) {
-            count = pool->count;
+        if (count > pool->header.count) {
+            count = pool->header.count;
         }
         zero = 0.0f;
         for (i = 0; i < count; i++) {
@@ -211,15 +213,15 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
         }
         pool->emitRate = 0;
         pool->filled = count;
-        pool->callback = SetBurstPoolOwnerExtents;
+        pool->header.tick = SetBurstPoolOwnerExtents;
         pool->boundsMin.x = shape->min.x;
         pool->boundsMin.y = shape->min.y;
         pool->boundsMin.z = shape->min.z;
         pool->boundsMax.x = shape->max.x;
         pool->boundsMax.y = shape->max.y;
         pool->boundsMax.z = shape->max.z;
-        pool->flags |= BURST_POOL_FLAG_FILLED;
-        pool->state = 9;
+        pool->header.flags |= BURST_POOL_FLAG_FILLED;
+        pool->header.kind = 9;
     }
 }
 

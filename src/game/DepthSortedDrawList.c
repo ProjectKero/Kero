@@ -7,6 +7,8 @@
 #include "game/ModelNodeDraw.h"
 #include "game/ModelExtraData.h"
 #include "game/DrawShapePrimitive.h"
+#include "game/ParticleHeader.h"
+#include "game/ShapeRecord.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
@@ -131,9 +133,19 @@ void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, Actor *o
 
 typedef void (*CallbackDrawFn)(SceneView *view, Actor *node);
 
-/* Bit 3 of a draw item's kind picks the second function of each pair in the draw tables. */
-static inline s32 DrawItemKindBit3(u8 kind) {
-    return (kind >> 3) & 1;
+/* The item of a particle node's draw: one of its tasks. */
+static inline ParticleHeader *DrawTask(DepthSortedDraw *draw) {
+    return draw->item;
+}
+
+/* The item of a model or shape node's draw: one of its primitives. */
+static inline ShapePrimitive *DrawPrimitive(DepthSortedDraw *draw) {
+    return draw->item;
+}
+
+/* SHAPE_PRIMITIVE_ALT_HANDLER picks the second function of each pair in the draw tables. */
+static inline s32 AltHandlerBit(u8 flags) {
+    return (flags >> 3) & 1;
 }
 
 /**
@@ -156,7 +168,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
     switch (node->type) {
     case ACTOR_TYPE_PARTICLE:
         view->lastDrawnNode = node;
-        g_particleItemDrawFns[((DrawItemHeader *) draw->item)->kind](view, draw->owner, draw->item);
+        g_particleItemDrawFns[DrawTask(draw)->kind](view, draw->owner, draw->item);
         break;
     case ACTOR_TYPE_CALLBACK_DRAW:
         if (draw->item != NULL) {
@@ -178,9 +190,9 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
             SetChannelMtx(RS_MTX_MODEL, view->modelMtx.m);
         }
         if (draw->vertices != NULL) {
-            g_extraDrawFns[draw->owner->drawKind * 2 + DrawItemKindBit3(((DrawItemHeader *) draw->item)->kind)](
+            g_extraDrawFns[draw->owner->drawKind * 2 + AltHandlerBit(DrawPrimitive(draw)->flags)](
                 extra->link, draw->item, draw->vertices);
-        } else if (!(((DrawItemHeader *) draw->item)->kind & DRAW_ITEM_KIND_FLAGGED)) {
+        } else if (!(DrawPrimitive(draw)->flags & SHAPE_PRIMITIVE_ALT_HANDLER)) {
             DrawShapePrimitive(draw->owner, draw->item);
         } else {
             DrawShapePrimitiveFlagged(draw->owner, draw->item);
@@ -199,11 +211,9 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         }
         node = draw->owner;
         if (node->flags & ACTOR_FLAG_ANIM_BLEND) {
-            g_nodeHandleDrawFns[node->drawKind * 2 + DrawItemKindBit3(((DrawItemHeader *) draw->item)->kind)](
-                node, draw->item, draw->vertices);
+            g_nodeHandleDrawFns[node->drawKind * 2 + AltHandlerBit(DrawPrimitive(draw)->flags)](node, draw->item, draw->vertices);
         } else {
-            g_nodeItemDrawFns[node->drawKind * 2 + DrawItemKindBit3(((DrawItemHeader *) draw->item)->kind)](node,
-                                                                                                       draw->item);
+            g_nodeItemDrawFns[node->drawKind * 2 + AltHandlerBit(DrawPrimitive(draw)->flags)](node, draw->item);
         }
         break;
     }

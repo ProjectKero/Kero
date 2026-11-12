@@ -2179,25 +2179,25 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
  * stack[-2] (-1: all four) to stack[-1].
  */
 void OpSetTaskCone(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            if (owner->tasks[i] != NULL) {
+            if (GetParticleTask(owner, i) != NULL) {
                 switch (stack[-4]) {
                 case 0:
-                    owner->tasks[i]->cone = value;
+                    GetParticleTask(owner, i)->cone = value;
                     break;
                 }
             }
         }
-    } else if (owner->tasks[index] != NULL) {
+    } else if (GetParticleTask(owner, index) != NULL) {
         switch (stack[-4]) {
         case 0:
-            owner->tasks[index]->cone = value;
+            GetParticleTask(owner, index)->cone = value;
             break;
         }
     }
@@ -2515,18 +2515,18 @@ void OpReleasePoolNodeFromScene(KeroFiber *unused, s32 *stack) {
  * stack[-1].
  */
 void OpSetTaskKind(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->header.kind = stack[-1];
+            if (GetParticleTask(owner, i) != NULL) {
+                GetParticleTask(owner, i)->header.kind = stack[-1];
             }
         }
-    } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->header.kind = stack[-1];
+    } else if (GetParticleTask(owner, index) != NULL) {
+        GetParticleTask(owner, index)->header.kind = stack[-1];
     }
 }
 

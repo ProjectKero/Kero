@@ -2306,18 +2306,18 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *st
  * Sets flag bits stack[-1] on the selected tasks.
  */
 void OpSetTaskFlags(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->header.flags |= stack[-1];
+            if (GetParticleTask(owner, i) != NULL) {
+                GetParticleTask(owner, i)->header.flags |= stack[-1];
             }
         }
-    } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->header.flags |= stack[-1];
+    } else if (GetParticleTask(owner, index) != NULL) {
+        GetParticleTask(owner, index)->header.flags |= stack[-1];
     }
 }
 
@@ -2328,18 +2328,18 @@ void OpSetTaskFlags(KeroFiber *dest, s32 *stack) {
  * Clears flag bits stack[-1] on the selected tasks.
  */
 void OpClearTaskFlags(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->header.flags &= ~stack[-1];
+            if (GetParticleTask(owner, i) != NULL) {
+                GetParticleTask(owner, i)->header.flags &= ~stack[-1];
             }
         }
-    } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->header.flags &= ~stack[-1];
+    } else if (GetParticleTask(owner, index) != NULL) {
+        GetParticleTask(owner, index)->header.flags &= ~stack[-1];
     }
 }
 
@@ -2350,7 +2350,7 @@ void OpClearTaskFlags(KeroFiber *dest, s32 *stack) {
  * Clears PARTICLE_TASK_PAUSED on the selected tasks and zeroes their emitAccum.
  */
 void OpResumeTaskEmission(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     ParticleEmitter *task;
     s32 i;
@@ -2359,14 +2359,14 @@ void OpResumeTaskEmission(KeroFiber *dest, s32 *stack) {
         f32 zero = 0.0f;
 
         for (i = 0; i < 4; i++) {
-            task = owner->tasks[i];
+            task = owner->particleTasks[i];
             if (task != NULL) {
                 task->header.flags &= ~PARTICLE_TASK_PAUSED;
                 task->emitAccum = zero;
             }
         }
     } else {
-        task = owner->tasks[index];
+        task = owner->particleTasks[index];
         if (task != NULL) {
             task->header.flags &= ~PARTICLE_TASK_PAUSED;
             task->emitAccum = 0.0f;
@@ -2381,19 +2381,19 @@ void OpResumeTaskEmission(KeroFiber *dest, s32 *stack) {
  * Sets the selected tasks' radius to stack[-1].
  */
 void OpSetTaskRadius(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->radius = value;
+            if (GetParticleTask(owner, i) != NULL) {
+                GetParticleTask(owner, i)->radius = value;
             }
         }
-    } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->radius = value;
+    } else if (GetParticleTask(owner, index) != NULL) {
+        GetParticleTask(owner, index)->radius = value;
     }
 }
 
@@ -2404,19 +2404,19 @@ void OpSetTaskRadius(KeroFiber *dest, s32 *stack) {
  * Sets the selected tasks' gravitySpread to stack[-1].
  */
 void OpSetTaskGravitySpread(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->gravitySpread = value;
+            if (GetParticleTask(owner, i) != NULL) {
+                GetParticleTask(owner, i)->gravitySpread = value;
             }
         }
-    } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->gravitySpread = value;
+    } else if (GetParticleTask(owner, index) != NULL) {
+        GetParticleTask(owner, index)->gravitySpread = value;
     }
 }
 
@@ -2427,14 +2427,14 @@ void OpSetTaskGravitySpread(KeroFiber *dest, s32 *stack) {
  * Sets the selected tasks' colorSpread to stack[-4..-1].
  */
 void OpSetTaskColorSpread(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-6];
+    Actor *owner = (Actor *) stack[-6];
     s32 index = stack[-5];
     ParticleEmitter *task;
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            task = owner->tasks[i];
+            task = owner->particleTasks[i];
             if (task != NULL) {
                 task->colorSpread[0] = *(f32 *) &stack[-4];
                 task->colorSpread[1] = *(f32 *) &stack[-3];
@@ -2443,7 +2443,7 @@ void OpSetTaskColorSpread(KeroFiber *dest, s32 *stack) {
             }
         }
     } else {
-        task = owner->tasks[index];
+        task = owner->particleTasks[index];
         if (task != NULL) {
             task->colorSpread[0] = *(f32 *) &stack[-4];
             task->colorSpread[1] = *(f32 *) &stack[-3];
@@ -2460,19 +2460,19 @@ void OpSetTaskColorSpread(KeroFiber *dest, s32 *stack) {
  * Sets the selected tasks' sizeSpread to stack[-1].
  */
 void OpSetTaskSizeSpread(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->sizeSpread = value;
+            if (GetParticleTask(owner, i) != NULL) {
+                GetParticleTask(owner, i)->sizeSpread = value;
             }
         }
-    } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->sizeSpread = value;
+    } else if (GetParticleTask(owner, index) != NULL) {
+        GetParticleTask(owner, index)->sizeSpread = value;
     }
 }
 
@@ -2483,19 +2483,19 @@ void OpSetTaskSizeSpread(KeroFiber *dest, s32 *stack) {
  * Sets the selected tasks' speedSpread to stack[-1].
  */
 void OpSetTaskSpeedSpread(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->speedSpread = value;
+            if (GetParticleTask(owner, i) != NULL) {
+                GetParticleTask(owner, i)->speedSpread = value;
             }
         }
-    } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->speedSpread = value;
+    } else if (GetParticleTask(owner, index) != NULL) {
+        GetParticleTask(owner, index)->speedSpread = value;
     }
 }
 
@@ -2506,19 +2506,19 @@ void OpSetTaskSpeedSpread(KeroFiber *dest, s32 *stack) {
  * Sets the selected tasks' lifeSpread to stack[-1].
  */
 void OpSetTaskLifeSpread(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->lifeSpread = value;
+            if (GetParticleTask(owner, i) != NULL) {
+                GetParticleTask(owner, i)->lifeSpread = value;
             }
         }
-    } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->lifeSpread = value;
+    } else if (GetParticleTask(owner, index) != NULL) {
+        GetParticleTask(owner, index)->lifeSpread = value;
     }
 }
 
@@ -2545,7 +2545,7 @@ void OpStepTrailPool(KeroFiber *record, s32 *stack) {
  * stack[-1]'s shape (FillBurstPoolFromShape).
  */
 void OpFillBurstPoolFromShape(KeroFiber *dest, s32 *stack) {
-    FillBurstPoolFromShape((void *) stack[-3], stack[-2], (Actor *) stack[-1]);
+    FillBurstPoolFromShape((Actor *) stack[-3], stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -2556,8 +2556,8 @@ void OpFillBurstPoolFromShape(KeroFiber *dest, s32 *stack) {
  * OpSetTaskRadius it takes no -1 and does not check for a NULL task.
  */
 void OpSetIndexedTaskRadius(KeroFiber *dest, s32 *stack) {
-    ParticleEmitter **channels = ((TaskOwner *) stack[-3])->tasks;
-    ParticleEmitter *target = channels[stack[-2]];
+    Actor *owner = (Actor *) stack[-3];
+    ParticleEmitter *target = GetParticleTask(owner, stack[-2]);
 
     target->radius = *(f32 *) &stack[-1];
 }
@@ -2599,8 +2599,8 @@ void OpPlaceActorAtAimTarget(KeroFiber *dest, s32 *stack) {
     target->pos.z = state->aimTarget.z + *(f32 *) &stack[-1];
 }
 
-/* The task ops below act on the four particle Tasks a TaskOwner keeps
- * (TaskOwner.tasks): index -1 means all four, skipping NULL ones, any other
+/* The task ops below act on the four particle Tasks a particle node keeps
+ * (Actor.particleTasks): index -1 means all four, skipping NULL ones, any other
  * index just that one. */
 
 /**

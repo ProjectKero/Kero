@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/ParticleHeader.h"
 
 /* One particle of a BurstPool (0x70 bytes). Only what FillBurstPoolFromShape fills in
  * is named. */
@@ -25,13 +26,7 @@ typedef struct BurstPool {
 /* BurstPool.flags */
 #define BURST_POOL_FLAG_FILLED 0x20 /* the pool has been filled once */
 
-    struct Actor *owner; /* 0x00 */
-    u8 pad04[8];
-    u16 state;           /* 0x0C: set to 9 once filled */
-    s16 count;           /* 0x0E: slots in `particles` */
-    s32 (*callback)(struct BurstPool *pool, f32 dt); /* 0x10: the particle task tick */
-    u8 pad14[4];
-    u16 flags;           /* 0x18: bit 0x20 set once filled */
+    ParticleHeader header; /* 0x00: kind is set to 9 once filled */
     Vec boundsMin;       /* 0x1C: copied from the shape's first vector */
     Vec boundsMax;       /* 0x28: and its second (shape +0x10) */
     s32 emitRate;        /* 0x34: particles per second; cleared once filled */

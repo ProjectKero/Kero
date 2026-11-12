@@ -36,15 +36,6 @@ void AddDepthSortedDraw(DepthSortedDrawList *list, Actor *owner, void *item, voi
 void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, Actor *owner, void *item);
 void InsertDepthSortedDraw(DepthSortedDraw *root, DepthSortedDraw *draw);
 
-/* DrawItemHeader.kind */
-#define DRAW_ITEM_KIND_FLAGGED 0x8 /* drawn by DrawShapePrimitiveFlagged */
-
-/* The part of a queued draw item this file reads: its kind/flags halfword. */
-typedef struct DrawItemHeader {
-    u8 pad00[0xC];
-    u16 kind; /* +0x0C */
-} DrawItemHeader;
-
 /* Per-render-kind draw handlers, indexed by (render kind * 2 + item
  * flag bit 3); see DrawDepthSortedDraws. */
 typedef void (*NodeItemDrawFn)(Actor *node, void *item);
@@ -52,7 +43,7 @@ typedef void (*NodeHandleDrawFn)(Actor *node, void *item, void *vertices);
 typedef void (*ExtraDrawFn)(void *extra, void *item, void *vertices);
 
 /* Per-item-kind draw handlers for the items of a particle node (tree
- * state 5), indexed by DrawItemHeader.kind. */
+ * state 5), indexed by ParticleHeader.kind. */
 typedef void (*ParticleItemDrawFn)(struct SceneView *view, Actor *node, void *item);
 
 extern NodeItemDrawFn g_nodeItemDrawFns[32];

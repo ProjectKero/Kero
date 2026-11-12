@@ -11,9 +11,9 @@ void DrawParticleFacingQuads(struct SceneView *view, Actor *node, void *item);
 
 /* Fills the particle pool table[index] (a BurstPool, at table+0x68+index*4)
  * from the point list of `actor`'s shape. */
-void FillBurstPoolFromShape(void *table, s32 index, Actor *actor);
+void FillBurstPoolFromShape(Actor *node, s32 index, Actor *actor);
 
-s32 SetBurstPoolOwnerExtents(BurstPool *pool, f32 dt);
+s32 SetBurstPoolOwnerExtents(void *task, f32 dt);
 void DrawParticleFlipbookQuads(struct SceneView *view, Actor *node, void *item);
 
 #endif

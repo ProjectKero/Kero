@@ -1357,7 +1357,7 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
     SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     SetTexCoordGenCount(1);
     EnableAlphaBlend();
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (pool->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (pool->header.flags >> 0xD) & 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -1394,7 +1394,7 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
     if (pool->filled > 0) {
         GetInverseViewRotation(item, node, viewMtx.m);
         fogWasOn = SetSlimyParticleBlendState(pool, node->parent->parent->extraData);
-        if (pool->flags & BURST_POOL_FLAG_FILLED) {
+        if (pool->header.flags & BURST_POOL_FLAG_FILLED) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -1403,7 +1403,7 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
         FlushChannelState();
         p = pool->particles;
-        for (i = 0; i < pool->count; i++, p++) {
+        for (i = 0; i < pool->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 color = QuantizedColor(p->values);
                 if (p->random) {
@@ -1419,7 +1419,7 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(quad, size, size);
                 }
-                if (pool->flags & BURST_POOL_FLAG_FILLED) {
+                if (pool->header.flags & BURST_POOL_FLAG_FILLED) {
                     TransformPoint(&viewMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     viewMtx.m[3][0] = p->pos.x;

@@ -74,7 +74,7 @@ static inline void AdvanceHue(f32 *hsva, f32 delta) {
 s32 StepNoisePool(void *data, f32 dt) {
     NoisePool *pool = data;
     NoiseParticle *particle;
-    Actor *owner = pool->owner;
+    Actor *owner = pool->header.bounds;
     s32 i;
     Vec world;
     AlignedVec4 rgba;
@@ -86,7 +86,7 @@ s32 StepNoisePool(void *data, f32 dt) {
         particle = pool->particles;
         i = 0;
         pool->time += dt;
-        for (; i < pool->count; particle++, i++) {
+        for (; i < pool->header.count; particle++, i++) {
             particle->height = pool->scale * noise3(particle->pos.x, pool->time, particle->pos.z) + pool->base;
             if (owner != NULL) {
                 AddVec(&world, &owner->pos, &particle->pos);
@@ -159,22 +159,22 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
             ConcatMtx44(worldMtx.m, spinMtx.m, worldMtx.m);
         }
         SetChannelMtx(RS_MTX_MODEL, worldMtx.m);
-        if (pool->texture == -1U) {
-            ResolveParticleTaskManagerTexture(item, pool->textureName);
+        if (pool->header.texture == -1U) {
+            ResolveParticleTaskManagerTexture(item, pool->header.textureName);
         }
         BindTexture(NO_TEXTURE);
-        SetTexObjByIndex(0, pool->texture);
+        SetTexObjByIndex(0, pool->header.texture);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
-        if (pool->flags & NOISE_POOL_FLAG_FLIP) {
+        if (pool->header.flags & NOISE_POOL_FLAG_FLIP) {
             SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
         } else {
             SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_FRONT);
         }
-        pool->flags ^= NOISE_POOL_FLAG_FLIP;
+        pool->header.flags ^= NOISE_POOL_FLAG_FLIP;
         SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -185,13 +185,13 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        row = g_ringUvRows[pool->vertexArray];
+        row = g_ringUvRows[pool->header.vertexArray];
         if (pool->mode == POOL_MODE_CYCLE_COLOR) {
             s32 corner;
 
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (pool->active + 1) * 2);
             p = pool->particles;
-            for (j = 0, corner = 0; j < pool->count; j++, p++) {
+            for (j = 0, corner = 0; j < pool->header.count; j++, p++) {
                 GXPosition3f32(p->pos.x, p->pos.y, p->pos.z);
                 GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
                 GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
@@ -212,7 +212,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
 
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (pool->active + 1) * 2);
             p = pool->particles;
-            for (i = 0, corner = 0; i < pool->count; i++, p++) {
+            for (i = 0, corner = 0; i < pool->header.count; i++, p++) {
                 GXPosition3f32(p->pos.x, p->pos.y, p->pos.z);
                 GXColor4u8(p->colorA.r, p->colorA.g, p->colorA.b, p->colorA.a);
                 GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
@@ -265,10 +265,10 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
 
     pool = AllocParticleTask(params->count, NULL, StepNoisePool, NULL, 0x18);
     if (pool != NULL) {
-        ((NoisePool **) owner->particleTasks)[index] = pool;
-        pool->owner = owner;
-        pool->vertexArray = params->vertexArray;
-        pool->flags |= NOISE_POOL_FLAG_BUILT;
+        owner->particleTasks[index] = pool;
+        pool->header.bounds = owner;
+        pool->header.vertexArray = params->vertexArray;
+        pool->header.flags |= NOISE_POOL_FLAG_BUILT;
         pool->active = params->count;
         pool->time = 0.0f;
         pool->spin = 0.0f;
@@ -344,7 +344,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
             particle->height = pool->base;
             angle += angleStep;
         }
-        pool->state = NOISE_POOL_BUILT;
+        pool->header.kind = NOISE_POOL_BUILT;
     }
 }
 
@@ -365,7 +365,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
  */
 s32 UpdateRibbonPool(void *data, f32 dt) {
     RibbonPool *pool = data;
-    Actor *bounds = pool->bounds;
+    Actor *bounds = pool->header.bounds;
     RibbonParticle *particles = pool->particles;
     s32 spawn;
     s32 live;
@@ -377,7 +377,7 @@ s32 UpdateRibbonPool(void *data, f32 dt) {
     f32 age;
 
     p = particles;
-    for (i = 0, live = 0; i < pool->count; i++, p++) {
+    for (i = 0, live = 0; i < pool->header.count; i++, p++) {
         if (p->age < 0.0f) {
             continue;
         }
@@ -421,10 +421,10 @@ s32 UpdateRibbonPool(void *data, f32 dt) {
 
     owed = pool->emitRate * dt + pool->emitAccum;
     spawn = owed;
-    if (pool->bounds != NULL && !(pool->flags & PARTICLE_TASK_FIXED_POS)) {
-        pool->pos = pool->bounds->pos;
+    if (pool->header.bounds != NULL && !(pool->header.flags & PARTICLE_TASK_FIXED_POS)) {
+        pool->pos = pool->header.bounds->pos;
     }
-    if (!(pool->flags & PARTICLE_TASK_PAUSED)) {
+    if (!(pool->header.flags & PARTICLE_TASK_PAUSED)) {
         pool->emitAccum = owed - spawn;
     } else {
         pool->emitAccum = owed;
@@ -432,7 +432,7 @@ s32 UpdateRibbonPool(void *data, f32 dt) {
     }
 
     slot = particles;
-    for (j = 0; spawn > 0 && j < pool->count; j++, slot++) {
+    for (j = 0; spawn > 0 && j < pool->header.count; j++, slot++) {
         f32 invLife;
         f32 azimuth;
         f32 elevationSin;
@@ -514,7 +514,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
         cameraMtx.m[3][1] = 0.0f;
         cameraMtx.m[3][2] = 0.0f;
         fogWasOn = BeginAdditiveParticleDraw(item);
-        if (((RibbonPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((RibbonPool *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -522,15 +522,15 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows[((RibbonPool *) item)->vertexArray], 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((RibbonPool *) item)->header.vertexArray], 4);
         p = ((RibbonPool *) item)->particles;
-        for (i = 0; i < ((RibbonPool *) item)->count; i++, p++) {
+        for (i = 0; i < ((RibbonPool *) item)->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 tailPacked = QuantizedColor(p->tailColor);
                 headPacked = QuantizedColor(p->headColor);
                 ScaleVec(&corners[0], &p->velocity, p->t);
                 ScaleVec(&corners[1], &p->velocity, p->length + p->t);
-                if (((RibbonPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+                if (((RibbonPool *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->origin, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->origin.x;
@@ -615,9 +615,9 @@ void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
 
     pool = AllocParticleTask(params->taskCount, NULL, UpdateRibbonPool, NULL, 0x80);
     if (pool != NULL) {
-        ((RibbonPool **) owner->particleTasks)[index] = pool;
-        pool->bounds = owner;
-        pool->flags = 0;
+        owner->particleTasks[index] = pool;
+        pool->header.bounds = owner;
+        pool->header.flags = 0;
         pool->emitRate = params->emitRate;
         pool->life = params->life;
         pool->lifeSpread = params->lifeSpread;
@@ -643,10 +643,10 @@ void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
         UnpackColorHalvesK(pool->color[5], &packed5, scale);
         pool->color[3][2] = (pool->color[3][1] = (pool->color[3][0] = (pool->color[2][3] = (pool->color[2][2] = (pool->color[2][1] = (pool->color[2][0] = 0.0f))))));
         pool->color[3][3] = 0.0f;
-        pool->vertexArray = params->vertexArray;
-        pool->state = RIBBON_POOL_BUILT;
+        pool->header.vertexArray = params->vertexArray;
+        pool->header.kind = RIBBON_POOL_BUILT;
         particle = pool->particles;
-        for (i = 0; i < pool->count; i++, particle++) {
+        for (i = 0; i < pool->header.count; i++, particle++) {
             particle->age = -1.0f;
         }
     }
@@ -667,7 +667,7 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
     TrailParticle *p;
     s32 i;
     s32 live;
-    Actor *bounds = pool->bounds;
+    Actor *bounds = pool->header.bounds;
     Vec pos;
     f32 age;
     f32 t;
@@ -676,7 +676,7 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
     zero = 0.0f;
     i = 0;
     live = 0;
-    for (; i < pool->count; i++, p++) {
+    for (; i < pool->header.count; i++, p++) {
         if (p->age < zero) {
             continue;
         }
@@ -742,10 +742,10 @@ s32 UpdateTrailPoolEmitter(void *data, f32 dt) {
     pool->liveCount = StepParticlePool(pool, dt);
     owed = pool->emitRate * dt + pool->emitAccum;
     spawn = owed;
-    if (pool->bounds != NULL && !(pool->flags & PARTICLE_TASK_FIXED_POS)) {
-        pool->pos = pool->bounds->pos;
+    if (pool->header.bounds != NULL && !(pool->header.flags & PARTICLE_TASK_FIXED_POS)) {
+        pool->pos = pool->header.bounds->pos;
     }
-    if (!(pool->flags & PARTICLE_TASK_PAUSED)) {
+    if (!(pool->header.flags & PARTICLE_TASK_PAUSED)) {
         pool->emitAccum = owed - spawn;
     } else {
         pool->emitAccum = owed;
@@ -753,7 +753,7 @@ s32 UpdateTrailPoolEmitter(void *data, f32 dt) {
     }
 
     p = pool->particles;
-    for (i = 0; spawn > 0 && i < pool->count; i++, p++) {
+    for (i = 0; spawn > 0 && i < pool->header.count; i++, p++) {
         f32 invLife;
         f32 azimuth;
         f32 elevation;
@@ -814,7 +814,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
     if (((TrailPool *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = BeginAdditiveParticleDraw(item);
-        if (((TrailPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+        if (((TrailPool *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -822,13 +822,13 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows[((TrailPool *) item)->vertexArray], 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((TrailPool *) item)->header.vertexArray], 4);
         p = ((TrailPool *) item)->particles;
-        for (i = 0; i < ((TrailPool *) item)->count; i++, p++) {
+        for (i = 0; i < ((TrailPool *) item)->header.count; i++, p++) {
             if (p->age >= 0.0f) {
                 packed = QuantizedColor(p->color);
                 ScaleAddVec(in, &p->velocity, p->t, &p->origin);
-                if (((TrailPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
+                if (((TrailPool *) item)->header.flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], in, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = in[0].x;
@@ -882,7 +882,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
 s32 StepWavePool(void *data, f32 dt) {
     WavePool *pool = data;
     NoiseParticle *particle;
-    Actor *owner = pool->owner;
+    Actor *owner = pool->header.bounds;
     s32 i;
     Vec world;
     f32 ratio;
@@ -896,7 +896,7 @@ s32 StepWavePool(void *data, f32 dt) {
         particle = pool->particles;
         i = 0;
         pool->time += dt;
-        for (; i < pool->count; particle++, i++) {
+        for (; i < pool->header.count; particle++, i++) {
             ratio = pool->time / pool->duration;
             if (ratio > 1.0f) {
                 ratio = 1.0f;
@@ -974,23 +974,23 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
             ConcatMtx44(worldMtx.m, spinMtx.m, worldMtx.m);
         }
         SetChannelMtx(RS_MTX_MODEL, worldMtx.m);
-        if (pool->texture == -1U) {
-            ResolveParticleTaskManagerTexture(item, pool->textureName);
+        if (pool->header.texture == -1U) {
+            ResolveParticleTaskManagerTexture(item, pool->header.textureName);
         }
         BindTexture(NO_TEXTURE);
-        SetTexObjByIndex(0, pool->texture);
+        SetTexObjByIndex(0, pool->header.texture);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
-        if (pool->flags & WAVE_POOL_FLAG_FLIP) {
+        if (pool->header.flags & WAVE_POOL_FLAG_FLIP) {
             SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
         } else {
             SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_FRONT);
         }
-        pool->flags ^= WAVE_POOL_FLAG_FLIP;
+        pool->header.flags ^= WAVE_POOL_FLAG_FLIP;
         SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -1001,13 +1001,13 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        row = g_ringUvRows[pool->vertexArray];
+        row = g_ringUvRows[pool->header.vertexArray];
         if ((pool->mode & 7) == POOL_MODE_CYCLE_COLOR) {
             s32 corner;
 
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (pool->active + 1) * 2);
             p = pool->particles;
-            for (j = 0, corner = 0; j < pool->count; j++, p++) {
+            for (j = 0, corner = 0; j < pool->header.count; j++, p++) {
                 GXPosition3f32(p->pos.x, p->pos.y, p->pos.z);
                 GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
                 GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
@@ -1028,7 +1028,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
 
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (pool->active + 1) * 2);
             p = pool->particles;
-            for (i = 0, corner = 0; i < pool->count; i++, p++) {
+            for (i = 0, corner = 0; i < pool->header.count; i++, p++) {
                 GXPosition3f32(p->pos.x, p->pos.y, p->pos.z);
                 GXColor4u8(p->colorA.r, p->colorA.g, p->colorA.b, p->colorA.a);
                 GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
@@ -1081,10 +1081,10 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
 
     pool = AllocParticleTask(params->count, NULL, StepWavePool, NULL, 0x18);
     if (pool != NULL) {
-        ((WavePool **) owner->particleTasks)[index] = pool;
-        pool->owner = owner;
-        pool->vertexArray = params->vertexArray;
-        pool->flags |= WAVE_POOL_FLAG_BUILT;
+        owner->particleTasks[index] = pool;
+        pool->header.bounds = owner;
+        pool->header.vertexArray = params->vertexArray;
+        pool->header.flags |= WAVE_POOL_FLAG_BUILT;
         pool->active = params->count;
         pool->time = 0.0f;
         pool->spin = 0.0f;
@@ -1162,7 +1162,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
             particle->height = pool->base;
             angle += angleStep;
         }
-        pool->state = WAVE_POOL_BUILT;
+        pool->header.kind = WAVE_POOL_BUILT;
     }
 }
 
@@ -1201,9 +1201,9 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
     case 3:
         pool = AllocParticleTask(p->taskCount, NULL, UpdateTrailPoolEmitter, NULL, 0x50);
         if (pool != NULL) {
-            ((TrailPool **) owner->particleTasks)[index] = pool;
-            pool->bounds = owner;
-            pool->flags = i = 0;
+            owner->particleTasks[index] = pool;
+            pool->header.bounds = owner;
+            pool->header.flags = i = 0;
             pool->emitRate = p->emitRate;
             pool->life = p->life;
             pool->lifeSpread = p->lifeSpread;
@@ -1221,10 +1221,10 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
             UnpackColorHalvesK(pool->colorEnd, &packedB, scale);
             packedC = p->colorC;
             UnpackColorHalvesK(pool->colorSpread, &packedC, scale);
-            pool->vertexArray = p->vertexArray;
-            pool->state = TRAIL_POOL_BUILT;
+            pool->header.vertexArray = p->vertexArray;
+            pool->header.kind = TRAIL_POOL_BUILT;
             particle = pool->particles;
-            for (; i < pool->count; i++, particle++) {
+            for (; i < pool->header.count; i++, particle++) {
                 particle->age = -1.0f;
             }
         }

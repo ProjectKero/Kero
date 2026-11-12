@@ -128,6 +128,11 @@ typedef struct ParticleEmitter {
     };
 } ParticleEmitter;
 
+/* Task `index` (0-3) of a particle node. */
+static inline ParticleEmitter *GetParticleTask(Actor *node, s32 index) {
+    return node->particleTasks[index];
+}
+
 #define PARTICLE_TASK_REPEL_FROM_POS 0x2        /* push particles away from `pos` within `radius` (x and z) */
 
 #define PARTICLE_TASK_PAUSED 0x4                /* spawn nothing; the unspent emission keeps adding up */

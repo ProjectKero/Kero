@@ -68,15 +68,8 @@ typedef struct BladeParticle {
  * then `count` particles of 0x70 bytes. Only the fields the draw reads are
  * modeled. */
 typedef struct BladeTask {
-    u8 pad00[4];
-    u32 texture;        /* 0x04: -1 until ResolveParticleTaskManagerTexture finds it */
-    u16 textureName;    /* 0x08 */
-    u16 vertexArray;    /* 0x0A */
-    u8 pad0C[2];
-    s16 count;          /* 0x0E */
-    u8 pad10[8];
-    u16 flags;          /* 0x18 */
-    u8 pad1A[0x38 - 0x1A];
+    ParticleHeader header; /* 0x00 */
+    u8 pad1C[0x38 - 0x1C];
     s32 liveCount;      /* 0x38 */
     u8 pad3C[0x110 - 0x3C];
     BladeParticle particles[1]; /* 0x110: really `count` */
@@ -412,9 +405,9 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows[((BladeTask *) item)->vertexArray], 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((BladeTask *) item)->header.vertexArray], 4);
         p = ((BladeTask *) item)->particles;
-        for (i = 0; i < (count = ((BladeTask *) item)->count); i++, p++) {
+        for (i = 0; i < (count = ((BladeTask *) item)->header.count); i++, p++) {
             if (p->age >= 0.0f) {
                 f32 half;
 

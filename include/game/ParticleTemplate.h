@@ -48,10 +48,4 @@ typedef struct PackedParticleTemplate {
     s32 vertexArray;    /* 0x48 */
 } PackedParticleTemplate;
 
-/* An object whose event script drives up to four tasks. */
-typedef struct TaskOwner {
-    u8 pad00[0x68];
-    ParticleEmitter *tasks[4]; /* +0x68 */
-} TaskOwner;
-
 #endif
