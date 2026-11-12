@@ -24,7 +24,9 @@ into C-like code:
     `InitCloud`, `InitFrogTeleporter`, ...). When a stage has several, the
     name carries the actor ids their init calls give
     (`frog_teleporter_182_events`), or a number in address order when those
-    are not constants (`tiny_tee_2_events`).
+    are not constants (`tiny_tee_2_events`). The mammoth, Bubble Ghost
+    and Chomp handlers come from `SpawnMammothEvent` and the timed event
+    log appends (`mammoth_events`, `bubble_ghost_events`, `chomp_events`).
   - `scooter_blink_loop` (award files) is the winner's blink during the
     cutscenes after a Champion rival is beaten.
   Rules and the per-file exceptions are in `name_scripts` / `SCRIPT_NAMES`
@@ -34,8 +36,11 @@ into C-like code:
   uses. The tool aligns the files' function lists and names an orphan after
   the function it lines up with, or after the named reaction it is a copy
   of (both reaction sets sit in every course and award file; the
-  `results_` set's GOOD reactions are never started). Helpers named by
-  what they do, called or not:
+  `results_` set's GOOD reactions are never started). A reaction left over
+  after that is named by its voice line: each character's voice ids run in
+  the order very happy, happy, good, bad (very bad), so an unnamed reaction
+  next to one of the same character's is the animation beside it. Helpers
+  named by what they do, called or not:
   - `mark_<gimmick>_seen(bit)`, in solo and Champion play, ORs one placed
     instance's bit into `SaveSlotData.gimmickSeen[index]` and unlocks the
     gimmick's Bottle Cap once every instance has been seen (indices in
@@ -45,12 +50,25 @@ into C-like code:
     call sites show it (`score_wall_splat` from event_1's
     COURSE_EVENT_WALL_SPLAT case, `score_fly_eaten`, `score_snake_escape`,
     ...; `COMBO_NAMES` in the tool), `score_combo_<n>` otherwise.
+    `score_<event>_without_popup` adds the points with no popup.
+  - Wrappers whose whole body is one `StartSceneViewDuel` call:
+    `cut_to_duel_view` (the camera jumps to the new framing),
+    `ease_to_duel_view` (it eases there), `ease_to_duel_view_no_lift`,
+    `cut_to_reverse_duel_view` (target and partner swapped) and
+    `cut_to_raised_reverse_duel_view` (half a unit higher).
+  - `bob_mystery_space_on_string` and `bob_mystery_space` set the Mystery
+    Space balloon's bob mode (1 also draws its string).
+  - `wait_for_message_and_confirm(frames)` waits for the screen message to
+    finish, then for A: 1 when pressed, 0 when `frames` pass first.
+  - `unused_<gimmick>_events` is an event handler no init call uses.
   - Course library helpers read by hand (`LIBRARY_NAMES` in the tool, by
     their address in city1): gimmick effects such as `init_random_fly`,
     `attach_cloud_effect`, `play_meteor_crater_explosion`, and the CPU AI's
-    `find_leading_human`.
-  The rest of the course library (camera shots, the CPU AI's aiming) is
-  still `orphan_` / `sub_`. A named function keeps its code address in a
+    `find_leading_human` and aiming (`pick_best_aim_point`,
+    `try_direct_shot`, `tune_shot_to_aim`, the `lower_angle_*` and
+    `refine_shot_speed` searches over `SimulateShot`).
+  What is still `orphan_` is mostly particle effects and frame animation
+  builders that nothing calls, so nothing says what they were for. A named function keeps its code address in a
   comment, and the disassembly dumps use the same names.
 - Native calls are named after their handler in `g_keroNatives`
   (src/game/KeroNativeTable.c) without the `Op` prefix; arguments
