@@ -47,6 +47,22 @@ const server = http.createServer((req, res) => {
       console.log(refused ? `[run_web] disc refused: ${refused}` : `[run_web] disc imported in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
     }
   }
+  if (process.env.SAVE_JSON) {
+    // SAVE_JSON=<file>: a JSON map of /save paths to base64 contents (as the
+    // console snippet in port/README.md exports them). Written into the page's save
+    // folder, then the page reloads so the game reads them.
+    const files = JSON.parse(fs.readFileSync(process.env.SAVE_JSON, 'utf8'));
+    await tab.waitForFunction(() => typeof FS !== 'undefined' && FS.analyzePath('/save').exists, null, { timeout: 600000 });
+    await tab.evaluate((files) => new Promise((resolve, reject) => {
+      for (const [path, data] of Object.entries(files)) {
+        FS.mkdirTree(path.slice(0, path.lastIndexOf('/')));
+        FS.writeFile(path, Uint8Array.from(atob(data), (c) => c.charCodeAt(0)));
+      }
+      FS.syncfs(false, (error) => error ? reject(error) : resolve());
+    }), files);
+    console.log(`[run_web] wrote ${Object.keys(files).length} save files`);
+    await tab.reload();
+  }
   if (process.env.PAGE_BG) await tab.evaluate((bg) => { document.body.style.background = bg; document.querySelectorAll('canvas').forEach((c) => c.style.background = bg); }, process.env.PAGE_BG);
   if (process.env.RESIZE_AT) { await tab.waitForTimeout(parseFloat(process.env.RESIZE_AT) * 1000); await tab.setViewportSize({ width: 1900, height: 1100 }); await tab.evaluate(() => { const c = document.querySelector('canvas'); c.style.width = '1800px'; c.style.height = '1000px'; }); }
   if (process.env.HOLD_KEYS) {
