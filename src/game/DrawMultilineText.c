@@ -3,6 +3,7 @@
 #include "game/DrawMultilineText.h"
 #include "game/FontAtlas.h"
 #include "game/Font.h"
+#include "game/PortHooks.h"
 
 /**
  * @note Address: 0x800A5F68
@@ -19,8 +20,10 @@
 void DrawMultilineTextWithIndent(s32 x, s32 y, s32 size, s32 lineHeight, s32 breakFlags, const char *text, s32 color, s32 lineStartX) {
     s32 drawX = x;
     char *p;
-    char *line = (char *) text;
+    char *line;
 
+    text = PortWritableText(text);
+    line = (char *) text;
     y -= 4;
     for (p = (char *) text; *p != 0; p++) {
         switch (*p) {

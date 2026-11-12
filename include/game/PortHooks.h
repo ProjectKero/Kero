@@ -49,6 +49,11 @@ struct AnimBone **PortAnimBoneChildren(struct AnimBone **indices, s32 count);
  * ShapeRecord pointers in place. Where a pointer is wider, it gets a table
  * of its own holding the same offsets. */
 struct ShapeRecord **PortShapeRecordTable(void *offsets, s32 count);
+
+/* Text the game may write to while drawing it (DrawMultilineText ends each
+ * line in place). A desktop program keeps string literals in read-only
+ * memory, so there it is drawn from a copy. */
+char *PortWritableText(const char *text);
 #else
 #define KERO_CULL_ASPECT(aspect) (aspect)
 #define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN
@@ -58,6 +63,7 @@ struct ShapeRecord **PortShapeRecordTable(void *offsets, s32 count);
 #define PortSwapDemoArchiveSection(index, data) ((void) 0)
 #define PortAnimBoneChildren(indices, count) (indices)
 #define PortShapeRecordTable(offsets, count) ((struct ShapeRecord **) (offsets))
+#define PortWritableText(text) ((char *) (text))
 #endif
 
 #endif

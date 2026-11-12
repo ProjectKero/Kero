@@ -3,8 +3,10 @@
 #include <dolphin/gx.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
+#include "game/PortHooks.h"
 #include "port.h"
 
 void GXClearGPMetric(void) {}
@@ -57,3 +59,16 @@ void __wrap_GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, 
     __real_GXSetFog(sNoFog ? GX_FOG_NONE : type, startz, endz, nearz, farz, color);
 }
 
+
+char *PortWritableText(const char *text) {
+    static char *sCopy;
+    static size_t sCapacity;
+    size_t size = strlen(text) + 1;
+
+    if (size > sCapacity) {
+        sCapacity = size > 1024 ? size : 1024;
+        sCopy = realloc(sCopy, sCapacity);
+    }
+    memcpy(sCopy, text, size);
+    return sCopy;
+}
