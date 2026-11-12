@@ -2661,7 +2661,7 @@ results_tippi_2_bad_reaction(arg0, arg1) {  // 04A60
     return;
 }
 
-orphan_04AAE(arg0, arg1) {
+results_sluggy_very_happy_reaction(arg0, arg1) {  // 04AAE
     PlayUISound(arg1 + 84);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);

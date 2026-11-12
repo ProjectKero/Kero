@@ -1668,24 +1668,28 @@ def name_library(files):
                 voices.setdefault(parts[1], set()).add(v)
         used = {out[f].get(st, label) for st, label, _, _ in seq}
         names = [out[f].get(st, label) for st, label, _, _ in seq]
-        for k, (st, label, _, text) in enumerate(seq):
-            v = reaction_voice(text)
-            if not label.startswith('orphan_') or st in out[f] or v is None or 'end_event();' not in text:
-                continue
-            for j, step in ((k - 1, 1), (k + 1, -1)):
-                parts = reaction_parts(names[j]) if 0 <= j < len(seq) else None
-                if not parts or parts[2].endswith('_models_2_3'):
+        changed = True
+        while changed:
+            changed = False
+            for k, (st, label, _, text) in enumerate(seq):
+                v = reaction_voice(text)
+                if not label.startswith('orphan_') or st in out[f] or v is None or 'end_event();' not in text:
                     continue
-                vs = voices.get(parts[1], ())
-                anim = parts[2][:-len('_reaction')]
-                i = REACTION_ANIMS.index(anim) + step
-                if not vs or not min(vs) <= v <= max(vs) + 1 or not 0 <= i < len(REACTION_ANIMS):
-                    continue
-                n = '%s_%s_%s_reaction' % (parts[0], parts[1], REACTION_ANIMS[i])
-                if n not in used:
-                    out[f][st] = names[k] = n
-                    used.add(n)
-                    break
+                for j, step in ((k - 1, 1), (k + 1, -1)):
+                    parts = reaction_parts(names[j]) if 0 <= j < len(seq) else None
+                    if not parts or parts[2].endswith('_models_2_3'):
+                        continue
+                    vs = voices.get(parts[1], ())
+                    anim = parts[2][:-len('_reaction')]
+                    i = REACTION_ANIMS.index(anim) + step
+                    if not vs or not min(vs) - 1 <= v <= max(vs) + 1 or not 0 <= i < len(REACTION_ANIMS):
+                        continue
+                    n = '%s_%s_%s_reaction' % (parts[0], parts[1], REACTION_ANIMS[i])
+                    if n not in used:
+                        out[f][st] = names[k] = n
+                        used.add(n)
+                        changed = True
+                        break
     # a name used twice in one file keeps its copies apart by address order
     for f, seq in seqs.items():
         seen = {}

@@ -12408,7 +12408,7 @@ results_tippi_2_bad_reaction:  ; 04A60
   04AAC  0x0020  OpRestoreFrame
   04AAD  0x0018  OpReturn
 
-orphan_04AAE:
+results_sluggy_very_happy_reaction:  ; 04AAE
   04AAE  0x001f  OpEnterFrame 1
   04AB0  0x0032  OpPushLocal -2
   04AB2  0x0019  OpPushImmediate16 84

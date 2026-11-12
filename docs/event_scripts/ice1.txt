@@ -12709,7 +12709,7 @@ results_tippi_2_bad_reaction:  ; 04C40
   04C8C  0x0020  OpRestoreFrame
   04C8D  0x0018  OpReturn
 
-orphan_04C8E:
+results_sluggy_very_happy_reaction:  ; 04C8E
   04C8E  0x001f  OpEnterFrame 1
   04C90  0x0032  OpPushLocal -2
   04C92  0x0019  OpPushImmediate16 84

@@ -2689,7 +2689,7 @@ results_tippi_2_bad_reaction(arg0, arg1) {  // 04B41
     return;
 }
 
-orphan_04B8F(arg0, arg1) {
+results_sluggy_very_happy_reaction(arg0, arg1) {  // 04B8F
     PlayUISound(arg1 + 84);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
