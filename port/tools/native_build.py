@@ -194,6 +194,7 @@ def run_logged(args, step, env=None):
 
 def fetch():
     say("Fetching libraries (the first time takes a few minutes)...")
+    os.environ["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
     web_setup.THIRD_PARTY.mkdir(exist_ok=True)
     try:
         for repo, ref, name, patch in web_setup.LIBRARIES:

@@ -24,18 +24,28 @@ headless Chromium (WebGPU on SwiftShader) and screenshots it.
 
 ## Native build (experimental)
 
-The same sources also build as a 64-bit desktop program with Dawn and SDL3,
-from a checkout `web_setup.py` has filled in (it needs only the libraries):
+The same sources also build as a 64-bit desktop program with Dawn and SDL3.
+One script does everything: it checks for the tools it needs (and says how to
+install any that are missing), fetches the libraries, builds, and puts the
+program in `port/dist`:
 
-    cmake -G Ninja -S port -B port/build/native -DCMAKE_BUILD_TYPE=RelWithDebInfo
-    ninja -C port/build/native
-    KERO_DISC=<GKREB2 image, or a folder of its files> port/build/native/kero
+    port/build-native.sh [disc image]      (macOS, Linux)
+    port\build-native.bat [disc image]     (Windows)
+
+It needs git, Python 3.9+ and Clang: on Windows LLVM plus Microsoft's C++
+build tools, on macOS Apple's command line tools, on Linux clang, lld and the
+X11/Wayland and sound development packages. Given the player's disc image
+(GKREB2, as .iso, .rvz or anything else nod reads), it checks it and
+remembers it; otherwise the game asks for it on its first run. `kero <image>`
+uses another one.
 
 Options are environment variables named after the page's: `KERO_ATTRACT=1`
 for `?attract=1`, `KERO_AUTOPRESS=A`, `KERO_CPU=1` to allow a software
-renderer. It runs on Linux so far: game memory is mapped at a fixed address
-below 2GB (`AURORA_MEM1_ADDRESS`), because the game still keeps pointers in
-32-bit integers.
+renderer, `KERO_DISC` for the disc. The game still keeps pointers in 32-bit
+integers, so game memory is mapped at a fixed address below 2GB
+(`AURORA_MEM1_ADDRESS`) and the program is linked below it too. An arm64 Mac
+program can't use memory that low, so on Apple silicon the Mac build is an
+Intel one that runs through Rosetta. Only the Linux build has been tested.
 
 ## Ground rules
 
