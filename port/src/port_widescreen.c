@@ -2,8 +2,8 @@
  * wide as the window and every full-screen projection is narrowed back to the
  * 4:3 middle, so the HUD and 2D screens stay where they are on 4:3. While a
  * course is being played, the 3D scene runs on past the old edges and only 2D
- * drawing is clipped to the middle. The hub and the planet carousel do the
- * same, but show no more than 16:9. On every other screen, all drawing is clipped to the
+ * drawing is clipped to the middle. The planet carousel does the same, but
+ * shows no more than 16:9. On every other screen, all drawing is clipped to the
  * middle and only the middle is presented, so the sides are black. */
 #include <dolphin/gx.h>
 #include <dolphin/gx/GXAurora.h>
@@ -62,10 +62,10 @@ static BOOL IsPlayingCourse(void) {
 }
 
 /* How much wider than 4:3 this frame's 3D scene may show: no limit while
- * playing a course; 16:9 in the hub's FUV room and on the planet carousel
- * (VS mode's Planet Select and the hub's course select), which fit in 16:9
- * but whose sets run out past it; and 1 (4:3) everywhere else, including
- * the hub's cutscenes. */
+ * playing a course; 16:9 on the planet carousel (VS mode's Planet Select and
+ * the hub's course select), which fits in 16:9 but whose set runs out past
+ * it; and 1 (4:3) everywhere else. The hub's FUV room stays 4:3 because its
+ * ship wall has no polygons past the 4:3 edges. */
 static f32 WideLimit(void) {
     if (IsPlayingCourse()) {
         return sWidth;
@@ -75,11 +75,9 @@ static f32 WideLimit(void) {
     }
     if (g_gameStateIndex == GAME_STATE_WORLD_HUB && g_selectScreenState.worldHub != NULL) {
         switch (g_selectScreenState.worldHub->phase) {
-        case WORLD_HUB_PHASE_MOVIE:
-        case WORLD_HUB_PHASE_HOLD:
-        case WORLD_HUB_PHASE_START_COURSE:
-            break;
-        default:
+        case WORLD_HUB_PHASE_TILT_IN:
+        case WORLD_HUB_PHASE_TILT_BACK:
+        case WORLD_HUB_PHASE_COURSE_SELECT:
             return WIDTH_16_9;
         }
     }
