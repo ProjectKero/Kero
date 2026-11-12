@@ -451,7 +451,7 @@ static inline void MarkParticlesUnborn(s32 count, ParticleEmitter *task) {
  * run `tick`, or NULL when the heap is full. */
 static inline ParticleEmitter *NewParticleTask(s32 count, void *initVec, ParticleTaskTickFn tick, ParticleHookFn hook, u32 stride) {
     ParticleEmitter *task;
-    u32 size = count * stride + 0x110;
+    u32 size = count * stride + offsetof(ParticleEmitter, particles);
 
     task = Z_Malloc(size);
 

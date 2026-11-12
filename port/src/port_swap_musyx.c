@@ -179,7 +179,11 @@ void PortSwapMusyxSampleDir(void *sdir) {
 
         SWAP16(s->ref_cnt);
         SWAP32(s->offset);
+#ifdef KERO_PORT_64BIT
+        SWAP32(s->addr);
+#else
         s->addr = (void *) (uintptr_t) Swap32((u32) (uintptr_t) s->addr);
+#endif
         SWAP32(s->header.info);
         SWAP32(s->header.length);
         SWAP32(s->header.loopOffset);

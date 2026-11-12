@@ -385,7 +385,7 @@ bool salInitDspCtrl(u8 numVoices, u8 numStudios, u32 defaultStudioDPL2) {
       MUSY_DEBUG("Allocated surround buffer.\n\n");
       memset(dspSurround, 0, 160 * sizeof(s32));
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
-      DCFlushRange(dspSurround, 160 * sizeof(long));
+      DCFlushRange(dspSurround, 160 * sizeof(s32));
 #endif
       if ((dspVoice = salMalloc(salNumVoices * sizeof(DSPvoice)))) {
         MUSY_DEBUG("Allocated HW voice array.\n\n");
@@ -639,7 +639,7 @@ static void AddDpop(s32* sum, s16 delta) {
   *sum = (*sum > 0x7fffff) ? 0x7fffff : (*sum < -0x7fffff ? -0x7fffff : *sum);
 }
 
-static void DoDepopFade(long* dspStart, s16* dspDelta, long* hostSum) {
+static void DoDepopFade(s32* dspStart, s16* dspDelta, s32* hostSum) {
   if (*hostSum <= -160) {
     *dspDelta = (*hostSum <= -3200) ? 0x14 : (s16)(-*hostSum / 160);
   } else if (*hostSum >= 160) {
@@ -714,9 +714,9 @@ static void HandleDepopVoice(DSPstudioinfo* stp, DSPvoice* dsp_vptr) {
 #endif
 }
 
-static void SortVoices(DSPvoice** voices, long l, long r) {
-  long i;
-  long last;
+static void SortVoices(DSPvoice** voices, s32 l, s32 r) {
+  s32 i;
+  s32 last;
   DSPvoice* tmp;
 
   if (l >= r) {
@@ -1888,15 +1888,15 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       dspCmdPtr[2] = (u32)stp->main[salFrame];
       dspCmdPtr += 3;
       spb = stp->spb;
-      DoDepopFade((long*)&spb->dpopLHi, (s16*)&spb->dpopLDelta, &stp->hostDPopSum.l);
-      DoDepopFade((long*)&spb->dpopRHi, (s16*)&spb->dpopRDelta, &stp->hostDPopSum.r);
-      DoDepopFade((long*)&spb->dpopSHi, (s16*)&spb->dpopSDelta, &stp->hostDPopSum.s);
-      DoDepopFade((long*)&spb->dpopALHi, (s16*)&spb->dpopALDelta, &stp->hostDPopSum.lA);
-      DoDepopFade((long*)&spb->dpopARHi, (s16*)&spb->dpopARDelta, &stp->hostDPopSum.rA);
-      DoDepopFade((long*)&spb->dpopASHi, (s16*)&spb->dpopASDelta, &stp->hostDPopSum.sA);
-      DoDepopFade((long*)&spb->dpopBLHi, (s16*)&spb->dpopBLDelta, &stp->hostDPopSum.lB);
-      DoDepopFade((long*)&spb->dpopBRHi, (s16*)&spb->dpopBRDelta, &stp->hostDPopSum.rB);
-      DoDepopFade((long*)&spb->dpopBSHi, (s16*)&spb->dpopBSDelta, &stp->hostDPopSum.sB);
+      DoDepopFade((s32*)&spb->dpopLHi, (s16*)&spb->dpopLDelta, &stp->hostDPopSum.l);
+      DoDepopFade((s32*)&spb->dpopRHi, (s16*)&spb->dpopRDelta, &stp->hostDPopSum.r);
+      DoDepopFade((s32*)&spb->dpopSHi, (s16*)&spb->dpopSDelta, &stp->hostDPopSum.s);
+      DoDepopFade((s32*)&spb->dpopALHi, (s16*)&spb->dpopALDelta, &stp->hostDPopSum.lA);
+      DoDepopFade((s32*)&spb->dpopARHi, (s16*)&spb->dpopARDelta, &stp->hostDPopSum.rA);
+      DoDepopFade((s32*)&spb->dpopASHi, (s16*)&spb->dpopASDelta, &stp->hostDPopSum.sA);
+      DoDepopFade((s32*)&spb->dpopBLHi, (s16*)&spb->dpopBLDelta, &stp->hostDPopSum.lB);
+      DoDepopFade((s32*)&spb->dpopBRHi, (s16*)&spb->dpopBRDelta, &stp->hostDPopSum.rB);
+      DoDepopFade((s32*)&spb->dpopBSHi, (s16*)&spb->dpopBSDelta, &stp->hostDPopSum.sB);
       DCFlushRangeNoSync(spb, sizeof(_SPB));
     }
   }
@@ -2106,7 +2106,7 @@ bool salAddStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
 }
 
 bool salRemoveStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
-  long i;
+  s32 i;
 
   for (i = 0; i < stp->numInputs; ++i) {
     if (stp->in[i].desc == desc) {

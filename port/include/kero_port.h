@@ -5,6 +5,12 @@
 
 #include <dolphin/types.h>
 
+/* A native 64-bit build, where a pointer no longer fits the 32-bit slots
+ * the game's data and some SDK structures keep them in. */
+#if defined(_WIN64) || defined(__LP64__)
+#define KERO_PORT_64BIT 1
+#endif
+
 #ifndef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif

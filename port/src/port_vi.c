@@ -4,7 +4,6 @@
 #include <aurora/aurora.h>
 #include <aurora/event.h>
 #include <aurora/gfx.h>
-#include <emscripten.h>
 #include <dolphin/gx/GXAurora.h>
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
@@ -20,8 +19,8 @@ static VIRetraceCallback sPostRetrace;
 static BOOL sFrameOpen;
 static const void *const sRetraceWaiters = &sRetraceWaiters;
 
-/* Hands control to the browser until its next animation frame and handles
- * window events. */
+/* Handles window events. In the browser this also hands control to the page
+ * until its next animation frame. */
 static void WaitAnimationFrame(void) {
     const AuroraEvent *event = aurora_update();
 
@@ -45,8 +44,9 @@ static void WaitRetraceTime(void) {
     double now;
 
     do {
+        PortSleepUntil(sDue - 4.0);
         WaitAnimationFrame();
-        now = emscripten_get_now();
+        now = PortNowMs();
     } while (now < sDue - 4.0);
     sDue = sDue < now - RETRACE_MS ? now + RETRACE_MS : sDue + RETRACE_MS;
 }

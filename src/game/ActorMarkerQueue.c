@@ -39,7 +39,7 @@ static inline ActorMarkerQueue *HeapAllocActorMarkerQueue(s32 size) {
  * list set up for untextured, blended marker drawing.
  */
 ActorMarkerQueue *AllocActorMarkerQueue(s32 capacity) {
-    s32 size = capacity * sizeof(void *) + 0x58;
+    s32 size = capacity * sizeof(void *) + offsetof(ActorMarkerQueue, nodes);
     ActorMarkerQueue *queue = HeapAllocActorMarkerQueue(size);
 
     if (queue != NULL) {
@@ -171,7 +171,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
 
         walk = (u8 *) queue;
         for (i = 0; i < queue->count; i++) {
-            Actor *node = ((ActorMarkerQueue *) walk)->nodes[0]; /* walk moves 4 bytes a node */
+            Actor *node = ((ActorMarkerQueue *) walk)->nodes[0]; /* walk moves a pointer a node */
             u8 kind = node->type;
 
             switch (kind) {
@@ -206,7 +206,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
             }
 
             DrawActorMarkerGeometry(queue->vertexArray, node, scale);
-            walk += 4;
+            walk += sizeof(void *);
         }
     }
 }

@@ -93,7 +93,7 @@ static const float value0_3 = 0.3f;
 static const float value0_6 = 0.6f;
 static const double i2fMagic = 4.503601774854144E15;
 /* clang-format off */
-static asm void HandleReverb(long* sptr, struct _SND_REVSTD_WORK* rv) {
+static asm void HandleReverb(s32* sptr, struct _SND_REVSTD_WORK* rv) {
 #if 1
   nofralloc
   stwu r1, -0x90(r1)

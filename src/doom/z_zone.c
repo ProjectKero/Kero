@@ -19,8 +19,8 @@ static inline u8 *I_ZoneBase(s32 *size) {
     void *newLo;
 
     *size = (u32) arenaHi - (u32) base;
-    if (*size > 0x1800000) {
-        newLo = (void *) ((((u32) base) & 0xFF000000) + 0x1800000);
+    if (*size > ZONE_MAX_SIZE) {
+        newLo = (void *) ((((u32) base) & 0xFF000000) + ZONE_MAX_SIZE);
         *size = (u32) newLo - (u32) base;
     } else {
         newLo = arenaHi;

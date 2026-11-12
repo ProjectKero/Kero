@@ -2,23 +2,20 @@
  *
  * The GameCube's scheduler is single-core and cooperative by priority: a
  * thread runs until it blocks, and the highest-priority ready thread runs
- * next. That maps directly onto Emscripten fibers, so every OSThread is a
- * fiber and this file is the scheduler. The main thread is the page's own
- * context; when nothing at all can run, it gives the browser a frame (see
- * PortIdleTick in port_vi.c), which is where time passes. */
+ * next. That maps directly onto fibers, so every OSThread is a fiber and
+ * this file is the scheduler. The main thread is the program's own context;
+ * when nothing at all can run, it lets a frame go by (see PortIdleTick in
+ * port_vi.c), which is where time passes. */
 #include <dolphin/os.h>
 #include <dolphin/os/OSMessage.h>
 #include <dolphin/os/OSMutex.h>
 #include <dolphin/os/OSThread.h>
-#include <emscripten/fiber.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "port.h"
 
 #define PORT_MAX_THREADS 32
-#define PORT_C_STACK_SIZE (512 * 1024)
-#define PORT_ASYNCIFY_STACK_SIZE (256 * 1024)
 
 enum {
     PT_READY = 1,
@@ -29,9 +26,7 @@ enum {
 
 typedef struct PortThread {
     OSThread *os;
-    emscripten_fiber_t fiber;
-    void *cStack;
-    void *asyncifyStack;
+    PortFiber *fiber;
     void *(*func)(void *);
     void *arg;
     s32 state;
@@ -52,7 +47,6 @@ static s32 sThreadCount;
 static PortThread *sMain;
 static PortThread *sCurrent;
 static OSThread sMainOSThread;
-static char sMainAsyncifyStack[PORT_ASYNCIFY_STACK_SIZE];
 
 static PortThread *FindThread(OSThread *os) {
     s32 i;
@@ -71,7 +65,7 @@ void PortInitThreads(void) {
     sMain->os = &sMainOSThread;
     sMain->state = PT_RUNNING;
     sMain->priority = 16;
-    emscripten_fiber_init_from_current_context(&sMain->fiber, sMainAsyncifyStack, sizeof(sMainAsyncifyStack));
+    sMain->fiber = PortFiberFromCurrent();
     sCurrent = sMain;
 }
 
@@ -110,7 +104,7 @@ static void SwitchTo(PortThread *next) {
     }
     PORT_TRACE("switch %d -> %d", (int) (prev - sThreads), (int) (next - sThreads));
     sCurrent = next;
-    emscripten_fiber_swap(&prev->fiber, &next->fiber);
+    PortFiberSwap(prev->fiber, next->fiber);
 }
 
 /* Blocks the current thread until something clears its waitObj. */
@@ -202,7 +196,7 @@ BOOL OSCreateThread(OSThread *thread, void *(*func)(void *), void *param, void *
         s32 i;
 
         for (i = 0; i < sThreadCount; i++) {
-            if (sThreads[i].state == PT_MORIBUND && sThreads[i].os != NULL && sThreads[i].cStack != NULL) {
+            if (sThreads[i].state == PT_MORIBUND && sThreads[i].os != NULL && sThreads[i].fiber != NULL) {
                 break; /* reuse a finished slot */
             }
         }
@@ -214,12 +208,6 @@ BOOL OSCreateThread(OSThread *thread, void *(*func)(void *), void *param, void *
         }
         t = &sThreads[i];
     }
-    if (t->cStack == NULL) {
-        /* The wasm ABI keeps the stack pointer 16-byte aligned, and the compiler relies on it (it
-         * forms addresses in a frame with OR instead of ADD), so plain malloc's 8 isn't enough. */
-        t->cStack = aligned_alloc(16, PORT_C_STACK_SIZE);
-        t->asyncifyStack = malloc(PORT_ASYNCIFY_STACK_SIZE);
-    }
     t->os = thread;
     t->func = func;
     t->arg = param;
@@ -229,8 +217,11 @@ BOOL OSCreateThread(OSThread *thread, void *(*func)(void *), void *param, void *
     t->waitObj = NULL;
     t->result = NULL;
     PORT_TRACE("create thread %d func %p prio %d", (int) (t - sThreads), (void *) func, (int) priority);
-    emscripten_fiber_init(&t->fiber, ThreadEntry, t, t->cStack, PORT_C_STACK_SIZE, t->asyncifyStack,
-                          PORT_ASYNCIFY_STACK_SIZE);
+    if (t->fiber == NULL) {
+        t->fiber = PortFiberCreate(ThreadEntry, t);
+    } else {
+        PortFiberReset(t->fiber, ThreadEntry, t);
+    }
     memset(thread, 0, sizeof(*thread));
     thread->state = OS_THREAD_STATE_READY;
     thread->attr = attr;

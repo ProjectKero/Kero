@@ -425,8 +425,8 @@ void InitFrontEndState(void) {
     ResetSaveData();
     ResetFontAtlases();
 
-    state = Z_Malloc(0x500);
-    memset(state, 0, 0x500);
+    state = Z_Malloc(sizeof(FrontEndState));
+    memset(state, 0, sizeof(FrontEndState));
 
     StartFadeInFromBlack();
 

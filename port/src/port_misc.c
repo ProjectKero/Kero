@@ -1,9 +1,9 @@
 /* Small SDK pieces the game uses that Aurora leaves out. */
 #include <dolphin/card.h>
 #include <dolphin/gx.h>
-#include <emscripten.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "port.h"
 
@@ -14,23 +14,29 @@ CARDControl __CARDBlock[2];
 
 void PortLog(const char *fmt, ...) {
     char buf[512];
+    s32 prefix = snprintf(buf, sizeof(buf), "[kero] ");
     va_list args;
 
     va_start(args, fmt);
-    vsnprintf(buf, sizeof(buf), fmt, args);
+    vsnprintf(buf + prefix, sizeof(buf) - (size_t) prefix, fmt, args);
     va_end(args);
-    emscripten_log(EM_LOG_CONSOLE, "[kero] %s", buf);
+    PortLogLine(buf);
 }
 
-/* A number from the page URL's query string (?name=value), or `fallback`. */
-EM_JS(double, PortQueryNumber, (const char *name, double fallback), {
-    const value = new URLSearchParams(location.search).get(UTF8ToString(name));
-    if (value === null) {
-        return fallback;
+void OSReport(const char *msg, ...) {
+    char buf[512];
+    size_t length;
+    va_list args;
+
+    va_start(args, msg);
+    vsnprintf(buf, sizeof(buf), msg, args);
+    va_end(args);
+    length = strlen(buf);
+    if (length > 0 && buf[length - 1] == '\n') {
+        buf[length - 1] = '\0';
     }
-    const number = parseFloat(value);
-    return isNaN(number) ? 1 : number;
-});
+    PortLogLine(buf);
+}
 
 /* Seconds the title screen waits before attract mode (?attract=seconds;
  * bare ?attract means 1). */

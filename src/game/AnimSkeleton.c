@@ -8,6 +8,7 @@
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/Mtx44.h"
+#include "game/PortHooks.h"
 #include "game/PsVec.h"
 #include "game/Quat.h"
 #include <dolphin/mtx.h>
@@ -491,9 +492,9 @@ void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
             skeleton->rootCount++;
         }
         if (bone->childCount > 0) {
-            bone->children = boneDesc->children;
+            bone->children = PortAnimBoneChildren(boneDesc->children, bone->childCount);
         }
-        cursor += (offsetof(AnimBoneDesc, children) + bone->childCount * sizeof(AnimBone *) + 0xF) & ~0xF;
+        cursor += (offsetof(AnimBoneDesc, children) + bone->childCount * sizeof(s32) + 0xF) & ~0xF;
 
         for (j = 0; j < bone->childCount; j++) {
             bone->children[j] = &skeleton->bones[(s32) bone->children[j]];

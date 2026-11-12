@@ -6,7 +6,6 @@
  * their mixing from it. */
 #include <dolphin/ai.h>
 #include <dolphin/os.h>
-#include <emscripten.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -24,51 +23,6 @@ static u32 sDmaLength;
 static u64 sDmaBytesDue;
 static BOOL sDmaRunning;
 static u32 sDspRate = AI_SAMPLERATE_32KHZ;
-
-/* Web Audio: frames are gathered into chunks and each chunk is scheduled
- * right after the one before it. The context starts once the page gets a
- * gesture (browsers keep audio off until then); audio made before that is
- * dropped. A chunk that would be scheduled too far ahead (the game running
- * faster than real time) is dropped too. */
-EM_JS(void, PortAudioSubmit, (s32 stream, const s16 *frames, s32 count, s32 rate), {
-    let audio = Module.keroAudio;
-    if (!audio) {
-        const ctx = new AudioContext();
-        audio = Module.keroAudio = { ctx, next: [0, 0] };
-        const resume = () => { if (ctx.state !== 'running') { ctx.resume(); } };
-        for (const type of ['pointerdown', 'keydown', 'touchstart']) {
-            window.addEventListener(type, resume, { capture: true });
-        }
-    }
-    const ctx = audio.ctx;
-    if (globalThis.keroAudioCapture) {
-        const copy = new Int16Array(HEAP16.buffer, frames, count * 2).slice();
-        globalThis.keroAudioCapture.push([stream, rate, copy]);
-    }
-    if (ctx.state !== 'running') {
-        return;
-    }
-    const now = ctx.currentTime;
-    let start = audio.next[stream];
-    if (start < now + 0.03) {
-        start = now + 0.06;
-    } else if (start > now + 0.4) {
-        return;
-    }
-    const buffer = ctx.createBuffer(2, count, rate);
-    const left = buffer.getChannelData(0);
-    const right = buffer.getChannelData(1);
-    const base = frames >> 1;
-    for (let i = 0; i < count; i++) {
-        right[i] = HEAP16[base + 2 * i] / 32768;
-        left[i] = HEAP16[base + 2 * i + 1] / 32768;
-    }
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.connect(ctx.destination);
-    source.start(start);
-    audio.next[stream] = start + count / rate;
-});
 
 #define CHUNK_FRAMES 1024
 

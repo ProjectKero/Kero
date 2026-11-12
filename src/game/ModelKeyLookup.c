@@ -5,6 +5,7 @@
 
 #include "game/ModelKeyTable.h"
 #include "game/ModelKeyLookup.h"
+#include "game/PortHooks.h"
 #include "game/AnimSkeleton.h"
 #include "game/RebaseDrawItemTextures.h"
 #include "doom/z_zone.h"
@@ -60,7 +61,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
     ShapeRecord *record;
     TexBindingCache *texBindingCache;
 
-    node = Z_Malloc((dataSize + 0x6F) & ~0xF);
+    node = Z_Malloc((dataSize + sizeof(ParsedBlobHeader) + 0xF) & ~0xF);
     if (node != NULL) {
         texObjCache = g_renderState.texObjCache;
         texBindingCache = g_renderState.texBindingCache;
@@ -94,7 +95,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
             max->z = max->y = max->x = -FLT_MAX;
         }
 
-        table = (ShapeRecord **) ((u8 *) blob + blob->shapeTableOffset);
+        table = PortShapeRecordTable((u8 *) blob + blob->shapeTableOffset, blob->shapeCount);
 
         for (n = 0; n < blob->shapeCount; n++) {
             u32 *slotAsWord = (u32 *) (table + n);
@@ -129,7 +130,11 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
         node->recordTable = table;
         node->attachPointCount = blob->attachPointCount;
         if (blob->attachPointCount != 0) {
+#ifdef KERO_PORT_64BIT
+            node->attachPoints = (AttachPoint *) ((u32 *) ((u8 *) blob + blob->shapeTableOffset) + blob->shapeCount);
+#else
             node->attachPoints = (AttachPoint *) (node->recordTable + blob->shapeCount);
+#endif
         }
     }
 

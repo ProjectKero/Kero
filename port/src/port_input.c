@@ -3,7 +3,6 @@
  * enough to walk the menus. ?autopressreads=N stops it after N pad reads
  * (60 a second), e.g. to idle on the title screen into attract mode. Wraps Aurora's PADRead (-Wl,--wrap=PADRead). */
 #include <dolphin/pad.h>
-#include <emscripten.h>
 #include <string.h>
 
 #include <SDL3/SDL_keyboard.h>
@@ -11,19 +10,6 @@
 #include "port.h"
 
 u32 __real_PADRead(PADStatus *status);
-
-EM_JS(int, PortAutopressButtons, (void), {
-    const want = new URLSearchParams(location.search).get('autopress');
-    if (!want) {
-        return 0;
-    }
-    const buttons = { A: 0x100, B: 0x200, X: 0x400, Y: 0x800, START: 0x1000 };
-    let mask = 0;
-    for (const name of want.toUpperCase().split(',')) {
-        mask |= buttons[name] || 0;
-    }
-    return mask;
-});
 
 #define AUTOPRESS_PERIOD 30 /* reads between presses */
 #define AUTOPRESS_HOLD 4    /* reads each press is held */
@@ -53,7 +39,7 @@ static f32 sKeyAxes[KEY_AXIS_COUNT];
 void PortUpdateKeySticks(void) {
     static double sLastTick;
     const bool *keys = SDL_GetKeyboardState(NULL);
-    double now = emscripten_get_now();
+    double now = PortNowMs();
     s32 ticks = (s32) ((now - sLastTick) / KEY_AXIS_TICK_MS);
     s32 i;
 

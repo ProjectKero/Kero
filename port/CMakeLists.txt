@@ -56,6 +56,11 @@ endif ()
 
 # GXColor reads as a packed 0xRRGGBBAA word, the way the game moves colors around.
 add_compile_definitions(AURORA_GXCOLOR_WORD_ORDER)
+if (NOT EMSCRIPTEN)
+  # The game keeps pointers in 32-bit integers (script values, MusyX's DSP
+  # structures); with MEM1 low in the address space they survive that.
+  add_compile_definitions(AURORA_MEM1_ADDRESS=0x10000000)
+endif ()
 add_subdirectory("${AURORA_DIR}" aurora)
 
 # Aurora and the libraries it pulls in are other people's code: don't show
@@ -99,8 +104,13 @@ file(GLOB_RECURSE KERO_MUSYX_SOURCES CONFIGURE_DEPENDS "${KERO_ROOT}/src/musyx/*
 file(GLOB KERO_LIB_SOURCES CONFIGURE_DEPENDS
      "${KERO_ROOT}/src/thp/*.c" "${KERO_ROOT}/src/zlib/*.c"
      "${KERO_ROOT}/src/doom/*.c" "${KERO_ROOT}/src/perlin/*.c")
+if (EMSCRIPTEN)
+  set(KERO_PLATFORM web)
+else ()
+  set(KERO_PLATFORM native)
+endif ()
 file(GLOB KERO_PORT_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
-     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/src/${KERO_PLATFORM}/*.c")
 
 add_executable(kero ${KERO_GAME_SOURCES} ${KERO_MUSYX_SOURCES} ${KERO_LIB_SOURCES} ${KERO_PORT_SOURCES})
 target_include_directories(kero BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
@@ -124,10 +134,19 @@ target_link_libraries(kero PRIVATE aurora::core aurora::gx aurora::main aurora::
 # The game's main() becomes kero_main(); port_main.c's aurora_main() calls it.
 set_source_files_properties("${KERO_ROOT}/src/game/main.c" PROPERTIES COMPILE_DEFINITIONS "main=kero_main")
 
+target_link_options(kero PRIVATE "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog,--wrap=GXSetProjection,--wrap=GXSetViewport,--wrap=GXSetViewportJitter,--wrap=GXSetScissor" "SHELL:-Wl,--undefined=OSReport")
+
+if (NOT EMSCRIPTEN)
+  # Like wasm-ld, leave out code nothing calls, so SDK calls in dead code
+  # (ARQ, zlib's dictionary support) need no stand-ins.
+  target_compile_options(kero PRIVATE -ffunction-sections -fdata-sections)
+  target_link_options(kero PRIVATE -fuse-ld=lld "SHELL:-Wl,--gc-sections" -no-pie)
+endif ()
+
 if (EMSCRIPTEN)
   set_target_properties(kero PROPERTIES SUFFIX ".html")
   # Debug info is wanted (source-level stacks), so binaryen optimizing less is expected.
-  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} -Wno-limited-postlink-optimizations "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0" "SHELL:-Wl,--wrap=PADRead" "SHELL:-Wl,--wrap=GXSetFog,--wrap=GXSetProjection,--wrap=GXSetViewport,--wrap=GXSetViewportJitter,--wrap=GXSetScissor" "SHELL:-Wl,--undefined=OSReport")
+  target_link_options(kero PRIVATE ${KERO_WEB_LINK_OPTIONS} -Wno-limited-postlink-optimizations "SHELL:-sERROR_ON_UNDEFINED_SYMBOLS=1" "SHELL:-Wl,--error-limit=0")
   # Memory cards are kept in IndexedDB (src/port_card.c, web/save.js).
   target_link_options(kero PRIVATE -lidbfs.js
     "SHELL:-Wl,--wrap=CARDWrite,--wrap=CARDCreate,--wrap=CARDFastDelete,--wrap=CARDRename,--wrap=CARDFormat,--wrap=CARDSetStatus")

@@ -1,5 +1,5 @@
 /* Entry point for the port: start Aurora, then run the game's main() on the
- * page's main fiber. */
+ * main fiber. */
 #include <aurora/aurora.h>
 #include <aurora/main.h>
 #include <stdio.h>
@@ -22,16 +22,26 @@ static void LogCallback(AuroraLogLevel level, const char *module, const char *me
 }
 
 int aurora_main(int argc, char *argv[]) {
-    const AuroraConfig config = {
+    AuroraConfig config = {
         .appName = "Kero",
+#ifdef __EMSCRIPTEN__
         /* Where the memory cards go; port/web/save.js keeps it in IndexedDB. */
         .userPath = "/save",
+#endif
         .logCallback = LogCallback,
-        /* The GameCube's 24MB of main memory and 16MB of ARAM. */
+        /* The GameCube's 24MB of main memory and 16MB of ARAM. A 64-bit
+         * build's structures are bigger, so it gets more main memory. */
+#ifdef KERO_PORT_64BIT
+        .mem1Size = 0x8000000,
+#else
         .mem1Size = 0x1800000,
+#endif
         .mem2Size = 0x1000000,
     };
 
+    /* A software renderer (lavapipe, SwiftShader) is too slow to play on,
+     * but fine for tests: allow one when asked (?cpu / KERO_CPU=1). */
+    config.allowCpuAdapter = PortQueryNumber("cpu", 0.0) != 0.0;
     aurora_initialize(argc, argv, &config);
     PortInitOptions();
     PortInitThreads();

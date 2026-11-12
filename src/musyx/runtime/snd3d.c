@@ -21,7 +21,7 @@ static void UpdateRoomDistances() {
   struct SND_ROOM* r;
   struct SND_LISTENER* li;
   float distance;
-  unsigned long n;
+  u32 n;
   struct SND_FVECTOR d;
 
   for (n = 0, li = s3dListenerRoot; li != NULL; li = li->next, ++n)
@@ -379,7 +379,7 @@ typedef struct RUN_LIST {
 
 typedef struct START_GROUP {
   // total size: 0x10
-  unsigned long id;          // offset 0x0, size 0x4
+  u32 id;          // offset 0x0, size 0x4
   struct START_LIST* list;   // offset 0x4, size 0x4
   struct RUN_LIST* running;  // offset 0x8, size 0x4
   unsigned short numRunning; // offset 0xC, size 0x2
@@ -940,10 +940,10 @@ void s3dKillAllEmitter() {
   }
 }
 
-void s3dKillEmitterByFXID(FX_TAB* fxTab, unsigned long num) {
+void s3dKillEmitterByFXID(FX_TAB* fxTab, u32 num) {
   struct SND_EMITTER* em;
   struct SND_EMITTER* nem;
-  unsigned long j;
+  u32 j;
 
   for (em = s3dEmitterRoot; em != NULL; em = nem) {
     nem = em->next;
@@ -1113,7 +1113,7 @@ void ClearStartList() {
 }
 
 void AddRunningEmitter(SND_EMITTER* em, f32 vol) {
-  long i;
+  s32 i;
   RUN_LIST* rl;
   RUN_LIST* lrl;
 
@@ -1158,7 +1158,7 @@ bool AddStartingEmitter(SND_EMITTER* em, f32 vol, f32 xPan, f32 yPan, f32 zPan, 
                         float lpfFactor
 #endif
 ) {
-  long i;
+  s32 i;
   START_LIST* sl;
 
   for (i = 0; i < startGroupNum; ++i) {
@@ -1215,7 +1215,7 @@ void StartContinousEmitters() {
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
   if (s3dUseLegacyLogic != 0) {
 #endif
-    long i;
+    s32 i;
     START_LIST* sl;
     SND_EMITTER* em;
     f32 dv;
@@ -1283,7 +1283,7 @@ void StartContinousEmitters() {
     }
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
   } else {
-    long i;
+    s32 i;
     START_LIST* sl;
     SND_EMITTER* em;
     f32 dv;

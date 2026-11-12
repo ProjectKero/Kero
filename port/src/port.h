@@ -24,7 +24,6 @@ void PortIdleTick(void);
 void PortRunPendingCallbacks(void);
 
 void PortLog(const char *fmt, ...);
-double PortQueryNumber(const char *name, double fallback);
 void PortInitOptions(void);
 void PortAiRetrace(void);
 
@@ -39,5 +38,39 @@ typedef s32 (*PortStreamReader)(void *file, void *addr, s32 length, s32 offset);
 void PortAiStartStream(PortStreamReader read, void *file, u32 offset, u32 length);
 void PortAiStopStreamAtEnd(void);
 void PortAiCancelStream(void);
+
+/* What differs between the browser (platform_web.c) and a native build
+ * (platform_native.c). */
+
+/* A clock in milliseconds. */
+double PortNowMs(void);
+/* Waits until PortNowMs() reaches `dueMs` or a little before. In the browser
+ * time passes between animation frames instead, so this returns at once. */
+void PortSleepUntil(double dueMs);
+/* Writes one line to the console. */
+void PortLogLine(const char *line);
+/* A number option (?name=value on the page, KERO_NAME=value natively), or
+ * `fallback`. A bare option means 1. */
+double PortQueryNumber(const char *name, double fallback);
+/* The buttons the autopress option names (A, B, X, Y, START), as PAD bits. */
+s32 PortAutopressButtons(void);
+/* The length of the disc file at `path`, with its offset in the image stored
+ * at `offset`, or -1 if the disc has no such file. */
+s32 PortDiscFind(const char *path, u32 *offset);
+/* Reads `length` bytes at `offset` in the disc image into `addr`. Returns the
+ * count read, or -1. */
+s32 PortDiscRead(void *addr, s32 length, u32 offset);
+/* Plays `count` (right, left) frames at `rate` on stream 0 (DMA) or 1 (DTK). */
+void PortAudioSubmit(s32 stream, const s16 *frames, s32 count, s32 rate);
+
+/* Fibers: each OSThread runs on one (port_os.c). */
+typedef struct PortFiber PortFiber;
+typedef void (*PortFiberEntry)(void *arg);
+/* The fiber for the context that is running now. */
+PortFiber *PortFiberFromCurrent(void);
+PortFiber *PortFiberCreate(PortFiberEntry entry, void *arg);
+/* Starts `fiber` over at its entry; a finished thread's slot is reused. */
+void PortFiberReset(PortFiber *fiber, PortFiberEntry entry, void *arg);
+void PortFiberSwap(PortFiber *from, PortFiber *to);
 
 #endif

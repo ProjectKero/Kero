@@ -92,8 +92,12 @@ typedef struct ShapeFaceMesh {
     u16 pad26;
     u16 pad28;
     u16 unused2A;     /* 0x2A: zeroed on load, never read */
+#ifdef KERO_PORT_64BIT
+    u32 next; /* the data's 32-bit slot; always NULL (nothing links meshes) */
+#else
     struct ShapeRecord *next; /* 0x2C: NULL on load; the sweep tests (game/SweepCollision.c)
                                * walks a chain of face meshes through it */
+#endif
     Vec vertices[1];  /* 0x30: really `vertexCount`, followed by the normals */
 } ShapeFaceMesh;
 

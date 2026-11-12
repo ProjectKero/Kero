@@ -106,6 +106,9 @@ typedef struct Actor {
     union {
         struct {
             Vec scale;          /* 0x68 - scale, AllocActorSlot defaults to (1,1,1), AllocActor overrides for types 5/6; BuildNodeWorldToLocalMtx applies it when ACTOR_FLAG_SCALED */
+#ifdef KERO_PORT_64BIT
+            u8 pad64[12]; /* keeps extraData sharing particleTasks[3]'s slot */
+#endif
             void *extraData;    /* 0x74 - per-type-sized polymorphic sub-object, see the struct-level comment above */
         };
         void *particleTasks[4]; /* 0x68 - a particle node's (ACTOR_TYPE_PARTICLE) tasks, in place of scale and extraData */

@@ -70,7 +70,7 @@ typedef struct STREAM_INFO {
 struct streamDefaults {
   // total size: 0x8
   unsigned char lpfEnable; // offset 0x0, size 0x1
-  unsigned long lpfFrq;    // offset 0x4, size 0x4
+  u32 lpfFrq;    // offset 0x4, size 0x4
 };
 #endif
 

@@ -1034,8 +1034,8 @@ u32 synthFXStart(u16 fid,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
 int synthCheckFXRealloc(unsigned short fid) {
   struct FX_TAB* fx;
-  unsigned long allocId;
-  unsigned long currentAllocId;
+  u32 allocId;
+  u32 currentAllocId;
 
   fx = dataGetFX(fid);
   if (fx == NULL) {

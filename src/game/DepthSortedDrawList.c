@@ -6,6 +6,7 @@
 #include "game/Actor.h"
 #include "game/ModelNodeDraw.h"
 #include "game/ModelExtraData.h"
+#include "game/ParticleHeader.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
@@ -156,7 +157,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
     switch (node->type) {
     case ACTOR_TYPE_PARTICLE:
         view->lastDrawnNode = node;
-        g_particleItemDrawFns[((DrawItemHeader *) draw->item)->kind](view, draw->owner, draw->item);
+        g_particleItemDrawFns[((ParticleHeader *) draw->item)->kind](view, draw->owner, draw->item);
         break;
     case ACTOR_TYPE_CALLBACK_DRAW:
         if (draw->item != NULL) {

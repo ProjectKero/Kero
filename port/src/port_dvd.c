@@ -4,7 +4,6 @@
  * a thread blocks, like a drive interrupt arriving later. Disc audio
  * streaming hands the file to the AI (port_ai.c). */
 #include <dolphin/dvd.h>
-#include <emscripten.h>
 #include <string.h>
 
 #include "port.h"
@@ -23,29 +22,6 @@ int DVDSetAutoFatalMessaging(BOOL enable) {
     (void) enable;
     return 0;
 }
-
-/* The length of the disc file at `path`, with its offset in the image stored
- * at `offset`, or -1 if the disc has no such file. */
-EM_JS(int, PortDiscFind, (const char *path, u32 *offset), {
-    const entry = Module.keroDisc.files[UTF8ToString(path)];
-    if (!entry) {
-        return -1;
-    }
-    HEAPU32[offset >> 2] = entry.offset;
-    return entry.length;
-});
-
-/* Reads `length` bytes at `offset` in the disc image into `addr`. Returns the
- * count read, or -1. */
-EM_ASYNC_JS(int, PortDiscRead, (void *addr, int length, u32 offset), {
-    try {
-        const data = await Module.keroDisc.file.slice(offset, offset + length).arrayBuffer();
-        HEAPU8.set(new Uint8Array(data), addr);
-        return data.byteLength;
-    } catch (e) {
-        return -1;
-    }
-});
 
 BOOL DVDOpen(const char *fileName, DVDFileInfo *fileInfo) {
     u32 offset;

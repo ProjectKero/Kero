@@ -2,6 +2,7 @@
 #define GAME_TRAILPOOL_H
 
 #include <dolphin/types.h>
+#include "game/ParticleHeader.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
@@ -26,14 +27,19 @@ typedef struct TrailParticle {
 #define TRAIL_POOL_BUILT 6
 
 typedef struct TrailPool {
-    Actor *bounds; /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
-    u8 pad04[6];
-    u16 vertexArray;       /* 0x0A: which g_ringUvRows row the draw takes its texture coordinates from */
-    s16 state;             /* 0x0C: TRAIL_POOL_BUILT once built */
-    s16 count;             /* 0x0E */
-    u8 pad10[8];
-    u16 flags;             /* 0x18: PARTICLE_TASK_* (0x4 paused, 0x20 drawn in the node's space, 0x60 fixed position) */
-    u8 pad1A[0x34 - 0x1A];
+    union {
+        ParticleHeader header;
+        struct {
+            Actor *bounds; /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
+            u8 pad04[6];
+            u16 vertexArray;       /* 0x0A: which g_ringUvRows row the draw takes its texture coordinates from */
+            s16 state;             /* 0x0C: TRAIL_POOL_BUILT once built */
+            s16 count;             /* 0x0E */
+            void *pad10[2];        /* 0x10: the task's tick and hook */
+            u16 flags;             /* 0x18: PARTICLE_TASK_* (0x4 paused, 0x20 drawn in the node's space, 0x60 fixed position) */
+        };
+    };
+    u8 pad1C[0x34 - 0x1C];
     s32 emitRate;          /* 0x34: particles per second */
     s32 liveCount;         /* 0x38: how many the last step kept alive */
     f32 tRate;             /* 0x3C: the particles' tRate, and how far a draw may move it */

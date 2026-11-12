@@ -5,6 +5,8 @@
 
 struct SceneView;
 struct CourseMeshDecal;
+struct AnimBone;
+struct ShapeRecord;
 
 /* Calls the game makes into the browser port (port/src). On the GameCube
  * each one is nothing at all, so the game calls them unconditionally. */
@@ -37,6 +39,16 @@ BOOL PortDecalInView(struct SceneView *view, struct CourseMeshDecal *decal);
 /* Converts a demo archive section to native byte order once it is
  * inflated (nothing for a NULL section). */
 void PortSwapDemoArchiveSection(int index, void *data);
+
+/* A bone's child list. The skeleton data holds `count` 32-bit bone indices,
+ * which the game turns into AnimBone pointers in place; where a pointer is
+ * wider than that, the list is copied out to room of its own first. */
+struct AnimBone **PortAnimBoneChildren(struct AnimBone **indices, s32 count);
+
+/* A model's shape table: `count` 32-bit offsets the game turns into
+ * ShapeRecord pointers in place. Where a pointer is wider, it gets a table
+ * of its own holding the same offsets. */
+struct ShapeRecord **PortShapeRecordTable(void *offsets, s32 count);
 #else
 #define KERO_CULL_ASPECT(aspect) (aspect)
 #define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN
@@ -44,6 +56,8 @@ void PortSwapDemoArchiveSection(int index, void *data);
 #define PortSetDecalDepthOffset(on) ((void) 0)
 #define PortDecalInView(view, decal) FALSE
 #define PortSwapDemoArchiveSection(index, data) ((void) 0)
+#define PortAnimBoneChildren(indices, count) (indices)
+#define PortShapeRecordTable(offsets, count) ((struct ShapeRecord **) (offsets))
 #endif
 
 #endif

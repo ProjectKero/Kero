@@ -241,9 +241,9 @@ void InitLevelState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    level = Z_Malloc(0x86B0);
+    level = Z_Malloc(sizeof(LevelData));
     g_levelData = level;
-    memset(level, 0, 0x86B0);
+    memset(level, 0, sizeof(LevelData));
 
     level->subState = LEVEL_PHASE_TURN_SETUP;
     level->courseIndex = g_levelTransitionParams.courseIndex;
