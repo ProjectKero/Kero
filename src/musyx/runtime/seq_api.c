@@ -137,7 +137,7 @@ void sndSeqStop(SND_SEQID seqid) {
 
 */
 bool sndSeqLoop(SND_SEQID seqId, bool on) {
-  unsigned long i;
+  u32 i;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
 
   if ((seqId = seqGetPrivateId(seqId)) != -1) {
@@ -319,7 +319,7 @@ u16 sndSeqGetMidiCtrl14(SND_SEQID seqId, u8 channel, u8 ctrl) {
 
 */
 bool sndSeqSetMidiCtrl(SND_SEQID seqId, u8 channel, u8 ctrl, u8 value) {
-  unsigned long ret = FALSE;
+  u32 ret = FALSE;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
   hwDisableIrq();
   if ((seqId = seqGetPrivateId(seqId)) != -1) {

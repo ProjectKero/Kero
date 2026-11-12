@@ -164,7 +164,7 @@ void hwSetPriority(u32 v, u32 prio) { dspVoice[v].prio = prio; }
 void hwInitSamplePlayback(u32 v, u16 smpID, void* newsmp, u32 set_defadsr, u32 prio,
                           u32 callbackUserValue, u32 setSRC, u8 itdMode) {
   unsigned char i;
-  unsigned long bf;
+  u32 bf;
   bf = 0;
   for (i = 0; i <= salTimeOffset; ++i) {
     bf |= dspVoice[v].changed[i] & 0x20;
@@ -454,8 +454,8 @@ bool hwRemoveInput(u8 studio, SND_STUDIO_INPUT* in_desc) {
 void hwChangeStudio(u32 v, u8 studio) { salReconnectVoice(&dspVoice[v], studio); }
 
 u32 hwGetPos(u32 v) {
-  unsigned long pos;
-  unsigned long off;
+  u32 pos;
+  u32 off;
   if (dspVoice[v].state != 2) {
     return 0;
   }
@@ -582,7 +582,7 @@ u32 hwGetAvailableSampleMemory(ARAMInfo* ai) { return aramGetAvailableBytes(ai);
 #endif
 
 // TODO: Platform specific audio memory handling
-void hwSetSaveSampleCallback(ARAMUploadCallback callback, unsigned long chunckSize) {
+void hwSetSaveSampleCallback(ARAMUploadCallback callback, u32 chunckSize) {
   aramSetUploadCallback(callback, chunckSize);
 }
 

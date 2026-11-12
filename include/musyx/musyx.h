@@ -43,7 +43,7 @@ typedef unsigned char bool8;
 #endif
 #ifndef __cplusplus
 #if __STDC_VERSION__ <= 199901L
-typedef unsigned long bool;
+typedef u32 bool;
 #else
 #include <stdbool.h>
 #endif
@@ -770,7 +770,7 @@ typedef struct SND_EMITTER {
   f32 fade;        // Used to fade-in of continous emitters
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
-  unsigned long userData;
+  u32 userData;
 #endif
 } SND_EMITTER;
 

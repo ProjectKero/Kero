@@ -37,7 +37,7 @@
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 0)
 static s32 DoInit(u32 mixFrq, u32 aramSize, u32 numVoices, u32 flags)
 #else
-long DoInit(u32 mixFrq, u32 numVoices, u32 flags, u32 aramBase, u32 aramSize)
+s32 DoInit(u32 mixFrq, u32 numVoices, u32 flags, u32 aramBase, u32 aramSize)
 #endif
 {
   bool ret;
@@ -170,7 +170,7 @@ SND_PLAYBACKINFO* sndGetPlayBackInfo() {
 }
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
-void sndSetLowPassFilterDefaultRange(unsigned long lowFrq, unsigned long highFrq) {
+void sndSetLowPassFilterDefaultRange(u32 lowFrq, u32 highFrq) {
   inpSetLPFDefaultRange(lowFrq, highFrq);
 }
 #endif

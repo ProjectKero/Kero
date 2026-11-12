@@ -117,10 +117,10 @@ s16 sndSin(u16 angle) {
 }
 
 void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp) {
-  long l;
-  long r;
-  long m;
-  long c;
+  s32 l;
+  s32 r;
+  s32 m;
+  s32 c;
   void* ptr;
 
   if (num != 0) {

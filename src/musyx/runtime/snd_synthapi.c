@@ -173,7 +173,7 @@ SND_VOICEID sndFXStartPara(SND_FXID fid, u8 vol, u8 pan, u8 studio, u8 numPara, 
 */
 SND_VOICEID sndFXStartParaInfo(SND_FXID fid, u8 vol, u8 pan, u8 studio,
                                SND_PARAMETER_INFO* paraInfo) {
-  unsigned long vid;
+  u32 vid;
   unsigned char i;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
   unsigned char key;
@@ -579,7 +579,7 @@ void sndSetAuxProcessingCallbacks(u8 studio,
 */
 void sndUpdateAuxParameter(u8 studio, u16 para[SND_AUX_NUMPARAMETERS], u8 auxBus) {
   struct SND_AUX_INFO info;
-  unsigned long i;
+  u32 i;
 
   MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
 

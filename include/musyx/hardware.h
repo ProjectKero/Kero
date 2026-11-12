@@ -28,9 +28,9 @@ typedef struct DSPADPCMplusInfo {
 
 typedef struct ARAMInfo {
   // total size: 0xC
-  unsigned long aramBase;  // offset 0x0, size 0x4
-  unsigned long aramTop;   // offset 0x4, size 0x4
-  unsigned long aramWrite; // offset 0x8, size 0x4
+  u32 aramBase;  // offset 0x0, size 0x4
+  u32 aramTop;   // offset 0x4, size 0x4
+  u32 aramWrite; // offset 0x8, size 0x4
 } ARAMInfo;
 
 typedef void* (*ARAMUploadCallback)(u32, u32);
@@ -99,7 +99,7 @@ void hwChangeStudioMix(u8 studio, u32 isMaster);
 void hwSetStreamLoopPS(u32 voice, u8 ps);
 void hwFlushStream(void* base, u32 offset, u32 bytes, u8 hwStreamHandle, void (*callback)(size_t),
                    u32 user);
-void hwSetSaveSampleCallback(ARAMUploadCallback callback, unsigned long chunckSize);
+void hwSetSaveSampleCallback(ARAMUploadCallback callback, u32 chunckSize);
 void hwSyncSampleMem();
 void hwSetAUXProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA,
                                  SND_AUX_CALLBACK auxB, void* userB);
@@ -156,37 +156,37 @@ void aramRemoveData(void* aram, u32 len
 #endif
 );
 u8 aramAllocateStreamBuffer(u32 len);
-unsigned long aramGetZeroBuffer();
+u32 aramGetZeroBuffer();
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
 u32 aramGetAvailableBytes(ARAMInfo* ai);
 #endif
 void aramSetUploadCallback(ARAMUploadCallback callback, u32 chunckSize);
 void aramSyncTransferQueue();
 #elif MUSY_TARGET == MUSY_TARGET_PC
-  void aramInit(unsigned long length);
+  void aramInit(u32 length);
   void aramExit();
   size_t aramGetStreamBufferAddress(u8 id, size_t* len);
   void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(size_t),
                       u32 user);
   void aramFreeStreamBuffer(u8 id);
-  void* aramStoreData(void* src, unsigned long len
+  void* aramStoreData(void* src, u32 len
   #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                       ,
                       ARAMInfo* ai
   #endif
   );
-  void aramRemoveData(void* aram, unsigned long len
+  void aramRemoveData(void* aram, u32 len
   #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                       ,
                       ARAMInfo* ai
   #endif
   );
   u8 aramAllocateStreamBuffer(u32 len);
-  unsigned long aramGetZeroBuffer();
+  u32 aramGetZeroBuffer();
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
   u32 aramGetAvailableBytes(ARAMInfo* ai);
 #endif
-  void aramSetUploadCallback(ARAMUploadCallback callback, unsigned long chunckSize);
+  void aramSetUploadCallback(ARAMUploadCallback callback, u32 chunckSize);
   void aramSyncTransferQueue();
 #endif
 #ifdef __cplusplus

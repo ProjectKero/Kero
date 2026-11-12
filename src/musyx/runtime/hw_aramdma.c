@@ -10,9 +10,9 @@
 typedef struct STREAM_BUFFER {
   // total size: 0x10
   struct STREAM_BUFFER* next; // offset 0x0, size 0x4
-  unsigned long aram;         // offset 0x4, size 0x4
-  unsigned long length;       // offset 0x8, size 0x4
-  unsigned long allocLength;  // offset 0xC, size 0x4
+  u32 aram;         // offset 0x4, size 0x4
+  u32 length;       // offset 0x8, size 0x4
+  u32 allocLength;  // offset 0xC, size 0x4
 } STREAM_BUFFER;
 
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
@@ -24,7 +24,7 @@ typedef struct ARAMTransferJob {
   // total size: 0x28
   ARQRequest arq;        // offset 0x0, size 0x20
   void (*callback)(u32); // offset 0x20, size 0x4
-  unsigned long user;    // offset 0x24, size 0x4
+  u32 user;    // offset 0x24, size 0x4
 } ARAMTransferJob;
 
 typedef struct ARAMTransferQueue {
@@ -60,7 +60,7 @@ static void aramQueueInit() {
   aramQueueHi.write = aramQueueHi.valid = 0;
 }
 
-static void aramQueueCallback(unsigned long ptr) {
+static void aramQueueCallback(u32 ptr) {
   u32 i;
   ARQRequest* arq;
   ARAMTransferQueue* aramQueue;
@@ -122,10 +122,10 @@ void aramSyncTransferQueue() {
   }
 }
 
-void aramInit(unsigned long length) {
+void aramInit(u32 length) {
   signed short* tmpMem;
-  unsigned long i;
-  unsigned long aramBase;
+  u32 i;
+  u32 aramBase;
 #line 173
   MUSY_ASSERT_MSG(length > sizeof(s16) * 640, "ARAM size is too small");
 
@@ -163,17 +163,17 @@ void aramInit(unsigned long length) {
 
 void aramExit() {}
 
-unsigned long aramGetZeroBuffer() { return ARGetBaseAddress(); }
+u32 aramGetZeroBuffer() { return ARGetBaseAddress(); }
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
-unsigned long aramGetFirstUserAddress() { return ARGetBaseAddress() + 0x500; }
+u32 aramGetFirstUserAddress() { return ARGetBaseAddress() + 0x500; }
 
-unsigned long aramGetUserBytes(unsigned long totalBytes) { return totalBytes - 0x500; }
+u32 aramGetUserBytes(u32 totalBytes) { return totalBytes - 0x500; }
 #endif
 
-void aramSetUploadCallback(void* (*callback)(unsigned long, unsigned long),
-                           unsigned long chunckSize) {
-  unsigned long acs;
+void aramSetUploadCallback(void* (*callback)(u32, u32),
+                           u32 chunckSize) {
+  u32 acs;
 
   if (callback != NULL) {
     chunckSize = (chunckSize + 31) & ~31;
@@ -193,15 +193,15 @@ u32 aramGetAvailableBytes(ARAMInfo* ai) {
 }
 #endif
 
-void* aramStoreData(void* src, unsigned long len
+void* aramStoreData(void* src, u32 len
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                     ,
                     ARAMInfo* ai
 #endif
 ) {
-  unsigned long addr;
+  u32 addr;
   void* buffer;
-  unsigned long blkSize;
+  u32 blkSize;
   len = (len + 31) & ~31;
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 0)
 #line 266
@@ -251,7 +251,7 @@ void* aramStoreData(void* src, unsigned long len
   return (void*)addr;
 }
 
-void aramRemoveData(void* aram, unsigned long len
+void aramRemoveData(void* aram, u32 len
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                     ,
                     ARAMInfo* ai
@@ -265,7 +265,7 @@ void aramRemoveData(void* aram, unsigned long len
 }
 
 static void InitStreamBuffers() {
-  unsigned long i;
+  u32 i;
   aramUsedStreamBuffers = NULL;
   aramFreeStreamBuffers = NULL;
   aramIdleStreamBuffers = aramStreamBuffers;
@@ -276,7 +276,7 @@ static void InitStreamBuffers() {
   aramStream = aramTop;
 }
 
-unsigned char aramAllocateStreamBuffer(unsigned long len) {
+unsigned char aramAllocateStreamBuffer(u32 len) {
   STREAM_BUFFER* sb;
   STREAM_BUFFER* oSb;
   STREAM_BUFFER* lastSb;
@@ -336,7 +336,7 @@ unsigned char aramAllocateStreamBuffer(unsigned long len) {
   return (oSb - aramStreamBuffers);
 }
 
-unsigned long aramGetStreamBufferAddress(unsigned char id, unsigned long* len) {
+u32 aramGetStreamBufferAddress(unsigned char id, u32* len) {
 #line 467
   MUSY_ASSERT_MSG(id != 0xFF, "Stream buffer ID is invalid");
 
@@ -352,7 +352,7 @@ void aramFreeStreamBuffer(unsigned char id) {
   struct STREAM_BUFFER* sb;
   struct STREAM_BUFFER* lastSb;
   struct STREAM_BUFFER* nextSb;
-  unsigned long minAddr;
+  u32 minAddr;
 
   MUSY_ASSERT_MSG(id != 0xFF, "Stream buffer ID is invalid");
   fSb = &aramStreamBuffers[id];
@@ -450,25 +450,25 @@ static void InitStreamBuffers();
 
 static void aramQueueInit() {}
 
-static void aramQueueCallback(unsigned long ptr) {}
+static void aramQueueCallback(u32 ptr) {}
 
 void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(size_t),
                     u32 user) {}
 
 void aramSyncTransferQueue() {}
 
-void aramInit(unsigned long length) {}
+void aramInit(u32 length) {}
 
 void aramExit() {}
 
-unsigned long aramGetZeroBuffer() { return 0; }
+u32 aramGetZeroBuffer() { return 0; }
 
 void aramSetUploadCallback(ARAMUploadCallback callback,
-                           unsigned long chunckSize) {}
+                           u32 chunckSize) {}
 
-void* aramStoreData(void* src, unsigned long len) { return NULL;}
+void* aramStoreData(void* src, u32 len) { return NULL;}
 
-void aramRemoveData(void* aram, unsigned long len) {}
+void aramRemoveData(void* aram, u32 len) {}
 
 static void InitStreamBuffers() {}
 
@@ -484,7 +484,7 @@ void aramFreeStreamBuffer(unsigned char id) {
   STREAM_BUFFER* sb;
   STREAM_BUFFER* lastSb;
   STREAM_BUFFER* nextSb;
-  unsigned long minAddr;
+  u32 minAddr;
 
   MUSY_ASSERT_MSG(id != 0xFF, "Stream buffer ID is invalid");
 }

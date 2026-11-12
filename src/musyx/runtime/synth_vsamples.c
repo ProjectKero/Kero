@@ -165,7 +165,7 @@ void vsSampleEndNotify(u32 pubID) {
   }
 }
 
-void vsUpdateBuffer(struct VS_BUFFER* sb, unsigned long cpos) {
+void vsUpdateBuffer(struct VS_BUFFER* sb, u32 cpos) {
   u32 len;
   if (sb->last == cpos) {
     return;

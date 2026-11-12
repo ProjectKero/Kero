@@ -126,7 +126,7 @@ typedef struct GSTACK {
 typedef struct GSTACK_INST {
   // total size: 0x618
   struct GSTACK_INST* next; // offset 0x0, size 0x4
-  unsigned long id;         // offset 0x4, size 0x4
+  u32 id;         // offset 0x4, size 0x4
   signed short sp;          // offset 0x8, size 0x2
   struct GSTACK gs[128];    // offset 0xC, size 0x600
   struct ARAMInfo aramInfo; // offset 0x60C, size 0xC
@@ -212,7 +212,7 @@ typedef struct FX_GROUP {
 void dataInit(u32, u32);
 void dataExit();
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
-void dataInitStack(unsigned long aramBase, unsigned long aramSize);
+void dataInitStack(u32 aramBase, u32 aramSize);
 ARAMInfo* dataARAMGetInfo();
 ARAMInfo* dataARAMDefaultGetInfo();
 #else

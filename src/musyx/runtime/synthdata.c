@@ -22,8 +22,8 @@ static FX_GROUP dataFXGroups[128];
 static u16 dataFXGroupNum;
 
 bool dataInsertKeymap(u16 cid, void* keymapdata) {
-  long i;
-  long j;
+  s32 i;
+  s32 j;
   hwDisableIrq();
 
   for (i = 0; i < dataKeymapNum && dataKeymapTab[i].id < cid; ++i)
@@ -64,8 +64,8 @@ bool dataInsertKeymap(u16 cid, void* keymapdata) {
 }
 
 bool dataRemoveKeymap(u16 sid) {
-  long i;
-  long j;
+  s32 i;
+  s32 j;
 
   hwDisableIrq();
   for (i = 0; i < dataKeymapNum && dataKeymapTab[i].id != sid; ++i)
@@ -86,8 +86,8 @@ bool dataRemoveKeymap(u16 sid) {
 }
 
 bool dataInsertLayer(u16 cid, void* layerdata, u16 size) {
-  long i;
-  long j;
+  s32 i;
+  s32 j;
 
   hwDisableIrq();
 
@@ -134,8 +134,8 @@ bool dataInsertLayer(u16 cid, void* layerdata, u16 size) {
 }
 
 bool dataRemoveLayer(u16 sid) {
-  long i;
-  long j;
+  s32 i;
+  s32 j;
 
   hwDisableIrq();
   for (i = 0; i < dataLayerNum && dataLayerTab[i].id != sid; ++i)
@@ -156,8 +156,8 @@ bool dataRemoveLayer(u16 sid) {
 }
 
 bool dataInsertCurve(u16 cid, void* curvedata) {
-  long i;
-  long j;
+  s32 i;
+  s32 j;
 
   hwDisableIrq();
 
@@ -201,8 +201,8 @@ bool dataInsertCurve(u16 cid, void* curvedata) {
 }
 
 bool dataRemoveCurve(u16 sid) {
-  long i;
-  long j;
+  s32 i;
+  s32 j;
 
   hwDisableIrq();
   for (i = 0; i < dataCurveNum && dataCurveTab[i].id != sid; ++i)
@@ -282,9 +282,9 @@ bool dataInsertSDir(SDIR_DATA* sdir, void* smp_data) {
 }
 
 bool dataRemoveSDir(struct SDIR_DATA* sdir) {
-  long i;
-  long j;
-  long index;
+  s32 i;
+  s32 j;
+  s32 index;
   SDIR_DATA* data;
 
   index = 0;
@@ -444,7 +444,7 @@ bool dataRemoveSampleReference(u16 sid
 }
 
 bool dataInsertFX(u16 gid, struct FX_TAB* fx, u16 fxNum) {
-  long i;
+  s32 i;
 
   for (i = 0; i < dataFXGroupNum && gid != dataFXGroups[i].gid; ++i) {
   }
@@ -477,8 +477,8 @@ bool dataInsertFX(u16 gid, struct FX_TAB* fx, u16 fxNum) {
 }
 
 bool dataRemoveFX(u16 gid) {
-  long i;
-  long j;
+  s32 i;
+  s32 j;
 
   for (i = 0; i < dataFXGroupNum && gid != dataFXGroups[i].gid; ++i) {
   }
@@ -504,10 +504,10 @@ bool dataRemoveFX(u16 gid) {
 }
 
 bool dataInsertMacro(u16 mid, void* macroaddr) {
-  long main;
-  long pos;
-  long base;
-  long i;
+  s32 main;
+  s32 pos;
+  s32 base;
+  s32 i;
 
   hwDisableIrq();
 
@@ -626,7 +626,7 @@ s32 dataGetSample(u16 sid, SAMPLE_INFO* newsmp) {
   static SDIR_DATA key;
   static SDIR_DATA* result;
   static SAMPLE_HEADER* sheader;
-  long i;
+  s32 i;
 
   key.id = sid;
 
@@ -705,7 +705,7 @@ static s32 fxcmp(void* p1, void* p2) { return ((FX_TAB*)p1)->id - ((FX_TAB*)p2)-
 struct FX_TAB* dataGetFX(u16 fid) {
   static FX_TAB key;
   FX_TAB* ret;
-  long i;
+  s32 i;
 
   key.id = fid;
   for (i = 0; i < dataFXGroupNum; ++i) {
@@ -719,7 +719,7 @@ struct FX_TAB* dataGetFX(u16 fid) {
 }
 
 void dataInit(u32 smpBase, u32 smpLength) {
-  long i;
+  s32 i;
 
   dataSmpSDirNum = 0;
   dataCurveNum = 0;
