@@ -1,4 +1,4 @@
-// green1.db: 42 events, 257 subroutines (65 script starts, 140 orphan functions); 44679 code words, 44679 emitted (15 unreachable) (tools/kerovm_decompile.py)
+// green1.db: 42 events, 257 subroutines (66 script starts, 139 orphan functions); 44679 code words, 44679 emitted (15 unreachable) (tools/kerovm_decompile.py)
 
 /* unreachable:
   00000  0x002a  OpNop
@@ -3497,7 +3497,7 @@ event_2(arg0, arg1) {
     end;
 }
 
-orphan_060AA(arg0, arg1) {
+mammoth_events(arg0, arg1) {  // 060AA
     var local_2, local_3, local_5, local_6;
     local_6 = GetActivePlayer();
     local_2 = ActiveFrog();
@@ -4201,7 +4201,7 @@ event_21(arg0, arg1) {
     sub_0167D(GetActor(69));
     sub_0167D(GetActor(80));
     sub_0167D(GetActor(86));
-    local_10 = SpawnMammothEvent(GetActor(100), GetActor(98), 24746);
+    local_10 = SpawnMammothEvent(GetActor(100), GetActor(98), mammoth_events);
     attach_timing_gimmick_effect(local_10);
     SetActorFlags(GetActor(145), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(146), ACTOR_FLAG_TRIGGER_STANDING);

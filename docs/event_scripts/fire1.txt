@@ -1,4 +1,4 @@
-; orig/GKREB2/files/fire1.db: 66 entries, 51507 code words, 15608 reachable from the entries, 51507 emitted (70 script starts, 139 orphan functions, 15 unreachable words)
+; orig/GKREB2/files/fire1.db: 66 entries, 51507 code words, 15608 reachable from the entries, 51507 emitted (72 script starts, 137 orphan functions, 15 unreachable words)
   ; unreachable
   00000  0x002a  OpNop
   ; end unreachable
@@ -17857,7 +17857,7 @@ L06BFB:
   06BFB  0x0020  OpRestoreFrame
   06BFC  0x0018  OpReturn
 
-orphan_06BFD:
+bubble_ghost_events:  ; 06BFD
   06BFD  0x001f  OpEnterFrame 4
   06BFF  0x001b  OpPushLocalRef 2
   06C01  0x0019  OpPushImmediate16 0
@@ -18790,7 +18790,7 @@ L07190:
   07190  0x0020  OpRestoreFrame
   07191  0x0018  OpReturn
 
-orphan_07192:
+chomp_events:  ; 07192
   07192  0x001f  OpEnterFrame 3
   07194  0x001b  OpPushLocalRef 2
   07196  0x0019  OpPushImmediate16 0

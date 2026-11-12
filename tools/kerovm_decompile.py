@@ -1418,7 +1418,7 @@ def name_scripts(texts, roots, path):
                 args = split_call_args(text, m.end())
                 if len(args) > pos and re.fullmatch(r'\s*\d+\s*', args[pos]) and int(args[pos]) in roots:
                     am = re.fullmatch(r'\s*GetActor\((\d+)\)\s*', args[0])
-                    by = gimmicks.setdefault(snake_case(name[len('Init'):]), {})
+                    by = gimmicks.setdefault(CODE_INDEX_GIMMICK.get(name) or snake_case(name[len('Init'):]), {})
                     ids = by.setdefault(int(args[pos]), [])
                     ids.append(int(am.group(1)) if am else None)
     for g, by in gimmicks.items():
@@ -1702,6 +1702,16 @@ CODE_INDEX_ARGS = {
     'InitSmushy': 2,
     'InitSnake': 2,
     'InitTinyTee': 2,
+    'SpawnMammothEvent': 2,
+    'AppendTimedEventLogEntry': 2,
+    'AppendTimedEventPhaseLogEntry': 2,
+}
+
+# The gimmick a code-index call that is not Init<Gimmick> belongs to.
+CODE_INDEX_GIMMICK = {
+    'SpawnMammothEvent': 'mammoth',
+    'AppendTimedEventLogEntry': 'bubble_ghost',      # g_timedEventLog (BubbleGhost.c)
+    'AppendTimedEventPhaseLogEntry': 'chomp',        # g_timedEventPhaseLog (Chomp.c)
 }
 
 

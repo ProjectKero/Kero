@@ -1,4 +1,4 @@
-// fire1.db: 66 events, 263 subroutines (70 script starts, 139 orphan functions); 51507 code words, 51507 emitted (15 unreachable) (tools/kerovm_decompile.py)
+// fire1.db: 66 events, 263 subroutines (72 script starts, 137 orphan functions); 51507 code words, 51507 emitted (15 unreachable) (tools/kerovm_decompile.py)
 
 /* unreachable:
   00000  0x002a  OpNop
@@ -3975,14 +3975,14 @@ event_21(arg0, arg1) {
     end;
 }
 
-orphan_06BFD(arg0) {
+bubble_ghost_events(arg0, arg1) {  // 06BFD
     var local_2, local_3;
     local_2 = GetActivePlayer();
     local_3 = ActiveFrog();
     if (GetLastUsedItem(local_2) == ITEM_POWER_STAR) {
         score_snake_escape_1(local_3, 3);
     } else {
-        switch (arg0) {
+        switch (arg1) {
         case 0:
             score_snake_escape_1(local_3, 4);
             break;
@@ -4236,7 +4236,7 @@ event_29(arg0, arg1) {
     end;
 }
 
-orphan_07192(arg0, arg1) {
+chomp_events(arg0, arg1) {  // 07192
     var local_2;
     local_2 = GetActivePlayer();
     if (GetLastUsedItem(local_2) == ITEM_POWER_STAR) {
@@ -4833,10 +4833,10 @@ event_41(arg0, arg1) {
     SetBubbleGhostPointTier(local_4, 0);
     local_4 = InitBubbleGhost(109, 110);
     SetBubbleGhostPointTier(local_4, 1);
-    AppendTimedEventLogEntry(2.0f, 4500, 27645);
-    AppendTimedEventLogEntry(3.0f, 4500, 27645);
-    AppendTimedEventLogEntry(4.0f, 4500, 27645);
-    AppendTimedEventLogEntry(6.0f, 4500, 27645);
+    AppendTimedEventLogEntry(2.0f, 4500, bubble_ghost_events);
+    AppendTimedEventLogEntry(3.0f, 4500, bubble_ghost_events);
+    AppendTimedEventLogEntry(4.0f, 4500, bubble_ghost_events);
+    AppendTimedEventLogEntry(6.0f, 4500, bubble_ghost_events);
     set_chomp_timed_phases(90);
     InitChomp(99);
     InitChomp(100);
@@ -4854,11 +4854,11 @@ event_41(arg0, arg1) {
     SetChompLaunch(GetActor(104), 45, 10, 5.5f);
     SetChompLaunch(GetActor(105), 278, 10, 5.5f);
     SetChompLaunch(GetActor(106), 35, 1, 5.0f);
-    AppendTimedEventPhaseLogEntry(2.5f, 4500, 29074);
-    AppendTimedEventPhaseLogEntry(4.2f, 6000, 29074);
-    AppendTimedEventPhaseLogEntry(6.5f, 6000, 29074);
-    AppendTimedEventPhaseLogEntry(8.0f, 6000, 29074);
-    AppendTimedEventPhaseLogEntry(10.0f, 6000, 29074);
+    AppendTimedEventPhaseLogEntry(2.5f, 4500, chomp_events);
+    AppendTimedEventPhaseLogEntry(4.2f, 6000, chomp_events);
+    AppendTimedEventPhaseLogEntry(6.5f, 6000, chomp_events);
+    AppendTimedEventPhaseLogEntry(8.0f, 6000, chomp_events);
+    AppendTimedEventPhaseLogEntry(10.0f, 6000, chomp_events);
     InitBonusBubble(GetActor(111), 50);
     InitBonusBubble(GetActor(112), 10);
     InitBonusBubble(GetActor(113), 10);

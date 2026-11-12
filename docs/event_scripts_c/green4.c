@@ -1,4 +1,4 @@
-// green4.db: 52 events, 256 subroutines (66 script starts, 139 orphan functions); 49302 code words, 49302 emitted (15 unreachable) (tools/kerovm_decompile.py)
+// green4.db: 52 events, 256 subroutines (68 script starts, 137 orphan functions); 49302 code words, 49302 emitted (15 unreachable) (tools/kerovm_decompile.py)
 
 /* unreachable:
   00000  0x002a  OpNop
@@ -3733,7 +3733,7 @@ event_19(arg0, arg1) {
     end;
 }
 
-orphan_06555(arg0, arg1) {
+mammoth_105_events(arg0, arg1) {  // 06555
     var local_2, local_3, local_5, local_6;
     local_6 = GetActivePlayer();
     local_2 = ActiveFrog();
@@ -3816,7 +3816,7 @@ orphan_06555(arg0, arg1) {
     return;
 }
 
-orphan_067B8(arg0, arg1) {
+mammoth_92_events(arg0, arg1) {  // 067B8
     var local_2, local_3, local_5, local_6;
     local_6 = GetActivePlayer();
     local_2 = ActiveFrog();
@@ -4515,9 +4515,9 @@ event_27(arg0, arg1) {
     InitLilyPad(258, 5.2f, 15.0f, 0.5f, 0.2f);
     InitLilyPad(259, 6.0f, 15.0f, 0.5f, 0.2f);
     InitLilyPad(261, 5.0f, 15.0f, 0.5f, 0.2f);
-    local_14 = SpawnMammothEvent(GetActor(105), GetActor(93), 25941);
+    local_14 = SpawnMammothEvent(GetActor(105), GetActor(93), mammoth_105_events);
     attach_timing_gimmick_effect(local_14);
-    local_15 = SpawnMammothEvent(GetActor(92), GetActor(94), 26552);
+    local_15 = SpawnMammothEvent(GetActor(92), GetActor(94), mammoth_92_events);
     attach_timing_gimmick_effect(local_15);
     InitBonusBubble(GetActor(347), 100);
     InitBonusBubble(GetActor(348), 100);

@@ -1,4 +1,4 @@
-// green2.db: 47 events, 267 subroutines (70 script starts, 137 orphan functions); 49020 code words, 49020 emitted (15 unreachable) (tools/kerovm_decompile.py)
+// green2.db: 47 events, 267 subroutines (71 script starts, 136 orphan functions); 49020 code words, 49020 emitted (15 unreachable) (tools/kerovm_decompile.py)
 
 /* unreachable:
   00000  0x002a  OpNop
@@ -3670,7 +3670,7 @@ sub_06585(arg0, arg1, arg2) {
     return;
 }
 
-orphan_065D0(arg0, arg1) {
+mammoth_events(arg0, arg1) {  // 065D0
     var local_2, local_3, local_5, local_6;
     local_6 = GetActivePlayer();
     local_2 = ActiveFrog();
@@ -4294,7 +4294,7 @@ event_22(arg0, arg1) {
     AddSpiderWebCandidate(GetActor(68));
     AddSpiderWebCandidate(GetActor(69));
     PlaceSpidersUnderRandomWebs(local_5);
-    local_8 = SpawnMammothEvent(GetActor(160), GetActor(50), 26064);
+    local_8 = SpawnMammothEvent(GetActor(160), GetActor(50), mammoth_events);
     attach_timing_gimmick_effect(local_8);
     sub_0640E(GetActor(152), 0, 0);
     sub_06459(GetActor(151), GetActor(152), 6);
