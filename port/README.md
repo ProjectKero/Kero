@@ -20,7 +20,11 @@ Aurora, edit it there and regenerate `patches/aurora-web.patch` with
 `git -C port/third_party/aurora diff`.
 
 `port/tools/run_web.js <dir> <page.html> <out.png> [seconds]` loads a page in
-headless Chromium (WebGPU on SwiftShader) and screenshots it.
+headless Chromium (WebGPU on SwiftShader) and screenshots it. To start it from
+a real save (`SAVE_JSON=<file>`), export the page's save folder from the
+DevTools console of a browser that has one:
+
+    (() => { const out = {}; (function walk(d) { for (const n of FS.readdir(d)) { if (n === '.' || n === '..') continue; const p = d + '/' + n; if (FS.isDir(FS.stat(p).mode)) walk(p); else { let s = ''; for (const b of FS.readFile(p)) s += String.fromCharCode(b); out[p] = btoa(s); } } })('/save'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)])); a.download = 'kero-save.json'; a.click(); })();
 
 ## Native build (experimental)
 
