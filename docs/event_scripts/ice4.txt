@@ -5944,7 +5944,7 @@ L0241A:  ; score_frog_teleporter
   02462  0x001c  OpPop
   02463  0x0020  OpRestoreFrame
   02464  0x0018  OpReturn
-L02465:  ; score_snake_escape_1
+L02465:  ; score_wiggle_escape_1
   02465  0x001f  OpEnterFrame 3
   02467  0x001b  OpPushLocalRef 2
   02469  0x0019  OpPushImmediate16 16
@@ -6159,7 +6159,7 @@ score_combo_39:  ; 02562
   025B9  0x0020  OpRestoreFrame
   025BA  0x0018  OpReturn
 
-score_snake_escape_2:  ; 025BB
+score_wiggle_escape_2:  ; 025BB
   025BB  0x001f  OpEnterFrame 5
   025BD  0x001b  OpPushLocalRef 2
   025BF  0x0019  OpPushImmediate16 5

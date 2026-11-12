@@ -1140,7 +1140,7 @@ sub_02185() {
 
 score_fly_eaten(arg0, arg1) {  // 022E1
     var local_2, local_3;
-    local_2 = ScoreComboEvent(1, arg1);
+    local_2 = ScoreComboEvent(COMBO_SCORE_FLY_EATEN, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
     AddToScore(local_2);
@@ -1181,7 +1181,7 @@ score_combo_21(arg0, arg1) {  // 023CF
 
 score_frog_teleporter(arg0, arg1) {  // 0241A
     var local_2, local_3;
-    local_2 = ScoreComboEvent(11, arg1);
+    local_2 = ScoreComboEvent(COMBO_SCORE_FROG_TELEPORTER, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
     SetActorPos(local_3, 0, 0.5f, 0);
@@ -1189,9 +1189,9 @@ score_frog_teleporter(arg0, arg1) {  // 0241A
     return;
 }
 
-score_snake_escape_1(arg0, arg1) {  // 02465
+score_wiggle_escape_1(arg0, arg1) {  // 02465
     var local_2, local_3;
-    local_2 = ScoreComboEvent(16, arg1);
+    local_2 = ScoreComboEvent(COMBO_SCORE_WIGGLE_ESCAPE, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
     SetActorPos(local_3, 0, 1.0f, 0);
@@ -1232,10 +1232,10 @@ score_combo_39(arg0) {  // 02562
     return;
 }
 
-score_snake_escape_2(arg0) {  // 025BB
+score_wiggle_escape_2(arg0) {  // 025BB
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(16, arg0);
+    local_3 = ScoreComboEvent(COMBO_SCORE_WIGGLE_ESCAPE, arg0);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1312,7 +1312,7 @@ score_combo_29(arg0) {  // 027D1
 score_wall_splat(arg0, arg1) {  // 0282A
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(43, arg1);
+    local_3 = ScoreComboEvent(COMBO_SCORE_WALL_SPLAT, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1334,7 +1334,7 @@ score_combo_44(arg0, arg1) {  // 02883
 score_swim_second(arg0, arg1) {  // 028DC
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(41, arg1);
+    local_3 = ScoreComboEvent(COMBO_SCORE_SWIM_SECOND, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 2.0f, 0);
     SetActorPos(local_4, 0, 0.5f, 0);
@@ -1345,7 +1345,7 @@ score_swim_second(arg0, arg1) {  // 028DC
 score_dino_bird_ride(arg0) {  // 02935
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(32, arg0);
+    local_3 = ScoreComboEvent(COMBO_SCORE_DINO_BIRD_RIDE, arg0);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1356,7 +1356,7 @@ score_dino_bird_ride(arg0) {  // 02935
 score_flying_whale_second(arg0, arg1) {  // 0298E
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(33, arg1);
+    local_3 = ScoreComboEvent(COMBO_SCORE_FLYING_WHALE_SECOND, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 2.0f, 0);
@@ -1367,7 +1367,7 @@ score_flying_whale_second(arg0, arg1) {  // 0298E
 score_salamander_second(arg0) {  // 029E7
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(15, arg0);
+    local_3 = ScoreComboEvent(COMBO_SCORE_SALAMANDER_SECOND, arg0);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1378,7 +1378,7 @@ score_salamander_second(arg0) {  // 029E7
 score_conveyor_second(arg0) {  // 02A40
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(7, arg0);
+    local_3 = ScoreComboEvent(COMBO_SCORE_CONVEYOR_SECOND, arg0);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1389,7 +1389,7 @@ score_conveyor_second(arg0) {  // 02A40
 score_tube_ride_second(arg0) {  // 02A99
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(10, arg0);
+    local_3 = ScoreComboEvent(COMBO_SCORE_TUBE_RIDE_SECOND, arg0);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 2.0f, 0);
@@ -1400,7 +1400,7 @@ score_tube_ride_second(arg0) {  // 02A99
 score_ice_conveyor_second(arg0) {  // 02AF2
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(9, arg0);
+    local_3 = ScoreComboEvent(COMBO_SCORE_ICE_CONVEYOR_SECOND, arg0);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1521,7 +1521,7 @@ score_combo_36_2(arg0, arg1) {  // 02E72
 score_mystery_space(arg0, arg1) {  // 02ECB
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(46, arg1);
+    local_3 = ScoreComboEvent(COMBO_SCORE_MYSTERY_SPACE, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, arg0);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 0.8f, -0.5f);
@@ -1532,7 +1532,7 @@ score_mystery_space(arg0, arg1) {  // 02ECB
 score_shot_lost(arg0, arg1) {  // 02F26
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(47, arg1);
+    local_3 = ScoreComboEvent(COMBO_SCORE_SHOT_LOST, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 0.5f, 0);
@@ -4078,23 +4078,23 @@ snake_events(arg0, arg1) {  // 07042
         StopStickWiggle(0);
         local_2 = GetStickWiggleStage(0);
         if (GetLastUsedItem(local_6) == ITEM_POWER_STAR) {
-            score_snake_escape_1(arg0, 4);
+            score_wiggle_escape_1(arg0, 4);
         } else if (local_2 < 4) {
-            score_snake_escape_1(arg0, 4);
+            score_wiggle_escape_1(arg0, 4);
         } else if (local_2 < 7) {
-            score_snake_escape_1(arg0, 3);
+            score_wiggle_escape_1(arg0, 3);
         } else if (local_2 < 8) {
-            score_snake_escape_1(arg0, 2);
+            score_wiggle_escape_1(arg0, 2);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else if (local_2 < 9) {
-            score_snake_escape_1(arg0, 1);
+            score_wiggle_escape_1(arg0, 1);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else {
-            score_snake_escape_1(arg0, 0);
+            score_wiggle_escape_1(arg0, 0);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }

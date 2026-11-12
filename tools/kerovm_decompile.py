@@ -390,7 +390,8 @@ def enum_names(header, prefix):
 
 # handler: (index of its enum argument, enumerator names)
 ENUM_ARGS = {'SetFrogEnergy': (0, enum_names('include/game/GameState.h', 'FROG_ENERGY_')),
-             'InitFly': (1, enum_names('include/game/Fly.h', 'FLY_KIND_'))}
+             'InitFly': (1, enum_names('include/game/Fly.h', 'FLY_KIND_')),
+             'ScoreComboEvent': (0, enum_names('include/game/ComboScoreTable.h', 'COMBO_SCORE_'))}
 
 
 # the unlock-mask bits, and the courses of the cleared-courses bit set (`1 << bit` in scripts)
@@ -1522,25 +1523,9 @@ LIBRARY_NAMES = {
     0x0856D: 'lower_angle_until_short',
     0x085E3: 'lower_angle_while_improving',
 }
-# A score helper (ScoreComboEvent(n, ...) + number popup + AddToScore) is
-# `score_<event>` for the g_comboScoreTable entries its call sites show,
-# `score_combo_<n>` otherwise. Course messages from event_1's switch
-# (CourseEventMessage).
-COMBO_NAMES = {
-    1: 'fly_eaten',               # by fly kind
-    7: 'conveyor_second',         # COURSE_EVENT_CONVEYOR_SECOND (city3/4)
-    9: 'ice_conveyor_second',     # COURSE_EVENT_CONVEYOR_SECOND (ice3)
-    10: 'tube_ride_second',       # COURSE_EVENT_TUBE_RIDE_SECOND
-    11: 'frog_teleporter',        # the teleporters' events
-    15: 'salamander_second',      # COURSE_EVENT_SALAMANDER_SECOND
-    16: 'snake_escape',           # snake_events, by stick-wiggle stage
-    32: 'dino_bird_ride',         # COURSE_EVENT_DINO_BIRD_RIDE
-    33: 'flying_whale_second',    # COURSE_EVENT_FLYING_WHALE_SECOND
-    41: 'swim_second',            # COURSE_EVENT_SWIM_SECOND
-    43: 'wall_splat',             # COURSE_EVENT_WALL_SPLAT
-    46: 'mystery_space',          # the Mystery Spaces' events
-    47: 'shot_lost',              # COURSE_EVENT_SHOT_LOST
-}
+# A score helper (ScoreComboEvent(e, ...) + number popup + AddToScore) is
+# `score_<event>` for the ComboScoreEvent enumerators (ComboScoreTable.h),
+# `score_combo_<n>` for the other entries.
 LIBRARY_SEED = 'city1'
 
 
@@ -1554,13 +1539,14 @@ def function_key(text):
 
 def rule_name(text):
     """The name a function's body alone gives it, or None."""
-    m = re.search(r'\bScoreComboEvent\((\d+), (?:arg\d|\d+)\);', text)
+    m = re.search(r'\bScoreComboEvent\((\d+|COMBO_SCORE_\w+), (?:arg\d|\d+)\);', text)
+    if m:
+        e = m.group(1)
+        event = 'combo_' + e if e.isdigit() else e[len('COMBO_SCORE_'):].lower()
     if m and 'AddToScore(' in text and 'SpawnNumberPopup(' in text and text.count('\n') < 16:
-        n = int(m.group(1))
-        return 'score_%s' % COMBO_NAMES.get(n, 'combo_%d' % n)
+        return 'score_%s' % event
     if m and 'AddToScore(' in text and text.count('\n') < 8:
-        n = int(m.group(1))
-        return 'score_%s_without_popup' % COMBO_NAMES.get(n, 'combo_%d' % n)
+        return 'score_%s_without_popup' % event
     m = re.search(r'\bPlayMode\(\);\n(?:.*\n){0,2}?\s*(?:if \(arg0 < 15\) \{\n\s*)?SetGimmickSeenBits\((\d+), 1 << arg0\);', text)
     if m and int(m.group(1)) < len(GIMMICK_SEEN):
         return 'mark_%s_seen' % GIMMICK_SEEN[int(m.group(1))]

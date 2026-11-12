@@ -48,8 +48,10 @@ into C-like code:
   - `score_<event>` awards one `g_comboScoreTable` entry
     (`ScoreComboEvent`) with a number popup. The event is named where its
     call sites show it (`score_wall_splat` from event_1's
-    COURSE_EVENT_WALL_SPLAT case, `score_fly_eaten`, `score_snake_escape`,
-    ...; `COMBO_NAMES` in the tool), `score_combo_<n>` otherwise.
+    COURSE_EVENT_WALL_SPLAT case, `score_fly_eaten`, `score_wiggle_escape`,
+    ...; the `ComboScoreEvent` enum in include/game/ComboScoreTable.h,
+    which the dumps also print as ScoreComboEvent's first argument),
+    `score_combo_<n>` otherwise.
     `score_<event>_without_popup` adds the points with no popup.
   - Wrappers whose whole body is one `StartSceneViewDuel` call:
     `cut_to_duel_view` (the camera jumps to the new framing),
