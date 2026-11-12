@@ -119,6 +119,13 @@ adjusted it to the versions this game shipped with. Thanks to everyone who worke
 - **[encounter/dtk-template](https://github.com/encounter/dtk-template)** (encounter, Luke Street): the build system,
   `configure.py` and the scripts in `tools/` that came with it (`project.py`, `download_tool.py`, `decompctx.py`
   and others).
+- **[zlib 1.1.3](https://zlib.net/)** (Jean-loup Gailly and Mark Adler): the inflate code in `src/zlib` and its
+  headers in `include/zlib`, from the original 1.1.3 release, with its copyright notices kept. The game shipped
+  with this version of zlib.
+- **[Doom](https://github.com/id-Software/DOOM)** (id Software): the game's memory allocator is Doom's zone
+  allocator, so `src/doom/z_zone.c` uses the names and structure of Doom's `z_zone.c`.
+- **[Ken Perlin's reference noise](https://mrl.cs.nyu.edu/~perlin/doc/oscar.html)** (Ken Perlin): the game's noise
+  functions are Perlin's `noise1`, `noise2` and `noise3`, so `src/perlin/noise.c` follows his C code and names.
 
 References
 ----------
