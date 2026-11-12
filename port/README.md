@@ -22,6 +22,21 @@ Aurora, edit it there and regenerate `patches/aurora-web.patch` with
 `port/tools/run_web.js <dir> <page.html> <out.png> [seconds]` loads a page in
 headless Chromium (WebGPU on SwiftShader) and screenshots it.
 
+## Native build (experimental)
+
+The same sources also build as a 64-bit desktop program with Dawn and SDL3,
+from a checkout `web_setup.py` has filled in (it needs only the libraries):
+
+    cmake -G Ninja -S port -B port/build/native -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    ninja -C port/build/native
+    KERO_DISC=<GKREB2 image, or a folder of its files> port/build/native/kero
+
+Options are environment variables named after the page's: `KERO_ATTRACT=1`
+for `?attract=1`, `KERO_AUTOPRESS=A`, `KERO_CPU=1` to allow a software
+renderer. It runs on Linux so far: game memory is mapped at a fixed address
+below 2GB (`AURORA_MEM1_ADDRESS`), because the game still keeps pointers in
+32-bit integers.
+
 ## Ground rules
 
 - The matching build comes first. Every change to `src/` or `include/` must
