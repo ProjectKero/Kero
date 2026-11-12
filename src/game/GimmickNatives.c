@@ -47,7 +47,7 @@
 #include "game/BubbleGhost.h"
 #include "game/Frozo.h"
 #include "game/BubbleTower.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/Chomp.h"
 #include "game/Clod.h"
 #include "game/ElectricBall.h"
@@ -2179,25 +2179,25 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
  * stack[-2] (-1: all four) to stack[-1].
  */
 void OpSetTaskCone(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            if (owner->tasks[i] != NULL) {
+            if (GetParticleTask(owner, i) != NULL) {
                 switch (stack[-4]) {
                 case 0:
-                    owner->tasks[i]->cone = value;
+                    GetParticleTask(owner, i)->cone = value;
                     break;
                 }
             }
         }
-    } else if (owner->tasks[index] != NULL) {
+    } else if (GetParticleTask(owner, index) != NULL) {
         switch (stack[-4]) {
         case 0:
-            owner->tasks[index]->cone = value;
+            GetParticleTask(owner, index)->cone = value;
             break;
         }
     }
@@ -2515,18 +2515,18 @@ void OpReleasePoolNodeFromScene(KeroFiber *unused, s32 *stack) {
  * stack[-1].
  */
 void OpSetTaskKind(KeroFiber *dest, s32 *stack) {
-    TaskOwner *owner = (TaskOwner *) stack[-3];
+    Actor *owner = (Actor *) stack[-3];
     s32 index = stack[-2];
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
-            if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->header.kind = stack[-1];
+            if (GetParticleTask(owner, i) != NULL) {
+                GetParticleTask(owner, i)->header.kind = stack[-1];
             }
         }
-    } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->header.kind = stack[-1];
+    } else if (GetParticleTask(owner, index) != NULL) {
+        GetParticleTask(owner, index)->header.kind = stack[-1];
     }
 }
 
@@ -2890,12 +2890,12 @@ void OpResumeCloud(KeroFiber *unused, s32 *stack) {
  * @note Address: 0x8002BA74
  * @note Size: 0x58
  *
- * Spawns an enlarged, flickering copy of actor stack[-3] with stack[-2]'s
- * shapeIndex and textures from the render slots in resource stack[-1], past
- * its 4-byte header (SpawnScaledActorCopy); the result is the copy.
+ * Spawns the electricity around thundercloud stack[-3] (SpawnCloudElectricity): the
+ * shape of stack[-2], with textures from the render slots in resource
+ * stack[-1], past its 4-byte header; the result is its actor.
  */
-void OpSpawnScaledActorCopy(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnScaledActorCopy((Actor *) stack[-3], (Actor *) stack[-2], GetKeroResourceBody(dest->vm, stack[-1]));
+void OpSpawnCloudElectricity(KeroFiber *dest, s32 *stack) {
+    dest->result = (s32) SpawnCloudElectricity((Actor *) stack[-3], (Actor *) stack[-2], GetKeroResourceBody(dest->vm, stack[-1]));
 }
 
 /**
@@ -4011,7 +4011,7 @@ void OpApplyActorInitValue35(KeroFiber *unused, s32 *stack) {
  * @note Address: 0x8002A730
  * @note Size: 0x30
  *
- * Puts actor stack[-2]'s motion state in status 3 with limit stack[-1] and
+ * Puts actor stack[-2]'s motion state in FOLLOW_STATUS_TIMER_THEN_WAIT with limit stack[-1] and
  * no hooks (StartFollowLimitTimer).
  */
 void OpStartFollowLimitTimer(KeroFiber *dest, s32 *stack) {

@@ -10,7 +10,7 @@
 #include "game/EasingAndBasis.h"
 #include "game/GameState.h"
 #include "game/ModelExtraData.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/Scene.h"
 #include "game/FrogMovement.h"
 #include "game/KeroVM.h"

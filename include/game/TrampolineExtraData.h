@@ -7,11 +7,13 @@
 
 struct Actor;
 
-/* TrampolineExtraData.state */
-#define SPIDERWEB_IDLE 0
-#define SPIDERWEB_PRESSING 1 /* the holder is sinking into the web */
-#define SPIDERWEB_REBOUND 2  /* the web springs back, launching the holder */
-#define SPIDERWEB_DONE 3
+/* TrampolineExtraData.state of a spiderweb trampoline (Trampoline.c) */
+typedef enum SpiderwebState {
+    SPIDERWEB_IDLE = 0,
+    SPIDERWEB_PRESSING = 1, /* the holder is sinking into the web */
+    SPIDERWEB_REBOUND = 2,  /* the web springs back, launching the holder */
+    SPIDERWEB_DONE = 3
+} SpiderwebState;
 
 /* The message a spiderweb trampoline passes its event script (StartKeroEvent's last argument). */
 typedef enum SpiderwebEvent {
@@ -22,11 +24,13 @@ typedef enum SpiderwebEvent {
 } SpiderwebEvent;
 
 /* TrampolineExtraData.state of a scripted web (ACTOR_CODE_TARGET_WEB, TickTargetWeb); Trampoline.c's webs use SPIDERWEB_* above. */
-#define TARGET_WEB_STATE_IDLE 0
-#define TARGET_WEB_STATE_WAIT_LANDING 1 /* a frog is held; waits for it to land on a spoke */
-#define TARGET_WEB_STATE_PRESS 2        /* presses the spoke down along a cosine for 0.8 seconds, then runs TARGET_WEB_EVENT_PRESSED */
-#define TARGET_WEB_STATE_LAUNCH 3       /* TickTargetWebLaunch */
-#define TARGET_WEB_STATE_RESET 4        /* puts the web back to rest (also the state after Init) */
+typedef enum TargetWebState {
+    TARGET_WEB_STATE_IDLE = 0,
+    TARGET_WEB_STATE_WAIT_LANDING = 1, /* a frog is held; waits for it to land on a spoke */
+    TARGET_WEB_STATE_PRESS = 2,        /* presses the spoke down along a cosine for 0.8 seconds, then runs TARGET_WEB_EVENT_PRESSED */
+    TARGET_WEB_STATE_LAUNCH = 3,       /* TickTargetWebLaunch */
+    TARGET_WEB_STATE_RESET = 4         /* puts the web back to rest (also the state after Init) */
+} TargetWebState;
 
 /* The message a target web passes its event script (StartKeroEvent's last
  * argument). The catch messages are the TARGET_WEB_HIT_* side bits. */
@@ -62,7 +66,7 @@ typedef struct TrampolineExtraData {
     f32 launchPower;      /* 0x44 */
     Vec holderPos;        /* 0x48: where the holder was when it landed */
     u16 spoke;            /* 0x54: the ring point the holder sank into */
-    u16 state;            /* 0x56: SPIDERWEB_* or SPIDER_WEB_STATE_* */
+    u16 state;            /* 0x56: a SpiderwebState or, for a scripted web, a TargetWebState */
 } TrampolineExtraData;
 
 #endif

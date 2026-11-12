@@ -14,18 +14,9 @@
 #include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/AnimBlendState.h"
+#include "game/BlizzardMonsterExtraData.h"
 #include "game/ShapeRecord.h"
 #include "game/RenderPipelineState.h"
-
-/* The extraData of a blended render-slot node: three child nodes, each
- * drawing a blend between two shapes. */
-typedef struct AnimBlendChildSlots {
-    u8 pad00[0x90];
-    struct {
-        Actor *node;
-        u8 pad04[0xC];
-    } children[3]; /* +0x90 */
-} AnimBlendChildSlots;
 
 static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedMtx44 *modelView) {
     view->modelMtx = *model;
@@ -36,8 +27,8 @@ static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedM
  * @note Address: 0x8005731C
  * @note Size: 0xBD4
  *
- * Draws a blended render-slot node: `node->extraData` holds three child
- * nodes, each blending between two shapes. Builds each child's world
+ * Draws a Blizzard Monster: the copies of its three parts (the face and the
+ * two funnel layers), each blending between two shapes. Builds each child's world
  * matrix (re-parented through `parentMtx` when given) and its
  * model-view matrix, classifies `node`'s box against the view's clip
  * planes, and unless it is culled draws the three children with
@@ -49,10 +40,10 @@ static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedM
  * box centre.
  */
 s32 BuildAndFlushActorChildren(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx) {
-    AnimBlendChildSlots *slots = node->extraData;
-    Actor *child1 = slots->children[0].node;
-    Actor *child2 = slots->children[1].node;
-    Actor *child3 = slots->children[2].node;
+    BlizzardMonsterExtraData *monster = node->extraData;
+    Actor *child1 = monster->body.face.copy;
+    Actor *child2 = monster->body.funnelB.copy;
+    Actor *child3 = monster->body.funnelA.copy;
     AnimBlendState *blend1 = child1->extraData;
     AnimBlendState *blend2 = child2->extraData;
     AnimBlendState *blend3 = child3->extraData;

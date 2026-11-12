@@ -16,7 +16,7 @@
 #include "game/Mtx44.h"
 #include "game/RenderPipeline.h"
 #include "game/NumberPopup.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/CourseMesh.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/RenderPipelineState.h"
@@ -39,7 +39,7 @@
 #include "game/ShapeTable.h"
 #include "game/ParticleTasks.h"
 #include "game/ModelKeyTable.h"
-#include "game/ActorMarkerQueue.h"
+#include "game/ActorShadowQueue.h"
 #include "game/TexBindingCache.h"
 #include "game/MathConstants.h"
 #include <dolphin/gx/GXGeometry.h>
@@ -49,7 +49,7 @@
 #include "game/SceneLight.h"
 #include "musyx/musyx.h"
 
-/* Queues a type-5 node on the manager's deferred list. */
+/* Queues an ACTOR_TYPE_PARTICLE node on the manager's deferred list. */
 static inline void DeferNode(Scene *mgr, Actor *node) {
     if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
         node->listNext = mgr->deferredNodes;
@@ -57,20 +57,20 @@ static inline void DeferNode(Scene *mgr, Actor *node) {
     }
 }
 
-/* Draws a type-3/12 shape node: type-12 nodes of a few subtypes draw as
+/* Draws an ACTOR_TYPE_SHAPE or ACTOR_TYPE_ANIM_BLEND node: ANIM_BLEND nodes of a few codes draw as
  * a flushed child batch or a billboard, the rest as a (blended) shape,
- * queueing a marker for flagged nodes that drew something. */
+ * queueing a shadow for flagged nodes that drew something. */
 static inline void DrawShapeTreeNode(Scene *mgr, Actor *node, s32 state) {
     s32 drawn;
 
-    if (state == 12) {
+    if (state == ACTOR_TYPE_ANIM_BLEND) {
         u8 kind = node->subtype;
 
-        if (kind == 0x1C) {
+        if (kind == ACTOR_CODE_BLIZZARD_MONSTER) {
             BuildAndFlushActorChildren(mgr->activeView, node, mgr->shapeTable, NULL);
             return;
         }
-        if ((kind == 0x1F || kind == 0x42) && node->drawKind == 9) {
+        if ((kind == ACTOR_CODE_BONUS_BUBBLE || kind == ACTOR_CODE_EVENT_BONUS_BUBBLE) && node->drawKind == DRAW_KIND_BONUS_BUBBLE) {
             DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
             return;
         }
@@ -81,8 +81,8 @@ static inline void DrawShapeTreeNode(Scene *mgr, Actor *node, s32 state) {
     } else {
         drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
     }
-    if (drawn > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
-        QueueActorMarkerNode(mgr->markerQueue, node);
+    if (drawn > 0 && (node->flags & ACTOR_FLAG_SHADOW)) {
+        QueueActorShadow(mgr->shadowQueue, node);
     }
 }
 
@@ -97,21 +97,6 @@ static void InitSceneView(SceneView *view);
  * below; its release counterpart (ClearTexBindingCache, game/TexBindingCache.c) only
  * clears its +4/+0xC fields back to 0, never frees the backing buffer
  * itself - a reset-in-place, not a teardown. */
-
-/* Allocates a `count*4+0x58`-byte object and stamps it with a fixed set
- * of small constant fields (+0/+1/+2 = 2/2/1, +4/+5/+6 = 4/2/3, +8 (s16)
- * = -1, +0xD/+0xE/+0xF = 0/0/1, +0x10/+0x11/+0x12 = 1/1/1, +0x40 = -1,
- * +0x44 = 0x30, +0x46 = 1, +0x47 = 0x85) plus a self-pointer at +0x48
- * and `count` itself at +0x54 - a per-slot descriptor/config block, not
- * a plain counted array. The `+8 == -1` field matches
- * ResetActorMarkerQueue's own ResetActorMarkerQueue, which
- * resets that same object's +8 back to -1 and +0x50 to 0, and frees an
- * IndexedElementArray (GetIndexedElement's struct family) held
- * at its own +0x4C if present - that array isn't allocated here (still
- * NULL from the initial memset until first use), matching
- * ResetActorMarkerQueue's job of being able to reset an
- * already-in-use slot back to this same freshly-allocated baseline.
- * Stored at g_scene+0x64 below. */
 
 /**
  * @note Address: 0x800AD8F8
@@ -129,12 +114,12 @@ static void InitSceneView(SceneView *view);
  *   +0x58   AllocSceneLightTable(0x40)        RemoveAllSceneLights
  *   +0x5C   AllocDepthSortedDrawList()               (none found)
  *   +0x60   AllocModelKeyTable(0x80)     ResetModelKeyTable
- *   +0x64   AllocActorMarkerQueue(0x40)       ResetActorMarkerQueue
+ *   +0x64   AllocActorShadowQueue(0x40)       ResetActorShadowQueue
  *
  * It also allocates the task manager, links the actor pool to the shape
  * table, installs the pool-node release hook and list head, makes the
- * scene's texture bindings and textures current, and sets up view 0 with
- * the default camera (InitSceneView) before copying it to views 1-3.
+ * scene's texture bindings and textures current, and sets up SCENE_SLOT_MAIN with
+ * the default camera (InitSceneView) before copying it to the other slots.
  */
 Scene *InitScene(void) {
     Scene *am = Z_Malloc(sizeof(*am));
@@ -150,7 +135,7 @@ Scene *InitScene(void) {
         am->drawStream = AllocDepthSortedDrawList();
         am->vm = AllocKeroVM(4);
         am->modelKeyTable = AllocModelKeyTable(0x80);
-        am->markerQueue = AllocActorMarkerQueue(0x40);
+        am->shadowQueue = AllocActorShadowQueue(0x40);
         AllocParticleTaskManager(0x50);
 
         am->skyDome = CreateSkyDome(6, 8, 128.0f, 128.0f, -16.0f, -32.0f, (PI_F / 4.0f));
@@ -162,13 +147,13 @@ Scene *InitScene(void) {
         SetTexBindingCacheBase(am->texBindingCache);
         SetTexObjCache(am->texObjCache);
 
-        memset(&am->views[0], 0, sizeof(am->views[0]));
-        am->activeView = &am->views[0];
+        memset(&am->views[SCENE_SLOT_MAIN], 0, sizeof(am->views[SCENE_SLOT_MAIN]));
+        am->activeView = &am->views[SCENE_SLOT_MAIN];
         InitSceneView(am->activeView);
 
-        memcpy(&am->views[1], &am->views[0], sizeof(am->views[1]));
-        memcpy(&am->views[2], &am->views[0], sizeof(am->views[2]));
-        memcpy(&am->views[3], &am->views[0], sizeof(am->views[3]));
+        memcpy(&am->views[SCENE_SLOT_PLANET], &am->views[SCENE_SLOT_MAIN], sizeof(am->views[SCENE_SLOT_PLANET]));
+        memcpy(&am->views[SCENE_SLOT_CHASE], &am->views[SCENE_SLOT_MAIN], sizeof(am->views[SCENE_SLOT_CHASE]));
+        memcpy(&am->views[SCENE_SLOT_CATALOG], &am->views[SCENE_SLOT_MAIN], sizeof(am->views[SCENE_SLOT_CATALOG]));
     }
 
     return am;
@@ -181,8 +166,8 @@ Scene *InitScene(void) {
  * Returns `scene` to a clean baseline; every top-level game state's exit
  * routine calls it on g_scene. Frees the queued spawn lists' resources,
  * empties every owned table (actor pool, texture bindings, shapes,
- * textures, spawn records, event records, render-slot lookup, marker
- * queue), frees the level's shape and texture blobs, and resets view 0
+ * textures, spawn records, event records, render-slot lookup, shadow
+ * queue), frees the level's shape and texture blobs, and resets SCENE_SLOT_MAIN
  * to the default camera (InitSceneView) as the active view.
  */
 void ResetScene(Scene *scene) {
@@ -207,7 +192,7 @@ void ResetScene(Scene *scene) {
         RemoveAllSceneLights(base->lights);
         ResetKeroVM(base->vm);
         ResetModelKeyTable(base->modelKeyTable);
-        ResetActorMarkerQueue(base->markerQueue);
+        ResetActorShadowQueue(base->shadowQueue);
         ResetParticleTaskManager();
 
         if (base->skyDome != NULL) {
@@ -218,11 +203,11 @@ void ResetScene(Scene *scene) {
         FREE_IF_USED(base->shapeBlob);
         FREE_IF_USED(base->texCacheBlob);
 
-        *((u8 *) &base->views[0] + 0x2F0) = 0;
-        *((u8 *) &base->views[1] + 0x2F0) = 0;
-        *((u8 *) &base->views[2] + 0x2F0) = 0;
-        *((u8 *) &base->views[3] + 0x2F0) = 0;
-        base->activeView = &base->views[0];
+        base->views[SCENE_SLOT_MAIN].status = SCENE_VIEW_IDLE;
+        base->views[SCENE_SLOT_PLANET].status = SCENE_VIEW_IDLE;
+        base->views[SCENE_SLOT_CHASE].status = SCENE_VIEW_IDLE;
+        base->views[SCENE_SLOT_CATALOG].status = SCENE_VIEW_IDLE;
+        base->activeView = &base->views[SCENE_SLOT_MAIN];
         base->unusedOption8B = 0;
         base->focusNode = NULL;
 
@@ -472,7 +457,7 @@ void DrawSceneFrame(Scene *scene) {
     SubmitSceneLights(scene->lights, scene->activeView);
     scene->activeView->drawStream = scene->drawStream;
     ClearDepthSortedDrawList(scene->drawStream);
-    ClearActorMarkerQueue(scene->markerQueue);
+    ClearActorShadowQueue(scene->shadowQueue);
     scene->deferredNodes = NULL;
     SetRenderOption(RENDER_OPTION_UNUSED_8B, scene->unusedOption8B);
     if (scene->skyDome != NULL) {
@@ -501,7 +486,7 @@ void DrawSceneFrame(Scene *scene) {
         } while (node != NULL);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
     }
-    FlushActorMarkerQueue(scene->markerQueue);
+    FlushActorShadowQueue(scene->shadowQueue);
     DrawDepthSortedDrawList(scene->activeView, scene->drawStream);
     node = scene->spawnQueueBHead;
     if (node != NULL) {
@@ -526,7 +511,7 @@ void DrawSceneFrame(Scene *scene) {
  *
  * Draws the scene as reflected in `plane`: loads the projection, rebuilds
  * the view matrix with the reflection applied and flips the winding, draws
- * the node tree, both sprite lists, the marker queue, the draw stream and
+ * the node tree, both sprite lists, the shadow queue, the draw stream and
  * the deferred nodes, then restores the view's camera.
  */
 void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
@@ -544,7 +529,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     SetWindingFlipped(1);
     scene->activeView->drawStream = scene->drawStream;
     ClearDepthSortedDrawList(scene->drawStream);
-    ClearActorMarkerQueue(scene->markerQueue);
+    ClearActorShadowQueue(scene->shadowQueue);
     scene->deferredNodes = NULL;
     SetRenderOption(RENDER_OPTION_UNUSED_8B, scene->unusedOption8B);
     if (scene->skyDome != NULL) {
@@ -573,7 +558,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
         } while (node != NULL);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
     }
-    FlushActorMarkerQueue(scene->markerQueue);
+    FlushActorShadowQueue(scene->shadowQueue);
     DrawDepthSortedDrawList(scene->activeView, scene->drawStream);
     node = scene->spawnQueueBHead;
     if (node != NULL) {
@@ -651,8 +636,8 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                 if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
                     if (DrawActorModel(mgr->activeView, node,
                                     node->subtype == ACTOR_CODE_SLIMY || node->subtype == ACTOR_CODE_0E || node->subtype == ACTOR_CODE_SHAPE_EFFECT) > 0 &&
-                        (node->flags & ACTOR_FLAG_MARKER)) {
-                        QueueActorMarkerNode(mgr->markerQueue, node);
+                        (node->flags & ACTOR_FLAG_SHADOW)) {
+                        QueueActorShadow(mgr->shadowQueue, node);
                     }
                 }
                 if (node->child != NULL) {
@@ -739,16 +724,16 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
 
         if (!(flags & ACTOR_FLAG_HIDDEN_TREE)) {
             switch (state = node->type) {
-            case 3:
-            case 12:
-                if (state == 12) {
+            case ACTOR_TYPE_SHAPE:
+            case ACTOR_TYPE_ANIM_BLEND:
+                if (state == ACTOR_TYPE_ANIM_BLEND) {
                     u8 kind = node->subtype;
 
-                    if (kind == 0x1C) {
+                    if (kind == ACTOR_CODE_BLIZZARD_MONSTER) {
                         BuildAndFlushActorChildren(mgr->activeView, node, mgr->shapeTable, NULL);
                         break;
                     }
-                    if (kind == 0x1F && node->drawKind == 9) {
+                    if (kind == ACTOR_CODE_BONUS_BUBBLE && node->drawKind == DRAW_KIND_BONUS_BUBBLE) {
                         DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
                         break;
                     }
@@ -761,20 +746,20 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
                     } else {
                         drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
                     }
-                    if (drawn > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
-                        QueueActorMarkerNode(mgr->markerQueue, node);
+                    if (drawn > 0 && (node->flags & ACTOR_FLAG_SHADOW)) {
+                        QueueActorShadow(mgr->shadowQueue, node);
                     }
                 }
                 break;
-            case 4:
-                if (DrawActorModel(mgr->activeView, node, node->subtype == MODEL_MODE_PROP) > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
-                    QueueActorMarkerNode(mgr->markerQueue, node);
+            case ACTOR_TYPE_MODEL:
+                if (DrawActorModel(mgr->activeView, node, node->subtype == MODEL_MODE_PROP) > 0 && (node->flags & ACTOR_FLAG_SHADOW)) {
+                    QueueActorShadow(mgr->shadowQueue, node);
                 }
                 break;
-            case 5:
+            case ACTOR_TYPE_PARTICLE:
                 DrawParticleNode(mgr->activeView, node, 0);
                 break;
-            case 10:
+            case ACTOR_TYPE_CALLBACK_DRAW:
                 QueueCallbackNodeDraw(mgr->activeView, node);
                 break;
             }

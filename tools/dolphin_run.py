@@ -10,7 +10,7 @@ usage: python tools/dolphin_run.py --dol PATH --tag NAME
 
 --dol      the main.dol of an extracted disc to boot (never the loose ELF:
            without the apploader no file lookup works). The retail disc is
-           orig/GKREB2/sys/main.dol; ours come from tools/trap_dol.py --disc.
+           orig/GKREB2/sys/main.dol; ours come from tools/build_test.py.
 --script   a tools/make_dtm.py script (buttons and analog sticks); compiled
            to a movie named after --tag. The movie's game ID must be what
            Dolphin reports for the disc (GKREB2 for an extracted folder).
@@ -29,7 +29,7 @@ usage: python tools/dolphin_run.py --dol PATH --tag NAME
 --no-frames  skip frame dumping and render with the Null backend (log-only runs,
            e.g. counting invalid memory accesses); the run lasts --seconds.
 
-Output goes to build_nm/dolphin/NAME/: Dump/Frames (the kept frames),
+Output goes to build/dolphin/NAME/: Dump/Frames (the kept frames),
 Logs/dolphin.log (OSReport and warnings), movie.dtm. The summary printed at
 the end says how the run ended and quotes the first exception, if any.
 """
@@ -45,7 +45,7 @@ sys.path.insert(0, 'tools')
 import make_dtm
 
 DOLPHIN = r'C:\Users\user\Downloads\Dolphin-x64\Dolphin.exe'
-ROOT = os.path.join('build_nm', 'dolphin')
+ROOT = os.path.join('build', 'dolphin')
 FRAME = re.compile(r'framedump_(\d+)\.png$')
 
 LOGGER = '''[Options]

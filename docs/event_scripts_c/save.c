@@ -4,7 +4,7 @@
   00000  0x002a  OpNop
 */
 
-sub_00001(arg0) {
+wait_for_message_and_confirm(arg0) {  // 00001
     var local_2;
     while (!IsScreenMessageFinished()) {
         Wait(1);
@@ -39,9 +39,9 @@ event_0(arg0, arg1) {
     if (TestEventFlag(20)) {
         ClearEventFlag(20);
         PlayStreamTrackAndShowLocalizedMessage(23, 1, 2, 3, 4, 3);
-        sub_00001(90);
+        wait_for_message_and_confirm(90);
         PlayStreamTrackAndShowLocalizedMessage(25, 5, 6, 7, 8, 9);
-        sub_00001(90);
+        wait_for_message_and_confirm(90);
     } else if (TestEventFlag(21)) {
         sub_002CF();
         end_event();
@@ -64,14 +64,14 @@ event_0(arg0, arg1) {
             PlayStreamTrackAndShowLocalizedMessage(26, 19, 20, 21, 22, 23);
             break;
         }
-        sub_00001(90);
+        wait_for_message_and_confirm(90);
 L00162:
         if (Random() & 1) {
             PlayStreamTrackAndShowLocalizedMessage(24, 24, 25, 26, 27, 28);
         } else {
             PlayStreamTrackAndShowLocalizedMessage(25, 5, 29, 30, 8, 9);
         }
-        sub_00001(90);
+        wait_for_message_and_confirm(90);
     }
     g[0] = 1;
     do {
@@ -94,7 +94,7 @@ L00162:
             } else {
                 PlayStreamTrackAndShowLocalizedMessage(32, 36, 37, 38, 39, 40);
             }
-            sub_00001(90);
+            wait_for_message_and_confirm(90);
         }
     } else {
         if (Random() & 1) {
@@ -102,14 +102,14 @@ L00162:
         } else {
             PlayStreamTrackAndShowLocalizedMessage(30, 46, 47, 48, 49, 50);
         }
-        sub_00001(90);
+        wait_for_message_and_confirm(90);
     }
     if (Random() & 1) {
         PlayStreamTrackAndShowLocalizedMessage(33, 51, 52, 53, 54, 55);
     } else {
         PlayStreamTrackAndShowLocalizedMessage(34, 56, 57, 58, 59, 60);
     }
-    sub_00001(90);
+    wait_for_message_and_confirm(90);
     g[0] = 3;
     do {
         Wait(1);
@@ -119,7 +119,7 @@ L00162:
     } else {
         PlayStreamTrackAndShowLocalizedMessage(0, 66, 67, 68, 69, 70);
     }
-    sub_00001(90);
+    wait_for_message_and_confirm(90);
     g[0] = 5;
     end;
 }
@@ -128,10 +128,10 @@ event_1(arg0, arg1) {
     g[0] = 0;
     ClearEventFlag(21);
     PlayStreamTrackAndShowLocalizedMessage(66, 71, 72, 73, 74, 75);
-    sub_00001(90);
+    wait_for_message_and_confirm(90);
 L002F6:
     PlayStreamTrackAndShowLocalizedMessage(67, 76, 77, 78, 79, 80);
-    sub_00001(90);
+    wait_for_message_and_confirm(90);
     g[0] = 1;
     do {
         Wait(1);
@@ -149,11 +149,11 @@ L002F6:
         }
         if (g_aimDistance == 1) {
             PlayStreamTrackAndShowLocalizedMessage(0, 81, 82, 83, 84, 85);
-            sub_00001(90);
+            wait_for_message_and_confirm(90);
         }
     } else {
         PlayStreamTrackAndShowLocalizedMessage(0, 86, 87, 88, 89, 90);
-        sub_00001(90);
+        wait_for_message_and_confirm(90);
     }
     g_aimDistance = 1;
     g[0] = 5;
@@ -165,10 +165,10 @@ event_2(arg0, arg1) {
     g[0] = 0;
     ClearEventFlag(22);
     PlayStreamTrackAndShowLocalizedMessage(70, 91, 92, 93, 94, 95);
-    sub_00001(120);
+    wait_for_message_and_confirm(120);
 L003BA:
     PlayStreamTrackAndShowLocalizedMessage(71, 96, 97, 98, 99, 100);
-    sub_00001(90);
+    wait_for_message_and_confirm(90);
     g[0] = 1;
     do {
         Wait(1);
@@ -186,11 +186,11 @@ L003BA:
         }
         if (g_aimDistance == 1) {
             PlayStreamTrackAndShowLocalizedMessage(0, 101, 102, 103, 104, 105);
-            sub_00001(90);
+            wait_for_message_and_confirm(90);
         }
     } else {
         PlayStreamTrackAndShowLocalizedMessage(0, 106, 107, 108, 109, 110);
-        sub_00001(90);
+        wait_for_message_and_confirm(90);
     }
     g_aimDistance = 1;
     g[0] = 5;
@@ -214,14 +214,14 @@ event_3(arg0, arg1) {
         PlayStreamTrackAndShowLocalizedMessage(26, 19, 20, 111, 22, 23);
         break;
     }
-    sub_00001(90);
+    wait_for_message_and_confirm(90);
 L004CD:
     if (Random() & 1) {
         PlayStreamTrackAndShowLocalizedMessage(24, 24, 25, 26, 27, 28);
     } else {
         PlayStreamTrackAndShowLocalizedMessage(25, 5, 29, 30, 8, 9);
     }
-    sub_00001(90);
+    wait_for_message_and_confirm(90);
     g[0] = 1;
     do {
         Wait(1);
@@ -239,14 +239,14 @@ L004CD:
         }
         if (g_aimDistance == 1) {
             PlayStreamTrackAndShowLocalizedMessage(39, 112, 113, 112, 112, 112);
-            sub_00001(90);
+            wait_for_message_and_confirm(90);
         }
     } else {
         PlayStreamTrackAndShowLocalizedMessage(40, 114, 115, 116, 117, 116);
-        sub_00001(90);
+        wait_for_message_and_confirm(90);
     }
     PlayStreamTrackAndShowLocalizedMessage(35, 118, 62, 63, 64, 65);
-    sub_00001(90);
+    wait_for_message_and_confirm(90);
     g_aimDistance = 1;
     g[0] = 5;
     end_event();

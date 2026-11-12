@@ -114,7 +114,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
 
     FindNearestNodeAndStoreResult(g_scene->courseMesh, &actor->pos, &groundY);
     actor->pos.y = groundY;
-    actor->drawKindByte = 0;
+    actor->drawKindByte = DRAW_KIND_DEFAULT;
     actor->scale.z = 1.0f;
     actor->scale.y = 1.0f;
     actor->scale.x = 1.0f;

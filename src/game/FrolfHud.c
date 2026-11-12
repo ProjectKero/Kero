@@ -1002,17 +1002,17 @@ u32 g_playerRingColors[8] = {
 /* One ring of DrawPlayerColorRings: `rect` (whose texture coordinates the
  * caller has set) grows with `phase` around (55, centreY) and fades out over
  * the last quarter. */
-static inline void DrawColorRing(FloatUvRect *rect, u32 *packed, f32 phase, f32 centreY, f32 depth) {
+static inline void DrawColorRing(FloatUvRect *rect, PackedColor *color, f32 phase, f32 centreY, f32 depth) {
     if (phase < 0.75f) {
-        ((u8 *) packed)[KERO_COLOR_BYTE(3)] = 0xFF;
+        ((u8 *) &color->packed)[KERO_COLOR_BYTE(3)] = 0xFF;
     } else {
-        ((u8 *) packed)[KERO_COLOR_BYTE(3)] = (255.0f * (4.0f * (1.0f - phase)));
+        ((u8 *) &color->packed)[KERO_COLOR_BYTE(3)] = (255.0f * (4.0f * (1.0f - phase)));
     }
     rect->x0 = 55.0f - 48.0f * phase;
     rect->y0 = centreY - 48.0f * phase;
     rect->x1 = 55.0f + 48.0f * phase;
     rect->y1 = centreY + 48.0f * phase;
-    DrawColoredFloatUvRectQuad(rect, *packed, depth);
+    DrawColoredFloatUvRectQuad(rect, color->packed, depth);
 }
 
 /* Texture stage 0 takes the texture's color and alpha as they are. */
@@ -1916,12 +1916,13 @@ static void DrawBlinkingHudIcon(LevelData *level) {
  * are set once.
  */
 void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
-    u32 packed = g_playerRingColors[slot];
+    PackedColor color;
     f32 phaseTime;
     f32 centreY;
     f32 phase;
     FloatUvRect rect;
 
+    color.packed = g_playerRingColors[slot];
     if (slot == 0) {
         u32 from;
         u32 to;
@@ -1941,7 +1942,7 @@ void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fad
         to = g_playerRingColors[1 + index];
         a = (u8 *) &from;
         b = (u8 *) &to;
-        out = (u8 *) &packed;
+        out = (u8 *) &color.packed;
         out[KERO_COLOR_BYTE(0)] = (frac * b[KERO_COLOR_BYTE(0)] + (1.0f - frac) * a[KERO_COLOR_BYTE(0)]);
         out[KERO_COLOR_BYTE(1)] = (frac * b[KERO_COLOR_BYTE(1)] + (1.0f - frac) * a[KERO_COLOR_BYTE(1)]);
         out[KERO_COLOR_BYTE(2)] = (frac * b[KERO_COLOR_BYTE(2)] + (1.0f - frac) * a[KERO_COLOR_BYTE(2)]);
@@ -1970,17 +1971,17 @@ void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fad
     rect.uv.v0 = g_ringUvRows[1][1];
     rect.uv.u1 = g_ringUvRows[2][2];
     rect.uv.v1 = g_ringUvRows[2][3];
-    DrawColorRing(&rect, &packed, phase, centreY, depth);
+    DrawColorRing(&rect, &color, phase, centreY, depth);
     phaseTime += 1.0f;
     if (phaseTime >= 3.0f) {
         phaseTime -= 3.0f;
     }
     phase = phaseTime / 3.0f;
-    DrawColorRing(&rect, &packed, phase, centreY, depth);
+    DrawColorRing(&rect, &color, phase, centreY, depth);
     phaseTime += 1.0f;
     if (phaseTime >= 3.0f) {
         phaseTime -= 3.0f;
     }
     phase = phaseTime / 3.0f;
-    DrawColorRing(&rect, &packed, phase, centreY, depth);
+    DrawColorRing(&rect, &color, phase, centreY, depth);
 }

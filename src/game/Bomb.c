@@ -7,7 +7,6 @@
 #include "game/KeroVM.h"
 #include "game/Actor.h"
 #include "game/BombExtraData.h"
-#include "game/CarryExtraData.h"
 #include "game/EasingAndBasis.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
@@ -270,17 +269,17 @@ void StartBombGrab(Actor *ctx, Actor *source) {
  * it: allowed by the level flags, a kind-6 carriable, within 9.0f
  * squared of the actor, and the actor ready (flag 2). */
 static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *extra) {
-    CarriedExtraData *playerExtra;
+    ModelExtraData *playerExtra;
 
     if (player != NULL) {
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return FALSE;
         }
         playerExtra = player->extraData;
-        if (playerExtra->flags & CARRIED_FLAG_NO_PICKUP) {
+        if (playerExtra->flags & MODEL_REWOUND) {
             return FALSE;
         }
-        if (playerExtra->kind == 6 && SquareDistVec(&actor->pos, &player->pos) < 9.0f && (extra->flags & BOMB_FLAG_CAN_GRAB)) {
+        if (playerExtra->pose == MOVEMENT_POSE_RESTING && SquareDistVec(&actor->pos, &player->pos) < 9.0f && (extra->flags & BOMB_FLAG_CAN_GRAB)) {
             return TRUE;
         }
     }

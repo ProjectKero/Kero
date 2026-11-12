@@ -13,7 +13,7 @@
 #include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 #include "game/Vec3Math.h"
-#include "game/MarkerVertex.h"
+#include "game/ProjectedDecal.h"
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXVert.h>
@@ -50,9 +50,9 @@ static inline void SendDecalVertex(ClipVertex *v, CourseMeshDecal *decal, f32 uv
  *
  * If that produced any faces: sets up the render state (identity channel
  * matrix, the trail texture's cache slot tinted with `packed`, vertex format
- * 7) and streams the faces as DrawActorMarkerGeometry does: each record is
+ * 7) and streams the faces as DrawActorShadow does: each record is
  * a vertex count (3 or 4; anything else is skipped) and that many
- * ClipVertex records, sent with SendMarkerVertex centred on `landing` with
+ * ClipVertex records, sent with SendProjectedDecalVertex centred on `landing` with
  * `right`/`up` as the texture axes. Finishes with
  * SetRenderOption(RENDER_OPTION_DEPTH_BIAS, 0).
  */
@@ -116,10 +116,10 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
             kind = *cursor++;
             switch (kind) {
             case 3:
-                cursor = (s32 *) SendMarkerFace((ClipVertex *) cursor, GX_TRIANGLES, 3, landing, &right, &up, step);
+                cursor = (s32 *) SendProjectedDecalFace((ClipVertex *) cursor, GX_TRIANGLES, 3, landing, &right, &up, step);
                 break;
             case 4:
-                cursor = (s32 *) SendMarkerFace((ClipVertex *) cursor, GX_QUADS, 4, landing, &right, &up, step);
+                cursor = (s32 *) SendProjectedDecalFace((ClipVertex *) cursor, GX_QUADS, 4, landing, &right, &up, step);
                 break;
             }
         }

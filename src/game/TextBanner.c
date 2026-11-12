@@ -35539,7 +35539,7 @@ void DrawTextBanner(TextBanner *banner, TextureCacheEntry *texture, UvRect *uvRe
 
     EvaluateTextBannerCorners(banner, corners[0]);
 
-    BindTexture(((s32 *) texture)[2]);
+    BindTexture(texture->boundIndex);
     SetPosTexVtxFormat();
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);

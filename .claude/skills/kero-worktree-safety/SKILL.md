@@ -74,8 +74,7 @@ worktree, say COPY explicitly, never "move."
 
 ## Process-kill safety
 
-This is the generic procedure for any long-running job (permuter
-specifics: `kero-permuter-workflow`). Before killing:
+This is the generic procedure for any long-running job. Before killing:
 1. Re-query live state fresh, in the same turn - never reuse a PID
    remembered from earlier in the conversation. A job may have been
    reseeded/relaunched since and gotten a new PID.

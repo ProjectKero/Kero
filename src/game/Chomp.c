@@ -10,7 +10,6 @@
 #include "game/PlainMtx44.h"
 #include "game/ActorAlloc.h"
 #include "game/CameraMatrices.h"
-#include "game/CarryExtraData.h"
 #include "game/ProjectileSweep.h"
 #include "game/FrogMovement.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -267,7 +266,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 if (SquareDistXZ(&actor->pos, &player->pos) <= g_chompGrabRadius * g_chompGrabRadius
                     && player->pos.y < 1.4f + (2.0f + extra->home.y)
-                    && !(((CarriedExtraData *) player->extraData)->flags & CARRIED_FLAG_NO_PICKUP)) {
+                    && !(((ModelExtraData *) player->extraData)->flags & MODEL_REWOUND)) {
                     s32 i;
 
                     extra->carried = player;
@@ -402,19 +401,19 @@ void TickChomp(Scene *scene, Actor *actor) {
  *
  * Gives `actor` an ANIMATION_KIND_CALLBACK animation node that calls
  * `callback` each frame, with a cleared callback block. `actor` draws with
- * draw kind 7 and borrows that block as its extra data. Returns the new
+ * DRAW_KIND_CLOUD_ELECTRICITY and borrows that block as its extra data. Returns the new
  * animation node.
  */
-Actor *AttachCallbackAnimation(Actor *actor, void *callback) {
+Actor *AttachCallbackAnimation(Actor *actor, AnimationCallbackFn callback) {
     Actor *obj = AllocActor(ACTOR_TYPE_ANIMATION, actor, -1);
     AnimationNodeState *sub = obj->extraData;
     AnimationCallback *extra = &sub->u.call;
 
     sub->kind = ANIMATION_KIND_CALLBACK;
-    memset(extra, 0, 0x48);
-    extra->callback = (AnimationCallbackFn) callback;
+    memset(extra, 0, sizeof(AnimationCallback));
+    extra->callback = callback;
 
-    actor->drawKindByte = 7;
+    actor->drawKindByte = DRAW_KIND_CLOUD_ELECTRICITY;
     actor->flags |= ACTOR_FLAG_EXTRA_BORROWED;
     actor->extraData = extra;
     return obj;

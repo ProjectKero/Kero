@@ -90,8 +90,9 @@ static inline void SetPopupScale(Actor *ctx, f32 scale) {
  * @note Address: 0x80052ED0
  * @note Size: 0x44
  *
- * Writes the actor's FadeSequenceExtraData kind (`kind`), state (0), timer
- * (`timer`) and the never-read `unused`. When kind == 1, additionally zeroes the actor's
+ * Writes the actor's FadeSequenceExtraData kind (`kind`), state
+ * (FADE_SEQUENCE_STATE_GROW), timer (`timer`) and the never-read `unused`.
+ * For NUMBER_POPUP_MODE_PULSE it additionally zeroes the actor's
  * scale and the extra data's phase and sets bit 0x10000000 in its flags. Sole caller:
  * OpSetNumberPopupMode.
  */
@@ -103,7 +104,7 @@ void SetNumberPopupMode(Actor *ctx, s32 kind, f32 timer, f32 unused) {
     extraData->unused = unused;
     extraData->state = FADE_SEQUENCE_STATE_GROW;
 
-    if (kind == 1) {
+    if (kind == NUMBER_POPUP_MODE_PULSE) {
         SetPopupScale(ctx, 0.0f);
         extraData->phase = 0.0f;
         ctx->flags |= ACTOR_FLAG_SCALED;
@@ -213,11 +214,10 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
  * @note Address: 0x800527D4
  * @note Size: 0x210
  *
- * Steps the sequence in `popup` (actor's extraData, kind 1) by `dt`. States 0
- * and 1 ease the actor's scale toward 1.2f (state 0) or
- * 0.8f (state 1) and swap to each other when the phase reaches
- * 0.3f; when the timer runs out they go to state 2 instead. State 2
- * counts the phase down, writing it into every entry's fade, and releases
+ * Steps the sequence in `popup` (actor's extraData) by `dt`.
+ * FADE_SEQUENCE_STATE_GROW and _SHRINK ease the actor's scale toward 1.2f
+ * (GROW) or 0.8f (SHRINK) and swap to each other when the phase reaches
+ * 0.3f; when the timer runs out they go to FADE instead. FADE counts the phase down, writing it into every entry's fade, and releases
  * the actor when it reaches 0.
  */
 void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *popup, f32 dt) {
@@ -283,7 +283,7 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *pop
  * @note Address: 0x80052798
  * @note Size: 0x3C
  *
- * The number popup's per-frame tick: when the popup's kind is 1, steps its
+ * The number popup's per-frame tick: in NUMBER_POPUP_MODE_PULSE, steps its
  * pulse (TickNumberPopupPulse) by the frame time. Always returns 0. Called
  * only through g_actorTypeCallbacks.
  */
@@ -292,7 +292,7 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
     f32 delta = scene->frameDt;
 
     switch (sub->kind) {
-    case 1:
+    case NUMBER_POPUP_MODE_PULSE:
         TickNumberPopupPulse(scene, actor, sub, delta);
         break;
     }

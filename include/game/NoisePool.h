@@ -2,9 +2,9 @@
 #define GAME_NOISEPOOL_H
 
 #include <dolphin/types.h>
-#include "game/ParticleHeader.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/ParticleHeader.h"
 #include "game/AlignedVec4.h"
 #include <dolphin/gx/GXStruct.h>
 
@@ -30,19 +30,7 @@ typedef struct NoiseParticle {
 #define POOL_MODE_CYCLE_COLOR 4 /* the pools' color cycle mode (low three bits) */
 
 typedef struct NoisePool {
-    union {
-        ParticleHeader header;
-        struct {
-            Actor *owner;          /* 0x00: its extents grow to hold every particle */
-            u32 texture;           /* 0x04: -1 until ResolveParticleTaskManagerTexture finds it */
-            u16 textureName;       /* 0x08 */
-            u16 vertexArray;       /* 0x0A: which texture-coordinate row the strip uses */
-            s16 state;             /* 0x0C: NOISE_POOL_BUILT once built */
-            s16 count;             /* 0x0E */
-            void *pad10[2];        /* 0x10: the task's tick and hook */
-            u16 flags;             /* 0x18: 0x180 once built */
-        };
-    };
+    ParticleHeader header; /* 0x00: kind is NOISE_POOL_BUILT once built; flags 0x180 once built */
     u8 pad1C[0x34 - 0x1C];
     s32 active;            /* 0x34: the particles only move while it is above 0 */
     s32 mode;              /* 0x38: 4 cycles the color */

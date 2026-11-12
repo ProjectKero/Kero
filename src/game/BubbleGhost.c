@@ -10,7 +10,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
 #include "game/BubbleGhost.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/ActorShape.h"
 #include "game/BubbleGhostExtraData.h"
 #include "game/BonusBubbleExtraData.h"
@@ -44,12 +44,11 @@
 #include "game/TimedEventLogSet.h"
 #include "game/MathConstants.h"
 #include "game/ModelAnim.h"
-#include "game/CarryExtraData.h"
 
 /* Whether the level's player can grab `actor`: allowed by the level flags, a
  * kind-6 carriable and within range on the ground plane. */
 static inline BOOL IsPlayerInGadgetRange(Actor *player, Actor *actor) {
-    CarriedExtraData *playerExtra;
+    ModelExtraData *playerExtra;
     f32 dx;
     f32 dz;
 
@@ -57,11 +56,11 @@ static inline BOOL IsPlayerInGadgetRange(Actor *player, Actor *actor) {
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return FALSE;
         }
-        playerExtra = (CarriedExtraData *) player->extraData;
-        if (playerExtra->flags & 0x80) {
+        playerExtra = (ModelExtraData *) player->extraData;
+        if (playerExtra->flags & MODEL_REWOUND) {
             return FALSE;
         }
-        if (playerExtra->kind == 6) {
+        if (playerExtra->pose == MOVEMENT_POSE_RESTING) {
             dx = player->pos.x;
             dz = player->pos.z;
             dx -= actor->pos.x;
@@ -231,7 +230,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     extra->tier = 0;
     SetBonusBubblePoints(extra->bubble, kBubbleGhostPointTable[extra->tier][0]);
     linkedExtra->u.frames.backLink = extra;
-    actor->drawKindByte = 1;
+    actor->drawKindByte = DRAW_KIND_BUBBLE_GHOST;
     bubble->flags |= ACTOR_FLAG_HIDDEN;
     extra->launchYaw = 0;
     extra->yawSpread = 0x168;
@@ -244,7 +243,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     SetFadeAnimationTarget(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
     SetFadeAnimationTarget(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
     bubbleExtra = bubble->extraData;
-    bubbleExtra->mode = BONUS_BUBBLE_MODE_UNUSED_2;
+    bubbleExtra->mode = BONUS_BUBBLE_MODE_FADED;
     bubbleExtra->ghostFade = &((AnimationNodeState *) extra->effectB->extraData)->u.fade.remaining;
     bubbleExtra->ghost = actor;
     extra->cooldown = (MTRandomSmall() % 5);

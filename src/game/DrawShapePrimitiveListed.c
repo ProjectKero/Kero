@@ -1,4 +1,5 @@
 #include "game/Actor.h"
+#include "game/AnimationNodeState.h"
 #include <dolphin/types.h>
 #include <stddef.h>
 #include "game/ColoredVertexUvArrays.h"
@@ -32,13 +33,14 @@ static inline void SetShapeVertexArrays(u8 *vertices, u8 stride) {
  * @note Size: 0x3D4
  *
  * DrawShapePrimitive without the reflection centering, for a node whose
- * extra data has a non-zero byte at +0x28: instead of binding the
- * primitive's texture it hands that extra data to SetDrawItemList (so the
- * extra data is a draw item list; the byte says it is set up). Draws the
+ * extra data is an AnimationCallback (AttachCallbackAnimation): once its
+ * `textureReady` is set, it draws with the block's `texture` list instead
+ * of binding the primitive's texture. Draws the
  * primitive's own vertices the same way, through the hook in `Actor.callback`.
  */
 void DrawShapePrimitiveListed(Actor *node, void *item) {
     ShapePrimitive *prim = item;
+    AnimationCallback *call = node->extraData;
     ActorDrawHook hook;
     s32 hasColor;
     s32 uvSetCount;
@@ -47,8 +49,8 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
     s32 uvOffset;
     u8 *vertices;
 
-    if (*((u8 *) node->extraData + 0x28) != 0) {
-        SetDrawItemList(node->extraData);
+    if (call->textureReady) {
+        SetDrawItemList(&call->texture);
     } else {
         BindTexture(prim->textureId);
     }

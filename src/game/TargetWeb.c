@@ -56,8 +56,8 @@ void InitTargetWeb(Actor *actor, f32 radius, f32 launchPower) {
  * everywhere else in this cluster), scales it by `sub->amplitude` and the
  * remaining half-window, and forwards it to the
  * same `SetSpiderwebSpokeDepth` ring press game/
- * TickTargetWeb's own state 2 uses. If the record has an attached
- * actor, blends its own position via `GetShapeVertexHeight` (same as state 2);
+ * TickTargetWeb's TARGET_WEB_STATE_PRESS uses. If the record has an attached
+ * actor, blends its own position via `GetShapeVertexHeight` (same as PRESS);
  * otherwise integrates `sub->0x24` and sets a flag bit on `actor` once it
  * crosses 0.5. Then, if there IS an attached actor and the scaled
  * launch value is positive: copies the attached actor's own extraData
@@ -164,9 +164,10 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
  * @note Address: 0x800530D8
  * @note Size: 0x238
  *
- * Per-frame update of a scripted web (ACTOR_CODE_TARGET_WEB): state 1 waits for the
- * landing, 2 presses the spoke down along a cosine for 0.8 s carrying the
- * frog with it, then runs TARGET_WEB_EVENT_PRESSED; 3 launches (TickTargetWebLaunch); 4 puts
+ * Per-frame update of a scripted web (ACTOR_CODE_TARGET_WEB):
+ * TARGET_WEB_STATE_WAIT_LANDING waits for the landing, PRESS presses the spoke
+ * down along a cosine for 0.8 s carrying the frog with it, then runs
+ * TARGET_WEB_EVENT_PRESSED; LAUNCH launches (TickTargetWebLaunch); RESET puts
  * the web back to rest. A frog held off-centre wobbles while it is held.
  */
 void TickTargetWeb(Scene *scene, Actor *actor) {
@@ -244,7 +245,7 @@ static inline void HitTargetWebSide(TrampolineExtraData *targetExtra, s32 side, 
  *
  * A frog lands on a target web (ACTOR_CODE_TARGET_WEB, Techtron): unless the level is locked or
  * the frog is rewound to a snapshot (MODEL_REWOUND), it is held on the web's nearest spoke (MOVEMENT_POSE_CARRIED),
- * and the web starts its press (state 1). Landing in the inner two thirds of
+ * and the web waits for it to land (TARGET_WEB_STATE_WAIT_LANDING). Landing in the inner two thirds of
  * the web runs TARGET_WEB_EVENT_CATCH_INNER and SFX_SPIDER_WEB_CATCH_INNER, further out TARGET_WEB_EVENT_CATCH_OUTER and
  * SFX_SPIDER_WEB_CATCH_OUTER. The course script answers TARGET_WEB_EVENT_CATCH_OUTER by starting the
  * ElectricBall on the frog (StartElectricBall): the shock.

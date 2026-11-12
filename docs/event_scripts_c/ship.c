@@ -4,7 +4,7 @@
   00000  0x002a  OpNop
 */
 
-orphan_00001(arg0) {
+mark_slimy_seen(arg0) {  // 00001
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -16,7 +16,7 @@ orphan_00001(arg0) {
     return;
 }
 
-orphan_00053(arg0) {
+mark_tiny_tee_seen(arg0) {  // 00053
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -28,7 +28,7 @@ orphan_00053(arg0) {
     return;
 }
 
-orphan_000B4(arg0) {
+mark_salamander_seen(arg0) {  // 000B4
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -40,7 +40,7 @@ orphan_000B4(arg0) {
     return;
 }
 
-orphan_00124(arg0) {
+mark_black_hole_seen(arg0) {  // 00124
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -52,7 +52,7 @@ orphan_00124(arg0) {
     return;
 }
 
-orphan_00164(arg0) {
+mark_frog_launcher_seen(arg0) {  // 00164
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -64,7 +64,7 @@ orphan_00164(arg0) {
     return;
 }
 
-orphan_001A4(arg0) {
+mark_blizzard_monster_seen(arg0) {  // 001A4
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -76,7 +76,7 @@ orphan_001A4(arg0) {
     return;
 }
 
-orphan_001E4(arg0) {
+mark_chomp_seen(arg0) {  // 001E4
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -88,7 +88,7 @@ orphan_001E4(arg0) {
     return;
 }
 
-orphan_00224(arg0) {
+mark_woolly_seen(arg0) {  // 00224
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -100,7 +100,7 @@ orphan_00224(arg0) {
     return;
 }
 
-orphan_00264(arg0) {
+mark_frozo_seen(arg0) {  // 00264
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -112,7 +112,7 @@ orphan_00264(arg0) {
     return;
 }
 
-orphan_002A4(arg0) {
+mark_bomb_seen(arg0) {  // 002A4
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -129,7 +129,7 @@ orphan_002A4(arg0) {
     return;
 }
 
-orphan_00363(arg0) {
+mark_dino_bird_seen(arg0) {  // 00363
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -141,7 +141,7 @@ orphan_00363(arg0) {
     return;
 }
 
-orphan_003A3(arg0) {
+mark_flying_whale_seen(arg0) {  // 003A3
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -153,7 +153,7 @@ orphan_003A3(arg0) {
     return;
 }
 
-orphan_003E3(arg0) {
+mark_smushy_seen(arg0) {  // 003E3
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -169,7 +169,7 @@ orphan_003E3(arg0) {
     return;
 }
 
-orphan_0044F(arg0) {
+mark_clod_seen(arg0) {  // 0044F
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -181,7 +181,7 @@ orphan_0044F(arg0) {
     return;
 }
 
-orphan_0048F(arg0) {
+mark_bubble_ghost_seen(arg0) {  // 0048F
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -193,7 +193,7 @@ orphan_0048F(arg0) {
     return;
 }
 
-orphan_004CF(arg0) {
+mark_bubble_tower_seen(arg0) {  // 004CF
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -205,7 +205,7 @@ orphan_004CF(arg0) {
     return;
 }
 
-orphan_0050F(arg0) {
+mark_cloud_seen(arg0) {  // 0050F
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {

@@ -79,11 +79,24 @@ struct AnimationCallback;
  * first word, the block and the frame time. */
 typedef void (*AnimationCallbackFn)(void *arg, struct AnimationCallback *block, f32 dt);
 
+/* The flicker state of an AnimationCallback (StepCloudElectricity). */
+typedef struct FlickerAnim {
+    u16 textureIds[8];     /* 0x00 */
+    u8 cursor;             /* 0x10: the next of textureIds */
+    f32 countdown;         /* 0x14: seconds to the next texture */
+    f32 brightness;        /* 0x18: 0-1, drains and restarts at random */
+} FlickerAnim;
+
 /* The block of a callback (ANIMATION_KIND_CALLBACK) motion at
- * AnimationNodeState + 0x10. */
+ * AnimationNodeState + 0x10 (0x48 bytes). AttachCallbackAnimation also makes
+ * it the target's extra data, drawn by DrawShapePrimitiveListed. Its one
+ * user is the thundercloud electricity SpawnCloudElectricity makes: StepCloudElectricity
+ * cycles `texture` through eight texture bindings while its alpha flickers. */
 typedef struct AnimationCallback {
-    u8 pad00[0x24];
-    AnimationCallbackFn callback; /* 0x24: called with the target's parent and this block */
+    DrawItemList texture;          /* 0x00: CopyTexBindingCacheEntry fills it; tevColor0 takes the alpha */
+    AnimationCallbackFn callback;  /* 0x24: called with the target's parent and this block */
+    u8 textureReady;               /* 0x28: set once `texture` holds a texture; until then the shape's own is drawn */
+    FlickerAnim flicker;           /* 0x2C */
 } AnimationCallback;
 
 /* The block of a fade (ANIMATION_KIND_FADE) motion at
@@ -163,12 +176,20 @@ struct AnimationFollow;
 /* A follow motion's hook, given the node and its follow block. */
 typedef s32 (*FollowHook)(Actor *node, struct AnimationFollow *follow);
 
+/* AnimationFollow.status */
+typedef enum FollowStatus {
+    FOLLOW_STATUS_IDLE = 0,           /* only follows the parent */
+    FOLLOW_STATUS_WAIT_FINISH = 1,    /* releases the node once `canFinish` agrees (at once with none) */
+    FOLLOW_STATUS_TIMER = 2,          /* counts up to `limit`, calls `onLimit`, then goes IDLE */
+    FOLLOW_STATUS_TIMER_THEN_WAIT = 3 /* counts up to `limit`, calls `onLimit`, then goes to WAIT_FINISH */
+} FollowStatus;
+
 typedef struct AnimationFollow {
-    u8 status;       /* 0x00: 0 idle, 1 waits for canFinish, 2 and 3 count up to limit */
+    u8 status;       /* 0x00: a FollowStatus */
     f32 elapsed;     /* 0x04 */
     f32 limit;       /* 0x08 */
     FollowHook onLimit;   /* 0x0C: called when the limit is reached; its result is unused */
-    FollowHook canFinish; /* 0x10: status 1 releases the node when this returns nonzero */
+    FollowHook canFinish; /* 0x10: FOLLOW_STATUS_WAIT_FINISH releases the node when this returns nonzero */
     u8 pad14[4];
     Vec offset;      /* 0x18: from the parent's position */
 } AnimationFollow;
@@ -291,12 +312,12 @@ typedef struct AnimationNodeState {
             u8 running;      /* 0x14: 1 while the matrices are updated */
             s8 index;        /* 0x15: 0 to 3 */
             u8 pad16[2];
-            s16 frame;       /* 0x18 */
+            s16 frame;       /* 0x18: the texture the owner's DrawWeightBlendedActor binds while running, -1 for the item's own */
             u8 pad1A[2];
             f32 timer;       /* 0x1C: seconds since the last frame change */
             Mtx44 clipToTexture; /* 0x20: AttachMatrixSpinAnimation fills it with a mapping that
                               * halves x and y (y flipped) and moves them by 0.5 */
-            Mtx44 shown;     /* 0x60: the spin re-centered, for drawing */
+            Mtx44 shown;     /* 0x60: the spin re-centered, for drawing (channel 6's texture matrix) */
             Mtx44 spin;      /* 0xA0: the spin so far */
         } spinner;
         struct {             /* ANIMATION_KIND_SCROLL and ANIMATION_KIND_GROUP_SCROLL */

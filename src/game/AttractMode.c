@@ -60,7 +60,7 @@
 #include "game/ActorSlots.h"
 #include "game/Font.h"
 #include "game/FrolfHud.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/StickWiggle.h"
 #include "game/TimingCountdown.h"
 #include "game/ParticleEffectPresets.h"
@@ -221,7 +221,7 @@ void ShuffleAttractModeCourses(void) {
     }
 
     g_attractCourseStep = -1;
-    memset(used, 0, 0x28);
+    memset(used, 0, sizeof(used));
 
     for (i = 0; i < 4; i++) {
         slot = MTRandom() & 7;
@@ -1010,7 +1010,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             SetCharacterReaction(rec, 0);
             SetMovementPose(anim, MOVEMENT_POSE_IDLE);
             lv->flags &= ~(LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING);
-            view = ActivateSceneView(scene, 0);
+            view = ActivateSceneView(scene, LEVEL_VIEW_AIM);
             view->status = SCENE_VIEW_ORBIT_FOLLOW;
             ResetSceneViewOrbit(view);
             SetSceneViewFollowTarget(view, child1, 0.0f, 1.0f, 0.0f);
@@ -1123,17 +1123,17 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         lv->flags |= LEVEL_FLAG_AIMING | LEVEL_FLAG_SHOT_HUD;
         level->shot.power = 0.0f;
         SlideShotHud(&level->shot, 1);
-        view = ActivateSceneView(scene, 0);
+        view = ActivateSceneView(scene, LEVEL_VIEW_AIM);
         SetSceneViewFollowTarget(view, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
         OrbitSceneViewCamera(view, &level->aimDir, 0);
-        CopySceneSlotView(scene, 2, 0);
+        CopySceneSlotView(scene, LEVEL_VIEW_CHASE, LEVEL_VIEW_AIM);
         if (level->sweep.path == NULL) {
             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
             CollectSweepHits(&level->sweep);
         }
-        CopySceneSlotView(scene, 1, 0);
+        CopySceneSlotView(scene, LEVEL_VIEW_OVERHEAD, LEVEL_VIEW_AIM);
         level->aimCharge = 0.0f;
         level->phaseTime = 0.0f;
         level->phaseStep += 1;
@@ -1162,24 +1162,24 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             return ATTRACT_SUBSTATE_SETUP_POWER_TURN;
         }
         if (mask & PAD_BUTTON_Y) {
-            if (view != &scene->views[1]) {
-                if (view == &scene->views[0]) {
-                    CopySceneSlotView(scene, 2, 0);
-                    StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
+            if (view != &scene->views[LEVEL_VIEW_OVERHEAD]) {
+                if (view == &scene->views[LEVEL_VIEW_AIM]) {
+                    CopySceneSlotView(scene, LEVEL_VIEW_CHASE, LEVEL_VIEW_AIM);
+                    StartArcChaseCamera(ActivateSceneView(scene, LEVEL_VIEW_CHASE), &level->sweep, 0);
                 }
-                view = ActivateSceneView(scene, 1);
+                view = ActivateSceneView(scene, LEVEL_VIEW_OVERHEAD);
                 StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
                 lv->flags &= ~LEVEL_FLAG_SHOT_HUD;
             } else {
-                view = ActivateSceneView(scene, 2);
+                view = ActivateSceneView(scene, LEVEL_VIEW_CHASE);
                 StartArcChaseCamera(view, &level->sweep, 1);
                 SetArcChaseGoals(view, &level->sweep);
             }
         } else if (mask & PAD_BUTTON_A) {
-            if (view != &scene->views[0]) {
-                view = ActivateSceneView(scene, 0);
+            if (view != &scene->views[LEVEL_VIEW_AIM]) {
+                view = ActivateSceneView(scene, LEVEL_VIEW_AIM);
                 OrbitSceneViewCamera(view, &level->aimDir, 0);
-                memcpy(&scene->views[2], view, sizeof(SceneView));
+                memcpy(&scene->views[LEVEL_VIEW_CHASE], view, sizeof(SceneView));
                 SlideShotHud(&level->shot, 1);
                 lv->flags |= LEVEL_FLAG_SHOT_HUD;
             } else {
@@ -1195,9 +1195,9 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (view == &scene->views[0] && (pad->prevSubstickX != 0 || pad->prevSubstickY != 0)) {
-        memcpy(&scene->views[2], view, sizeof(SceneView));
-        view = ActivateSceneView(scene, 2);
+    if (view == &scene->views[LEVEL_VIEW_AIM] && (pad->prevSubstickX != 0 || pad->prevSubstickY != 0)) {
+        memcpy(&scene->views[LEVEL_VIEW_CHASE], view, sizeof(SceneView));
+        view = ActivateSceneView(scene, LEVEL_VIEW_CHASE);
         StartArcChaseCamera(view, &level->sweep, 0);
         SetArcChaseGoals(view, &level->sweep);
         SlideShotHud(&level->shot, 0);
@@ -1258,7 +1258,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     if (level->phaseStep == 0) {
-        OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), &level->aimDir, 0);
+        OrbitSceneViewCamera(ActivateSceneView(g_scene, LEVEL_VIEW_AIM), &level->aimDir, 0);
         level->flags = (level->flags & ~LEVEL_FLAG_AIMING) | LEVEL_FLAG_SHOT_HUD;
 
         if (level->sweep.path != NULL) {
@@ -1531,7 +1531,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 rank = PickRewindRank(anim, 0x14);
                 if (rank > 0) {
                     RewindActorSnapshot(anim, rank);
-                    StartSceneViewReactionShot(actor, anim, &pos, -1);
+                    StartSceneViewReactionShot(actor, anim, &pos, REACTION_SHOT_RANDOM);
                 }
             }
             break;
@@ -1969,7 +1969,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * ATTRACT_SUBSTATE_CAMERA, attract mode's scene view camera phase: the same code
  * as stroke play's UpdateStrokePlayCameraPhase (game/StrokePlay.c)
  * without the g_strokePlayCameraStarted flag. Step 0 (`phaseStep`) claims
- * scene view 1, hides the active player's frog parts and catapult, points
+ * LEVEL_VIEW_OVERHEAD, hides the active player's frog parts and catapult, points
  * the view at the player from the side of `g_actorTable[6]` in
  * SCENE_VIEW_CHASE_TARGET and moves on to step 2, picking
  * LEVEL_OVERLAY_FROG_IN or LEVEL_OVERLAY_FROG_IN_ONE by whether every player
@@ -1987,8 +1987,8 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         Actor *target;
 
         lv->flags |= LEVEL_FLAG_FORCE_ADVANCE | LEVEL_FLAG_TURN_ENDED;
-        CopySceneSlotView(scene, 1, 0);
-        obj = ActivateSceneView(scene, 1);
+        CopySceneSlotView(scene, LEVEL_VIEW_OVERHEAD, LEVEL_VIEW_AIM);
+        obj = ActivateSceneView(scene, LEVEL_VIEW_OVERHEAD);
         target = g_actorTable[6];
 
         if (target != NULL) {

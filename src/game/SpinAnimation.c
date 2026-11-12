@@ -19,7 +19,7 @@ typedef struct Mtx44Block {
  *
  * Gives `owner` an ANIMATION_KIND_MATRIX_SPIN animation node: a texture
  * matrix spinner whose `running` is `kind` and whose clip-to-texture matrix
- * maps clip space onto the texture. `owner` draws with draw kind 4 and
+ * maps clip space onto the texture. `owner` draws with DRAW_KIND_WEIGHT_BLENDED and
  * borrows the spinner as its extra data. A spinner started running (1)
  * also starts with no frames and identity matrices. Returns the new node.
  */
@@ -32,7 +32,7 @@ Actor *AttachMatrixSpinAnimation(Actor *owner, s32 kind) {
     owned = &extra->u;
     extra->u.spinner.running = kind;
     extra->u.spinner.timer = 0.0f;
-    owner->drawKind = 4;
+    owner->drawKind = DRAW_KIND_WEIGHT_BLENDED;
     owner->flags |= ACTOR_FLAG_EXTRA_BORROWED;
     owner->extraData = owned;
     extra->u.spinner.clipToTexture[0][0] = 0.5f;

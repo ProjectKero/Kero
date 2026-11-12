@@ -7,9 +7,9 @@
 struct Actor;
 
 /* BonusBubbleExtraData.mode */
-#define BONUS_BUBBLE_MODE_UNUSED_1 0x1  /* set on tower bubbles, never read */
-#define BONUS_BUBBLE_MODE_UNUSED_2 0x2  /* set on a bubble ghost's bubble, never read */
-#define BONUS_BUBBLE_MODE_UNUSED_4 0x4  /* set on tower bubbles, never read */
+#define BONUS_BUBBLE_MODE_SMALL_ABOVE 0x1    /* its number is drawn in the small rows, opaque, above it (tower bubbles) */
+#define BONUS_BUBBLE_MODE_FADED 0x2          /* its number is faded by `*ghostFade` (a bubble ghost's bubble) */
+#define BONUS_BUBBLE_MODE_WORLD_ORIENTED 0x4 /* its number uses the node's own transform, not one facing the camera */
 #define BONUS_BUBBLE_MODE_STILL 0x8     /* keeps the position still */
 #define BONUS_BUBBLE_MODE_ONE_SHOT 0x10 /* stays popped after a hit (OpSetBonusBubbleOneShot) */
 #define BONUS_BUBBLE_MODE_HIT 0x20      /* has been hit */
@@ -45,24 +45,15 @@ typedef struct BonusBubbleExtraData {
     u8 pad18[4];
     s16 points;           /* 0x1C: what popping it awards: HitBonusBubble scales it by the combo and passes
                            * it to the bubble's event (SetBonusBubblePoints); a random 0-70 by default */
-    u8 state;             /* 0x1E: a BonusBubbleState */
-    /* A bubble tower's bubble is drawn as a billboard number, which reads
-     * this byte as BillboardNumber.flags, so the bits must sit where the
-     * GameCube puts them. Clang on a little-endian target allocates bit
-     * fields from the low bit, so the port declares them in reverse. */
-#ifdef KERO_PORT
-    u8 multiplier : 1;    /* 0x1F bit 0: popping it raises the combo by `points` instead of scoring */
-    u8 mode : 7;          /* 0x1F, upper seven bits: 8 keeps the position still, 0x10 one-shot (stays
-                           * cleared after a hit, OpSetBonusBubbleOneShot), 0x20 has been hit */
-#else
-    u8 mode : 7;          /* 0x1F, upper seven bits: 8 keeps the position still, 0x10 one-shot (stays
-                           * cleared after a hit, OpSetBonusBubbleOneShot), 0x20 has been hit */
-    u8 multiplier : 1;    /* 0x1F bit 0: popping it raises the combo by `points` instead of scoring */
-#endif
+    u8 state;             /* 0x1E: a BonusBubbleState; while it is nonzero the bubble's own shape is not drawn */
+    u8 mode : 7;          /* 0x1F, upper seven bits: BONUS_BUBBLE_MODE_* */
+    u8 multiplier : 1;    /* 0x1F bit 0: popping it raises the combo by `points` instead of scoring; its
+                           * number is drawn as a times sign and the factor */
     Vec base;             /* 0x20: the position it started at */
     f32 timer;            /* 0x2C */
     Vec scaleBase;        /* 0x30: the scale it started with */
-    f32 *ghostFade;       /* 0x3C: a bubble ghost's bubble (InitBubbleGhost): the remaining amount of its fade */
+    f32 *ghostFade;       /* 0x3C: a bubble ghost's bubble (InitBubbleGhost): the remaining amount of its fade,
+                           * which fades its number (BONUS_BUBBLE_MODE_FADED) */
     struct Actor *ghost;  /* 0x40: and the ghost it belongs to */
     f32 flickerTime;      /* 0x44: seconds the flicker has run */
     f32 flickerAngle;     /* 0x48: a random angle picked in each even half */

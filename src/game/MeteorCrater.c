@@ -272,7 +272,7 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
     extra->owner = actor;
     actor->flags |= (ACTOR_FLAG_SCALED | ACTOR_FLAG_DEFER_DRAW);
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    actor->drawKindByte = 0xF;
+    actor->drawKindByte = DRAW_KIND_EXPLOSION;
     actor->callback = PreDrawExplosion;
     if (parent != NULL) {
         BuildNodeLocalToWorldMtx(mtx.m, parent);

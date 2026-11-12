@@ -211,7 +211,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
 
     PoolActor(g_scene->poolNodeListHead, actor);
 
-    extraData = AllocExtraBuffer(actor, 0x180, 0);
+    extraData = AllocExtraBuffer(actor, sizeof(ModelExtraData), 0);
     {
         f32 scale = 1.0f;
         extraData->scale = scale;
@@ -241,7 +241,7 @@ void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
     actor->type = ACTOR_TYPE_MODEL;
     PoolActor(g_scene->poolNodeListHead, actor);
 
-    extraData = AllocExtraBuffer(actor, 0x180, 0);
+    extraData = AllocExtraBuffer(actor, sizeof(ModelExtraData), 0);
     scale = 1.0f;
     extraData->scale = scale;
     extraData->pendingAnim = -1;
@@ -261,7 +261,6 @@ void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
  * buffer (the pointer is left dangling).
  */
 void PoolNodeReleaseHook(Actor *actor) {
-    Actor *cur;
     s32 i;
 
     switch (actor->type) {
@@ -294,10 +293,10 @@ void PoolNodeReleaseHook(Actor *actor) {
         break;
     case ACTOR_TYPE_PARTICLE:
     case ACTOR_TYPE_PARTICLE_POOL:
-        for (i = 0, cur = actor; i < 4; i++, cur = (Actor *) ((u8 *) cur + 4)) {
-            if (cur->particleTasks[0] != NULL) {
-                FreeTaskFromPool(cur->particleTasks[0]);
-                cur->particleTasks[0] = NULL;
+        for (i = 0; i < 4; i++) {
+            if (actor->particleTasks[i] != NULL) {
+                FreeTaskFromPool(actor->particleTasks[i]);
+                actor->particleTasks[i] = NULL;
             }
         }
         break;

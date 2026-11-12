@@ -13,7 +13,7 @@
 #include "game/ActorCode.h"
 #include "game/DispatchActorHit.h"
 #include "game/SalamanderExtraData.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/Vec3Math.h"
 #include "game/GroundHeightProbes.h"
 #include "game/FrogMovement.h"
@@ -612,7 +612,7 @@ Actor *InitWaterSplash(Actor *node) {
     InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_WATER_SPLASH);
     sub = node->extraData;
     node->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    node->drawKind = 2;
+    node->drawKind = DRAW_KIND_DENTED;
     sub->sequence = AllocShapeFramesAnimation(node);
     return node;
 }

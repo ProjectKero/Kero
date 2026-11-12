@@ -238,8 +238,12 @@ static inline s32 LaunchRandomHop(Actor *actor, ModelExtraData *obj, f32 angle, 
     return 0;
 }
 
+Plane *g_groundHitPlane;
+
+f32 g_groundMoveDamping = 0.975f;
+
 /* The pair of attach points {3, 4} that mark the track segment an actor follows. */
-extern u16 g_trackSegmentPoints[2];
+u16 g_trackSegmentPoints[2] = {3, 4};
 
 /* The two skeleton points GetAttachPointPositions reports for
  * g_trackSegmentPoints, and `dir`, the normalized direction between them.
@@ -423,11 +427,6 @@ static inline void AimAlongMotion(Actor *actor, ModelExtraData *obj) {
         }
     }
 }
-
-Plane *g_groundHitPlane;
-
-f32 g_groundMoveDamping = 0.975f;
-u16 g_trackSegmentPoints[2] = {3, 4};
 
 static void StartWallSplatCamera(Actor *actor, ModelExtraData *obj);
 static void TiltTowardUpright(Actor *actor);
@@ -3488,7 +3487,7 @@ steered:
  * course event, the splat count and the planet's sound). On its first frame
  * (flag 0x800) it zeroes the slide and walk velocities, sets gravity, and in
  * course mode 3 starts the splat camera. Once the animation has ended
- * (0x80000000) it copies the active view's camera into view 0 (mode 3),
+ * (0x80000000) it copies the active view's camera into LEVEL_VIEW_AIM (mode 3),
  * seats the actor on the ground and ends: with no ground, or ground marked
  * 0x8000, it plays SFX_RIBBETOPIA_NO_GROUND_LAND once and takes MOVEMENT_POSE_RESTING, otherwise it abandons
  * ground movement.
@@ -3525,7 +3524,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
         if (*(s8 *) g_levelData == 3) {
             SceneView *src = g_scene->activeView;
-            SceneView *dst = ActivateSceneView(g_scene, 0);
+            SceneView *dst = ActivateSceneView(g_scene, LEVEL_VIEW_AIM);
 
             dst->camera.eye = src->camera.eye;
             dst->camera.right = src->camera.right;
@@ -5722,7 +5721,7 @@ void SetFrogEnergyTexture(Actor *actor, ModelExtraData *obj) {
     }
 }
 
-/* Stroke play (level mode 3): puts scene view 2 two units out from the wall
+/* Stroke play (level mode 3): puts LEVEL_VIEW_CHASE two units out from the wall
  * the frog splatted on (along the wall's normal, or away from the node it
  * hit), looking at the frog. */
 static void StartWallSplatCamera(Actor *actor, ModelExtraData *obj) {
@@ -5738,8 +5737,8 @@ static void StartWallSplatCamera(Actor *actor, ModelExtraData *obj) {
         ScaleAddVec(&delta, &delta, 2.0f, &actor->pos);
     }
 
-    CopySceneSlotView(scene, 2, 0);
-    fx = ActivateSceneView(scene, 2);
+    CopySceneSlotView(scene, LEVEL_VIEW_CHASE, LEVEL_VIEW_AIM);
+    fx = ActivateSceneView(scene, LEVEL_VIEW_CHASE);
     SetSceneViewFollowTarget(fx, actor, 0.0f, 0.4f, 0.0f);
     SetVec3(&fx->camera.eye, delta.x, 0.8f + delta.y, delta.z);
     SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, &actor->pos, &g_unitAxes[1]);

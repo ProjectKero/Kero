@@ -8,7 +8,7 @@ bytes of every function and data symbol the retail object defines (.bss
 symbols by size only) and prints one line per symbol that differs, then a
 count. Even where main.dol matches, some lines remain (renumbered static
 locals, split padding, a few asm functions):
-handoffs/compare_objects.baseline.txt holds them, and --baseline FILE prints
+tools/compare_objects.baseline.txt holds them, and --baseline FILE prints
 only the lines not in FILE. Units that are not Matching in configure.py are
 skipped unless --all is given.
 

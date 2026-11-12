@@ -17,7 +17,6 @@
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/UfoExtraData.h"
-#include "game/CarryExtraData.h"
 #include "game/SoundPlayback.h"
 #include "game/ActorPool.h"
 #include "game/FrogMovement.h"
@@ -99,7 +98,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
         third->pos.y = extra->pos.y;
         third->pos.z = extra->pos.z;
         third->callback = ApplyUfoBeamColor;
-        third->drawKindByte = 0xE;
+        third->drawKindByte = DRAW_KIND_DOUBLE_SPIN;
         InitCtxSubtypeAndAllocExtraData(third, ACTOR_CODE_UFO_BEAM);
         partExtra = third->extraData;
         partExtra->owner = extra;
@@ -525,7 +524,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
     extra = owner->extraData;
     flags = extra->flags;
     if (flags & 4) {
-        if (((CarriedExtraData *) mover->extraData)->flags & CARRIED_FLAG_NO_PICKUP) {
+        if (((ModelExtraData *) mover->extraData)->flags & MODEL_REWOUND) {
             return FALSE;
         }
     } else {

@@ -15,7 +15,7 @@
 #include "game/ShapeEffect.h"
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"
-#include "game/FlickerTextureAnimation.h"
+#include "game/AnimationNodeState.h"
 #include "game/AnimationNodeState.h"
 #include "game/Chomp.h"
 #include "game/CloudExtraData.h"
@@ -58,7 +58,7 @@ Actor *InitCloud(Actor *actor, s32 eventCode, s32 order, u16 first, u16 second, 
     actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     actor->flags |= ACTOR_FLAG_DYNAMIC;
     actor->flags &= ~ACTOR_FLAG_SOLID;
-    actor->drawKindByte = 0;
+    actor->drawKindByte = DRAW_KIND_DEFAULT;
     child = AllocShapeFramesAnimation(actor);
     child->flags &= ~ACTOR_FLAG_SOLID;
     extra = actor->extraData;
@@ -270,17 +270,16 @@ s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Address: 0x800431C0
  * @note Size: 0xF8
  *
- * One step of a flickering texture animation on the record `rec`, whose
- * animation state sits at rec+0x2C: a countdown (+0x14) to the next texture
- * frame, taken from rec+0x40 and reduced by `dt`; when it runs out it is
- * restarted at 0.1 less what it overshot, the next of the 8 texture indices
- * (+0x2C, cursor at +0x3C) is copied in and rec+0x28 is set. A brightness
- * (+0x18) drains by 3 per second while above 0 and restarts at 1.0 with a
- * one in 32 chance per step once it is 0; it scaled to 255 becomes the
- * record's alpha (+0x18). `owner` is not read.
+ * One step of a thundercloud's electricity (SpawnCloudElectricity) on `rec`: `countdown` to the
+ * next texture is reduced by `dt`; when it runs out it is restarted at 0.1
+ * less what it overshot, the next of the eight `textureIds` is copied into
+ * `texture` and `textureReady` is set. `brightness` drains by 3 per second
+ * while above 0 and restarts at 1.0 with a one in 32 chance per step once it
+ * is 0; scaled to 255 it becomes the texture's alpha (tevColor0). `owner`
+ * is not read.
  */
-void StepFlickerTexture(void *owner, FlickerTextureAnimation *rec, f32 dt) {
-    FlickerAnim *anim = &rec->anim;
+void StepCloudElectricity(void *owner, AnimationCallback *rec, f32 dt) {
+    FlickerAnim *anim = &rec->flicker;
     f32 duration = anim->countdown;
     u8 next;
 
@@ -288,8 +287,8 @@ void StepFlickerTexture(void *owner, FlickerTextureAnimation *rec, f32 dt) {
         anim->countdown = duration - dt;
     } else {
         anim->countdown = 0.1f - (dt - duration);
-        CopyTexBindingCacheEntry(rec, anim->textureIds[anim->cursor]);
-        rec->changed = 1;
+        CopyTexBindingCacheEntry(&rec->texture, anim->textureIds[anim->cursor]);
+        rec->textureReady = 1;
         next = (anim->cursor = anim->cursor + 1);
         if (next >= 8) {
             anim->cursor = 0;
@@ -312,16 +311,17 @@ void StepFlickerTexture(void *owner, FlickerTextureAnimation *rec, f32 dt) {
  * @note Address: 0x80043000
  * @note Size: 0x1C0
  *
- * Makes a coded actor that copies `source`'s vectors, scaled by
- * 1.9499999f, flagged (0x10100000, plus bit 0x08000000 of `model`'s flags) and
- * with `model`'s shapeIndex. Gives it an effect (AttachCallbackAnimation with StepFlickerTexture as the
- * callback) and fills that effect's eight texture ids from the render slots
- * `slotIds` lists. Returns the actor.
+ * Makes the flickering electricity around a thundercloud (a cloud of kind 2):
+ * `model`'s shape at `source`'s place, 1.95 times its size, drawn with
+ * DRAW_KIND_CLOUD_ELECTRICITY. StepCloudElectricity (through
+ * AttachCallbackAnimation) cycles it through the eight textures of the
+ * render slots `slotIds` lists and flashes it at random. Returns it.
  */
-Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
+Actor *SpawnCloudElectricity(Actor *source, Actor *model, s32 *slotIds) {
     Actor *copy = AllocActor(ACTOR_TYPE_SHAPE, source, -1);
     Actor *effect;
-    s16 *ids;
+    AnimationNodeState *state;
+    FlickerAnim *flicker;
     s32 i;
 
     copy->extentMin = source->extentMin;
@@ -332,15 +332,16 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
     copy->rot[2] = source->rot[2];
     copy->scale = source->scale;
     ScaleVec(&copy->scale, &copy->scale, 1.9499999f);
-    copy->drawKindByte = 7;
+    copy->drawKindByte = DRAW_KIND_CLOUD_ELECTRICITY;
     copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     copy->flags |= (model->flags & ACTOR_FLAG_ROTATED) | ACTOR_FLAG_SCALED | ACTOR_FLAG_DYNAMIC;
     copy->shapeIndex = model->shapeIndex;
-    effect = AttachCallbackAnimation(copy, StepFlickerTexture);
-    ids = (s16 *) ((FlickerTextureAnimation *) &((AnimationNodeState *) effect->extraData)->u)->anim.textureIds;
-    ((FlickerAnim *) ids)->brightness = 0.0f;
+    effect = AttachCallbackAnimation(copy, StepCloudElectricity);
+    state = effect->extraData;
+    flicker = &state->u.call.flicker;
+    flicker->brightness = 0.0f;
     for (i = 0; i < 8; i++) {
-        ids[i] = GetSceneTextureId((g_actorTable[slotIds[i] - 1])->shapeIndex);
+        flicker->textureIds[i] = GetSceneTextureId((g_actorTable[slotIds[i] - 1])->shapeIndex);
     }
     return copy;
 }

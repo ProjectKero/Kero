@@ -10,18 +10,8 @@
 #include <dolphin/gx/GXVert.h>
 #include "game/Actor.h"
 #include "game/VertexFormats.h"
+#include "game/AnimationNodeState.h"
 #include <dolphin/mtx.h>
-
-/* The extra data DrawWeightBlendedActor reads from its node. Only the
- * fields that function reads are known; the owning actor type is not. */
-typedef struct WeightBlendedDrawData {
-    u8 pad00[4];
-    u8 texMode;           /* 0x04: 1 = scrolling texture (texMtx on channel 6, textureOverride if not -1) */
-    u8 pad05[3];
-    s16 textureOverride;  /* 0x08: texture to bind instead of the item's, -1 for none */
-    u8 pad0A[0x50 - 0xA];
-    Mtx44 texMtx;         /* 0x50: channel 6 texture matrix when texMode == 1 */
-} WeightBlendedDrawData;
 
 /* Registers interleaved array 0xD + i for each of `weightCount` coordinates,
  * each `i * 4` into the 0x14-byte header of a `stride`-byte record. */
@@ -45,12 +35,13 @@ static inline u8 *SeparateUvRows(u8 *records, ShapePrimitive *prim) {
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
  *
- * `slot` is the node's WeightBlendedDrawData and `w` the ShapePrimitive
- * `item`. Binds a texture: `slot->textureOverride` when `slot->texMode` is
+ * `slot` is the node's matrix spinner (AttachMatrixSpinAnimation lends it
+ * its block as extra data) and `w` the ShapePrimitive
+ * `item`. Binds a texture: `slot->spinner.frame` when `slot->spinner.running` is
  * 1 and the override is not -1, otherwise `w->textureId`. If
  * `node->callback` is NULL, or it returns nonzero for `(node, item)`: when
- * `slot->texMode == 1`, sets bit 0x1 of `g_renderState.texMtxSlotMask` (as
- * InstallChannel6ScrollMtx does), installs `slot->texMtx` as channel 6's
+ * `slot->spinner.running == 1`, sets bit 0x1 of `g_renderState.texMtxSlotMask` (as
+ * InstallChannel6ScrollMtx does), installs `slot->spinner.shown` as channel 6's
  * matrix, and sets up texcoord gen 0/tev order/tex-order-count for a
  * single texture stage.
  *
@@ -73,7 +64,7 @@ static inline u8 *SeparateUvRows(u8 *records, ShapePrimitive *prim) {
  * 3 u16s, quads 4).
  */
 void DrawWeightBlendedActor(Actor *node, void *item) {
-    WeightBlendedDrawData *slot = node->extraData;
+    union AnimationNodeData *slot = node->extraData;
     ShapePrimitive *w = item;
     s32 i;
     u8 *texCoords;
@@ -85,10 +76,10 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
     s32 weightCount;
     s32 stride;
 
-    switch (slot->texMode) {
+    switch (slot->spinner.running) {
     case 1:
-        if (slot->textureOverride != -1) {
-            BindTexture(slot->textureOverride);
+        if (slot->spinner.frame != -1) {
+            BindTexture(slot->spinner.frame);
         } else {
             BindTexture(w->textureId);
         }
@@ -99,10 +90,10 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
     }
 
     if (node->callback == NULL || node->callback(node, item)) {
-        switch (slot->texMode) {
+        switch (slot->spinner.running) {
         case 1:
             g_renderState.texMtxSlotMask |= 1;
-            SetChannelMtx(RS_MTX_TEX_FIRST, slot->texMtx);
+            SetChannelMtx(RS_MTX_TEX_FIRST, slot->spinner.shown);
             DisableTexCoordGen(0, 0, 4, 0x1E);
             SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
             SetTexCoordGenCount(1);

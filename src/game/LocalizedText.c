@@ -121,7 +121,7 @@ f32 g_launchSpeedScales[8] = {
     1.2f, 1.1f, 1.05f, 1.0f, 0.9f, 0.8f, 0.75f, 0.7f,
 };
 
-ComboScoreEntry g_comboScoreTable[48] = {
+ComboScoreEntry g_comboScoreTable[COMBO_SCORE_COUNT] = {
     {0x00, 0x00, {0, 0, 0, 0, 0, 0}},
     {0x07, 0x00, {30, 50, 10, 0, 0, 0}},
     {0x00, 0x00, {100, 50, 10, 0, 0, 0}},

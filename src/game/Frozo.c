@@ -8,7 +8,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/Vec3Math.h"
 #include "game/ProjectileSweep.h"
 #include "game/FrogMovement.h"

@@ -16,7 +16,7 @@
 #include "game/ParticleEmitter.h"
 #include "game/TrigPoly.h"
 #include "game/Cloud.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/DirtClod.h"
 #include "game/DrawShapePrimitive.h"
@@ -44,43 +44,6 @@
 #include <dolphin/gx/GXVert.h>
 #include "game/SpunQuadCorners.h"
 #include "game/MathConstants.h"
-
-/* One particle of a BladeTask (0x70 bytes): a flat blade standing on a ring
- * around the emitter. A negative age means the slot is free. */
-typedef struct BladeParticle {
-    f32 age;            /* 0x00 */
-    u8 pad04[4];
-    f32 width;          /* 0x08: the blade reaches half of this either side of its axis */
-    u8 pad0C[4];
-    f32 length;         /* 0x10: how far the blade reaches from the ring */
-    u8 pad14[4];
-    f32 radius;         /* 0x18: its distance from the emitter, along the ring's start direction */
-    u8 pad1C[4];
-    f32 roll;           /* 0x20: radians the blade is turned about its own axis */
-    u8 pad24[0xC];
-    f32 colorA[4];      /* 0x30: color at the ring end of the blade */
-    u8 pad40[0x10];
-    f32 colorB[4];      /* 0x50: color at the far end */
-    u8 pad60[0x10];
-} BladeParticle;
-
-/* The task body of a particle kind drawn as blades: a 0x110-byte header,
- * then `count` particles of 0x70 bytes. Only the fields the draw reads are
- * modeled. */
-typedef struct BladeTask {
-    u8 pad00[4];
-    u32 texture;        /* 0x04: -1 until ResolveParticleTaskManagerTexture finds it */
-    u16 textureName;    /* 0x08 */
-    u16 vertexArray;    /* 0x0A */
-    u8 pad0C[2];
-    s16 count;          /* 0x0E */
-    u8 pad10[8];
-    u16 flags;          /* 0x18 */
-    u8 pad1A[0x38 - 0x1A];
-    s32 liveCount;      /* 0x38 */
-    u8 pad3C[0x110 - 0x3C];
-    BladeParticle particles[1]; /* 0x110: really `count` */
-} BladeTask;
 
 s16 g_ringUvRows[38][4] = {
     {0x0000, 0x0000, 0x0000, 0x1000},
@@ -391,9 +354,9 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
  * @note Address: 0x800AB21C
  * @note Size: 0x51C
  *
- * Draw callback of a BladeTask: each live particle is a flat blade (a quad
- * `width` wide and `length` long) standing `radius` from the emitter on a ring
- * and turned by `roll` about its own axis; particle i is turned about the
+ * Draw callback of a delayed emitter drawn as blades: each live particle is a
+ * flat blade (a quad channel 0 wide and channel 1 long) standing channel 2
+ * from the emitter on a ring and turned by channel 3 (radians) about its own axis; particle i is turned about the
  * vertical by i/count of a full turn, so the particles fan out round the
  * emitter. The blade is colored `colorA` at the ring end and `colorB` at the
  * far end, textured from the task's texture (found first if it has not been)
@@ -414,9 +377,10 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
     GXColor packedB;
     s32 i;
     s32 count;
-    BladeParticle *p;
+    ParticleEmitter *task = item;
+    EmitterParticle *p;
 
-    if (((BladeTask *) item)->liveCount > 0) {
+    if (task->liveCount > 0) {
         SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_NONE);
         Mtx44Identity(cameraMtx.m);
         SetChannelMtx(RS_MTX_MODEL, cameraMtx.m);
@@ -426,30 +390,30 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows[((BladeTask *) item)->vertexArray], 4);
-        p = ((BladeTask *) item)->particles;
-        for (i = 0; i < (count = ((BladeTask *) item)->count); i++, p++) {
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[task->header.vertexArray], 4);
+        p = task->channelParticles;
+        for (i = 0; i < (count = task->header.count); i++, p++) {
             if (p->age >= 0.0f) {
                 f32 half;
 
                 packedA = QuantizedColor(p->colorA);
                 packedB = QuantizedColor(p->colorB);
-                half = 0.5f * p->width;
+                half = 0.5f * p->channel[0].value;
                 in[0][0] = 0.0f;
                 in[0][1] = 0.0f;
                 in[0][2] = half;
-                in[1][0] = p->length;
+                in[1][0] = p->channel[1].value;
                 in[1][1] = 0.0f;
                 in[1][2] = half;
-                in[2][0] = p->length;
+                in[2][0] = p->channel[1].value;
                 in[2][1] = 0.0f;
                 in[2][2] = -half;
                 in[3][0] = 0.0f;
                 in[3][1] = 0.0f;
                 in[3][2] = -half;
-                RotZToMtx44(rollMtx.m, p->roll);
+                RotZToMtx44(rollMtx.m, p->channel[3].value);
                 RotYToMtx44(cameraMtx.m, DEG_TO_RAD(360.0f / count) * i);
-                offset.x = p->radius;
+                offset.x = p->channel[2].value;
                 offset.y = 0.0f;
                 offset.z = 0.0f;
                 RotatePoint(&offset, &offset, cameraMtx.m);

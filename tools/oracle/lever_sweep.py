@@ -75,8 +75,8 @@ change inside the function:
              `index + 1`); each use alone and every use at once
   castlocal  a call argument `(T *) p` -> a new `T *` local of the enclosing block
              assigned just before the call: one more inline object, which renumbers
-             the ones made after it (SendMarkerFace's `(ClipVertex *) cursor`:
-             DrawActorMarkerGeometry 2 -> 0)
+             the ones made after it (SendProjectedDecalFace's `(ClipVertex *) cursor`:
+             DrawActorShadow 2 -> 0)
   pragma     the function wrapped in `#pragma opt_X off` ... `#pragma opt_X reset` for
              each optimizer switch (loop invariants, common subexpressions, copy
              propagation, strength reduction, dead assignments, lifetimes, loop

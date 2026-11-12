@@ -53,13 +53,33 @@ generic opcodes (GET_ACTOR, flags), never to an actor-code init.
 
 | Cap | Name | Awarded by |
 |---|---|---|
-| 0x01 | #2 Picwick | all five Champion course groups won with character 1 (`championFlags`) |
-| 0x28 | #41 Sluggy | 10 rival-less course finishes (`soloClears`) |
+| 0x01 | #2 Picwick | win a Picwick course on all five planets (`championFlags` bits 0-4); see the course-list rows below |
+| 0x28 | #41 Sluggy | finish 10 solo courses, on any planets (`soloClears`) |
 | 0x29 | #42 King | 50 saves (`saveCount`) |
-| 0x2A | #43 Chamberlains | 10 Champion holes lost (`championLosses`) |
-| 0x2B | #44 Captain Oinka | 40 Champion holes won (`championWins`) |
-| 0x2C | #45 Snork | 20 Champion holes won |
+| 0x2A | #43 Chamberlains | lose 10 Champion courses, rival or Picwick; a tie for the top score counts as a loss (`championLosses`) |
+| 0x2B | #44 Captain Oinka | win 40 Champion courses, rival or Picwick (`championWins`) |
+| 0x2C | #45 Snork | win 20 Champion courses (`championWins`) |
 | 0x2D | #46 Skitter | OpGrowFrogs |
-| 0x2E | #47 Blaster II | every course group finished without a rival (`soloWorldMask`) |
+| 0x2E | #47 Blaster II | finish a solo course on each of the five planets (`soloWorldMask`) |
 | 0x2F | #48 Vend-o-matic | 50 shop purchases (`purchaseCount`) |
 | 0x30 | #49 FUV | 50 Gashapon prizes (`prizeCount`) |
+
+Every planet on the world hub lists its story courses (one per rival, as
+`progress` unlocks them) and then two extra rows (InitWorldHubState):
+
+- **Picwick**: four holes drawn at random from the planet's four stages,
+  each with a random rule pair, played against Picwick. It is a normal
+  Champion course (exit reason 1), so it counts toward Snork, Captain
+  Oinka, Chamberlains and the win streak, but never marks a story course
+  cleared.
+- **Solo** (Scooter's own icon and name): the same kind of random four-hole
+  course with no opponent. SetupChampionCourseHole sees the course has no
+  rival (character 0) and leaves exit reason 0.
+
+A course only reaches the results screen (where ExitResultsState hands out
+these rewards) once all four holes are played, so every count above is per
+course, not per hole. A Champion course is won when Scooter alone has the
+highest total score (FindBestTimePlayer); a solo course has nothing to win,
+so finishing it is enough. The planet is taken from the last hole's stage,
+`(stage - 8) / 4`, which for these random courses is always the planet the
+row was picked on. A planet shows these rows once the hub lists it at all.

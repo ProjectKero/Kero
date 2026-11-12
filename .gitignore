@@ -21,8 +21,6 @@ orig/_acl_test.txt
 
 # Build files
 build/
-build_nm/
-build_nm.ninja
 .ninja_*
 build.ninja
 

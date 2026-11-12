@@ -88,7 +88,7 @@
 #include "game/TexCacheEntries.h"
 #include "game/FrolfHud.h"
 #include "game/DecalDraws.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/StickWiggle.h"
 #include "game/TimingCountdown.h"
 #include "game/ParticleEffectPresets.h"
@@ -1000,7 +1000,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 /* The throw drifts with half the wind. */
                 ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
                 {
-                    SceneView *newActor = ActivateSceneView(scene, 0);
+                    SceneView *newActor = ActivateSceneView(scene, LEVEL_VIEW_AIM);
                     newActor->status = SCENE_VIEW_ORBIT_FOLLOW;
                     ResetSceneViewOrbit(newActor);
                     SetSceneViewFollowTarget(newActor, rec->frog, 0.0f, 1.0f, 0.0f);
@@ -1217,7 +1217,7 @@ static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
  *
  * On its first frame it sets the character's reaction, refreshes the aim
  * reticle, zeroes the meter and slides the shot HUD in, points the aim
- * view (view 0) at the frog along the aim and simulates the shot's
+ * view (LEVEL_VIEW_AIM) at the frog along the aim and simulates the shot's
  * landing. Without a pad (a CPU player) it only waits: a CPU that is not
  * aiming confirms after 3 seconds, one that is re-simulates the landing
  * when asked to.
@@ -1226,13 +1226,13 @@ static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
  * the pause dialog (LEVEL_PHASE_DIALOG). Otherwise, with control scheme 2 remapping
  * the triggers: B slides the HUD out and returns to LEVEL_PHASE_TURN_SETUP from the aim
  * view, or goes back to the aim view from the others; Y switches to the
- * overhead view of the landing (view 1, SFX_OVERHEAD_VIEW), or from it back to
+ * overhead view of the landing (LEVEL_VIEW_OVERHEAD, SFX_OVERHEAD_VIEW), or from it back to
  * the aim view; A confirms the aim (LEVEL_PHASE_POWER) from the aim view, or goes
  * back to it; X opens the in-level Picwick menu (LEVEL_PHASE_PICWICK_MENU), or plays
  * SFX_MENU_NOT_ALLOWED once the player has thrown more than five times.
  *
  * Tilting the stick (the main stick for control scheme 1, the C-stick
- * otherwise) in the aim view switches to the arc-chase view (view 2): there
+ * otherwise) in the aim view switches to the arc-chase view (LEVEL_VIEW_CHASE): there
  * the tilt moves the camera along the arc; in the other views it pans the
  * eye, kept only within 100.0f of the sky dome when there is one.
  * ApplyChampionAimInput takes the rest of the input. Then the distance from
@@ -1257,10 +1257,10 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->shot.power = 0.0f;
         SlideShotHud(&level->shot, 1);
 
-        marker = ActivateSceneView(scene, 0);
+        marker = ActivateSceneView(scene, LEVEL_VIEW_AIM);
         SetSceneViewFollowTarget(marker, level->playerStates[level->activePlayer].frog, 0.0f, 1.0f, 0.0f);
         OrbitSceneViewCamera(marker, &level->aimDir, FALSE);
-        CopySceneSlotView(scene, 2, 0);
+        CopySceneSlotView(scene, LEVEL_VIEW_CHASE, LEVEL_VIEW_AIM);
 
         if (level->sweep.path == NULL) {
             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
@@ -1270,7 +1270,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         SetFrogEnergyTexture(channel, channel->extraData);
-        CopySceneSlotView(scene, 1, 0);
+        CopySceneSlotView(scene, LEVEL_VIEW_OVERHEAD, LEVEL_VIEW_AIM);
 
         level->aimCharge = 0.0f;
         level->phaseTime = 0.0f;
@@ -1304,18 +1304,18 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         u32 mask = RemapAimButtons(level, pad->trg);
 
         if (mask & PAD_BUTTON_B) {
-            if (marker != &scene->views[1]) {
+            if (marker != &scene->views[LEVEL_VIEW_OVERHEAD]) {
                 SlideShotHud(&level->shot, 0);
                 return LEVEL_PHASE_TURN_SETUP;
             }
             goto reset_marker;
         } else if (mask & PAD_BUTTON_Y) {
-            if (marker != &scene->views[1]) {
-                if (marker == &scene->views[0]) {
-                    CopySceneSlotView(scene, 2, 0);
-                    StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
+            if (marker != &scene->views[LEVEL_VIEW_OVERHEAD]) {
+                if (marker == &scene->views[LEVEL_VIEW_AIM]) {
+                    CopySceneSlotView(scene, LEVEL_VIEW_CHASE, LEVEL_VIEW_AIM);
+                    StartArcChaseCamera(ActivateSceneView(scene, LEVEL_VIEW_CHASE), &level->sweep, 0);
                 }
-                marker = ActivateSceneView(scene, 1);
+                marker = ActivateSceneView(scene, LEVEL_VIEW_OVERHEAD);
                 StartSceneViewOverhead(marker, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
                 PlayUISound(SFX_OVERHEAD_VIEW);
                 level->flags &= ~LEVEL_FLAG_SHOT_HUD;
@@ -1323,11 +1323,11 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 goto reset_marker;
             }
         } else if (mask & PAD_BUTTON_A) {
-            if (marker != &scene->views[0]) {
+            if (marker != &scene->views[LEVEL_VIEW_AIM]) {
             reset_marker : {
-                marker = ActivateSceneView(scene, 0);
+                marker = ActivateSceneView(scene, LEVEL_VIEW_AIM);
                 OrbitSceneViewCamera(marker, &level->aimDir, FALSE);
-                memcpy(&scene->views[2], marker, sizeof(SceneView));
+                memcpy(&scene->views[LEVEL_VIEW_CHASE], marker, sizeof(SceneView));
                 SlideShotHud(&level->shot, 1);
                 level->flags |= LEVEL_FLAG_SHOT_HUD;
             }
@@ -1352,9 +1352,9 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         tiltY = pad->prevSubstickY;
     }
 
-    if ((marker == &scene->views[0]) && ((tiltX) || (tiltY))) {
-        memcpy(&scene->views[2], marker, sizeof(SceneView));
-        marker = ActivateSceneView(scene, 2);
+    if ((marker == &scene->views[LEVEL_VIEW_AIM]) && ((tiltX) || (tiltY))) {
+        memcpy(&scene->views[LEVEL_VIEW_CHASE], marker, sizeof(SceneView));
+        marker = ActivateSceneView(scene, LEVEL_VIEW_CHASE);
         StartArcChaseCamera(marker, &level->sweep, 0);
         SetArcChaseGoals(marker, &level->sweep);
         SlideShotHud(&level->shot, 0);
@@ -1461,7 +1461,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     if (level->phaseStep == 0) {
-        OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), &level->aimDir, 0);
+        OrbitSceneViewCamera(ActivateSceneView(g_scene, LEVEL_VIEW_AIM), &level->aimDir, 0);
         level->flags = (level->flags & ~LEVEL_FLAG_AIMING) | LEVEL_FLAG_SHOT_HUD;
 
         if (level->sweep.path != NULL) {
@@ -1777,7 +1777,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         rank = PickRewindRank(frog, 0x14);
                         if (rank > 0) {
                             RewindActorSnapshot(frog, rank);
-                            StartSceneViewReactionShot(view, frog, &pos, -1);
+                            StartSceneViewReactionShot(view, frog, &pos, REACTION_SHOT_RANDOM);
                         }
                     }
                     break;
@@ -2415,8 +2415,8 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     switch (level->phaseStep) {
     case 0:
         level->flags |= LEVEL_FLAG_FORCE_ADVANCE | LEVEL_FLAG_TURN_ENDED;
-        CopySceneSlotView(scene, 1, 0);
-        ActivateSceneView(scene, 1);
+        CopySceneSlotView(scene, LEVEL_VIEW_OVERHEAD, LEVEL_VIEW_AIM);
+        ActivateSceneView(scene, LEVEL_VIEW_OVERHEAD);
 
         if (g_actorTable[6] != NULL) {
             PlayerState *rec = &level->playerStates[level->activePlayer];
@@ -2824,7 +2824,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, "capapult")) != NULL) {
         actor = GetCatapult(rec);
         actor->pos = level->startPos;
-        actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | ACTOR_FLAG_HIDDEN;
+        actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_SHADOW) | ACTOR_FLAG_HIDDEN;
         actor->subtype = MODEL_MODE_WALKER_POSE;
         ((ModelExtraData *) actor->extraData)->scale = 0.2f;
         ((ModelExtraData *) actor->extraData)->modelKind = entry->catapultKind;
@@ -2871,7 +2871,7 @@ Actor *SpawnAttachedGimmickModels(PlayerState *player, s32 kind) {
     if (actor != NULL) {
         actor->pos = player->parts[0]->pos;
         actor->flags |= player->parts[0]->flags;
-        actor->flags &= ~ACTOR_FLAG_MARKER;
+        actor->flags &= ~ACTOR_FLAG_SHADOW;
         actor->subtype = MODEL_MODE_WALKER_PART;
         extra = actor->extraData;
         ((ModelExtraData *) extra)->scale = ((ModelExtraData *) player->parts[0]->extraData)->scale;
@@ -3429,7 +3429,7 @@ s32 UseStockedItem(s32 kind) {
                 break;
             }
             level->activeItem = -1;
-            *(u32 *) ((u8 *) (level->itemIcon) + 0x10) |= 0x20000040;
+            level->itemIcon->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             UnpoolActor(level->itemIcon);
             PoolActor(NULL, level->itemIcon);
         }
@@ -3531,7 +3531,7 @@ s32 UseStockedItem(s32 kind) {
             level->activeItem = kind;
             {
                 Actor *slot = g_actorTable[kind + 0x12A];
-                *(u16 *) ((u8 *) (level->itemIcon) + 0x14) = slot->shapeIndex;
+                level->itemIcon->shapeIndex = slot->shapeIndex;
             }
             level->itemIcon->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
             {

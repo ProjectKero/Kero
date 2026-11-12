@@ -1,10 +1,10 @@
-// green4.db: 52 events, 256 subroutines (66 script starts, 139 orphan functions); 49302 code words, 49302 emitted (15 unreachable) (tools/kerovm_decompile.py)
+// green4.db: 52 events, 256 subroutines (68 script starts, 137 orphan functions); 49302 code words, 49302 emitted (15 unreachable) (tools/kerovm_decompile.py)
 
 /* unreachable:
   00000  0x002a  OpNop
 */
 
-orphan_00001(arg0) {
+attach_blizzard_monster_effect(arg0) {  // 00001
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -34,7 +34,7 @@ orphan_00001(arg0) {
     return local_2;
 }
 
-orphan_00114(arg0, arg1) {
+play_smushy_burst_effect(arg0, arg1) {  // 00114
     var local_2, local_3;
     local_2 = AllocActor(5, arg0, -1);
     if (local_2) {
@@ -84,7 +84,7 @@ orphan_00200(arg0) {
     return local_2;
 }
 
-sub_00292(arg0) {
+attach_cloud_effect(arg0) {  // 00292
     var local_2, local_3, local_4;
     SpawnPositionedSfxEmitterActor(356, arg0, 0, -10.0f, 0, 30.0f);
     local_3 = AllocActor(5, arg0, 1 | HI);
@@ -113,7 +113,7 @@ orphan_00339(arg0, arg1, arg2, arg3) {
     return;
 }
 
-sub_0035F(arg0) {
+attach_timing_gimmick_effect(arg0) {  // 0035F
     var local_2, local_3, local_4, local_5, local_6;
     local_3 = AllocActor(5, arg0, 1 | HI);
     local_5 = AllocActor(5, arg0, 1 | HI);
@@ -152,7 +152,7 @@ sub_0035F(arg0) {
     return local_2;
 }
 
-sub_004ED(arg0, arg1) {
+pulse_timing_gimmick_effect(arg0, arg1) {  // 004ED
     var local_2;
     local_2 = FindNthChildOfType(arg0, 5, 1);
     if (local_2) {
@@ -163,7 +163,7 @@ sub_004ED(arg0, arg1) {
     return;
 }
 
-sub_00524(arg0, arg1) {
+start_timing_gimmick_effect(arg0, arg1) {  // 00524
     var local_2, local_3;
     local_2 = FindNthChildOfType(arg0, 5, 0);
     local_3 = FindNthChildOfType(arg0, 5, 1);
@@ -176,7 +176,7 @@ sub_00524(arg0, arg1) {
     return;
 }
 
-sub_00568(arg0, arg1) {
+stop_timing_gimmick_effect(arg0, arg1) {  // 00568
     var local_2, local_3;
     local_2 = FindNthChildOfType(arg0, 5, 0);
     local_3 = FindNthChildOfType(arg0, 5, 1);
@@ -215,7 +215,7 @@ orphan_005AC(arg0, arg1) {
     return local_2;
 }
 
-orphan_00670(arg0) {
+attach_clod_effect(arg0) {  // 00670
     var local_2, local_3;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -231,7 +231,7 @@ orphan_00670(arg0) {
     return local_2;
 }
 
-orphan_006F7(arg0, arg1) {
+burst_clod_effect(arg0, arg1) {  // 006F7
     var local_2;
     local_2 = FindNthChildOfType(arg0, 5, 0);
     SetActorFlags(local_2, ACTOR_FLAG_HIDDEN);
@@ -242,7 +242,7 @@ orphan_006F7(arg0, arg1) {
     return;
 }
 
-orphan_0073E() {
+init_mystery_space_effect() {  // 0073E
     var local_2, local_3;
     local_3 = GetLevelEffectActor(0);
     if (local_3) {
@@ -258,7 +258,7 @@ orphan_0073E() {
     return local_2;
 }
 
-orphan_007C5(arg0, arg1, arg2) {
+play_mystery_space_trail(arg0, arg1, arg2) {  // 007C5
     var local_2;
     if (arg0) {
         local_2 = AllocActor(5, arg0, -1);
@@ -281,7 +281,7 @@ orphan_007C5(arg0, arg1, arg2) {
     return;
 }
 
-orphan_00848() {
+play_mystery_space_effect() {  // 00848
     var local_2;
     local_2 = GetLevelEffectActor(0);
     if (local_2) {
@@ -328,7 +328,7 @@ orphan_008A5(arg0, arg1) {
     return;
 }
 
-sub_009BD(arg0) {
+attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -352,7 +352,7 @@ sub_009BD(arg0) {
     return local_2;
 }
 
-sub_00A85(arg0) {
+attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
@@ -374,7 +374,7 @@ sub_00A85(arg0) {
     return local_2;
 }
 
-orphan_00B29(arg0) {
+make_ufo_front_effect(arg0) {  // 00B29
     var local_2, local_3;
     local_3 = AllocActor(5, arg0, -1);
     if (local_3) {
@@ -453,7 +453,7 @@ orphan_00CD2(arg0, arg1) {
     return;
 }
 
-orphan_00DD3(arg0) {
+attach_launch_pad_effect(arg0) {  // 00DD3
     var local_2, local_3;
     local_3 = AllocActor(5, arg0, -1);
     if (local_3) {
@@ -468,7 +468,7 @@ orphan_00DD3(arg0) {
     return local_2;
 }
 
-orphan_00E48(arg0, arg1, arg2) {
+play_meteor_crater_explosion(arg0, arg1, arg2) {  // 00E48
     var local_2, local_3, local_4;
     local_4 = InitExplosion(GetMeteorCraterMeteor(arg0), arg1, 40, 0, 0.5f, 0);
     LinkAlphaFollower(local_4, arg2);
@@ -501,7 +501,7 @@ orphan_00E48(arg0, arg1, arg2) {
     return;
 }
 
-orphan_00F79(arg0, arg1) {
+play_meteor_crater_trail(arg0, arg1) {  // 00F79
     var local_2, local_3, local_4;
     if (arg0) {
         local_2 = AllocActor(5, arg0, -1);
@@ -524,7 +524,7 @@ orphan_00F79(arg0, arg1) {
     return;
 }
 
-sub_01009(arg0, arg1) {
+play_water_splash_particles(arg0, arg1) {  // 01009
     var local_2, local_3;
     local_2 = AllocActor(5, arg0, -1);
     if (local_2) {
@@ -580,20 +580,20 @@ orphan_01108(arg0, arg1) {
     return local_2;
 }
 
-sub_011D4(arg0) {
+init_random_fly(arg0) {  // 011D4
     var local_2, local_3;
     local_2 = GetActor(arg0);
-    InitFly(arg0, 3, Random() % 1);
+    InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
     local_3 = GetFlyKind(local_2);
     if (local_3 == FLY_KIND_GOLD) {
-        sub_009BD(local_2);
+        attach_gold_fly_effect(local_2);
     } else if (local_3 == FLY_KIND_POISON) {
-        sub_00A85(local_2);
+        attach_poison_fly_effect(local_2);
     }
     return;
 }
 
-sub_0121C(arg0) {
+hide_child_effects(arg0) {  // 0121C
     var local_2, local_3;
     local_2 = 0;
     local_3 = FindNthChildOfType(arg0, 5, local_2);
@@ -605,7 +605,7 @@ sub_0121C(arg0) {
     return;
 }
 
-orphan_01261(arg0, arg1) {
+set_frog_launcher_aim_arcs(arg0, arg1) {  // 01261
     ResetAimArcBuffer();
     AppendAimArcEntry(arg0 + 0, 3);
     AppendAimArcEntry(arg0 + 1, 3);
@@ -631,7 +631,7 @@ orphan_01261(arg0, arg1) {
     return;
 }
 
-orphan_013A5(arg0, arg1) {
+set_frog_launcher_aim_arc_actors(arg0, arg1) {  // 013A5
     AppendAimArcActor(arg0, 9);
     AppendAimArcActor(arg1 + 0, 11);
     AppendAimArcActor(arg1 + 2, 15);
@@ -644,12 +644,12 @@ orphan_013A5(arg0, arg1) {
     return;
 }
 
-orphan_0140F(arg0, arg1, arg2, arg3, arg4) {
+init_spin_switch_config(arg0, arg1, arg2, arg3, arg4) {  // 0140F
     InitSpinSwitchConfig(arg0, arg1, 0.3f, arg2, arg3, arg4, 0.3f);
     return;
 }
 
-orphan_01429(arg0) {
+set_chomp_timed_phases(arg0) {  // 01429
     var local_2;
     ResetTimedEventPhaseLogs();
     AppendTimedEventPhase3(arg0 + 0, 30);
@@ -677,7 +677,7 @@ orphan_01429(arg0) {
     return;
 }
 
-orphan_0154D(arg0) {
+set_bubble_ghost_timed_logs(arg0) {  // 0154D
     var local_2;
     ResetTimedEventLogSet();
     AppendTimedEventLog0(arg0 + 0, 12);
@@ -701,7 +701,7 @@ orphan_0154D(arg0) {
     return;
 }
 
-orphan_0163F(arg0, arg1) {
+set_black_hole_idle_frames(arg0, arg1) {  // 0163F
     ResetTimedEventLog();
     AddBlackHoleIdleFramePair(arg0 + 0, arg1 + 0, 15);
     AddBlackHoleIdleFramePair(arg0 + 1, arg1 + 1, 15);
@@ -709,12 +709,12 @@ orphan_0163F(arg0, arg1) {
     return;
 }
 
-orphan_0167D(arg0) {
+bob_mystery_space_on_string(arg0) {  // 0167D
     SetMysterySpaceBobMode(arg0, 1);
     return;
 }
 
-orphan_0168B(arg0) {
+bob_mystery_space(arg0) {  // 0168B
     SetMysterySpaceBobMode(arg0, 2);
     return;
 }
@@ -729,52 +729,52 @@ orphan_01699(arg0, arg1) {
     return;
 }
 
-sub_016E0(arg0, arg1, arg2, arg3, arg4, arg5) {
+ease_to_duel_view_no_lift(arg0, arg1, arg2, arg3, arg4, arg5) {  // 016E0
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, 0, arg5, 1);
     return;
 }
 
-sub_016FA(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_raised_reverse_duel_view(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 016FA
     StartSceneViewDuel(arg1, arg0, arg2, arg3, arg4 + 0.5f, arg5, arg6, 0);
     return;
 }
 
-orphan_0171E(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_duel_view_1(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 0171E
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
     return;
 }
 
-orphan_01738(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_duel_view_2(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 01738
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
     return;
 }
 
-orphan_01752(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+ease_to_duel_view_1(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 01752
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 1);
     return;
 }
 
-orphan_0176C(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_duel_view_3(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 0176C
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
     return;
 }
 
-orphan_01786(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+ease_to_duel_view_2(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 01786
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 1);
     return;
 }
 
-orphan_017A0(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+ease_to_duel_view_3(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 017A0
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 1);
     return;
 }
 
-orphan_017BA(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_reverse_duel_view(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 017BA
     StartSceneViewDuel(arg1, arg0, arg2, arg3, arg4, arg5, arg6, 0);
     return;
 }
 
-orphan_017D4(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+cut_to_duel_view_4(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {  // 017D4
     StartSceneViewDuel(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0);
     return;
 }
@@ -783,7 +783,7 @@ orphan_017EE() {
     return;
 }
 
-orphan_017F2(arg0) {
+mark_slimy_seen(arg0) {  // 017F2
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -795,7 +795,7 @@ orphan_017F2(arg0) {
     return;
 }
 
-orphan_01844(arg0) {
+mark_tiny_tee_seen(arg0) {  // 01844
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -807,7 +807,7 @@ orphan_01844(arg0) {
     return;
 }
 
-sub_018A5(arg0) {
+mark_salamander_seen(arg0) {  // 018A5
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -819,7 +819,7 @@ sub_018A5(arg0) {
     return;
 }
 
-orphan_01915(arg0) {
+mark_black_hole_seen(arg0) {  // 01915
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -831,7 +831,7 @@ orphan_01915(arg0) {
     return;
 }
 
-orphan_01955(arg0) {
+mark_frog_launcher_seen(arg0) {  // 01955
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -843,7 +843,7 @@ orphan_01955(arg0) {
     return;
 }
 
-orphan_01995(arg0) {
+mark_blizzard_monster_seen(arg0) {  // 01995
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -855,7 +855,7 @@ orphan_01995(arg0) {
     return;
 }
 
-orphan_019D5(arg0) {
+mark_chomp_seen(arg0) {  // 019D5
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -867,7 +867,7 @@ orphan_019D5(arg0) {
     return;
 }
 
-sub_01A15(arg0) {
+mark_woolly_seen(arg0) {  // 01A15
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -879,7 +879,7 @@ sub_01A15(arg0) {
     return;
 }
 
-orphan_01A55(arg0) {
+mark_frozo_seen(arg0) {  // 01A55
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -891,7 +891,7 @@ orphan_01A55(arg0) {
     return;
 }
 
-orphan_01A95(arg0) {
+mark_bomb_seen(arg0) {  // 01A95
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -908,7 +908,7 @@ orphan_01A95(arg0) {
     return;
 }
 
-sub_01B54(arg0) {
+mark_dino_bird_seen(arg0) {  // 01B54
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -920,7 +920,7 @@ sub_01B54(arg0) {
     return;
 }
 
-orphan_01B94(arg0) {
+mark_flying_whale_seen(arg0) {  // 01B94
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -932,7 +932,7 @@ orphan_01B94(arg0) {
     return;
 }
 
-orphan_01BD4(arg0) {
+mark_smushy_seen(arg0) {  // 01BD4
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -948,7 +948,7 @@ orphan_01BD4(arg0) {
     return;
 }
 
-orphan_01C40(arg0) {
+mark_clod_seen(arg0) {  // 01C40
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -960,7 +960,7 @@ orphan_01C40(arg0) {
     return;
 }
 
-orphan_01C80(arg0) {
+mark_bubble_ghost_seen(arg0) {  // 01C80
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -972,7 +972,7 @@ orphan_01C80(arg0) {
     return;
 }
 
-orphan_01CC0(arg0) {
+mark_bubble_tower_seen(arg0) {  // 01CC0
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -984,7 +984,7 @@ orphan_01CC0(arg0) {
     return;
 }
 
-sub_01D00(arg0) {
+mark_cloud_seen(arg0) {  // 01D00
     var local_2;
     local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
@@ -1001,16 +1001,16 @@ sub_01D00(arg0) {
     return;
 }
 
-sub_01DCE(arg0, arg1) {
+score_fly_eaten(arg0, arg1) {  // 01DCE
     var local_2, local_3;
-    local_2 = ScoreComboEvent(1, arg1);
+    local_2 = ScoreComboEvent(COMBO_SCORE_FLY_EATEN, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
     AddToScore(local_2);
     return;
 }
 
-sub_01E0A(arg0, arg1) {
+score_combo_3(arg0, arg1) {  // 01E0A
     var local_2, local_3, local_4;
     local_4 = ActiveFrog();
     local_2 = ScoreComboEvent(3, arg1);
@@ -1021,7 +1021,7 @@ sub_01E0A(arg0, arg1) {
     return;
 }
 
-orphan_01E63(arg0) {
+score_combo_5(arg0) {  // 01E63
     var local_2, local_3, local_4;
     local_4 = ActiveFrog();
     local_2 = ScoreComboEvent(5, arg0);
@@ -1032,7 +1032,7 @@ orphan_01E63(arg0) {
     return;
 }
 
-sub_01EBC(arg0, arg1) {
+score_combo_21(arg0, arg1) {  // 01EBC
     var local_2, local_3;
     local_2 = ScoreComboEvent(21, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
@@ -1042,9 +1042,9 @@ sub_01EBC(arg0, arg1) {
     return;
 }
 
-sub_01F07(arg0, arg1) {
+score_frog_teleporter(arg0, arg1) {  // 01F07
     var local_2, local_3;
-    local_2 = ScoreComboEvent(11, arg1);
+    local_2 = ScoreComboEvent(COMBO_SCORE_FROG_TELEPORTER, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
     SetActorPos(local_3, 0, 0.5f, 0);
@@ -1052,9 +1052,9 @@ sub_01F07(arg0, arg1) {
     return;
 }
 
-sub_01F52(arg0, arg1) {
+score_wiggle_escape_1(arg0, arg1) {  // 01F52
     var local_2, local_3;
-    local_2 = ScoreComboEvent(16, arg1);
+    local_2 = ScoreComboEvent(COMBO_SCORE_WIGGLE_ESCAPE, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
     SetActorPos(local_3, 0, 1.0f, 0);
@@ -1062,7 +1062,7 @@ sub_01F52(arg0, arg1) {
     return;
 }
 
-orphan_01F9D(arg0) {
+score_combo_19_1(arg0) {  // 01F9D
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(19, arg0);
@@ -1073,7 +1073,7 @@ orphan_01F9D(arg0) {
     return;
 }
 
-orphan_01FF6(arg0) {
+score_combo_18(arg0) {  // 01FF6
     var local_2, local_3, local_4;
     local_4 = ActiveFrog();
     local_2 = ScoreComboEvent(18, arg0);
@@ -1084,7 +1084,7 @@ orphan_01FF6(arg0) {
     return;
 }
 
-orphan_0204F(arg0) {
+score_combo_39(arg0) {  // 0204F
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(39, arg0);
@@ -1095,10 +1095,10 @@ orphan_0204F(arg0) {
     return;
 }
 
-orphan_020A8(arg0) {
+score_wiggle_escape_2(arg0) {  // 020A8
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(16, arg0);
+    local_3 = ScoreComboEvent(COMBO_SCORE_WIGGLE_ESCAPE, arg0);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1106,7 +1106,7 @@ orphan_020A8(arg0) {
     return;
 }
 
-orphan_02101(arg0) {
+score_combo_27(arg0) {  // 02101
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(27, arg0);
@@ -1117,7 +1117,7 @@ orphan_02101(arg0) {
     return;
 }
 
-orphan_0215A(arg0) {
+score_combo_6(arg0) {  // 0215A
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(6, arg0);
@@ -1128,7 +1128,7 @@ orphan_0215A(arg0) {
     return;
 }
 
-orphan_021B3(arg0) {
+score_combo_19_2(arg0) {  // 021B3
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(19, arg0);
@@ -1139,7 +1139,7 @@ orphan_021B3(arg0) {
     return;
 }
 
-orphan_0220C(arg0) {
+score_combo_20(arg0) {  // 0220C
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(20, arg0);
@@ -1150,7 +1150,7 @@ orphan_0220C(arg0) {
     return;
 }
 
-orphan_02265(arg0) {
+score_combo_26(arg0) {  // 02265
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(26, arg0);
@@ -1161,7 +1161,7 @@ orphan_02265(arg0) {
     return;
 }
 
-orphan_022BE(arg0) {
+score_combo_29(arg0) {  // 022BE
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(29, arg0);
@@ -1172,10 +1172,10 @@ orphan_022BE(arg0) {
     return;
 }
 
-sub_02317(arg0, arg1) {
+score_wall_splat(arg0, arg1) {  // 02317
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(43, arg1);
+    local_3 = ScoreComboEvent(COMBO_SCORE_WALL_SPLAT, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1183,7 +1183,7 @@ sub_02317(arg0, arg1) {
     return;
 }
 
-sub_02370(arg0, arg1) {
+score_combo_44(arg0, arg1) {  // 02370
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(44, arg1);
@@ -1194,10 +1194,10 @@ sub_02370(arg0, arg1) {
     return;
 }
 
-sub_023C9(arg0, arg1) {
+score_swim_second(arg0, arg1) {  // 023C9
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(41, arg1);
+    local_3 = ScoreComboEvent(COMBO_SCORE_SWIM_SECOND, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 2.0f, 0);
     SetActorPos(local_4, 0, 0.5f, 0);
@@ -1205,10 +1205,10 @@ sub_023C9(arg0, arg1) {
     return;
 }
 
-sub_02422(arg0, arg1) {
+score_dino_bird_ride(arg0, arg1) {  // 02422
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(32, arg1);
+    local_3 = ScoreComboEvent(COMBO_SCORE_DINO_BIRD_RIDE, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1216,10 +1216,10 @@ sub_02422(arg0, arg1) {
     return;
 }
 
-orphan_0247B(arg0) {
+score_flying_whale_second(arg0) {  // 0247B
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(33, arg0);
+    local_3 = ScoreComboEvent(COMBO_SCORE_FLYING_WHALE_SECOND, arg0);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 2.0f, 0);
@@ -1227,10 +1227,10 @@ orphan_0247B(arg0) {
     return;
 }
 
-sub_024D4(arg0, arg1) {
+score_salamander_second(arg0, arg1) {  // 024D4
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(15, arg1);
+    local_3 = ScoreComboEvent(COMBO_SCORE_SALAMANDER_SECOND, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1238,10 +1238,10 @@ sub_024D4(arg0, arg1) {
     return;
 }
 
-orphan_0252D(arg0) {
+score_conveyor_second(arg0) {  // 0252D
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(7, arg0);
+    local_3 = ScoreComboEvent(COMBO_SCORE_CONVEYOR_SECOND, arg0);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1249,10 +1249,10 @@ orphan_0252D(arg0) {
     return;
 }
 
-orphan_02586(arg0) {
+score_tube_ride_second(arg0) {  // 02586
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(10, arg0);
+    local_3 = ScoreComboEvent(COMBO_SCORE_TUBE_RIDE_SECOND, arg0);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 2.0f, 0);
@@ -1260,10 +1260,10 @@ orphan_02586(arg0) {
     return;
 }
 
-orphan_025DF(arg0) {
+score_ice_conveyor_second(arg0) {  // 025DF
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(9, arg0);
+    local_3 = ScoreComboEvent(COMBO_SCORE_ICE_CONVEYOR_SECOND, arg0);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -1271,7 +1271,7 @@ orphan_025DF(arg0) {
     return;
 }
 
-orphan_02638(arg0) {
+score_combo_38(arg0) {  // 02638
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(38, arg0);
@@ -1282,7 +1282,7 @@ orphan_02638(arg0) {
     return;
 }
 
-orphan_02691(arg0) {
+score_combo_22(arg0) {  // 02691
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(22, arg0);
@@ -1293,7 +1293,7 @@ orphan_02691(arg0) {
     return;
 }
 
-orphan_026EA(arg0) {
+score_combo_45(arg0) {  // 026EA
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(45, arg0);
@@ -1304,7 +1304,7 @@ orphan_026EA(arg0) {
     return;
 }
 
-orphan_02743(arg0) {
+score_combo_8(arg0) {  // 02743
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(8, arg0);
@@ -1315,7 +1315,7 @@ orphan_02743(arg0) {
     return;
 }
 
-orphan_0279C(arg0) {
+score_combo_30(arg0) {  // 0279C
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(30, arg0);
@@ -1326,7 +1326,7 @@ orphan_0279C(arg0) {
     return;
 }
 
-orphan_027F5(arg0) {
+score_combo_14(arg0) {  // 027F5
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(14, arg0);
@@ -1337,7 +1337,7 @@ orphan_027F5(arg0) {
     return;
 }
 
-orphan_0284E(arg0, arg1) {
+score_combo_34(arg0, arg1) {  // 0284E
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(34, arg1);
@@ -1348,7 +1348,7 @@ orphan_0284E(arg0, arg1) {
     return;
 }
 
-sub_028A9(arg0, arg1) {
+score_combo_35(arg0, arg1) {  // 028A9
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(35, arg1);
@@ -1359,7 +1359,7 @@ sub_028A9(arg0, arg1) {
     return;
 }
 
-orphan_02904(arg0, arg1) {
+score_combo_36_1(arg0, arg1) {  // 02904
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(36, arg1);
@@ -1370,7 +1370,7 @@ orphan_02904(arg0, arg1) {
     return;
 }
 
-orphan_0295F(arg0) {
+score_combo_36_2(arg0) {  // 0295F
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(36, arg0);
@@ -1381,10 +1381,10 @@ orphan_0295F(arg0) {
     return;
 }
 
-orphan_029B8(arg0, arg1) {
+score_mystery_space(arg0, arg1) {  // 029B8
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(46, arg1);
+    local_3 = ScoreComboEvent(COMBO_SCORE_MYSTERY_SPACE, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, arg0);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 0.8f, -0.5f);
@@ -1392,10 +1392,10 @@ orphan_029B8(arg0, arg1) {
     return;
 }
 
-sub_02A13(arg0, arg1) {
+score_shot_lost(arg0, arg1) {  // 02A13
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(47, arg1);
+    local_3 = ScoreComboEvent(COMBO_SCORE_SHOT_LOST, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 0.5f, 0);
@@ -1403,14 +1403,14 @@ sub_02A13(arg0, arg1) {
     return;
 }
 
-orphan_02A6C(arg0) {
+score_combo_25_without_popup(arg0) {  // 02A6C
     var local_2;
     local_2 = ScoreComboEvent(25, arg0);
     AddToScore(local_2);
     return;
 }
 
-orphan_02A85(arg0) {
+score_combo_23(arg0) {  // 02A85
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(23, arg0);
@@ -1421,7 +1421,7 @@ orphan_02A85(arg0) {
     return;
 }
 
-orphan_02ADE(arg0) {
+score_combo_24_1(arg0) {  // 02ADE
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(24, arg0);
@@ -1432,7 +1432,7 @@ orphan_02ADE(arg0) {
     return;
 }
 
-orphan_02B37() {
+score_combo_24_2() {  // 02B37
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
     local_3 = ScoreComboEvent(24, 1);
@@ -1580,7 +1580,7 @@ sub_02F47() {
     return;
 }
 
-script_030A3(arg0, arg1) {
+goal_scooter_very_happy_reaction(arg0, arg1) {  // 030A3
     PlayUISound(arg1 + 196);
     Wait(13);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -1590,7 +1590,7 @@ script_030A3(arg0, arg1) {
     return;
 }
 
-script_030DC(arg0, arg1) {
+goal_scooter_happy_reaction(arg0, arg1) {  // 030DC
     PlayUISound(arg1 + 197);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 5, 0, 3);
@@ -1602,7 +1602,7 @@ script_030DC(arg0, arg1) {
     return;
 }
 
-script_0312A(arg0, arg1) {
+goal_scooter_good_reaction(arg0, arg1) {  // 0312A
     PlayUISound(arg1 + 198);
     Wait(23);
     SetShapePrimitiveTexture(arg0, 5, 0, 3);
@@ -1612,7 +1612,7 @@ script_0312A(arg0, arg1) {
     return;
 }
 
-script_03163(arg0, arg1) {
+goal_scooter_bad_reaction(arg0, arg1) {  // 03163
     PlayUISound(arg1 + 199);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 5, 0, 4);
@@ -1621,7 +1621,7 @@ script_03163(arg0, arg1) {
     return;
 }
 
-script_0318E(arg0, arg1) {
+goal_scooter_very_bad_reaction(arg0, arg1) {  // 0318E
     PlayUISound(arg1 + 200);
     Wait(7);
     SetShapePrimitiveTexture(arg0, 5, 0, 5);
@@ -1630,7 +1630,7 @@ script_0318E(arg0, arg1) {
     return;
 }
 
-script_031B9(arg0, arg1) {
+goal_pan_pan_1_very_happy_reaction(arg0, arg1) {  // 031B9
     PlayUISound(arg1 + 173);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 1, 3);
@@ -1648,7 +1648,7 @@ script_031B9(arg0, arg1) {
     return;
 }
 
-script_03246(arg0, arg1) {
+goal_pan_pan_1_happy_reaction(arg0, arg1) {  // 03246
     PlayUISound(arg1 + 174);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 1, 3);
@@ -1666,7 +1666,7 @@ script_03246(arg0, arg1) {
     return;
 }
 
-script_032D3(arg0, arg1) {
+goal_pan_pan_1_good_reaction(arg0, arg1) {  // 032D3
     PlayUISound(arg1 + 175);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 1, 5);
@@ -1676,7 +1676,7 @@ script_032D3(arg0, arg1) {
     return;
 }
 
-script_0330C(arg0, arg1) {
+goal_pan_pan_1_bad_reaction(arg0, arg1) {  // 0330C
     PlayUISound(arg1 + 176);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 1, 7);
@@ -1687,7 +1687,7 @@ script_0330C(arg0, arg1) {
     return;
 }
 
-script_0334C(arg0, arg1) {
+goal_pan_pan_2_very_happy_reaction(arg0, arg1) {  // 0334C
     PlayUISound(arg1 + 173);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -1705,7 +1705,7 @@ script_0334C(arg0, arg1) {
     return;
 }
 
-script_033D9(arg0, arg1) {
+goal_pan_pan_2_happy_reaction(arg0, arg1) {  // 033D9
     PlayUISound(arg1 + 174);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -1723,7 +1723,7 @@ script_033D9(arg0, arg1) {
     return;
 }
 
-script_03466(arg0, arg1) {
+goal_pan_pan_2_good_reaction(arg0, arg1) {  // 03466
     PlayUISound(arg1 + 175);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 5);
@@ -1733,7 +1733,7 @@ script_03466(arg0, arg1) {
     return;
 }
 
-script_0349F(arg0, arg1) {
+goal_pan_pan_2_bad_reaction(arg0, arg1) {  // 0349F
     PlayUISound(arg1 + 176);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 7);
@@ -1744,7 +1744,7 @@ script_0349F(arg0, arg1) {
     return;
 }
 
-script_034DF(arg0, arg1) {
+goal_picwick_very_happy_reaction(arg0, arg1) {  // 034DF
     PlayUISound(arg1 + 182);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -1758,7 +1758,7 @@ script_034DF(arg0, arg1) {
     return;
 }
 
-script_03542(arg0, arg1) {
+goal_picwick_happy_reaction(arg0, arg1) {  // 03542
     PlayUISound(arg1 + 183);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -1768,7 +1768,7 @@ script_03542(arg0, arg1) {
     return;
 }
 
-script_0357B(arg0, arg1) {
+goal_picwick_good_reaction(arg0, arg1) {  // 0357B
     PlayUISound(arg1 + 184);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 10);
@@ -1782,7 +1782,7 @@ script_0357B(arg0, arg1) {
     return;
 }
 
-script_035DE(arg0, arg1) {
+goal_picwick_bad_reaction(arg0, arg1) {  // 035DE
     PlayUISound(arg1 + 185);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 0, 4);
@@ -1793,7 +1793,7 @@ script_035DE(arg0, arg1) {
     return;
 }
 
-script_0361E(arg0, arg1) {
+goal_lunk_1_very_happy_reaction(arg0, arg1) {  // 0361E
     PlayUISound(arg1 + 135);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1803,7 +1803,7 @@ script_0361E(arg0, arg1) {
     return;
 }
 
-script_03657(arg0, arg1) {
+goal_lunk_1_happy_reaction(arg0, arg1) {  // 03657
     PlayUISound(arg1 + 136);
     Wait(15);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1813,7 +1813,7 @@ script_03657(arg0, arg1) {
     return;
 }
 
-script_03690(arg0, arg1) {
+goal_lunk_1_good_reaction(arg0, arg1) {  // 03690
     PlayUISound(arg1 + 137);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1823,7 +1823,7 @@ script_03690(arg0, arg1) {
     return;
 }
 
-script_036C9(arg0, arg1) {
+goal_lunk_1_bad_reaction(arg0, arg1) {  // 036C9
     PlayUISound(arg1 + 138);
     Wait(26);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -1831,7 +1831,7 @@ script_036C9(arg0, arg1) {
     return;
 }
 
-script_036ED(arg0, arg1) {
+goal_lunk_2_very_happy_reaction(arg0, arg1) {  // 036ED
     PlayUISound(arg1 + 135);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1841,7 +1841,7 @@ script_036ED(arg0, arg1) {
     return;
 }
 
-script_03726(arg0, arg1) {
+goal_lunk_2_happy_reaction(arg0, arg1) {  // 03726
     PlayUISound(arg1 + 136);
     Wait(15);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1851,7 +1851,7 @@ script_03726(arg0, arg1) {
     return;
 }
 
-script_0375F(arg0, arg1) {
+goal_lunk_2_good_reaction(arg0, arg1) {  // 0375F
     PlayUISound(arg1 + 137);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -1861,7 +1861,7 @@ script_0375F(arg0, arg1) {
     return;
 }
 
-script_03798(arg0, arg1) {
+goal_lunk_2_bad_reaction(arg0, arg1) {  // 03798
     PlayUISound(arg1 + 138);
     Wait(26);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -1869,7 +1869,7 @@ script_03798(arg0, arg1) {
     return;
 }
 
-script_037BC(arg0, arg1) {
+goal_tippi_1_very_happy_reaction(arg0, arg1) {  // 037BC
     PlayUISound(arg1 + 163);
     Wait(17);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1883,7 +1883,7 @@ script_037BC(arg0, arg1) {
     return;
 }
 
-script_0381F(arg0, arg1) {
+goal_tippi_1_happy_reaction(arg0, arg1) {  // 0381F
     PlayUISound(arg1 + 164);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 2, 0, 5);
@@ -1895,7 +1895,7 @@ script_0381F(arg0, arg1) {
     return;
 }
 
-script_0386D(arg0, arg1) {
+goal_tippi_1_good_reaction(arg0, arg1) {  // 0386D
     PlayUISound(arg1 + 165);
     SetShapePrimitiveTexture(arg0, 2, 0, 7);
     Wait(32);
@@ -1906,7 +1906,7 @@ script_0386D(arg0, arg1) {
     return;
 }
 
-script_038B4(arg0, arg1) {
+goal_tippi_1_bad_reaction(arg0, arg1) {  // 038B4
     PlayUISound(arg1 + 166);
     Wait(2);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1918,7 +1918,7 @@ script_038B4(arg0, arg1) {
     return;
 }
 
-script_03902(arg0, arg1) {
+goal_tippi_2_very_happy_reaction(arg0, arg1) {  // 03902
     PlayUISound(arg1 + 163);
     Wait(17);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1932,7 +1932,7 @@ script_03902(arg0, arg1) {
     return;
 }
 
-script_03965(arg0, arg1) {
+goal_tippi_2_happy_reaction(arg0, arg1) {  // 03965
     PlayUISound(arg1 + 164);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 2, 0, 5);
@@ -1944,7 +1944,7 @@ script_03965(arg0, arg1) {
     return;
 }
 
-script_039B3(arg0, arg1) {
+goal_tippi_2_good_reaction(arg0, arg1) {  // 039B3
     PlayUISound(arg1 + 165);
     SetShapePrimitiveTexture(arg0, 2, 0, 7);
     Wait(32);
@@ -1955,7 +1955,7 @@ script_039B3(arg0, arg1) {
     return;
 }
 
-script_039FA(arg0, arg1) {
+goal_tippi_2_bad_reaction(arg0, arg1) {  // 039FA
     PlayUISound(arg1 + 166);
     Wait(2);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -1967,7 +1967,7 @@ script_039FA(arg0, arg1) {
     return;
 }
 
-script_03A48(arg0, arg1) {
+goal_sluggy_very_happy_reaction(arg0, arg1) {  // 03A48
     PlayUISound(arg1 + 84);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -1980,13 +1980,13 @@ script_03A48(arg0, arg1) {
     return;
 }
 
-script_03A9D(arg0, arg1) {
+goal_sluggy_happy_reaction(arg0, arg1) {  // 03A9D
     PlayUISound(arg1 + 85);
     end_event();
     return;
 }
 
-script_03AAC(arg0, arg1) {
+goal_sluggy_good_reaction(arg0, arg1) {  // 03AAC
     PlayUISound(arg1 + 86);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -1996,7 +1996,7 @@ script_03AAC(arg0, arg1) {
     return;
 }
 
-script_03AE5(arg0, arg1) {
+goal_sluggy_bad_reaction(arg0, arg1) {  // 03AE5
     PlayUISound(arg1 + 87);
     Wait(19);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -2006,7 +2006,7 @@ script_03AE5(arg0, arg1) {
     return;
 }
 
-script_03B1E(arg0, arg1) {
+goal_pappy_very_happy_reaction(arg0, arg1) {  // 03B1E
     PlayUISound(arg1 + 154);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2016,7 +2016,7 @@ script_03B1E(arg0, arg1) {
     return;
 }
 
-script_03B57(arg0, arg1) {
+goal_pappy_happy_reaction(arg0, arg1) {  // 03B57
     PlayUISound(arg1 + 155);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2026,7 +2026,7 @@ script_03B57(arg0, arg1) {
     return;
 }
 
-script_03B90(arg0, arg1) {
+goal_pappy_good_reaction(arg0, arg1) {  // 03B90
     PlayUISound(arg1 + 156);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2036,7 +2036,7 @@ script_03B90(arg0, arg1) {
     return;
 }
 
-script_03BC9(arg0, arg1) {
+goal_pappy_bad_reaction(arg0, arg1) {  // 03BC9
     PlayUISound(arg1 + 157);
     Wait(25);
     SetActorShapeHidden(arg0, 6, 1);
@@ -2046,7 +2046,7 @@ script_03BC9(arg0, arg1) {
     return;
 }
 
-script_03BFE(arg0, arg1) {
+goal_pepe_pappy_papoo_very_happy_reaction(arg0, arg1) {  // 03BFE
     StartSfx(arg1 + 145, 90);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2056,7 +2056,7 @@ script_03BFE(arg0, arg1) {
     return;
 }
 
-script_03C3A(arg0, arg1) {
+goal_pepe_pappy_papoo_happy_reaction(arg0, arg1) {  // 03C3A
     StartSfx(arg1 + 146, 90);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2066,7 +2066,7 @@ script_03C3A(arg0, arg1) {
     return;
 }
 
-script_03C76(arg0, arg1) {
+goal_pepe_pappy_papoo_good_reaction(arg0, arg1) {  // 03C76
     StartSfx(arg1 + 147, 90);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2076,7 +2076,7 @@ script_03C76(arg0, arg1) {
     return;
 }
 
-script_03CB2(arg0, arg1) {
+goal_pepe_pappy_papoo_bad_reaction(arg0, arg1) {  // 03CB2
     StartSfx(arg1 + 148, 90);
     Wait(25);
     SetActorShapeHidden(arg0, 6, 1);
@@ -2086,7 +2086,7 @@ script_03CB2(arg0, arg1) {
     return;
 }
 
-script_03CEA(arg0, arg1) {
+goal_pepe_pappy_papoo_very_happy_reaction_models_2_3(arg0, arg1) {  // 03CEA
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
     Wait(50);
@@ -2095,7 +2095,7 @@ script_03CEA(arg0, arg1) {
     return;
 }
 
-script_03D19(arg0, arg1) {
+goal_pepe_pappy_papoo_happy_reaction_models_2_3(arg0, arg1) {  // 03D19
     Wait(6);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
     Wait(40);
@@ -2104,7 +2104,7 @@ script_03D19(arg0, arg1) {
     return;
 }
 
-script_03D48(arg0, arg1) {
+goal_pepe_pappy_papoo_good_reaction_models_2_3(arg0, arg1) {  // 03D48
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
     Wait(30);
@@ -2113,7 +2113,7 @@ script_03D48(arg0, arg1) {
     return;
 }
 
-script_03D77(arg0, arg1) {
+goal_pepe_pappy_papoo_bad_reaction_models_2_3(arg0, arg1) {  // 03D77
     Wait(25);
     SetActorShapeHidden(arg0, 6, 1);
     Wait(45);
@@ -2122,7 +2122,7 @@ script_03D77(arg0, arg1) {
     return;
 }
 
-script_03DA2(arg0, arg1) {
+goal_gumbah_goo_very_happy_reaction(arg0, arg1) {  // 03DA2
     PlayUISound(arg1 + 93);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 0, 0, 6);
@@ -2136,7 +2136,7 @@ script_03DA2(arg0, arg1) {
     return;
 }
 
-script_03E05(arg0, arg1) {
+goal_gumbah_goo_happy_reaction(arg0, arg1) {  // 03E05
     PlayUISound(arg1 + 94);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 0, 0, 7);
@@ -2146,7 +2146,7 @@ script_03E05(arg0, arg1) {
     return;
 }
 
-script_03E3E(arg0, arg1) {
+goal_gumbah_goo_good_reaction(arg0, arg1) {  // 03E3E
     PlayUISound(arg1 + 95);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 0, 0, 1);
@@ -2156,7 +2156,7 @@ script_03E3E(arg0, arg1) {
     return;
 }
 
-script_03E77(arg0, arg1) {
+goal_gumbah_goo_bad_reaction(arg0, arg1) {  // 03E77
     PlayUISound(arg1 + 96);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 0, 0, 6);
@@ -2168,7 +2168,7 @@ script_03E77(arg0, arg1) {
     return;
 }
 
-script_03EC5(arg0, arg1) {
+goal_king_hippity_hop_very_happy_reaction(arg0, arg1) {  // 03EC5
     PlayUISound(arg1 + 12);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 0, 2);
@@ -2177,7 +2177,7 @@ script_03EC5(arg0, arg1) {
     return;
 }
 
-script_03EF0(arg0, arg1) {
+goal_king_hippity_hop_happy_reaction(arg0, arg1) {  // 03EF0
     PlayUISound(arg1 + 13);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -2186,7 +2186,7 @@ script_03EF0(arg0, arg1) {
     return;
 }
 
-script_03F1B(arg0, arg1) {
+goal_king_hippity_hop_good_reaction(arg0, arg1) {  // 03F1B
     PlayUISound(arg1 + 14);
     Wait(24);
     SetShapePrimitiveTexture(arg0, 3, 0, 4);
@@ -2195,7 +2195,7 @@ script_03F1B(arg0, arg1) {
     return;
 }
 
-script_03F46(arg0, arg1) {
+goal_king_hippity_hop_bad_reaction(arg0, arg1) {  // 03F46
     PlayUISound(arg1 + 15);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 0, 5);
@@ -2204,7 +2204,7 @@ script_03F46(arg0, arg1) {
     return;
 }
 
-script_03F71(arg0, arg1) {
+goal_captain_oinka_very_happy_reaction(arg0, arg1) {  // 03F71
     PlayUISound(arg1 + 4);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -2215,7 +2215,7 @@ script_03F71(arg0, arg1) {
     return;
 }
 
-script_03FB1(arg0, arg1) {
+goal_captain_oinka_happy_reaction(arg0, arg1) {  // 03FB1
     PlayUISound(arg1 + 5);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 4);
@@ -2224,7 +2224,7 @@ script_03FB1(arg0, arg1) {
     return;
 }
 
-script_03FDC(arg0, arg1) {
+goal_captain_oinka_good_reaction(arg0, arg1) {  // 03FDC
     PlayUISound(arg1 + 6);
     Wait(11);
     SetShapePrimitiveTexture(arg0, 0, 0, 4);
@@ -2233,7 +2233,7 @@ script_03FDC(arg0, arg1) {
     return;
 }
 
-script_04007(arg0, arg1) {
+goal_captain_oinka_bad_reaction(arg0, arg1) {  // 04007
     PlayUISound(arg1 + 7);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -2244,7 +2244,7 @@ script_04007(arg0, arg1) {
     return;
 }
 
-orphan_04047(arg0, arg1) {
+scooter_blink_loop(arg0, arg1) {  // 04047
     var local_2;
 L04049:
     local_2 = Random() % 2;
@@ -2265,7 +2265,7 @@ L04049:
   04098  0x0018  OpReturn
 */
 
-orphan_04099(arg0, arg1) {
+results_scooter_very_happy_reaction(arg0, arg1) {  // 04099
     PlayUISound(arg1 + 196);
     Wait(13);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -2275,7 +2275,7 @@ orphan_04099(arg0, arg1) {
     return;
 }
 
-orphan_040D2(arg0, arg1) {
+results_scooter_happy_reaction(arg0, arg1) {  // 040D2
     PlayUISound(arg1 + 197);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 5, 0, 3);
@@ -2287,7 +2287,7 @@ orphan_040D2(arg0, arg1) {
     return;
 }
 
-orphan_04120(arg0, arg1) {
+results_scooter_good_reaction(arg0, arg1) {  // 04120
     PlayUISound(arg1 + 198);
     Wait(23);
     SetShapePrimitiveTexture(arg0, 5, 0, 3);
@@ -2297,7 +2297,7 @@ orphan_04120(arg0, arg1) {
     return;
 }
 
-orphan_04159(arg0, arg1) {
+results_scooter_bad_reaction(arg0, arg1) {  // 04159
     PlayUISound(arg1 + 199);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 5, 0, 4);
@@ -2307,7 +2307,7 @@ orphan_04159(arg0, arg1) {
     return;
 }
 
-orphan_04192(arg0, arg1) {
+results_scooter_very_bad_reaction(arg0, arg1) {  // 04192
     PlayUISound(arg1 + 199);
     Wait(7);
     SetShapePrimitiveTexture(arg0, 5, 0, 5);
@@ -2317,7 +2317,7 @@ orphan_04192(arg0, arg1) {
     return;
 }
 
-orphan_041CB(arg0, arg1) {
+results_pan_pan_1_very_happy_reaction(arg0, arg1) {  // 041CB
     PlayUISound(arg1 + 173);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 1, 3);
@@ -2335,7 +2335,7 @@ orphan_041CB(arg0, arg1) {
     return;
 }
 
-orphan_04258(arg0, arg1) {
+results_pan_pan_1_happy_reaction(arg0, arg1) {  // 04258
     PlayUISound(arg1 + 174);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 1, 3);
@@ -2353,7 +2353,7 @@ orphan_04258(arg0, arg1) {
     return;
 }
 
-orphan_042E5(arg0, arg1) {
+results_pan_pan_1_good_reaction(arg0, arg1) {  // 042E5
     PlayUISound(arg1 + 175);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 1, 5);
@@ -2363,7 +2363,7 @@ orphan_042E5(arg0, arg1) {
     return;
 }
 
-orphan_0431E(arg0, arg1) {
+results_pan_pan_1_bad_reaction(arg0, arg1) {  // 0431E
     PlayUISound(arg1 + 176);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 1, 7);
@@ -2375,7 +2375,7 @@ orphan_0431E(arg0, arg1) {
     return;
 }
 
-orphan_0436C(arg0, arg1) {
+results_pan_pan_2_very_happy_reaction(arg0, arg1) {  // 0436C
     PlayUISound(arg1 + 173);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -2393,7 +2393,7 @@ orphan_0436C(arg0, arg1) {
     return;
 }
 
-orphan_043F9(arg0, arg1) {
+results_pan_pan_2_happy_reaction(arg0, arg1) {  // 043F9
     PlayUISound(arg1 + 174);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -2411,7 +2411,7 @@ orphan_043F9(arg0, arg1) {
     return;
 }
 
-orphan_04486(arg0, arg1) {
+results_pan_pan_2_good_reaction(arg0, arg1) {  // 04486
     PlayUISound(arg1 + 175);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 5);
@@ -2421,7 +2421,7 @@ orphan_04486(arg0, arg1) {
     return;
 }
 
-orphan_044BF(arg0, arg1) {
+results_pan_pan_2_bad_reaction(arg0, arg1) {  // 044BF
     PlayUISound(arg1 + 176);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 7);
@@ -2433,7 +2433,7 @@ orphan_044BF(arg0, arg1) {
     return;
 }
 
-orphan_0450D(arg0, arg1) {
+results_picwick_very_happy_reaction(arg0, arg1) {  // 0450D
     PlayUISound(arg1 + 182);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -2447,7 +2447,7 @@ orphan_0450D(arg0, arg1) {
     return;
 }
 
-orphan_04570(arg0, arg1) {
+results_picwick_happy_reaction(arg0, arg1) {  // 04570
     PlayUISound(arg1 + 183);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 2);
@@ -2457,7 +2457,7 @@ orphan_04570(arg0, arg1) {
     return;
 }
 
-orphan_045A9(arg0, arg1) {
+results_picwick_good_reaction(arg0, arg1) {  // 045A9
     PlayUISound(arg1 + 184);
     Wait(3);
     SetShapePrimitiveTexture(arg0, 5, 0, 10);
@@ -2471,7 +2471,7 @@ orphan_045A9(arg0, arg1) {
     return;
 }
 
-orphan_0460C(arg0, arg1) {
+results_picwick_bad_reaction(arg0, arg1) {  // 0460C
     PlayUISound(arg1 + 185);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 5, 0, 4);
@@ -2483,7 +2483,7 @@ orphan_0460C(arg0, arg1) {
     return;
 }
 
-orphan_0465A(arg0, arg1) {
+results_lunk_1_very_happy_reaction(arg0, arg1) {  // 0465A
     PlayUISound(arg1 + 135);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2493,7 +2493,7 @@ orphan_0465A(arg0, arg1) {
     return;
 }
 
-orphan_04693(arg0, arg1) {
+results_lunk_1_happy_reaction(arg0, arg1) {  // 04693
     PlayUISound(arg1 + 136);
     Wait(15);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2503,7 +2503,7 @@ orphan_04693(arg0, arg1) {
     return;
 }
 
-orphan_046CC(arg0, arg1) {
+results_lunk_1_good_reaction(arg0, arg1) {  // 046CC
     PlayUISound(arg1 + 137);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2513,7 +2513,7 @@ orphan_046CC(arg0, arg1) {
     return;
 }
 
-orphan_04705(arg0, arg1) {
+results_lunk_1_bad_reaction(arg0, arg1) {  // 04705
     PlayUISound(arg1 + 138);
     Wait(26);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -2523,7 +2523,7 @@ orphan_04705(arg0, arg1) {
     return;
 }
 
-orphan_0473E(arg0, arg1) {
+results_lunk_2_very_happy_reaction(arg0, arg1) {  // 0473E
     PlayUISound(arg1 + 135);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2533,7 +2533,7 @@ orphan_0473E(arg0, arg1) {
     return;
 }
 
-orphan_04777(arg0, arg1) {
+results_lunk_2_happy_reaction(arg0, arg1) {  // 04777
     PlayUISound(arg1 + 136);
     Wait(15);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2543,7 +2543,7 @@ orphan_04777(arg0, arg1) {
     return;
 }
 
-orphan_047B0(arg0, arg1) {
+results_lunk_2_good_reaction(arg0, arg1) {  // 047B0
     PlayUISound(arg1 + 137);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 0, 0, 2);
@@ -2553,7 +2553,7 @@ orphan_047B0(arg0, arg1) {
     return;
 }
 
-orphan_047E9(arg0, arg1) {
+results_lunk_2_bad_reaction(arg0, arg1) {  // 047E9
     PlayUISound(arg1 + 138);
     Wait(26);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -2563,7 +2563,7 @@ orphan_047E9(arg0, arg1) {
     return;
 }
 
-orphan_04822(arg0, arg1) {
+results_tippi_1_very_happy_reaction(arg0, arg1) {  // 04822
     PlayUISound(arg1 + 163);
     Wait(17);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -2577,7 +2577,7 @@ orphan_04822(arg0, arg1) {
     return;
 }
 
-orphan_04885(arg0, arg1) {
+results_tippi_1_happy_reaction(arg0, arg1) {  // 04885
     PlayUISound(arg1 + 164);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 2, 0, 5);
@@ -2589,7 +2589,7 @@ orphan_04885(arg0, arg1) {
     return;
 }
 
-orphan_048D3(arg0, arg1) {
+results_tippi_1_good_reaction(arg0, arg1) {  // 048D3
     PlayUISound(arg1 + 165);
     SetShapePrimitiveTexture(arg0, 2, 0, 7);
     Wait(32);
@@ -2600,7 +2600,7 @@ orphan_048D3(arg0, arg1) {
     return;
 }
 
-orphan_0491A(arg0, arg1) {
+results_tippi_1_bad_reaction(arg0, arg1) {  // 0491A
     PlayUISound(arg1 + 166);
     Wait(2);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -2612,7 +2612,7 @@ orphan_0491A(arg0, arg1) {
     return;
 }
 
-orphan_04968(arg0, arg1) {
+results_tippi_2_very_happy_reaction(arg0, arg1) {  // 04968
     PlayUISound(arg1 + 163);
     Wait(17);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -2626,7 +2626,7 @@ orphan_04968(arg0, arg1) {
     return;
 }
 
-orphan_049CB(arg0, arg1) {
+results_tippi_2_happy_reaction(arg0, arg1) {  // 049CB
     PlayUISound(arg1 + 164);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 2, 0, 5);
@@ -2638,7 +2638,7 @@ orphan_049CB(arg0, arg1) {
     return;
 }
 
-orphan_04A19(arg0, arg1) {
+results_tippi_2_good_reaction(arg0, arg1) {  // 04A19
     PlayUISound(arg1 + 165);
     SetShapePrimitiveTexture(arg0, 2, 0, 7);
     Wait(32);
@@ -2649,7 +2649,7 @@ orphan_04A19(arg0, arg1) {
     return;
 }
 
-orphan_04A60(arg0, arg1) {
+results_tippi_2_bad_reaction(arg0, arg1) {  // 04A60
     PlayUISound(arg1 + 166);
     Wait(2);
     SetShapePrimitiveTexture(arg0, 2, 0, 2);
@@ -2661,7 +2661,7 @@ orphan_04A60(arg0, arg1) {
     return;
 }
 
-orphan_04AAE(arg0, arg1) {
+results_sluggy_very_happy_reaction(arg0, arg1) {  // 04AAE
     PlayUISound(arg1 + 84);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -2675,13 +2675,13 @@ orphan_04AAE(arg0, arg1) {
     return;
 }
 
-orphan_04B11(arg0) {
+results_sluggy_happy_reaction(arg0) {  // 04B11
     PlayUISound(arg0 + 85);
     end_event();
     return;
 }
 
-orphan_04B20(arg0, arg1) {
+results_sluggy_good_reaction(arg0, arg1) {  // 04B20
     PlayUISound(arg1 + 86);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -2691,7 +2691,7 @@ orphan_04B20(arg0, arg1) {
     return;
 }
 
-orphan_04B59(arg0, arg1) {
+results_sluggy_bad_reaction(arg0, arg1) {  // 04B59
     PlayUISound(arg1 + 87);
     Wait(19);
     SetShapePrimitiveTexture(arg0, 3, 1, 1);
@@ -2701,7 +2701,7 @@ orphan_04B59(arg0, arg1) {
     return;
 }
 
-orphan_04B92(arg0, arg1) {
+results_pappy_very_happy_reaction(arg0, arg1) {  // 04B92
     PlayUISound(arg1 + 154);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2711,7 +2711,7 @@ orphan_04B92(arg0, arg1) {
     return;
 }
 
-orphan_04BCB(arg0, arg1) {
+results_pappy_happy_reaction(arg0, arg1) {  // 04BCB
     PlayUISound(arg1 + 155);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2721,7 +2721,7 @@ orphan_04BCB(arg0, arg1) {
     return;
 }
 
-orphan_04C04(arg0, arg1) {
+results_pappy_good_reaction(arg0, arg1) {  // 04C04
     PlayUISound(arg1 + 156);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 8);
@@ -2731,7 +2731,7 @@ orphan_04C04(arg0, arg1) {
     return;
 }
 
-orphan_04C3D(arg0, arg1) {
+results_pappy_bad_reaction(arg0, arg1) {  // 04C3D
     PlayUISound(arg1 + 157);
     Wait(25);
     SetActorShapeHidden(arg0, 6, 1);
@@ -2741,7 +2741,7 @@ orphan_04C3D(arg0, arg1) {
     return;
 }
 
-orphan_04C72(arg0, arg1) {
+results_pepe_pappy_papoo_very_happy_reaction(arg0, arg1) {  // 04C72
     var local_2, local_3, local_4;
     local_2 = GetResultsCharacterPart(arg0, 0);
     local_3 = GetResultsCharacterPart(arg0, 1);
@@ -2759,7 +2759,7 @@ orphan_04C72(arg0, arg1) {
     return;
 }
 
-orphan_04D0D(arg0, arg1) {
+results_pepe_pappy_papoo_happy_reaction(arg0, arg1) {  // 04D0D
     var local_2, local_3, local_4;
     local_2 = GetResultsCharacterPart(arg0, 0);
     local_3 = GetResultsCharacterPart(arg0, 1);
@@ -2777,7 +2777,7 @@ orphan_04D0D(arg0, arg1) {
     return;
 }
 
-orphan_04DA8(arg0, arg1) {
+results_pepe_pappy_papoo_good_reaction(arg0, arg1) {  // 04DA8
     var local_2, local_3, local_4;
     local_2 = GetResultsCharacterPart(arg0, 0);
     local_3 = GetResultsCharacterPart(arg0, 1);
@@ -2795,7 +2795,7 @@ orphan_04DA8(arg0, arg1) {
     return;
 }
 
-orphan_04E43(arg0, arg1) {
+results_pepe_pappy_papoo_bad_reaction(arg0, arg1) {  // 04E43
     var local_2, local_3, local_4;
     local_2 = GetResultsCharacterPart(arg0, 0);
     local_3 = GetResultsCharacterPart(arg0, 1);
@@ -2813,7 +2813,7 @@ orphan_04E43(arg0, arg1) {
     return;
 }
 
-orphan_04ED2(arg0, arg1) {
+results_gumbah_goo_very_happy_reaction(arg0, arg1) {  // 04ED2
     PlayUISound(arg1 + 93);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 0, 0, 6);
@@ -2829,7 +2829,7 @@ orphan_04ED2(arg0, arg1) {
     return;
 }
 
-orphan_04F4A(arg0, arg1) {
+results_gumbah_goo_happy_reaction(arg0, arg1) {  // 04F4A
     PlayUISound(arg1 + 94);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 0, 0, 7);
@@ -2841,7 +2841,7 @@ orphan_04F4A(arg0, arg1) {
     return;
 }
 
-orphan_04F98(arg0, arg1) {
+results_gumbah_goo_good_reaction(arg0, arg1) {  // 04F98
     PlayUISound(arg1 + 95);
     Wait(4);
     SetShapePrimitiveTexture(arg0, 0, 0, 1);
@@ -2851,7 +2851,7 @@ orphan_04F98(arg0, arg1) {
     return;
 }
 
-orphan_04FD1(arg0, arg1) {
+results_gumbah_goo_bad_reaction(arg0, arg1) {  // 04FD1
     PlayUISound(arg1 + 96);
     Wait(1);
     SetShapePrimitiveTexture(arg0, 0, 0, 6);
@@ -2863,7 +2863,7 @@ orphan_04FD1(arg0, arg1) {
     return;
 }
 
-orphan_0501F(arg0, arg1) {
+results_king_hippity_hop_very_happy_reaction(arg0, arg1) {  // 0501F
     PlayUISound(arg1 + 12);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 0, 2);
@@ -2873,7 +2873,7 @@ orphan_0501F(arg0, arg1) {
     return;
 }
 
-orphan_05058(arg0, arg1) {
+results_king_hippity_hop_happy_reaction(arg0, arg1) {  // 05058
     PlayUISound(arg1 + 13);
     Wait(5);
     SetShapePrimitiveTexture(arg0, 3, 0, 3);
@@ -2883,7 +2883,7 @@ orphan_05058(arg0, arg1) {
     return;
 }
 
-orphan_05091(arg0, arg1) {
+results_king_hippity_hop_good_reaction(arg0, arg1) {  // 05091
     PlayUISound(arg1 + 14);
     Wait(24);
     SetShapePrimitiveTexture(arg0, 3, 0, 4);
@@ -2893,7 +2893,7 @@ orphan_05091(arg0, arg1) {
     return;
 }
 
-orphan_050CA(arg0, arg1) {
+results_king_hippity_hop_bad_reaction(arg0, arg1) {  // 050CA
     PlayUISound(arg1 + 15);
     Wait(9);
     SetShapePrimitiveTexture(arg0, 3, 0, 5);
@@ -2903,7 +2903,7 @@ orphan_050CA(arg0, arg1) {
     return;
 }
 
-orphan_05103(arg0, arg1) {
+results_captain_oinka_very_happy_reaction(arg0, arg1) {  // 05103
     PlayUISound(arg1 + 4);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -2915,7 +2915,7 @@ orphan_05103(arg0, arg1) {
     return;
 }
 
-orphan_05151(arg0, arg1) {
+results_captain_oinka_happy_reaction(arg0, arg1) {  // 05151
     PlayUISound(arg1 + 5);
     Wait(12);
     SetShapePrimitiveTexture(arg0, 0, 0, 4);
@@ -2925,7 +2925,7 @@ orphan_05151(arg0, arg1) {
     return;
 }
 
-orphan_0518A(arg0, arg1) {
+results_captain_oinka_good_reaction(arg0, arg1) {  // 0518A
     PlayUISound(arg1 + 6);
     Wait(11);
     SetShapePrimitiveTexture(arg0, 0, 0, 4);
@@ -2935,7 +2935,7 @@ orphan_0518A(arg0, arg1) {
     return;
 }
 
-orphan_051C3(arg0, arg1) {
+results_captain_oinka_bad_reaction(arg0, arg1) {  // 051C3
     PlayUISound(arg1 + 7);
     Wait(6);
     SetShapePrimitiveTexture(arg0, 0, 0, 3);
@@ -3116,42 +3116,42 @@ sub_05374() {
     if (local_14 == CHARACTER_ANIM_VERY_HAPPY) {
         switch (local_16) {
         case CHARACTER_SCOOTER:
-            StartScript(script_030A3, local_7, local_6);
+            StartScript(goal_scooter_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(script_034DF, local_7, local_6);
+            StartScript(goal_picwick_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(script_03A48, local_7, local_6);
+            StartScript(goal_sluggy_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(script_031B9, local_7, local_6);
+            StartScript(goal_pan_pan_1_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(script_0334C, local_7, local_6);
+            StartScript(goal_pan_pan_2_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(script_0361E, local_7, local_6);
+            StartScript(goal_lunk_1_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(script_036ED, local_7, local_6);
+            StartScript(goal_lunk_2_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(script_037BC, local_7, local_6);
+            StartScript(goal_tippi_1_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(script_03902, local_7, local_6);
+            StartScript(goal_tippi_2_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(script_03B1E, local_7, local_6);
+            StartScript(goal_pappy_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(script_03BFE, local_7, local_6);
+            StartScript(goal_pepe_pappy_papoo_very_happy_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(script_03CEA, local_11, 0);
+                StartScript(goal_pepe_pappy_papoo_very_happy_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(script_03CEA, local_12, 0);
+                StartScript(goal_pepe_pappy_papoo_very_happy_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3173,54 +3173,54 @@ sub_05374() {
             PlayUISound(local_6 + 104);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(script_03DA2, local_7, local_6);
+            StartScript(goal_gumbah_goo_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(script_03EC5, local_7, local_6);
+            StartScript(goal_king_hippity_hop_very_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(script_03F71, local_7, local_6);
+            StartScript(goal_captain_oinka_very_happy_reaction, local_7, local_6);
             break;
         }
     } else if (local_14 == CHARACTER_ANIM_HAPPY) {
         switch (local_16) {
         case CHARACTER_SCOOTER:
-            StartScript(script_030DC, local_7, local_6);
+            StartScript(goal_scooter_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(script_03542, local_7, local_6);
+            StartScript(goal_picwick_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(script_03A9D, local_7, local_6);
+            StartScript(goal_sluggy_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(script_03246, local_7, local_6);
+            StartScript(goal_pan_pan_1_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(script_033D9, local_7, local_6);
+            StartScript(goal_pan_pan_2_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(script_03657, local_7, local_6);
+            StartScript(goal_lunk_1_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(script_03726, local_7, local_6);
+            StartScript(goal_lunk_2_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(script_0381F, local_7, local_6);
+            StartScript(goal_tippi_1_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(script_03965, local_7, local_6);
+            StartScript(goal_tippi_2_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(script_03B57, local_7, local_6);
+            StartScript(goal_pappy_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(script_03C3A, local_7, local_6);
+            StartScript(goal_pepe_pappy_papoo_happy_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(script_03D19, local_11, 0);
+                StartScript(goal_pepe_pappy_papoo_happy_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(script_03D19, local_12, 0);
+                StartScript(goal_pepe_pappy_papoo_happy_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3242,54 +3242,54 @@ sub_05374() {
             PlayUISound(local_6 + 105);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(script_03E05, local_7, local_6);
+            StartScript(goal_gumbah_goo_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(script_03EF0, local_7, local_6);
+            StartScript(goal_king_hippity_hop_happy_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(script_03FB1, local_7, local_6);
+            StartScript(goal_captain_oinka_happy_reaction, local_7, local_6);
             break;
         }
     } else if (local_14 == CHARACTER_ANIM_GOOD) {
         switch (local_16) {
         case CHARACTER_SCOOTER:
-            StartScript(script_0312A, local_7, local_6);
+            StartScript(goal_scooter_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(script_0357B, local_7, local_6);
+            StartScript(goal_picwick_good_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(script_03AAC, local_7, local_6);
+            StartScript(goal_sluggy_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(script_032D3, local_7, local_6);
+            StartScript(goal_pan_pan_1_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(script_03466, local_7, local_6);
+            StartScript(goal_pan_pan_2_good_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(script_03690, local_7, local_6);
+            StartScript(goal_lunk_1_good_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(script_0375F, local_7, local_6);
+            StartScript(goal_lunk_2_good_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(script_0386D, local_7, local_6);
+            StartScript(goal_tippi_1_good_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(script_039B3, local_7, local_6);
+            StartScript(goal_tippi_2_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(script_03B90, local_7, local_6);
+            StartScript(goal_pappy_good_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(script_03C76, local_7, local_6);
+            StartScript(goal_pepe_pappy_papoo_good_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(script_03D48, local_11, 0);
+                StartScript(goal_pepe_pappy_papoo_good_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(script_03D48, local_12, 0);
+                StartScript(goal_pepe_pappy_papoo_good_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3311,54 +3311,54 @@ sub_05374() {
             PlayUISound(local_6 + 106);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(script_03E3E, local_7, local_6);
+            StartScript(goal_gumbah_goo_good_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(script_03F1B, local_7, local_6);
+            StartScript(goal_king_hippity_hop_good_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(script_03FDC, local_7, local_6);
+            StartScript(goal_captain_oinka_good_reaction, local_7, local_6);
             break;
         }
     } else if (local_14 == CHARACTER_ANIM_BAD) {
         switch (local_16) {
         case CHARACTER_SCOOTER:
-            StartScript(script_03163, local_7, local_6);
+            StartScript(goal_scooter_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PICWICK:
-            StartScript(script_035DE, local_7, local_6);
+            StartScript(goal_picwick_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(script_03AE5, local_7, local_6);
+            StartScript(goal_sluggy_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(script_0330C, local_7, local_6);
+            StartScript(goal_pan_pan_1_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(script_0349F, local_7, local_6);
+            StartScript(goal_pan_pan_2_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(script_036C9, local_7, local_6);
+            StartScript(goal_lunk_1_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(script_03798, local_7, local_6);
+            StartScript(goal_lunk_2_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(script_038B4, local_7, local_6);
+            StartScript(goal_tippi_1_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(script_039FA, local_7, local_6);
+            StartScript(goal_tippi_2_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PAPPY:
-            StartScript(script_03BC9, local_7, local_6);
+            StartScript(goal_pappy_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(script_03CB2, local_7, local_6);
+            StartScript(goal_pepe_pappy_papoo_bad_reaction, local_7, local_6);
             if (local_11) {
-                StartScript(script_03D77, local_11, 0);
+                StartScript(goal_pepe_pappy_papoo_bad_reaction_models_2_3, local_11, 0);
             }
             if (local_12) {
-                StartScript(script_03D77, local_12, 0);
+                StartScript(goal_pepe_pappy_papoo_bad_reaction_models_2_3, local_12, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3380,19 +3380,19 @@ sub_05374() {
             PlayUISound(local_6 + 107);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(script_03E77, local_7, local_6);
+            StartScript(goal_gumbah_goo_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(script_03F46, local_7, local_6);
+            StartScript(goal_king_hippity_hop_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(script_04007, local_7, local_6);
+            StartScript(goal_captain_oinka_bad_reaction, local_7, local_6);
             break;
         }
     } else {
         switch (local_16) {
         case CHARACTER_SCOOTER:
-            StartScript(script_0318E, local_7, local_6);
+            StartScript(goal_scooter_very_bad_reaction, local_7, local_6);
             break;
         case CHARACTER_SPARKY_WHOOSH_1:
             PlayUISound(local_6 + 108);
@@ -3439,7 +3439,7 @@ event_1(arg0, arg1) {
     case 0:
         break;
     case 1:
-        sub_023C9(0, 0);
+        score_swim_second(0, 0);
         local_3 = ActiveFrogKind();
         if (local_3 == FROG_KIND_BINKY) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
@@ -3452,19 +3452,19 @@ event_1(arg0, arg1) {
         }
         break;
     case 2:
-        sub_02317(0, 0);
+        score_wall_splat(0, 0);
         if (GetLastUsedItem(local_2) != ITEM_FROG_GUARD || local_3 != FROG_KIND_FLY_GUY || local_3 != FROG_KIND_SCRAPPY) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
     case 4:
-        sub_02422(0, 0);
+        score_dino_bird_ride(0, 0);
         break;
     case 6:
-        sub_024D4(0, 0);
+        score_salamander_second(0, 0);
         break;
     case 9:
-        sub_02A13(0, 0);
+        score_shot_lost(0, 0);
         break;
     }
     end;
@@ -3482,9 +3482,9 @@ event_2(arg0, arg1) {
     case 3:
         local_2 = IsSpiderUnderWeb(arg0);
         if (local_2 == 0) {
-            sub_01E0A(arg0, 0);
+            score_combo_3(arg0, 0);
         } else if (local_2 == 1) {
-            sub_01E0A(arg0, 1);
+            score_combo_3(arg0, 1);
         }
         break;
     case 4:
@@ -3500,7 +3500,7 @@ event_3(arg0, arg1) {
     case 2:
         break;
     case 3:
-        sub_01EBC(arg0, 0);
+        score_combo_21(arg0, 0);
         break;
     case 4:
         break;
@@ -3512,7 +3512,7 @@ event_4(arg0, arg1) {
     var local_2, local_3;
     switch (arg1) {
     case 1:
-        sub_01B54(0);
+        mark_dino_bird_seen(0);
         StartSceneView(arg0, 1, 1);
         local_2 = ActiveFrog();
         SetCameraMode(0);
@@ -3564,7 +3564,7 @@ event_5(arg0, arg1) {
     var local_2, local_3;
     switch (arg1) {
     case 1:
-        sub_01B54(1);
+        mark_dino_bird_seen(1);
         StartSceneView(arg0, 1, 1);
         SetCameraMode(0);
         SetCameraAxisAngle(-0.81f, -0.59f, 0.01f, 0.43f);
@@ -3615,14 +3615,14 @@ event_6(arg0, arg1) {
     end;
 }
 
-script_06304(arg0, arg1) {
+snake_events(arg0, arg1) {  // 06304
     var local_2, local_6;
     local_6 = GetActivePlayer();
     PauseSnake(arg0);
     switch (arg1) {
     case 1:
         StartSceneView(arg0, 1, 0);
-        sub_016FA(ActiveFrog(), GetSnakeTarget(arg0), 2.0f, 80.0f, 0.3f, 0.65f, 0.3f);
+        cut_to_raised_reverse_duel_view(ActiveFrog(), GetSnakeTarget(arg0), 2.0f, 80.0f, 0.3f, 0.65f, 0.3f);
         SetCameraMode(18);
         Wait(30);
         break;
@@ -3639,23 +3639,23 @@ script_06304(arg0, arg1) {
         StopStickWiggle(0);
         local_2 = GetStickWiggleStage(0);
         if (GetLastUsedItem(local_6) == ITEM_POWER_STAR) {
-            sub_01F52(arg0, 4);
+            score_wiggle_escape_1(arg0, 4);
         } else if (local_2 < 4) {
-            sub_01F52(arg0, 4);
+            score_wiggle_escape_1(arg0, 4);
         } else if (local_2 < 7) {
-            sub_01F52(arg0, 3);
+            score_wiggle_escape_1(arg0, 3);
         } else if (local_2 < 8) {
-            sub_01F52(arg0, 2);
+            score_wiggle_escape_1(arg0, 2);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else if (local_2 < 9) {
-            sub_01F52(arg0, 1);
+            score_wiggle_escape_1(arg0, 1);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else {
-            sub_01F52(arg0, 0);
+            score_wiggle_escape_1(arg0, 0);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
@@ -3733,7 +3733,7 @@ event_19(arg0, arg1) {
     end;
 }
 
-orphan_06555(arg0, arg1) {
+mammoth_105_events(arg0, arg1) {  // 06555
     var local_2, local_3, local_5, local_6;
     local_6 = GetActivePlayer();
     local_2 = ActiveFrog();
@@ -3754,7 +3754,7 @@ orphan_06555(arg0, arg1) {
         break;
     case 3:
         SetTimingCountdownStep(0, 3);
-        sub_004ED(arg0, 10);
+        pulse_timing_gimmick_effect(arg0, 10);
         break;
     case 4:
         SetTimingCountdownStep(0, 2);
@@ -3770,35 +3770,35 @@ orphan_06555(arg0, arg1) {
         break;
     case 6:
         SetTimingCountdownStep(0, 0);
-        sub_00524(arg0, 0);
+        start_timing_gimmick_effect(arg0, 0);
         CopySceneSlotView(1, 2);
         ActivateView(1);
         StartSceneViewShake(0, 1.0f, 1.0f, 1.2f);
         SetCameraMode(12);
         Wait(16);
-        sub_00568(arg0, 0);
+        stop_timing_gimmick_effect(arg0, 0);
         StopTimingCountdown(0);
         local_5 = GetTimingPressError(0);
         if (GetLastUsedItem(local_6) == ITEM_POWER_STAR || GetLastUsedItem(local_6) == ITEM_FROG_GUARD) {
-            sub_02370(local_3, 5);
+            score_combo_44(local_3, 5);
         } else if (local_5 == 0) {
-            sub_02370(local_3, 5);
+            score_combo_44(local_3, 5);
         } else if (local_5 < 2) {
-            sub_02370(local_3, 4);
+            score_combo_44(local_3, 4);
         } else if (local_5 < 10) {
-            sub_02370(local_3, 3);
+            score_combo_44(local_3, 3);
         } else if (local_5 < 20) {
-            sub_02370(local_3, 2);
+            score_combo_44(local_3, 2);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
         } else if (local_5 < 30) {
-            sub_02370(local_3, 1);
+            score_combo_44(local_3, 1);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
         } else {
-            sub_02370(local_3, 0);
+            score_combo_44(local_3, 0);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_EXHAUSTED);
             }
@@ -3809,14 +3809,14 @@ orphan_06555(arg0, arg1) {
         SetCameraFollowTarget(local_2, 0);
         break;
     case 7:
-        sub_01A15(2);
+        mark_woolly_seen(2);
         break;
     }
     ResumeMammothEvent(arg0);
     return;
 }
 
-orphan_067B8(arg0, arg1) {
+mammoth_92_events(arg0, arg1) {  // 067B8
     var local_2, local_3, local_5, local_6;
     local_6 = GetActivePlayer();
     local_2 = ActiveFrog();
@@ -3837,7 +3837,7 @@ orphan_067B8(arg0, arg1) {
         break;
     case 3:
         SetTimingCountdownStep(0, 3);
-        sub_004ED(arg0, 10);
+        pulse_timing_gimmick_effect(arg0, 10);
         break;
     case 4:
         SetTimingCountdownStep(0, 2);
@@ -3853,35 +3853,35 @@ orphan_067B8(arg0, arg1) {
         break;
     case 6:
         SetTimingCountdownStep(0, 0);
-        sub_00524(arg0, 0);
+        start_timing_gimmick_effect(arg0, 0);
         CopySceneSlotView(1, 2);
         ActivateView(1);
         StartSceneViewShake(0, 1.0f, 1.0f, 1.2f);
         SetCameraMode(12);
         Wait(16);
-        sub_00568(arg0, 0);
+        stop_timing_gimmick_effect(arg0, 0);
         StopTimingCountdown(0);
         local_5 = GetTimingPressError(0);
         if (GetLastUsedItem(local_6) == ITEM_POWER_STAR || GetLastUsedItem(local_6) == ITEM_FROG_GUARD) {
-            sub_02370(local_3, 5);
+            score_combo_44(local_3, 5);
         } else if (local_5 == 0) {
-            sub_02370(local_3, 5);
+            score_combo_44(local_3, 5);
         } else if (local_5 < 2) {
-            sub_02370(local_3, 4);
+            score_combo_44(local_3, 4);
         } else if (local_5 < 10) {
-            sub_02370(local_3, 3);
+            score_combo_44(local_3, 3);
         } else if (local_5 < 20) {
-            sub_02370(local_3, 2);
+            score_combo_44(local_3, 2);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
         } else if (local_5 < 30) {
-            sub_02370(local_3, 1);
+            score_combo_44(local_3, 1);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
         } else {
-            sub_02370(local_3, 0);
+            score_combo_44(local_3, 0);
             if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_EXHAUSTED);
             }
@@ -3892,7 +3892,7 @@ orphan_067B8(arg0, arg1) {
         SetCameraFollowTarget(local_2, 0);
         break;
     case 7:
-        sub_01A15(3);
+        mark_woolly_seen(3);
         break;
     }
     ResumeMammothEvent(arg0);
@@ -3963,11 +3963,11 @@ event_21(arg0, arg1) {
         ActivateView(0);
         SetCameraMode(1);
         SetCameraFollowTarget(ActiveFrog(), 0);
-        sub_018A5(2);
+        mark_salamander_seen(2);
         break;
     case 11:
         StartWaterSplash(GetActor(370), arg0, 0, 0, 0.5f);
-        sub_01009(GetActor(370), 1);
+        play_water_splash_particles(GetActor(370), 1);
         break;
     }
     end;
@@ -4021,11 +4021,11 @@ event_22(arg0, arg1) {
         ActivateView(0);
         SetCameraMode(1);
         SetCameraFollowTarget(ActiveFrog(), 0);
-        sub_018A5(3);
+        mark_salamander_seen(3);
         break;
     case 11:
         StartWaterSplash(GetActor(370), arg0, 0, 0, 0.5f);
-        sub_01009(GetActor(370), 1);
+        play_water_splash_particles(GetActor(370), 1);
         break;
     }
     end;
@@ -4039,21 +4039,21 @@ event_23(arg0, arg1) {
     switch (arg1) {
     case 1:
         StartSceneView(arg0, 1, 1);
-        sub_016E0(ActiveFrog(), arg0, 2.0f, 75.0f, 0.6f, 0.7f);
+        ease_to_duel_view_no_lift(ActiveFrog(), arg0, 2.0f, 75.0f, 0.6f, 0.7f);
         SetCameraMode(18);
         break;
     case 2:
         if (local_2 == FLY_KIND_NORMAL) {
             SetFrogEnergy(FROG_ENERGY_GOOD);
-            sub_01DCE(arg0, 0);
+            score_fly_eaten(arg0, 0);
         } else if (local_2 == FLY_KIND_GOLD) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
-            sub_01DCE(arg0, 1);
-            sub_0121C(arg0);
+            score_fly_eaten(arg0, 1);
+            hide_child_effects(arg0);
         } else if (local_2 == FLY_KIND_POISON) {
             SetFrogEnergy(FROG_ENERGY_DIZZY);
-            sub_0121C(arg0);
-            sub_01DCE(arg0, 2);
+            hide_child_effects(arg0);
+            score_fly_eaten(arg0, 2);
         }
         Wait(10);
         HandOverSceneView(arg0, 0, 1);
@@ -4078,7 +4078,7 @@ event_26(arg0, arg1) {
     end;
 }
 
-script_06E9D(arg0, arg1) {
+frog_teleporter_262_events(arg0, arg1) {  // 06E9D
     var local_2, local_3;
     local_2 = GetActor(265);
     PauseFrogTeleporter(arg0);
@@ -4089,7 +4089,7 @@ script_06E9D(arg0, arg1) {
         SetCameraMode(0);
         SetCameraAxisAngle(-0.569f, -0.74f, 0.355f, 1.521f);
         SetCameraEye(27.13f, 3.54f, 64.74f);
-        sub_01F07(arg0, 0);
+        score_frog_teleporter(arg0, 0);
         break;
     case 2:
         StartCameraTransition(1.0f, 27.13f, 3.54f, 64.74f, 48.13f, 3.35f, 33.15f);
@@ -4121,7 +4121,7 @@ script_06E9D(arg0, arg1) {
     return;
 }
 
-script_06FEA(arg0, arg1) {
+frog_teleporter_265_events(arg0, arg1) {  // 06FEA
     var local_2, local_3;
     local_2 = GetActor(262);
     PauseFrogTeleporter(arg0);
@@ -4132,7 +4132,7 @@ script_06FEA(arg0, arg1) {
         SetCameraMode(0);
         SetCameraAxisAngle(-0.984f, -0.158f, 0.078f, 0.984f);
         SetCameraEye(48.13f, 3.35f, 33.15f);
-        sub_01F07(arg0, 0);
+        score_frog_teleporter(arg0, 0);
         break;
     case 2:
         StartCameraTransition(1.0f, 48.13f, 3.35f, 33.15f, 27.13f, 3.54f, 64.74f);
@@ -4164,7 +4164,7 @@ script_06FEA(arg0, arg1) {
     return;
 }
 
-script_0713A(arg0, arg1) {
+frog_teleporter_268_events(arg0, arg1) {  // 0713A
     var local_2, local_3;
     local_2 = GetActor(265);
     PauseFrogTeleporter(arg0);
@@ -4175,7 +4175,7 @@ script_0713A(arg0, arg1) {
         SetCameraMode(0);
         SetCameraAxisAngle(-0.583f, 0.687f, -0.432f, 1.622f);
         SetCameraEye(87.76f, 3.7f, 95.39f);
-        sub_01F07(arg0, 0);
+        score_frog_teleporter(arg0, 0);
         break;
     case 2:
         StartCameraTransition(1.0f, 87.76f, 3.7f, 95.39f, 48.13f, 3.35f, 33.15f);
@@ -4207,7 +4207,7 @@ script_0713A(arg0, arg1) {
     return;
 }
 
-script_07287(arg0, arg1) {
+cloud_events(arg0, arg1) {  // 07287
     var local_2, local_3;
     local_2 = 0;
     PauseCloud(arg0);
@@ -4236,11 +4236,11 @@ script_07287(arg0, arg1) {
             SetFrogEnergy(FROG_ENERGY_GOOD);
         }
         do {
-            sub_023C9(arg0, 0);
+            score_swim_second(arg0, 0);
             local_2 = local_2 + 1;
             Wait(15);
         } while (local_2 < 5);
-        sub_01D00(18);
+        mark_cloud_seen(18);
         break;
     case 2:
         HandOverSceneView(arg0, 0, 1);
@@ -4252,11 +4252,11 @@ script_07287(arg0, arg1) {
         SetCameraFollowTarget(ActiveFrog(), 0);
         PlaceFollowViewEye(140.0f, 0, 5.0f);
         RefreshCameraLookAt();
-        sub_028A9(arg0, 0);
+        score_combo_35(arg0, 0);
         Wait(60);
         HandOverSceneView(arg0, 0, 1);
         RefreshCameraLookAt();
-        sub_01D00(18);
+        mark_cloud_seen(18);
         break;
     }
     ResumeCloud(arg0);
@@ -4492,20 +4492,20 @@ event_27(arg0, arg1) {
     SetActorFlags(GetActor(354), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(362), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(363), ACTOR_FLAG_TRIGGER_STANDING);
-    InitSnake(GetActor(127), GetActor(109), script_06304, 17.0f, 59.0f);
-    InitSnake(GetActor(128), GetActor(110), script_06304, 17.0f, 59.0f);
-    InitSnake(GetActor(129), GetActor(111), script_06304, 17.0f, 59.0f);
-    InitSnake(GetActor(130), GetActor(112), script_06304, 25.0f, 79.0f);
-    InitSnake(GetActor(131), GetActor(113), script_06304, 38.0f, 60.0f);
-    InitSnake(GetActor(132), GetActor(114), script_06304, 46.5f, 61.0f);
-    InitSnake(GetActor(133), GetActor(115), script_06304, 68.5f, 61.4f);
-    InitSnake(GetActor(134), GetActor(116), script_06304, 62.2f, 78.7f);
-    InitSnake(GetActor(135), GetActor(117), script_06304, 63.0f, 82.0f);
-    InitSnake(GetActor(237), GetActor(239), script_06304, 46.0f, 79.0f);
-    InitSnake(GetActor(356), GetActor(353), script_06304, 46.5f, 62.5f);
-    InitSnake(GetActor(357), GetActor(355), script_06304, 69.0f, 47.0f);
-    InitSnake(GetActor(358), GetActor(360), script_06304, 29.5f, 44.0f);
-    InitSnake(GetActor(359), GetActor(361), script_06304, 42.0f, 9.0f);
+    InitSnake(GetActor(127), GetActor(109), snake_events, 17.0f, 59.0f);
+    InitSnake(GetActor(128), GetActor(110), snake_events, 17.0f, 59.0f);
+    InitSnake(GetActor(129), GetActor(111), snake_events, 17.0f, 59.0f);
+    InitSnake(GetActor(130), GetActor(112), snake_events, 25.0f, 79.0f);
+    InitSnake(GetActor(131), GetActor(113), snake_events, 38.0f, 60.0f);
+    InitSnake(GetActor(132), GetActor(114), snake_events, 46.5f, 61.0f);
+    InitSnake(GetActor(133), GetActor(115), snake_events, 68.5f, 61.4f);
+    InitSnake(GetActor(134), GetActor(116), snake_events, 62.2f, 78.7f);
+    InitSnake(GetActor(135), GetActor(117), snake_events, 63.0f, 82.0f);
+    InitSnake(GetActor(237), GetActor(239), snake_events, 46.0f, 79.0f);
+    InitSnake(GetActor(356), GetActor(353), snake_events, 46.5f, 62.5f);
+    InitSnake(GetActor(357), GetActor(355), snake_events, 69.0f, 47.0f);
+    InitSnake(GetActor(358), GetActor(360), snake_events, 29.5f, 44.0f);
+    InitSnake(GetActor(359), GetActor(361), snake_events, 42.0f, 9.0f);
     InitLilyPad(252, 4.0f, 15.0f, 0.5f, 0.2f);
     InitLilyPad(253, 4.0f, 15.0f, 0.5f, 0.2f);
     InitLilyPad(254, 5.2f, 15.0f, 0.5f, 0.2f);
@@ -4515,10 +4515,10 @@ event_27(arg0, arg1) {
     InitLilyPad(258, 5.2f, 15.0f, 0.5f, 0.2f);
     InitLilyPad(259, 6.0f, 15.0f, 0.5f, 0.2f);
     InitLilyPad(261, 5.0f, 15.0f, 0.5f, 0.2f);
-    local_14 = SpawnMammothEvent(GetActor(105), GetActor(93), 25941);
-    sub_0035F(local_14);
-    local_15 = SpawnMammothEvent(GetActor(92), GetActor(94), 26552);
-    sub_0035F(local_15);
+    local_14 = SpawnMammothEvent(GetActor(105), GetActor(93), mammoth_105_events);
+    attach_timing_gimmick_effect(local_14);
+    local_15 = SpawnMammothEvent(GetActor(92), GetActor(94), mammoth_92_events);
+    attach_timing_gimmick_effect(local_15);
     InitBonusBubble(GetActor(347), 100);
     InitBonusBubble(GetActor(348), 100);
     SetActorFlags(GetActor(347), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
@@ -4556,71 +4556,71 @@ event_27(arg0, arg1) {
     AppendWaterSplashFrame(local_11, GetActor(373), 3, 0xFFFFFF);
     AppendWaterSplashFrame(local_11, GetActor(374), 4, 0xFFFFA0);
     AppendWaterSplashFrame(local_11, GetActor(375), 5, 0xFFFF50);
-    sub_011D4(140);
-    sub_011D4(141);
-    sub_011D4(142);
-    sub_011D4(143);
-    sub_011D4(144);
-    sub_011D4(145);
-    sub_011D4(146);
-    sub_011D4(147);
-    sub_011D4(148);
-    sub_011D4(149);
-    sub_011D4(150);
-    sub_011D4(152);
-    sub_011D4(153);
-    sub_011D4(154);
-    sub_011D4(155);
-    sub_011D4(156);
-    sub_011D4(157);
-    sub_011D4(158);
-    sub_011D4(159);
-    sub_011D4(160);
-    sub_011D4(161);
-    sub_011D4(162);
-    sub_011D4(163);
-    sub_011D4(164);
-    sub_011D4(165);
-    sub_011D4(166);
-    sub_011D4(167);
-    sub_011D4(168);
-    sub_011D4(169);
-    sub_011D4(170);
-    sub_011D4(171);
-    sub_011D4(172);
-    sub_011D4(173);
-    sub_011D4(174);
-    sub_011D4(175);
-    sub_011D4(176);
-    sub_011D4(99);
-    sub_011D4(349);
-    sub_011D4(350);
-    sub_011D4(351);
-    sub_011D4(366);
-    InitFrogTeleporter(GetActor(262), GetActor(265), script_06E9D, 44.0f, 38.0f);
+    init_random_fly(140);
+    init_random_fly(141);
+    init_random_fly(142);
+    init_random_fly(143);
+    init_random_fly(144);
+    init_random_fly(145);
+    init_random_fly(146);
+    init_random_fly(147);
+    init_random_fly(148);
+    init_random_fly(149);
+    init_random_fly(150);
+    init_random_fly(152);
+    init_random_fly(153);
+    init_random_fly(154);
+    init_random_fly(155);
+    init_random_fly(156);
+    init_random_fly(157);
+    init_random_fly(158);
+    init_random_fly(159);
+    init_random_fly(160);
+    init_random_fly(161);
+    init_random_fly(162);
+    init_random_fly(163);
+    init_random_fly(164);
+    init_random_fly(165);
+    init_random_fly(166);
+    init_random_fly(167);
+    init_random_fly(168);
+    init_random_fly(169);
+    init_random_fly(170);
+    init_random_fly(171);
+    init_random_fly(172);
+    init_random_fly(173);
+    init_random_fly(174);
+    init_random_fly(175);
+    init_random_fly(176);
+    init_random_fly(99);
+    init_random_fly(349);
+    init_random_fly(350);
+    init_random_fly(351);
+    init_random_fly(366);
+    InitFrogTeleporter(GetActor(262), GetActor(265), frog_teleporter_262_events, 44.0f, 38.0f);
     SetFrogTeleporterOrbitRadius(GetActor(262), 0.7f);
     SetFrogTeleporterLaunch(GetActor(262), 3.0f, 74.0f);
     SetFrogTeleporterLaunchSpread(GetActor(262), 10.0f, 1.0f, 4.5f);
     AttachMatrixSpinAnimation(GetActor(263), 1);
     SetFrogTeleporterTextures(GetActor(262), GetActor(263), 271, 272, 273, 274);
-    InitFrogTeleporter(GetActor(265), GetActor(262), script_06FEA, 32.0f, 67.5f);
+    InitFrogTeleporter(GetActor(265), GetActor(262), frog_teleporter_265_events, 32.0f, 67.5f);
     SetFrogTeleporterOrbitRadius(GetActor(265), 0.7f);
     SetFrogTeleporterLaunch(GetActor(265), 3.0f, 74.0f);
     SetFrogTeleporterLaunchSpread(GetActor(265), 10.0f, 1.0f, 2.0f);
     AttachMatrixSpinAnimation(GetActor(266), 1);
     SetFrogTeleporterTextures(GetActor(265), GetActor(266), 271, 272, 273, 274);
-    InitFrogTeleporter(GetActor(268), GetActor(265), script_0713A, 44.0f, 38.0f);
+    InitFrogTeleporter(GetActor(268), GetActor(265), frog_teleporter_268_events, 44.0f, 38.0f);
     SetFrogTeleporterOrbitRadius(GetActor(268), 0.7f);
     SetFrogTeleporterLaunch(GetActor(268), 3.0f, 74.0f);
     SetFrogTeleporterLaunchSpread(GetActor(268), 10.0f, 1.0f, 4.5f);
     AttachMatrixSpinAnimation(GetActor(269), 1);
     SetFrogTeleporterTextures(GetActor(268), GetActor(269), 271, 272, 273, 274);
-    InitCloud(GetActor(367), script_07287, 1, GetActor(367), GetActor(368), GetActor(369));
-    sub_00292(GetActor(367));
+    InitCloud(GetActor(367), cloud_events, 1, GetActor(367), GetActor(368), GetActor(369));
+    attach_cloud_effect(GetActor(367));
     end;
 }
 
-sub_089FE() {
+find_leading_human() {  // 089FE
     var local_2, local_3, local_4;
     local_3 = PlayerCount();
     g_bestHumanPlayer = 1 | HI;
@@ -4639,7 +4639,7 @@ sub_089FE() {
     return;
 }
 
-sub_08A64(arg0) {
+finish_cpu_aim(arg0) {  // 08A64
     var local_2, local_3, local_4;
     if (arg0 >= 0) {
         SetCpuAimPoint(arg0);
@@ -4647,17 +4647,17 @@ sub_08A64(arg0) {
         local_3 = ReadSearchTableWord(arg0, 1);
         local_4 = ReadSearchTableWord(arg0, 2);
         AimAt(local_2, local_3, local_4);
-        sub_090CF();
+        tune_shot_to_aim();
     } else {
         AimAtAimTarget();
         SetCpuAimPoint(-1);
-        sub_09607();
+        lower_angle_while_improving();
     }
     EndCpuAim();
     return;
 }
 
-sub_08ACF(arg0) {
+aim_point_actor_usable(arg0) {  // 08ACF
     var local_2, local_3;
     if (arg0 > 0 && arg0 < 1000) {
         local_3 = GetActor(arg0);
@@ -4673,7 +4673,7 @@ sub_08ACF(arg0) {
     return local_2;
 }
 
-sub_08B22(arg0) {
+target_kind_score(arg0) {  // 08B22
     var local_2, local_3;
     if (arg0 == 0) {
         g_targetKind = 0;
@@ -4709,7 +4709,7 @@ sub_08B22(arg0) {
     return local_2;
 }
 
-sub_08BEC(arg0) {
+preferred_distance_score(arg0) {  // 08BEC
     var local_2, local_3;
     if (g_preferredDistance == 0) {
         local_2 = 0;
@@ -4724,7 +4724,7 @@ sub_08BEC(arg0) {
     return local_2;
 }
 
-sub_08C36(arg0) {
+pick_best_aim_point(arg0) {  // 08C36
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12;
     local_4 = 1 | HI;
     local_11 = 0;
@@ -4739,10 +4739,10 @@ sub_08C36(arg0) {
                 local_10 = ReadSearchTableWord(local_3, 2);
                 AimAt(local_8, local_9, local_10);
                 local_7 = ReadSearchTableWord(local_3, 3);
-                if (!(!sub_08ACF(local_7))) {
+                if (!(!aim_point_actor_usable(local_7))) {
                     local_6 = AimDistanceXZ();
-                    if (local_5 >= local_6 && sub_08FFF()) {
-                        local_7 = sub_08BEC(local_6) + sub_08B22(local_7);
+                    if (local_5 >= local_6 && can_reach_aim_point()) {
+                        local_7 = preferred_distance_score(local_6) + target_kind_score(local_7);
                         if (local_7 > local_11) {
                             local_11 = local_7;
                             local_4 = local_3;
@@ -4759,7 +4759,7 @@ sub_08C36(arg0) {
     return local_2;
 }
 
-sub_08D2E(arg0) {
+pick_farthest_aim_point(arg0) {  // 08D2E
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
     local_4 = 1 | HI;
     local_5 = 0;
@@ -4775,7 +4775,7 @@ sub_08D2E(arg0) {
                 AimAt(local_8, local_9, local_10);
                 local_7 = AimDistanceXZ();
                 if (local_6 >= local_7 && local_7 > local_5) {
-                    if (sub_08FFF()) {
+                    if (can_reach_aim_point()) {
                         local_4 = local_3;
                         local_5 = local_7;
                     }
@@ -4788,7 +4788,7 @@ sub_08D2E(arg0) {
     return local_2;
 }
 
-orphan_08DF0(arg0) {
+pick_nearest_aim_point(arg0) {  // 08DF0
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
     local_4 = 1 | HI;
     local_6 = ShotRange();
@@ -4817,7 +4817,7 @@ orphan_08DF0(arg0) {
     return local_2;
 }
 
-sub_08EAD(arg0) {
+pick_aim_point_nearest_target(arg0) {  // 08EAD
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
     local_4 = 1 | HI;
     local_6 = ShotRange();
@@ -4847,21 +4847,21 @@ sub_08EAD(arg0) {
     return local_2;
 }
 
-sub_08F79() {
+try_direct_shot() {  // 08F79
     var local_2, local_3, local_4;
     local_3 = ShotRange();
     local_4 = TargetDistanceXZ();
     if (local_3 > local_4) {
         if (local_4 * 0.5f > LandingDistanceXZ()) {
-            sub_09607();
+            lower_angle_while_improving();
             g_landingDistance = LandingDistanceXZ();
             if (local_4 * 0.5f < g_landingDistance) {
-                if (sub_090CF()) {
+                if (tune_shot_to_aim()) {
                     return 1;
                 }
             }
         } else {
-            local_2 = sub_090CF();
+            local_2 = tune_shot_to_aim();
         }
     } else {
         local_2 = 0;
@@ -4869,7 +4869,7 @@ sub_08F79() {
     return local_2;
 }
 
-sub_08FFF() {
+can_reach_aim_point() {  // 08FFF
     var local_2, local_3, local_4, local_5, local_6;
     local_5 = ShotAngle();
     local_6 = ShotSpeed();
@@ -4884,8 +4884,8 @@ sub_08FFF() {
     g_overshoot = g_landingDistance - g_aimDistance;
     local_3 = 1;
     if (fabsf(g_overshoot) > 0.2f) {
-        sub_09440();
-        local_3 = sub_092EB();
+        lower_angle_for_distance();
+        local_3 = refine_shot_speed_quick();
     }
     SetShotAngle(local_5);
     SetShotSpeed(local_6);
@@ -4893,7 +4893,7 @@ sub_08FFF() {
     return local_2;
 }
 
-sub_090CF() {
+tune_shot_to_aim() {  // 090CF
     var local_2;
     g_aimDistance = AimDistanceXZ();
     g_aimDistanceFromFrog = AimDistanceFromFrog();
@@ -4905,16 +4905,16 @@ sub_090CF() {
     g_landingDistance = LandingDistanceXZ();
     g_overshoot = g_landingDistance - g_aimDistance;
     if (fabsf(g_overshoot) > 0.25f) {
-        sub_09440();
-        sub_09166();
-        sub_09501();
+        lower_angle_for_distance();
+        refine_shot_speed();
+        lower_angle_to_fit();
         CloseEventMessageWidget();
     }
     CloseEventMessageWidget();
     return;
 }
 
-sub_09166() {
+refine_shot_speed() {  // 09166
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11;
     local_10 = g_landingDistance;
     local_4 = ShotSpeed();
@@ -4941,7 +4941,7 @@ sub_09166() {
             AddShotSpeed(local_7 | HI);
             local_11 = 0;
         }
-        sub_09418(g_landingDistance);
+        turn_aim_toward_landing(g_landingDistance);
         SimulateShot();
         g_landingDistance = LandingDistanceXZ();
         g_overshoot = fabsf(g_landingDistance - g_aimDistance);
@@ -4963,7 +4963,7 @@ sub_09166() {
             local_6 += 1;
         }
         if (!local_9) {
-            sub_09591();
+            lower_angle_until_short();
         }
         g_landingDistance = LandingDistanceXZ();
         local_3 += 1;
@@ -4976,7 +4976,7 @@ sub_09166() {
     return local_2;
 }
 
-sub_092EB() {
+refine_shot_speed_quick() {  // 092EB
     var local_2, local_3, local_4, local_6, local_7, local_8, local_9, local_10, local_11;
     local_10 = g_landingDistance;
     local_4 = ShotSpeed();
@@ -5002,7 +5002,7 @@ sub_092EB() {
             AddShotSpeed(local_6 | HI);
             local_11 = 0;
         }
-        sub_09418(g_landingDistance);
+        turn_aim_toward_landing(g_landingDistance);
         SimulateShot();
         g_landingDistance = LandingDistanceXZ();
         g_overshoot = g_landingDistance - g_aimDistance;
@@ -5027,7 +5027,7 @@ sub_092EB() {
     return local_2;
 }
 
-sub_09418(arg0) {
+turn_aim_toward_landing(arg0) {  // 09418
     var local_2;
     local_2 = LandingToAimAngle();
     if (fabsf(local_2) >= 0.5f) {
@@ -5036,7 +5036,7 @@ sub_09418(arg0) {
     return;
 }
 
-sub_09440() {
+lower_angle_for_distance() {  // 09440
     var local_2, local_3, local_4, local_5, local_6, local_7;
     local_3 = ShotRange();
     if (local_3 > g_landingDistance) {
@@ -5066,7 +5066,7 @@ sub_09440() {
     return local_2;
 }
 
-sub_09501() {
+lower_angle_to_fit() {  // 09501
     var local_2, local_3, local_4, local_5;
     g_aimDistance = AimDistanceXZ();
     g_landingDistance = LandingDistanceXZ();
@@ -5083,7 +5083,7 @@ sub_09501() {
     return;
 }
 
-sub_09591() {
+lower_angle_until_short() {  // 09591
     var local_2, local_3, local_4, local_5, local_6;
     local_4 = ShotAngle();
     local_6 = local_4;
@@ -5110,7 +5110,7 @@ sub_09591() {
     return;
 }
 
-sub_09607() {
+lower_angle_while_improving() {  // 09607
     var local_2, local_3, local_4, local_5;
     g_aimDistance = AimDistanceXZ();
     g_landingDistance = LandingDistanceXZ();
@@ -5120,7 +5120,7 @@ sub_09607() {
         local_3 = local_2;
         local_5 = local_4;
         local_4 = AddShotAngle(-1.0f);
-        sub_09418(local_2);
+        turn_aim_toward_landing(local_2);
         SimulateShot();
         local_2 = LandingDistanceXZ();
     } while (local_2 > local_3 && local_2 < g_aimDistance);
@@ -5144,47 +5144,47 @@ cpu_ai_28(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 1:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 2:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     }
-    sub_08A64(1 | HI);
+    finish_cpu_aim(1 | HI);
     end;
 }
 
@@ -5204,47 +5204,47 @@ event_29(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 1:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 2:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     }
-    sub_08A64(1 | HI);
+    finish_cpu_aim(1 | HI);
     end;
 }
 
@@ -5261,52 +5261,52 @@ cpu_ai_30(arg0, arg1) {
     g_dislikedKind1 = 1005;
     g_dislikedKind2 = 1027;
     g_preferredDistance = 0;
-    sub_089FE();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 1:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 2:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5328,41 +5328,41 @@ cpu_ai_31(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 1:
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 2:
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5384,41 +5384,41 @@ cpu_ai_32(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 1:
-        local_2 = sub_08C36(200.0f);
+        local_2 = pick_best_aim_point(200.0f);
         break;
     case 2:
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5440,41 +5440,41 @@ cpu_ai_33(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
-        local_2 = sub_08C36(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 1:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 2:
-        local_2 = sub_08C36(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(10.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5496,37 +5496,37 @@ cpu_ai_34(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 10 + 11);
-        local_2 = sub_08C36(40.0f);
+        local_2 = pick_best_aim_point(40.0f);
         break;
     case 1:
-        local_2 = sub_08D2E(30.0f);
+        local_2 = pick_farthest_aim_point(30.0f);
         break;
     case 2:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5543,51 +5543,51 @@ cpu_ai_35(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 0;
     g_preferredDistance = 0;
-    sub_089FE();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 1:
-        local_2 = sub_08C36(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 2:
-        local_2 = sub_08C36(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(15.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(15.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5604,7 +5604,7 @@ event_36(arg0, arg1) {
     g_dislikedKind1 = 1005;
     g_dislikedKind2 = 1027;
     g_preferredDistance = 14.0f;
-    sub_089FE();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     if (local_3 >= 2) {
@@ -5618,45 +5618,45 @@ event_36(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
-        local_2 = sub_08C36(40.0f);
+        local_2 = pick_best_aim_point(40.0f);
         break;
     case 1:
         g_preferredDistance = 14.0f;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 2:
         g_preferredDistance = 14.0f;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
         g_preferredDistance = 14.0f;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(15.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(180.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(180.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5678,37 +5678,37 @@ cpu_ai_37(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = 20.0f;
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         SetCpuPowerTarget(0.99f);
         break;
     case 1:
-        local_2 = sub_08C36(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 2:
         g_preferredDistance = 15.0f;
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 3:
         SetCpuPowerTarget(0.95f);
         g_preferredDistance = 10.0f;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
         SetCpuPowerTarget(0.97f);
         g_preferredDistance = 10.0f;
-        local_2 = sub_08C36(40.0f);
+        local_2 = pick_best_aim_point(40.0f);
         break;
     case 5:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 6:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 7:
-        local_2 = sub_08C36(5.0f);
+        local_2 = pick_best_aim_point(5.0f);
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5729,38 +5729,38 @@ cpu_ai_38(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_08C36(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 1:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 2:
-        local_2 = sub_08C36(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 3:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 4:
         SetCpuPowerTarget(0.99f);
-        local_2 = sub_08C36(10.0f);
+        local_2 = pick_best_aim_point(10.0f);
         break;
     case 5:
         g_preferredDistance = 5.0f;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5782,37 +5782,37 @@ cpu_ai_39(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = 10.0f;
-        local_2 = sub_08C36(40.0f);
+        local_2 = pick_best_aim_point(40.0f);
         break;
     case 1:
-        local_2 = sub_08C36(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 2:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5829,52 +5829,52 @@ cpu_ai_40(arg0, arg1) {
     g_dislikedKind1 = 1027;
     g_dislikedKind2 = 1005;
     g_preferredDistance = 14.0f;
-    sub_089FE();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(40.0f);
+        local_2 = pick_best_aim_point(40.0f);
         break;
     case 1:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 2:
         g_preferredDistance = 0;
-        local_2 = sub_08EAD(30.0f);
+        local_2 = pick_aim_point_nearest_target(30.0f);
         break;
     case 3:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(15.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(180.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(180.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5895,41 +5895,41 @@ event_41(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_08C36(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 1:
-        local_2 = sub_08C36(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 2:
-        local_2 = sub_08C36(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(20.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(180.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(180.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -5951,41 +5951,41 @@ cpu_ai_42(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = 10.0f;
-        local_2 = sub_08C36(160.0f);
+        local_2 = pick_best_aim_point(160.0f);
         break;
     case 1:
-        local_2 = sub_08D2E(30.0f);
+        local_2 = pick_farthest_aim_point(30.0f);
         break;
     case 2:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6002,55 +6002,55 @@ event_43(arg0, arg1) {
     g_dislikedKind1 = 1027;
     g_dislikedKind2 = 0;
     g_preferredDistance = 0;
-    sub_089FE();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
         g_preferredDistance = (float)(Random() % 4 + 16);
-        local_2 = sub_08C36(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 1:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(90.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(90.0f);
         }
         break;
     case 2:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(90.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(90.0f);
         }
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(15.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(15.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6071,33 +6071,33 @@ cpu_ai_44(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_08C36(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 1:
-        local_2 = sub_08C36(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 2:
-        local_2 = sub_08C36(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 3:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 5:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 6:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6114,52 +6114,52 @@ event_45(arg0, arg1) {
     g_dislikedKind1 = 1029;
     g_dislikedKind2 = 1028;
     g_preferredDistance = 0;
-    sub_089FE();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 1:
         g_preferredDistance = 14.0f;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 2:
         g_preferredDistance = 14.0f;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
         g_preferredDistance = 14.0f;
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(15.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(180.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(180.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6182,42 +6182,42 @@ cpu_ai_46(arg0, arg1) {
     case 0:
         SetCpuPowerTarget(0.98f);
         g_preferredDistance = 15.0f;
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 1:
         SetCpuPowerTarget(0.99f);
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 2:
-        local_2 = sub_08C36(45.0f);
+        local_2 = pick_best_aim_point(45.0f);
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(20.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6238,41 +6238,41 @@ cpu_ai_47(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_08C36(180.0f);
+        local_2 = pick_best_aim_point(180.0f);
         break;
     case 1:
-        local_2 = sub_08C36(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 2:
-        local_2 = sub_08C36(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(20.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6294,43 +6294,43 @@ cpu_ai_48(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = 5.0f;
-        local_2 = sub_08C36(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 1:
-        local_2 = sub_08D2E(30.0f);
+        local_2 = pick_farthest_aim_point(30.0f);
         break;
     case 2:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6347,53 +6347,53 @@ cpu_ai_49(arg0, arg1) {
     g_dislikedKind1 = 1027;
     g_dislikedKind2 = 0;
     g_preferredDistance = 0;
-    sub_089FE();
+    find_leading_human();
     g_targetKind = 0;
     local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(90.0f);
+        local_2 = pick_best_aim_point(90.0f);
         break;
     case 1:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(60.0f);
+        local_2 = pick_best_aim_point(60.0f);
         break;
     case 2:
         g_preferredDistance = 0;
-        local_2 = sub_08C36(4.0f);
+        local_2 = pick_best_aim_point(4.0f);
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(15.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(15.0f);
         }
         break;
     }
     if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6414,41 +6414,41 @@ cpu_ai_50(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        local_2 = sub_08C36(1.0f);
+        local_2 = pick_best_aim_point(1.0f);
         break;
     case 1:
-        local_2 = sub_08C36(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 2:
-        local_2 = sub_08C36(20.0f);
+        local_2 = pick_best_aim_point(20.0f);
         break;
     case 3:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(20.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(20.0f);
         }
         break;
     case 4:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 5:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 6:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(10.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(10.0f);
         }
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08EAD(180.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_aim_point_nearest_target(180.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 
@@ -6470,33 +6470,33 @@ cpu_ai_51(arg0, arg1) {
     switch (local_3) {
     case 0:
         g_preferredDistance = 11.0f;
-        local_2 = sub_08C36(40.0f);
+        local_2 = pick_best_aim_point(40.0f);
         break;
     case 1:
-        local_2 = sub_08D2E(30.0f);
+        local_2 = pick_farthest_aim_point(30.0f);
         break;
     case 2:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 3:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 4:
-        local_2 = sub_08C36(5.0f);
+        local_2 = pick_best_aim_point(5.0f);
         break;
     case 5:
-        local_2 = sub_08C36(5.0f);
+        local_2 = pick_best_aim_point(5.0f);
         break;
     case 6:
-        local_2 = sub_08C36(30.0f);
+        local_2 = pick_best_aim_point(30.0f);
         break;
     case 7:
-        if (!sub_08F79()) {
-            local_2 = sub_08C36(30.0f);
+        if (!try_direct_shot()) {
+            local_2 = pick_best_aim_point(30.0f);
         }
         break;
     }
-    sub_08A64(local_2);
+    finish_cpu_aim(local_2);
     end;
 }
 

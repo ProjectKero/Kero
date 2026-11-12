@@ -10,23 +10,4 @@
 
 extern UvRect g_billboardGlyphs[12]; /* the digits 0-9, then BILLBOARD_GLYPH_* */
 
-/* The extra data of a billboard number node. */
-typedef struct BillboardNumber {
-    /* +0x00 */ u8 pad00[0x1C];
-    /* +0x1C */ s16 value;
-    /* +0x1E */ u8 hidden; /* non-zero: the node's own shape primitive is not drawn */
-    /* +0x1F */ u8 flags; /* BILLBOARD_NUMBER_* */
-    /* +0x20 */ u8 pad20[0x1C];
-    /* +0x3C */ f32 *alpha; /* the fade of a BILLBOARD_NUMBER_FADED number */
-} BillboardNumber;
-
-/* BillboardNumber.flags */
-#define BILLBOARD_NUMBER_GLYPH 0x1 /* `value` is a glyph index drawn after a times sign */
-
-#define BILLBOARD_NUMBER_SMALL_ABOVE 0x2 /* the value in the small rows, opaque, above the node */
-
-#define BILLBOARD_NUMBER_FADED 0x4 /* the value faded by `*alpha` */
-
-#define BILLBOARD_NUMBER_WORLD_ORIENTED 0x8 /* uses the node's own transform, not one facing the camera */
-
 #endif

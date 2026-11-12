@@ -764,30 +764,33 @@ void PlaceFollowViewEye(SceneView *view, f32 yaw, f32 pitch, f32 distance) {
  *
  * Starts one of the camera shots that follow a reaction (attract mode's and
  * stroke play's flight reactions, a hit that sends `target` flying): the view
- * follows `target` with no offset and `shot` picks the framing, random from 1
- * to 8 for -1. 0 and 1 are SCENE_VIEW_FACING_UP, the eye straight above the target's
- * position along the world up axis, looking down with the up vector from the
- * target's heading (or its side, when it is facing up). 2 is SCENE_VIEW_SIDE_ORBIT from
- * the target's side, behind and above, to the left or the right at random;
- * 4, 5 and 6 are SCENE_VIEW_SIDE_ORBIT from above and in front, above and behind, and from
- * below and behind. 3 is SCENE_VIEW_LOOK_AT_TARGET, the eye put at `pos` plus an offset turned
- * by the target's node matrix. 7 is SCENE_VIEW_SIDE_LOOK, the eye at `pos` plus an offset
- * turned by the target's heading, with the heading's side as the side axis.
+ * follows `target` with no offset and `shot` picks the framing (a random one
+ * for REACTION_SHOT_RANDOM). OVERHEAD (and any other value) is
+ * SCENE_VIEW_FACING_UP, the eye straight above the target's position along
+ * the world up axis, looking down with the up vector from the target's
+ * heading (or its side, when it is facing up). SIDE_BEHIND is
+ * SCENE_VIEW_SIDE_ORBIT from the target's side, behind and above, to the left
+ * or the right at random; ABOVE_FRONT, ABOVE_BEHIND and BELOW_BEHIND are
+ * SCENE_VIEW_SIDE_ORBIT from those sides. NODE_OFFSET is
+ * SCENE_VIEW_LOOK_AT_TARGET, the eye put at `pos` plus an offset turned by the
+ * target's node matrix. HEADING_OFFSET is SCENE_VIEW_SIDE_LOOK, the eye at
+ * `pos` plus an offset turned by the target's heading, with the heading's
+ * side as the side axis.
  * The last two keep the look target on the target if there is one.
  */
-void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 shot) {
+void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, ReactionShot shot) {
     Vec nodeDir;
     Vec facingDir;
     Vec anchor;
 
-    if (shot == -1) {
+    if (shot == REACTION_SHOT_RANDOM) {
         shot = (MTRandomSmall() & 7) + 1;
     }
     StartFollowLook(view, target, 0.0f);
     view->shot = shot;
     switch (shot) {
-    case 0:
-    case 1:
+    case REACTION_SHOT_OVERHEAD:
+    case REACTION_SHOT_OVERHEAD_1:
     default: {
         Actor *follow;
 
@@ -812,12 +815,12 @@ void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 sh
         SetSceneCameraLookAt(&view->camera, &view->camera.eye, &follow->pos, &anchor);
         break;
     }
-    case 2:
+    case REACTION_SHOT_SIDE_BEHIND:
         view->status = SCENE_VIEW_SIDE_ORBIT;
         FollowActorFromBehind(view, (MTRandomSmall() & 1) ? -1.0f : 1.0f, 0.45f,
                               0.25f);
         break;
-    case 3: {
+    case REACTION_SHOT_NODE_OFFSET: {
         AlignedMtx44 nodeMtx;
 
         view->status = SCENE_VIEW_LOOK_AT_TARGET;
@@ -834,19 +837,19 @@ void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 sh
         }
         break;
     }
-    case 4:
+    case REACTION_SHOT_ABOVE_FRONT:
         view->status = SCENE_VIEW_SIDE_ORBIT;
         FollowActorFromBehind(view, 0.0f, 0.5f, 1.0f);
         break;
-    case 5:
+    case REACTION_SHOT_ABOVE_BEHIND:
         view->status = SCENE_VIEW_SIDE_ORBIT;
         FollowActorFromBehind(view, 0.0f, 0.5f, -1.0f);
         break;
-    case 6:
+    case REACTION_SHOT_BELOW_BEHIND:
         view->status = SCENE_VIEW_SIDE_ORBIT;
         FollowActorFromBehind(view, 0.0f, -1.0f, -2.0f);
         break;
-    case 7: {
+    case REACTION_SHOT_HEADING_OFFSET: {
         AlignedMtx44 basis;
 
         view->status = SCENE_VIEW_SIDE_LOOK;

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include "game/ActorMarkerQueue.h"
+#include "game/ActorShadowQueue.h"
 #include "doom/z_zone.h"
 #include <dolphin/gx/GXEnum.h>
 #include "game/IndexedElementArray.h"
@@ -19,7 +19,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/ResourceSlotTable.h"
 #include "game/macros.h"
-#include "game/MarkerVertex.h"
+#include "game/ProjectedDecal.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/DrawItemList.h"
@@ -27,7 +27,7 @@
 #include "game/ShapeRecord.h"
 #include "game/PortHooks.h"
 
-static inline ActorMarkerQueue *HeapAllocActorMarkerQueue(s32 size) {
+static inline ActorShadowQueue *HeapAllocActorShadowQueue(s32 size) {
     return Z_Malloc(size);
 }
 
@@ -35,12 +35,13 @@ static inline ActorMarkerQueue *HeapAllocActorMarkerQueue(s32 size) {
  * @note Address: 0x800AE208
  * @note Size: 0xCC
  *
- * Allocates an empty queue for up to `capacity` markers, with its draw
- * list set up for untextured, blended marker drawing.
+ * Allocates an empty queue for up to `capacity` shadows, with its draw
+ * list set up for blended, alpha-tested shadow drawing (the shadow texture
+ * is looked up on the first flush).
  */
-ActorMarkerQueue *AllocActorMarkerQueue(s32 capacity) {
-    s32 size = capacity * sizeof(void *) + offsetof(ActorMarkerQueue, nodes);
-    ActorMarkerQueue *queue = HeapAllocActorMarkerQueue(size);
+ActorShadowQueue *AllocActorShadowQueue(s32 capacity) {
+    s32 size = capacity * sizeof(void *) + offsetof(ActorShadowQueue, nodes);
+    ActorShadowQueue *queue = HeapAllocActorShadowQueue(size);
 
     if (queue != NULL) {
         memset(queue, 0, size);
@@ -72,9 +73,9 @@ ActorMarkerQueue *AllocActorMarkerQueue(s32 capacity) {
  * @note Size: 0x50
  *
  * Frees the queue's vertex array and forgets its cached texture and
- * queued markers.
+ * queued shadows.
  */
-void ResetActorMarkerQueue(ActorMarkerQueue *queue) {
+void ResetActorShadowQueue(ActorShadowQueue *queue) {
     if (queue->vertexArray != NULL) {
         FreeIndexedElementArray(queue->vertexArray);
         queue->vertexArray = NULL;
@@ -89,7 +90,7 @@ void ResetActorMarkerQueue(ActorMarkerQueue *queue) {
  *
  * Empties the queue (returning it).
  */
-ActorMarkerQueue *ClearActorMarkerQueue(ActorMarkerQueue *queue) {
+ActorShadowQueue *ClearActorShadowQueue(ActorShadowQueue *queue) {
     queue->count = 0;
     return queue;
 }
@@ -103,7 +104,7 @@ ActorMarkerQueue *ClearActorMarkerQueue(ActorMarkerQueue *queue) {
  * the fixed capacity at +0x54, then increments +0x50. A no-op once
  * the queue is full. `queue` is g_scene->0x64.
  */
-void QueueActorMarkerNode(ActorMarkerQueue *queue, Actor *node) {
+void QueueActorShadow(ActorShadowQueue *queue, Actor *node) {
     s32 count = queue->count;
 
     if (count < queue->capacity) {
@@ -116,14 +117,14 @@ void QueueActorMarkerNode(ActorMarkerQueue *queue, Actor *node) {
  * @note Address: 0x800ADFC4
  * @note Size: 0x1C0
  *
- * Takes `queue` = g_scene->0x64 (the AllocActorMarkerQueue-allocated
+ * Takes `queue` = g_scene->0x64 (the AllocActorShadowQueue-allocated
  * descriptor block). `record.texIndex`'s -1 sentinel and `count` are the
- * fields ResetActorMarkerQueue resets.
+ * fields ResetActorShadowQueue resets.
  *
  * If the queue holds nodes:
  * 1. Lazily allocates the IndexedElementArray at `vertexArray`
  *    (`CreateIndexedElementArray(4, 0x200, 0x100)`; freed by
- *    ResetActorMarkerQueue).
+ *    ResetActorShadowQueue).
  * 2. Ensures message-texture resource slot 7 is loaded
  *    (`IsResourceSlotLoaded(7)` / `LoadResourceSlot(7)`).
  * 3. While `record.texIndex` still holds the -1 sentinel, caches the
@@ -139,10 +140,10 @@ void QueueActorMarkerNode(ActorMarkerQueue *queue, Actor *node) {
  *    - kind 4: the node's `collisionRadius`.
  *    - any other kind: `scale` keeps its previous value (uninitialized
  *      for a leading entry of that kind).
- *    then draws the node via DrawActorMarkerGeometry(vertexArray, node,
+ *    then draws the node via DrawActorShadow(vertexArray, node,
  *    scale).
  */
-void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
+void FlushActorShadowQueue(ActorShadowQueue *queue) {
     f32 scale;
 
     if (queue->count != 0) {
@@ -171,7 +172,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
 
         walk = (u8 *) queue;
         for (i = 0; i < queue->count; i++) {
-            Actor *node = ((ActorMarkerQueue *) walk)->nodes[0]; /* walk moves a pointer a node */
+            Actor *node = ((ActorShadowQueue *) walk)->nodes[0]; /* walk moves a pointer a node */
             u8 kind = node->type;
 
             switch (kind) {
@@ -205,7 +206,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
                 break;
             }
 
-            DrawActorMarkerGeometry(queue->vertexArray, node, scale);
+            DrawActorShadow(queue->vertexArray, node, scale);
             walk += sizeof(void *);
         }
     }
@@ -215,11 +216,12 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
  * @note Address: 0x800ADB64
  * @note Size: 0x460
  *
- * Draws `node`'s ground marker: the course mesh faces within `scale` of
- * the node, clipped and textured as a decal. Does nothing without a scene
+ * Draws `node`'s blob shadow: the course mesh faces within `scale` of
+ * the node, clipped and textured with the round shadow image (common
+ * texture 7) as a decal. Does nothing without a scene
  * course mesh (g_scene->courseMesh).
  *
- * The decal's two horizontal axes are `node`'s rot[0] and whichever of
+ * The shadow's two horizontal axes are `node`'s rot[0] and whichever of
  * rot[1]/rot[2] is closer to horizontal, flattened and normalized. The
  * five clip planes keep what lies within `scale` of the node along both
  * axes and no more than `scale` above it; SetGqr6AndCullCourseMesh appends the faces inside them
@@ -230,7 +232,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
  *
  * `planes` has room for six; the sixth slot is never written.
  */
-void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale) {
+void DrawActorShadow(IndexedElementArray *faces, Actor *node, f32 scale) {
     Vec side;
     Vec across;
     AlignedMtx44 mtx;
@@ -306,10 +308,10 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
         kind = *cursor++;
         switch (kind) {
         case 3:
-            cursor = (s32 *) SendMarkerFace((ClipVertex *) cursor, GX_TRIANGLES, 3, &node->pos, &side, &across, step);
+            cursor = (s32 *) SendProjectedDecalFace((ClipVertex *) cursor, GX_TRIANGLES, 3, &node->pos, &side, &across, step);
             break;
         case 4:
-            cursor = (s32 *) SendMarkerFace((ClipVertex *) cursor, GX_QUADS, 4, &node->pos, &side, &across, step);
+            cursor = (s32 *) SendProjectedDecalFace((ClipVertex *) cursor, GX_QUADS, 4, &node->pos, &side, &across, step);
             break;
         }
     }

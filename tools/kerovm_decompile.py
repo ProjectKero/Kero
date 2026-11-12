@@ -389,7 +389,9 @@ def enum_names(header, prefix):
 
 
 # handler: (index of its enum argument, enumerator names)
-ENUM_ARGS = {'SetFrogEnergy': (0, enum_names('include/game/GameState.h', 'FROG_ENERGY_'))}
+ENUM_ARGS = {'SetFrogEnergy': (0, enum_names('include/game/GameState.h', 'FROG_ENERGY_')),
+             'InitFly': (1, enum_names('include/game/Fly.h', 'FLY_KIND_')),
+             'ScoreComboEvent': (0, enum_names('include/game/ComboScoreTable.h', 'COMBO_SCORE_'))}
 
 
 # the unlock-mask bits, and the courses of the cleared-courses bit set (`1 << bit` in scripts)
@@ -1212,12 +1214,30 @@ class Decompiler:
             words |= covered_words(self.codes, self.body(f.start))
         return words
 
-    def decompile(self, out):
+    def decompile(self, out, names=None):
+        """Writes the dump; `names` (from name_library) names further
+        functions by start address."""
+        header, pieces = self.render_all()
+        out.write(header)
+        for start, text in pieces:
+            if start is not None and names and start in names:
+                text = re.sub(r'\b(?:orphan|sub)_%05X\b' % start, names[start], text)
+                head, _, rest = text[1:].partition('\n')
+                if not head.endswith('// %05X' % start):
+                    text = '\n%s  // %05X\n%s' % (head, start, rest)
+            if names:
+                text = re.sub(r'\b(?:orphan|sub)_([0-9A-F]{5})\b',
+                              lambda m: names.get(int(m.group(1), 16), m.group(0)), text)
+            out.write(text)
+
+    def render_all(self):
+        """(header line, [(function start or None, text)]) in address order,
+        with the script starts named (name_scripts)."""
         funcs, texts = self.discover()
         texts = name_anim_channels(texts)
         n = len(self.codes)
         emitted = self.covered(funcs) | covered_words(self.codes, self.dead)
-        out.write('// %s: %d events, %d subroutines (%d script starts, %d orphan functions);'
+        header = ('// %s: %d events, %d subroutines (%d script starts, %d orphan functions);'
                   ' %d code words, %d emitted (%d unreachable) (tools/kerovm_decompile.py)\n'
                   % (os.path.basename(self.path), sum(f.kind == 'event' for f in funcs),
                      sum(f.kind == 'sub' for f in funcs), len(self.script_roots),
@@ -1231,15 +1251,17 @@ class Decompiler:
                 runs[-1].append(q)
             else:
                 runs.append([q])
+        script_names = name_scripts(texts, self.script_roots, self.path)
         labels = {f.start: f.label for f in funcs}
         ai_users = cpu_ai_users([name_code_refs(t, labels) for t in texts])
         # the CPU players' AI scripts, named for it: cpu_ai_N for event N
         ai_names = {l: re.sub(r'^event_', 'cpu_ai_', l) if l.startswith('event_') else 'cpu_ai_' + l for l in ai_users}
         items = [(f.start, 1, f, t) for f, t in zip(funcs, texts)]
         items += [(r[0], 0, None, r) for r in runs]
+        pieces = []
         for _, _, f, text in sorted(items, key=lambda it: it[:2]):
             if f is None:
-                out.write('\n/* unreachable:\n%s\n*/\n' % '\n'.join(format_insn(self.codes, q, high) for q in text))
+                pieces.append((None, '\n/* unreachable:\n%s\n*/\n' % '\n'.join(format_insn(self.codes, q, high) for q in text)))
                 continue
             text = re.sub(r'StartScript\((\d+),', lambda m: ('StartScript(script_%05X,' % int(m.group(1))) if int(m.group(1)) in self.script_roots else m.group(0), text)
             for name, pos in CODE_INDEX_ARGS.items():
@@ -1247,8 +1269,436 @@ class Decompiler:
             text = name_code_refs(text, labels)
             if ai_names:
                 text = re.sub(r'\b(%s)\b' % '|'.join(map(re.escape, ai_names)), lambda m: ai_names[m.group(1)], text)
-            out.write('\n' + text + '\n')
+            text = re.sub(r'\bscript_([0-9A-F]{5})\b', lambda m: script_names.get(int(m.group(1), 16), m.group(0)), text)
+            if f.start in script_names:
+                head, _, rest = text.partition('\n')
+                text = '%s  // %05X\n%s' % (head, f.start, rest)
+            pieces.append((f.start, '\n' + text + '\n'))
+        return header, pieces
 
+
+# --- script names -------------------------------------------------------------
+# A script start (StartScript, or a gimmick init's code-index argument) has
+# no name of its own; name_scripts() names it after what starts it:
+#   - a character's reaction (voice line + face textures), started from a
+#     `case CHARACTER_X:` for one reaction animation:
+#     `goal_<character>_<animation>_reaction` (a course's, when the frog
+#     reaches the goal) or `results_...` (an award file's), with
+#     `_models_2_3` when it runs on the second and third models of a
+#     multi-model character;
+#   - a gimmick's event handler (the code index given to Init<Gimmick>):
+#     `<gimmick>_events`, or `<gimmick>_<actor>_events` (the actor ids its
+#     init calls name) when a stage has several, `<gimmick>_<N>_events`
+#     (address order) when those ids are not constants.
+# SCRIPT_NAMES names the few starts no rule covers, per file.
+SCRIPT_NAMES = {
+    # the post-match cutscenes after a Champion rival is beaten: the
+    # winner (always Scooter) blinks while the scene plays
+    ('award', 'ct_award', 'fr_award', 'ic_award', 'sp_award'): {0x1581: 'scooter_blink_loop'},
+}
+REACTION_ANIM = r'((?:CHARACTER|AWARD)_ANIM_\w+)'
+
+
+def snake_case(name):
+    return re.sub(r'(?<=[a-z0-9])(?=[A-Z])', '_', name).lower()
+
+
+def block_context(lines, k):
+    """The (index, stripped text) of each line that opens a block around
+    line k, innermost first: `if`/`else`/`case`/`switch` lines."""
+    out = []
+    cur = len(lines[k]) - len(lines[k].lstrip())
+    for j in range(k - 1, -1, -1):
+        l = lines[j]
+        if not l.strip():
+            continue
+        ind = len(l) - len(l.lstrip())
+        if ind == 0:
+            break
+        if ind < cur:
+            out.append((j, l.strip()))
+            cur = ind
+    return out
+
+
+def chain_anim(lines, j, func_text):
+    """The reaction animation of the if/else-if branch opened at line j:
+    the one it tests, or for the final `else` the one animation the
+    function assigns that no branch tests."""
+    t = lines[j].strip()
+    m = re.match(r'^(?:\} else )?if \((\w+) == %s\) \{$' % REACTION_ANIM, t)
+    if m:
+        return m.group(2)
+    if t != '} else {':
+        return None
+    ind = len(lines[j]) - len(lines[j].lstrip())
+    tested, var = set(), None
+    for q in range(j - 1, -1, -1):
+        l = lines[q]
+        if len(l) - len(l.lstrip()) != ind:
+            continue
+        m = re.match(r'^(?:\} else )?if \((\w+) == %s\) \{$' % REACTION_ANIM, l.strip())
+        if not m:
+            return None
+        if var not in (None, m.group(1)):
+            return None
+        var = m.group(1)
+        tested.add(m.group(2))
+        if not l.strip().startswith('}'):
+            break
+    left = set(re.findall(r'\b%s = %s;' % (var, REACTION_ANIM), func_text)) - tested
+    return left.pop() if len(left) == 1 else None
+
+
+def reaction_name(lines, k, func_text):
+    """`{goal,results}_<character>_<animation>_reaction` for the StartScript
+    at line k, or None."""
+    ctx = block_context(lines, k)
+    case = next(((j, t) for j, t in ctx if re.match(r'^case CHARACTER_\w+:$', t)), None)
+    if case is None:
+        return None
+    char = re.match(r'^case CHARACTER_(\w+):$', case[1]).group(1).lower()
+    anim = None
+    for j, t in ctx:
+        if j < case[0]:
+            anim = chain_anim(lines, j, func_text)
+            if anim:
+                break
+    if anim is None:
+        # the animation the case (or the code before its switch) starts
+        cind = len(lines[case[0]]) - len(lines[case[0]].lstrip())
+        pat = re.compile(r'\bSwitchAnimAndLoop\(\w+, %s\);' % REACTION_ANIM)
+        for q in range(k - 1, case[0], -1):
+            m = pat.search(lines[q])
+            if m:
+                anim = m.group(1)
+                break
+        else:
+            q = case[0] - 1
+            while q >= 0 and not (len(lines[q]) - len(lines[q].lstrip()) == cind and lines[q].strip().startswith('switch (')):
+                q -= 1
+            for q in range(q - 1, -1, -1):
+                l = lines[q]
+                if l.strip() and len(l) - len(l.lstrip()) < cind:
+                    break
+                m = pat.search(l) if len(l) - len(l.lstrip()) == cind else None
+                if m:
+                    anim = m.group(1)
+                    break
+    if anim is None:
+        return None
+    # a course's reactions play when the frog reaches the goal; the award
+    # files' on the results screen
+    where = 'goal' if anim.startswith('CHARACTER_') else 'results'
+    anim = re.sub(r'^(?:CHARACTER|AWARD)_ANIM_', '', anim).lower()
+    name = '%s_%s_%s_reaction' % (where, char, anim)
+    model = split_call_args(lines[k], lines[k].index('StartScript(') + len('StartScript('))[1].strip()
+    if re.search(r'\b%s = ActivePlayerModel[23]\(\);' % re.escape(model), func_text):
+        name += '_models_2_3'
+    return name
+
+
+def name_scripts(texts, roots, path):
+    """Script start address -> name (see SCRIPT_NAMES), for the roots the
+    rules name."""
+    votes = {}
+    for text in texts:
+        lines = text.split('\n')
+        for k, l in enumerate(lines):
+            m = re.search(r'\bStartScript\((\d+),', l)
+            if m and int(m.group(1)) in roots:
+                n = reaction_name(lines, k, text)
+                if n:
+                    votes.setdefault(int(m.group(1)), []).append(n)
+    names = {r: max(set(v), key=v.count) for r, v in votes.items()}
+    # gimmick event handlers
+    gimmicks = {}
+    for text in texts:
+        for name, pos in CODE_INDEX_ARGS.items():
+            for m in re.finditer(r'\b%s\(' % name, text):
+                args = split_call_args(text, m.end())
+                if len(args) > pos and re.fullmatch(r'\s*\d+\s*', args[pos]) and int(args[pos]) in roots:
+                    am = re.fullmatch(r'\s*GetActor\((\d+)\)\s*', args[0])
+                    by = gimmicks.setdefault(CODE_INDEX_GIMMICK.get(name) or snake_case(name[len('Init'):]), {})
+                    ids = by.setdefault(int(args[pos]), [])
+                    ids.append(int(am.group(1)) if am else None)
+    for g, by in gimmicks.items():
+        if len(by) == 1:
+            names[next(iter(by))] = '%s_events' % g
+            continue
+        literal = all(None not in ids for ids in by.values())
+        for n, r in enumerate(sorted(by), 1):
+            if literal:
+                ids = list(dict.fromkeys(by[r]))
+                names[r] = '%s_%s_events' % (g, '_'.join(map(str, ids)))
+            else:
+                names[r] = '%s_%d_events' % (g, n)
+    base = os.path.splitext(os.path.basename(path))[0]
+    for files, table in SCRIPT_NAMES.items():
+        if base in files:
+            names.update({r: n for r, n in table.items() if r in roots})
+    # two starts with one name keep it apart by address order
+    seen = {}
+    for r in sorted(names):
+        seen.setdefault(names[r], []).append(r)
+    for n, rs in seen.items():
+        if len(rs) > 1:
+            for i, r in enumerate(rs, 1):
+                names[r] = '%s_%d' % (n, i)
+    return names
+
+
+
+# --- library function names ---------------------------------------------------
+# Every stage file carries the same libraries of script functions, most of
+# them unused in any one file (the orphan_ functions). name_library() names
+# a function after what it is:
+#   - a library copy of a function another file names (a reaction script):
+#     the stage files' function lists are aligned (difflib) and an orphan
+#     takes the name of the function it lines up with; one that lines up
+#     with no named one but has the body of a named reaction takes that
+#     reaction's name, with the character and the goal_/results_ set of the
+#     named reaction just before it;
+#   - a course library helper named in LIBRARY_NAMES (read by hand);
+#   - a gimmick's "seen" helper (in solo and Champion play, ORs one placed
+#     instance's bit into SaveSlotData.gimmickSeen[index] and unlocks the
+#     gimmick's Bottle Cap once all are set): `mark_<gimmick>_seen`, by
+#     index (docs/bottle_caps.md).
+GIMMICK_SEEN = ['slimy', 'tiny_tee', 'salamander', 'black_hole', 'frog_launcher',
+                'blizzard_monster', 'chomp', 'woolly', 'frozo', 'bomb', 'dino_bird',
+                'flying_whale', 'smushy', 'clod', 'bubble_ghost', 'bubble_tower', 'cloud']
+GENERIC = re.compile(r'^(?:orphan|sub|event|cpu_ai|script)_')
+# Course library helpers named by reading them, by their address in city1.db
+# (alignment carries the names to every other file's copy).
+# Each name comes from the helper's body and its call sites in the courses
+# that use it.
+LIBRARY_NAMES = {
+    0x00001: 'attach_blizzard_monster_effect',  # after each InitBlizzardMonster (ice2)
+    0x00114: 'play_smushy_burst_effect',        # smushy_events (fire4)
+    0x00292: 'attach_cloud_effect',             # after InitCloud: hum + particles
+    # Woolly (SpawnMammothEvent) and Frozo, the press-A timing gimmicks: the
+    # effect, then their timing events start, pulse and stop it
+    0x0035F: 'attach_timing_gimmick_effect',
+    0x004ED: 'pulse_timing_gimmick_effect',
+    0x00524: 'start_timing_gimmick_effect',
+    0x00568: 'stop_timing_gimmick_effect',
+    0x00670: 'attach_clod_effect',              # on the Clods (fire3)
+    0x006F7: 'burst_clod_effect',               # the Clods' events (fire3)
+    0x0073E: 'init_mystery_space_effect',       # after the InitMysterySpace calls
+    0x007C5: 'play_mystery_space_trail',        # (space, GetMysterySpaceRadius(space))
+    0x00848: 'play_mystery_space_effect',       # a Mystery Space's event, step 2
+    0x009BD: 'attach_gold_fly_effect',          # particle tasks 26-28 on a gold fly
+    0x00A85: 'attach_poison_fly_effect',        # particle tasks 29-30 on a poison fly
+    0x00B29: 'make_ufo_front_effect',           # InitUfo -> SetUfoFrontEffect (space3)
+    0x00DD3: 'attach_launch_pad_effect',        # after each InitLaunchPad (city5)
+    0x00E48: 'play_meteor_crater_explosion',    # InitExplosion on GetMeteorCraterMeteor
+    0x00F79: 'play_meteor_crater_trail',        # by GetMeteorCraterSize
+    0x01009: 'play_water_splash_particles',     # after StartWaterSplash (green3/4)
+    0x011D4: 'init_random_fly',                 # InitFly(FLY_KIND_RANDOM) + the kind's effect
+    0x0121C: 'hide_child_effects',              # every particle child of an actor (an eaten fly's)
+    0x01261: 'set_frog_launcher_aim_arcs',      # before InitFrogLauncher (city3)
+    0x013A5: 'set_frog_launcher_aim_arc_actors',
+    0x0140F: 'init_spin_switch_config',
+    0x01429: 'set_chomp_timed_phases',          # before InitChomp (fire1)
+    0x0154D: 'set_bubble_ghost_timed_logs',     # ends in SetBubbleGhostTimes (fire1)
+    0x0163F: 'set_black_hole_idle_frames',      # before InitBlackHolePair (space2/3)
+    0x079DA: 'find_leading_human',              # sets g_bestHumanScore/Player (CPU AI)
+    # CPU aiming: g_aimPointTable search, shot tuning by simulation
+    0x07A40: 'finish_cpu_aim',                  # aim at a table point (or the aim target), EndCpuAim
+    0x07AAB: 'aim_point_actor_usable',
+    0x07AFE: 'target_kind_score',               # liked/disliked kinds; sets g_targetKind
+    0x07BC8: 'preferred_distance_score',
+    0x07C12: 'pick_best_aim_point',
+    0x07D0A: 'pick_farthest_aim_point',
+    0x07DCC: 'pick_nearest_aim_point',
+    0x07E89: 'pick_aim_point_nearest_target',
+    0x07F55: 'try_direct_shot',
+    0x07FDB: 'can_reach_aim_point',             # tunes, then restores angle and speed
+    0x080AB: 'tune_shot_to_aim',
+    0x08142: 'refine_shot_speed',
+    0x082C7: 'refine_shot_speed_quick',
+    0x083F4: 'turn_aim_toward_landing',
+    0x0841C: 'lower_angle_for_distance',
+    0x084DD: 'lower_angle_to_fit',
+    0x0856D: 'lower_angle_until_short',
+    0x085E3: 'lower_angle_while_improving',
+}
+# A score helper (ScoreComboEvent(e, ...) + number popup + AddToScore) is
+# `score_<event>` for the ComboScoreEvent enumerators (ComboScoreTable.h),
+# `score_combo_<n>` for the other entries.
+LIBRARY_SEED = 'city1'
+
+
+def function_key(text):
+    """A function's body with its own addresses taken out, for comparing
+    copies across files."""
+    body = text.strip('\n').split('\n', 1)[1] if '\n' in text.strip('\n') else ''
+    body = re.sub(r'\b(?:sub|orphan|script)_[0-9A-F]{5}\b', 'F', body)
+    return re.sub(r'\bL[0-9A-F]{5}\b', 'L', body)
+
+
+def rule_name(text):
+    """The name a function's body alone gives it, or None."""
+    m = re.search(r'\bScoreComboEvent\((\d+|COMBO_SCORE_\w+), (?:arg\d|\d+)\);', text)
+    if m:
+        e = m.group(1)
+        event = 'combo_' + e if e.isdigit() else e[len('COMBO_SCORE_'):].lower()
+    if m and 'AddToScore(' in text and 'SpawnNumberPopup(' in text and text.count('\n') < 16:
+        return 'score_%s' % event
+    if m and 'AddToScore(' in text and text.count('\n') < 8:
+        return 'score_%s_without_popup' % event
+    m = re.search(r'\bPlayMode\(\);\n(?:.*\n){0,2}?\s*(?:if \(arg0 < 15\) \{\n\s*)?SetGimmickSeenBits\((\d+), 1 << arg0\);', text)
+    if m and int(m.group(1)) < len(GIMMICK_SEEN):
+        return 'mark_%s_seen' % GIMMICK_SEEN[int(m.group(1))]
+    if ('while (!IsScreenMessageFinished())' in text and 'GetMappedPressedButtonValue()' in text
+            and 'return 0;' in text and text.count('\n') < 26):
+        return 'wait_for_message_and_confirm'       # 1 on A, 0 when arg0 frames pass
+    m = re.match(r'\s*orphan_\w+\(arg0, arg1\) \{\n(?:\s*var .*\n)?(?:.*\n){0,2}?\s*Pause(\w+)\(arg0\);\n', text)
+    if m and 'Resume%s(arg0);' % m.group(1) in text:
+        return 'unused_%s_events' % snake_case(m.group(1))
+    m = re.fullmatch(r'\s*\w+\([^)]*\) \{\n\s*(\w+)\((.*)\);\n\s*return;\n\}\s*', text)
+    if m and m.group(1) == 'StartSceneViewDuel':
+        return DUEL_VIEW_WRAPPERS.get(m.group(2))
+    if m and m.group(1) == 'SetMysterySpaceBobMode':
+        # both modes bob the balloon; mode 1 also draws its string
+        return {'arg0, 1': 'bob_mystery_space_on_string', 'arg0, 2': 'bob_mystery_space'}.get(m.group(2))
+    return None
+
+
+# Wrappers whose whole body is one StartSceneViewDuel call. A keep-view flag
+# of 0 cuts the camera to the new framing, 1 eases it there; "reverse"
+# swaps the target and partner.
+DUEL_VIEW_WRAPPERS = {
+    'arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0': 'cut_to_duel_view',
+    'arg0, arg1, arg2, arg3, arg4, arg5, arg6, 1': 'ease_to_duel_view',
+    'arg0, arg1, arg2, arg3, arg4, 0, arg5, 1': 'ease_to_duel_view_no_lift',
+    'arg1, arg0, arg2, arg3, arg4, arg5, arg6, 0': 'cut_to_reverse_duel_view',
+    'arg1, arg0, arg2, arg3, arg4 + 0.5f, arg5, arg6, 0': 'cut_to_raised_reverse_duel_view',
+}
+
+
+def reaction_parts(name):
+    """(set, character, rest) of a reaction name, or None."""
+    m = re.match(r'^(goal|results)_(.+?)_((?:very_)?(?:happy|good|bad)_reaction(?:_models_2_3)?)$', name)
+    return m.groups() if m else None
+
+
+REACTION_ANIMS = ['very_happy', 'happy', 'good', 'bad', 'very_bad']
+
+
+def reaction_voice(text):
+    """The voice id offset a reaction plays, or None."""
+    m = re.search(r'\b(?:PlayUISound|StartSfx)\(arg\d \+ (\d+)', text)
+    return int(m.group(1)) if m else None
+
+
+def name_library(files):
+    """files: {file: [(start, text)]} (render_all's functions). Returns
+    {file: {start: name}} for the generic functions this names."""
+    import difflib
+    from collections import Counter
+    seqs = {}
+    for f, pieces in files.items():
+        seqs[f] = [(st, t.strip('\n').split('(', 1)[0], function_key(t), t) for st, t in pieces if st is not None]
+    out = {f: {} for f in files}
+    for f, seq in seqs.items():
+        for st, label, key, text in seq:
+            n = rule_name(text) if label.startswith(('orphan_', 'sub_')) else None
+            if n:
+                out[f][st] = n
+        if os.path.splitext(os.path.basename(f))[0] == LIBRARY_SEED:
+            for st, label, _, _ in seq:
+                if st in LIBRARY_NAMES and GENERIC.match(label):
+                    out[f][st] = LIBRARY_NAMES[st]
+    # alignment votes: orphans take the names of named functions they line
+    # up with, and so do subroutines of the named library helpers
+    keyid = {}
+    ids = {f: [keyid.setdefault(k, len(keyid)) for _, _, k, _ in seq] for f, seq in seqs.items()}
+    eff = {f: [out[f].get(st, l) for st, l, _, _ in seq] for f, seq in seqs.items()}
+    helpers = set(LIBRARY_NAMES.values())
+    named_files = [f for f in seqs if any(not GENERIC.match(l) for l in eff[f])]
+    for f, seq in seqs.items():
+        votes = {}
+        for g in named_files:
+            if g == f:
+                continue
+            sm = difflib.SequenceMatcher(None, ids[f], ids[g], autojunk=False)
+            for a, b, size in sm.get_matching_blocks():
+                for i in range(size):
+                    st, label = seq[a + i][:2]
+                    other = eff[g][b + i]
+                    if st in out[f] or GENERIC.match(other):
+                        continue
+                    if label.startswith('orphan_') or (label.startswith('sub_') and other in helpers):
+                        votes.setdefault(st, Counter())[other] += 1
+        for st, c in votes.items():
+            out[f][st] = c.most_common(1)[0][0]
+    # body twins of named reactions, placed by the reaction before them
+    twins = {}
+    for f, seq in seqs.items():
+        for st, label, key, _ in seq:
+            if reaction_parts(label):
+                twins.setdefault(key, set()).add(label)
+    for f, seq in seqs.items():
+        prev = None
+        for st, label, key, _ in seq:
+            name = out[f].get(st, label)
+            parts = reaction_parts(name)
+            if parts:
+                prev = parts
+                continue
+            if not label.startswith('orphan_') or key not in twins or prev is None:
+                continue
+            cands = {reaction_parts(n)[1:] for n in twins[key]}
+            pick = [c for c in cands if c[0] == prev[1]] or (list(cands) if len(cands) == 1 else [])
+            if len(pick) == 1:
+                out[f][st] = '%s_%s_%s' % (prev[0], pick[0][0], pick[0][1])
+                prev = (prev[0],) + pick[0]
+    # the rest, by voice line: a reaction's voice is its character's first
+    # voice id plus the animation's place in REACTION_ANIMS, so a reaction
+    # next to one of the same character's is the animation beside it
+    for f, seq in seqs.items():
+        voices = {}
+        for st, label, _, text in seq:
+            parts = reaction_parts(out[f].get(st, label))
+            v = reaction_voice(text)
+            if parts and v is not None:
+                voices.setdefault(parts[1], set()).add(v)
+        used = {out[f].get(st, label) for st, label, _, _ in seq}
+        names = [out[f].get(st, label) for st, label, _, _ in seq]
+        changed = True
+        while changed:
+            changed = False
+            for k, (st, label, _, text) in enumerate(seq):
+                v = reaction_voice(text)
+                if not label.startswith('orphan_') or st in out[f] or v is None or 'end_event();' not in text:
+                    continue
+                for j, step in ((k - 1, 1), (k + 1, -1)):
+                    parts = reaction_parts(names[j]) if 0 <= j < len(seq) else None
+                    if not parts or parts[2].endswith('_models_2_3'):
+                        continue
+                    vs = voices.get(parts[1], ())
+                    anim = parts[2][:-len('_reaction')]
+                    i = REACTION_ANIMS.index(anim) + step
+                    if not vs or not min(vs) - 1 <= v <= max(vs) + 1 or not 0 <= i < len(REACTION_ANIMS):
+                        continue
+                    n = '%s_%s_%s_reaction' % (parts[0], parts[1], REACTION_ANIMS[i])
+                    if n not in used:
+                        out[f][st] = names[k] = n
+                        used.add(n)
+                        changed = True
+                        break
+    # a name used twice in one file keeps its copies apart by address order
+    for f, seq in seqs.items():
+        seen = {}
+        for st, label, _, _ in seq:
+            seen.setdefault(out[f].get(st, label), []).append(st)
+        for n, sts in seen.items():
+            if len(sts) > 1 and not GENERIC.match(n):
+                for i, st in enumerate(sts, 1):
+                    if st in out[f]:
+                        out[f][st] = '%s_%d' % (n, i)
+    return out
 
 
 # Natives that store a code index the game starts later, by the 0-based
@@ -1327,6 +1777,16 @@ CODE_INDEX_ARGS = {
     'InitSmushy': 2,
     'InitSnake': 2,
     'InitTinyTee': 2,
+    'SpawnMammothEvent': 2,
+    'AppendTimedEventLogEntry': 2,
+    'AppendTimedEventPhaseLogEntry': 2,
+}
+
+# The gimmick a code-index call that is not Init<Gimmick> belongs to.
+CODE_INDEX_GIMMICK = {
+    'SpawnMammothEvent': 'mammoth',
+    'AppendTimedEventLogEntry': 'bubble_ghost',      # g_timedEventLog (BubbleGhost.c)
+    'AppendTimedEventPhaseLogEntry': 'chomp',        # g_timedEventPhaseLog (Chomp.c)
 }
 
 
@@ -1366,6 +1826,17 @@ def rename_code_index_args(text, name, pos, roots):
     return ''.join(out)
 
 
+def library_names(paths):
+    """{path: {start: name}} from name_library over the files at `paths`."""
+    rendered = {}
+    for p in paths:
+        try:
+            rendered[p] = Decompiler(p).render_all()[1]
+        except Exception as ex:  # keep going over the whole disc
+            print('%s: %s' % (os.path.basename(p), ex), file=sys.stderr)
+    return name_library(rendered)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('path', nargs='?')
@@ -1374,21 +1845,26 @@ def main():
     a = ap.parse_args()
     if a.all:
         os.makedirs(a.all, exist_ok=True)
-        for p in sorted(glob.glob(os.path.join(ROOT, 'orig/GKREB2/files/*.db'))):
+        paths = sorted(glob.glob(os.path.join(ROOT, 'orig/GKREB2/files/*.db')))
+        names = library_names(paths)
+        for p in paths:
             name = os.path.splitext(os.path.basename(p))[0]
             try:
                 d = Decompiler(p)
                 with open(os.path.join(a.all, name + '.c'), 'w', encoding='utf-8') as fh:
-                    d.decompile(fh)
+                    d.decompile(fh, names.get(p))
             except Exception as ex:  # keep going over the whole disc
                 print('%s: %s' % (name, ex), file=sys.stderr)
         return
+    # the library names need every stage file next to this one
+    paths = sorted(set(glob.glob(os.path.join(os.path.dirname(os.path.abspath(a.path)), '*.db'))) | {os.path.abspath(a.path)})
+    names = library_names(paths).get(os.path.abspath(a.path))
     d = Decompiler(a.path)
     if a.o:
         with open(a.o, 'w', encoding='utf-8') as fh:
-            d.decompile(fh)
+            d.decompile(fh, names)
     else:
-        d.decompile(sys.stdout)
+        d.decompile(sys.stdout, names)
 
 
 if __name__ == '__main__':

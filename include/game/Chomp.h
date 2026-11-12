@@ -4,10 +4,11 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
+#include "game/AnimationNodeState.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/StepTracker.h"
 
-Actor *AttachCallbackAnimation(Actor *actor, void *callback);
+Actor *AttachCallbackAnimation(Actor *actor, AnimationCallbackFn callback);
 
 void TickChomp(Scene *scene, Actor *actor);
 

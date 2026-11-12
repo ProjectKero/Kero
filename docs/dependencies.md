@@ -22,8 +22,7 @@ macOS
   ```
 
 - Homebrew installs `python3` but not `python`, while the project's scripts
-  (and [getting started](getting_started.md)) invoke `python`. Symlink it so the
-  scripts run unmodified:
+  invoke `python`. Symlink it so the scripts run unmodified:
 
   ```sh
   ln -sf "$(command -v python3)" "$HOME/.local/bin/python"

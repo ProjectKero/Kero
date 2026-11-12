@@ -6,8 +6,7 @@ For every NonMatching function in src/game (or the ones named), and each
 statement `x = p->field;` in it, routes that one read through a trial
 `static inline T Accessor(P *p) { return p->field; }` defined just before
 the function, and prints the trials that lower rawdiff. Retail evidently
-reads some fields through small accessors (see kero-register-tiebreak,
-"Read a field through an accessor"). Land a hit by hand with a real name,
+reads some fields through small accessors. Land a hit by hand with a real name,
 then try the accessor at the file's other reads of that field (keep the
 sites that compile the same). Every file is restored.
 """

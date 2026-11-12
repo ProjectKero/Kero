@@ -28,20 +28,6 @@
 #include "game/Scene.h"
 #include "game/VertexFormats.h"
 
-/* The extra data of the node DrawJitteredShapePrimitive draws for; only the
- * wave clock is modeled. */
-typedef struct ShapeJitterState {
-    u8 pad00[0x3C];
-    f32 time; /* 0x3C: the clock the texture coordinate jitter follows */
-} ShapeJitterState;
-
-/* The extra data of the node DrawShimmerShapePrimitive draws for; only the
- * wave clock is modeled. */
-typedef struct ShapeShimmerState {
-    u8 pad00[0x40];
-    f32 clock; /* 0x40: the time the shimmer's wave follows */
-} ShapeShimmerState;
-
 f32 g_uvJitterScratch[2];
 
 /* Sends the texture coordinate pair at `uvTable + index * 4`, each half moved
@@ -62,7 +48,7 @@ static inline void SendJitteredUv(u8 *uvTable, s32 index, f32 time, s16 *pair) {
  * its color, the tint of the draw list with an alpha that shimmers. The alpha
  * is how squarely the corner faces `eye`, times a jittered wave of the corner's
  * x + y and the node's clock. */
-static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, ShapeShimmerState *state, Vec *eye,
+static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, ElectricBallExtraData *state, Vec *eye,
                                      u8 *tint) {
     ShapeSkinVertex *vertex;
     f32 phase;
@@ -73,7 +59,7 @@ static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, Shap
 
     GXPosition1x16(*entry);
     GXNormal1x16(*entry);
-    clock = state->clock;
+    clock = state->shimmerClock;
     vertex = &vertices[*entry];
     phase = vertex->pos.x + vertex->pos.y;
     S16VecToVecGQR6(&normal, &vertex->normal);
@@ -98,7 +84,7 @@ static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, Shap
  * wave's phase is the corner's x alone (not
  * x + y), and the alpha byte is the corner's height plus the shimmer alpha
  * (the other six corners send the alpha alone). */
-static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *entry, ShapeShimmerState *state, Vec *eye,
+static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *entry, ElectricBallExtraData *state, Vec *eye,
                                      u8 *tint) {
     ShapeSkinVertex *vertex;
     f32 phase;
@@ -110,7 +96,7 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
 
     GXPosition1x16(*entry);
     GXNormal1x16(*entry);
-    clock = state->clock;
+    clock = state->shimmerClock;
     vertex = &vertices[*entry];
     phase = vertex->pos.x;
     S16VecToVecGQR6(&normal, &vertex->normal);
@@ -133,7 +119,7 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
 }
 
 /* Ends the ball: both of its actors are flagged 0x20000040 and its values
- * cleared, state 0. */
+ * cleared, ELECTRIC_BALL_OFF. */
 static inline void StopElectricBall(ElectricBallExtraData *extra) {
     extra->first->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
     extra->second->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
@@ -148,7 +134,7 @@ static inline void StopElectricBall(ElectricBallExtraData *extra) {
  * @note Address: 0x80057210
  * @note Size: 0x110
  *
- * Makes an electric ball of `owner` (ACTOR_CODE_ELECTRIC_BALL, draw kind 5) and its shell
+ * Makes an electric ball of `owner` (ACTOR_CODE_ELECTRIC_BALL, DRAW_KIND_JITTERED) and its shell
  * `other`, both hidden until it runs. Its
  * extra data keeps both nodes (+0x20 owner, +0x24 other), `other`'s scale
  * (+0x30) and zeroes for its counters and float fields (+0x28, +0x2C,
@@ -160,7 +146,7 @@ void InitElectricBall(Actor *owner, Actor *other) {
 
     InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_ELECTRIC_BALL);
     extra = owner->extraData;
-    owner->drawKind = 5;
+    owner->drawKind = DRAW_KIND_JITTERED;
     owner->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     other->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     extra->first = owner;
@@ -216,8 +202,8 @@ void StartElectricBall(Actor *ctx, Actor *link, f32 duration) {
  * @note Size: 0x18C
  *
  * Per-frame update of an electric ball (ACTOR_CODE_ELECTRIC_BALL), the crackling ball
- * around the frog; it runs in state 1. Counts its timer up by the frame time;
- * once it reaches the duration it ends: state 0, the two actors flagged 0x20000040
+ * around the frog; it runs in ELECTRIC_BALL_RUNNING. Counts its timer up by the frame time;
+ * once it reaches the duration it ends: ELECTRIC_BALL_OFF, the two actors flagged 0x20000040
  * and its values cleared. Otherwise it derives a wobble from the running
  * time, a pulse from the timer (a cosine, scaled and offset) and stretches
  * the shell's scale along `direction` by the pulse, then puts both actors
@@ -273,7 +259,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     PackedColor tint;
     s32 quadCount;
     u16 *stream;
-    ShapeShimmerState *state;
+    ElectricBallExtraData *state;
     ShapeSkinVertex *vertices;
     s32 stride;
     s32 i;
@@ -348,9 +334,10 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
     u8 *uvTable;
     s32 i;
     s16 pair[2];
+    ElectricBallExtraData *ball = node->extraData;
 
     SetGQR6(PSVEC_GQR6_FIXED14);
-    time = ((ShapeJitterState *) node->extraData)->time;
+    time = ball->wobble;
     BindTexture(prim->textureId);
     SetIndexedPosNrmVtxFormat();
     vertices = (u8 *) prim->vertices;

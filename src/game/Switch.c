@@ -6,7 +6,6 @@
 #include "game/ShapeRecord.h"
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CarryExtraData.h"
 #include "game/GameState.h"
 #include "game/SoundPlayback.h"
 #include "game/FrogMovement.h"
@@ -235,8 +234,8 @@ void TickSwitch(Scene *scene, Actor *actor) {
  * The third argument is dead.
  */
 BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
-    CarriedExtraData *moverExtra = mover->extraData;
-    CarrierExtraData *carrierExtra;
+    ModelExtraData *moverExtra = mover->extraData;
+    SwitchExtraData *carrierExtra;
     Actor *anchor;
     f32 dz;
     f32 dx;
@@ -244,23 +243,23 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     f32 moverY;
     s32 course;
 
-    if (moverExtra->flags & CARRIED_FLAG_NO_PICKUP) {
+    if (moverExtra->flags & MODEL_REWOUND) {
         return FALSE;
     }
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return FALSE;
     }
-    if (moverExtra->kind == 6) {
+    if (moverExtra->pose == MOVEMENT_POSE_RESTING) {
         carrierExtra = target->extraData;
-        anchor = carrierExtra->target;
+        anchor = carrierExtra->platform;
         if (SquareDistXZ(&mover->pos, &anchor->pos) <= 2.25f) {
             anchorY = anchor->pos.y;
             moverY = mover->pos.y;
-            if (anchorY - 1.0f < moverY && moverY < 1.0f + anchorY && carrierExtra->holding == 0) {
+            if (anchorY - 1.0f < moverY && moverY < 1.0f + anchorY && carrierExtra->state == SWITCH_STATE_IDLE) {
                 StartActorEvent(target, SWITCH_EVENT_PRESSED);
                 SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
-                carrierExtra->carried = mover;
-                carrierExtra->holding = 1;
+                carrierExtra->rod = mover;
+                carrierExtra->state = SWITCH_STATE_LOWERING;
                 course = g_levelData->courseIndex;
                 if (course == COURSE_HYPNOTRON_1 || (u32) (course - COURSE_HYPNOTRON_2) <= 1 || course == COURSE_HYPNOTRON_4) {
                     PlaySfxAtPositionB(SFX_HYPNOTRON_SWITCH_CATCH, &target->pos, 30.0f);
@@ -286,8 +285,8 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
  * Returns whether it picked the item up.
  */
 BOOL TryPickUpItem(Actor *carrier, Actor *item) {
-    CarrierExtraData *carrierExtra;
-    CarriedExtraData *itemExtra;
+    SwitchExtraData *carrierExtra;
+    ModelExtraData *itemExtra;
     Actor *target;
     f32 dz;
     f32 dx;
@@ -297,18 +296,18 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
         return FALSE;
     }
     itemExtra = item->extraData;
-    if (itemExtra->flags & CARRIED_FLAG_NO_PICKUP) {
+    if (itemExtra->flags & MODEL_REWOUND) {
         return FALSE;
     }
     carrierExtra = carrier->extraData;
-    if (carrierExtra->holding == 0) {
-        target = carrierExtra->target;
+    if (carrierExtra->state == SWITCH_STATE_IDLE) {
+        target = carrierExtra->platform;
         if (SquareDistXZ(&item->pos, &target->pos) <= 2.25f) {
             StartActorEvent(carrier, SWITCH_EVENT_PRESSED);
             SetMovementPose(item, MOVEMENT_POSE_CARRIED);
-            itemExtra->carrier = carrier;
-            carrierExtra->carried = item;
-            carrierExtra->holding = 1;
+            itemExtra->contact = carrier;
+            carrierExtra->rod = item;
+            carrierExtra->state = SWITCH_STATE_LOWERING;
             course = g_levelData->courseIndex;
             if (course == COURSE_HYPNOTRON_1 || (u32) (course - COURSE_HYPNOTRON_2) <= 1 || course == COURSE_HYPNOTRON_4) {
                 PlaySfxAtPositionB(SFX_HYPNOTRON_SWITCH_CATCH, &carrier->pos, 30.0f);

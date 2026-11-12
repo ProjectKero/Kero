@@ -40,8 +40,8 @@ To decide:
 
 - Keep the member with the real type and the best name; move the others'
   accesses onto it. Put what they documented into its comment.
-- Retype locals and parameters instead of casting at each use (see
-  `kero-register-tiebreak`: retype the parameter, not a cast local), and
+- Retype locals and parameters instead of casting at each use (retype the
+  parameter, not a cast local), and
   fix every prototype and call site to match.
 - Verify per `kero-verification-discipline`: `ninja build/GKREB2/ok`
   (the DOL must stay byte-identical), then `python

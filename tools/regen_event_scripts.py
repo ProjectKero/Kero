@@ -65,7 +65,8 @@ def main():
             name = os.path.splitext(os.path.basename(db))[0]
             rel = os.path.relpath(db, ROOT).replace(os.sep, '/')  # goes into the dump header
             asm = subprocess.run([sys.executable, os.path.join(TOOLS, 'kerovm_sim.py'),
-                                  '--disasm', rel], check=True, capture_output=True,
+                                  '--disasm', rel, '--names', os.path.join(tmp, name + '.c')],
+                                 check=True, capture_output=True,
                                  cwd=ROOT, text=True).stdout.encode()
             c = read(os.path.join(tmp, name + '.c'))
             asm_got, total = asm_coverage(db, asm.decode())

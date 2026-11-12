@@ -8,7 +8,7 @@
 #include "game/BonusBubbleExtraData.h"
 #include "game/CameraMatrices.h"
 #include "game/BuildSideBasisFromDirection.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/Vec3Math.h"
 #include "game/FrogMovement.h"
 #include "game/GameState.h"

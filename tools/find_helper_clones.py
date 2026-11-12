@@ -17,7 +17,7 @@ and the pattern occurs is printed
 as `file:line  function  helper(args)`.
 
 It only finds candidates. Whether a caller can use the helper is decided by
-compiling it (see the kero-shape-search / register-tiebreak skills). A place
+compiling it. A place
 where calling the helper changed the code is marked with a comment
 `Inline copy of <Helper>: calling it changes this function's code.`; those
 are worth retrying after the function's other residuals are fixed.

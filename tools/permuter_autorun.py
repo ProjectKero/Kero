@@ -1,5 +1,4 @@
-# Start with handoffs/autorun/README.md (how to run this) and the
-# kero-permuter-workflow skill (the rules). Do not re-derive them from the code.
+# Start with the usage below (how to run this).
 """Run the permuter over a queue of functions, unattended, and land what is safe.
 
     python tools/permuter_autorun.py prepare --out handoffs/autorun/<machine>.txt [Func ...]

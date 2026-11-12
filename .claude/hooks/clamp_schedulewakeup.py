@@ -27,11 +27,7 @@ REMINDER = (
     "delaySeconds clamped to {cap}s (requested {requested}s). Before "
     "relying on this wakeup to continue work: run ListAgents now - if "
     "nothing is actually running, don't just wait, do real work "
-    "directly this turn instead of sleeping. The real standing backlog "
-    "is the permuter queue (handoffs/autorun/phoenix.txt, run by "
-    "tools/permuter_autorun.py; its review patches in handoffs/autorun/review) "
-    "- check it before assuming there's nothing to do, not just whatever "
-    "narrower sweep prompted the last few commits."
+    "directly this turn instead of sleeping."
 )
 
 

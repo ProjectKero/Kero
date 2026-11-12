@@ -2,7 +2,7 @@
   ; unreachable
   00000  0x002a  OpNop
   ; end unreachable
-L00001:
+L00001:  ; attach_blizzard_monster_effect
   00001  0x001f  OpEnterFrame 6
   00003  0x001b  OpPushLocalRef 3
   00005  0x0019  OpPushImmediate16 5
@@ -164,7 +164,7 @@ L0010E:
   00112  0x0020  OpRestoreFrame
   00113  0x0018  OpReturn
 
-orphan_00114:
+play_smushy_burst_effect:  ; 00114
   00114  0x001f  OpEnterFrame 3
   00116  0x001b  OpPushLocalRef 2
   00118  0x0019  OpPushImmediate16 5
@@ -404,7 +404,7 @@ L0028C:
   00290  0x0020  OpRestoreFrame
   00291  0x0018  OpReturn
 
-orphan_00292:
+attach_cloud_effect:  ; 00292
   00292  0x001f  OpEnterFrame 4
   00294  0x0019  OpPushImmediate16 356
   00296  0x0032  OpPushLocal -2
@@ -532,7 +532,7 @@ orphan_00339:
   0035D  0x0020  OpRestoreFrame
   0035E  0x0018  OpReturn
 
-orphan_0035F:
+attach_timing_gimmick_effect:  ; 0035F
   0035F  0x001f  OpEnterFrame 7
   00361  0x001b  OpPushLocalRef 3
   00363  0x0019  OpPushImmediate16 5
@@ -772,7 +772,7 @@ L004E7:
   004EB  0x0020  OpRestoreFrame
   004EC  0x0018  OpReturn
 
-orphan_004ED:
+pulse_timing_gimmick_effect:  ; 004ED
   004ED  0x001f  OpEnterFrame 2
   004EF  0x001b  OpPushLocalRef 2
   004F1  0x0032  OpPushLocal -3
@@ -809,7 +809,7 @@ L00522:
   00522  0x0020  OpRestoreFrame
   00523  0x0018  OpReturn
 
-orphan_00524:
+start_timing_gimmick_effect:  ; 00524
   00524  0x001f  OpEnterFrame 3
   00526  0x001b  OpPushLocalRef 2
   00528  0x0032  OpPushLocal -3
@@ -854,7 +854,7 @@ L00566:
   00566  0x0020  OpRestoreFrame
   00567  0x0018  OpReturn
 
-orphan_00568:
+stop_timing_gimmick_effect:  ; 00568
   00568  0x001f  OpEnterFrame 3
   0056A  0x001b  OpPushLocalRef 2
   0056C  0x0032  OpPushLocal -3
@@ -1025,7 +1025,7 @@ L0066A:
   0066E  0x0020  OpRestoreFrame
   0066F  0x0018  OpReturn
 
-orphan_00670:
+attach_clod_effect:  ; 00670
   00670  0x001f  OpEnterFrame 4
   00672  0x001b  OpPushLocalRef 3
   00674  0x0019  OpPushImmediate16 5
@@ -1109,7 +1109,7 @@ L006F1:
   006F5  0x0020  OpRestoreFrame
   006F6  0x0018  OpReturn
 
-orphan_006F7:
+burst_clod_effect:  ; 006F7
   006F7  0x001f  OpEnterFrame 2
   006F9  0x001b  OpPushLocalRef 2
   006FB  0x0032  OpPushLocal -3
@@ -1154,7 +1154,7 @@ orphan_006F7:
   0073B  0x001c  OpPop
   0073C  0x0020  OpRestoreFrame
   0073D  0x0018  OpReturn
-L0073E:
+L0073E:  ; init_mystery_space_effect
   0073E  0x001f  OpEnterFrame 5
   00740  0x001b  OpPushLocalRef 3
   00742  0x0019  OpPushImmediate16 0
@@ -1237,7 +1237,7 @@ L007BF:
   007C2  0x001c  OpPop
   007C3  0x0020  OpRestoreFrame
   007C4  0x0018  OpReturn
-L007C5:
+L007C5:  ; play_mystery_space_trail
   007C5  0x001f  OpEnterFrame 3
   007C7  0x0032  OpPushLocal -4
   007C9  0x0008  OpLogicalNot
@@ -1324,7 +1324,7 @@ L0083F:
 L00846:
   00846  0x0020  OpRestoreFrame
   00847  0x0018  OpReturn
-L00848:
+L00848:  ; play_mystery_space_effect
   00848  0x001f  OpEnterFrame 3
   0084A  0x001b  OpPushLocalRef 2
   0084C  0x0019  OpPushImmediate16 0
@@ -1560,7 +1560,7 @@ L008DF:
 L009BB:
   009BB  0x0020  OpRestoreFrame
   009BC  0x0018  OpReturn
-L009BD:
+L009BD:  ; attach_gold_fly_effect
   009BD  0x001f  OpEnterFrame 4
   009BF  0x001b  OpPushLocalRef 3
   009C1  0x0019  OpPushImmediate16 5
@@ -1682,7 +1682,7 @@ L00A7F:
   00A82  0x001c  OpPop
   00A83  0x0020  OpRestoreFrame
   00A84  0x0018  OpReturn
-L00A85:
+L00A85:  ; attach_poison_fly_effect
   00A85  0x001f  OpEnterFrame 4
   00A87  0x001b  OpPushLocalRef 3
   00A89  0x0019  OpPushImmediate16 5
@@ -1787,7 +1787,7 @@ L00B23:
   00B27  0x0020  OpRestoreFrame
   00B28  0x0018  OpReturn
 
-orphan_00B29:
+make_ufo_front_effect:  ; 00B29
   00B29  0x001f  OpEnterFrame 4
   00B2B  0x001b  OpPushLocalRef 3
   00B2D  0x0019  OpPushImmediate16 5
@@ -2215,7 +2215,7 @@ L00DD1:
   00DD1  0x0020  OpRestoreFrame
   00DD2  0x0018  OpReturn
 
-orphan_00DD3:
+attach_launch_pad_effect:  ; 00DD3
   00DD3  0x001f  OpEnterFrame 3
   00DD5  0x001b  OpPushLocalRef 3
   00DD7  0x0019  OpPushImmediate16 5
@@ -2287,7 +2287,7 @@ L00E42:
   00E46  0x0020  OpRestoreFrame
   00E47  0x0018  OpReturn
 
-orphan_00E48:
+play_meteor_crater_explosion:  ; 00E48
   00E48  0x001f  OpEnterFrame 4
   00E4A  0x001b  OpPushLocalRef 4
   00E4C  0x0032  OpPushLocal -4
@@ -2481,7 +2481,7 @@ L00F77:
   00F77  0x0020  OpRestoreFrame
   00F78  0x0018  OpReturn
 
-orphan_00F79:
+play_meteor_crater_trail:  ; 00F79
   00F79  0x001f  OpEnterFrame 4
   00F7B  0x0032  OpPushLocal -3
   00F7D  0x0008  OpLogicalNot
@@ -2577,7 +2577,7 @@ L01007:
   01007  0x0020  OpRestoreFrame
   01008  0x0018  OpReturn
 
-orphan_01009:
+play_water_splash_particles:  ; 01009
   01009  0x001f  OpEnterFrame 3
   0100B  0x001b  OpPushLocalRef 2
   0100D  0x0019  OpPushImmediate16 5
@@ -2860,7 +2860,7 @@ L011CE:
   011D1  0x001c  OpPop
   011D2  0x0020  OpRestoreFrame
   011D3  0x0018  OpReturn
-L011D4:
+L011D4:  ; init_random_fly
   011D4  0x001f  OpEnterFrame 3
   011D6  0x001b  OpPushLocalRef 2
   011D8  0x0032  OpPushLocal -2
@@ -2909,7 +2909,7 @@ L0120D:
 L0121A:
   0121A  0x0020  OpRestoreFrame
   0121B  0x0018  OpReturn
-L0121C:
+L0121C:  ; hide_child_effects
   0121C  0x001f  OpEnterFrame 3
   0121E  0x001b  OpPushLocalRef 2
   01220  0x0019  OpPushImmediate16 0
@@ -2955,7 +2955,7 @@ L0125F:
   0125F  0x0020  OpRestoreFrame
   01260  0x0018  OpReturn
 
-orphan_01261:
+set_frog_launcher_aim_arcs:  ; 01261
   01261  0x001f  OpEnterFrame 2
   01263  0x0019  OpPushImmediate16 0
   01265  0x0152  native OpResetAimArcBuffer
@@ -3153,7 +3153,7 @@ orphan_01261:
   013A3  0x0020  OpRestoreFrame
   013A4  0x0018  OpReturn
 
-orphan_013A5:
+set_frog_launcher_aim_arc_actors:  ; 013A5
   013A5  0x001f  OpEnterFrame 1
   013A7  0x0032  OpPushLocal -3
   013A9  0x0019  OpPushImmediate16 9
@@ -3220,7 +3220,7 @@ orphan_013A5:
   0140D  0x0020  OpRestoreFrame
   0140E  0x0018  OpReturn
 
-orphan_0140F:
+init_spin_switch_config:  ; 0140F
   0140F  0x001f  OpEnterFrame 1
   01411  0x0032  OpPushLocal -6
   01413  0x0032  OpPushLocal -5
@@ -3236,7 +3236,7 @@ orphan_0140F:
   01427  0x0020  OpRestoreFrame
   01428  0x0018  OpReturn
 
-orphan_01429:
+set_chomp_timed_phases:  ; 01429
   01429  0x001f  OpEnterFrame 2
   0142B  0x0019  OpPushImmediate16 0
   0142D  0x01f6  native OpResetTimedEventPhaseLogs
@@ -3419,7 +3419,7 @@ orphan_01429:
   0154B  0x0020  OpRestoreFrame
   0154C  0x0018  OpReturn
 
-orphan_0154D:
+set_bubble_ghost_timed_logs:  ; 0154D
   0154D  0x001f  OpEnterFrame 2
   0154F  0x0019  OpPushImmediate16 0
   01551  0x0201  native OpResetTimedEventLogSet
@@ -3569,7 +3569,7 @@ orphan_0154D:
   0163D  0x0020  OpRestoreFrame
   0163E  0x0018  OpReturn
 
-orphan_0163F:
+set_black_hole_idle_frames:  ; 0163F
   0163F  0x001f  OpEnterFrame 1
   01641  0x0019  OpPushImmediate16 0
   01643  0x0250  native OpResetTimedEventLog
@@ -3609,7 +3609,7 @@ orphan_0163F:
   0167A  0x001c  OpPop
   0167B  0x0020  OpRestoreFrame
   0167C  0x0018  OpReturn
-L0167D:
+L0167D:  ; bob_mystery_space_on_string
   0167D  0x001f  OpEnterFrame 1
   0167F  0x0032  OpPushLocal -2
   01681  0x0019  OpPushImmediate16 1
@@ -3620,7 +3620,7 @@ L0167D:
   01689  0x0020  OpRestoreFrame
   0168A  0x0018  OpReturn
 
-orphan_0168B:
+bob_mystery_space:  ; 0168B
   0168B  0x001f  OpEnterFrame 1
   0168D  0x0032  OpPushLocal -2
   0168F  0x0019  OpPushImmediate16 2
@@ -3677,7 +3677,7 @@ orphan_01699:
   016DD  0x001c  OpPop
   016DE  0x0020  OpRestoreFrame
   016DF  0x0018  OpReturn
-L016E0:
+L016E0:  ; ease_to_duel_view_no_lift
   016E0  0x001f  OpEnterFrame 1
   016E2  0x0032  OpPushLocal -7
   016E4  0x0032  OpPushLocal -6
@@ -3693,7 +3693,7 @@ L016E0:
   016F7  0x001c  OpPop
   016F8  0x0020  OpRestoreFrame
   016F9  0x0018  OpReturn
-L016FA:
+L016FA:  ; cut_to_raised_reverse_duel_view
   016FA  0x001f  OpEnterFrame 1
   016FC  0x0032  OpPushLocal -7
   016FE  0x0032  OpPushLocal -8
@@ -3716,7 +3716,7 @@ L016FA:
   0171C  0x0020  OpRestoreFrame
   0171D  0x0018  OpReturn
 
-orphan_0171E:
+cut_to_duel_view_1:  ; 0171E
   0171E  0x001f  OpEnterFrame 1
   01720  0x0032  OpPushLocal -8
   01722  0x0032  OpPushLocal -7
@@ -3733,7 +3733,7 @@ orphan_0171E:
   01736  0x0020  OpRestoreFrame
   01737  0x0018  OpReturn
 
-orphan_01738:
+cut_to_duel_view_2:  ; 01738
   01738  0x001f  OpEnterFrame 1
   0173A  0x0032  OpPushLocal -8
   0173C  0x0032  OpPushLocal -7
@@ -3750,7 +3750,7 @@ orphan_01738:
   01750  0x0020  OpRestoreFrame
   01751  0x0018  OpReturn
 
-orphan_01752:
+ease_to_duel_view_1:  ; 01752
   01752  0x001f  OpEnterFrame 1
   01754  0x0032  OpPushLocal -8
   01756  0x0032  OpPushLocal -7
@@ -3767,7 +3767,7 @@ orphan_01752:
   0176A  0x0020  OpRestoreFrame
   0176B  0x0018  OpReturn
 
-orphan_0176C:
+cut_to_duel_view_3:  ; 0176C
   0176C  0x001f  OpEnterFrame 1
   0176E  0x0032  OpPushLocal -8
   01770  0x0032  OpPushLocal -7
@@ -3784,7 +3784,7 @@ orphan_0176C:
   01784  0x0020  OpRestoreFrame
   01785  0x0018  OpReturn
 
-orphan_01786:
+ease_to_duel_view_2:  ; 01786
   01786  0x001f  OpEnterFrame 1
   01788  0x0032  OpPushLocal -8
   0178A  0x0032  OpPushLocal -7
@@ -3800,7 +3800,7 @@ orphan_01786:
   0179D  0x001c  OpPop
   0179E  0x0020  OpRestoreFrame
   0179F  0x0018  OpReturn
-L017A0:
+L017A0:  ; ease_to_duel_view_3
   017A0  0x001f  OpEnterFrame 1
   017A2  0x0032  OpPushLocal -8
   017A4  0x0032  OpPushLocal -7
@@ -3817,7 +3817,7 @@ L017A0:
   017B8  0x0020  OpRestoreFrame
   017B9  0x0018  OpReturn
 
-orphan_017BA:
+cut_to_reverse_duel_view:  ; 017BA
   017BA  0x001f  OpEnterFrame 1
   017BC  0x0032  OpPushLocal -7
   017BE  0x0032  OpPushLocal -8
@@ -3834,7 +3834,7 @@ orphan_017BA:
   017D2  0x0020  OpRestoreFrame
   017D3  0x0018  OpReturn
 
-orphan_017D4:
+cut_to_duel_view_4:  ; 017D4
   017D4  0x001f  OpEnterFrame 1
   017D6  0x0032  OpPushLocal -8
   017D8  0x0032  OpPushLocal -7
@@ -3960,7 +3960,7 @@ L01891:
   01895  0x0020  OpRestoreFrame
   01896  0x0018  OpReturn
 
-orphan_01897:
+mark_slimy_seen:  ; 01897
   01897  0x001f  OpEnterFrame 2
   01899  0x001b  OpPushLocalRef 2
   0189B  0x0019  OpPushImmediate16 8
@@ -4018,7 +4018,7 @@ L018E7:
   018E7  0x0020  OpRestoreFrame
   018E8  0x0018  OpReturn
 
-orphan_018E9:
+mark_tiny_tee_seen:  ; 018E9
   018E9  0x001f  OpEnterFrame 2
   018EB  0x001b  OpPushLocalRef 2
   018ED  0x0019  OpPushImmediate16 8
@@ -4087,7 +4087,7 @@ L01948:
   01948  0x0020  OpRestoreFrame
   01949  0x0018  OpReturn
 
-orphan_0194A:
+mark_salamander_seen:  ; 0194A
   0194A  0x001f  OpEnterFrame 2
   0194C  0x001b  OpPushLocalRef 2
   0194E  0x0019  OpPushImmediate16 8
@@ -4167,7 +4167,7 @@ L019B8:
   019B8  0x0020  OpRestoreFrame
   019B9  0x0018  OpReturn
 
-orphan_019BA:
+mark_black_hole_seen:  ; 019BA
   019BA  0x001f  OpEnterFrame 2
   019BC  0x001b  OpPushLocalRef 2
   019BE  0x0019  OpPushImmediate16 8
@@ -4212,7 +4212,7 @@ L019F8:
   019F8  0x0020  OpRestoreFrame
   019F9  0x0018  OpReturn
 
-orphan_019FA:
+mark_frog_launcher_seen:  ; 019FA
   019FA  0x001f  OpEnterFrame 2
   019FC  0x001b  OpPushLocalRef 2
   019FE  0x0019  OpPushImmediate16 8
@@ -4256,7 +4256,7 @@ orphan_019FA:
 L01A38:
   01A38  0x0020  OpRestoreFrame
   01A39  0x0018  OpReturn
-L01A3A:
+L01A3A:  ; mark_blizzard_monster_seen
   01A3A  0x001f  OpEnterFrame 2
   01A3C  0x001b  OpPushLocalRef 2
   01A3E  0x0019  OpPushImmediate16 8
@@ -4301,7 +4301,7 @@ L01A78:
   01A78  0x0020  OpRestoreFrame
   01A79  0x0018  OpReturn
 
-orphan_01A7A:
+mark_chomp_seen:  ; 01A7A
   01A7A  0x001f  OpEnterFrame 2
   01A7C  0x001b  OpPushLocalRef 2
   01A7E  0x0019  OpPushImmediate16 8
@@ -4346,7 +4346,7 @@ L01AB8:
   01AB8  0x0020  OpRestoreFrame
   01AB9  0x0018  OpReturn
 
-orphan_01ABA:
+mark_woolly_seen:  ; 01ABA
   01ABA  0x001f  OpEnterFrame 2
   01ABC  0x001b  OpPushLocalRef 2
   01ABE  0x0019  OpPushImmediate16 8
@@ -4391,7 +4391,7 @@ L01AF8:
   01AF8  0x0020  OpRestoreFrame
   01AF9  0x0018  OpReturn
 
-orphan_01AFA:
+mark_frozo_seen:  ; 01AFA
   01AFA  0x001f  OpEnterFrame 2
   01AFC  0x001b  OpPushLocalRef 2
   01AFE  0x0019  OpPushImmediate16 8
@@ -4436,7 +4436,7 @@ L01B38:
   01B38  0x0020  OpRestoreFrame
   01B39  0x0018  OpReturn
 
-orphan_01B3A:
+mark_bomb_seen:  ; 01B3A
   01B3A  0x001f  OpEnterFrame 2
   01B3C  0x001b  OpPushLocalRef 2
   01B3E  0x0019  OpPushImmediate16 8
@@ -4571,7 +4571,7 @@ L01BF7:
   01BF7  0x0020  OpRestoreFrame
   01BF8  0x0018  OpReturn
 
-orphan_01BF9:
+mark_dino_bird_seen:  ; 01BF9
   01BF9  0x001f  OpEnterFrame 2
   01BFB  0x001b  OpPushLocalRef 2
   01BFD  0x0019  OpPushImmediate16 8
@@ -4616,7 +4616,7 @@ L01C37:
   01C37  0x0020  OpRestoreFrame
   01C38  0x0018  OpReturn
 
-orphan_01C39:
+mark_flying_whale_seen:  ; 01C39
   01C39  0x001f  OpEnterFrame 2
   01C3B  0x001b  OpPushLocalRef 2
   01C3D  0x0019  OpPushImmediate16 8
@@ -4661,7 +4661,7 @@ L01C77:
   01C77  0x0020  OpRestoreFrame
   01C78  0x0018  OpReturn
 
-orphan_01C79:
+mark_smushy_seen:  ; 01C79
   01C79  0x001f  OpEnterFrame 2
   01C7B  0x001b  OpPushLocalRef 2
   01C7D  0x0019  OpPushImmediate16 8
@@ -4736,7 +4736,7 @@ L01CE3:
   01CE3  0x0020  OpRestoreFrame
   01CE4  0x0018  OpReturn
 
-orphan_01CE5:
+mark_clod_seen:  ; 01CE5
   01CE5  0x001f  OpEnterFrame 2
   01CE7  0x001b  OpPushLocalRef 2
   01CE9  0x0019  OpPushImmediate16 8
@@ -4781,7 +4781,7 @@ L01D23:
   01D23  0x0020  OpRestoreFrame
   01D24  0x0018  OpReturn
 
-orphan_01D25:
+mark_bubble_ghost_seen:  ; 01D25
   01D25  0x001f  OpEnterFrame 2
   01D27  0x001b  OpPushLocalRef 2
   01D29  0x0019  OpPushImmediate16 8
@@ -4826,7 +4826,7 @@ L01D63:
   01D63  0x0020  OpRestoreFrame
   01D64  0x0018  OpReturn
 
-orphan_01D65:
+mark_bubble_tower_seen:  ; 01D65
   01D65  0x001f  OpEnterFrame 2
   01D67  0x001b  OpPushLocalRef 2
   01D69  0x0019  OpPushImmediate16 8
@@ -4870,7 +4870,7 @@ orphan_01D65:
 L01DA3:
   01DA3  0x0020  OpRestoreFrame
   01DA4  0x0018  OpReturn
-L01DA5:
+L01DA5:  ; mark_cloud_seen
   01DA5  0x001f  OpEnterFrame 2
   01DA7  0x001b  OpPushLocalRef 2
   01DA9  0x0019  OpPushImmediate16 8
@@ -5811,7 +5811,7 @@ L022E9:
 L02384:
   02384  0x0020  OpRestoreFrame
   02385  0x0018  OpReturn
-L02386:
+L02386:  ; score_fly_eaten
   02386  0x001f  OpEnterFrame 3
   02388  0x001b  OpPushLocalRef 2
   0238A  0x0019  OpPushImmediate16 1
@@ -5849,7 +5849,7 @@ L02386:
   023BF  0x001c  OpPop
   023C0  0x0020  OpRestoreFrame
   023C1  0x0018  OpReturn
-L023C2:
+L023C2:  ; score_combo_3
   023C2  0x001f  OpEnterFrame 4
   023C4  0x001b  OpPushLocalRef 4
   023C6  0x0019  OpPushImmediate16 5
@@ -5905,7 +5905,7 @@ L023C2:
   02419  0x0020  OpRestoreFrame
   0241A  0x0018  OpReturn
 
-orphan_0241B:
+score_combo_5:  ; 0241B
   0241B  0x001f  OpEnterFrame 4
   0241D  0x001b  OpPushLocalRef 4
   0241F  0x0019  OpPushImmediate16 5
@@ -5961,7 +5961,7 @@ orphan_0241B:
   02472  0x0020  OpRestoreFrame
   02473  0x0018  OpReturn
 
-orphan_02474:
+score_combo_21:  ; 02474
   02474  0x001f  OpEnterFrame 3
   02476  0x001b  OpPushLocalRef 2
   02478  0x0019  OpPushImmediate16 21
@@ -6007,7 +6007,7 @@ orphan_02474:
   024BC  0x001c  OpPop
   024BD  0x0020  OpRestoreFrame
   024BE  0x0018  OpReturn
-L024BF:
+L024BF:  ; score_frog_teleporter
   024BF  0x001f  OpEnterFrame 3
   024C1  0x001b  OpPushLocalRef 2
   024C3  0x0019  OpPushImmediate16 11
@@ -6053,7 +6053,7 @@ L024BF:
   02507  0x001c  OpPop
   02508  0x0020  OpRestoreFrame
   02509  0x0018  OpReturn
-L0250A:
+L0250A:  ; score_wiggle_escape_1
   0250A  0x001f  OpEnterFrame 3
   0250C  0x001b  OpPushLocalRef 2
   0250E  0x0019  OpPushImmediate16 16
@@ -6100,7 +6100,7 @@ L0250A:
   02553  0x0020  OpRestoreFrame
   02554  0x0018  OpReturn
 
-orphan_02555:
+score_combo_19_1:  ; 02555
   02555  0x001f  OpEnterFrame 4
   02557  0x001b  OpPushLocalRef 2
   02559  0x0019  OpPushImmediate16 5
@@ -6156,7 +6156,7 @@ orphan_02555:
   025AC  0x0020  OpRestoreFrame
   025AD  0x0018  OpReturn
 
-orphan_025AE:
+score_combo_18:  ; 025AE
   025AE  0x001f  OpEnterFrame 4
   025B0  0x001b  OpPushLocalRef 4
   025B2  0x0019  OpPushImmediate16 5
@@ -6212,7 +6212,7 @@ orphan_025AE:
   02605  0x0020  OpRestoreFrame
   02606  0x0018  OpReturn
 
-orphan_02607:
+score_combo_39:  ; 02607
   02607  0x001f  OpEnterFrame 4
   02609  0x001b  OpPushLocalRef 2
   0260B  0x0019  OpPushImmediate16 5
@@ -6267,7 +6267,7 @@ orphan_02607:
   0265D  0x001c  OpPop
   0265E  0x0020  OpRestoreFrame
   0265F  0x0018  OpReturn
-L02660:
+L02660:  ; score_wiggle_escape_2
   02660  0x001f  OpEnterFrame 5
   02662  0x001b  OpPushLocalRef 2
   02664  0x0019  OpPushImmediate16 5
@@ -6323,7 +6323,7 @@ L02660:
   026B7  0x0020  OpRestoreFrame
   026B8  0x0018  OpReturn
 
-orphan_026B9:
+score_combo_27:  ; 026B9
   026B9  0x001f  OpEnterFrame 5
   026BB  0x001b  OpPushLocalRef 2
   026BD  0x0019  OpPushImmediate16 5
@@ -6379,7 +6379,7 @@ orphan_026B9:
   02710  0x0020  OpRestoreFrame
   02711  0x0018  OpReturn
 
-orphan_02712:
+score_combo_6:  ; 02712
   02712  0x001f  OpEnterFrame 5
   02714  0x001b  OpPushLocalRef 2
   02716  0x0019  OpPushImmediate16 5
@@ -6435,7 +6435,7 @@ orphan_02712:
   02769  0x0020  OpRestoreFrame
   0276A  0x0018  OpReturn
 
-orphan_0276B:
+score_combo_19_2:  ; 0276B
   0276B  0x001f  OpEnterFrame 5
   0276D  0x001b  OpPushLocalRef 2
   0276F  0x0019  OpPushImmediate16 5
@@ -6491,7 +6491,7 @@ orphan_0276B:
   027C2  0x0020  OpRestoreFrame
   027C3  0x0018  OpReturn
 
-orphan_027C4:
+score_combo_20:  ; 027C4
   027C4  0x001f  OpEnterFrame 5
   027C6  0x001b  OpPushLocalRef 2
   027C8  0x0019  OpPushImmediate16 5
@@ -6547,7 +6547,7 @@ orphan_027C4:
   0281B  0x0020  OpRestoreFrame
   0281C  0x0018  OpReturn
 
-orphan_0281D:
+score_combo_26:  ; 0281D
   0281D  0x001f  OpEnterFrame 5
   0281F  0x001b  OpPushLocalRef 2
   02821  0x0019  OpPushImmediate16 5
@@ -6603,7 +6603,7 @@ orphan_0281D:
   02874  0x0020  OpRestoreFrame
   02875  0x0018  OpReturn
 
-orphan_02876:
+score_combo_29:  ; 02876
   02876  0x001f  OpEnterFrame 5
   02878  0x001b  OpPushLocalRef 2
   0287A  0x0019  OpPushImmediate16 5
@@ -6658,7 +6658,7 @@ orphan_02876:
   028CC  0x001c  OpPop
   028CD  0x0020  OpRestoreFrame
   028CE  0x0018  OpReturn
-L028CF:
+L028CF:  ; score_wall_splat
   028CF  0x001f  OpEnterFrame 5
   028D1  0x001b  OpPushLocalRef 2
   028D3  0x0019  OpPushImmediate16 5
@@ -6714,7 +6714,7 @@ L028CF:
   02926  0x0020  OpRestoreFrame
   02927  0x0018  OpReturn
 
-orphan_02928:
+score_combo_44:  ; 02928
   02928  0x001f  OpEnterFrame 5
   0292A  0x001b  OpPushLocalRef 2
   0292C  0x0019  OpPushImmediate16 5
@@ -6769,7 +6769,7 @@ orphan_02928:
   0297E  0x001c  OpPop
   0297F  0x0020  OpRestoreFrame
   02980  0x0018  OpReturn
-L02981:
+L02981:  ; score_swim_second
   02981  0x001f  OpEnterFrame 4
   02983  0x001b  OpPushLocalRef 2
   02985  0x0019  OpPushImmediate16 5
@@ -6825,7 +6825,7 @@ L02981:
   029D8  0x0020  OpRestoreFrame
   029D9  0x0018  OpReturn
 
-orphan_029DA:
+score_dino_bird_ride:  ; 029DA
   029DA  0x001f  OpEnterFrame 4
   029DC  0x001b  OpPushLocalRef 2
   029DE  0x0019  OpPushImmediate16 5
@@ -6881,7 +6881,7 @@ orphan_029DA:
   02A31  0x0020  OpRestoreFrame
   02A32  0x0018  OpReturn
 
-orphan_02A33:
+score_flying_whale_second:  ; 02A33
   02A33  0x001f  OpEnterFrame 4
   02A35  0x001b  OpPushLocalRef 2
   02A37  0x0019  OpPushImmediate16 5
@@ -6937,7 +6937,7 @@ orphan_02A33:
   02A8A  0x0020  OpRestoreFrame
   02A8B  0x0018  OpReturn
 
-orphan_02A8C:
+score_salamander_second:  ; 02A8C
   02A8C  0x001f  OpEnterFrame 4
   02A8E  0x001b  OpPushLocalRef 2
   02A90  0x0019  OpPushImmediate16 5
@@ -6993,7 +6993,7 @@ orphan_02A8C:
   02AE3  0x0020  OpRestoreFrame
   02AE4  0x0018  OpReturn
 
-orphan_02AE5:
+score_conveyor_second:  ; 02AE5
   02AE5  0x001f  OpEnterFrame 4
   02AE7  0x001b  OpPushLocalRef 2
   02AE9  0x0019  OpPushImmediate16 5
@@ -7049,7 +7049,7 @@ orphan_02AE5:
   02B3C  0x0020  OpRestoreFrame
   02B3D  0x0018  OpReturn
 
-orphan_02B3E:
+score_tube_ride_second:  ; 02B3E
   02B3E  0x001f  OpEnterFrame 4
   02B40  0x001b  OpPushLocalRef 2
   02B42  0x0019  OpPushImmediate16 5
@@ -7105,7 +7105,7 @@ orphan_02B3E:
   02B95  0x0020  OpRestoreFrame
   02B96  0x0018  OpReturn
 
-orphan_02B97:
+score_ice_conveyor_second:  ; 02B97
   02B97  0x001f  OpEnterFrame 4
   02B99  0x001b  OpPushLocalRef 2
   02B9B  0x0019  OpPushImmediate16 5
@@ -7161,7 +7161,7 @@ orphan_02B97:
   02BEE  0x0020  OpRestoreFrame
   02BEF  0x0018  OpReturn
 
-orphan_02BF0:
+score_combo_38:  ; 02BF0
   02BF0  0x001f  OpEnterFrame 4
   02BF2  0x001b  OpPushLocalRef 2
   02BF4  0x0019  OpPushImmediate16 5
@@ -7217,7 +7217,7 @@ orphan_02BF0:
   02C47  0x0020  OpRestoreFrame
   02C48  0x0018  OpReturn
 
-orphan_02C49:
+score_combo_22:  ; 02C49
   02C49  0x001f  OpEnterFrame 4
   02C4B  0x001b  OpPushLocalRef 2
   02C4D  0x0019  OpPushImmediate16 5
@@ -7273,7 +7273,7 @@ orphan_02C49:
   02CA0  0x0020  OpRestoreFrame
   02CA1  0x0018  OpReturn
 
-orphan_02CA2:
+score_combo_45:  ; 02CA2
   02CA2  0x001f  OpEnterFrame 4
   02CA4  0x001b  OpPushLocalRef 2
   02CA6  0x0019  OpPushImmediate16 5
@@ -7329,7 +7329,7 @@ orphan_02CA2:
   02CF9  0x0020  OpRestoreFrame
   02CFA  0x0018  OpReturn
 
-orphan_02CFB:
+score_combo_8:  ; 02CFB
   02CFB  0x001f  OpEnterFrame 4
   02CFD  0x001b  OpPushLocalRef 2
   02CFF  0x0019  OpPushImmediate16 5
@@ -7385,7 +7385,7 @@ orphan_02CFB:
   02D52  0x0020  OpRestoreFrame
   02D53  0x0018  OpReturn
 
-orphan_02D54:
+score_combo_30:  ; 02D54
   02D54  0x001f  OpEnterFrame 4
   02D56  0x001b  OpPushLocalRef 2
   02D58  0x0019  OpPushImmediate16 5
@@ -7441,7 +7441,7 @@ orphan_02D54:
   02DAB  0x0020  OpRestoreFrame
   02DAC  0x0018  OpReturn
 
-orphan_02DAD:
+score_combo_14:  ; 02DAD
   02DAD  0x001f  OpEnterFrame 4
   02DAF  0x001b  OpPushLocalRef 2
   02DB1  0x0019  OpPushImmediate16 5
@@ -7496,7 +7496,7 @@ orphan_02DAD:
   02E03  0x001c  OpPop
   02E04  0x0020  OpRestoreFrame
   02E05  0x0018  OpReturn
-L02E06:
+L02E06:  ; score_combo_34
   02E06  0x001f  OpEnterFrame 4
   02E08  0x001b  OpPushLocalRef 2
   02E0A  0x0019  OpPushImmediate16 5
@@ -7553,7 +7553,7 @@ L02E06:
   02E5F  0x0020  OpRestoreFrame
   02E60  0x0018  OpReturn
 
-orphan_02E61:
+score_combo_35:  ; 02E61
   02E61  0x001f  OpEnterFrame 4
   02E63  0x001b  OpPushLocalRef 2
   02E65  0x0019  OpPushImmediate16 5
@@ -7610,7 +7610,7 @@ orphan_02E61:
   02EBA  0x0020  OpRestoreFrame
   02EBB  0x0018  OpReturn
 
-orphan_02EBC:
+score_combo_36_1:  ; 02EBC
   02EBC  0x001f  OpEnterFrame 4
   02EBE  0x001b  OpPushLocalRef 2
   02EC0  0x0019  OpPushImmediate16 5
@@ -7667,7 +7667,7 @@ orphan_02EBC:
   02F15  0x0020  OpRestoreFrame
   02F16  0x0018  OpReturn
 
-orphan_02F17:
+score_combo_36_2:  ; 02F17
   02F17  0x001f  OpEnterFrame 4
   02F19  0x001b  OpPushLocalRef 2
   02F1B  0x0019  OpPushImmediate16 5
@@ -7722,7 +7722,7 @@ orphan_02F17:
   02F6D  0x001c  OpPop
   02F6E  0x0020  OpRestoreFrame
   02F6F  0x0018  OpReturn
-L02F70:
+L02F70:  ; score_mystery_space
   02F70  0x001f  OpEnterFrame 4
   02F72  0x001b  OpPushLocalRef 2
   02F74  0x0019  OpPushImmediate16 5
@@ -7778,7 +7778,7 @@ L02F70:
   02FC8  0x001c  OpPop
   02FC9  0x0020  OpRestoreFrame
   02FCA  0x0018  OpReturn
-L02FCB:
+L02FCB:  ; score_shot_lost
   02FCB  0x001f  OpEnterFrame 5
   02FCD  0x001b  OpPushLocalRef 2
   02FCF  0x0019  OpPushImmediate16 5
@@ -7834,7 +7834,7 @@ L02FCB:
   03022  0x0020  OpRestoreFrame
   03023  0x0018  OpReturn
 
-orphan_03024:
+score_combo_25_without_popup:  ; 03024
   03024  0x001f  OpEnterFrame 2
   03026  0x001b  OpPushLocalRef 2
   03028  0x0019  OpPushImmediate16 25
@@ -7853,7 +7853,7 @@ orphan_03024:
   0303B  0x0020  OpRestoreFrame
   0303C  0x0018  OpReturn
 
-orphan_0303D:
+score_combo_23:  ; 0303D
   0303D  0x001f  OpEnterFrame 4
   0303F  0x001b  OpPushLocalRef 2
   03041  0x0019  OpPushImmediate16 5
@@ -7909,7 +7909,7 @@ orphan_0303D:
   03094  0x0020  OpRestoreFrame
   03095  0x0018  OpReturn
 
-orphan_03096:
+score_combo_24_1:  ; 03096
   03096  0x001f  OpEnterFrame 5
   03098  0x001b  OpPushLocalRef 2
   0309A  0x0019  OpPushImmediate16 5
@@ -7965,7 +7965,7 @@ orphan_03096:
   030ED  0x0020  OpRestoreFrame
   030EE  0x0018  OpReturn
 
-orphan_030EF:
+score_combo_24_2:  ; 030EF
   030EF  0x001f  OpEnterFrame 5
   030F1  0x001b  OpPushLocalRef 2
   030F3  0x0019  OpPushImmediate16 5
@@ -8160,7 +8160,7 @@ L03223:
   03227  0x0020  OpRestoreFrame
   03228  0x0018  OpReturn
 
-script_03229:
+goal_scooter_very_happy_reaction:  ; 03229
   03229  0x001f  OpEnterFrame 1
   0322B  0x0032  OpPushLocal -2
   0322D  0x0019  OpPushImmediate16 196
@@ -8199,7 +8199,7 @@ script_03229:
   03260  0x0020  OpRestoreFrame
   03261  0x0018  OpReturn
 
-script_03262:
+goal_scooter_happy_reaction:  ; 03262
   03262  0x001f  OpEnterFrame 1
   03264  0x0032  OpPushLocal -2
   03266  0x0019  OpPushImmediate16 197
@@ -8251,7 +8251,7 @@ script_03262:
   032AE  0x0020  OpRestoreFrame
   032AF  0x0018  OpReturn
 
-script_032B0:
+goal_scooter_good_reaction:  ; 032B0
   032B0  0x001f  OpEnterFrame 1
   032B2  0x0032  OpPushLocal -2
   032B4  0x0019  OpPushImmediate16 198
@@ -8290,7 +8290,7 @@ script_032B0:
   032E7  0x0020  OpRestoreFrame
   032E8  0x0018  OpReturn
 
-script_032E9:
+goal_scooter_bad_reaction:  ; 032E9
   032E9  0x001f  OpEnterFrame 1
   032EB  0x0032  OpPushLocal -2
   032ED  0x0019  OpPushImmediate16 199
@@ -8321,7 +8321,7 @@ script_032E9:
   03312  0x0020  OpRestoreFrame
   03313  0x0018  OpReturn
 
-script_03314:
+goal_scooter_very_bad_reaction:  ; 03314
   03314  0x001f  OpEnterFrame 1
   03316  0x0032  OpPushLocal -2
   03318  0x0019  OpPushImmediate16 200
@@ -8352,7 +8352,7 @@ script_03314:
   0333D  0x0020  OpRestoreFrame
   0333E  0x0018  OpReturn
 
-script_0333F:
+goal_pan_pan_1_very_happy_reaction:  ; 0333F
   0333F  0x001f  OpEnterFrame 1
   03341  0x0032  OpPushLocal -2
   03343  0x0019  OpPushImmediate16 173
@@ -8443,7 +8443,7 @@ script_0333F:
   033CA  0x0020  OpRestoreFrame
   033CB  0x0018  OpReturn
 
-script_033CC:
+goal_pan_pan_1_happy_reaction:  ; 033CC
   033CC  0x001f  OpEnterFrame 1
   033CE  0x0032  OpPushLocal -2
   033D0  0x0019  OpPushImmediate16 174
@@ -8534,7 +8534,7 @@ script_033CC:
   03457  0x0020  OpRestoreFrame
   03458  0x0018  OpReturn
 
-script_03459:
+goal_pan_pan_1_good_reaction:  ; 03459
   03459  0x001f  OpEnterFrame 1
   0345B  0x0032  OpPushLocal -2
   0345D  0x0019  OpPushImmediate16 175
@@ -8573,7 +8573,7 @@ script_03459:
   03490  0x0020  OpRestoreFrame
   03491  0x0018  OpReturn
 
-script_03492:
+goal_pan_pan_1_bad_reaction:  ; 03492
   03492  0x001f  OpEnterFrame 1
   03494  0x0032  OpPushLocal -2
   03496  0x0019  OpPushImmediate16 176
@@ -8617,7 +8617,7 @@ script_03492:
   034D0  0x0020  OpRestoreFrame
   034D1  0x0018  OpReturn
 
-script_034D2:
+goal_pan_pan_2_very_happy_reaction:  ; 034D2
   034D2  0x001f  OpEnterFrame 1
   034D4  0x0032  OpPushLocal -2
   034D6  0x0019  OpPushImmediate16 173
@@ -8708,7 +8708,7 @@ script_034D2:
   0355D  0x0020  OpRestoreFrame
   0355E  0x0018  OpReturn
 
-script_0355F:
+goal_pan_pan_2_happy_reaction:  ; 0355F
   0355F  0x001f  OpEnterFrame 1
   03561  0x0032  OpPushLocal -2
   03563  0x0019  OpPushImmediate16 174
@@ -8799,7 +8799,7 @@ script_0355F:
   035EA  0x0020  OpRestoreFrame
   035EB  0x0018  OpReturn
 
-script_035EC:
+goal_pan_pan_2_good_reaction:  ; 035EC
   035EC  0x001f  OpEnterFrame 1
   035EE  0x0032  OpPushLocal -2
   035F0  0x0019  OpPushImmediate16 175
@@ -8838,7 +8838,7 @@ script_035EC:
   03623  0x0020  OpRestoreFrame
   03624  0x0018  OpReturn
 
-script_03625:
+goal_pan_pan_2_bad_reaction:  ; 03625
   03625  0x001f  OpEnterFrame 1
   03627  0x0032  OpPushLocal -2
   03629  0x0019  OpPushImmediate16 176
@@ -8882,7 +8882,7 @@ script_03625:
   03663  0x0020  OpRestoreFrame
   03664  0x0018  OpReturn
 
-script_03665:
+goal_picwick_very_happy_reaction:  ; 03665
   03665  0x001f  OpEnterFrame 1
   03667  0x0032  OpPushLocal -2
   03669  0x0019  OpPushImmediate16 182
@@ -8947,7 +8947,7 @@ script_03665:
   036C6  0x0020  OpRestoreFrame
   036C7  0x0018  OpReturn
 
-script_036C8:
+goal_picwick_happy_reaction:  ; 036C8
   036C8  0x001f  OpEnterFrame 1
   036CA  0x0032  OpPushLocal -2
   036CC  0x0019  OpPushImmediate16 183
@@ -8986,7 +8986,7 @@ script_036C8:
   036FF  0x0020  OpRestoreFrame
   03700  0x0018  OpReturn
 
-script_03701:
+goal_picwick_good_reaction:  ; 03701
   03701  0x001f  OpEnterFrame 1
   03703  0x0032  OpPushLocal -2
   03705  0x0019  OpPushImmediate16 184
@@ -9051,7 +9051,7 @@ script_03701:
   03762  0x0020  OpRestoreFrame
   03763  0x0018  OpReturn
 
-script_03764:
+goal_picwick_bad_reaction:  ; 03764
   03764  0x001f  OpEnterFrame 1
   03766  0x0032  OpPushLocal -2
   03768  0x0019  OpPushImmediate16 185
@@ -9095,7 +9095,7 @@ script_03764:
   037A2  0x0020  OpRestoreFrame
   037A3  0x0018  OpReturn
 
-script_037A4:
+goal_lunk_1_very_happy_reaction:  ; 037A4
   037A4  0x001f  OpEnterFrame 1
   037A6  0x0032  OpPushLocal -2
   037A8  0x0019  OpPushImmediate16 135
@@ -9134,7 +9134,7 @@ script_037A4:
   037DB  0x0020  OpRestoreFrame
   037DC  0x0018  OpReturn
 
-script_037DD:
+goal_lunk_1_happy_reaction:  ; 037DD
   037DD  0x001f  OpEnterFrame 1
   037DF  0x0032  OpPushLocal -2
   037E1  0x0019  OpPushImmediate16 136
@@ -9173,7 +9173,7 @@ script_037DD:
   03814  0x0020  OpRestoreFrame
   03815  0x0018  OpReturn
 
-script_03816:
+goal_lunk_1_good_reaction:  ; 03816
   03816  0x001f  OpEnterFrame 1
   03818  0x0032  OpPushLocal -2
   0381A  0x0019  OpPushImmediate16 137
@@ -9212,7 +9212,7 @@ script_03816:
   0384D  0x0020  OpRestoreFrame
   0384E  0x0018  OpReturn
 
-script_0384F:
+goal_lunk_1_bad_reaction:  ; 0384F
   0384F  0x001f  OpEnterFrame 1
   03851  0x0032  OpPushLocal -2
   03853  0x0019  OpPushImmediate16 138
@@ -9238,7 +9238,7 @@ script_0384F:
   03871  0x0020  OpRestoreFrame
   03872  0x0018  OpReturn
 
-script_03873:
+goal_lunk_2_very_happy_reaction:  ; 03873
   03873  0x001f  OpEnterFrame 1
   03875  0x0032  OpPushLocal -2
   03877  0x0019  OpPushImmediate16 135
@@ -9277,7 +9277,7 @@ script_03873:
   038AA  0x0020  OpRestoreFrame
   038AB  0x0018  OpReturn
 
-script_038AC:
+goal_lunk_2_happy_reaction:  ; 038AC
   038AC  0x001f  OpEnterFrame 1
   038AE  0x0032  OpPushLocal -2
   038B0  0x0019  OpPushImmediate16 136
@@ -9316,7 +9316,7 @@ script_038AC:
   038E3  0x0020  OpRestoreFrame
   038E4  0x0018  OpReturn
 
-script_038E5:
+goal_lunk_2_good_reaction:  ; 038E5
   038E5  0x001f  OpEnterFrame 1
   038E7  0x0032  OpPushLocal -2
   038E9  0x0019  OpPushImmediate16 137
@@ -9355,7 +9355,7 @@ script_038E5:
   0391C  0x0020  OpRestoreFrame
   0391D  0x0018  OpReturn
 
-script_0391E:
+goal_lunk_2_bad_reaction:  ; 0391E
   0391E  0x001f  OpEnterFrame 1
   03920  0x0032  OpPushLocal -2
   03922  0x0019  OpPushImmediate16 138
@@ -9381,7 +9381,7 @@ script_0391E:
   03940  0x0020  OpRestoreFrame
   03941  0x0018  OpReturn
 
-script_03942:
+goal_tippi_1_very_happy_reaction:  ; 03942
   03942  0x001f  OpEnterFrame 1
   03944  0x0032  OpPushLocal -2
   03946  0x0019  OpPushImmediate16 163
@@ -9446,7 +9446,7 @@ script_03942:
   039A3  0x0020  OpRestoreFrame
   039A4  0x0018  OpReturn
 
-script_039A5:
+goal_tippi_1_happy_reaction:  ; 039A5
   039A5  0x001f  OpEnterFrame 1
   039A7  0x0032  OpPushLocal -2
   039A9  0x0019  OpPushImmediate16 164
@@ -9498,7 +9498,7 @@ script_039A5:
   039F1  0x0020  OpRestoreFrame
   039F2  0x0018  OpReturn
 
-script_039F3:
+goal_tippi_1_good_reaction:  ; 039F3
   039F3  0x001f  OpEnterFrame 1
   039F5  0x0032  OpPushLocal -2
   039F7  0x0019  OpPushImmediate16 165
@@ -9545,7 +9545,7 @@ script_039F3:
   03A38  0x0020  OpRestoreFrame
   03A39  0x0018  OpReturn
 
-script_03A3A:
+goal_tippi_1_bad_reaction:  ; 03A3A
   03A3A  0x001f  OpEnterFrame 1
   03A3C  0x0032  OpPushLocal -2
   03A3E  0x0019  OpPushImmediate16 166
@@ -9597,7 +9597,7 @@ script_03A3A:
   03A86  0x0020  OpRestoreFrame
   03A87  0x0018  OpReturn
 
-script_03A88:
+goal_tippi_2_very_happy_reaction:  ; 03A88
   03A88  0x001f  OpEnterFrame 1
   03A8A  0x0032  OpPushLocal -2
   03A8C  0x0019  OpPushImmediate16 163
@@ -9662,7 +9662,7 @@ script_03A88:
   03AE9  0x0020  OpRestoreFrame
   03AEA  0x0018  OpReturn
 
-script_03AEB:
+goal_tippi_2_happy_reaction:  ; 03AEB
   03AEB  0x001f  OpEnterFrame 1
   03AED  0x0032  OpPushLocal -2
   03AEF  0x0019  OpPushImmediate16 164
@@ -9714,7 +9714,7 @@ script_03AEB:
   03B37  0x0020  OpRestoreFrame
   03B38  0x0018  OpReturn
 
-script_03B39:
+goal_tippi_2_good_reaction:  ; 03B39
   03B39  0x001f  OpEnterFrame 1
   03B3B  0x0032  OpPushLocal -2
   03B3D  0x0019  OpPushImmediate16 165
@@ -9761,7 +9761,7 @@ script_03B39:
   03B7E  0x0020  OpRestoreFrame
   03B7F  0x0018  OpReturn
 
-script_03B80:
+goal_tippi_2_bad_reaction:  ; 03B80
   03B80  0x001f  OpEnterFrame 1
   03B82  0x0032  OpPushLocal -2
   03B84  0x0019  OpPushImmediate16 166
@@ -9813,7 +9813,7 @@ script_03B80:
   03BCC  0x0020  OpRestoreFrame
   03BCD  0x0018  OpReturn
 
-script_03BCE:
+goal_sluggy_very_happy_reaction:  ; 03BCE
   03BCE  0x001f  OpEnterFrame 1
   03BD0  0x0032  OpPushLocal -2
   03BD2  0x0019  OpPushImmediate16 84
@@ -9870,7 +9870,7 @@ script_03BCE:
   03C21  0x0020  OpRestoreFrame
   03C22  0x0018  OpReturn
 
-script_03C23:
+goal_sluggy_happy_reaction:  ; 03C23
   03C23  0x001f  OpEnterFrame 1
   03C25  0x0032  OpPushLocal -2
   03C27  0x0019  OpPushImmediate16 85
@@ -9883,7 +9883,7 @@ script_03C23:
   03C30  0x0020  OpRestoreFrame
   03C31  0x0018  OpReturn
 
-script_03C32:
+goal_sluggy_good_reaction:  ; 03C32
   03C32  0x001f  OpEnterFrame 1
   03C34  0x0032  OpPushLocal -2
   03C36  0x0019  OpPushImmediate16 86
@@ -9922,7 +9922,7 @@ script_03C32:
   03C69  0x0020  OpRestoreFrame
   03C6A  0x0018  OpReturn
 
-script_03C6B:
+goal_sluggy_bad_reaction:  ; 03C6B
   03C6B  0x001f  OpEnterFrame 1
   03C6D  0x0032  OpPushLocal -2
   03C6F  0x0019  OpPushImmediate16 87
@@ -9961,7 +9961,7 @@ script_03C6B:
   03CA2  0x0020  OpRestoreFrame
   03CA3  0x0018  OpReturn
 
-script_03CA4:
+goal_pappy_very_happy_reaction:  ; 03CA4
   03CA4  0x001f  OpEnterFrame 1
   03CA6  0x0032  OpPushLocal -2
   03CA8  0x0019  OpPushImmediate16 154
@@ -10000,7 +10000,7 @@ script_03CA4:
   03CDB  0x0020  OpRestoreFrame
   03CDC  0x0018  OpReturn
 
-script_03CDD:
+goal_pappy_happy_reaction:  ; 03CDD
   03CDD  0x001f  OpEnterFrame 1
   03CDF  0x0032  OpPushLocal -2
   03CE1  0x0019  OpPushImmediate16 155
@@ -10039,7 +10039,7 @@ script_03CDD:
   03D14  0x0020  OpRestoreFrame
   03D15  0x0018  OpReturn
 
-script_03D16:
+goal_pappy_good_reaction:  ; 03D16
   03D16  0x001f  OpEnterFrame 1
   03D18  0x0032  OpPushLocal -2
   03D1A  0x0019  OpPushImmediate16 156
@@ -10078,7 +10078,7 @@ script_03D16:
   03D4D  0x0020  OpRestoreFrame
   03D4E  0x0018  OpReturn
 
-script_03D4F:
+goal_pappy_bad_reaction:  ; 03D4F
   03D4F  0x001f  OpEnterFrame 1
   03D51  0x0032  OpPushLocal -2
   03D53  0x0019  OpPushImmediate16 157
@@ -10115,7 +10115,7 @@ script_03D4F:
   03D82  0x0020  OpRestoreFrame
   03D83  0x0018  OpReturn
 
-script_03D84:
+goal_pepe_pappy_papoo_very_happy_reaction:  ; 03D84
   03D84  0x001f  OpEnterFrame 1
   03D86  0x0032  OpPushLocal -2
   03D88  0x0019  OpPushImmediate16 145
@@ -10155,7 +10155,7 @@ script_03D84:
   03DBE  0x0020  OpRestoreFrame
   03DBF  0x0018  OpReturn
 
-script_03DC0:
+goal_pepe_pappy_papoo_happy_reaction:  ; 03DC0
   03DC0  0x001f  OpEnterFrame 1
   03DC2  0x0032  OpPushLocal -2
   03DC4  0x0019  OpPushImmediate16 146
@@ -10195,7 +10195,7 @@ script_03DC0:
   03DFA  0x0020  OpRestoreFrame
   03DFB  0x0018  OpReturn
 
-script_03DFC:
+goal_pepe_pappy_papoo_good_reaction:  ; 03DFC
   03DFC  0x001f  OpEnterFrame 1
   03DFE  0x0032  OpPushLocal -2
   03E00  0x0019  OpPushImmediate16 147
@@ -10235,7 +10235,7 @@ script_03DFC:
   03E36  0x0020  OpRestoreFrame
   03E37  0x0018  OpReturn
 
-script_03E38:
+goal_pepe_pappy_papoo_bad_reaction:  ; 03E38
   03E38  0x001f  OpEnterFrame 1
   03E3A  0x0032  OpPushLocal -2
   03E3C  0x0019  OpPushImmediate16 148
@@ -10273,7 +10273,7 @@ script_03E38:
   03E6E  0x0020  OpRestoreFrame
   03E6F  0x0018  OpReturn
 
-script_03E70:
+goal_pepe_pappy_papoo_very_happy_reaction_models_2_3:  ; 03E70
   03E70  0x001f  OpEnterFrame 1
   03E72  0x0019  OpPushImmediate16 1
   03E74  0x0019  OpPushImmediate16 1
@@ -10305,7 +10305,7 @@ script_03E70:
   03E9D  0x0020  OpRestoreFrame
   03E9E  0x0018  OpReturn
 
-script_03E9F:
+goal_pepe_pappy_papoo_happy_reaction_models_2_3:  ; 03E9F
   03E9F  0x001f  OpEnterFrame 1
   03EA1  0x0019  OpPushImmediate16 6
   03EA3  0x0019  OpPushImmediate16 1
@@ -10337,7 +10337,7 @@ script_03E9F:
   03ECC  0x0020  OpRestoreFrame
   03ECD  0x0018  OpReturn
 
-script_03ECE:
+goal_pepe_pappy_papoo_good_reaction_models_2_3:  ; 03ECE
   03ECE  0x001f  OpEnterFrame 1
   03ED0  0x0019  OpPushImmediate16 5
   03ED2  0x0019  OpPushImmediate16 1
@@ -10369,7 +10369,7 @@ script_03ECE:
   03EFB  0x0020  OpRestoreFrame
   03EFC  0x0018  OpReturn
 
-script_03EFD:
+goal_pepe_pappy_papoo_bad_reaction_models_2_3:  ; 03EFD
   03EFD  0x001f  OpEnterFrame 1
   03EFF  0x0019  OpPushImmediate16 25
   03F01  0x0019  OpPushImmediate16 1
@@ -10399,7 +10399,7 @@ script_03EFD:
   03F26  0x0020  OpRestoreFrame
   03F27  0x0018  OpReturn
 
-script_03F28:
+goal_gumbah_goo_very_happy_reaction:  ; 03F28
   03F28  0x001f  OpEnterFrame 1
   03F2A  0x0032  OpPushLocal -2
   03F2C  0x0019  OpPushImmediate16 93
@@ -10464,7 +10464,7 @@ script_03F28:
   03F89  0x0020  OpRestoreFrame
   03F8A  0x0018  OpReturn
 
-script_03F8B:
+goal_gumbah_goo_happy_reaction:  ; 03F8B
   03F8B  0x001f  OpEnterFrame 1
   03F8D  0x0032  OpPushLocal -2
   03F8F  0x0019  OpPushImmediate16 94
@@ -10503,7 +10503,7 @@ script_03F8B:
   03FC2  0x0020  OpRestoreFrame
   03FC3  0x0018  OpReturn
 
-script_03FC4:
+goal_gumbah_goo_good_reaction:  ; 03FC4
   03FC4  0x001f  OpEnterFrame 1
   03FC6  0x0032  OpPushLocal -2
   03FC8  0x0019  OpPushImmediate16 95
@@ -10542,7 +10542,7 @@ script_03FC4:
   03FFB  0x0020  OpRestoreFrame
   03FFC  0x0018  OpReturn
 
-script_03FFD:
+goal_gumbah_goo_bad_reaction:  ; 03FFD
   03FFD  0x001f  OpEnterFrame 1
   03FFF  0x0032  OpPushLocal -2
   04001  0x0019  OpPushImmediate16 96
@@ -10594,7 +10594,7 @@ script_03FFD:
   04049  0x0020  OpRestoreFrame
   0404A  0x0018  OpReturn
 
-script_0404B:
+goal_king_hippity_hop_very_happy_reaction:  ; 0404B
   0404B  0x001f  OpEnterFrame 1
   0404D  0x0032  OpPushLocal -2
   0404F  0x0019  OpPushImmediate16 12
@@ -10625,7 +10625,7 @@ script_0404B:
   04074  0x0020  OpRestoreFrame
   04075  0x0018  OpReturn
 
-script_04076:
+goal_king_hippity_hop_happy_reaction:  ; 04076
   04076  0x001f  OpEnterFrame 1
   04078  0x0032  OpPushLocal -2
   0407A  0x0019  OpPushImmediate16 13
@@ -10656,7 +10656,7 @@ script_04076:
   0409F  0x0020  OpRestoreFrame
   040A0  0x0018  OpReturn
 
-script_040A1:
+goal_king_hippity_hop_good_reaction:  ; 040A1
   040A1  0x001f  OpEnterFrame 1
   040A3  0x0032  OpPushLocal -2
   040A5  0x0019  OpPushImmediate16 14
@@ -10687,7 +10687,7 @@ script_040A1:
   040CA  0x0020  OpRestoreFrame
   040CB  0x0018  OpReturn
 
-script_040CC:
+goal_king_hippity_hop_bad_reaction:  ; 040CC
   040CC  0x001f  OpEnterFrame 1
   040CE  0x0032  OpPushLocal -2
   040D0  0x0019  OpPushImmediate16 15
@@ -10718,7 +10718,7 @@ script_040CC:
   040F5  0x0020  OpRestoreFrame
   040F6  0x0018  OpReturn
 
-script_040F7:
+goal_captain_oinka_very_happy_reaction:  ; 040F7
   040F7  0x001f  OpEnterFrame 1
   040F9  0x0032  OpPushLocal -2
   040FB  0x0019  OpPushImmediate16 4
@@ -10762,7 +10762,7 @@ script_040F7:
   04135  0x0020  OpRestoreFrame
   04136  0x0018  OpReturn
 
-script_04137:
+goal_captain_oinka_happy_reaction:  ; 04137
   04137  0x001f  OpEnterFrame 1
   04139  0x0032  OpPushLocal -2
   0413B  0x0019  OpPushImmediate16 5
@@ -10793,7 +10793,7 @@ script_04137:
   04160  0x0020  OpRestoreFrame
   04161  0x0018  OpReturn
 
-script_04162:
+goal_captain_oinka_good_reaction:  ; 04162
   04162  0x001f  OpEnterFrame 1
   04164  0x0032  OpPushLocal -2
   04166  0x0019  OpPushImmediate16 6
@@ -10824,7 +10824,7 @@ script_04162:
   0418B  0x0020  OpRestoreFrame
   0418C  0x0018  OpReturn
 
-script_0418D:
+goal_captain_oinka_bad_reaction:  ; 0418D
   0418D  0x001f  OpEnterFrame 1
   0418F  0x0032  OpPushLocal -2
   04191  0x0019  OpPushImmediate16 7
@@ -10868,7 +10868,7 @@ script_0418D:
   041CB  0x0020  OpRestoreFrame
   041CC  0x0018  OpReturn
 
-orphan_041CD:
+scooter_blink_loop:  ; 041CD
   041CD  0x001f  OpEnterFrame 2
 L041CF:
   041CF  0x001b  OpPushLocalRef 2
@@ -10928,7 +10928,7 @@ L0421B:
   0421E  0x0018  OpReturn
   ; end unreachable
 
-orphan_0421F:
+results_scooter_very_happy_reaction:  ; 0421F
   0421F  0x001f  OpEnterFrame 1
   04221  0x0032  OpPushLocal -2
   04223  0x0019  OpPushImmediate16 196
@@ -10967,7 +10967,7 @@ orphan_0421F:
   04256  0x0020  OpRestoreFrame
   04257  0x0018  OpReturn
 
-orphan_04258:
+results_scooter_happy_reaction:  ; 04258
   04258  0x001f  OpEnterFrame 1
   0425A  0x0032  OpPushLocal -2
   0425C  0x0019  OpPushImmediate16 197
@@ -11019,7 +11019,7 @@ orphan_04258:
   042A4  0x0020  OpRestoreFrame
   042A5  0x0018  OpReturn
 
-orphan_042A6:
+results_scooter_good_reaction:  ; 042A6
   042A6  0x001f  OpEnterFrame 1
   042A8  0x0032  OpPushLocal -2
   042AA  0x0019  OpPushImmediate16 198
@@ -11058,7 +11058,7 @@ orphan_042A6:
   042DD  0x0020  OpRestoreFrame
   042DE  0x0018  OpReturn
 
-orphan_042DF:
+results_scooter_bad_reaction:  ; 042DF
   042DF  0x001f  OpEnterFrame 1
   042E1  0x0032  OpPushLocal -2
   042E3  0x0019  OpPushImmediate16 199
@@ -11097,7 +11097,7 @@ orphan_042DF:
   04316  0x0020  OpRestoreFrame
   04317  0x0018  OpReturn
 
-orphan_04318:
+results_scooter_very_bad_reaction:  ; 04318
   04318  0x001f  OpEnterFrame 1
   0431A  0x0032  OpPushLocal -2
   0431C  0x0019  OpPushImmediate16 199
@@ -11136,7 +11136,7 @@ orphan_04318:
   0434F  0x0020  OpRestoreFrame
   04350  0x0018  OpReturn
 
-orphan_04351:
+results_pan_pan_1_very_happy_reaction:  ; 04351
   04351  0x001f  OpEnterFrame 1
   04353  0x0032  OpPushLocal -2
   04355  0x0019  OpPushImmediate16 173
@@ -11227,7 +11227,7 @@ orphan_04351:
   043DC  0x0020  OpRestoreFrame
   043DD  0x0018  OpReturn
 
-orphan_043DE:
+results_pan_pan_1_happy_reaction:  ; 043DE
   043DE  0x001f  OpEnterFrame 1
   043E0  0x0032  OpPushLocal -2
   043E2  0x0019  OpPushImmediate16 174
@@ -11318,7 +11318,7 @@ orphan_043DE:
   04469  0x0020  OpRestoreFrame
   0446A  0x0018  OpReturn
 
-orphan_0446B:
+results_pan_pan_1_good_reaction:  ; 0446B
   0446B  0x001f  OpEnterFrame 1
   0446D  0x0032  OpPushLocal -2
   0446F  0x0019  OpPushImmediate16 175
@@ -11357,7 +11357,7 @@ orphan_0446B:
   044A2  0x0020  OpRestoreFrame
   044A3  0x0018  OpReturn
 
-orphan_044A4:
+results_pan_pan_1_bad_reaction:  ; 044A4
   044A4  0x001f  OpEnterFrame 1
   044A6  0x0032  OpPushLocal -2
   044A8  0x0019  OpPushImmediate16 176
@@ -11409,7 +11409,7 @@ orphan_044A4:
   044F0  0x0020  OpRestoreFrame
   044F1  0x0018  OpReturn
 
-orphan_044F2:
+results_pan_pan_2_very_happy_reaction:  ; 044F2
   044F2  0x001f  OpEnterFrame 1
   044F4  0x0032  OpPushLocal -2
   044F6  0x0019  OpPushImmediate16 173
@@ -11500,7 +11500,7 @@ orphan_044F2:
   0457D  0x0020  OpRestoreFrame
   0457E  0x0018  OpReturn
 
-orphan_0457F:
+results_pan_pan_2_happy_reaction:  ; 0457F
   0457F  0x001f  OpEnterFrame 1
   04581  0x0032  OpPushLocal -2
   04583  0x0019  OpPushImmediate16 174
@@ -11591,7 +11591,7 @@ orphan_0457F:
   0460A  0x0020  OpRestoreFrame
   0460B  0x0018  OpReturn
 
-orphan_0460C:
+results_pan_pan_2_good_reaction:  ; 0460C
   0460C  0x001f  OpEnterFrame 1
   0460E  0x0032  OpPushLocal -2
   04610  0x0019  OpPushImmediate16 175
@@ -11630,7 +11630,7 @@ orphan_0460C:
   04643  0x0020  OpRestoreFrame
   04644  0x0018  OpReturn
 
-orphan_04645:
+results_pan_pan_2_bad_reaction:  ; 04645
   04645  0x001f  OpEnterFrame 1
   04647  0x0032  OpPushLocal -2
   04649  0x0019  OpPushImmediate16 176
@@ -11682,7 +11682,7 @@ orphan_04645:
   04691  0x0020  OpRestoreFrame
   04692  0x0018  OpReturn
 
-orphan_04693:
+results_picwick_very_happy_reaction:  ; 04693
   04693  0x001f  OpEnterFrame 1
   04695  0x0032  OpPushLocal -2
   04697  0x0019  OpPushImmediate16 182
@@ -11747,7 +11747,7 @@ orphan_04693:
   046F4  0x0020  OpRestoreFrame
   046F5  0x0018  OpReturn
 
-orphan_046F6:
+results_picwick_happy_reaction:  ; 046F6
   046F6  0x001f  OpEnterFrame 1
   046F8  0x0032  OpPushLocal -2
   046FA  0x0019  OpPushImmediate16 183
@@ -11786,7 +11786,7 @@ orphan_046F6:
   0472D  0x0020  OpRestoreFrame
   0472E  0x0018  OpReturn
 
-orphan_0472F:
+results_picwick_good_reaction:  ; 0472F
   0472F  0x001f  OpEnterFrame 1
   04731  0x0032  OpPushLocal -2
   04733  0x0019  OpPushImmediate16 184
@@ -11851,7 +11851,7 @@ orphan_0472F:
   04790  0x0020  OpRestoreFrame
   04791  0x0018  OpReturn
 
-orphan_04792:
+results_picwick_bad_reaction:  ; 04792
   04792  0x001f  OpEnterFrame 1
   04794  0x0032  OpPushLocal -2
   04796  0x0019  OpPushImmediate16 185
@@ -11903,7 +11903,7 @@ orphan_04792:
   047DE  0x0020  OpRestoreFrame
   047DF  0x0018  OpReturn
 
-orphan_047E0:
+results_lunk_1_very_happy_reaction:  ; 047E0
   047E0  0x001f  OpEnterFrame 1
   047E2  0x0032  OpPushLocal -2
   047E4  0x0019  OpPushImmediate16 135
@@ -11942,7 +11942,7 @@ orphan_047E0:
   04817  0x0020  OpRestoreFrame
   04818  0x0018  OpReturn
 
-orphan_04819:
+results_lunk_1_happy_reaction:  ; 04819
   04819  0x001f  OpEnterFrame 1
   0481B  0x0032  OpPushLocal -2
   0481D  0x0019  OpPushImmediate16 136
@@ -11981,7 +11981,7 @@ orphan_04819:
   04850  0x0020  OpRestoreFrame
   04851  0x0018  OpReturn
 
-orphan_04852:
+results_lunk_1_good_reaction:  ; 04852
   04852  0x001f  OpEnterFrame 1
   04854  0x0032  OpPushLocal -2
   04856  0x0019  OpPushImmediate16 137
@@ -12020,7 +12020,7 @@ orphan_04852:
   04889  0x0020  OpRestoreFrame
   0488A  0x0018  OpReturn
 
-orphan_0488B:
+results_lunk_1_bad_reaction:  ; 0488B
   0488B  0x001f  OpEnterFrame 1
   0488D  0x0032  OpPushLocal -2
   0488F  0x0019  OpPushImmediate16 138
@@ -12059,7 +12059,7 @@ orphan_0488B:
   048C2  0x0020  OpRestoreFrame
   048C3  0x0018  OpReturn
 
-orphan_048C4:
+results_lunk_2_very_happy_reaction:  ; 048C4
   048C4  0x001f  OpEnterFrame 1
   048C6  0x0032  OpPushLocal -2
   048C8  0x0019  OpPushImmediate16 135
@@ -12098,7 +12098,7 @@ orphan_048C4:
   048FB  0x0020  OpRestoreFrame
   048FC  0x0018  OpReturn
 
-orphan_048FD:
+results_lunk_2_happy_reaction:  ; 048FD
   048FD  0x001f  OpEnterFrame 1
   048FF  0x0032  OpPushLocal -2
   04901  0x0019  OpPushImmediate16 136
@@ -12137,7 +12137,7 @@ orphan_048FD:
   04934  0x0020  OpRestoreFrame
   04935  0x0018  OpReturn
 
-orphan_04936:
+results_lunk_2_good_reaction:  ; 04936
   04936  0x001f  OpEnterFrame 1
   04938  0x0032  OpPushLocal -2
   0493A  0x0019  OpPushImmediate16 137
@@ -12176,7 +12176,7 @@ orphan_04936:
   0496D  0x0020  OpRestoreFrame
   0496E  0x0018  OpReturn
 
-orphan_0496F:
+results_lunk_2_bad_reaction:  ; 0496F
   0496F  0x001f  OpEnterFrame 1
   04971  0x0032  OpPushLocal -2
   04973  0x0019  OpPushImmediate16 138
@@ -12215,7 +12215,7 @@ orphan_0496F:
   049A6  0x0020  OpRestoreFrame
   049A7  0x0018  OpReturn
 
-orphan_049A8:
+results_tippi_1_very_happy_reaction:  ; 049A8
   049A8  0x001f  OpEnterFrame 1
   049AA  0x0032  OpPushLocal -2
   049AC  0x0019  OpPushImmediate16 163
@@ -12280,7 +12280,7 @@ orphan_049A8:
   04A09  0x0020  OpRestoreFrame
   04A0A  0x0018  OpReturn
 
-orphan_04A0B:
+results_tippi_1_happy_reaction:  ; 04A0B
   04A0B  0x001f  OpEnterFrame 1
   04A0D  0x0032  OpPushLocal -2
   04A0F  0x0019  OpPushImmediate16 164
@@ -12332,7 +12332,7 @@ orphan_04A0B:
   04A57  0x0020  OpRestoreFrame
   04A58  0x0018  OpReturn
 
-orphan_04A59:
+results_tippi_1_good_reaction:  ; 04A59
   04A59  0x001f  OpEnterFrame 1
   04A5B  0x0032  OpPushLocal -2
   04A5D  0x0019  OpPushImmediate16 165
@@ -12379,7 +12379,7 @@ orphan_04A59:
   04A9E  0x0020  OpRestoreFrame
   04A9F  0x0018  OpReturn
 
-orphan_04AA0:
+results_tippi_1_bad_reaction:  ; 04AA0
   04AA0  0x001f  OpEnterFrame 1
   04AA2  0x0032  OpPushLocal -2
   04AA4  0x0019  OpPushImmediate16 166
@@ -12431,7 +12431,7 @@ orphan_04AA0:
   04AEC  0x0020  OpRestoreFrame
   04AED  0x0018  OpReturn
 
-orphan_04AEE:
+results_tippi_2_very_happy_reaction:  ; 04AEE
   04AEE  0x001f  OpEnterFrame 1
   04AF0  0x0032  OpPushLocal -2
   04AF2  0x0019  OpPushImmediate16 163
@@ -12496,7 +12496,7 @@ orphan_04AEE:
   04B4F  0x0020  OpRestoreFrame
   04B50  0x0018  OpReturn
 
-orphan_04B51:
+results_tippi_2_happy_reaction:  ; 04B51
   04B51  0x001f  OpEnterFrame 1
   04B53  0x0032  OpPushLocal -2
   04B55  0x0019  OpPushImmediate16 164
@@ -12548,7 +12548,7 @@ orphan_04B51:
   04B9D  0x0020  OpRestoreFrame
   04B9E  0x0018  OpReturn
 
-orphan_04B9F:
+results_tippi_2_good_reaction:  ; 04B9F
   04B9F  0x001f  OpEnterFrame 1
   04BA1  0x0032  OpPushLocal -2
   04BA3  0x0019  OpPushImmediate16 165
@@ -12595,7 +12595,7 @@ orphan_04B9F:
   04BE4  0x0020  OpRestoreFrame
   04BE5  0x0018  OpReturn
 
-orphan_04BE6:
+results_tippi_2_bad_reaction:  ; 04BE6
   04BE6  0x001f  OpEnterFrame 1
   04BE8  0x0032  OpPushLocal -2
   04BEA  0x0019  OpPushImmediate16 166
@@ -12647,7 +12647,7 @@ orphan_04BE6:
   04C32  0x0020  OpRestoreFrame
   04C33  0x0018  OpReturn
 
-orphan_04C34:
+results_sluggy_very_happy_reaction:  ; 04C34
   04C34  0x001f  OpEnterFrame 1
   04C36  0x0032  OpPushLocal -2
   04C38  0x0019  OpPushImmediate16 84
@@ -12712,7 +12712,7 @@ orphan_04C34:
   04C95  0x0020  OpRestoreFrame
   04C96  0x0018  OpReturn
 
-orphan_04C97:
+results_sluggy_happy_reaction:  ; 04C97
   04C97  0x001f  OpEnterFrame 1
   04C99  0x0032  OpPushLocal -2
   04C9B  0x0019  OpPushImmediate16 85
@@ -12725,7 +12725,7 @@ orphan_04C97:
   04CA4  0x0020  OpRestoreFrame
   04CA5  0x0018  OpReturn
 
-orphan_04CA6:
+results_sluggy_good_reaction:  ; 04CA6
   04CA6  0x001f  OpEnterFrame 1
   04CA8  0x0032  OpPushLocal -2
   04CAA  0x0019  OpPushImmediate16 86
@@ -12764,7 +12764,7 @@ orphan_04CA6:
   04CDD  0x0020  OpRestoreFrame
   04CDE  0x0018  OpReturn
 
-orphan_04CDF:
+results_sluggy_bad_reaction:  ; 04CDF
   04CDF  0x001f  OpEnterFrame 1
   04CE1  0x0032  OpPushLocal -2
   04CE3  0x0019  OpPushImmediate16 87
@@ -12803,7 +12803,7 @@ orphan_04CDF:
   04D16  0x0020  OpRestoreFrame
   04D17  0x0018  OpReturn
 
-orphan_04D18:
+results_pappy_very_happy_reaction:  ; 04D18
   04D18  0x001f  OpEnterFrame 1
   04D1A  0x0032  OpPushLocal -2
   04D1C  0x0019  OpPushImmediate16 154
@@ -12842,7 +12842,7 @@ orphan_04D18:
   04D4F  0x0020  OpRestoreFrame
   04D50  0x0018  OpReturn
 
-orphan_04D51:
+results_pappy_happy_reaction:  ; 04D51
   04D51  0x001f  OpEnterFrame 1
   04D53  0x0032  OpPushLocal -2
   04D55  0x0019  OpPushImmediate16 155
@@ -12881,7 +12881,7 @@ orphan_04D51:
   04D88  0x0020  OpRestoreFrame
   04D89  0x0018  OpReturn
 
-orphan_04D8A:
+results_pappy_good_reaction:  ; 04D8A
   04D8A  0x001f  OpEnterFrame 1
   04D8C  0x0032  OpPushLocal -2
   04D8E  0x0019  OpPushImmediate16 156
@@ -12920,7 +12920,7 @@ orphan_04D8A:
   04DC1  0x0020  OpRestoreFrame
   04DC2  0x0018  OpReturn
 
-orphan_04DC3:
+results_pappy_bad_reaction:  ; 04DC3
   04DC3  0x001f  OpEnterFrame 1
   04DC5  0x0032  OpPushLocal -2
   04DC7  0x0019  OpPushImmediate16 157
@@ -12957,7 +12957,7 @@ orphan_04DC3:
   04DF6  0x0020  OpRestoreFrame
   04DF7  0x0018  OpReturn
 
-orphan_04DF8:
+results_pepe_pappy_papoo_very_happy_reaction:  ; 04DF8
   04DF8  0x001f  OpEnterFrame 4
   04DFA  0x001b  OpPushLocalRef 2
   04DFC  0x0032  OpPushLocal -3
@@ -13055,7 +13055,7 @@ orphan_04DF8:
   04E91  0x0020  OpRestoreFrame
   04E92  0x0018  OpReturn
 
-orphan_04E93:
+results_pepe_pappy_papoo_happy_reaction:  ; 04E93
   04E93  0x001f  OpEnterFrame 4
   04E95  0x001b  OpPushLocalRef 2
   04E97  0x0032  OpPushLocal -3
@@ -13153,7 +13153,7 @@ orphan_04E93:
   04F2C  0x0020  OpRestoreFrame
   04F2D  0x0018  OpReturn
 
-orphan_04F2E:
+results_pepe_pappy_papoo_good_reaction:  ; 04F2E
   04F2E  0x001f  OpEnterFrame 4
   04F30  0x001b  OpPushLocalRef 2
   04F32  0x0032  OpPushLocal -3
@@ -13251,7 +13251,7 @@ orphan_04F2E:
   04FC7  0x0020  OpRestoreFrame
   04FC8  0x0018  OpReturn
 
-orphan_04FC9:
+results_pepe_pappy_papoo_bad_reaction:  ; 04FC9
   04FC9  0x001f  OpEnterFrame 4
   04FCB  0x001b  OpPushLocalRef 2
   04FCD  0x0032  OpPushLocal -3
@@ -13343,7 +13343,7 @@ orphan_04FC9:
   05056  0x0020  OpRestoreFrame
   05057  0x0018  OpReturn
 
-orphan_05058:
+results_gumbah_goo_very_happy_reaction:  ; 05058
   05058  0x001f  OpEnterFrame 1
   0505A  0x0032  OpPushLocal -2
   0505C  0x0019  OpPushImmediate16 93
@@ -13421,7 +13421,7 @@ orphan_05058:
   050CE  0x0020  OpRestoreFrame
   050CF  0x0018  OpReturn
 
-orphan_050D0:
+results_gumbah_goo_happy_reaction:  ; 050D0
   050D0  0x001f  OpEnterFrame 1
   050D2  0x0032  OpPushLocal -2
   050D4  0x0019  OpPushImmediate16 94
@@ -13473,7 +13473,7 @@ orphan_050D0:
   0511C  0x0020  OpRestoreFrame
   0511D  0x0018  OpReturn
 
-orphan_0511E:
+results_gumbah_goo_good_reaction:  ; 0511E
   0511E  0x001f  OpEnterFrame 1
   05120  0x0032  OpPushLocal -2
   05122  0x0019  OpPushImmediate16 95
@@ -13512,7 +13512,7 @@ orphan_0511E:
   05155  0x0020  OpRestoreFrame
   05156  0x0018  OpReturn
 
-orphan_05157:
+results_gumbah_goo_bad_reaction:  ; 05157
   05157  0x001f  OpEnterFrame 1
   05159  0x0032  OpPushLocal -2
   0515B  0x0019  OpPushImmediate16 96
@@ -13564,7 +13564,7 @@ orphan_05157:
   051A3  0x0020  OpRestoreFrame
   051A4  0x0018  OpReturn
 
-orphan_051A5:
+results_king_hippity_hop_very_happy_reaction:  ; 051A5
   051A5  0x001f  OpEnterFrame 1
   051A7  0x0032  OpPushLocal -2
   051A9  0x0019  OpPushImmediate16 12
@@ -13603,7 +13603,7 @@ orphan_051A5:
   051DC  0x0020  OpRestoreFrame
   051DD  0x0018  OpReturn
 
-orphan_051DE:
+results_king_hippity_hop_happy_reaction:  ; 051DE
   051DE  0x001f  OpEnterFrame 1
   051E0  0x0032  OpPushLocal -2
   051E2  0x0019  OpPushImmediate16 13
@@ -13642,7 +13642,7 @@ orphan_051DE:
   05215  0x0020  OpRestoreFrame
   05216  0x0018  OpReturn
 
-orphan_05217:
+results_king_hippity_hop_good_reaction:  ; 05217
   05217  0x001f  OpEnterFrame 1
   05219  0x0032  OpPushLocal -2
   0521B  0x0019  OpPushImmediate16 14
@@ -13681,7 +13681,7 @@ orphan_05217:
   0524E  0x0020  OpRestoreFrame
   0524F  0x0018  OpReturn
 
-orphan_05250:
+results_king_hippity_hop_bad_reaction:  ; 05250
   05250  0x001f  OpEnterFrame 1
   05252  0x0032  OpPushLocal -2
   05254  0x0019  OpPushImmediate16 15
@@ -13720,7 +13720,7 @@ orphan_05250:
   05287  0x0020  OpRestoreFrame
   05288  0x0018  OpReturn
 
-orphan_05289:
+results_captain_oinka_very_happy_reaction:  ; 05289
   05289  0x001f  OpEnterFrame 1
   0528B  0x0032  OpPushLocal -2
   0528D  0x0019  OpPushImmediate16 4
@@ -13772,7 +13772,7 @@ orphan_05289:
   052D5  0x0020  OpRestoreFrame
   052D6  0x0018  OpReturn
 
-orphan_052D7:
+results_captain_oinka_happy_reaction:  ; 052D7
   052D7  0x001f  OpEnterFrame 1
   052D9  0x0032  OpPushLocal -2
   052DB  0x0019  OpPushImmediate16 5
@@ -13811,7 +13811,7 @@ orphan_052D7:
   0530E  0x0020  OpRestoreFrame
   0530F  0x0018  OpReturn
 
-orphan_05310:
+results_captain_oinka_good_reaction:  ; 05310
   05310  0x001f  OpEnterFrame 1
   05312  0x0032  OpPushLocal -2
   05314  0x0019  OpPushImmediate16 6
@@ -13850,7 +13850,7 @@ orphan_05310:
   05347  0x0020  OpRestoreFrame
   05348  0x0018  OpReturn
 
-orphan_05349:
+results_captain_oinka_bad_reaction:  ; 05349
   05349  0x001f  OpEnterFrame 1
   0534B  0x0032  OpPushLocal -2
   0534D  0x0019  OpPushImmediate16 7
@@ -16060,7 +16060,7 @@ L06149:
   06149  0x0020  OpRestoreFrame
   0614A  0x0018  OpReturn
 
-orphan_0614B:
+unused_blizzard_monster_events:  ; 0614B
   0614B  0x001f  OpEnterFrame 4
   0614D  0x001b  OpPushLocalRef 3
   0614F  0x0019  OpPushImmediate16 0
@@ -16285,7 +16285,7 @@ L0629E:
   062A5  0x0020  OpRestoreFrame
   062A6  0x0018  OpReturn
 
-script_062A7:
+blizzard_monster_70_events:  ; 062A7
   062A7  0x001f  OpEnterFrame 4
   062A9  0x001b  OpPushLocalRef 3
   062AB  0x0019  OpPushImmediate16 0
@@ -16509,7 +16509,7 @@ L063F9:
   06400  0x0020  OpRestoreFrame
   06401  0x0018  OpReturn
 
-script_06402:
+blizzard_monster_71_events:  ; 06402
   06402  0x001f  OpEnterFrame 4
   06404  0x001b  OpPushLocalRef 3
   06406  0x0019  OpPushImmediate16 0
@@ -16732,7 +16732,7 @@ L06553:
   0655A  0x0020  OpRestoreFrame
   0655B  0x0018  OpReturn
 
-script_0655C:
+blizzard_monster_72_events:  ; 0655C
   0655C  0x001f  OpEnterFrame 4
   0655E  0x001b  OpPushLocalRef 3
   06560  0x0019  OpPushImmediate16 0
@@ -17129,7 +17129,7 @@ entry_9:
   06791  0x0020  OpRestoreFrame
   06792  0x0018  OpReturn
 
-script_06793:
+frog_teleporter_85_events:  ; 06793
   06793  0x001f  OpEnterFrame 4
   06795  0x001b  OpPushLocalRef 2
   06797  0x0019  OpPushImmediate16 88
@@ -17340,7 +17340,7 @@ L068D7:
   068DE  0x0020  OpRestoreFrame
   068DF  0x0018  OpReturn
 
-script_068E0:
+frog_teleporter_88_events:  ; 068E0
   068E0  0x001f  OpEnterFrame 4
   068E2  0x001b  OpPushLocalRef 2
   068E4  0x0019  OpPushImmediate16 85
@@ -17551,7 +17551,7 @@ L06A24:
   06A2B  0x0020  OpRestoreFrame
   06A2C  0x0018  OpReturn
 
-script_06A2D:
+frog_teleporter_91_events:  ; 06A2D
   06A2D  0x001f  OpEnterFrame 4
   06A2F  0x001b  OpPushLocalRef 2
   06A31  0x0019  OpPushImmediate16 94
@@ -17761,7 +17761,7 @@ L06B70:
   06B77  0x0020  OpRestoreFrame
   06B78  0x0018  OpReturn
 
-script_06B79:
+frog_teleporter_94_events:  ; 06B79
   06B79  0x001f  OpEnterFrame 4
   06B7B  0x001b  OpPushLocalRef 2
   06B7D  0x0019  OpPushImmediate16 91
@@ -17972,7 +17972,7 @@ L06CBD:
   06CC4  0x0020  OpRestoreFrame
   06CC5  0x0018  OpReturn
 
-script_06CC6:
+frog_teleporter_97_events:  ; 06CC6
   06CC6  0x001f  OpEnterFrame 4
   06CC8  0x001b  OpPushLocalRef 2
   06CCA  0x0019  OpPushImmediate16 120
@@ -18183,7 +18183,7 @@ L06E0A:
   06E11  0x0020  OpRestoreFrame
   06E12  0x0018  OpReturn
 
-script_06E13:
+frog_teleporter_120_events:  ; 06E13
   06E13  0x001f  OpEnterFrame 4
   06E15  0x001b  OpPushLocalRef 2
   06E17  0x0019  OpPushImmediate16 97
@@ -18394,7 +18394,7 @@ L06F57:
   06F5E  0x0020  OpRestoreFrame
   06F5F  0x0018  OpReturn
 
-script_06F60:
+cloud_events:  ; 06F60
   06F60  0x001f  OpEnterFrame 3
   06F62  0x001b  OpPushLocalRef 2
   06F64  0x0032  OpPushLocal -3
@@ -18656,7 +18656,7 @@ entry_11:
   070F4  0x0020  OpRestoreFrame
   070F5  0x0018  OpReturn
 
-script_070F6:
+snake_events:  ; 070F6
   070F6  0x001f  OpEnterFrame 7
   070F8  0x001b  OpPushLocalRef 6
   070FA  0x0019  OpPushImmediate16 0
@@ -22389,7 +22389,7 @@ L08090:
   0872B  0x001c  OpPop
   0872C  0x0020  OpRestoreFrame
   0872D  0x0018  OpReturn
-L0872E:
+L0872E:  ; find_leading_human
   0872E  0x001f  OpEnterFrame 4
   08730  0x001b  OpPushLocalRef 3
   08732  0x0019  OpPushImmediate16 14
@@ -22457,7 +22457,7 @@ L0878B:
 L08792:
   08792  0x0020  OpRestoreFrame
   08793  0x0018  OpReturn
-L08794:
+L08794:  ; finish_cpu_aim
   08794  0x001f  OpEnterFrame 4
   08796  0x0032  OpPushLocal -2
   08798  0x0019  OpPushImmediate16 0
@@ -22525,7 +22525,7 @@ L087F3:
   087FC  0x001c  OpPop
   087FD  0x0020  OpRestoreFrame
   087FE  0x0018  OpReturn
-L087FF:
+L087FF:  ; aim_point_actor_usable
   087FF  0x001f  OpEnterFrame 3
   08801  0x0032  OpPushLocal -2
   08803  0x0019  OpPushImmediate16 0
@@ -22583,7 +22583,7 @@ L0884C:
   0884F  0x001c  OpPop
   08850  0x0020  OpRestoreFrame
   08851  0x0018  OpReturn
-L08852:
+L08852:  ; target_kind_score
   08852  0x001f  OpEnterFrame 3
   08854  0x0032  OpPushLocal -2
   08856  0x0019  OpPushImmediate16 0
@@ -22719,7 +22719,7 @@ L08916:
   08919  0x001c  OpPop
   0891A  0x0020  OpRestoreFrame
   0891B  0x0018  OpReturn
-L0891C:
+L0891C:  ; preferred_distance_score
   0891C  0x001f  OpEnterFrame 3
   0891E  0x0031  OpPushGlobal 4108
   08920  0x0019  OpPushImmediate16 0
@@ -22769,7 +22769,7 @@ L08960:
   08963  0x001c  OpPop
   08964  0x0020  OpRestoreFrame
   08965  0x0018  OpReturn
-L08966:
+L08966:  ; pick_best_aim_point
   08966  0x001f  OpEnterFrame 12
   08968  0x001b  OpPushLocalRef 4
   0896A  0x0019  OpPushImmediate16 1
@@ -22930,7 +22930,7 @@ L08A58:
   08A5B  0x001c  OpPop
   08A5C  0x0020  OpRestoreFrame
   08A5D  0x0018  OpReturn
-L08A5E:
+L08A5E:  ; pick_farthest_aim_point
   08A5E  0x001f  OpEnterFrame 11
   08A60  0x001b  OpPushLocalRef 4
   08A62  0x0019  OpPushImmediate16 1
@@ -23058,7 +23058,7 @@ L08B1A:
   08B1E  0x0020  OpRestoreFrame
   08B1F  0x0018  OpReturn
 
-orphan_08B20:
+pick_nearest_aim_point:  ; 08B20
   08B20  0x001f  OpEnterFrame 10
   08B22  0x001b  OpPushLocalRef 4
   08B24  0x0019  OpPushImmediate16 1
@@ -23182,7 +23182,7 @@ L08BD7:
   08BDA  0x001c  OpPop
   08BDB  0x0020  OpRestoreFrame
   08BDC  0x0018  OpReturn
-L08BDD:
+L08BDD:  ; pick_aim_point_nearest_target
   08BDD  0x001f  OpEnterFrame 10
   08BDF  0x001b  OpPushLocalRef 4
   08BE1  0x0019  OpPushImmediate16 1
@@ -23315,7 +23315,7 @@ L08CA3:
   08CA6  0x001c  OpPop
   08CA7  0x0020  OpRestoreFrame
   08CA8  0x0018  OpReturn
-L08CA9:
+L08CA9:  ; try_direct_shot
   08CA9  0x001f  OpEnterFrame 4
   08CAB  0x001b  OpPushLocalRef 3
   08CAD  0x0019  OpPushImmediate16 18
@@ -23401,7 +23401,7 @@ L08D29:
   08D2C  0x001c  OpPop
   08D2D  0x0020  OpRestoreFrame
   08D2E  0x0018  OpReturn
-L08D2F:
+L08D2F:  ; can_reach_aim_point
   08D2F  0x001f  OpEnterFrame 6
   08D31  0x001b  OpPushLocalRef 5
   08D33  0x0019  OpPushImmediate16 1
@@ -23533,7 +23533,7 @@ L08DF9:
   08DFC  0x001c  OpPop
   08DFD  0x0020  OpRestoreFrame
   08DFE  0x0018  OpReturn
-L08DFF:
+L08DFF:  ; tune_shot_to_aim
   08DFF  0x001f  OpEnterFrame 5
   08E01  0x0019  OpPushImmediate16 4097
   08E03  0x0019  OpPushImmediate16 9
@@ -23628,7 +23628,7 @@ L08E90:
   08E93  0x001c  OpPop
   08E94  0x0020  OpRestoreFrame
   08E95  0x0018  OpReturn
-L08E96:
+L08E96:  ; refine_shot_speed
   08E96  0x001f  OpEnterFrame 11
   08E98  0x001b  OpPushLocalRef 10
   08E9A  0x0031  OpPushGlobal 4101
@@ -23874,7 +23874,7 @@ L09015:
   09018  0x001c  OpPop
   09019  0x0020  OpRestoreFrame
   0901A  0x0018  OpReturn
-L0901B:
+L0901B:  ; refine_shot_speed_quick
   0901B  0x001f  OpEnterFrame 11
   0901D  0x001b  OpPushLocalRef 10
   0901F  0x0031  OpPushGlobal 4101
@@ -24065,7 +24065,7 @@ L09142:
   09145  0x001c  OpPop
   09146  0x0020  OpRestoreFrame
   09147  0x0018  OpReturn
-L09148:
+L09148:  ; turn_aim_toward_landing
   09148  0x001f  OpEnterFrame 2
   0914A  0x001b  OpPushLocalRef 2
   0914C  0x0019  OpPushImmediate16 0
@@ -24091,7 +24091,7 @@ L09148:
 L0916E:
   0916E  0x0020  OpRestoreFrame
   0916F  0x0018  OpReturn
-L09170:
+L09170:  ; lower_angle_for_distance
   09170  0x001f  OpEnterFrame 7
   09172  0x001b  OpPushLocalRef 3
   09174  0x0019  OpPushImmediate16 18
@@ -24216,7 +24216,7 @@ L0922B:
   0922E  0x001c  OpPop
   0922F  0x0020  OpRestoreFrame
   09230  0x0018  OpReturn
-L09231:
+L09231:  ; lower_angle_to_fit
   09231  0x001f  OpEnterFrame 5
   09233  0x0019  OpPushImmediate16 4097
   09235  0x0019  OpPushImmediate16 9
@@ -24308,7 +24308,7 @@ L0926F:
   092BE  0x001c  OpPop
   092BF  0x0020  OpRestoreFrame
   092C0  0x0018  OpReturn
-L092C1:
+L092C1:  ; lower_angle_until_short
   092C1  0x001f  OpEnterFrame 6
   092C3  0x001b  OpPushLocalRef 4
   092C5  0x0019  OpPushImmediate16 1
@@ -24385,7 +24385,7 @@ L0932B:
   09334  0x001c  OpPop
   09335  0x0020  OpRestoreFrame
   09336  0x0018  OpReturn
-L09337:
+L09337:  ; lower_angle_while_improving
   09337  0x001f  OpEnterFrame 5
   09339  0x0019  OpPushImmediate16 4097
   0933B  0x0019  OpPushImmediate16 9

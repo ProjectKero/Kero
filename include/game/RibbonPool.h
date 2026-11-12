@@ -2,8 +2,8 @@
 #define GAME_RIBBONPOOL_H
 
 #include <dolphin/types.h>
-#include "game/ParticleHeader.h"
 #include "game/Actor.h"
+#include "game/ParticleHeader.h"
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/mtx.h>
 
@@ -34,18 +34,7 @@ typedef struct RibbonParticle {
 #define RIBBON_POOL_BUILT 5
 
 typedef struct RibbonPool {
-    union {
-        ParticleHeader header;
-        struct {
-            Actor *bounds; /* 0x00: the actor that owns it; its extents grow to hold every live ribbon */
-            u8 pad04[6];
-            u16 vertexArray;       /* 0x0A: which g_ringUvRows row the draw takes its texture coordinates from */
-            s16 state;             /* 0x0C: RIBBON_POOL_BUILT once built */
-            s16 count;             /* 0x0E */
-            void *pad10[2];        /* 0x10: the task's tick and hook */
-            u16 flags;             /* 0x18: 0x4 paused, 0x20 draws in the node's space, 0x60 fixed position */
-        };
-    };
+    ParticleHeader header; /* 0x00: kind is RIBBON_POOL_BUILT once built */
     u8 pad1C[0x34 - 0x1C];
     s32 emitRate;          /* 0x34: ribbons per second */
     s32 liveCount;         /* 0x38: how many the last step kept alive */

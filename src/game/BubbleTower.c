@@ -23,7 +23,7 @@
 #include "game/BubbleTower.h"
 #include "game/PlainMtx44.h"
 #include "game/Bomb.h"
-#include "game/BillboardNumberActor.h"
+#include "game/BonusBubble.h"
 #include "game/SoundPlayback.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/DispatchActorHit.h"
@@ -108,9 +108,9 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
             InitCtxSubtypeAndAllocExtraData(bubble, ACTOR_CODE_BONUS_BUBBLE);
             InitBonusBubble(bubble);
             bubble->subtype = ACTOR_CODE_TOWER_BONUS_BUBBLE;
-            bubble->drawKindByte = 0xA;
+            bubble->drawKindByte = DRAW_KIND_BILLBOARD;
             bubble->flags &= ~ACTOR_FLAG_SOLID;
-            ((BonusBubbleExtraData *) bubble->extraData)->mode |= BONUS_BUBBLE_MODE_STILL | BONUS_BUBBLE_MODE_UNUSED_4 | BONUS_BUBBLE_MODE_UNUSED_1;
+            ((BonusBubbleExtraData *) bubble->extraData)->mode |= BONUS_BUBBLE_MODE_STILL | BONUS_BUBBLE_MODE_WORLD_ORIENTED | BONUS_BUBBLE_MODE_SMALL_ABOVE;
         }
     }
     extra->state = BUBBLE_TOWER_STATE_RESET;

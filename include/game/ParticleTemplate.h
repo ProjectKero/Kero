@@ -48,18 +48,4 @@ typedef struct PackedParticleTemplate {
     s32 vertexArray;    /* 0x48 */
 } PackedParticleTemplate;
 
-/* An object whose event script drives up to four tasks. */
-#ifdef KERO_PORT_64BIT
-/* Really an Actor (its particleTasks); this view's padding is the 32-bit layout's. */
-#include <stddef.h>
-#include "game/Actor.h"
-#define TASK_OWNER_TASKS_OFFSET offsetof(Actor, particleTasks)
-#else
-#define TASK_OWNER_TASKS_OFFSET 0x68
-#endif
-typedef struct TaskOwner {
-    u8 pad00[TASK_OWNER_TASKS_OFFSET];
-    ParticleEmitter *tasks[4]; /* +0x68 */
-} TaskOwner;
-
 #endif

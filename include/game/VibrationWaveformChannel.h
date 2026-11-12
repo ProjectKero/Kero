@@ -14,12 +14,17 @@ typedef struct VibrationWaveformChannel {
     u8 direction;                 /* +0x02 - 0 = ramp up, 1 = ramp down */
     u8 output;                    /* +0x03 - quantized from value */
     f32 level;                    /* +0x04 - channel's own level, decremented by dt */
-    u8 pad08[8];                  /* +0x08 */
+    f32 pulseLevels[2];           /* +0x08 - RumbleWaveformPulse: the level it restarts from, per direction */
     f32 value;                    /* +0x10 - the ramped value */
     f32 rateUp;                   /* +0x14 - ramp-up rate */
     f32 rateDown;                 /* +0x18 - ramp-down rate */
-    f32 bound;                    /* +0x1C - zero short-circuit bound */
-    f32 max;                      /* +0x20 - ramp-up target */
+    union {
+        struct {
+            f32 bound;            /* +0x1C - zero short-circuit bound */
+            f32 max;              /* +0x20 - ramp-up target */
+        };
+        f32 pulseStrengths[2];    /* +0x1C - RumbleWaveformPulse: the strength per direction */
+    };
 } VibrationWaveformChannel;
 
 /* The pad rumble table (g_padRumbleChannels): one channel per pad. */

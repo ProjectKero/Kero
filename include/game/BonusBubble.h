@@ -6,10 +6,11 @@
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/BillboardNumber.h"
+#include "game/BonusBubbleExtraData.h"
 
 void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha);
 
-void DrawBillboardNumber(BillboardNumber *number);
+void DrawBillboardNumber(BonusBubbleExtraData *bubble);
 
 void DrawBillboardNodePrimitive(Actor *node, void *item);
 
@@ -30,7 +31,7 @@ void UpdateRotatingTexMatrix(void);
 
 void TickBonusBubble(Scene *scene, Actor *actor);
 
-/* Whether the bubble is still waiting to be popped (state 0). */
+/* Whether the bubble is still waiting to be popped (BONUS_BUBBLE_WAITING). */
 BOOL IsBonusBubbleUnpopped(Actor *actor);
 
 /* Sets what the bubble awards when popped (BonusBubbleExtraData.points). */
@@ -41,7 +42,7 @@ void ResetBonusBubble(Actor *actor);
 
 /* The set-up InitCtxSubtypeAndAllocExtraData does after allocating the
  * extra data of codes 0x1F and 0x42: a random phase, the node's position
- * and scale to remember, draw kind 9, and the callback ApplySharedTexMtxTexGen. */
+ * and scale to remember, DRAW_KIND_BONUS_BUBBLE, and the callback ApplySharedTexMtxTexGen. */
 void InitBonusBubble(Actor *node);
 
 /* The vertex positions of a row of glyph quads; quad n of a row uses the

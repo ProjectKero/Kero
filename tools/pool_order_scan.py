@@ -3,8 +3,8 @@
 For every unit with both a retail object (build/GKREB2/obj) and a built
 object (build/GKREB2/src), compares the .sdata2 words. A pool holding the
 same literals in a different order means one block's constants are created
-out of order, which shifts every later pool relocation in the unit (see the
-kero-register-tiebreak skill, "Anonymous pool order is creation order").
+out of order, which shifts every later pool relocation in the unit (anonymous
+pool order is creation order).
 Differences confined to the last word (alignment padding) are skipped.
 
 Usage: python tools/pool_order_scan.py [--reordered-only]

@@ -68,7 +68,7 @@ void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeReco
  * @note Address: 0x80057EF0
  * @note Size: 0x228
  *
- * Draws one child of a blended render-slot node (BuildAndFlushActorChildren)
+ * Draws one part of a Blizzard Monster (BuildAndFlushActorChildren)
  * whose box crosses a clip plane: each primitive of `from`, blended toward
  * the matching primitive of `to` by `anim->weight` into
  * `anim->vertexBuffer`, unless its own box is culled (`corners` is

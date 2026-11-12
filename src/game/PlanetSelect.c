@@ -527,7 +527,7 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
  * @note Address: 0x80083E94
  * @note Size: 0x3CC
  *
- * Draws this screen's 3D scene through scene view 1, DrawWorldHubScene's
+ * Draws this screen's 3D scene through SCENE_SLOT_PLANET, DrawWorldHubScene's
  * twin (the two screens share their planet carousel): the selected planet
  * and the one being moved to are grown by their highlight, the background
  * model (render slot 10) is drawn without fog and the centre model (slot 2)
@@ -544,7 +544,7 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
     AlignedMtx44 rot;
     AlignedMtx44 tilt;
 
-    view = ActivateSceneView(scene, 1);
+    view = ActivateSceneView(scene, SCENE_SLOT_PLANET);
 
     i = state->selectedIndex;
     planet = g_actorTable[PLANET_SELECT_FIRST_ACTOR + i];

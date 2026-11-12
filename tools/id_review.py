@@ -19,7 +19,7 @@ frames, and an `ATTRACTCOURSE` line when each demo course loads. This tool
 
 Usage:
     python tools/id_review.py TAG [--out DIR] [--min-pixels N]
-TAG is the dolphin_run tag (build_nm/dolphin/TAG/{Dump/Frames,Logs}).
+TAG is the dolphin_run tag (build/dolphin/TAG/{Dump/Frames,Logs}).
 """
 import argparse
 import html
@@ -198,7 +198,7 @@ def main():
     ap.add_argument('--min-pixels', type=int, default=400)
     a = ap.parse_args()
 
-    base = os.path.join(ROOT, 'build_nm', 'dolphin', a.tag)
+    base = os.path.join(ROOT, 'build', 'dolphin', a.tag)
     frames_dir = os.path.join(base, 'Dump', 'Frames')
     snaps, courses = parse_log(os.path.join(base, 'Logs', 'dolphin.log'))
     if not snaps:
