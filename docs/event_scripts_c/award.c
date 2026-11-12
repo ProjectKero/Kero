@@ -1589,7 +1589,7 @@ results_captain_oinka_bad_reaction(arg0, arg1) {  // 026FD
     return;
 }
 
-orphan_0274B(arg0) {
+wait_for_message_and_confirm(arg0) {  // 0274B
     var local_2;
     while (!IsScreenMessageFinished()) {
         Wait(1);

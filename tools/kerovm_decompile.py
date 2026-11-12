@@ -1564,6 +1564,12 @@ def rule_name(text):
     m = re.search(r'\bPlayMode\(\);\n(?:.*\n){0,2}?\s*(?:if \(arg0 < 15\) \{\n\s*)?SetGimmickSeenBits\((\d+), 1 << arg0\);', text)
     if m and int(m.group(1)) < len(GIMMICK_SEEN):
         return 'mark_%s_seen' % GIMMICK_SEEN[int(m.group(1))]
+    if ('while (!IsScreenMessageFinished())' in text and 'GetMappedPressedButtonValue()' in text
+            and 'return 0;' in text and text.count('\n') < 26):
+        return 'wait_for_message_and_confirm'       # 1 on A, 0 when arg0 frames pass
+    m = re.match(r'\s*orphan_\w+\(arg0, arg1\) \{\n(?:\s*var .*\n)?(?:.*\n){0,2}?\s*Pause(\w+)\(arg0\);\n', text)
+    if m and 'Resume%s(arg0);' % m.group(1) in text:
+        return 'unused_%s_events' % snake_case(m.group(1))
     m = re.fullmatch(r'\s*\w+\([^)]*\) \{\n\s*(\w+)\((.*)\);\n\s*return;\n\}\s*', text)
     if m and m.group(1) == 'StartSceneViewDuel':
         return DUEL_VIEW_WRAPPERS.get(m.group(2))

@@ -3518,7 +3518,7 @@ event_1(arg0, arg1) {
     end;
 }
 
-orphan_0614B(arg0, arg1) {
+unused_blizzard_monster_events(arg0, arg1) {  // 0614B
     var local_2, local_3;
     local_3 = GetActivePlayer();
     PauseBlizzardMonster(arg0);

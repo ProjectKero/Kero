@@ -3567,7 +3567,7 @@ event_7(arg0, arg1) {
     end;
 }
 
-orphan_0621C(arg0, arg1) {
+unused_frog_teleporter_events(arg0, arg1) {  // 0621C
     var local_3;
     PauseFrogTeleporter(arg0);
     switch (arg1) {
