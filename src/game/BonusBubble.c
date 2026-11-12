@@ -577,17 +577,17 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
  * @note Address: 0x800619FC
  * @note Size: 0x3B0
  *
- * Draw callback of a billboard number node's queued primitive (queued by
+ * Draw callback of a bonus bubble's queued primitive (queued by
  * DrawBillboardNode): sets the channel matrix to face the camera (or, with
- * BILLBOARD_NUMBER_WORLD_ORIENTED, to the node's own transform), then draws
- * the number by its mode. With no mode bit it is DrawBillboardNumber. With
- * BILLBOARD_NUMBER_FADED it is the value faded by `*number->alpha`, drawn at
- * the node (after a second camera-facing matrix when WORLD_ORIENTED is also
- * set). With BILLBOARD_NUMBER_SMALL_ABOVE it is the value in the small rows,
- * fully opaque, a quarter of the node's height above it. Afterwards the
- * node's own matrix is put back if it was WORLD_ORIENTED, and unless
- * `number->hidden` is set the node's shape primitive is drawn with culling
- * set to the back faces.
+ * BONUS_BUBBLE_MODE_WORLD_ORIENTED, to the node's own transform), then draws
+ * the bubble's points by its mode. With no number mode it is
+ * DrawBillboardNumber. With BONUS_BUBBLE_MODE_FADED it is the value faded by
+ * `*ghostFade`, drawn at the node (after a second camera-facing matrix when
+ * WORLD_ORIENTED is also set). With BONUS_BUBBLE_MODE_SMALL_ABOVE it is the
+ * value in the small rows, fully opaque, a quarter of the node's height above
+ * it. Afterwards the node's own matrix is put back if it was WORLD_ORIENTED,
+ * and while the bubble is still waiting its shape primitive is drawn with
+ * culling set to the back faces.
  */
 void DrawBillboardNodePrimitive(Actor *node, void *item) {
     AlignedMtx44 mtx3;
@@ -595,11 +595,11 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
     AlignedMtx44 camMtx;
     AlignedMtx44 mtx;
     BillboardMtx mtx2;
-    BillboardNumber *number = node->extraData;
+    BonusBubbleExtraData *bubble = node->extraData;
     s32 mode;
 
     GetChannelMtx(1, camMtx.m);
-    if (number->flags >> 1 & 4) {
+    if (bubble->mode & BONUS_BUBBLE_MODE_WORLD_ORIENTED) {
         BuildNodeLocalToWorldMtx(worldMtx.m, node);
         mtx = worldMtx;
     } else {
@@ -615,11 +615,11 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
     }
     SetChannelMtxMirrored(RS_MTX_MODEL, mtx.m, node->flags & ACTOR_FLAG_SCALED);
 
-    mode = number->flags >> 1 & 0x7F; /* the BILLBOARD_NUMBER_ flags past GLYPH, shifted down: 1 SMALL_ABOVE, 2 FADED, 4 WORLD_ORIENTED */
+    mode = bubble->mode;
     if (mode == 0) {
-        DrawBillboardNumber(number);
-    } else if (mode & 2) {
-        if (mode & 4) {
+        DrawBillboardNumber(bubble);
+    } else if (mode & BONUS_BUBBLE_MODE_FADED) {
+        if (mode & BONUS_BUBBLE_MODE_WORLD_ORIENTED) {
             mtx2 = *(BillboardMtx *) &camMtx;
             mtx2.m[3][2] = mtx2.m[3][1] = mtx2.m[3][0] = 0.0f;
             TransposeMtx44InPlace(mtx2.m);
@@ -631,8 +631,8 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
             mtx2.m[3][2] = node->pos.z;
             SetChannelMtxMirrored(RS_MTX_MODEL, mtx2.m, node->flags & ACTOR_FLAG_SCALED);
         }
-        DrawBillboardNumberFaded(number->value, FALSE, *number->alpha);
-    } else if (mode & 1) {
+        DrawBillboardNumberFaded(bubble->points, FALSE, *bubble->ghostFade);
+    } else if (mode & BONUS_BUBBLE_MODE_SMALL_ABOVE) {
         mtx3 = camMtx;
         mtx3.m[3][2] = mtx3.m[3][1] = mtx3.m[3][0] = 0.0f;
         TransposeMtx44InPlace(mtx3.m);
@@ -643,15 +643,15 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
         mtx3.m[3][1] = 0.25f * node->scale.y + node->pos.y;
         mtx3.m[3][2] = node->pos.z;
         SetChannelMtxMirrored(RS_MTX_MODEL, mtx3.m, node->flags & ACTOR_FLAG_SCALED);
-        DrawBillboardNumberFaded(number->value, TRUE, 1.0f);
+        DrawBillboardNumberFaded(bubble->points, TRUE, 1.0f);
     }
 
-    if (number->flags >> 1 & 4) {
+    if (bubble->mode & BONUS_BUBBLE_MODE_WORLD_ORIENTED) {
         BuildNodeLocalToWorldMtx(worldMtx.m, node);
         mtx = worldMtx;
     }
     SetChannelMtxMirrored(RS_MTX_MODEL, mtx.m, node->flags & ACTOR_FLAG_SCALED);
-    if (number->hidden == 0) {
+    if (bubble->state == BONUS_BUBBLE_WAITING) {
         SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
         DrawShapePrimitiveSeparateUvs(node, item);
     }
@@ -661,21 +661,20 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
  * @note Address: 0x80061338
  * @note Size: 0x6C4
  *
- * Draws a billboard number node's value as glyph quads. With
- * BILLBOARD_NUMBER_GLYPH it is a single glyph after a tilted plus sign (a
- * times sign). Otherwise it is the value's sign followed by two digits (up
+ * Draws a bonus bubble's points as glyph quads. A multiplier bubble's is a
+ * single glyph after a tilted plus sign (a times sign). Otherwise it is the value's sign followed by two digits (up
  * to 99) or three, from the level's positive or negative number texture.
  */
-void DrawBillboardNumber(BillboardNumber *number) {
+void DrawBillboardNumber(BonusBubbleExtraData *bubble) {
     UvRect *rects[4];
     s16 value;
     s32 absValue;
     s32 i;
 
-    if (number->flags & BILLBOARD_NUMBER_GLYPH) {
+    if (bubble->multiplier) {
         BeginBillboardNumber(LEVEL_NUMBER_TEXTURE(0).boundIndex);
         rects[0] = &g_billboardGlyphs[BILLBOARD_GLYPH_PLUS];
-        rects[1] = &g_billboardGlyphs[number->value];
+        rects[1] = &g_billboardGlyphs[bubble->points];
         GXSetArray(GX_VA_POS, g_billboardGlyphPositions, sizeof(Vec));
         GXBegin(GX_QUADS, GX_VTXFMT0, 8);
         for (i = 0; i < 2; i++) {
@@ -688,7 +687,7 @@ void DrawBillboardNumber(BillboardNumber *number) {
         return;
     }
 
-    value = number->value;
+    value = bubble->points;
     absValue = value;
     if (absValue < 0) {
         absValue = -absValue;

@@ -5,13 +5,13 @@
 #include <dolphin/mtx.h>
 #include "game/AnimBlendState.h"
 
-/* One piece of an ACTOR_CODE_GRASS_BURST burst (0x74 bytes): a point and the five points
- * of the small shape drawn around it, the cosines and sines of three turning
+/* One piece of an ACTOR_CODE_GRASS_BURST burst (0x74 bytes): a point, the
+ * blade drawn around it and its normals, the cosines and sines of three turning
  * angles that orient the shape and of one that keeps spinning it, and its
  * size and speed. */
 typedef struct BurstPiece {
     Vec pos;          /* 0x00 */
-    Vec points[5];    /* 0x0C: the shape's points, rebuilt every tick */
+    Vec points[5];    /* 0x0C: the blade's three corners, then its front and back normals; rebuilt every tick */
     f32 pitchCos;     /* 0x48: the direction it moves in: this is its angle above the ground... */
     f32 pitchSin;     /* 0x4C */
     f32 headingCos;   /* 0x50: ...and this its heading */
@@ -31,7 +31,7 @@ typedef struct BurstPiece {
  * from the ground when the Snake pops up out of the terrain. */
 typedef struct GrassBurst {
     BurstPiece pieces[BURST_PIECE_COUNT]; /* 0x0000 */
-    s32 value;                            /* 0x1D00: what the spawner passed in */
+    s32 value;                            /* 0x1D00: what the spawner passed in; the blades' color (TEV color 0) */
     f32 timer;                            /* 0x1D04: seconds the burst has left */
 } GrassBurst;
 

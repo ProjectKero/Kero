@@ -10,6 +10,7 @@
 #include "game/ShapeRecord.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorShape.h"
+#include "game/AnimBlendState.h"
 
 /* A corner of a MeshBurstParticle, copied from a ShapeVertex. The
  * normal is read back unsigned when the particle is launched. */
@@ -41,7 +42,8 @@ typedef struct MeshBurstGroup {
  * MeshBurstGroup per primitive of the shape, stepped by
  * TickMeshParticleBurst until `duration` runs out. */
 typedef struct MeshBurstExtraData {
-    u8 pad00[0x1E];
+    AnimBlendState anim;
+    u8 pad1C[2];
     u16 groupCount;              /* 0x1E: the shape's primitive count */
     ShapeRecord *shape;          /* 0x20 */
     f32 timer;                   /* 0x24: seconds, counted up to `duration` */

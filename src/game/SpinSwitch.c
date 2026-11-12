@@ -17,7 +17,6 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
-#include "game/CarryExtraData.h"
 #include "game/RenderPipeline.h"
 #include "game/CameraMatrices.h"
 #include "game/EasingAndBasis.h"
@@ -282,7 +281,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
-    if (((CarriedExtraData *) mover->extraData)->kind == 0xE) {
+    if (((ModelExtraData *) mover->extraData)->pose == MOVEMENT_POSE_LAND_PROBED) {
         if (SquareDistXZ(&target->pos, &mover->pos) < 4.84f) {
             SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
             extra->hitter = g_levelData->player;

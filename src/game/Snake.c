@@ -38,28 +38,6 @@
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXVert.h>
 
-/* One quad of a QuadBatchExtraData (0x74 bytes): three corners and the
- * normal of its front face, plus the normal of the back face. */
-typedef struct QuadBatchBlock {
-    u8 pad00[0xC];
-    Vec corner[3];   /* 0x0C */
-    Vec frontNormal; /* 0x30 */
-    Vec backNormal;  /* 0x3C */
-    u8 pad48[0x74 - 0x48];
-} QuadBatchBlock;
-
-/* 64 quads and the tint they are drawn with. */
-typedef struct QuadBatch {
-    QuadBatchBlock quads[64]; /* 0x00 */
-    u32 tint;                 /* 0x1D00 */
-} QuadBatch;
-
-/* Actor.extraData of the node DrawQuadBatchNode draws. */
-typedef struct QuadBatchExtraData {
-    u8 pad00[0x1C];
-    QuadBatch batch;          /* 0x1C */
-} QuadBatchExtraData;
-
 static void SpawnGrassBurst(Actor *target, s32 value);
 
 /* The level's player. */
@@ -948,39 +926,38 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
  * @note Address: 0x8004A6A4
  * @note Size: 0x1CC
  *
- * Draw callback of a node whose extra data holds 64 quads (see
- * QuadBatchExtraData): binds the texture of `item`, sets up position and
- * normal vertices, sets the color from the extra data's tint and emits the
- * 64 quads as 6 vertices each: three corners with the front normal, then the
- * same corners in the other winding with the back normal.
+ * Draw callback of a grass burst: binds the texture of `item`, sets up
+ * position and normal vertices, sets the color from the burst's `value` and
+ * emits the 64 blades as 6 vertices each: the three corners with the front
+ * normal, then the same corners in the other winding with the back normal.
  */
 void DrawQuadBatchNode(Actor *node, void *item) {
-    QuadBatchExtraData *extra = node->extraData;
-    QuadBatch *batch = &extra->batch;
-    QuadBatchBlock *quad;
+    GrassBurstExtraData *extra = node->extraData;
+    GrassBurst *burst = &extra->burst;
+    BurstPiece *piece;
     s32 i;
 
     BindTexture(((ShapePrimitive *) item)->textureId);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_F32, 0);
-    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, batch->tint);
+    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, burst->value);
     FlushChannelState();
     GXBegin(GX_TRIANGLES, GX_VTXFMT0, 0x180);
-    quad = batch->quads;
-    for (i = 0; i < 64; i++, quad++) {
-        GXPosition3f32(quad->corner[0].x, quad->corner[0].y, quad->corner[0].z);
-        GXNormal3f32(quad->frontNormal.x, quad->frontNormal.y, quad->frontNormal.z);
-        GXPosition3f32(quad->corner[1].x, quad->corner[1].y, quad->corner[1].z);
-        GXNormal3f32(quad->frontNormal.x, quad->frontNormal.y, quad->frontNormal.z);
-        GXPosition3f32(quad->corner[2].x, quad->corner[2].y, quad->corner[2].z);
-        GXNormal3f32(quad->frontNormal.x, quad->frontNormal.y, quad->frontNormal.z);
-        GXPosition3f32(quad->corner[0].x, quad->corner[0].y, quad->corner[0].z);
-        GXNormal3f32(quad->backNormal.x, quad->backNormal.y, quad->backNormal.z);
-        GXPosition3f32(quad->corner[2].x, quad->corner[2].y, quad->corner[2].z);
-        GXNormal3f32(quad->backNormal.x, quad->backNormal.y, quad->backNormal.z);
-        GXPosition3f32(quad->corner[1].x, quad->corner[1].y, quad->corner[1].z);
-        GXNormal3f32(quad->backNormal.x, quad->backNormal.y, quad->backNormal.z);
+    piece = burst->pieces;
+    for (i = 0; i < 64; i++, piece++) {
+        GXPosition3f32(piece->points[0].x, piece->points[0].y, piece->points[0].z);
+        GXNormal3f32(piece->points[3].x, piece->points[3].y, piece->points[3].z);
+        GXPosition3f32(piece->points[1].x, piece->points[1].y, piece->points[1].z);
+        GXNormal3f32(piece->points[3].x, piece->points[3].y, piece->points[3].z);
+        GXPosition3f32(piece->points[2].x, piece->points[2].y, piece->points[2].z);
+        GXNormal3f32(piece->points[3].x, piece->points[3].y, piece->points[3].z);
+        GXPosition3f32(piece->points[0].x, piece->points[0].y, piece->points[0].z);
+        GXNormal3f32(piece->points[4].x, piece->points[4].y, piece->points[4].z);
+        GXPosition3f32(piece->points[2].x, piece->points[2].y, piece->points[2].z);
+        GXNormal3f32(piece->points[4].x, piece->points[4].y, piece->points[4].z);
+        GXPosition3f32(piece->points[1].x, piece->points[1].y, piece->points[1].z);
+        GXNormal3f32(piece->points[4].x, piece->points[4].y, piece->points[4].z);
     }
     GXEnd();
 }

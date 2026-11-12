@@ -24,7 +24,7 @@
 #include "game/SoundPlayback.h"
 #include "game/CraneArmExtraData.h"
 #include "game/KeroVM.h"
-#include "game/CarryExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/GameState.h"
 #include "game/PlainMtx44.h"
 #include "game/FrogMovement.h"
@@ -246,9 +246,9 @@ static inline void TickMysterySpaceWaiting(Scene *scene, Actor *actor, MysterySp
     Actor *player = g_levelData->player;
 
     if ((extra->flags & MYSTERY_SPACE_FLAG_ARMED) && player != NULL) {
-        CarriedExtraData *playerExtra = player->extraData;
+        ModelExtraData *playerExtra = player->extraData;
 
-        if (!(((CarriedExtraData *) player->extraData)->flags & CARRIED_FLAG_NO_PICKUP) && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && playerExtra->kind == 6) {
+        if (!(((ModelExtraData *) player->extraData)->flags & MODEL_REWOUND) && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && playerExtra->pose == MOVEMENT_POSE_RESTING) {
             Vec probe;
             f32 radiusSq;
 

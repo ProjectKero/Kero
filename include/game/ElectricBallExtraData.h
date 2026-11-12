@@ -27,10 +27,10 @@ typedef struct ElectricBallExtraData {
     u16 unused2C;          /* 0x2C: write-only: cleared by InitElectricBall, nothing reads it */
     u8 state;              /* 0x2E: an ElectricBallState */
     Vec direction;         /* 0x30: what the scale is applied along */
-    f32 wobble;            /* 0x3C: the running time wrapped to 4 seconds, times 32; nothing
-                            * here reads it */
-    f32 shimmerClock;      /* 0x40: the timer, copied each tick; the shell's shimmer wave
-                            * follows it (ShapeShimmerState.clock) */
+    f32 wobble;            /* 0x3C: the running time wrapped to 4 seconds, times 32; the
+                            * jittered draw's texture wobble follows it */
+    f32 shimmerClock;      /* 0x40: the timer, copied each tick; a shimmer draw's wave
+                            * follows it */
     f32 pulse;             /* 0x44 */
     f32 duration;          /* 0x48 */
     Vec startPlayerPos;    /* 0x4C: the player's position when it was started; nothing reads it */

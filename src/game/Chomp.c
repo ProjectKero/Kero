@@ -10,7 +10,6 @@
 #include "game/PlainMtx44.h"
 #include "game/ActorAlloc.h"
 #include "game/CameraMatrices.h"
-#include "game/CarryExtraData.h"
 #include "game/ProjectileSweep.h"
 #include "game/FrogMovement.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -267,7 +266,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 if (SquareDistXZ(&actor->pos, &player->pos) <= g_chompGrabRadius * g_chompGrabRadius
                     && player->pos.y < 1.4f + (2.0f + extra->home.y)
-                    && !(((CarriedExtraData *) player->extraData)->flags & CARRIED_FLAG_NO_PICKUP)) {
+                    && !(((ModelExtraData *) player->extraData)->flags & MODEL_REWOUND)) {
                     s32 i;
 
                     extra->carried = player;

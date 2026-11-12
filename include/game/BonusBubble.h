@@ -6,10 +6,11 @@
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/BillboardNumber.h"
+#include "game/BonusBubbleExtraData.h"
 
 void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha);
 
-void DrawBillboardNumber(BillboardNumber *number);
+void DrawBillboardNumber(BonusBubbleExtraData *bubble);
 
 void DrawBillboardNodePrimitive(Actor *node, void *item);
 

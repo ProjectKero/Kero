@@ -35,21 +35,6 @@
 
 struct Actor;
 
-/* The extra data of the actor a path camera (SCENE_VIEW_PATH_FOLLOW) follows
- * along: a looping Catmull-Rom path through `points`, with the time each
- * segment ends at in `keyTimes`. Only the fields the camera reads are named. */
-typedef struct CameraPathExtra {
-    u8 pad00[0x1C];
-    struct Actor *lookAt;    /* +0x1C: what the camera looks at */
-    u8 pad20[2];
-    u8 count;                /* +0x22: number of points */
-    s8 segment;              /* +0x23: segment it is on; negative when it is not on the path yet */
-    u8 pad24[8];
-    Vec points[12];          /* +0x2C: `count + 1` of them, the first repeated at the end */
-    f32 keyTimes[60];        /* +0xBC: when each segment ends; the last is the loop time */
-    f32 time;                /* +0x1AC */
-} CameraPathExtra;
-
 u16 g_actorCode0DAttachPoints[3] = {0, 1, 2};
 
 static s32 CatchLevelPlayer(DinoBirdExtraData *self);
@@ -747,25 +732,25 @@ static s32 CatchLevelPlayer(DinoBirdExtraData *self) {
 
 /* The spline parameter for `t` along a camera path: as GetCarrierSplineParam,
  * on a local copy of the path's segment, which is never written back. */
-static inline f32 GetPathParam(CameraPathExtra *path, f32 t) {
+static inline f32 GetPathParam(DinoBirdExtraData *path, f32 t) {
     f32 u;
     s8 i = path->segment;
-    s32 count = path->count;
+    s32 count = path->countA;
 
     if (i < 0) {
         return u;
     }
-    while (t > path->keyTimes[i]) {
+    while (t > path->splineA.knots[i + 1]) {
         i++;
         if (i >= count) {
-            t -= path->keyTimes[count - 1];
+            t -= path->splineA.knots[count];
             i = 0;
         }
     }
     if (i == 0) {
-        u = t / path->keyTimes[0];
+        u = t / path->splineA.knots[1];
     } else {
-        u = (t - path->keyTimes[i - 1]) / (path->keyTimes[i] - path->keyTimes[i - 1]);
+        u = (t - path->splineA.knots[i]) / (path->splineA.knots[i + 1] - path->splineA.knots[i]);
     }
     u += i;
     return u;
@@ -776,13 +761,13 @@ static inline f32 GetPathParam(CameraPathExtra *path, f32 t) {
  * @note Size: 0x310
  *
  * Camera mode 6 (entry 6 of the status table): the followed actor's +8 is
- * a path actor (see CameraPathExtra). While its segment is below its point
+ * a ride gadget (DinoBirdExtraData). While its segment is below its point
  * count, the time along the path (its own time plus one) is wrapped around
  * the loop and turned into a spline position (whole segments plus the
  * fraction through the current one), which becomes eyeGoal. The eye is
  * pulled along its line to it by the spring on its distance (as in
  * UpdateSceneViewSpringFollow), put on eyeGoal plus the target offset, and
- * the look target eases toward the path actor's look-at actor's position plus
+ * the look target eases toward the gadget's rider's position plus
  * the offset. A segment below zero skips the wrap and leaves the position
  * unset, so the spline is evaluated at a leftover value (in practice the
  * frame time).
@@ -800,18 +785,18 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
     f32 dist;
     f32 spring;
     f32 speed;
-    CameraPathExtra *path;
+    DinoBirdExtraData *path;
     s8 i;
     u8 count;
 
     if (view->followTarget != NULL) {
         path = view->followTarget->child->extraData;
         i = path->segment;
-        if (((CameraPathExtra *) view->followTarget->child->extraData)->count > i) {
+        if (((DinoBirdExtraData *) view->followTarget->child->extraData)->countA > i) {
             t = 1.0f + path->time;
-            count = path->count;
+            count = path->countA;
             u = GetPathParam(path, t);
-            EvaluateLoopingCatmullRomSpline(count, path->points, &spot, u);
+            EvaluateLoopingCatmullRomSpline(count, path->splineA.points, &spot, u);
             view->eyeGoal = spot;
             goal = view->eyeGoal;
             SubVec(&dir, &view->camera.eye, &goal);
@@ -825,7 +810,7 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
             view->camera.eye = view->eyeGoal;
             AddVecInPlace(&view->camera.eye, &view->targetOffset);
             view->lookTargetStart = goal;
-            AddVec(&look, &((CameraPathExtra *) view->followTarget->child->extraData)->lookAt->pos, &view->targetOffset);
+            AddVec(&look, &((DinoBirdExtraData *) view->followTarget->child->extraData)->rider->pos, &view->targetOffset);
             SubVec(&toLook, &look, &view->lookTarget);
             speed = kSceneViewCatchUpRate * NormalizeVec3(&toLook);
             catchUp = speed * dt;
