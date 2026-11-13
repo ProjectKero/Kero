@@ -324,7 +324,6 @@ typedef struct LevelData {
             u8 prevSubState;    /* 0x01: subState before the last change */
             u8 phaseStep;       /* 0x02: the step within the phase: SetLevelSubState zeroes it, so 0 is
                                  * a phase's first call; the phase advances or jumps it from there */
-            u8 pad03;
             u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, LEVEL_FLAG_*,
                                  * 0x08000000 activeItem reads as -1 */
             u32 aimKeysHeld;    /* 0x08: AIM_KEY_*_HELD: aim keys held since their tick sound played */
