@@ -17,7 +17,6 @@ extern "C" {
 #define HW_MESSAGE_VIRTUAL_SAMPLE_START 2
 #define HW_MESSAGE_VIRTUAL_SAMPLE_END 3
 
-
 typedef struct DSPADPCMblock {
   // total size: 0x6
   signed short Y0;        // offset 0x0, size 0x2

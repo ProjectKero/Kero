@@ -161,8 +161,10 @@ void streamHandle() {
 
               if (!(si->flags & SND_STREAM_MANUALARAMUPD)) {
                 if (cpos != 0) {
-                  hwFlushStream(si->buffer, off, ((cpos + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES - off, si->hwStreamHandle,
-                                NULL, 0);
+                  hwFlushStream(
+                      si->buffer, off,
+                      ((cpos + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES - off,
+                      si->hwStreamHandle, NULL, 0);
                 } else {
                   hwFlushStream(si->buffer, off, (si->bytes) - off, si->hwStreamHandle, NULL, 0);
                 }
@@ -200,8 +202,10 @@ void streamHandle() {
                 if (cpos == 0) {
                   hwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle, NULL, 0);
                 } else {
-                  hwFlushStream(si->buffer, off, ((cpos + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES - off, si->hwStreamHandle,
-                                NULL, 0);
+                  hwFlushStream(
+                      si->buffer, off,
+                      ((cpos + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES - off,
+                      si->hwStreamHandle, NULL, 0);
                 }
               }
 
@@ -244,12 +248,15 @@ void streamHandle() {
               if (!(si->flags & SND_STREAM_MANUALARAMUPD)) {
                 if (len > si->size - si->last) {
                   hwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle, NULL, 0);
-                  hwFlushStream(si->buffer, 0, (cpos / SND_STREAM_ADPCM_BLKSIZE) << 3, si->hwStreamHandle, NULL, 0);
+                  hwFlushStream(si->buffer, 0, (cpos / SND_STREAM_ADPCM_BLKSIZE) << 3,
+                                si->hwStreamHandle, NULL, 0);
                 } else if (cpos == 0) {
                   hwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle, NULL, 0);
                 } else {
-                  hwFlushStream(si->buffer, off, ((cpos + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES - off, si->hwStreamHandle,
-                                NULL, 0);
+                  hwFlushStream(
+                      si->buffer, off,
+                      ((cpos + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES - off,
+                      si->hwStreamHandle, NULL, 0);
                 }
               }
               si->last = cpos;
@@ -259,7 +266,8 @@ void streamHandle() {
           }
         }
 
-        if (si->state == STREAM_STATE_PLAYING && !(si->flags & SND_STREAM_MANUALARAMUPD) && si->type == STREAM_TYPE_ADPCM) {
+        if (si->state == STREAM_STATE_PLAYING && !(si->flags & SND_STREAM_MANUALARAMUPD) &&
+            si->type == STREAM_TYPE_ADPCM) {
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 0)
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
           hwSetStreamLoopPS(si->voice,
@@ -325,7 +333,8 @@ void streamKill(u32 voice) {
 
   for (i = 0; i < STREAM_MAX_SLOTS; ++i) {
     si = &streamInfo[i];
-    if ((si->state == STREAM_STATE_STARTING || si->state == STREAM_STATE_PLAYING) && si->voice == voice) {
+    if ((si->state == STREAM_STATE_STARTING || si->state == STREAM_STATE_PLAYING) &&
+        si->voice == voice) {
       if (si->state == STREAM_STATE_PLAYING) {
         voiceUnblock(si->voice); // TODO fix in release
       }
@@ -710,7 +719,8 @@ void sndStreamMixParameter(u32 stid, u8 vol, u8 pan, u8 span, u8 fxvol) {
                 fxvol * (1 / 127.f), 0.f);
 #else
     SetupVolumeAndPan(&streamInfo[i], vol, pan, span, fxvol, 0);
-    if (MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2) ? (streamInfo[i].state == STREAM_STATE_PLAYING) : TRUE) {
+    if (MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2) ? (streamInfo[i].state == STREAM_STATE_PLAYING)
+                                                    : TRUE) {
       SetHWMix(&streamInfo[i]);
     }
 #endif
@@ -906,7 +916,8 @@ void sndStreamDeactivate(u32 stid) {
   hwDisableIrq();
   i = GetPrivateIndex(stid);
   if (i != -1) {
-    if (streamInfo[i].state == STREAM_STATE_STARTING || streamInfo[i].state == STREAM_STATE_PLAYING) {
+    if (streamInfo[i].state == STREAM_STATE_STARTING ||
+        streamInfo[i].state == STREAM_STATE_PLAYING) {
       voiceUnblock(streamInfo[i].voice);
       streamInfo[i].state = STREAM_STATE_INACTIVE;
     }

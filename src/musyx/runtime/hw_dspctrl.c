@@ -813,7 +813,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
           if (dsp_vptr->virtualSampleID != -1) {
             salSynthSendMessage(dsp_vptr, HW_MESSAGE_VIRTUAL_SAMPLE_END);
           }
-          if ((dsp_vptr->state != 1) || (dsp_vptr->startupBreak != 0)) {
+          if ((dsp_vptr->state != DSP_VOICE_STATE_STARTING) || (dsp_vptr->startupBreak != 0)) {
             salDeactivateVoice(dsp_vptr);
             dsp_vptr->startupBreak = 0;
           }
@@ -885,7 +885,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       procVoiceFlag = 0;
       for (v = voiceNum; v > 0; v--) {
         dsp_vptr = voices[v - 1];
-        if (dsp_vptr->state != 0) {
+        if (dsp_vptr->state != DSP_VOICE_STATE_INACTIVE) {
           u8 i;
           pb = dsp_vptr->pb;
           for (s = 1; s < 5; s++) {
@@ -906,7 +906,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             case SAMPLE_TYPE_PCM16_VIRTUAL:
 #endif
               dsp_vptr->vSampleInfo.loopBufferLength = 0;
-              dsp_vptr->virtualSampleID = salSynthSendMessage(dsp_vptr, HW_MESSAGE_VIRTUAL_SAMPLE_START);
+              dsp_vptr->virtualSampleID =
+                  salSynthSendMessage(dsp_vptr, HW_MESSAGE_VIRTUAL_SAMPLE_START);
               if (dsp_vptr->vSampleInfo.loopBufferLength == 0) {
                 salSynthSendMessage(dsp_vptr, HW_MESSAGE_VOICE_KILL);
                 salDeactivateVoice(dsp_vptr);
@@ -949,7 +950,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               base = (u32)dsp_vptr->smp_info.addr * 2;
               addr = base + 2;
               dsp_vptr->playInfo.posHi = dsp_vptr->playInfo.posLo = 0;
-              if ((dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_STREAM) || (dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_VIRTUAL)) {
+              if ((dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_STREAM) ||
+                  (dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_VIRTUAL)) {
                 pb->loopType = 1;
               } else {
                 pb->adpcmLoop.loop_yn2 = adpcmInfo->loopY0;
@@ -1009,7 +1011,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               dsp_vptr->playInfo.posHi = dsp_vptr->smp_info.offset;
               dsp_vptr->playInfo.posLo = 0;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
-              if (dsp_vptr->smp_info.compType == 6) {
+              if (dsp_vptr->smp_info.compType == SAMPLE_TYPE_PCM16_VIRTUAL) {
                 pb->loopType = 1;
               }
 #endif
@@ -1124,7 +1126,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               pb->lpf.yn1 = 0;
             }
 #endif
-            pb->state = (mix_start = dsp_vptr->singleOffset) ? DSP_PB_STATE_STOPPED : DSP_PB_STATE_PLAYING;
+            pb->state =
+                (mix_start = dsp_vptr->singleOffset) ? DSP_PB_STATE_STOPPED : DSP_PB_STATE_PLAYING;
             pb->mix.vL = dsp_vptr->lastVolL = dsp_vptr->volL;
             pb->mix.vR = dsp_vptr->lastVolR = dsp_vptr->volR;
             pb->mix.vS = dsp_vptr->lastVolS = dsp_vptr->volS;
@@ -1197,10 +1200,11 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             newVoice = 1;
             goto block_186;
           }
-          if ((dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_STREAM) || (dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_VIRTUAL)) {
+          if ((dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_STREAM) ||
+              (dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_VIRTUAL)) {
             pb->adpcmLoop.loop_pred_scale = dsp_vptr->streamLoopPS;
-            if ((dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_VIRTUAL) && (dsp_vptr->vSampleInfo.inLoopBuffer == 0) &&
-                (pb->streamLoopCnt != 0)) {
+            if ((dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_VIRTUAL) &&
+                (dsp_vptr->vSampleInfo.inLoopBuffer == 0) && (pb->streamLoopCnt != 0)) {
               u32 bn;
               u32 bo;
               bn = (dsp_vptr->vSampleInfo.loopBufferLength - 1) / 14;
@@ -1213,7 +1217,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             }
           }
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
-          else if (dsp_vptr->smp_info.compType == 6) {
+          else if (dsp_vptr->smp_info.compType == SAMPLE_TYPE_PCM16_VIRTUAL) {
             if ((dsp_vptr->vSampleInfo.inLoopBuffer == 0) && (pb->streamLoopCnt != 0)) {
               tmp_addr = ((u32)dsp_vptr->vSampleInfo.loopBufferAddr >> 1) +
                          (dsp_vptr->vSampleInfo.loopBufferLength - 1);

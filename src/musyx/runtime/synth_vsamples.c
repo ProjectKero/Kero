@@ -300,7 +300,7 @@ void vsSampleUpdates() {
           if ((s32)nextSamples > (s32)sb->finalGoodSamples) {
             if (!hwVoiceInStartup(sb->voice)) {
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 0)
-              if (sb->state == 2) {
+              if (sb->state == VS_STATE_DRAINING) {
                 hwBreak(sb->voice);
                 macSampleEndNotify(&synthVoice[sb->voice]);
               } else {
@@ -328,7 +328,8 @@ bool sndVirtualSampleAllocateBuffers(u8 numInstances, u32 numSamples, u32 flags)
   s32 i;
   u32 len;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
-  MUSY_ASSERT_MSG(numInstances <= VS_MAX_BUFFERS, "Parameter exceeded maximum number of instances allowable");
+  MUSY_ASSERT_MSG(numInstances <= VS_MAX_BUFFERS,
+                  "Parameter exceeded maximum number of instances allowable");
 
   hwDisableIrq();
   vs.numBuffers = numInstances;
@@ -456,7 +457,7 @@ void sndVirtualSampleEndPlayback(SND_INSTID instID, bool sampleEndedNormally
 
   for (i = 0; i < vs.numBuffers; ++i) {
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1)
-    if (vs.streamBuffer[i].state == 0 || vs.streamBuffer[i].info.instID != instID) {
+    if (vs.streamBuffer[i].state == VS_STATE_FREE || vs.streamBuffer[i].info.instID != instID) {
       continue;
     }
 
@@ -471,13 +472,13 @@ void sndVirtualSampleEndPlayback(SND_INSTID instID, bool sampleEndedNormally
 
     stream->finalLast = cpos;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 0)
-    stream->state = sampleEndedNormally != 0 ? 2 : 3;
+    stream->state = sampleEndedNormally != 0 ? VS_STATE_DRAINING : VS_STATE_DRAINING_ABORT;
 #else
-    stream->state = 2;
+    stream->state = VS_STATE_DRAINING;
 #endif
     break;
 #else
-    if ((vs.streamBuffer[i].state != 0) && (vs.streamBuffer[i].info.instID == instID)) {
+    if ((vs.streamBuffer[i].state != VS_STATE_FREE) && (vs.streamBuffer[i].info.instID == instID)) {
       vs.streamBuffer[i].finalLast = hwGetPos(vs.streamBuffer[i].voice);
       vs.streamBuffer[i].finalGoodSamples = numLastGoodSamples;
       vs.streamBuffer[i].state = sampleEndedNormally ? 2 : 3;
@@ -496,7 +497,7 @@ s32 sndVirtualSampleGetARAMAddress(u16 instID, s32* aramAddr) {
   ret = 0;
   hwDisableIrq();
   for (i = 0; i < vs.numBuffers; ++i) {
-    if ((vs.streamBuffer[i].state != 0) && (vs.streamBuffer[i].info.instID == instID)) {
+    if ((vs.streamBuffer[i].state != VS_STATE_FREE) && (vs.streamBuffer[i].info.instID == instID)) {
       *aramAddr = hwGetStreamARAMAddr(vs.streamBuffer[i].hwId);
       ret = 1;
       break;

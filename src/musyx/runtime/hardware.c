@@ -465,7 +465,8 @@ u32 hwGetPos(u32 v) {
   case SAMPLE_TYPE_ADPCM_PLUS:
   case SAMPLE_TYPE_ADPCM_STREAM:
   case SAMPLE_TYPE_ADPCM_VIRTUAL:
-    pos = ((dspVoice[v].currentAddr - (u32)dspVoice[v].smp_info.addr * 2) / 16) * SND_STREAM_ADPCM_BLKSIZE;
+    pos = ((dspVoice[v].currentAddr - (u32)dspVoice[v].smp_info.addr * 2) / 16) *
+          SND_STREAM_ADPCM_BLKSIZE;
     off = dspVoice[v].currentAddr & 0xf;
     if (off >= 2) {
       pos += off - 2;

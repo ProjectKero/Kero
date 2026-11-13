@@ -17,7 +17,6 @@ extern "C" {
 #define SAMPLE_TYPE_ADPCM_VIRTUAL 5
 #define SAMPLE_TYPE_PCM16_VIRTUAL 6
 
-
 typedef struct SAMPLE_INFO {
   // total size: 0x20
   u32 info;        // offset 0x0, size 0x4

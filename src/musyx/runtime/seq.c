@@ -89,7 +89,6 @@ static NOTE* AllocateNote(u32 endTime, u8 section) {
   NOTE* n;
   NOTE* nl;
   NOTE* last_nl;
-  NOTE* t;
   if ((n = noteFree) != NULL) {
     if ((noteFree = n->next) != NULL) {
       noteFree->prev = NULL;
