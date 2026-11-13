@@ -40,6 +40,18 @@ void OSReport(const char *msg, ...) {
     PortLogLine(buf);
 }
 
+/* The game's fatal errors (OSHalt and the like): say where, then stop. */
+void OSPanic(const char *file, int line, const char *msg, ...) {
+    char buf[512];
+    va_list args;
+
+    va_start(args, msg);
+    vsnprintf(buf, sizeof(buf), msg, args);
+    va_end(args);
+    PortLog("PANIC %s:%d: %s", file, line, buf);
+    abort();
+}
+
 /* Seconds the title screen waits before attract mode (?attract=seconds;
  * bare ?attract means 1). */
 f32 g_portTitleIdleSeconds = 30.0f;
