@@ -123,11 +123,25 @@ s16 g_ringUvRows[38][4] = {
     {0x0800, 0x3000, 0x0800, 0x4000},
 };
 
-/* The Slimy pulled and dented draws return 0, unlike the void slot type, hence their casts. */
+/* The Slimy pulled and dented draws return 0, unlike the void slot type,
+ * hence their casts. A wasm indirect call must match the callee's type, so
+ * the port reaches them through void wrappers instead. */
+#ifdef KERO_PORT
+#define VOID_NODE_ITEM_DRAW(Name)                                                                                     \
+    static void Name##Slot(Actor *node, void *item) { Name(node, item); }
+VOID_NODE_ITEM_DRAW(DrawPulledShapePrimitive)
+VOID_NODE_ITEM_DRAW(DrawPulledShapePrimitiveFlagged)
+VOID_NODE_ITEM_DRAW(DrawDentedShapePrimitive)
+VOID_NODE_ITEM_DRAW(DrawDentedShapePrimitiveFlagged)
+#define NODE_ITEM_DRAW_SLOT(Name) Name##Slot
+#else
+#define NODE_ITEM_DRAW_SLOT(Name) (NodeItemDrawFn) Name
+#endif
+
 NodeItemDrawFn g_nodeItemDrawFns[32] = {
     DrawShapePrimitive, DrawShapePrimitiveFlagged,
-    (NodeItemDrawFn) DrawPulledShapePrimitive, (NodeItemDrawFn) DrawPulledShapePrimitiveFlagged,
-    (NodeItemDrawFn) DrawDentedShapePrimitive, (NodeItemDrawFn) DrawDentedShapePrimitiveFlagged,
+    NODE_ITEM_DRAW_SLOT(DrawPulledShapePrimitive), NODE_ITEM_DRAW_SLOT(DrawPulledShapePrimitiveFlagged),
+    NODE_ITEM_DRAW_SLOT(DrawDentedShapePrimitive), NODE_ITEM_DRAW_SLOT(DrawDentedShapePrimitiveFlagged),
     DrawFlySprite, NULL,
     DrawWeightBlendedActor, NULL,
     DrawJitteredShapePrimitive, NULL,

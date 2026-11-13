@@ -2,6 +2,7 @@
 #include <string.h>
 #include <dolphin/pad.h>
 
+#include "game/ByteSwap.h"
 #include "game/main.h"
 #include "game/TextureCatalog.h"
 #include "game/GameSettings.h"
@@ -135,7 +136,7 @@ TexturedRect g_languageSelectDecorRects[4] = {
     {10, 10, 74, 50, 16128, 0, 16384, 4096},
 };
 
-TexturedRect g_bootSplashRect = {192, 208, 448, 272, 0, 0, 16384, 16384};
+TexturedRect g_licenseLogoRect = {192, 208, 448, 272, 0, 0, 16384, 16384};
 
 TexturedRect g_soundOptionsRects[49] = {
     {0, 0, 128, 64, 12288, 11520, 16384, 13568},
@@ -427,7 +428,7 @@ void InitFrontEndState(void) {
     state = Z_Malloc(0x500);
     memset(state, 0, 0x500);
 
-    StartBootSplashExitFade();
+    StartFadeInFromBlack();
 
     *(u8 *) state = FRONT_END_PHASE_ENTRY;
     g_frontEndState = state;
@@ -495,6 +496,7 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
 
     SetDvdReadMode(1);
     buf = LoadDvdAssetEntry(&g_titleCatPath, &size);
+    KERO_BYTESWAP(TextureCatalog, buf);
     SetSyncDvdRead();
 
     if (buf != NULL) {
@@ -670,11 +672,12 @@ void UpdateFrontEndState(s32 tickCount) {
  * @note Address: 0x80024C5C
  * @note Size: 0xCC
  *
- * GameBoot's BOOT_STAGE_SPLASH_EXIT handler: starts the
- * full-screen fade from opaque to transparent black on g_screenFadeOverlay
- * once RunBootSequence advances past the boot splash.
+ * Starts a full-screen fade from opaque to transparent black on
+ * g_screenFadeOverlay. RunBootSequence starts it in
+ * BOOT_STAGE_LICENSE_SCREEN_EXIT to fade in the language-select menu, and the
+ * front end starts it on entry and between its loading screens.
  */
-void StartBootSplashExitFade(void) {
+void StartFadeInFromBlack(void) {
     AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
     AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
 
@@ -693,7 +696,7 @@ void StartBootSplashExitFade(void) {
  * FrontEndAwaitSaveSlotSelectLoad. BOOT_STAGE_FINAL_LOAD then
  * polls its elapsed/duration timer to end the boot sequence. The fade
  * covers the idle language-select menu, which GameBoot draws every
- * frame in every stage but BOOT_STAGE_SPLASH.
+ * frame in every stage but BOOT_STAGE_LICENSE_SCREEN.
  */
 void StartBootFinalLoadFade(void) {
     AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 0.0f}};
@@ -717,7 +720,7 @@ s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSecond
 
     switch (item->initialized) {
     case 0:
-        StartBootSplashExitFade();
+        StartFadeInFromBlack();
         item->cursor = 0;
     case 5:
     case 10:
@@ -761,7 +764,7 @@ s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSecond
     case 14:
         item->promptScale += elapsedSeconds;
         if (item->promptScale >= 1.0f) {
-            StartBootSplashExitFade();
+            StartFadeInFromBlack();
             if (item->initialized >= 9) {
                 return FRONT_END_PHASE_TITLE_SCREEN;
             }
@@ -785,6 +788,15 @@ s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSecond
 s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     return FRONT_END_PHASE_TITLE_SCREEN;
 }
+
+/* How long the title screen waits for START before attract mode. The port
+ * can shorten it for testing. */
+#ifdef KERO_PORT
+extern f32 g_portTitleIdleSeconds;
+#define TITLE_IDLE_SECONDS g_portTitleIdleSeconds
+#else
+#define TITLE_IDLE_SECONDS 30.0f
+#endif
 
 /**
  * @note Address: 0x8002478C
@@ -835,7 +847,7 @@ s32 UpdateTitleScreenState(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds
     }
 
     item->promptScale += elapsedSeconds;
-    if (item->promptScale > 30.0f) {
+    if (item->promptScale > TITLE_IDLE_SECONDS) {
         ShuffleAttractModeCourses();
         AdvanceAttractModeCourse();
         item->promptScale = 0.0f;
@@ -933,7 +945,7 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
  * @note Address: 0x800243EC
  * @note Size: 0x1D8
  *
- * The interactive language-select menu shown right after the boot splash:
+ * The interactive language-select menu shown right after the "Licensed by Nintendo" screen:
  * a 2-way toggle seeded from the current language through the code table
  * {0xFF, 0, 1}, with wraparound, a confirm button and a highlight-scale
  * animation per choice. See LanguageMenuState (game/LanguageMenu.h).
@@ -1333,15 +1345,12 @@ void SetGameLanguage(s32 language) {
  * @note Address: 0x800237E8
  * @note Size: 0xE4
  *
- * Boot-splash-screen counterpart of DrawLanguageSelectMenu
- * (DrawLanguageSelectMenu) - called from GameBoot's own stage-0
- * draw branch with the same renderCtx-shaped scratch buffer (texture ID at
- * +8). Same render-state reset sequence
- * (gradient quad, texture bind, render options, channel params, Tev setup,
- * flush) but draws exactly one quad (g_bootSplashRect) instead of the
- * language-menu's animated set - the static boot-splash background image.
+ * Draws the "Licensed by Nintendo" screen, RunBootSequence's
+ * BOOT_STAGE_LICENSE_SCREEN: a white screen with the license logo
+ * (g_licenseLogoRect) in the middle. Uses the same render setup as
+ * DrawLanguageSelectMenu but draws one quad.
  */
-void DrawBootSplashBackground(TextureCacheEntry *cache) {
+void DrawLicenseScreen(TextureCacheEntry *cache) {
     DrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTexture(cache->boundIndex);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
@@ -1351,7 +1360,7 @@ void DrawBootSplashBackground(TextureCacheEntry *cache) {
     SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_VTX);
     SetPosS16TexVtxFormat();
     FlushChannelState();
-    DrawQuad(&g_bootSplashRect, 0x64);
+    DrawQuad(&g_licenseLogoRect, 0x64);
 }
 
 /**

@@ -17,6 +17,7 @@
 #include "game/PsVec.h"
 #include "game/MathConstants.h"
 #include "game/AlphaBlend.h"
+#include "game/PortHooks.h"
 
 /**
  * @note Address: 0x801400A0
@@ -149,6 +150,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
 
     color = quantColor;
 
+    PortDrawFullWidth(TRUE);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
     GXPosition3f32(0.0f, 0.0f, overlay->z);
@@ -163,4 +165,5 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     GXPosition3f32(0.0f, viewportRect.height, overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
     GXEnd();
+    PortDrawFullWidth(FALSE);
 }

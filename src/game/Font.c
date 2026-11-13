@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 
+#include "game/ByteSwap.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/ResourceSlotTable.h"
@@ -24,13 +25,13 @@ void LoadLanguageMenuImage(TextureCacheEntry *entry) {
 }
 
 /**
- * @note Address: 0x800CE738 (LoadSplashImage), 0x800CE770 (LoadLanguageMenuImage)
+ * @note Address: 0x800CE738 (LoadLicenseScreenImage), 0x800CE770 (LoadLanguageMenuImage)
  * @note Size: 0x38 each
  *
- * Loads the boot splash texture, the second image of g_bootImages, into
+ * Loads the "Licensed by Nintendo" logo texture, the second image of g_bootImages, into
  * `entry`.
  */
-void LoadSplashImage(TextureCacheEntry *entry) {
+void LoadLicenseScreenImage(TextureCacheEntry *entry) {
     TexturePair *pair = g_bootImages;
     LoadTextureCacheImage(entry, TexturePairSecond(pair), TexturePairSecondSize(pair), 0);
 }
@@ -149,7 +150,7 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
  * sibling that does its own GX setup.
  */
 void DrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
-    u8 *colorBytes = (u8 *) &colorInt;
+    u8 *colorBytes = KERO_COLOR_BYTES(colorInt);
     s32 i;
 
     FlushChannelState();

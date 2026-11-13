@@ -251,9 +251,15 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
     s32 quadCount;
 
     BindTexture(prim->textureId);
-    /* The vertices go to the hook as a third argument, which no hook reads. */
+    /* The vertices go to the hook as a third argument, which no hook reads.
+     * The port calls the hook with its own two, since a wasm indirect call
+     * must match the callee's type. */
+#ifdef KERO_PORT
+    if (node->callback == NULL || node->callback(node, item)) {
+#else
     hook = (ShapePrimitiveVerticesDrawHook) node->callback;
     if (hook == NULL || hook(node, item, vertices)) {
+#endif
         hasColor = (prim->flags >> 1) & 1;
         stride = hasColor ? 0x18 : 0x14;
         DCFlushRange(vertices, prim->vertexCount * stride);

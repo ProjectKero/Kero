@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <stddef.h>
+#include "game/ByteSwap.h"
 #include "game/GameState.h"
 #include "game/GlowRings.h"
 #include "game/ParticleEmitter.h"
@@ -91,8 +92,8 @@ Actor *SpawnGlowRingNode(void) {
  * alternate between the row and the next row's.
  */
 void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
-    u8 *top = (u8 *) &colorA;
-    u8 *bottom = (u8 *) &colorB;
+    u8 *top = KERO_COLOR_BYTES(colorA);
+    u8 *bottom = KERO_COLOR_BYTES(colorB);
     f32 topY;
     f32 bottomY;
     f32 outer;
@@ -151,8 +152,8 @@ void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
  * rectangle row of g_ringUvRows.
  */
 void DrawFadingTube(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
-    u8 *top = (u8 *) &colorA;
-    u8 *bottom = (u8 *) &colorB;
+    u8 *top = KERO_COLOR_BYTES(colorA);
+    u8 *bottom = KERO_COLOR_BYTES(colorB);
     f32 topY;
     f32 bottomY;
     f32 outer;

@@ -2,6 +2,7 @@
 #include <dolphin/pad.h>
 #include <dolphin/mtx.h>
 
+#include "game/ByteSwap.h"
 #include "game/Planet.h"
 #include "game/ModelActorMode.h"
 #include "game/Character.h"
@@ -172,14 +173,14 @@ u8 g_championZoneEntries[4][3] = {
 };
 
 GXColor g_championSlotColors[8] = {
-    { 0xFF, 0xFF, 0xFF, 0xFF },
-    { 0x00, 0x00, 0xFF, 0xFF },
-    { 0xFF, 0x00, 0x00, 0xFF },
-    { 0x00, 0xFF, 0x00, 0xFF },
-    { 0xFA, 0x66, 0x40, 0xFF },
-    { 0x80, 0xE6, 0xF5, 0xFF },
-    { 0xF0, 0xF0, 0x80, 0xFF },
-    { 0xE8, 0x80, 0xF0, 0xFF },
+    KERO_GXCOLOR(0xFF, 0xFF, 0xFF, 0xFF),
+    KERO_GXCOLOR(0x00, 0x00, 0xFF, 0xFF),
+    KERO_GXCOLOR(0xFF, 0x00, 0x00, 0xFF),
+    KERO_GXCOLOR(0x00, 0xFF, 0x00, 0xFF),
+    KERO_GXCOLOR(0xFA, 0x66, 0x40, 0xFF),
+    KERO_GXCOLOR(0x80, 0xE6, 0xF5, 0xFF),
+    KERO_GXCOLOR(0xF0, 0xF0, 0x80, 0xFF),
+    KERO_GXCOLOR(0xE8, 0x80, 0xF0, 0xFF),
 };
 
 Color4f g_messageDimColor = {0.0f, 0.0f, 0.0f, 0.3f};
@@ -273,6 +274,7 @@ void InitLevelState(void) {
         }
 
         level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[tableIndex], &assetSize);
+        KERO_BYTESWAP(TextureCatalog, level->introCatalog);
         if (level->introCatalog != NULL) {
             break;
         }
@@ -280,6 +282,7 @@ void InitLevelState(void) {
         /* fallthrough */
     case 9:
         level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[6], &assetSize);
+        KERO_BYTESWAP(TextureCatalog, level->introCatalog);
         break;
     }
 

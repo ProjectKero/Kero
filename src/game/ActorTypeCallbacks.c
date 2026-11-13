@@ -31,6 +31,18 @@
 
 typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
 
+/* A wasm indirect call must match the callee's type, so the port calls
+ * TickPositionedSoundEmitter through a callback that returns a value. */
+#ifdef KERO_PORT
+static s32 TickPositionedSoundEmitterCallback(Scene *scene, Actor *node) {
+    TickPositionedSoundEmitter(scene, node);
+    return 0;
+}
+#define POSITIONED_SOUND_EMITTER_CALLBACK TickPositionedSoundEmitterCallback
+#else
+#define POSITIONED_SOUND_EMITTER_CALLBACK (ActorTypeCallback) TickPositionedSoundEmitter
+#endif
+
 /* Indexed by Actor::type (0-12; the table is only sized for that range -
  * ACTOR_TYPE_SOUND_EMITTER reaches the same dispatch path in TickCollisionTreeSiblings'
  * switch and reads 1 past the table's end). NULL slots mean "no callback
@@ -49,7 +61,7 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
     TickNumberPopup,
     CheckObjectTrigger,
     DispatchActorTick,
-    (ActorTypeCallback) TickPositionedSoundEmitter,
+    POSITIONED_SOUND_EMITTER_CALLBACK,
 };
 
 /**

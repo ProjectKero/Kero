@@ -20,6 +20,7 @@
 #include "game/CourseMeshNode.h"
 #include "game/PlaneOutcode.h"
 #include "game/VertexFormats.h"
+#include "game/PortHooks.h"
 
 /* Sends one decal vertex: its position, its normal, and a texture
  * coordinate projected straight down onto the decal's square. */
@@ -110,6 +111,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
         SetDecalVtxFormat();
 
         step = 0.5f / scale;
+        PortSetDecalDepthOffset(TRUE);
         for (i = 0; i < count; i += kind * sizeof(ClipVertex) / sizeof(s32) + 1) {
             kind = *cursor++;
             switch (kind) {
@@ -121,6 +123,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
                 break;
             }
         }
+        PortSetDecalDepthOffset(FALSE);
 
         SetRenderOption(RENDER_OPTION_DEPTH_BIAS, 0U);
     }
@@ -149,6 +152,7 @@ void DrawCourseMeshDecal(CourseMeshDecal *decal) {
         words = (s32 *) faces->data;
         BindTexture(decal->textureId);
         SetDecalVtxFormat();
+        PortSetDecalDepthOffset(TRUE);
         for (i = 0; i < count; i += kind * sizeof(ClipVertex) / sizeof(s32) + 1) {
             kind = *words++;
             switch (kind) {
@@ -170,5 +174,6 @@ void DrawCourseMeshDecal(CourseMeshDecal *decal) {
                 break;
             }
         }
+        PortSetDecalDepthOffset(FALSE);
     }
 }

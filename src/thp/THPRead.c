@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include "game/StreamBuffer.h"
 #include "thp/THPPlayer.h"
+#include "game/ByteSwap.h"
 
 /* The THP player's read thread: the sample's THPRead.c with its state in
  * the player, reading through the game's stream buffer instead of
@@ -83,6 +84,7 @@ static void *Reader(THPPlayer *player) {
             }
             OSSuspendThread(&player->readThread);
         }
+        KERO_BYTESWAP(THPFrame, buf->ptr);
         buf->frameNumber = frame;
         PushReadedBuffer(player, buf);
         initReadSize = *(s32 *) buf->ptr;

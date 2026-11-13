@@ -1,0 +1,251 @@
+/* Widescreen play field. When the window is wider than 4:3, the frame is as
+ * wide as the window and every full-screen projection is narrowed back to the
+ * 4:3 middle, so the HUD and 2D screens stay where they are on 4:3. While a
+ * course is being played, the 3D scene runs on past the old edges and only 2D
+ * drawing is clipped to the middle. The hub and the planet carousel do the
+ * same, but show no more than 16:9. On every other screen, all drawing is clipped to the
+ * middle and only the middle is presented, so the sides are black. */
+#include <dolphin/gx.h>
+#include <dolphin/gx/GXAurora.h>
+#include <math.h>
+#include <string.h>
+
+#include "game/GameState.h"
+#include "game/Scene.h"
+#include "game/SelectScreenState.h"
+#include "game/WorldHubState.h"
+#include "game/TrigPoly.h"
+#include <aurora/aurora.h>
+#include "kero_port.h"
+#include "game/PortHooks.h"
+
+void __real_GXSetProjection(const Mtx44 mtx, GXProjectionType type);
+void __real_GXSetViewport(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz);
+void __real_GXSetViewportJitter(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz, u32 field);
+void __real_GXSetScissor(u32 left, u32 top, u32 wd, u32 ht);
+
+/* The widest the game culls for when the window is narrower: 21:9. */
+#define CULL_WIDTH_MIN 1.75f
+
+/* 16:9, as a width relative to 4:3. */
+#define WIDTH_16_9 (4.0f / 3.0f)
+
+static Mtx44 sProjection;
+static GXProjectionType sProjectionType;
+static BOOL sHaveProjection;
+static BOOL sFullViewport = TRUE;
+static f32 sWidth = 1.0f;
+static BOOL sWidePlay;
+static BOOL sFullWidth;
+static AuroraViewportPolicy sPolicy = AURORA_VIEWPORT_FIT;
+static f32 sCullWidth;
+static u32 sScissor[4] = {0, 0, 640, 480};
+
+/* A course is on screen, as opposed to a menu or the title card and loading
+ * screen shown before a hole. */
+static BOOL IsPlayingCourse(void) {
+    switch (g_gameStateIndex) {
+    case GAME_STATE_CHAMPION:
+    case GAME_STATE_ATTRACT_MODE:
+    case GAME_STATE_STROKE_PLAY:
+        break;
+    default:
+        return FALSE;
+    }
+    if (g_levelData != NULL) {
+        switch (g_levelData->subState) {
+        case LEVEL_PHASE_COURSE_INTRO:
+        case LEVEL_PHASE_LOADING_SCREEN:
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+/* How much wider than 4:3 this frame's 3D scene may show: no limit while
+ * playing a course; 16:9 in the hub's FUV room and on the planet carousel
+ * (VS mode's Planet Select and the hub's course select), which fit in 16:9
+ * but whose sets run out past it; and 1 (4:3) everywhere else, including
+ * the hub's cutscenes. The FUV room's camera turns less to make up for it
+ * (PortFollowAngleLimit). */
+static f32 WideLimit(void) {
+    if (IsPlayingCourse()) {
+        return sWidth;
+    }
+    if (g_gameStateIndex == GAME_STATE_PLANET_SELECT) {
+        return WIDTH_16_9;
+    }
+    if (g_gameStateIndex == GAME_STATE_WORLD_HUB && g_selectScreenState.worldHub != NULL) {
+        switch (g_selectScreenState.worldHub->phase) {
+        case WORLD_HUB_PHASE_MOVIE:
+        case WORLD_HUB_PHASE_HOLD:
+        case WORLD_HUB_PHASE_START_COURSE:
+            break;
+        default:
+            return WIDTH_16_9;
+        }
+    }
+    return 1.0f;
+}
+
+f32 PortFollowAngleLimit(SceneView *view) {
+    f32 limit = 15.0f * (3.14159265f / 180.0f);
+    f32 wide = sWidth < WideLimit() ? sWidth : WideLimit();
+    f32 t;
+
+    if (wide <= 1.0f) {
+        return limit;
+    }
+    /* Take off what the wider view adds to each side. */
+    t = tanf(view->fovY / 2.0f) / view->aspect;
+    limit -= atanf(t * wide) - atanf(t);
+    return limit > 0.0f ? limit : 0.0f;
+}
+
+/* How many times wider than 4:3 a width x height frame is (1 when it is not
+ * wider). */
+static f32 WidthOf(u32 width, u32 height) {
+    f32 wide;
+
+    if (height == 0) {
+        return 1.0f;
+    }
+    wide = (width * 3.0f) / (height * 4.0f);
+    return wide > 1.0f ? wide : 1.0f;
+}
+
+f32 PortCullWidth(void) {
+    AuroraWindowSize window = aurora_get_window_size();
+    f32 wide = WidthOf(window.native_fb_width, window.native_fb_height);
+
+    return wide > CULL_WIDTH_MIN ? wide : CULL_WIDTH_MIN;
+}
+
+/* Clips to the 4:3 middle, where the game's own scissor would be on 4:3, or
+ * to the game's scissor as it is. */
+static void SendScissor(BOOL narrow) {
+    u32 wd;
+
+    if (narrow) {
+        wd = (u32) (sScissor[2] / sWidth);
+        __real_GXSetScissor(sScissor[0] + (sScissor[2] - wd) / 2, sScissor[1], wd, sScissor[3]);
+    } else {
+        __real_GXSetScissor(sScissor[0], sScissor[1], sScissor[2], sScissor[3]);
+    }
+}
+
+static void SendProjection(void) {
+    Mtx44 narrowed;
+
+    if (!sHaveProjection) {
+        return;
+    }
+    if (sWidth == 1.0f || !sFullViewport || sFullWidth) {
+        __real_GXSetProjection(sProjection, sProjectionType);
+        SendScissor(FALSE);
+        return;
+    }
+    SendScissor(!sWidePlay || sProjectionType == GX_ORTHOGRAPHIC);
+    memcpy(narrowed, sProjection, sizeof(Mtx44));
+    narrowed[0][0] /= sWidth;
+    narrowed[0][1] /= sWidth;
+    narrowed[0][2] /= sWidth;
+    narrowed[0][3] /= sWidth;
+    __real_GXSetProjection(narrowed, sProjectionType);
+}
+
+/* The game builds its culling planes only when a view is set up, so the
+ * left and right ones are rebuilt here when the window changes shape, as
+ * UpdateSceneViewProjection builds them. Only those two: the rest of that
+ * function also resets state a screen may have changed since, such as the
+ * fog range. */
+static void UpdateSideCullPlanes(SceneView *view) {
+    f32 s;
+    f32 c;
+
+    SinCosPoly(&s, &c, view->fovY / 2.0f);
+    SinCosPoly(&s, &c, ArcTanPoly(s / (KERO_CULL_ASPECT(view->aspect) * c)));
+    view->cameraPlanes[0].normal.x = -c;
+    view->cameraPlanes[0].normal.z = s;
+    view->cameraPlanes[2].normal.x = c;
+    view->cameraPlanes[2].normal.z = s;
+}
+
+/* Called once a frame, before any drawing: matches the frame to the window's
+ * shape, and decides whether this frame shows the wide play field. A window
+ * narrower than 4:3 keeps 4:3 with bars. */
+void PortUpdateWidescreen(void) {
+    AuroraWindowSize window = aurora_get_window_size();
+    AuroraViewportPolicy policy = AURORA_VIEWPORT_FIT;
+    u32 width;
+    u32 height;
+    f32 wide = 1.0f;
+    f32 limit;
+
+    if (WidthOf(window.native_fb_width, window.native_fb_height) > 1.0f) {
+        policy = AURORA_VIEWPORT_STRETCH;
+    }
+    if (policy != sPolicy) {
+        sPolicy = policy;
+        AuroraSetViewportPolicy(policy);
+    }
+    /* A new shape takes effect at the next frame; until then, go by the
+     * frame as it is. */
+    if (sPolicy == AURORA_VIEWPORT_STRETCH) {
+        AuroraGetRenderSize(&width, &height);
+        wide = WidthOf(width, height);
+    }
+    sWidth = wide;
+    if (PortCullWidth() != sCullWidth && g_scene != NULL && g_scene->activeView != NULL) {
+        sCullWidth = PortCullWidth();
+        UpdateSideCullPlanes(g_scene->activeView);
+    }
+    limit = WideLimit();
+    sWidePlay = limit > 1.0f;
+    AuroraSetPresentWidth(limit < sWidth ? limit / sWidth : 1.0f);
+    SendProjection();
+}
+
+void PortDrawFullWidth(BOOL full) {
+    sFullWidth = full;
+    SendProjection();
+}
+
+void __wrap_GXSetProjection(const Mtx44 mtx, GXProjectionType type) {
+    memcpy(sProjection, mtx, sizeof(Mtx44));
+    sProjectionType = type;
+    sHaveProjection = TRUE;
+    SendProjection();
+}
+
+/* Only draws to the whole screen widen; a smaller viewport is a render to
+ * texture, which keeps its own shape. */
+static void NoteViewport(f32 left, f32 wd) {
+    BOOL full = left == 0.0f && wd >= 640.0f;
+
+    if (full != sFullViewport) {
+        sFullViewport = full;
+        SendProjection();
+    }
+}
+
+void __wrap_GXSetViewport(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz) {
+    __real_GXSetViewport(left, top, wd, ht, nearz, farz);
+    NoteViewport(left, wd);
+}
+
+void __wrap_GXSetViewportJitter(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz, u32 field) {
+    __real_GXSetViewportJitter(left, top, wd, ht, nearz, farz, field);
+    NoteViewport(left, wd);
+}
+
+void __wrap_GXSetScissor(u32 left, u32 top, u32 wd, u32 ht) {
+    sScissor[0] = left;
+    sScissor[1] = top;
+    sScissor[2] = wd;
+    sScissor[3] = ht;
+    SendProjection();
+    if (!sHaveProjection) {
+        SendScissor(FALSE);
+    }
+}

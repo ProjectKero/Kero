@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <dolphin/card.h>
 
+#include "game/ByteSwap.h"
 #include "game/TextureCatalog.h"
 #include "game/SaveSlotSelect.h"
 #include "game/PadTriggerPopup.h"
@@ -260,6 +261,7 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
     s32 size;
 
     list = LoadDvdAssetEntry(path, &size);
+    KERO_BYTESWAP(TextureCatalog, list);
     if (list != NULL) {
         s32 count = list->count;
 
@@ -1930,9 +1932,9 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
         return;
     }
 
-    r = color.rgba.r;
-    g = color.rgba.g;
-    b = color.rgba.b;
+    r = KERO_COLOR_BYTES(color.packed)[0];
+    g = KERO_COLOR_BYTES(color.packed)[1];
+    b = KERO_COLOR_BYTES(color.packed)[2];
 
     FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
@@ -2007,9 +2009,9 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
         return;
     }
 
-    r = color.rgba.r;
-    g = color.rgba.g;
-    b = color.rgba.b;
+    r = KERO_COLOR_BYTES(color.packed)[0];
+    g = KERO_COLOR_BYTES(color.packed)[1];
+    b = KERO_COLOR_BYTES(color.packed)[2];
 
     FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
@@ -2119,8 +2121,8 @@ PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s32 x, s32 y, s32 selected) 
  * DrawLanguageSelectMenu as `(0xFF, 0xFF)`.
  */
 void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
-    u8 *top = (u8 *) &colorTop;
-    u8 *bottom = (u8 *) &colorBottom;
+    u8 *top = KERO_COLOR_BYTES(colorTop);
+    u8 *bottom = KERO_COLOR_BYTES(colorBottom);
 
     BindTexture(NO_TEXTURE);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
