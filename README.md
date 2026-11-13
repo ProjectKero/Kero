@@ -5,7 +5,7 @@ A matching decompilation of **Ribbit King** for the Nintendo GameCube (`GKREB2`,
 
 Every unit is decompiled to C and compiles to the same bytes as the retail game: building this repository
 reproduces the retail `main.dol` exactly (SHA-1 `9bdc05764f003341005834b5bce8444f5b0e144f`, checked against
-`config/GKREB2/build.sha1`). A web port of the game lives on the `port` branch; see `port/README.md` there.
+`config/GKREB2/build.sha1`). `port/` builds the game as a desktop program for Windows, macOS and Linux; see `port/README.md`.
 
 This repository does **not** contain any game assets. You need your own copy of the game.
 
@@ -66,7 +66,7 @@ then never compiled or linked. Run `rm build/GKREB2/config.json` afterwards and 
 ### Notes on the code
 
 - Close every `GXBegin(...)` with `GXEnd();`. It compiles to nothing in the release build, so it never shows up in
-  the disassembly, but the web port's GX layer (Aurora) relies on it to finish each draw.
+  the disassembly, but the desktop port's GX layer (Aurora) relies on it to finish each draw.
 
 Documentation
 -------------
