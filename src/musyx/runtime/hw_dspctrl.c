@@ -561,7 +561,7 @@ static const u16 dspMixerCyclesAux[32] = {
 #endif
 
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 2) // dropped in the SMS 2.0.3 fork (unused; kept for upstream <= 2.0.2)
-void salDeactivateStudio(u8 studio) { dspStudio[studio].state = 0; }
+void salDeactivateStudio(u8 studio) { dspStudio[studio].state = DSP_STUDIO_STATE_INACTIVE; }
 #endif
 
 static u32 salCheckVolErrorAndResetDelta(u16* dsp_vol, u16* dsp_delta, u16* last_vol, u16 targetVol,
@@ -785,12 +785,6 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
   u32 dbgActiveVoices;
 #endif
   u32 procVoiceFlag;
-  u32 offset;
-  u32 endAddr;
-  u32 loopAddr;
-  u32 zeroAddr;
-  DSPvoice* sp78;
-  DSPvoice* sp74;
 
 #ifdef _DEBUG
   dbgActiveVoices = 0;
@@ -886,8 +880,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         cyclesUsed += 0x294D;
       }
       last_pb = NULL;
-      for (v = 0, dsp_vptr = stp->voiceRoot, sp78 = dsp_vptr; dsp_vptr;
-           v++, dsp_vptr = dsp_vptr->next, sp74 = dsp_vptr) {
+      for (v = 0, dsp_vptr = stp->voiceRoot; dsp_vptr; v++, dsp_vptr = dsp_vptr->next) {
         voices[v] = dsp_vptr;
       }
       voiceNum = (int)v;
@@ -911,9 +904,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             }
             dsp_vptr->virtualSampleID = -1;
             switch (dsp_vptr->smp_info.compType) {
-            case 5:
+            case SAMPLE_TYPE_ADPCM_VIRTUAL:
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
-            case 6:
+            case SAMPLE_TYPE_PCM16_VIRTUAL:
 #endif
               dsp_vptr->vSampleInfo.loopBufferLength = 0;
               dsp_vptr->virtualSampleID = salSynthSendMessage(dsp_vptr, HW_MESSAGE_VIRTUAL_SAMPLE_START);
@@ -970,6 +963,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             } break;
             case SAMPLE_TYPE_ADPCM_PLUS: {
               DSPADPCMplusInfo* adpcmInfo;
+              u32 offset;
               u8 i;
               pb->addr.format = 0;
               pb->adpcm.gain = 0;
@@ -1002,9 +996,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               dsp_vptr->playInfo.posHi = dsp_vptr->smp_info.offset;
               dsp_vptr->playInfo.posLo = 0;
             } break;
-            case 2:
+            case SAMPLE_TYPE_PCM16:
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
-            case 6:
+            case SAMPLE_TYPE_PCM16_VIRTUAL:
 #endif
             {
               u8 i;
@@ -1031,6 +1025,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             pb->addr.currentAddressLo = addr;
             dsp_vptr->currentAddr = addr;
             if (dsp_vptr->smp_info.loopLength != 0) {
+              u32 endAddr;
+              u32 loopAddr;
               pb->addr.loopFlag = 1;
               switch (dsp_vptr->smp_info.compType) {
               case SAMPLE_TYPE_ADPCM:
@@ -1057,14 +1053,14 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
                 dsp_vptr->vSampleInfo.inLoopBuffer = 0;
               } break;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
-              case 6: {
+              case SAMPLE_TYPE_PCM16_VIRTUAL: {
                 loopAddr = (u32)dsp_vptr->vSampleInfo.loopBufferAddr >> 1;
                 endAddr = dsp_vptr->smp_info.loop + dsp_vptr->smp_info.loopLength + base - 1;
                 dsp_vptr->vSampleInfo.inLoopBuffer = 0;
               } break;
 #endif
-              case 2:
-              case 3:
+              case SAMPLE_TYPE_PCM16:
+              case SAMPLE_TYPE_PCM8:
               default:
                 loopAddr = base + dsp_vptr->smp_info.loop;
                 endAddr = base + dsp_vptr->smp_info.loop + dsp_vptr->smp_info.loopLength - 1;
@@ -1076,6 +1072,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               pb->addr.endAddressLo = endAddr;
               pb->streamLoopCnt = 0;
             } else {
+              u32 zeroAddr;
               pb->addr.loopFlag = 0;
               switch (dsp_vptr->smp_info.compType) {
               case SAMPLE_TYPE_ADPCM:
@@ -1094,7 +1091,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
                 tmp_addr = base + bn * 16 + 2 + bo;
                 zeroAddr = (dspARAMZeroBuffer * 2) + 2;
               } break;
-              case 3:
+              case SAMPLE_TYPE_PCM8:
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 0) // MUSYXTODO
                 tmp_addr = base + dsp_vptr->smp_info.length;
 #else
@@ -1102,9 +1099,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
 #endif
                 zeroAddr = dspARAMZeroBuffer;
                 break;
-              case 2:
+              case SAMPLE_TYPE_PCM16:
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2) // MUSYXTODO
-              case 6:
+              case SAMPLE_TYPE_PCM16_VIRTUAL:
 #endif
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1) // MUSYXTODO
                 tmp_addr = base + dsp_vptr->smp_info.length - 1;
@@ -1130,7 +1127,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               pb->lpf.yn1 = 0;
             }
 #endif
-            pb->state = (mix_start = dsp_vptr->singleOffset) ? 0 : 1;
+            pb->state = (mix_start = dsp_vptr->singleOffset) ? DSP_PB_STATE_STOPPED : DSP_PB_STATE_PLAYING;
             pb->mix.vL = dsp_vptr->lastVolL = dsp_vptr->volL;
             pb->mix.vR = dsp_vptr->lastVolR = dsp_vptr->volR;
             pb->mix.vS = dsp_vptr->lastVolS = dsp_vptr->volS;
@@ -1199,13 +1196,13 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               }
             }
 #endif
-            dsp_vptr->state = 2;
+            dsp_vptr->state = DSP_VOICE_STATE_PLAYING;
             newVoice = 1;
             goto block_186;
           }
           if ((dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_STREAM) || (dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_VIRTUAL)) {
             pb->adpcmLoop.loop_pred_scale = dsp_vptr->streamLoopPS;
-            if ((dsp_vptr->smp_info.compType == 5) && (dsp_vptr->vSampleInfo.inLoopBuffer == 0) &&
+            if ((dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_VIRTUAL) && (dsp_vptr->vSampleInfo.inLoopBuffer == 0) &&
                 (pb->streamLoopCnt != 0)) {
               u32 bn;
               u32 bo;
