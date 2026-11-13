@@ -26,6 +26,9 @@ static void WaitAnimationFrame(void) {
 
     for (; event != NULL && event->type != AURORA_NONE; event++) {
         if (event->type == AURORA_EXIT) {
+            /* The window was closed. Stop Aurora's threads first: exiting
+             * with them still running aborts. */
+            aurora_shutdown();
             exit(0);
         }
     }
