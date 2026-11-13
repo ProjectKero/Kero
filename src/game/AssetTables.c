@@ -99,7 +99,7 @@ ModelAssetWithRadius g_courseSelectModels[6] = {
     {"s_bwba.msf", "s_bwba", 0.22f},
 };
 
-ModelAsset g_gimmickModels[23] = {
+ModelAsset g_courseCharacterModels[23] = {
     {"g_puri.msf", "g_puri"},
     {"g_bask.msf", "g_bask"},
     {"g_nulp.msf", "g_nulp"},

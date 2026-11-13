@@ -280,7 +280,8 @@ typedef struct PlayerState {
     u8 finished;             /* 0x02: set once the player has holed out */
     u8 character;            /* 0x03: the character id (LevelTransitionPlayerRecord.id); the
                               * exit functions copy it into g_levelTransitionParams.rank */
-    struct Actor *parts[3];  /* 0x04: [0] the character model, [1]/[2] its optional gimmick models */
+    struct Actor *parts[3];  /* 0x04: [0] the character model; [1]/[2] the extra parts of a multi-model
+                              * character (SpawnCharacterExtraParts), otherwise NULL */
     struct Actor *frog;      /* 0x10 */
     struct Actor *catapult;  /* 0x14 */
     struct Actor *frogs[3];  /* 0x18: [0] the frog, [1]/[2] the companion frogs */

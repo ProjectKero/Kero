@@ -106,7 +106,7 @@ void DrawLevelSlotHighlights(struct LevelData *level, struct Scene *scene);
 
 void RandomizeWind(struct LevelData *level);
 
-Actor *SpawnAttachedGimmickModels(struct PlayerState *player, s32 kind);
+Actor *SpawnCharacterExtraParts(struct PlayerState *player, s32 kind);
 
 void SpawnLevelPlayer(struct LevelData *level, s32 playerIndex, LevelTransitionPlayerRecord *entry);
 

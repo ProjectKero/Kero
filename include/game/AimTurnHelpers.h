@@ -87,7 +87,7 @@ static inline void UpdateAimTargetLock(LevelData *level, f32 unlockDistance, f32
 }
 
 /* Settles the player's character model on the ground and moves its
- * gimmick models onto it. */
+ * extra parts onto it. */
 static inline void SettleAimParts(PlayerState *rec) {
     Actor *first = rec->parts[0];
 
@@ -100,7 +100,7 @@ static inline void SettleAimParts(PlayerState *rec) {
     }
 }
 
-/* Sets how the player's character model and its gimmick models react. */
+/* Sets how the player's character model and its extra parts react. */
 static inline void SetCharacterReaction(PlayerState *rec, u32 kind) {
     SetModelPose(rec->parts[0], kind);
     if (rec->parts[1] != NULL) {

@@ -62,8 +62,9 @@ extern char *g_planetVariantCatalogPaths[5];
 
 /* Course select: the planet models, by course kind. */
 extern ModelAssetWithRadius g_courseSelectModels[6];
-/* Course gimmick models ("g_<name>.msf"). */
-extern ModelAsset g_gimmickModels[23];
+/* On-course character models ("g_<code>.msf"): [0] to [19] by Character id,
+ * then the extra parts (20 g_tanb, 21 g_tanr, 22 g_poch). */
+extern ModelAsset g_courseCharacterModels[23];
 /* Character models ("a_<code>.msf"), selected through g_characterModelParts. */
 extern ModelAsset g_characterModels[23];
 /* The frog model of each preset. */

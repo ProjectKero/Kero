@@ -2736,7 +2736,7 @@ void SetLevelSubState(s32 newState) {
  * entry: copies the character's stats and the frog preset into the
  * player's record along with the entry's throw codes, pad slot, control
  * scheme and score, and resets the per-hole state. Then spawns the
- * character model (with its attached gimmick parts; kinds 9 and 10 hide
+ * character model (with its extra parts; kinds 9 and 10 hide
  * some animation channels), the frog, and for character 0 in modes 0, 1
  * and 3 the save slot's two companion frogs, and finally the catapult, all
  * at the level's start position and snapped to the ground.
@@ -2771,7 +2771,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->cpuAimPoint = -1;
     rec->cpuAccuracy = 100;
 
-    if ((rec->parts[0] = SpawnSceneModel(g_scene, &g_gimmickModels[entry->id].msfPath, g_gimmickModels[entry->id].name)) != NULL) {
+    if ((rec->parts[0] = SpawnSceneModel(g_scene, &g_courseCharacterModels[entry->id].msfPath, g_courseCharacterModels[entry->id].name)) != NULL) {
         actor = rec->parts[0];
         actor->pos = level->startPos;
         actor->flags |= SPAWNED_MODEL_FLAGS;
@@ -2783,7 +2783,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         SnapActorToGroundHeight(actor);
         rec->parts[2] = NULL;
         rec->parts[1] = NULL;
-        SpawnAttachedGimmickModels(rec, entry->id);
+        SpawnCharacterExtraParts(rec, entry->id);
         switch (entry->id) {
         case 9:
             SetModelShapeHidden(rec->parts[0], 6, FALSE);
@@ -2839,12 +2839,12 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
  * @note Address: 0x80007D50
  * @note Size: 0x308
  *
- * Spawns the gimmick model attached to `player`'s model of `kind` (10: g_tanb,
+ * Spawns the extra part attached to `player`'s model of `kind` (10: g_tanb,
  * 13/14: g_poch, both into parts[1]; 20: g_tanr into parts[2]) at the
  * character model's position, then spawns whatever attaches to that one in
  * turn. Returns the first model spawned, or NULL.
  */
-Actor *SpawnAttachedGimmickModels(PlayerState *player, s32 kind) {
+Actor *SpawnCharacterExtraParts(PlayerState *player, s32 kind) {
     s32 part;
     s32 slot;
     Actor *actor;
@@ -2867,7 +2867,7 @@ Actor *SpawnAttachedGimmickModels(PlayerState *player, s32 kind) {
     default:
         return NULL;
     }
-    actor = player->parts[slot + 1] = SpawnSceneModel(g_scene, &g_gimmickModels[part].msfPath, g_gimmickModels[part].name);
+    actor = player->parts[slot + 1] = SpawnSceneModel(g_scene, &g_courseCharacterModels[part].msfPath, g_courseCharacterModels[part].name);
     if (actor != NULL) {
         actor->pos = player->parts[0]->pos;
         actor->flags |= player->parts[0]->flags;
@@ -2877,7 +2877,7 @@ Actor *SpawnAttachedGimmickModels(PlayerState *player, s32 kind) {
         ((ModelExtraData *) extra)->scale = ((ModelExtraData *) player->parts[0]->extraData)->scale;
         ((ModelExtraData *) extra)->modelKind = part;
         ((ModelExtraData *) extra)->collisionRadius = ((ModelExtraData *) player->parts[0]->extraData)->collisionRadius;
-        SpawnAttachedGimmickModels(player, part);
+        SpawnCharacterExtraParts(player, part);
         return actor;
     }
     return NULL;
