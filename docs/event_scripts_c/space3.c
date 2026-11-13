@@ -785,7 +785,7 @@ orphan_017EE() {
 
 mark_slimy_seen(arg0) {  // 017F2
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(0, 1 << arg0);
         if (GetGimmickSeenBits(0) & 1 << 0 && GetGimmickSeenBits(0) & 1 << 1) {
@@ -797,7 +797,7 @@ mark_slimy_seen(arg0) {  // 017F2
 
 mark_tiny_tee_seen(arg0) {  // 01844
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(1, 1 << arg0);
         if (GetGimmickSeenBits(1) & 1 << 0 && GetGimmickSeenBits(1) & 1 << 1 && GetGimmickSeenBits(1) & 1 << 2) {
@@ -809,7 +809,7 @@ mark_tiny_tee_seen(arg0) {  // 01844
 
 mark_salamander_seen(arg0) {  // 018A5
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(2, 1 << arg0);
         if (GetGimmickSeenBits(2) & 1 << 0 && GetGimmickSeenBits(2) & 1 << 1 && GetGimmickSeenBits(2) & 1 << 2 && GetGimmickSeenBits(2) & 1 << 3) {
@@ -821,7 +821,7 @@ mark_salamander_seen(arg0) {  // 018A5
 
 mark_black_hole_seen(arg0) {  // 01915
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(3, 1 << arg0);
         if (GetGimmickSeenBits(3) == 15) {
@@ -833,7 +833,7 @@ mark_black_hole_seen(arg0) {  // 01915
 
 mark_frog_launcher_seen(arg0) {  // 01955
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(4, 1 << arg0);
         if (GetGimmickSeenBits(4) == 511) {
@@ -845,7 +845,7 @@ mark_frog_launcher_seen(arg0) {  // 01955
 
 mark_blizzard_monster_seen(arg0) {  // 01995
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(5, 1 << arg0);
         if (GetGimmickSeenBits(5) == 7) {
@@ -857,7 +857,7 @@ mark_blizzard_monster_seen(arg0) {  // 01995
 
 mark_chomp_seen(arg0) {  // 019D5
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(6, 1 << arg0);
         if (GetGimmickSeenBits(6) == 255) {
@@ -869,7 +869,7 @@ mark_chomp_seen(arg0) {  // 019D5
 
 mark_woolly_seen(arg0) {  // 01A15
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(7, 1 << arg0);
         if (GetGimmickSeenBits(7) == 15) {
@@ -881,7 +881,7 @@ mark_woolly_seen(arg0) {  // 01A15
 
 mark_frozo_seen(arg0) {  // 01A55
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(8, 1 << arg0);
         if (GetGimmickSeenBits(8) == 3) {
@@ -893,7 +893,7 @@ mark_frozo_seen(arg0) {  // 01A55
 
 mark_bomb_seen(arg0) {  // 01A95
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         if (arg0 < 15) {
             SetGimmickSeenBits(9, 1 << arg0);
@@ -910,7 +910,7 @@ mark_bomb_seen(arg0) {  // 01A95
 
 mark_dino_bird_seen(arg0) {  // 01B54
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(10, 1 << arg0);
         if (GetGimmickSeenBits(10) == 3) {
@@ -922,7 +922,7 @@ mark_dino_bird_seen(arg0) {  // 01B54
 
 mark_flying_whale_seen(arg0) {  // 01B94
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(11, 1 << arg0);
         if (GetGimmickSeenBits(11) == 15) {
@@ -934,7 +934,7 @@ mark_flying_whale_seen(arg0) {  // 01B94
 
 mark_smushy_seen(arg0) {  // 01BD4
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         if (arg0 < 15) {
             SetGimmickSeenBits(12, 1 << arg0);
@@ -950,7 +950,7 @@ mark_smushy_seen(arg0) {  // 01BD4
 
 mark_clod_seen(arg0) {  // 01C40
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(13, 1 << arg0);
         if (GetGimmickSeenBits(13) == 3) {
@@ -962,7 +962,7 @@ mark_clod_seen(arg0) {  // 01C40
 
 mark_bubble_ghost_seen(arg0) {  // 01C80
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(14, 1 << arg0);
         if (GetGimmickSeenBits(14) == 127) {
@@ -974,7 +974,7 @@ mark_bubble_ghost_seen(arg0) {  // 01C80
 
 mark_bubble_tower_seen(arg0) {  // 01CC0
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(15, 1 << arg0);
         if (GetGimmickSeenBits(15) == 15) {
@@ -986,7 +986,7 @@ mark_bubble_tower_seen(arg0) {  // 01CC0
 
 mark_cloud_seen(arg0) {  // 01D00
     var local_2;
-    local_2 = PlayMode();
+    local_2 = LevelMode();
     if (local_2 == 0 || local_2 == 1) {
         if (arg0 < 15) {
             SetGimmickSeenBits(16, 1 << arg0);
@@ -1014,7 +1014,7 @@ sub_01DCE(arg0) {
     PlayUISound(336);
     Wait(10);
     local_12 = GetActivePlayer();
-    while (LevelSubState() == 6) {
+    while (SubState() == 6) {
         Wait(1);
         local_3 = PhaseStep();
         switch (local_3) {
@@ -3501,7 +3501,7 @@ event_2(arg0, arg1) {
     local_2 = ActiveFrog();
     local_4 = GetActor(50);
     local_5 = GetActivePlayer();
-    local_6 = PlayMode();
+    local_6 = LevelMode();
     switch (arg1) {
     case 0:
         CopySceneSlotView(1, 0);

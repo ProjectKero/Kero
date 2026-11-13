@@ -42,7 +42,8 @@ void PointAimAt(Vec *target);
 void CountFrogOutOfBoundsFrame(void);
 
 /* The values GetLevelDataValue reads for the event scripts. The ACTIVE_ ones
- * read the active player; the PLAYER_ ones read the player passed with them. */
+ * read the active player; the PLAYER_ ones, all but PLAYER_COUNT, read
+ * the player passed with them. */
 typedef enum LevelDataValue {
     LEVEL_VALUE_FINISH_BONUS = 0,              /* LevelData.finishBonus */
     LEVEL_VALUE_SUB_STATE = 1,                 /* LevelData.subState */

@@ -80,8 +80,10 @@ into C-like code:
   `FloatToIntCast` as `(float)` / `(int)` casts, and the selector
   multiplexers `QueryShot(code, v)` and
   `GetLevelDataValue(code, player)` print as one named pseudo-call per code
-  (`SetShotSpeed(v)`, `PlayerScore(player)`, ...; see `LEVEL_CMDS` /
-  `LEVEL_VALUES` in the tool).
+  (`SetShotSpeed(v)`, `PlayerScore(player)`, ...). The QueryShot names are
+  `LEVEL_CMDS` in the tool; the GetLevelDataValue ones come from the
+  `LevelDataValue` enum (include/game/ChampionLevel.h), `LEVEL_VALUE_PLAYER_SCORE`
+  printing as `PlayerScore`.
 - Constant flag masks given to `SetActorFlags` / `ClearActorFlags` and
   `SetTaskFlags` / `ClearTaskFlags` print by name, read from the
   `ACTOR_FLAG_*` / `PARTICLE_TASK_*` defines in the headers; a bit with no

@@ -348,16 +348,6 @@ LEVEL_CMDS = {  # OpQueryShot(code, value): the current shot
     27: ('TargetToAimDistanceXZ', False), 28: ('TargetToAimDistance', False), 29: ('TargetToAimHeight', False),
     30: ('SetCpuPowerTarget', True), 31: ('RandomFloat', False), 32: ('SetCpuAccuracy', True),
 }
-LEVEL_VALUES = {  # GetLevelDataValue(kind, player)
-    0: ('FinishBonus', False), 1: ('LevelSubState', False), 2: ('PhaseStep', False),
-    3: ('TurnNumber', False), 4: ('ActivePlayerModel', False), 5: ('ActiveFrog', False),
-    6: ('PlayerCharacterKind', True), 7: ('ActiveFrogKind', False), 8: ('PlayMode', False),
-    9: ('StartZone', False), 10: ('AimZone', False), 11: ('ActivePlayerStrokeIndex', False),
-    12: ('PlayerFinished', True), 13: ('PlayerScore', True), 14: ('PlayerCount', False),
-    15: ('ActivePlayer', False), 16: ('PlayerIsCpu', True), 17: ('ActivePlayerModel2', False),
-    18: ('ActivePlayerModel3', False), 19: ('PlayerControlScheme', True),
-}
-SELECTORS = {'QueryShot': LEVEL_CMDS, 'GetLevelDataValue': LEVEL_VALUES}
 INFIX = {'FloatAdd': '+', 'FloatSub': '-', 'FloatMul': '*', 'FloatDiv': '/', 'IntMul': '*', 'IntDiv': '/'}
 CASTS = {'IntToFloat': '(float)', 'FloatToIntCast': '(int)'}
 
@@ -386,6 +376,25 @@ def enum_names(header, prefix):
     for m in re.finditer(r'^\s*(%s\w+) = (\d+)' % prefix, open(os.path.join(ROOT, header), encoding='utf-8').read(), re.M):
         names.setdefault(int(m.group(2)), m.group(1))
     return names
+
+
+def level_values():
+    """GetLevelDataValue(kind, player) by kind: the LevelDataValue enumerator as a
+    pseudo-call (LEVEL_VALUE_PLAYER_SCORE -> PlayerScore), and whether that kind
+    reads `player` (its case in GetLevelDataValue indexes playerStates[player])."""
+    src = open(os.path.join(ROOT, 'src/game/ChampionLevel.c'), encoding='utf-8').read()
+    body = src[src.index('s32 GetLevelDataValue('):]
+    body = body[:body.index('\n}\n')]
+    takes = set()
+    for m in re.finditer(r'case (LEVEL_VALUE_\w+):\n(.*?)break;', body, re.S):
+        if 'playerStates[player]' in m.group(2):
+            takes.add(m.group(1))
+    return {v: (''.join(w.capitalize() for w in n[len('LEVEL_VALUE_'):].split('_')), n in takes)
+            for v, n in enum_names('include/game/ChampionLevel.h', 'LEVEL_VALUE_').items()}
+
+
+LEVEL_VALUES = level_values()
+SELECTORS = {'QueryShot': LEVEL_CMDS, 'GetLevelDataValue': LEVEL_VALUES}
 
 
 # handler: (index of its enum argument, enumerator names)
@@ -1547,7 +1556,7 @@ def rule_name(text):
         return 'score_%s' % event
     if m and 'AddToScore(' in text and text.count('\n') < 8:
         return 'score_%s_without_popup' % event
-    m = re.search(r'\bPlayMode\(\);\n(?:.*\n){0,2}?\s*(?:if \(arg0 < 15\) \{\n\s*)?SetGimmickSeenBits\((\d+), 1 << arg0\);', text)
+    m = re.search(r'\bLevelMode\(\);\n(?:.*\n){0,2}?\s*(?:if \(arg0 < 15\) \{\n\s*)?SetGimmickSeenBits\((\d+), 1 << arg0\);', text)
     if m and int(m.group(1)) < len(GIMMICK_SEEN):
         return 'mark_%s_seen' % GIMMICK_SEEN[int(m.group(1))]
     if ('while (!IsScreenMessageFinished())' in text and 'GetMappedPressedButtonValue()' in text
