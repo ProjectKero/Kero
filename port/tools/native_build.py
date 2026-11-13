@@ -73,13 +73,7 @@ def check_platform():
         if arch != "x86_64":
             raise Missing(f"Kero builds for 64-bit Intel/AMD Windows; this PC is {platform.machine()}.")
     elif MACOS:
-        # The game keeps pointers in 32-bit integers, and an arm64 Mac program
-        # can't use memory below 4GB, so Kero builds for Intel and Apple silicon
-        # runs it through Rosetta.
-        if arch == "arm64" and subprocess.run(["arch", "-x86_64", "/usr/bin/true"],
-                                              capture_output=True).returncode != 0:
-            raise Missing("On Apple silicon Kero runs through Rosetta, which isn't installed.\n"
-                          "Install it with:  softwareupdate --install-rosetta --agree-to-license")
+        pass  # Intel and Apple silicon alike
     elif SYSTEM == "Linux":
         if arch not in ("x86_64", "arm64"):
             raise Missing(f"Kero builds for 64-bit Intel/AMD or ARM Linux; this machine is {platform.machine()}.")
@@ -211,8 +205,6 @@ def configure(cc, cxx):
             "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
             f"-DCMAKE_MAKE_PROGRAM={web_setup.venv_bin('ninja')}",
             f"-DCMAKE_C_COMPILER={cc}", f"-DCMAKE_CXX_COMPILER={cxx}"]
-    if MACOS:
-        args.append("-DCMAKE_OSX_ARCHITECTURES=x86_64")
     say("Configuring (downloads Dawn and nod the first time)...")
     run_logged(args, "Configuring")
 
@@ -231,8 +223,6 @@ def check_disc(disc):
     if not path.is_file():
         raise Missing(f"There's no file at {path}.")
     command = [DIST / EXE, "--check-disc", path.resolve()]
-    if MACOS and machine() == "arm64":
-        command = ["arch", "-x86_64"] + command
     result = subprocess.run([str(a) for a in command], capture_output=True, text=True)
     if result.returncode != 0:
         raise Missing((result.stderr or result.stdout).strip() or "That disc image couldn't be read.")
