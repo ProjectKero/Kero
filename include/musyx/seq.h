@@ -216,6 +216,7 @@ typedef struct MIDISETUP {
 
 extern u8 synthTrackVolume[64];
 extern SEQ_INSTANCE seqInstance[8];
+extern SEQ_INSTANCE* seqActiveRoot;
 extern u16 seqMIDIPriority[8][16];
 
 void seqInit(); /* extern */

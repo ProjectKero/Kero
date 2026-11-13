@@ -30,8 +30,6 @@
 
 */
 
-extern SEQ_INSTANCE* seqActiveRoot;
-
 void sndSeqCrossFade(struct SND_CROSSFADE* ci, u32* new_seqId) {
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
 

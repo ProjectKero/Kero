@@ -84,6 +84,8 @@ void salHandleAuxProcessing();
 #define SAL_MAX_STUDIONUM 8
 extern u8 salMaxStudioNum;
 extern u8 salNumVoices;
+extern u8 salFrame;
+extern u8 salAuxFrame;
 
 void salApplyMatrix(const SND_FMATRIX* a, const SND_FVECTOR* b, SND_FVECTOR* out);
 f32 salNormalizeVector(SND_FVECTOR* vec);

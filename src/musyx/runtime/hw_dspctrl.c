@@ -324,9 +324,6 @@ u16 compressorTable[3360] = {
 };
 #endif
 
-extern u8 salFrame;
-extern u8 salAuxFrame;
-
 DSPstudioinfo dspStudio[8];
 
 static u32 dspARAMZeroBuffer = 0;
