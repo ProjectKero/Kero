@@ -8,7 +8,7 @@ Compiles every src/game file (sweep_data skipped) with gcc -O2
 -Wuninitialized -Wmaybe-uninitialized and prints the warnings from game
 code. MWCC-only code (asm blocks, FastSqrt's register helpers) shows up as
 false positives, and some reads really are uninitialized in retail
-(documented where they occur). A real hit looks like ComputeVibrationWaveformEntry3:
+(documented where they occur). A real hit looks like RumbleWaveformSine:
 retail's result shared the register of a constant loaded at entry, so the
 variable was initialized."""
 import concurrent.futures as cf

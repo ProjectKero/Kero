@@ -258,7 +258,7 @@ def main():
             chosen, conf, why = agree[0], 'high', f'every access matches {agree[0]} and callers pass {agree[0]} *'
         elif len(full) == 1 and len({o for _, o in offs}) >= 3 and not (caller_structs - {full[0]}):
             # Fingerprint alone is not evidence: with a handful of offsets,
-            # unrelated structs fit by coincidence (e.g. a vibration waveform
+            # unrelated structs fit by coincidence (e.g. a rumble waveform
             # "matching" FadeState). Report it as a hint for a senior session.
             why = f'unconfirmed hint: only {full[0]} fits all {len(offs)} accesses, but no caller passes one'
         else:

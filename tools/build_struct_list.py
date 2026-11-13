@@ -194,7 +194,7 @@ Take **Task 1**. One task per commit.
      header comment. Use or extend it only when it describes the same kind
      of object as this task's function (same subsystem, names that make
      sense together). A layout match with only a handful of offsets is
-     often a coincidence - e.g. a vibration-waveform record fitting
+     often a coincidence - e.g. a rumble channel record fitting
      FadeState - and then you make a new struct instead. If you do extend
      it and its existing fields disagree with the table, stop and skip.
    - Put it in the header of the file that owns the object (the global's

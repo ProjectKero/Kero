@@ -39,7 +39,6 @@ static void NoStateUpdateHandler(s32 elapsedTicks) {}
 #include <dolphin/os/OSResetSW.h>
 #include <dolphin/vi/vifuncs.h>
 #include "game/LevelTransitionParams.h"
-#include "game/VibrationWaveformChannel.h"
 #include "musyx/musyx.h"
 
 #pragma force_active on

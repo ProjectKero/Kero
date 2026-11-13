@@ -1729,7 +1729,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
  * panel in and the others out, fades the cursor out on the OPTIONS tab,
  * fades the tab highlight under the tab cursor in (mode 1 only), fades in
  * the option indicators matching the save slot's sound mode, BGM and SE
- * volume, vibration toggle and controller layout, runs the option row's flash
+ * volume, rumble toggle and controller layout, runs the option row's flash
  * (state 1 for 0.2 s, then state 2 until 0.4 s) and ticks the screen fade.
  */
 void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
@@ -1811,11 +1811,11 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
         }
 
         if (saveSlot->flags & OPTION_FLAG_RUMBLE) {
-            FadeUpOverlay(&state->vibration[0], (1.0f / 6.0f));
-            FadeDownOverlay(&state->vibration[1], (2.0f / 15.0f));
+            FadeUpOverlay(&state->rumble[0], (1.0f / 6.0f));
+            FadeDownOverlay(&state->rumble[1], (2.0f / 15.0f));
         } else {
-            FadeUpOverlay(&state->vibration[1], (1.0f / 6.0f));
-            FadeDownOverlay(&state->vibration[0], (2.0f / 15.0f));
+            FadeUpOverlay(&state->rumble[1], (1.0f / 6.0f));
+            FadeDownOverlay(&state->rumble[0], (2.0f / 15.0f));
         }
 
         for (i = 0; i < 3; i++) {

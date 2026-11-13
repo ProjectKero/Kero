@@ -1071,7 +1071,7 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
  * The sound options menu: B restores the saved settings and leaves (back
  * to Hole Preview when it came from there), A saves the edited ones, up
  * and down move the row cursor, left and right edit the cursor's row
- * (stereo/mono, BGM and SE volume, vibration, controller layout) with
+ * (stereo/mono, BGM and SE volume, rumble, controller layout) with
  * live previews. Every frame the rows' and choices' highlights ease
  * toward their targets and the cursor blink advances.
  */

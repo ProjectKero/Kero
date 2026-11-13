@@ -15,7 +15,7 @@ typedef enum PicwickFade {
     PICWICK_FADE_SOUND_MODE = 7,
     PICWICK_FADE_BGM_LEVEL = 9,
     PICWICK_FADE_SE_LEVEL = 13,
-    PICWICK_FADE_VIBRATION = 17,
+    PICWICK_FADE_RUMBLE = 17,
     PICWICK_FADE_CONTROLLER_TYPE = 19,
     PICWICK_FADE_COUNT = 22
 } PicwickFade;
@@ -72,7 +72,7 @@ typedef struct PicwickScreen {
                     OverlayFade soundMode[2];      /* 0x054: stereo/mono, by saveSlot->flags bit 0 */
                     OverlayFade bgmLevel[4];       /* 0x064: the BGM volume (0-3) */
                     OverlayFade seLevel[4];        /* 0x084: the SE volume (0-3) */
-                    OverlayFade vibration[2];      /* 0x0A4: by saveSlot->flags bit 2 */
+                    OverlayFade rumble[2];         /* 0x0A4: by saveSlot->flags bit 2 */
                     OverlayFade controllerLayout[3]; /* 0x0B4 */
                 };
             };

@@ -2,7 +2,7 @@
 #define GAME_GAMESTATES_H
 
 #include <dolphin/types.h>
-#include "game/VibrationWaveformChannel.h"
+#include "game/PadRumble.h"
 
 void RunBootSequence(void);
 

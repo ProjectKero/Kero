@@ -5,7 +5,6 @@
 #include "doom/z_zone.h"
 #include <stddef.h>
 #include "game/TrigPoly.h"
-#include "game/VibrationWaveformChannel.h"
 
 /**
  * @note Address: 0x8013FCA0
@@ -68,8 +67,8 @@ void SetRumbleEnabled(s32 *enabledFlag, s32 enabled) {
     *enabledFlag = enabled;
 }
 
-/* The waveform step of each channel kind (VibrationWaveformFlags.kind - 1). */
-void (*g_rumbleWaveformSteps[4])(VibrationWaveformChannel *channel, f32 dt) = {
+/* The waveform step of each channel kind (RumbleChannelFlags.kind - 1). */
+void (*g_rumbleWaveformSteps[4])(RumbleChannel *channel, f32 dt) = {
     RumbleWaveformRamp,
     RumbleWaveformPulse,
     RumbleWaveformDecay,
@@ -80,14 +79,14 @@ void (*g_rumbleWaveformSteps[4])(VibrationWaveformChannel *channel, f32 dt) = {
  * @note Address: 0x8013FB74
  * @note Size: 0xA0
  *
- * Vibration-waveform table entry 0 of 4 (g_rumbleWaveformSteps[0]). Ramps +0x10
+ * Rumble waveform table entry 0 of 4 (g_rumbleWaveformSteps[0]). Ramps +0x10
  * toward a bound: if the "direction" flag (+0x2) is clear, ramps up by
  * rate +0x14 toward max +0x20 (setting the flag once reached); if set,
  * ramps down by rate +0x18 toward the +0x1C bound, clearing the
  * "active" bit and pinning +0x10 to zero once reached. Quantizes the
  * final +0x10 value to the output byte (+0x3).
  */
-void RumbleWaveformRamp(VibrationWaveformChannel *channel, f32 dt) {
+void RumbleWaveformRamp(RumbleChannel *channel, f32 dt) {
     if (channel->direction == 0) {
         channel->value = channel->rateUp * dt + channel->value;
         if (channel->value >= channel->max) {
@@ -108,14 +107,14 @@ void RumbleWaveformRamp(VibrationWaveformChannel *channel, f32 dt) {
  * @note Address: 0x8013FAC8
  * @note Size: 0xAC
  *
- * Vibration-waveform table entry 1 of 4 (g_rumbleWaveformSteps[1]). Ramps
+ * Rumble waveform table entry 1 of 4 (g_rumbleWaveformSteps[1]). Ramps
  * `value` down by `rateDown` each call; once it drops to zero, clears the
  * waveform and zeroes `value` and `rateUp`. Otherwise counts `level` down by
  * `dt`, and once that drops to zero, flips `direction` and restarts `level`
  * and `rateUp` from that direction's pulseLevels and pulseStrengths.
  * `output` is `rateUp` as a byte.
  */
-void RumbleWaveformPulse(VibrationWaveformChannel *channel, f32 dt) {
+void RumbleWaveformPulse(RumbleChannel *channel, f32 dt) {
     f32 newValue;
     f32 newLevel;
 
@@ -141,7 +140,7 @@ void RumbleWaveformPulse(VibrationWaveformChannel *channel, f32 dt) {
  * @note Address: 0x8013F9E8
  * @note Size: 0xE0
  *
- * Vibration-waveform table entry 2 of 4 (g_rumbleWaveformSteps[2] - see
+ * Rumble waveform table entry 2 of 4 (g_rumbleWaveformSteps[2] - see
  * AdvanceRumbleWaveforms's own doc comment for the table). Decrements the
  * channel's own level (+0x4) by `dt`; once it drops to/below zero, clears the
  * "active" bit and pins +0x10 to zero. Otherwise ramps +0x10 toward a bound:
@@ -151,7 +150,7 @@ void RumbleWaveformPulse(VibrationWaveformChannel *channel, f32 dt) {
  * value to the output byte (+0x3), with an explicit zero short-circuit when
  * it's at/below the +0x1C bound.
  */
-void RumbleWaveformDecay(VibrationWaveformChannel *channel, f32 dt) {
+void RumbleWaveformDecay(RumbleChannel *channel, f32 dt) {
     f32 newLevel;
     f32 value2;
 
@@ -185,7 +184,7 @@ void RumbleWaveformDecay(VibrationWaveformChannel *channel, f32 dt) {
  * @note Address: 0x8013F924
  * @note Size: 0xC4
  *
- * Vibration-waveform table entry 3 of 4 (g_rumbleWaveformSteps[3]). Advances the
+ * Rumble waveform table entry 3 of 4 (g_rumbleWaveformSteps[3]). Advances the
  * channel's own smoothed level (+0x4, rate +0x14) and a 2nd tracked
  * value (+0x10, rate +0x18, decreasing). Once +0x10 drops to/below
  * zero, clears the "active" bit; otherwise calls
@@ -194,7 +193,7 @@ void RumbleWaveformDecay(VibrationWaveformChannel *channel, f32 dt) {
  * via a fixed 255.0f scale to produce the final quantized output byte
  * (+0x3). A finished waveform outputs 0.
  */
-void RumbleWaveformSine(VibrationWaveformChannel *channel, f32 dt) {
+void RumbleWaveformSine(RumbleChannel *channel, f32 dt) {
     f32 result = 0.0f;
 
     channel->level += channel->rateUp * dt;
@@ -217,7 +216,7 @@ void RumbleWaveformSine(VibrationWaveformChannel *channel, f32 dt) {
  * @note Address: 0x8013F894
  * @note Size: 0x90
  *
- * Per-frame "advance the vibration waveform" driver: for each of the 4
+ * Per-frame "advance the rumble waveforms" driver: for each of the 4
  * channels in `table` (InitRumbleChannelPattern's own array) with a
  * waveform selected (`flags.kind` non-zero), calls that waveform's
  * g_rumbleWaveformSteps entry with `(channel, dt)`.
@@ -229,7 +228,7 @@ void AdvanceRumbleWaveforms(PadRumbleTable *table, f32 dt) {
     if (table) {
         i = 0;
         do {
-            VibrationWaveformChannel *channel = &table->channels[i];
+            RumbleChannel *channel = &table->channels[i];
 
             kind = channel->flags.kind;
             if (kind != 0) {
@@ -247,9 +246,9 @@ void AdvanceRumbleWaveforms(PadRumbleTable *table, f32 dt) {
  * Starts or stops each pad's rumble motor to follow its channel: a channel
  * with a waveform whose output is nonzero starts the motor once (only while
  * the rumble option is enabled), and one with no waveform or a zero output
- * stops it. `vibration` (the save slot's vibration bit) is unused.
+ * stops it. `rumbleOption` (the save slot's rumble bit) is unused.
  */
-void DriveRumbleMotor(PadRumbleTable *rumble, s32 vibration) {
+void DriveRumbleMotor(PadRumbleTable *rumble, s32 rumbleOption) {
     s32 i;
     s32 command;
 
@@ -290,7 +289,7 @@ void DriveRumbleMotor(PadRumbleTable *rumble, s32 vibration) {
  * up from `bound` at `rateUp` toward `max`, then down at `rateDown`.
  */
 void InitRumbleChannelPattern(PadRumbleTable *table, s32 index, f32 rateUp, f32 rateDown, f32 max, f32 bound) {
-    VibrationWaveformChannel *channel;
+    RumbleChannel *channel;
 
     if (table == NULL) {
         return;
