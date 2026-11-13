@@ -173,7 +173,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                             SwitchAnimChannel(player, FROG_ANIM_THUNDER);
                             grabbed->flags |= MODEL_ANIM_HOLD;
                         }
-                        StartKeroFiberAt(g_scene->vm, extra->eventCode, KERO_VALUE_FROM_PTR(actor), CLOUD_EVENT_GRAB);
+                        StartKeroFiberAt(g_scene->vm, extra->eventCode, KERO_TO_OFFSET(actor), CLOUD_EVENT_GRAB);
                     }
                 } else if (IsLevelPlayerWithin(actor, 0.8f)) {
                     extra->phase = CLOUD_PHASE_LAUNCH;
@@ -185,7 +185,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                     } else {
                         PlaySfxAtPositionB(SFX_CLOUD_CATCH, &actor->pos, 20.0f);
                     }
-                    StartKeroFiberAt(g_scene->vm, extra->eventCode, KERO_VALUE_FROM_PTR(actor), CLOUD_EVENT_TOUCH);
+                    StartKeroFiberAt(g_scene->vm, extra->eventCode, KERO_TO_OFFSET(actor), CLOUD_EVENT_TOUCH);
                 }
             }
             break;
@@ -225,15 +225,15 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                         SwitchAnimChannel(player, FROG_ANIM_THUNDER);
                         grabbed->flags |= MODEL_ANIM_HOLD;
                     }
-                    StartKeroFiberAt(g_scene->vm, extra->eventCode, KERO_VALUE_FROM_PTR(actor), CLOUD_EVENT_GRAB);
+                    StartKeroFiberAt(g_scene->vm, extra->eventCode, KERO_TO_OFFSET(actor), CLOUD_EVENT_GRAB);
                 }
             }
             break;
         }
         case CLOUD_PHASE_GRAB_EVENTS:
             extra->phase = CLOUD_PHASE_RELEASE;
-            StartKeroFiberAt(g_scene->vm, extra->eventCode, KERO_VALUE_FROM_PTR(actor), CLOUD_EVENT_RELEASE);
-            StartKeroFiberAt(g_scene->vm, extra->eventCode, KERO_VALUE_FROM_PTR(actor), CLOUD_EVENT_RELEASE_UNUSED);
+            StartKeroFiberAt(g_scene->vm, extra->eventCode, KERO_TO_OFFSET(actor), CLOUD_EVENT_RELEASE);
+            StartKeroFiberAt(g_scene->vm, extra->eventCode, KERO_TO_OFFSET(actor), CLOUD_EVENT_RELEASE_UNUSED);
             break;
         case CLOUD_PHASE_RELEASE:
             ((ModelExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_RESTING;

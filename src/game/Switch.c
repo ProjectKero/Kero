@@ -120,9 +120,9 @@ static inline void TickSwitchLowering(Scene *scene, Actor *actor, SwitchExtraDat
         g_switchList.mode &= 1;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             if (g_switchList.mode != 0) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), SWITCH_EVENT_TOGGLED_ON);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_TO_OFFSET(actor), SWITCH_EVENT_TOGGLED_ON);
             } else {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), SWITCH_EVENT_TOGGLED_OFF);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_TO_OFFSET(actor), SWITCH_EVENT_TOGGLED_OFF);
             }
         }
         course = g_levelData->courseIndex;

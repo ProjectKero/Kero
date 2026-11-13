@@ -247,7 +247,7 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
                 ((((flags = trigger->flags) & ACTOR_FLAG_TRIGGER_STANDING) == 0) ||
                  (((ModelExtraData *) ((Actor *) target)->extraData)->pose == MOVEMENT_POSE_RESTING))) {
                 if (!(flags & ACTOR_FLAG_TRIGGER_FIRED)) {
-                    StartKeroEvent(scene->vm, trigger->eventIndex, KERO_VALUE_FROM_PTR(trigger), 0);
+                    StartKeroEvent(scene->vm, trigger->eventIndex, KERO_TO_OFFSET(trigger), 0);
                     trigger->flags |= ACTOR_FLAG_TRIGGER_FIRED;
                 }
             } else {

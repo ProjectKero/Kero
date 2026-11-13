@@ -148,9 +148,9 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
 
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (sub->sides & TARGET_WEB_HIT_INNER) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), TARGET_WEB_EVENT_LAUNCH_INNER);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_TO_OFFSET(actor), TARGET_WEB_EVENT_LAUNCH_INNER);
                 } else if (sub->sides & TARGET_WEB_HIT_OUTER) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), TARGET_WEB_EVENT_LAUNCH_OUTER);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_TO_OFFSET(actor), TARGET_WEB_EVENT_LAUNCH_OUTER);
                 }
             }
             sub->sides &= ~(TARGET_WEB_HIT_OUTER | TARGET_WEB_HIT_INNER);

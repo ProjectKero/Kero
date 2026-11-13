@@ -119,7 +119,7 @@ f32 g_chompGrabRadius = 2.0f;
 static inline void StartTrackerStepEvent(Actor *actor, s32 id) {
     KeroVM *records = g_scene->vm;
 
-    StartKeroFiberAt(records, id, KERO_VALUE_FROM_PTR(actor), GetTrackerStep(&g_timedEventPhaseLog));
+    StartKeroFiberAt(records, id, KERO_TO_OFFSET(actor), GetTrackerStep(&g_timedEventPhaseLog));
 }
 
 /* A random yaw offset within the launcher's spread, either way. */
@@ -361,7 +361,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 extra->flags &= ~GRABBER_FLAG_HOLDING;
                 PlaySfxAtPositionB(SFX_CHOMP_THROW, &actor->pos, 100.0f);
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), CHOMP_EVENT_THROWN);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_TO_OFFSET(actor), CHOMP_EVENT_THROWN);
                     return;
                 }
             }

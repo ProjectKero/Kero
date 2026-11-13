@@ -133,16 +133,17 @@ void LoadKeroScripts(KeroVM *manager, u32 *scripts);
  * `(s32) actor`. */
 s32 StartKeroFiberAt(KeroVM *owner, s32 pc, s32 fiberArg0, s32 fiberArg1);
 
-/* Script values are 32 bits wide. A pointer goes into one as
- * KERO_VALUE_FROM_PTR(p) and comes back typed as KERO_VALUE_PTR(type, value).
- * On the GameCube the value is the address itself; where a pointer is wider,
- * it is the pointer's offset from main memory (PortOffsetFromPtr). */
+/* Script values are 32 bits wide, so a pointer is kept in one as
+ * KERO_TO_OFFSET(ptr) and read back as a `type *` with
+ * KERO_TO_POINTER(type, offset). On the GameCube the two are the same
+ * number; where a pointer is wider, the value is the pointer's offset from
+ * the start of main memory (PortOffsetFromPtr). */
 #ifdef KERO_PORT_64BIT
-#define KERO_VALUE_FROM_PTR(ptr) PortOffsetFromPtr(ptr)
-#define KERO_VALUE_PTR(type, value) ((type *) PortPtrFromOffset(value))
+#define KERO_TO_OFFSET(ptr) PortOffsetFromPtr(ptr)
+#define KERO_TO_POINTER(type, offset) ((type *) PortPtrFromOffset(offset))
 #else
-#define KERO_VALUE_FROM_PTR(ptr) ((s32) (ptr))
-#define KERO_VALUE_PTR(type, value) ((type *) (value))
+#define KERO_TO_OFFSET(ptr) ((s32) (ptr))
+#define KERO_TO_POINTER(type, offset) ((type *) (offset))
 #endif
 
 /* Starts the script of event `eventIndex` on a free record of `owner`, with

@@ -151,7 +151,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     GrantActivePlayerLaunchBoost();
     LaunchFrog(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
     sub->grabbed = 0;
-    StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_VALUE_FROM_PTR(actor), SMUSHY_EVENT_THROWN);
+    StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_TO_OFFSET(actor), SMUSHY_EVENT_THROWN);
 }
 
 /* Whether `player` is there and within `reach` of `actor` on the ground. */
@@ -185,7 +185,7 @@ static inline void GrabNearbyPlayer(SmushyState *sub, Actor *actor) {
                 playerExtra->pose = MOVEMENT_POSE_CARRIED;
                 sub->phase = SMUSHY_PHASE_GRAB;
                 sub->grabbed = 1;
-                StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_VALUE_FROM_PTR(actor), SMUSHY_EVENT_GRAB);
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_TO_OFFSET(actor), SMUSHY_EVENT_GRAB);
             }
         }
     }
@@ -198,10 +198,10 @@ static inline void ReleaseLeavingPlayer(SmushyState *sub, Actor *actor) {
 
     if (player == NULL) {
         sub->phase = SMUSHY_PHASE_GONE_WAIT;
-        StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_VALUE_FROM_PTR(actor), SMUSHY_EVENT_PLAYER_GONE);
+        StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_TO_OFFSET(actor), SMUSHY_EVENT_PLAYER_GONE);
     } else if (!IsPlayerFlatNear(player, actor, 3.0f)) {
         sub->phase = SMUSHY_PHASE_GONE_WAIT;
-        StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_VALUE_FROM_PTR(actor), SMUSHY_EVENT_PLAYER_GONE);
+        StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_TO_OFFSET(actor), SMUSHY_EVENT_PLAYER_GONE);
     }
 }
 
@@ -221,7 +221,7 @@ static inline void TickSmushyGrab(Scene *scene, Actor *actor, SmushyState *sub) 
     sub->timer = 3.0f;
     sub->phase = SMUSHY_PHASE_SQUISH_1;
     PlaySfxAtPositionB(SFX_SMUSHY, &actor->pos, 20.0f);
-    StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_VALUE_FROM_PTR(actor), SMUSHY_EVENT_SQUISH);
+    StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_TO_OFFSET(actor), SMUSHY_EVENT_SQUISH);
 }
 
 /* TickSmushy, SMUSHY_PHASE_SQUISH_1. */
@@ -229,7 +229,7 @@ static inline void TickSmushySquish1(Scene *scene, Actor *actor, SmushyState *su
     sub->timer = sub->timer - scene->frameDt;
     if (!(sub->timer > 2.0f)) {
         sub->phase = SMUSHY_PHASE_SQUISH_2;
-        StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_VALUE_FROM_PTR(actor), SMUSHY_EVENT_SQUISH_2);
+        StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_TO_OFFSET(actor), SMUSHY_EVENT_SQUISH_2);
     }
 }
 
@@ -238,7 +238,7 @@ static inline void TickSmushySquish2(Scene *scene, Actor *actor, SmushyState *su
     sub->timer = sub->timer - scene->frameDt;
     if (!(sub->timer > 1.0f)) {
         sub->phase = SMUSHY_PHASE_SQUISH_3;
-        StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_VALUE_FROM_PTR(actor), SMUSHY_EVENT_SQUISH_3);
+        StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_TO_OFFSET(actor), SMUSHY_EVENT_SQUISH_3);
     }
 }
 
@@ -247,7 +247,7 @@ static inline void TickSmushySquish3(Scene *scene, Actor *actor, SmushyState *su
     sub->timer = sub->timer - scene->frameDt;
     if (!(sub->timer > 0.0f)) {
         sub->phase = SMUSHY_PHASE_THROW;
-        StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_VALUE_FROM_PTR(actor), SMUSHY_EVENT_THROW);
+        StartKeroFiberAt(g_scene->vm, sub->eventCode, KERO_TO_OFFSET(actor), SMUSHY_EVENT_THROW);
     }
 }
 

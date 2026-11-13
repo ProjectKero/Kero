@@ -193,10 +193,10 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
             if (!(extra->flags & CLOD_FLAG_EVENT_7_8_RAN)) {
                 switch (extra->flags & CLOD_FLAG_SECOND_END) {
                 case 1:
-                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, KERO_VALUE_FROM_PTR(extra->trigger), CLOD_EVENT_EXIT_AT_END_A);
+                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, KERO_TO_OFFSET(extra->trigger), CLOD_EVENT_EXIT_AT_END_A);
                     break;
                 case 0:
-                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, KERO_VALUE_FROM_PTR(extra->trigger), CLOD_EVENT_EXIT_AT_END_B);
+                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, KERO_TO_OFFSET(extra->trigger), CLOD_EVENT_EXIT_AT_END_B);
                     break;
                 }
                 extra->flags |= CLOD_FLAG_EVENT_7_8_RAN;

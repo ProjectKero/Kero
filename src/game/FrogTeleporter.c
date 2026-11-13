@@ -154,7 +154,7 @@ void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *
     state->progress += step;
     if (state->progress >= 12.56637f) {
         state->mode = 4;
-        StartKeroFiberAt(g_scene->vm, state->eventIndex, KERO_VALUE_FROM_PTR(anchor), FROG_TELEPORTER_EVENT_LAUNCH);
+        StartKeroFiberAt(g_scene->vm, state->eventIndex, KERO_TO_OFFSET(anchor), FROG_TELEPORTER_EVENT_LAUNCH);
         return;
     }
 
@@ -373,7 +373,7 @@ static inline void TickFrogTeleporterTilt(Scene *scene, Actor *actor, FrogTelepo
             PlaySfxAtPositionB(SFX_RIBBETOPIA_TELEPORT, &actor->pos, 20.0f);
             break;
         }
-        StartKeroFiberAt(g_scene->vm, state->eventIndex, KERO_VALUE_FROM_PTR(actor), FROG_TELEPORTER_EVENT_LANDED);
+        StartKeroFiberAt(g_scene->vm, state->eventIndex, KERO_TO_OFFSET(actor), FROG_TELEPORTER_EVENT_LANDED);
     } else {
         f32 x = state->dirX;
         f32 z = state->dirZ;
@@ -394,7 +394,7 @@ static inline void TickFrogTeleporterCooldown(Scene *scene, Actor *actor, FrogTe
     state->timer = state->timer - scene->frameDt;
     if (player == NULL || state->timer < 0.0f) {
         state->mode = FROG_TELEPORTER_WAIT;
-        StartKeroFiberAt(g_scene->vm, state->eventIndex, KERO_VALUE_FROM_PTR(actor), FROG_TELEPORTER_EVENT_COOLED_DOWN);
+        StartKeroFiberAt(g_scene->vm, state->eventIndex, KERO_TO_OFFSET(actor), FROG_TELEPORTER_EVENT_COOLED_DOWN);
     }
 }
 

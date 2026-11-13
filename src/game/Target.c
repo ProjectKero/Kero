@@ -218,8 +218,8 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                 f32 lift;
 
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), TARGET_EVENT_CATCH_OR_RELEASE);
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), found + TARGET_EVENT_BOX_FIRST);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_TO_OFFSET(actor), TARGET_EVENT_CATCH_OR_RELEASE);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_TO_OFFSET(actor), found + TARGET_EVENT_BOX_FIRST);
                 }
                 lift = g_currentActor->extentMax.y * g_currentActor->scale.y;
                 point = actor->pos;

@@ -3640,16 +3640,16 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
         result = level->turnsTaken + 1;
         break;
     case 4:
-        result = KERO_VALUE_FROM_PTR(level->playerStates[level->activePlayer].parts[0]);
+        result = KERO_TO_OFFSET(level->playerStates[level->activePlayer].parts[0]);
         break;
     case 17:
-        result = KERO_VALUE_FROM_PTR(level->playerStates[level->activePlayer].parts[1]);
+        result = KERO_TO_OFFSET(level->playerStates[level->activePlayer].parts[1]);
         break;
     case 18:
-        result = KERO_VALUE_FROM_PTR(level->playerStates[level->activePlayer].parts[2]);
+        result = KERO_TO_OFFSET(level->playerStates[level->activePlayer].parts[2]);
         break;
     case 5:
-        result = KERO_VALUE_FROM_PTR(level->playerStates[level->activePlayer].frog);
+        result = KERO_TO_OFFSET(level->playerStates[level->activePlayer].frog);
         break;
     case 6:
         result = ((ModelExtraData *) level->playerStates[player].parts[0]->extraData)->modelKind;
