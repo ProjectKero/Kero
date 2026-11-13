@@ -256,7 +256,7 @@ void hwSetVirtualSampleLoopBuffer(u32 voice, void* addr, u32 len) {
   dspVoice[voice].vSampleInfo.loopBufferLength = len;
 }
 
-u32 hwGetVirtualSampleState(u32 voice) { return dspVoice[voice].vSampleInfo.inLoopBuffer; }
+bool hwGetVirtualSampleState(u32 voice) { return dspVoice[voice].vSampleInfo.inLoopBuffer; }
 
 u8 hwGetSampleType(u32 voice) { return dspVoice[voice].smp_info.compType; }
 
@@ -474,7 +474,7 @@ u32 hwGetPos(u32 v) {
   case SAMPLE_TYPE_PCM8:
     pos = dspVoice[v].currentAddr - (u32)dspVoice[v].smp_info.addr;
     break;
-  case 2:
+  case SAMPLE_TYPE_PCM16:
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
   case 6:
 #endif
@@ -549,7 +549,7 @@ static u32 convert_length(u32 len, u8 type) {
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
   case 6:
 #endif
-  case 2:
+  case SAMPLE_TYPE_PCM16:
     len *= 2;
     break;
   }

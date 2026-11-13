@@ -33,11 +33,10 @@ SYNTH_VOICE* synthVoice;
 u32 synthFlags;
 u32 synthMasterFaderActiveFlags;
 u32 synthMasterFaderPauseActiveFlags;
-u8 synthAuxAMIDI[8];
-u8 synthAuxAMIDISet[8];
-u8 synthAuxBMIDI[8];
-u8 synthAuxBMIDISet[8];
-u8 synthTrackVolume[64]; // size: 0x40
+u8 synthAuxAMIDI[SND_STUDIO_MAXNUM];
+u8 synthAuxAMIDISet[SND_STUDIO_MAXNUM];
+u8 synthAuxBMIDI[SND_STUDIO_MAXNUM];
+u8 synthAuxBMIDISet[SND_STUDIO_MAXNUM];
 
 static void synthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTime);
 
@@ -90,7 +89,7 @@ void synthInitPortamento(SYNTH_VOICE* svoice) {
   svoice->portCurPitch = svoice->lastNote << 16;
 }
 
-static u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet, u32 isMaster, u32* rejected) {
+static u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet, u32 isMaster, bool* rejected) {
   u32 i;
   u32 vid;
   u32 id;
@@ -150,7 +149,7 @@ static u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet, u32 isMaster, u32* r
 }
 
 static u32 check_portamento(u8 key, u8 midi, u8 midiSet, u32 newVID, u32* vid) {
-  u32 rejected;
+  bool rejected;
 
   if (inpGetMidiCtrl(65 /* TODO SND_MIDICTRL_? */, midi, midiSet) > 8064) {
     *vid = do_voice_portamento(key & 0x7f, midi, midiSet, newVID, &rejected);
@@ -167,7 +166,7 @@ static u32 StartKeymap(u16 keymapID, s16 prio, u8 maxVoices,
                        u16 allocId,
 #endif
                        u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
-                       u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, u32 itd);
+                       u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, bool itd);
 
 static u32 StartLayer(u16 layerID, s16 prio, u8 maxVoices,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
@@ -176,7 +175,7 @@ static u32 StartLayer(u16 layerID, s16 prio, u8 maxVoices,
                       u16 allocId,
 #endif
                       u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
-                      u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, u32 itd) {
+                      u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, bool itd) {
   u16 n;
   u32 vid;
   u32 new_id;
@@ -284,7 +283,7 @@ static u32 StartKeymap(u16 keymapID, s16 prio, u8 maxVoices,
                        u16 allocId,
 #endif
                        u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
-                       u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, u32 itd) {
+                       u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, bool itd) {
   u8 o;
   KEYMAP* keymap;
   s32 p;
@@ -351,7 +350,7 @@ u32 synthStartSound(u16 id, u8 prio, u8 max,
                     u32 sourceID,
 #endif
                     u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
-                    u16 trackid, u8 vGroup, s16 prioOffset, u8 studio, u32 itd) {
+                    u16 trackid, u8 vGroup, s16 prioOffset, u8 studio, bool itd) {
   prio += prioOffset;
   prio = CLAMP(prio, 0, 0xff);
 
@@ -998,7 +997,7 @@ u32 synthFXStart(u16 fid,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
                  u8 key,
 #endif
-                 u8 vol, u8 pan, u8 studio, u32 itd) {
+                 u8 vol, u8 pan, u8 studio, bool itd) {
   FX_TAB* fx;
   u32 v;
   v = 0xFFFFFFFF;
@@ -1053,7 +1052,7 @@ int synthCheckFXRealloc(unsigned short fid) {
 
 bool synthFXSetCtrl(u32 vid, u8 ctrl, u8 value) {
   u32 i;
-  u32 ret;
+  bool ret;
 
   ret = FALSE;
   vid = vidGetInternalId(vid);
@@ -1079,7 +1078,7 @@ bool synthFXSetCtrl(u32 vid, u8 ctrl, u8 value) {
 
 bool synthFXSetCtrl14(u32 vid, u8 ctrl, u16 value) {
   u32 i;
-  u32 ret;
+  bool ret;
 
   ret = FALSE;
   vid = vidGetInternalId(vid);
@@ -1457,7 +1456,7 @@ void synthInit(u32 mixFrq, u32 numVoices) {
   synthMasterFaderPauseActiveFlags = 0;
   synthMasterFader[31].type = 1;
 
-  for (i = 0; i < SND_STUDIO_MAXNUM; ++i) {
+  for (i = 0; i < 8; ++i) {
     synthMasterFader[i + 23].type = 0;
   }
 
@@ -1465,7 +1464,7 @@ void synthInit(u32 mixFrq, u32 numVoices) {
   synthMasterFader[22].volume = 1.f;
   inpInit(0);
 
-  for (i = 0; i < 8; ++i) {
+  for (i = 0; i < SND_STUDIO_MAXNUM; ++i) {
     synthAuxACallback[i] = NULL;
     synthAuxAMIDI[i] = 0xff;
     synthAuxBCallback[i] = NULL;

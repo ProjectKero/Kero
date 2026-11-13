@@ -93,7 +93,7 @@ void hwRemoveSample(void* header, void* data
                     ARAMInfo* aramInfo
 #endif
 );
-u32 hwGetVirtualSampleState(u32 voice);
+bool hwGetVirtualSampleState(u32 voice);
 bool hwVoiceInStartup(u32 v);
 void hwBreak(s32 vid);
 u32 hwGetPos(u32 v);
