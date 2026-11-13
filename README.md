@@ -109,8 +109,8 @@ adjusted it to the versions this game shipped with. Thanks to everyone who worke
 - **[yannicksuter/smstrikers-decomp](https://github.com/yannicksuter/smstrikers-decomp)** (Yannick Suter): MSL's
   `qsort`, `floor` and `wcstombs`, and the runtime's `__div2i`.
 - **[AxioDL/musyx](https://github.com/AxioDL/musyx)** (AxioDL): the MusyX sound engine in `src/musyx` and
-  `include/musyx`, built as version 2.0.0. It is MIT licensed; its license is kept in
-  `include/musyx/LICENSE.axiodl`.
+  `include/musyx`, built as version 2.0.0, along with its header layout and the names of its constants. It is MIT
+  licensed; its license is kept in `include/musyx/LICENSE.axiodl`.
 - **[doldecomp/ttyd](https://github.com/doldecomp/ttyd)** (doldecomp): our first copy of MusyX came from the Paper
   Mario: The Thousand-Year Door decomp's `libs/musyx` before we switched to AxioDL's repository. The DSP microcode
   in `dsp_import.c` is still ttyd's copy.
