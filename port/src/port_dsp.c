@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "musyx/voice.h"
+#include "game/PortHooks.h"
 #include "port.h"
 
 #define FRAME_MS 5
@@ -24,7 +25,16 @@ enum { MAIN_L, MAIN_R, MAIN_S, AUXA_L, AUXA_R, AUXA_S, AUXB_L, AUXB_R, AUXB_S, B
 
 static s32 sMix[BUFFER_COUNT][FRAME_SAMPLES];
 
-static inline void *HiLo(u16 hi, u16 lo) { return (void *) (uintptr_t) (((u32) hi << 16) | lo); }
+/* Main memory at an address the CPU gave the DSP (DSP_MRAM_ADDR). */
+static inline void *DspMram(u32 addr) {
+#ifdef KERO_PORT_64BIT
+    return PortPtrFromOffset((s32) addr);
+#else
+    return (void *) (uintptr_t) addr;
+#endif
+}
+
+static inline void *HiLo(u16 hi, u16 lo) { return DspMram(((u32) hi << 16) | lo); }
 
 static inline s16 ClampS16(s32 value) {
     if (value > 0x7FFF) {
@@ -493,7 +503,7 @@ void DSPSendMailToDSP(u32 mail) {
         return;
     }
     sExpectAddress = FALSE;
-    RunCommandList((const u16 *) (uintptr_t) mail);
+    RunCommandList(DspMram(mail));
     if (sTask != NULL && sTask->res_cb != NULL) {
         sTask->res_cb(sTask);
     }

@@ -57,9 +57,9 @@ endif ()
 # GXColor reads as a packed 0xRRGGBBAA word, the way the game moves colors around.
 add_compile_definitions(AURORA_GXCOLOR_WORD_ORDER)
 if (NOT EMSCRIPTEN)
-  # The game keeps pointers in 32-bit integers (script values, MusyX's DSP
-  # structures); with MEM1 low in the address space they survive that.
-  add_compile_definitions(AURORA_MEM1_ADDRESS=0x10000000)
+  # The game keeps pointers in 32-bit slots (script values, MusyX's DSP
+  # structures) as offsets from MEM1, which must then be near the program.
+  add_compile_definitions(AURORA_MEM1_NEAR_IMAGE)
 endif ()
 add_subdirectory("${AURORA_DIR}" aurora)
 
@@ -140,7 +140,7 @@ if (NOT EMSCRIPTEN)
   # Like wasm-ld, leave out code nothing calls, so SDK calls in dead code
   # (ARQ, zlib's dictionary support) need no stand-ins.
   target_compile_options(kero PRIVATE -ffunction-sections -fdata-sections)
-  target_link_options(kero PRIVATE -fuse-ld=lld "SHELL:-Wl,--gc-sections" -no-pie)
+  target_link_options(kero PRIVATE -fuse-ld=lld "SHELL:-Wl,--gc-sections")
 endif ()
 
 if (EMSCRIPTEN)

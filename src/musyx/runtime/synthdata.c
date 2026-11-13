@@ -390,7 +390,9 @@ done:
                   "Sample ID to be inserted could not be found in any sample directory.\n");
 
   if (MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1) ? (sdir->ref_cnt == 0) : TRUE) {
-#if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1)
+#ifdef KERO_PORT_64BIT
+    sdir->addr = DSP_MRAM_ADDR((u8*)dataSmpSDirs[i].base + sdir->offset);
+#elif MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1)
     sdir->addr = (void*)((size_t)sdir->offset + (s32)dataSmpSDirs[i].base);
 #else
     sdir->addr = (void*)((size_t)sdir->offset + (s32)sdirTab->base);

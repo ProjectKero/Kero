@@ -41,6 +41,21 @@ index a4adc13..4d84358 100644
  
  if (AURORA_ENABLE_RMLUI)
      target_sources(aurora_gx PRIVATE
+diff --git a/include/dolphin/arq.h b/include/dolphin/arq.h
+index de4f885..0af6154 100644
+--- a/include/dolphin/arq.h
++++ b/include/dolphin/arq.h
+@@ -25,8 +25,8 @@ typedef struct ARQRequest {
+   u32 owner;
+   u32 type;
+   u32 priority;
+-  u32 source;
+-  u32 dest;
++  uintptr_t source;
++  uintptr_t dest;
+   u32 length;
+   ARQCallback callback;
+ } ARQRequest;
 diff --git a/include/dolphin/card.h b/include/dolphin/card.h
 index 4d39d1e..dceb297 100644
 --- a/include/dolphin/card.h
@@ -325,7 +340,7 @@ index 895ba49..821ec24 100644
  
    std::memset(&sGXData, 0, sizeof(sGXData));
 diff --git a/lib/dolphin/os/OSMemory.cpp b/lib/dolphin/os/OSMemory.cpp
-index 2a963a5..37d7ebe 100644
+index 2a963a5..af05f69 100644
 --- a/lib/dolphin/os/OSMemory.cpp
 +++ b/lib/dolphin/os/OSMemory.cpp
 @@ -7,6 +7,8 @@
@@ -337,23 +352,30 @@ index 2a963a5..37d7ebe 100644
  
  #include "internal.hpp"
  #include <dolphin/os.h>
-@@ -137,10 +139,32 @@ static void* AllocMEM1(u32 size) {
+@@ -137,10 +139,39 @@ static void* AllocMEM1(u32 size) {
    return result;
  }
  #else
-+#if defined(__linux__) && defined(AURORA_MEM1_ADDRESS)
++#if defined(AURORA_MEM1_NEAR_IMAGE)
 +#include <sys/mman.h>
-+// For games that keep pointers in 32-bit integers: MEM1 at a fixed address
-+// below 2GB, so such a pointer survives the round trip, sign-extended or not.
++// For games that keep pointers as 32-bit offsets from the start of MEM1: map
++// it within 2GB of the program, so the program's globals are in reach too.
  static void* AllocMEM1(u32 size) {
 -  return calloc(1, size);
-+  void* want = reinterpret_cast<void*>(static_cast<uintptr_t>(AURORA_MEM1_ADDRESS));
-+  void* mem1 = mmap(want, (size + 0xFFFF) & ~0xFFFFu, PROT_READ | PROT_WRITE,
-+                    MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
-+  if (mem1 != want) {
-+    Log.fatal("Failed to map MEM1 at {}", want);
++  const size_t length = (size + 0xFFFF) & ~size_t{0xFFFF};
++  const uintptr_t image = reinterpret_cast<uintptr_t>(&AllocMEM1) & ~uintptr_t{0xFFFFFF};
++  // Past the program and room for its heap to grow.
++  for (uintptr_t distance = 0x40000000; distance + length <= 0x7F000000; distance += 0x8000000) {
++    void* want = reinterpret_cast<void*>(image + distance);
++    void* mem1 = mmap(want, length, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++    if (mem1 == want) {
++      return mem1;
++    }
++    if (mem1 != MAP_FAILED) {
++      munmap(mem1, length);
++    }
 +  }
-+  return mem1;
++  Log.fatal("Failed to map MEM1 near the program at {}", reinterpret_cast<void*>(image));
 +}
 +#else
 +static void* AllocMEM1(u32 size) {

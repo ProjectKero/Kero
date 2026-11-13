@@ -486,7 +486,7 @@ u32 hwGetPos(u32 v) {
 }
 
 void hwFlushStream(void* base, u32 offset, u32 bytes, u8 hwStreamHandle, void (*callback)(size_t),
-                   u32 user) {
+                   size_t user) {
   size_t aram;
   size_t mram;
   size_t len;
@@ -494,7 +494,7 @@ void hwFlushStream(void* base, u32 offset, u32 bytes, u8 hwStreamHandle, void (*
   bytes += (offset & 31);
   offset &= ~31;
   bytes = (bytes + 31) & ~31;
-  mram = (u32)base + offset;
+  mram = (size_t)base + offset;
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
   DCStoreRange((void*)mram, bytes);
 #endif
@@ -563,7 +563,16 @@ void hwSaveSample(void* header, void* data
                   ARAMInfo* aramInfo
 #endif
 ) {
-#if MUSY_TARGET == MUSY_TARGET_DOLPHIN
+#if MUSY_TARGET == MUSY_TARGET_DOLPHIN && defined(KERO_PORT_64BIT)
+  /* `header` points at the sample's header pointer; `data` at its 32-bit
+   * address slot, which holds the sample's main memory as DSP_MRAM_ADDR
+   * gave it until it is replaced with the sample's ARAM address. */
+  SAMPLE_HEADER* sampleHeader = *(SAMPLE_HEADER**)header;
+  u32 len = sampleHeader->length & 0xFFFFFF;
+  u8 type = sampleHeader->length >> 0x18;
+  len = convert_length(len, type);
+  *(u32*)data = (u32)aramStoreData(PortPtrFromOffset(*(s32*)data), len);
+#elif MUSY_TARGET == MUSY_TARGET_DOLPHIN
   u32 len = ((u32*)*((u32*)header))[1] & 0xFFFFFF;
   u8 type = ((u32*)*((u32*)header))[1] >> 0x18;
   len = convert_length(len, type);

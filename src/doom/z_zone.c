@@ -1,5 +1,6 @@
 #include "doom/z_zone.h"
 #include <string.h>
+#include <stdint.h>
 
 OSMutex zoneMutex;
 
@@ -18,10 +19,10 @@ static inline u8 *I_ZoneBase(s32 *size) {
     void *arenaHi = OSGetArenaHi();
     void *newLo;
 
-    *size = (u32) arenaHi - (u32) base;
+    *size = (uintptr_t) arenaHi - (uintptr_t) base;
     if (*size > ZONE_MAX_SIZE) {
-        newLo = (void *) ((((u32) base) & 0xFF000000) + ZONE_MAX_SIZE);
-        *size = (u32) newLo - (u32) base;
+        newLo = (void *) ((((uintptr_t) base) & ~(uintptr_t) 0xFFFFFF) + ZONE_MAX_SIZE);
+        *size = (uintptr_t) newLo - (uintptr_t) base;
     } else {
         newLo = arenaHi;
     }

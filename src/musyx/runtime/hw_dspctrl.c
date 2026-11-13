@@ -394,7 +394,7 @@ bool salInitDspCtrl(u8 numVoices, u8 numStudios, u32 defaultStudioDPL2) {
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
           DCInvalidateRange(dspITDBuffer, salNumVoices * 64);
 #endif
-          itdPtr = (u32)dspITDBuffer;
+          itdPtr = (size_t)dspITDBuffer;
           for (i = 0; i < salNumVoices; ++i) {
             MUSY_DEBUG("Initializing voice %d...\n", i);
             dspVoice[i].state = 0;
@@ -407,10 +407,10 @@ bool salInitDspCtrl(u8 numVoices, u8 numStudios, u32 defaultStudioDPL2) {
             dspVoice[i].pb = SAL_MALLOC(sizeof(_PB));
             memset(dspVoice[i].pb, 0, sizeof(_PB));
             dspVoice[i].patchData = SAL_MALLOC(0x80);
-            dspVoice[i].pb->currHi = ((u32)dspVoice[i].pb >> 16);
-            dspVoice[i].pb->currLo = (u16)dspVoice[i].pb;
-            dspVoice[i].pb->update.dataHi = ((u32)dspVoice[i].patchData >> 16);
-            dspVoice[i].pb->update.dataLo = ((u16)dspVoice[i].patchData);
+            dspVoice[i].pb->currHi = (DSP_MRAM_ADDR(dspVoice[i].pb) >> 16);
+            dspVoice[i].pb->currLo = (u16)DSP_MRAM_ADDR(dspVoice[i].pb);
+            dspVoice[i].pb->update.dataHi = (DSP_MRAM_ADDR(dspVoice[i].patchData) >> 16);
+            dspVoice[i].pb->update.dataLo = ((u16)DSP_MRAM_ADDR(dspVoice[i].patchData));
             dspVoice[i].pb->itd.bufferHi = ((u32)itdPtr >> 16);
             dspVoice[i].pb->itd.bufferLo = ((u16)itdPtr);
             dspVoice[i].itdBuffer = (void*)itdPtr;
@@ -837,8 +837,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
         u16 size;
         dspCmdPtr[0] = 13; // MORE
-        dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-        dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+        dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+        dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
         size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
         if (dspCmdLastLoad) {
           dspCmdLastLoad[3] = size;
@@ -853,7 +853,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         dspCmdMaxPtr = dspCmdPtr + 0xC0;
       }
       dspCmdPtr[0] = 0; // SETUP
-      dspCmdPtr[1] = (u32)stp->spb >> 16;
+      dspCmdPtr[1] = DSP_MRAM_ADDR(stp->spb) >> 16;
       dspCmdPtr[2] = (u32)stp->spb;
       dspCmdPtr += 3;
       cyclesUsed += 0x2C62;
@@ -861,8 +861,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         if ((dspCmdPtr + 6) > (dspCmdMaxPtr - 4)) {
           u16 size;
           dspCmdPtr[0] = 0xD; // MORE
-          dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-          dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+          dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+          dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
           size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
           if (dspCmdLastLoad) {
             dspCmdLastLoad[3] = size;
@@ -877,7 +877,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
           dspCmdMaxPtr = dspCmdPtr + 0xC0;
         }
         dspCmdPtr[0] = 1; // DL_AND_VOL_MIX
-        dspCmdPtr[1] = (u32)dspStudio[stp->in[in].studio].main[salFrame ^ 1] >> 16;
+        dspCmdPtr[1] = DSP_MRAM_ADDR(dspStudio[stp->in[in].studio].main[salFrame ^ 1]) >> 16;
         dspCmdPtr[2] = (u32)dspStudio[stp->in[in].studio].main[salFrame ^ 1];
         dspCmdPtr[3] = stp->in[in].vol;
         dspCmdPtr[4] = stp->in[in].volA;
@@ -1592,7 +1592,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             pb->update.updNum[s] = 0;
           }
           pptr = dsp_vptr->patchData;
-          pend = (u16*)((u32)dsp_vptr->patchData + 0x80);
+          pend = (u16*)((u8*)dsp_vptr->patchData + 0x80);
           if (mix_start != 0) {
             MUSY_ASSERT((pptr + 2) <= pend);
             pptr[0] = 7;
@@ -1723,8 +1723,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
                 u16 size;
                 dspCmdPtr[0] = 13; // MORE
-                dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-                dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+                dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+                dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
                 size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
                 if (dspCmdLastLoad) {
                   dspCmdLastLoad[3] = size;
@@ -1739,16 +1739,16 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
                 dspCmdMaxPtr = dspCmdPtr + 0xC0;
               }
               dspCmdPtr[0] = 2; // PB_ADDR
-              dspCmdPtr[1] = (u32)pb >> 0x10;
-              dspCmdPtr[2] = (u32)pb;
+              dspCmdPtr[1] = DSP_MRAM_ADDR(pb) >> 0x10;
+              dspCmdPtr[2] = DSP_MRAM_ADDR(pb);
               dspCmdPtr += 3; // PROCESS
 #ifdef _DEBUG
               dbgActiveVoices++;
 #endif
               procVoiceFlag = 1;
             } else {
-              last_pb->nextHi = (u32)pb >> 16;
-              last_pb->nextLo = (u32)pb;
+              last_pb->nextHi = DSP_MRAM_ADDR(pb) >> 16;
+              last_pb->nextLo = DSP_MRAM_ADDR(pb);
 #ifdef _DEBUG
               dbgActiveVoices++;
 #endif
@@ -1763,8 +1763,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         if ((dspCmdPtr + 1) > (dspCmdMaxPtr - 4)) {
           u16 size;
           dspCmdPtr[0] = 13; // MORE
-          dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-          dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+          dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+          dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
           size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
           if (dspCmdLastLoad) {
             dspCmdLastLoad[3] = size;
@@ -1790,8 +1790,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
           u16 size;
           dspCmdPtr[0] = 13; // MORE
-          dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-          dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+          dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+          dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
           size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
           if (dspCmdLastLoad) {
             dspCmdLastLoad[3] = size;
@@ -1806,9 +1806,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
           dspCmdMaxPtr = dspCmdPtr + 0xC0;
         }
         dspCmdPtr[0] = 4; // MIX_AUXA
-        dspCmdPtr[1] = (u32)stp->auxA[salAuxFrame] >> 16;
+        dspCmdPtr[1] = DSP_MRAM_ADDR(stp->auxA[salAuxFrame]) >> 16;
         dspCmdPtr[2] = (u32)stp->auxA[salAuxFrame];
-        dspCmdPtr[3] = (u32)stp->auxA[getAuxFrame] >> 16;
+        dspCmdPtr[3] = DSP_MRAM_ADDR(stp->auxA[getAuxFrame]) >> 16;
         dspCmdPtr[4] = (u32)stp->auxA[getAuxFrame];
         dspCmdPtr += 5;
       }
@@ -1817,8 +1817,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
           if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
             u16 size;
             dspCmdPtr[0] = 13; // MORE
-            dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-            dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+            dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+            dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
             size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
             if (dspCmdLastLoad) {
               dspCmdLastLoad[3] = size;
@@ -1833,9 +1833,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             dspCmdMaxPtr = dspCmdPtr + 0xC0;
           }
           dspCmdPtr[0] = 5; // MIX_AUXB
-          dspCmdPtr[1] = (u32)stp->auxB[salAuxFrame] >> 16;
+          dspCmdPtr[1] = DSP_MRAM_ADDR(stp->auxB[salAuxFrame]) >> 16;
           dspCmdPtr[2] = (u32)stp->auxB[salAuxFrame];
-          dspCmdPtr[3] = (u32)stp->auxB[getAuxFrame] >> 16;
+          dspCmdPtr[3] = DSP_MRAM_ADDR(stp->auxB[getAuxFrame]) >> 16;
           dspCmdPtr[4] = (u32)stp->auxB[getAuxFrame];
           dspCmdPtr += 5;
         }
@@ -1843,8 +1843,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
           u16 size;
           dspCmdPtr[0] = 13; // MORE
-          dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-          dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+          dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+          dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
           size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
           if (dspCmdLastLoad) {
             dspCmdLastLoad[3] = size;
@@ -1859,17 +1859,17 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
           dspCmdMaxPtr = dspCmdPtr + 0xC0;
         }
         dspCmdPtr[0] = 16; // MIX_AUXB_LR
-        dspCmdPtr[1] = (u32)stp->auxB[salFrame] >> 16;
+        dspCmdPtr[1] = DSP_MRAM_ADDR(stp->auxB[salFrame]) >> 16;
         dspCmdPtr[2] = (u32)stp->auxB[salFrame];
-        dspCmdPtr[3] = (u32)stp->auxB[salFrame ^ 1] >> 16;
+        dspCmdPtr[3] = DSP_MRAM_ADDR(stp->auxB[salFrame ^ 1]) >> 16;
         dspCmdPtr[4] = (u32)stp->auxB[salFrame ^ 1];
         dspCmdPtr += 5;
       }
       if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
         u16 size;
         dspCmdPtr[0] = 13; // MORE
-        dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-        dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+        dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+        dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
         size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
         if (dspCmdLastLoad) {
           dspCmdLastLoad[3] = size;
@@ -1884,7 +1884,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         dspCmdMaxPtr = dspCmdPtr + 0xC0;
       }
       dspCmdPtr[0] = 6; // UPLOAD_LRS
-      dspCmdPtr[1] = (u32)stp->main[salFrame] >> 16;
+      dspCmdPtr[1] = DSP_MRAM_ADDR(stp->main[salFrame]) >> 16;
       dspCmdPtr[2] = (u32)stp->main[salFrame];
       dspCmdPtr += 3;
       spb = stp->spb;
@@ -1903,8 +1903,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
   if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
     u16 size;
     dspCmdPtr[0] = 13; // MORE
-    dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-    dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+    dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+    dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
     size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
     if (dspCmdLastLoad) {
       dspCmdLastLoad[3] = size;
@@ -1919,16 +1919,16 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
     dspCmdMaxPtr = dspCmdPtr + 0xC0;
   }
   dspCmdPtr[0] = 17; // SET_OPPOSITE_LR
-  dspCmdPtr[1] = (u32)dspSurround >> 16;
-  dspCmdPtr[2] = (u32)dspSurround;
+  dspCmdPtr[1] = DSP_MRAM_ADDR(dspSurround) >> 16;
+  dspCmdPtr[2] = DSP_MRAM_ADDR(dspSurround);
   dspCmdPtr += 3;
   for (st = 0; st < salMaxStudioNum; st++) {
     if ((dspStudio[st].state == 1) && (dspStudio[st].isMaster != 0)) {
       if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
         u16 size;
         dspCmdPtr[0] = 13; // MORE
-        dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-        dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+        dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+        dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
         size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
         if (dspCmdLastLoad) {
           dspCmdLastLoad[3] = size;
@@ -1943,8 +1943,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         dspCmdMaxPtr = dspCmdPtr + 0xC0;
       }
       dspCmdPtr[0] = 9; // MIX_AUXB_NOWRITE
-      dspCmdPtr[1] = (u32)dspStudio[st].main[salFrame] >> 16;
-      dspCmdPtr[2] = (u32)dspStudio[st].main[salFrame];
+      dspCmdPtr[1] = DSP_MRAM_ADDR(dspStudio[st].main[salFrame]) >> 16;
+      dspCmdPtr[2] = DSP_MRAM_ADDR(dspStudio[st].main[salFrame]);
       dspCmdPtr += 3;
     }
   }
@@ -1953,8 +1953,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
     if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
       u16 size;
       dspCmdPtr[0] = 0xD;
-      dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-      dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+      dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+      dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
       size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
       if (dspCmdLastLoad) {
         dspCmdLastLoad[3] = size;
@@ -1971,16 +1971,16 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
     dspCmdPtr[0] = 18;
     dspCmdPtr[1] = 0x8000;
     dspCmdPtr[2] = 10;
-    dspCmdPtr[3] = (u32)compressorTable >> 16;
-    dspCmdPtr[4] = (u32)compressorTable;
+    dspCmdPtr[3] = DSP_MRAM_ADDR(compressorTable) >> 16;
+    dspCmdPtr[4] = DSP_MRAM_ADDR(compressorTable);
     dspCmdPtr += 5;
   }
 #endif
   if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
     u16 size;
     dspCmdPtr[0] = 13; // MORE
-    dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
-    dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+    dspCmdPtr[1] = DSP_MRAM_ADDR(dspCmdMaxPtr) >> 16;
+    dspCmdPtr[2] = DSP_MRAM_ADDR(dspCmdMaxPtr);
     size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
     if (dspCmdLastLoad) {
       dspCmdLastLoad[3] = size;
@@ -1997,10 +1997,10 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
   {
     u16 size;
     dspCmdPtr[0] = 14; // OUTPUT
-    dspCmdPtr[1] = (u32)dspSurround >> 16;
-    dspCmdPtr[2] = (u32)dspSurround;
-    dspCmdPtr[3] = (u32)dest >> 16;
-    dspCmdPtr[4] = (u32)dest;
+    dspCmdPtr[1] = DSP_MRAM_ADDR(dspSurround) >> 16;
+    dspCmdPtr[2] = DSP_MRAM_ADDR(dspSurround);
+    dspCmdPtr[3] = DSP_MRAM_ADDR(dest) >> 16;
+    dspCmdPtr[4] = DSP_MRAM_ADDR(dest);
     dspCmdPtr += 5;
     *dspCmdPtr++ = 15; // END
     size = (((u32)dspCmdPtr - (u32)dspCmdCurBase) + 3) & ~3;

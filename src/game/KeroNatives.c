@@ -1077,7 +1077,9 @@ void OpSetAnimationTracks(KeroFiber *record, s32 *stack) {
  * Sets animation node stack[-2]'s target to stack[-1].
  */
 void OpSetAnimationTarget(KeroFiber *unused, s32 *stack) {
-    *(s32 *) (KERO_VALUE_PTR(Actor, stack[-2]))->extraData = stack[-1];
+    AnimationNodeState *state = KERO_VALUE_PTR(Actor, stack[-2])->extraData;
+
+    state->target = KERO_VALUE_PTR(Actor, stack[-1]);
 }
 
 /**
@@ -1111,7 +1113,7 @@ void OpRelinkActorPoolNode(KeroFiber *owner, s32 *stack) {
     if (*(void **) node != NULL) {
         UnpoolActor(node);
     }
-    PoolActor(((Actor **) stack)[-1], node);
+    PoolActor(KERO_VALUE_PTR(Actor, stack[-1]), node);
 }
 
 /**
@@ -1234,12 +1236,12 @@ void OpSetSnapAnimationVertices(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x800291BC
  * @note Size: 0x14
  *
- * Returns the first word of actor stack[-1]'s extraData (no NULL check).
+ * Returns animation node stack[-1]'s target.
  */
 void OpGetAnimationTarget(KeroFiber *dest, s32 *stack) {
     Actor *actor = KERO_VALUE_PTR(Actor, stack[-1]);
-    void *extraData = actor->extraData;
-    dest->result = *(s32 *) extraData;
+    AnimationNodeState *state = actor->extraData;
+    dest->result = KERO_VALUE_FROM_PTR(state->target);
 }
 
 /**
@@ -1368,7 +1370,7 @@ void OpConvertActorColorPairToHsv(KeroFiber *record, s32 *stack) {
  * (GetTextureCacheSlot): sets it as the target and sets flag 0x200.
  */
 void OpSetAnimationNodeTextureSlot(KeroFiber *owner, s32 *stack) {
-    Actor *actor = ((Actor **) stack)[-2];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-2]);
     s32 index = stack[-1];
     AnimationNodeState *extraData = actor->extraData;
 

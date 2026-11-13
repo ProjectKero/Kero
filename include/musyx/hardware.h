@@ -8,6 +8,17 @@
 extern "C" {
 #endif
 
+/* The address the DSP is given for main memory at `ptr`: the address itself
+ * on the GameCube, and its offset from the start of main memory where a
+ * pointer is wider than 32 bits (see PortOffsetFromPtr). */
+#ifdef KERO_PORT_64BIT
+s32 PortOffsetFromPtr(const void* ptr);
+void* PortPtrFromOffset(s32 offset);
+#define DSP_MRAM_ADDR(ptr) ((u32)PortOffsetFromPtr(ptr))
+#else
+#define DSP_MRAM_ADDR(ptr) ((u32)(ptr))
+#endif
+
 typedef struct DSPADPCMblock {
   // total size: 0x6
   signed short Y0;        // offset 0x0, size 0x2
@@ -98,7 +109,7 @@ void* hwGetSampleExtraData(u32 voice);
 void hwChangeStudioMix(u8 studio, u32 isMaster);
 void hwSetStreamLoopPS(u32 voice, u8 ps);
 void hwFlushStream(void* base, u32 offset, u32 bytes, u8 hwStreamHandle, void (*callback)(size_t),
-                   u32 user);
+                   size_t user);
 void hwSetSaveSampleCallback(ARAMUploadCallback callback, u32 chunckSize);
 void hwSyncSampleMem();
 void hwSetAUXProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA,
@@ -141,7 +152,7 @@ void aramInit(u32 length);
 void aramExit();
 size_t aramGetStreamBufferAddress(u8 id, size_t* len);
 void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(size_t),
-                    u32 user);
+                    size_t user);
 void aramFreeStreamBuffer(u8 id);
 void* aramStoreData(void* src, u32 len
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
@@ -167,7 +178,7 @@ void aramSyncTransferQueue();
   void aramExit();
   size_t aramGetStreamBufferAddress(u8 id, size_t* len);
   void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(size_t),
-                      u32 user);
+                      size_t user);
   void aramFreeStreamBuffer(u8 id);
   void* aramStoreData(void* src, u32 len
   #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)

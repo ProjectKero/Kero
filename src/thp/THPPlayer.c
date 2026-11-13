@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/ai.h>
+#include <stdint.h>
 #include <dolphin/os.h>
 #include <dolphin/os/OSCache.h>
 #include <string.h>
@@ -87,7 +88,7 @@ THPPlayer *THPPlayerInit(s32 audioSystem) {
     if (player->audioSystem == 0) {
         memset(player->soundBuffer, 0, sizeof(player->soundBuffer));
         DCFlushRange(player->soundBuffer, sizeof(player->soundBuffer));
-        AIInitDMA((u32) player->soundBuffer[player->soundBufferIndex], sizeof(player->soundBuffer[0]));
+        AIInitDMA((uintptr_t) player->soundBuffer[player->soundBufferIndex], sizeof(player->soundBuffer[0]));
         AIStartDMA();
     }
     return player;
@@ -649,7 +650,7 @@ static void THPAudioMixCallback(void) {
     }
     if (player->audioSystem == 0) {
         player->soundBufferIndex ^= 1;
-        AIInitDMA((u32) player->soundBuffer[player->soundBufferIndex], sizeof(player->soundBuffer[0]));
+        AIInitDMA((uintptr_t) player->soundBuffer[player->soundBufferIndex], sizeof(player->soundBuffer[0]));
         old = OSEnableInterrupts();
         MixAudio(player, player->soundBuffer[player->soundBufferIndex], NULL, 160);
     } else {
@@ -664,7 +665,7 @@ static void THPAudioMixCallback(void) {
             player->curAudioBuffer = OSPhysicalToCached(AIGetDMAStartAddr());
         }
         player->soundBufferIndex ^= 1;
-        AIInitDMA((u32) player->soundBuffer[player->soundBufferIndex], sizeof(player->soundBuffer[0]));
+        AIInitDMA((uintptr_t) player->soundBuffer[player->soundBufferIndex], sizeof(player->soundBuffer[0]));
         old = OSEnableInterrupts();
         if (player->curAudioBuffer != NULL) {
             DCInvalidateRange(player->curAudioBuffer, sizeof(player->soundBuffer[0]));

@@ -959,7 +959,7 @@ void OpSetBubbleGhostLaunch(KeroFiber *record, s32 *stack) {
  * Calls TriggerBubbleGhostEffect on the stack[-1] actor.
  */
 void OpTriggerBubbleGhostEffect(KeroFiber *owner, s32 *stack) {
-    TriggerBubbleGhostEffect(((Actor **) stack)[-1]);
+    TriggerBubbleGhostEffect(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1041,7 +1041,7 @@ void OpAddFrozoBonusBubble(KeroFiber *dest, s32 *stack) {
  * Sets the stack[-1] bonus bubble's mode to 1.
  */
 void OpResetBonusBubbleMode(KeroFiber *owner, s32 *stack) {
-    Actor *actor = ((Actor **) stack)[-1];
+    Actor *actor = KERO_VALUE_PTR(Actor, stack[-1]);
     BonusBubbleExtraData *extraData = actor->extraData;
 
     extraData->mode = 1;
@@ -1054,7 +1054,7 @@ void OpResetBonusBubbleMode(KeroFiber *owner, s32 *stack) {
  * Brings back the stack[-1] bonus bubble (ResetBonusBubble).
  */
 void OpResetBonusBubble(KeroFiber *owner, s32 *stack) {
-    ResetBonusBubble(((Actor **) stack)[-1]);
+    ResetBonusBubble(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
@@ -1252,7 +1252,7 @@ void OpSetUfoFrontEffect(KeroFiber *dest, s32 *stack) {
  * Releases the player held by the stack[-1] switch (ReleaseUfoPlayer).
  */
 void OpReleaseUfoPlayer(KeroFiber *owner, s32 *stack) {
-    ReleaseUfoPlayer(((Actor **) stack)[-1]);
+    ReleaseUfoPlayer(KERO_VALUE_PTR(Actor, stack[-1]));
 }
 
 /**
