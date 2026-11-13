@@ -70,12 +70,12 @@ static void salCallback() {
 }
 
 
-static void dspInitCallback() {
+static void dspInitCallback(void* task) {
   salDspIsDone = TRUE;
   salDspInitIsDone = TRUE;
 }
 
-static void dspResumeCallback() {
+static void dspResumeCallback(void* task) {
   salDspIsDone = TRUE;
   if (salLogicIsWaiting) {
     salLogicIsWaiting = FALSE;
@@ -93,7 +93,7 @@ static void dspDoneCallback() { OSWakeupThread(&salWaitForDSPThreadQueue); }
 #define SAL_MALLOC salMallocPhysical
 #endif
 
-u32 salInitAi(SND_SOME_CALLBACK callback, u32 unk, u32* outFreq) {
+bool salInitAi(SND_SOME_CALLBACK callback, u32 unk, u32* outFreq) {
   if ((salAIBufferBase = SAL_MALLOC(DMA_BUFFER_LEN * 4)) != NULL) {
     memset(salAIBufferBase, 0, DMA_BUFFER_LEN * 4);
     DCFlushRange(salAIBufferBase, DMA_BUFFER_LEN * 4);
@@ -113,9 +113,9 @@ u32 salInitAi(SND_SOME_CALLBACK callback, u32 unk, u32* outFreq) {
   return FALSE;
 }
 
-u32 salStartAi() { AIStartDMA(); }
+bool salStartAi() { AIStartDMA(); }
 
-u32 salExitAi() {
+bool salExitAi() {
   AIRegisterDMACallback(NULL);
   AIStopDMA();
   salFree(salAIBufferBase);
@@ -128,7 +128,7 @@ void* salAiGetDest() {
   return (void*)((u8*)salAIBufferBase + index * DMA_BUFFER_LEN);
 }
 
-u32 salInitDsp() {
+bool salInitDsp(u32 flags) {
   u8 _[8];
   dsp_task.iram_mmem_addr = (u16*)dspSlave;
   dsp_task.iram_length = dspSlaveLength;
@@ -160,7 +160,7 @@ u32 salInitDsp() {
   return TRUE;
 }
 
-u32 salExitDsp() {
+bool salExitDsp() {
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1) //
   DSPHalt();
   while (DSPGetDMAStatus())
