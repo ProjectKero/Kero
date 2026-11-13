@@ -9,6 +9,14 @@ extern "C" {
 #endif
 // TODO: 32bit assumptions
 
+#define SAMPLE_TYPE_ADPCM 0
+#define SAMPLE_TYPE_ADPCM_PLUS 1
+#define SAMPLE_TYPE_PCM16 2
+#define SAMPLE_TYPE_PCM8 3
+#define SAMPLE_TYPE_ADPCM_STREAM 4
+#define SAMPLE_TYPE_ADPCM_VIRTUAL 5
+#define SAMPLE_TYPE_PCM16_VIRTUAL 6
+
 typedef struct SAMPLE_INFO {
   // total size: 0x20
   u32 info;        // offset 0x0, size 0x4

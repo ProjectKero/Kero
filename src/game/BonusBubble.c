@@ -2,7 +2,6 @@
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
-#include "game/BillboardNumber.h"
 #include "game/ActorCode.h"
 #include "game/BonusBubble.h"
 #include "game/RenderPipeline.h"

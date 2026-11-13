@@ -1,25 +1,27 @@
 
-#include "musyx/synth.h"
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
 #include "musyx/macros.h"
+#include "musyx/midictrl.h"
 #include "musyx/sal.h"
 #include "musyx/seq.h"
 #include "musyx/snd.h"
+#include "musyx/synth.h"
 #include "musyx/synthdata.h"
+#include "musyx/vsamples.h"
 
 #include <string.h>
 
 static u32 synthTicksPerSecond[9][16];
 static SYNTH_JOBTAB synthJobTable[32];
-CTRL_DEST inpAuxA[8][4];
-CTRL_DEST inpAuxB[8][4];
+CTRL_DEST inpAuxA[SND_STUDIO_MAXNUM][4];
+CTRL_DEST inpAuxB[SND_STUDIO_MAXNUM][4];
 s32 synthGlobalVariable[16];
-synthITDInfo synthITDDefault[8];
-void* synthAuxBUser[8];
-SND_AUX_CALLBACK synthAuxBCallback[8];
-void* synthAuxAUser[8];
-SND_AUX_CALLBACK synthAuxACallback[8];
+synthITDInfo synthITDDefault[SND_STUDIO_MAXNUM];
+void* synthAuxBUser[SND_STUDIO_MAXNUM];
+SND_AUX_CALLBACK synthAuxBCallback[SND_STUDIO_MAXNUM];
+void* synthAuxAUser[SND_STUDIO_MAXNUM];
+SND_AUX_CALLBACK synthAuxACallback[SND_STUDIO_MAXNUM];
 u8 synthTrackVolume[64];
 SYNTHMasterFader synthMasterFader[32];
 SynthInfo synthInfo;
@@ -33,11 +35,10 @@ SYNTH_VOICE* synthVoice;
 u32 synthFlags;
 u32 synthMasterFaderActiveFlags;
 u32 synthMasterFaderPauseActiveFlags;
-u8 synthAuxAMIDI[8];
-u8 synthAuxAMIDISet[8];
-u8 synthAuxBMIDI[8];
-u8 synthAuxBMIDISet[8];
-u8 synthTrackVolume[64]; // size: 0x40
+u8 synthAuxAMIDI[SND_STUDIO_MAXNUM];
+u8 synthAuxAMIDISet[SND_STUDIO_MAXNUM];
+u8 synthAuxBMIDI[SND_STUDIO_MAXNUM];
+u8 synthAuxBMIDISet[SND_STUDIO_MAXNUM];
 
 static void synthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTime);
 
@@ -90,7 +91,7 @@ void synthInitPortamento(SYNTH_VOICE* svoice) {
   svoice->portCurPitch = svoice->lastNote << 16;
 }
 
-static u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet, u32 isMaster, u32* rejected) {
+static u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet, u32 isMaster, bool* rejected) {
   u32 i;
   u32 vid;
   u32 id;
@@ -150,7 +151,7 @@ static u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet, u32 isMaster, u32* r
 }
 
 static u32 check_portamento(u8 key, u8 midi, u8 midiSet, u32 newVID, u32* vid) {
-  u32 rejected;
+  bool rejected;
 
   if (inpGetMidiCtrl(65 /* TODO SND_MIDICTRL_? */, midi, midiSet) > 8064) {
     *vid = do_voice_portamento(key & 0x7f, midi, midiSet, newVID, &rejected);
@@ -167,7 +168,7 @@ static u32 StartKeymap(u16 keymapID, s16 prio, u8 maxVoices,
                        u16 allocId,
 #endif
                        u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
-                       u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, u32 itd);
+                       u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, bool itd);
 
 static u32 StartLayer(u16 layerID, s16 prio, u8 maxVoices,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
@@ -176,7 +177,7 @@ static u32 StartLayer(u16 layerID, s16 prio, u8 maxVoices,
                       u16 allocId,
 #endif
                       u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
-                      u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, u32 itd) {
+                      u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, bool itd) {
   u16 n;
   u32 vid;
   u32 new_id;
@@ -284,7 +285,7 @@ static u32 StartKeymap(u16 keymapID, s16 prio, u8 maxVoices,
                        u16 allocId,
 #endif
                        u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
-                       u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, u32 itd) {
+                       u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, bool itd) {
   u8 o;
   KEYMAP* keymap;
   s32 p;
@@ -351,7 +352,7 @@ u32 synthStartSound(u16 id, u8 prio, u8 max,
                     u32 sourceID,
 #endif
                     u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
-                    u16 trackid, u8 vGroup, s16 prioOffset, u8 studio, u32 itd) {
+                    u16 trackid, u8 vGroup, s16 prioOffset, u8 studio, bool itd) {
   prio += prioOffset;
   prio = CLAMP(prio, 0, 0xff);
 
@@ -610,7 +611,7 @@ static void LowPrecisionHandler(u32 i) {
   sv->curPitch = cpitch;
 
   hwSetPitch(i, cpitch);
-  synthAddJob(sv, 0, 0xf00);
+  synthAddJob(sv, SYNTH_JOBTYPE_LOW, 0xf00);
 
 end:
   UpdateTimeMIDICtrl(sv);
@@ -700,13 +701,13 @@ static void ZeroOffsetHandler(u32 i) {
     volUpdate = TRUE;
   }
 
-  if ((synthFlags & 1) == 0) {
+  if ((synthFlags & SYNTH_FLAG_MONO) == 0) {
     if ((sv->cFlags & 0x200000000000) != 0 || (sv->midiDirtyFlags & 0x6) != 0) {
       sv->cFlags &= ~0x200000000000;
       pan = sv->panning[0] + (inpGetPanning(sv) - 8192) * 0x200;
       sv->lastPan = CLAMP_INV(pan, 0, 0x7f0000);
 
-      if ((synthFlags & 2) != 0) {
+      if ((synthFlags & SYNTH_FLAG_SURROUND) != 0) {
         if ((sv->lastSPan = sv->panning[1] + inpGetSurPanning(sv) * 512) > 0x7f0000) {
           sv->lastSPan = 0x7f0000;
         }
@@ -715,7 +716,7 @@ static void ZeroOffsetHandler(u32 i) {
       }
 
       volUpdate = TRUE;
-    } else if ((synthFlags & 2) == 0) {
+    } else if ((synthFlags & SYNTH_FLAG_SURROUND) == 0) {
       sv->lastSPan = 0;
     }
   } else {
@@ -960,7 +961,7 @@ void synthHandle(u32 deltaTime) {
       }
     }
 
-    for (s = 0; s < 8; ++s) {
+    for (s = 0; s < SND_STUDIO_MAXNUM; ++s) {
       if (synthAuxAMIDI[s] != 0xff) {
         SND_AUX_INFO info;
         for (i = 0; i < SND_AUX_NUMPARAMETERS; ++i) {
@@ -998,7 +999,7 @@ u32 synthFXStart(u16 fid,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
                  u8 key,
 #endif
-                 u8 vol, u8 pan, u8 studio, u32 itd) {
+                 u8 vol, u8 pan, u8 studio, bool itd) {
   FX_TAB* fx;
   u32 v;
   v = 0xFFFFFFFF;
@@ -1053,7 +1054,7 @@ int synthCheckFXRealloc(unsigned short fid) {
 
 bool synthFXSetCtrl(u32 vid, u8 ctrl, u8 value) {
   u32 i;
-  u32 ret;
+  bool ret;
 
   ret = FALSE;
   vid = vidGetInternalId(vid);
@@ -1079,7 +1080,7 @@ bool synthFXSetCtrl(u32 vid, u8 ctrl, u8 value) {
 
 bool synthFXSetCtrl14(u32 vid, u8 ctrl, u16 value) {
   u32 i;
-  u32 ret;
+  bool ret;
 
   ret = FALSE;
   vid = vidGetInternalId(vid);
@@ -1364,7 +1365,7 @@ static u32 synthHWMessageHandler(u32 mesg, u32 voiceID) {
   ret = FALSE;
 
   switch (mesg) {
-  case 0:
+  case HW_MESSAGE_SAMPLE_END:
     if (synthVoice[voiceID & 0xff].block != 0) {
       break;
     }
@@ -1375,15 +1376,15 @@ static u32 synthHWMessageHandler(u32 mesg, u32 voiceID) {
     macSampleEndNotify(&synthVoice[voiceID & 0xff]);
     break;
 
-  case 1:
+  case HW_MESSAGE_VOICE_KILL:
     voiceKill(voiceID & 0xff);
     break;
 
-  case 2:
+  case HW_MESSAGE_VIRTUAL_SAMPLE_START:
     ret = vsSampleStartNotify(voiceID);
     break;
 
-  case 3:
+  case HW_MESSAGE_VIRTUAL_SAMPLE_END:
     vsSampleEndNotify(hwGetVirtualSampleID(voiceID & 0xff));
     break;
 
@@ -1465,7 +1466,7 @@ void synthInit(u32 mixFrq, u32 numVoices) {
   synthMasterFader[22].volume = 1.f;
   inpInit(0);
 
-  for (i = 0; i < 8; ++i) {
+  for (i = 0; i < SND_STUDIO_MAXNUM; ++i) {
     synthAuxACallback[i] = NULL;
     synthAuxAMIDI[i] = 0xff;
     synthAuxBCallback[i] = NULL;

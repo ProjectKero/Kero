@@ -1,12 +1,15 @@
 #include "musyx/musyx.h"
 
+#include "musyx/aramdma.h"
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
 #include "musyx/macros.h"
 #include "musyx/seq.h"
 #include "musyx/snd.h"
+#include "musyx/synthdata.h"
 #include "musyx/version.h"
 #include "musyx/voice.h"
+#include "musyx/vsamples.h"
 
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
 #include <dolphin/os.h>
@@ -17,8 +20,8 @@ VS vs;
 void vsInit() {
   u32 i;
   vs.numBuffers = 0;
-  for (i = 0; i < 64; i++) {
-    vs.voices[i] = 0xFF;
+  for (i = 0; i < SYNTH_MAX_VOICES; i++) {
+    vs.voices[i] = VS_BUFFER_NONE;
   }
 
   vs.nextInstID = 0;
@@ -31,7 +34,7 @@ u16 vsNewInstanceID() {
   do {
     instID = vs.nextInstID++;
     for (i = 0; i < vs.numBuffers; ++i) {
-      if (vs.streamBuffer[i].state != 0 && vs.streamBuffer[i].info.instID == instID) {
+      if (vs.streamBuffer[i].state != VS_STATE_FREE && vs.streamBuffer[i].info.instID == instID) {
         break;
       }
     }
@@ -44,20 +47,20 @@ u8 vsAllocateBuffer() {
   u8 i;
 
   for (i = 0; i < vs.numBuffers; ++i) {
-    if (vs.streamBuffer[i].state != 0) {
+    if (vs.streamBuffer[i].state != VS_STATE_FREE) {
       continue;
     }
-    vs.streamBuffer[i].state = 1;
+    vs.streamBuffer[i].state = VS_STATE_STREAMING;
     vs.streamBuffer[i].last = 0;
     return i;
   }
 
-  return 0xFF;
+  return VS_BUFFER_NONE;
 }
 
 void vsFreeBuffer(u8 bufferIndex) {
-  vs.streamBuffer[bufferIndex].state = 0;
-  vs.voices[vs.streamBuffer[bufferIndex].voice] = 0xFF;
+  vs.streamBuffer[bufferIndex].state = VS_STATE_FREE;
+  vs.voices[vs.streamBuffer[bufferIndex].voice] = VS_BUFFER_NONE;
 }
 
 u32 vsSampleStartNotify(
@@ -79,7 +82,7 @@ u32 vsSampleStartNotify(
   size_t addr;
 
   for (i = 0; i < vs.numBuffers; ++i) {
-    if (vs.streamBuffer[i].state != 0 && vs.streamBuffer[i].voice == voice) {
+    if (vs.streamBuffer[i].state != VS_STATE_FREE && vs.streamBuffer[i].voice == voice) {
       vsFreeBuffer(i);
     }
   }
@@ -91,7 +94,7 @@ u32 vsSampleStartNotify(
 #else
   sb = vs.voices[voice] = vsAllocateBuffer();
 #endif
-  if (sb != 0xFF) {
+  if (sb != VS_BUFFER_NONE) {
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 3)
     addr = aramGetStreamBufferAddress(vs.voices[hwVoice], 0);
     hwSetVirtualSampleLoopBuffer(hwVoice, (void*)addr, vs.bufferLength);
@@ -157,7 +160,7 @@ void vsSampleEndNotify(u32 pubID) {
     if (sb != 0xFF) {
       if (vs.streamBuffer[sb].info.instID == ((pubID >> 8) & 0xFFFF)) {
         if (vs.callback != NULL) {
-          vs.callback(2, &vs.streamBuffer[sb].info);
+          vs.callback(SND_VIRTUALSAMPLE_REASON_STOP, &vs.streamBuffer[sb].info);
         }
         vsFreeBuffer(sb);
       }
@@ -172,13 +175,13 @@ void vsUpdateBuffer(struct VS_BUFFER* sb, u32 cpos) {
   }
   if ((s32)sb->last < cpos) {
     switch (sb->smpType) {
-    case 5: {
-      u32 off = (sb->last / 14) * 8;
+    case SAMPLE_TYPE_ADPCM_VIRTUAL: {
+      u32 off = (sb->last / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
       sb->info.data.update.off1 = off;
       sb->info.data.update.len1 = cpos - sb->last;
       sb->info.data.update.off2 = 0;
       sb->info.data.update.len2 = 0;
-      if ((len = vs.callback(1, &sb->info)) != 0) {
+      if ((len = vs.callback(SND_VIRTUALSAMPLE_REASON_UPDATE, &sb->info)) != 0) {
         sb->last = (sb->last + len) % vs.bufferLength;
       }
     } break;
@@ -200,13 +203,13 @@ void vsUpdateBuffer(struct VS_BUFFER* sb, u32 cpos) {
     }
   } else if (cpos == 0) {
     switch (sb->smpType) {
-    case 5: {
-      u32 off = (sb->last / 14) * 8;
+    case SAMPLE_TYPE_ADPCM_VIRTUAL: {
+      u32 off = (sb->last / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
       sb->info.data.update.off1 = off;
       sb->info.data.update.len1 = vs.bufferLength - sb->last;
       sb->info.data.update.off2 = 0;
       sb->info.data.update.len2 = 0;
-      if ((len = vs.callback(1, &sb->info)) != 0) {
+      if ((len = vs.callback(SND_VIRTUALSAMPLE_REASON_UPDATE, &sb->info)) != 0) {
         sb->last = (sb->last + len) % vs.bufferLength;
       }
     } break;
@@ -228,13 +231,13 @@ void vsUpdateBuffer(struct VS_BUFFER* sb, u32 cpos) {
     }
   } else {
     switch (sb->smpType) {
-    case 5: {
-      u32 off = (sb->last / 14) * 8;
+    case SAMPLE_TYPE_ADPCM_VIRTUAL: {
+      u32 off = (sb->last / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
       sb->info.data.update.off1 = off;
       sb->info.data.update.len1 = vs.bufferLength - sb->last;
       sb->info.data.update.off2 = 0;
       sb->info.data.update.len2 = cpos;
-      if ((len = vs.callback(1, &sb->info)) != 0) {
+      if ((len = vs.callback(SND_VIRTUALSAMPLE_REASON_UPDATE, &sb->info)) != 0) {
         sb->last = (sb->last + len) % vs.bufferLength;
       }
     } break;
@@ -267,18 +270,18 @@ void vsSampleUpdates() {
     return;
   }
 
-  for (i = 0; i < 64; ++i) {
-    if (vs.voices[i] != 0xFF && hwGetVirtualSampleState(i) != 0) {
+  for (i = 0; i < SYNTH_MAX_VOICES; ++i) {
+    if (vs.voices[i] != VS_BUFFER_NONE && hwGetVirtualSampleState(i) != 0) {
       sb = &vs.streamBuffer[vs.voices[i]];
       realCPos = hwGetPos(i);
-      if (sb->smpType == 5) {
-        cpos = (realCPos / 14) * 14;
+      if (sb->smpType == SAMPLE_TYPE_ADPCM_VIRTUAL) {
+        cpos = (realCPos / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKSIZE;
       } else {
         cpos = realCPos;
       }
 
       switch (sb->state) {
-      case 1:
+      case VS_STATE_STREAMING:
         vsUpdateBuffer(sb, cpos);
         break;
       case 2:
@@ -299,7 +302,7 @@ void vsSampleUpdates() {
           if ((s32)nextSamples > (s32)sb->finalGoodSamples) {
             if (!hwVoiceInStartup(sb->voice)) {
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 0)
-              if (sb->state == 2) {
+              if (sb->state == VS_STATE_DRAINING) {
                 hwBreak(sb->voice);
                 macSampleEndNotify(&synthVoice[sb->voice]);
               } else {
@@ -310,12 +313,12 @@ void vsSampleUpdates() {
 #endif
             }
 
-            sb->state = 0;
-            vs.voices[sb->voice] = 0xff;
+            sb->state = VS_STATE_FREE;
+            vs.voices[sb->voice] = VS_BUFFER_NONE;
           }
         } else {
-          sb->state = 0;
-          vs.voices[sb->voice] = 0xff;
+          sb->state = VS_STATE_FREE;
+          vs.voices[sb->voice] = VS_BUFFER_NONE;
         }
         break;
       }
@@ -327,7 +330,8 @@ bool sndVirtualSampleAllocateBuffers(u8 numInstances, u32 numSamples, u32 flags)
   s32 i;
   u32 len;
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
-  MUSY_ASSERT_MSG(numInstances <= 64, "Parameter exceeded maximum number of instances allowable");
+  MUSY_ASSERT_MSG(numInstances <= VS_MAX_BUFFERS,
+                  "Parameter exceeded maximum number of instances allowable");
 
   hwDisableIrq();
   vs.numBuffers = numInstances;
@@ -347,7 +351,7 @@ bool sndVirtualSampleAllocateBuffers(u8 numInstances, u32 numSamples, u32 flags)
 #endif
 
   for (i = 0; i < vs.numBuffers; ++i) {
-    if ((vs.streamBuffer[i].hwId = aramAllocateStreamBuffer(len)) == 0xFF) {
+    if ((vs.streamBuffer[i].hwId = aramAllocateStreamBuffer(len)) == HW_STREAM_BUFFER_INVALID) {
       i--;
       while (i > 0) {
         aramFreeStreamBuffer(vs.streamBuffer[i].hwId);
@@ -356,8 +360,8 @@ bool sndVirtualSampleAllocateBuffers(u8 numInstances, u32 numSamples, u32 flags)
       hwEnableIrq();
       return 0;
     }
-    vs.streamBuffer[i].state = 0;
-    vs.voices[vs.streamBuffer[i].voice] = 0xFF;
+    vs.streamBuffer[i].state = VS_STATE_FREE;
+    vs.voices[vs.streamBuffer[i].voice] = VS_BUFFER_NONE;
   }
 
   hwEnableIrq();
@@ -385,7 +389,7 @@ void vsARAMDMACallback(size_t user) {
     return;
   }
 
-  vs.callback(3, &((VS_BUFFER*)user)->info);
+  vs.callback(SND_VIRTUALSAMPLE_REASON_ARAMDMADONE, &((VS_BUFFER*)user)->info);
 }
 
 void sndVirtualSampleARAMUpdate(SND_INSTID instID, void* base, u32 off1, u32 len1, u32 off2,
@@ -396,16 +400,16 @@ void sndVirtualSampleARAMUpdate(SND_INSTID instID, void* base, u32 off1, u32 len
   hwDisableIrq();
 
   for (i = 0; i < vs.numBuffers; ++i) {
-    if (vs.streamBuffer[i].state == 0 || vs.streamBuffer[i].info.instID != instID) {
+    if (vs.streamBuffer[i].state == VS_STATE_FREE || vs.streamBuffer[i].info.instID != instID) {
       continue;
     }
 
     switch ((s32)vs.streamBuffer[i].smpType) {
-    case 5:
-      off1 = (off1 / 14) * 8;
-      len1 = ((len1 + 13) / 14) * 8;
-      off2 = (off2 / 14) * 8;
-      len2 = ((len2 + 13) / 14) * 8;
+    case SAMPLE_TYPE_ADPCM_VIRTUAL:
+      off1 = (off1 / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
+      len1 = ((len1 + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
+      off2 = (off2 / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
+      len2 = ((len2 + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
       break;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
     case 6:
@@ -455,7 +459,7 @@ void sndVirtualSampleEndPlayback(SND_INSTID instID, bool sampleEndedNormally
 
   for (i = 0; i < vs.numBuffers; ++i) {
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1)
-    if (vs.streamBuffer[i].state == 0 || vs.streamBuffer[i].info.instID != instID) {
+    if (vs.streamBuffer[i].state == VS_STATE_FREE || vs.streamBuffer[i].info.instID != instID) {
       continue;
     }
 
@@ -470,13 +474,13 @@ void sndVirtualSampleEndPlayback(SND_INSTID instID, bool sampleEndedNormally
 
     stream->finalLast = cpos;
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 0)
-    stream->state = sampleEndedNormally != 0 ? 2 : 3;
+    stream->state = sampleEndedNormally != 0 ? VS_STATE_DRAINING : VS_STATE_DRAINING_ABORT;
 #else
-    stream->state = 2;
+    stream->state = VS_STATE_DRAINING;
 #endif
     break;
 #else
-    if ((vs.streamBuffer[i].state != 0) && (vs.streamBuffer[i].info.instID == instID)) {
+    if ((vs.streamBuffer[i].state != VS_STATE_FREE) && (vs.streamBuffer[i].info.instID == instID)) {
       vs.streamBuffer[i].finalLast = hwGetPos(vs.streamBuffer[i].voice);
       vs.streamBuffer[i].finalGoodSamples = numLastGoodSamples;
       vs.streamBuffer[i].state = sampleEndedNormally ? 2 : 3;
@@ -495,7 +499,7 @@ s32 sndVirtualSampleGetARAMAddress(u16 instID, s32* aramAddr) {
   ret = 0;
   hwDisableIrq();
   for (i = 0; i < vs.numBuffers; ++i) {
-    if ((vs.streamBuffer[i].state != 0) && (vs.streamBuffer[i].info.instID == instID)) {
+    if ((vs.streamBuffer[i].state != VS_STATE_FREE) && (vs.streamBuffer[i].info.instID == instID)) {
       *aramAddr = hwGetStreamARAMAddr(vs.streamBuffer[i].hwId);
       ret = 1;
       break;

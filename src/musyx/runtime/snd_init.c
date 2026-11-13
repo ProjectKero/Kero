@@ -17,13 +17,16 @@
 
 */
 
+#include "musyx/aramdma.h"
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
+#include "musyx/midictrl.h"
 #include "musyx/s3d.h"
 #include "musyx/seq.h"
 #include "musyx/stream.h"
 #include "musyx/synth.h"
 #include "musyx/synthdata.h"
+#include "musyx/vsamples.h"
 
 // #define _DEBUG
 

@@ -48,7 +48,7 @@ static u32 aramUploadChunkSize;               // size: 0x4
 static ARAMTransferQueue aramQueueLo;
 static ARAMTransferQueue aramQueueHi;
 
-static STREAM_BUFFER aramStreamBuffers[64];
+static STREAM_BUFFER aramStreamBuffers[HW_MAX_STREAM_BUFFERS];
 static STREAM_BUFFER* aramUsedStreamBuffers;
 static STREAM_BUFFER* aramFreeStreamBuffers;
 static STREAM_BUFFER* aramIdleStreamBuffers;
@@ -269,7 +269,7 @@ static void InitStreamBuffers() {
   aramUsedStreamBuffers = NULL;
   aramFreeStreamBuffers = NULL;
   aramIdleStreamBuffers = aramStreamBuffers;
-  for (i = 1; i < 64; ++i) {
+  for (i = 1; i < HW_MAX_STREAM_BUFFERS; ++i) {
     aramStreamBuffers[i - 1].next = &aramStreamBuffers[i];
   }
   aramStreamBuffers[i - 1].next = NULL;
@@ -330,7 +330,7 @@ unsigned char aramAllocateStreamBuffer(u32 len) {
 
   if (oSb == NULL) {
     MUSY_DEBUG("No stream buffer slots available or ARAM.\n\n");
-    return 0xFF;
+    return HW_STREAM_BUFFER_INVALID;
   }
 
   return (oSb - aramStreamBuffers);
@@ -338,7 +338,7 @@ unsigned char aramAllocateStreamBuffer(u32 len) {
 
 size_t aramGetStreamBufferAddress(unsigned char id, size_t* len) {
 #line 467
-  MUSY_ASSERT_MSG(id != 0xFF, "Stream buffer ID is invalid");
+  MUSY_ASSERT_MSG(id != HW_STREAM_BUFFER_INVALID, "Stream buffer ID is invalid");
 
   if (len != NULL) {
     *len = aramStreamBuffers[id].length;
@@ -354,7 +354,7 @@ void aramFreeStreamBuffer(unsigned char id) {
   struct STREAM_BUFFER* nextSb;
   u32 minAddr;
 
-  MUSY_ASSERT_MSG(id != 0xFF, "Stream buffer ID is invalid");
+  MUSY_ASSERT_MSG(id != HW_STREAM_BUFFER_INVALID, "Stream buffer ID is invalid");
   fSb = &aramStreamBuffers[id];
   lastSb = NULL;
   sb = aramUsedStreamBuffers;

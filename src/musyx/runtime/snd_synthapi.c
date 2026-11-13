@@ -157,7 +157,7 @@ SND_VOICEID sndFXStartPara(SND_FXID fid, u8 vol, u8 pan, u8 studio, u8 numPara, 
       } else {
 
         MUSY_ASSERT_MSG(value <= 0x7f, "Lores MIDI controller value out of range.");
-        synthFXSetCtrl(vid, ctrl, (u16)value);
+        synthFXSetCtrl(vid, ctrl, (u8)value);
       }
     }
   }
@@ -472,22 +472,22 @@ void sndOutputMode(SND_OUTPUTMODE output) {
   switch (output) {
   case SND_OUTPUTMODE_MONO:
 
-    synthFlags |= 1;
-    synthFlags &= ~2;
+    synthFlags |= SYNTH_FLAG_MONO;
+    synthFlags &= ~SYNTH_FLAG_SURROUND;
     hwDisableHRTF();
 
     break;
   case SND_OUTPUTMODE_STEREO:
 
-    synthFlags &= ~1;
-    synthFlags &= ~2;
+    synthFlags &= ~SYNTH_FLAG_MONO;
+    synthFlags &= ~SYNTH_FLAG_SURROUND;
     hwDisableHRTF();
 
     break;
   case SND_OUTPUTMODE_SURROUND:
 
-    synthFlags &= ~1;
-    synthFlags |= 2;
+    synthFlags &= ~SYNTH_FLAG_MONO;
+    synthFlags |= SYNTH_FLAG_SURROUND;
     hwDisableHRTF();
 
     break;

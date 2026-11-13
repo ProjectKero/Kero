@@ -276,7 +276,6 @@ typedef struct AnimationNodeState {
         struct {             /* ANIMATION_KIND_YAW_SPIN */
             u16 unused10;    /* 0x10: cleared by SetYawSpinRate, never read */
             u8 unused12;     /* 0x12: likewise */
-            u8 pad13;
             f32 rate;        /* 0x14: radians per second about Y */
         } yawSpin;
         struct {             /* ANIMATION_KIND_SPIN */
@@ -313,7 +312,6 @@ typedef struct AnimationNodeState {
             s8 index;        /* 0x15: 0 to 3 */
             u8 pad16[2];
             s16 frame;       /* 0x18: the texture the owner's DrawWeightBlendedActor binds while running, -1 for the item's own */
-            u8 pad1A[2];
             f32 timer;       /* 0x1C: seconds since the last frame change */
             Mtx44 clipToTexture; /* 0x20: AttachMatrixSpinAnimation fills it with a mapping that
                               * halves x and y (y flipped) and moves them by 0.5 */

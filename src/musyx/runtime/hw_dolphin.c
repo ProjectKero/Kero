@@ -6,6 +6,7 @@
 #include "dolphin/ai.h"
 #include "dolphin/dsp.h"
 #include "dolphin/base/PPCArch.h"
+#include "musyx/aramdma.h"
 #include "musyx/assert.h"
 #include "musyx/dsp_import.h"
 #include "musyx/hardware.h"
@@ -128,7 +129,7 @@ void* salAiGetDest() {
   return (void*)((u8*)salAIBufferBase + index * DMA_BUFFER_LEN);
 }
 
-bool salInitDsp(u32 unk) {
+bool salInitDsp(u32 flags) {
   u8 _[8];
   dsp_task.iram_mmem_addr = (u16*)dspSlave;
   dsp_task.iram_length = dspSlaveLength;

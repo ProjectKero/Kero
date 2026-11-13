@@ -1,6 +1,7 @@
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
 #include "musyx/macros.h"
+#include "musyx/midictrl.h"
 #include "musyx/sal.h"
 #include "musyx/seq.h"
 #include "musyx/snd.h"
@@ -138,7 +139,7 @@ static u32 mcmdWait(SYNTH_VOICE* svoice, MSTEP* cstep) {
       if (svoice->wait != -1) {
         TimeQueueAdd(svoice);
       }
-      macMakeInactive(svoice, 1);
+      macMakeInactive(svoice, MAC_STATE_YIELDED);
       return 1;
     }
   }
@@ -793,13 +794,14 @@ static void mcmdSetPitchADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
     adsr.data.dls.dtime += (s32)((0.0078125f * svoice->orgNote) * (f32)dscale);
   }
 
-  svoice->pitchADSR.mode = 1;
+  svoice->pitchADSR.mode = ADSR_MODE_DLS;
   svoice->pitchADSR.data.dls.aMode = 0;
   svoice->pitchADSR.data.dls.aTime = adsrConvertTimeCents(adsr.data.dls.atime);
   svoice->pitchADSR.data.dls.dTime = adsrConvertTimeCents(adsr.data.dls.dtime);
-  sl = (adsr.data.dls.slevel >> 2);
-
-  svoice->pitchADSR.data.dls.sLevel = 193 - dspScale2IndexTab[MIN(sl, 0x3ffull)];
+  if ((sl = adsr.data.dls.slevel >> 2) > 0x3ff) {
+    sl = 0x3ff;
+  }
+  svoice->pitchADSR.data.dls.sLevel = 193 - dspScale2IndexTab[sl];
   svoice->pitchADSR.data.dls.rTime = adsr.data.dls.rtime;
   adsrSetup(&svoice->pitchADSR);
   svoice->cFlags |= 0x20000000000;
@@ -1222,7 +1224,7 @@ static void mcmdIfVarCompare(SYNTH_VOICE* svoice, MSTEP* cstep, u8 cmp) {
 
   switch (cmp) {
   case 0:
-    result = !(b - a);
+    result = (a == b);
     break;
   case 1:
     result = (a < b);
@@ -1851,7 +1853,7 @@ u32 macStart(u16 macid, u8 priority, u8 maxVoices,
              u16 allocId,
 #endif
              u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step, u16 trackid,
-             u8 new_vid, u8 vGroup, u8 studio, u32 itd) {
+             u8 new_vid, u8 vGroup, u8 studio, bool itd) {
   u32 voice;
   u32 vid;
   MSTEP* addr;

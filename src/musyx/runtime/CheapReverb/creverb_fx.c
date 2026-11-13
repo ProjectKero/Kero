@@ -13,19 +13,12 @@
 #include "musyx/musyx.h"
 
 #include "musyx/assert.h"
-
-// TODO: Cleanup and move externs to header
-extern bool ReverbSTDCreate(_SND_REVSTD_WORK* rv, float coloration, float time, float mix, float damping,
-                            float predelay);
-extern void ReverbSTDFree(_SND_REVSTD_WORK* rev);
-extern void ReverbSTDCallback(s32* left, s32* right, s32* surround, _SND_REVSTD_WORK* rv);
-extern bool ReverbSTDModify(_SND_REVSTD_WORK* rv, float coloration, float time, float mix,
-                                     float damping, float predelay);
+#include "musyx/creverb.h"
 
 void sndAuxCallbackReverbSTD(u8 reason, SND_AUX_INFO* info, void* user) {
   switch (reason) {
   case SND_AUX_REASON_BUFFERUPDATE:
-    if ((u8)((SND_AUX_REVERBSTD*)user)->tempDisableFX == 0) {
+    if (((SND_AUX_REVERBSTD*)user)->tempDisableFX == 0) {
       ReverbSTDCallback(info->data.bufferUpdate.left, info->data.bufferUpdate.right,
                         info->data.bufferUpdate.surround, &((SND_AUX_REVERBSTD*)user)->rv);
     }

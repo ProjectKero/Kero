@@ -4,6 +4,9 @@
 
 #include "musyx/adsr.h"
 
+#define SYNTH_FLAG_MONO 1
+#define SYNTH_FLAG_SURROUND 2
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -22,24 +25,6 @@ typedef struct CALLSTACK {
   MSTEP* addr;
   MSTEP* curAddr;
 } CALLSTACK;
-
-typedef struct SYNTH_VOICELIST {
-  // total size: 0x4
-  u8 prev;  // offset 0x0, size 0x1
-  u8 next;  // offset 0x1, size 0x1
-  u16 user; // offset 0x2, size 0x2
-} SYNTH_VOICELIST;
-extern SYNTH_VOICELIST voicePrioSortVoices[64];
-extern u8 voicePrioSortVoicesRoot[256];
-extern SYNTH_VOICELIST voicePrioSortVoices[64];
-
-typedef struct SYNTH_ROOTLIST {
-  // total size: 0x4
-  u16 next; // offset 0x0, size 0x2
-  u16 prev; // offset 0x2, size 0x2
-} SYNTH_ROOTLIST;
-
-extern SYNTH_ROOTLIST voicePrioSortRootList[256];
 
 typedef struct synthInfo {
   u32 mixFrq;
@@ -273,16 +258,19 @@ typedef struct synthITDInfo {
 #pragma pop
 typedef void (*SYNTH_MESSAGE_CALLBACK)(u32, s32);
 
-extern SND_AUX_CALLBACK synthAuxACallback[8];
-extern u8 synthAuxAMIDI[8];
-extern u8 synthAuxAMIDISet[8];
-extern void* synthAuxAUser[8];
-extern SND_AUX_CALLBACK synthAuxBCallback[8];
-extern u8 synthAuxBMIDI[8];
-extern u8 synthAuxBMIDISet[8];
-extern void* synthAuxBUser[8];
+extern SND_AUX_CALLBACK synthAuxACallback[SND_STUDIO_MAXNUM];
+extern u8 synthAuxAMIDI[SND_STUDIO_MAXNUM];
+extern u8 synthAuxAMIDISet[SND_STUDIO_MAXNUM];
+extern void* synthAuxAUser[SND_STUDIO_MAXNUM];
+extern SND_AUX_CALLBACK synthAuxBCallback[SND_STUDIO_MAXNUM];
+extern u8 synthAuxBMIDI[SND_STUDIO_MAXNUM];
+extern u8 synthAuxBMIDISet[SND_STUDIO_MAXNUM];
+extern void* synthAuxBUser[SND_STUDIO_MAXNUM];
 
-extern synthITDInfo synthITDDefault[8];
+extern synthITDInfo synthITDDefault[SND_STUDIO_MAXNUM];
+extern u8 synthTrackVolume[64];
+extern CTRL_DEST inpAuxA[SND_STUDIO_MAXNUM][4];
+extern CTRL_DEST inpAuxB[SND_STUDIO_MAXNUM][4];
 extern u32 synthFlags;
 extern SYNTH_VOICE* synthVoice;
 extern u8 sndActive;
@@ -293,16 +281,11 @@ extern u64 synthRealTime;
 extern SYNTH_MESSAGE_CALLBACK synthMessageCallback;
 
 u32 synthGetTicksPerSecond(SYNTH_VOICE* svoice);
-void synthKillVoicesByMacroReferences(u16* ref);
-#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
-void synthKillVoicesBySampleReferences(u16* ref);
-#endif
 void synthExit();
 void synthInit(u32 mixFrq, u32 numVoices);
 void synthSetBpm(u32 pbm, u8 set, u8 section);
 void synthFXCloneMidiSetup(SYNTH_VOICE* dest, SYNTH_VOICE* src);
 void synthSetMusicVolumeType(u8 vGroup, u8 type);
-void synthInitAllocationAids();
 void synthInitPortamento(SYNTH_VOICE* svoice);
 void synthStartSynthJobHandling(SYNTH_VOICE* svoice);
 void synthForceLowPrecisionUpdate(SYNTH_VOICE* svoice);
@@ -315,7 +298,7 @@ SND_VOICEID synthFXStart(u16 fid,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
                          u8 key,
 #endif
-                         u8 vol, u8 pan, u8 studio, u32 itd);
+                         u8 vol, u8 pan, u8 studio, bool itd);
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
 int synthCheckFXRealloc(unsigned short fid);
 #endif
@@ -325,18 +308,16 @@ u32 synthStartSound(u16 id, u8 prio, u8 max,
                     u32 sourceID,
 #endif
                     u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
-                    u16 trackid, u8 vGroup, s16 prioOffset, u8 studio, u32 itd);
+                    u16 trackid, u8 vGroup, s16 prioOffset, u8 studio, bool itd);
 bool synthIsFadeOutActive(u8 vGroup);
 void synthActivateStudio(u8 studio, u32 isMaster, SND_STUDIO_TYPE type);
 void synthDeactivateStudio(u8 studio);
 u8 synthFXGetMaxVoices(u16 fid);
 void synthPauseVolume(u8 volume, u16 time, u8 vGroup);
-void synthKillAllVoices(bool8 musiconly);
 void synthKeyStateUpdate(SYNTH_VOICE* svoice);
 bool synthAddStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc);
 bool synthRemoveStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc);
 u32 synthGetTicksPerSecond(SYNTH_VOICE* svoice);
-u32 adsrSetup(ADSR_VARS* adsr);
 
 #ifdef __cplusplus
 }

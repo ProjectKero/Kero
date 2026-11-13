@@ -5,6 +5,10 @@
 #include "musyx/musyx.h"
 typedef void (*SND_SOME_CALLBACK)();
 
+#define SAL_SRC_POLYPHASE 0
+#define SAL_SRC_LINEAR 1
+#define SAL_SRC_NONE 2
+
 #ifndef MAX
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
 #endif
@@ -79,6 +83,9 @@ void salHandleAuxProcessing();
 #define SAL_MAX_STUDIONUM 8
 extern u8 salMaxStudioNum;
 extern u8 salNumVoices;
+extern SND_MESSAGE_CALLBACK salMessageCallback;
+extern u8 salFrame;
+extern u8 salAuxFrame;
 
 void salApplyMatrix(const SND_FMATRIX* a, const SND_FVECTOR* b, SND_FVECTOR* out);
 f32 salNormalizeVector(SND_FVECTOR* vec);

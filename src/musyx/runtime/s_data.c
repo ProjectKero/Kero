@@ -1,4 +1,5 @@
 
+#include "musyx/aramdma.h"
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
 #include "musyx/s3d.h"
@@ -323,7 +324,7 @@ bool sndPopGroup() {
   if (g->type == 1) {
     RemoveFXTab(g->id);
   }
-  return 1;
+  return TRUE;
 }
 
 /*

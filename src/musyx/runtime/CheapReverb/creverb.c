@@ -10,6 +10,7 @@
    ---------------------------------------
 */
 #include "musyx/musyx.h"
+#include "musyx/creverb.h"
 #include "musyx/sal.h"
 #include <float.h>
 #include <math.h>

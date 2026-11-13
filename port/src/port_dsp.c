@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "musyx/voice.h"
+#include "musyx/dspvoice.h"
 #include "game/PortHooks.h"
 #include "port.h"
 

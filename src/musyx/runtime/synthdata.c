@@ -1,7 +1,7 @@
-#include "musyx/synthdata.h"
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
 #include "musyx/snd.h"
+#include "musyx/synthdata.h"
 #include "musyx/version.h"
 
 static SDIR_TAB dataSmpSDirs[128];
@@ -393,9 +393,9 @@ done:
 #ifdef KERO_PORT_64BIT
     sdir->addr = DSP_MRAM_ADDR((u8*)dataSmpSDirs[i].base + sdir->offset);
 #elif MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1)
-    sdir->addr = (void*)((size_t)sdir->offset + (s32)dataSmpSDirs[i].base);
+    sdir->addr = (void*)((size_t)sdir->offset + (size_t)dataSmpSDirs[i].base);
 #else
-    sdir->addr = (void*)((size_t)sdir->offset + (s32)sdirTab->base);
+    sdir->addr = (void*)((size_t)sdir->offset + (size_t)sdirTab->base);
 #endif
     header = &sdir->header;
     hwSaveSample(&header, &sdir->addr

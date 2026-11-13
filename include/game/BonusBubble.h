@@ -1,12 +1,18 @@
-#ifndef GAME_BILLBOARDNUMBERACTOR_H
-#define GAME_BILLBOARDNUMBERACTOR_H
+#ifndef GAME_BONUSBUBBLE_H
+#define GAME_BONUSBUBBLE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
-#include "game/BillboardNumber.h"
+#include "game/Quads.h"
 #include "game/BonusBubbleExtraData.h"
+
+#define BILLBOARD_GLYPH_PLUS 10
+
+#define BILLBOARD_GLYPH_MINUS 11
+
+extern UvRect g_billboardGlyphs[12]; /* the digits 0-9, then BILLBOARD_GLYPH_* */
 
 void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha);
 
@@ -47,10 +53,8 @@ void InitBonusBubble(Actor *node);
 
 /* The vertex positions of a row of glyph quads; quad n of a row uses the
  * vertices g_billboardQuadVertices[n]. */
-extern Vec g_billboardGlyphPositions[8];
+extern Vec g_billboardGlyphPositions[8]; /* a times sign (a tilted plus) and one glyph, as two separate quads */
 
-/* a times sign (a tilted plus) and one glyph,
-                                                    * as two separate quads */
 extern Vec g_billboardTwoDigitPositions[8];        /* a sign and two digits */
 
 extern Vec g_billboardThreeDigitPositions[10];     /* a sign and three digits */

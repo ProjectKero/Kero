@@ -18,6 +18,7 @@
 */
 
 #include "musyx/assert.h"
+#include "musyx/midictrl.h"
 #include "musyx/sal.h"
 #include "musyx/seq.h"
 #include "musyx/synth.h"
@@ -852,7 +853,7 @@ void inpInit(SYNTH_VOICE* svoice) {
     svoice->lfoUsedByInput[1] = 0;
     svoice->timeUsedByInput = 0;
   } else {
-    for (s = 0; s < 8; ++s) {
+    for (s = 0; s < SND_STUDIO_MAXNUM; ++s) {
       for (i = 0; i < 4; ++i) {
         inpAuxA[s][i].numSource = 0;
         inpAuxB[s][i].numSource = 0;
