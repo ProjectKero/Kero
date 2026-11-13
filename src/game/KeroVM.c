@@ -753,9 +753,7 @@ void OpAdd(KeroFiber *dest) {
  * Sets result to the top of the stack, without popping.
  */
 void OpSetResult(KeroFiber *fiber) {
-    s32 idx = fiber->sp;
-    s32 *elems = (s32 *) fiber;
-    fiber->result = elems[idx + 11];
+    fiber->result = fiber->stack[fiber->sp];
 }
 
 /**
