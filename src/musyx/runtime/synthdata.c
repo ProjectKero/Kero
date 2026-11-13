@@ -614,7 +614,7 @@ MSTEP* dataGetMacro(u16 mid) {
     base = dataMacMainTab[main].subTabIndex;
     key.id = mid;
     if ((result = (MAC_SUBTAB*)sndBSearch(&key, &dataMacSubTabmem[base], dataMacMainTab[main].num,
-                                          8, maccmp)) != NULL) {
+                                          sizeof(MAC_SUBTAB), maccmp)) != NULL) {
       return result->data;
     }
   }
