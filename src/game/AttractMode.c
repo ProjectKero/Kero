@@ -34,6 +34,7 @@
 #include "game/PickNextUnfinishedPlayer.h"
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
+#include "game/PortHooks.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/Mtx44.h"
 #include "game/ProjectileSweep.h"
@@ -232,6 +233,7 @@ void ShuffleAttractModeCourses(void) {
             g_attractCourseOrder[i] = (worldOffset + slot);
         }
     }
+    PortPickAttractCourses(g_attractCourseOrder);
 }
 
 /* No player has a rank yet. */

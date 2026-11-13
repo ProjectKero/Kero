@@ -68,6 +68,11 @@ struct ShapeRecord **PortShapeRecordTable(void *offsets, s32 count, void *room);
  * memory, so there it is drawn from a copy. */
 char *PortWritableText(const char *text);
 
+/* With ?attractcycle (KERO_ATTRACTCYCLE=1), attract mode demonstrates every
+ * course in turn, four per demo, instead of four random courses of one
+ * world: for recording the pipelines the whole game draws with. */
+void PortPickAttractCourses(u16 *order);
+
 #ifdef KERO_PORT_64BIT
 /* A pointer kept in one of the game's 32-bit slots (a script value, a face
  * mesh link): the pointer's offset from the start of main memory, which
@@ -90,6 +95,7 @@ void *PortPtrFromOffset(s32 offset);
 #define PortShapeTableRoom(data) 0
 #define PortShapeRecordTable(offsets, count, room) ((struct ShapeRecord **) (offsets))
 #define PortWritableText(text) ((char *) (text))
+#define PortPickAttractCourses(order) ((void) 0)
 #endif
 
 #endif

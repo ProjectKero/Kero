@@ -84,3 +84,17 @@ char *PortWritableText(const char *text) {
     memcpy(sCopy, text, size);
     return sCopy;
 }
+
+void PortPickAttractCourses(u16 *order) {
+    static s32 sNext;
+    s32 i;
+
+    if (PortQueryNumber("attractcycle", 0.0) == 0.0) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        order[i] = (u16) ((sNext + i) % 40);
+    }
+    PortLog("attract courses %d-%d", (int) sNext, (int) (sNext + 3) % 40);
+    sNext = (sNext + 4) % 40;
+}

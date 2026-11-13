@@ -216,6 +216,11 @@ def build():
     shutil.copy2(BUILD / EXE, DIST / EXE)
     for dll in BUILD.glob("*.dll"):
         shutil.copy2(dll, DIST / dll.name)
+    # The pipelines the game draws with, built at startup instead of
+    # stalling the first frame each one is needed in.
+    cache = PORT / "data" / "initial_pipeline_cache.db"
+    if cache.exists():
+        shutil.copy2(cache, DIST / cache.name)
 
 
 def check_disc(disc):
