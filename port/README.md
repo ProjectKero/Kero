@@ -43,6 +43,13 @@ X11/Wayland and sound development packages. Given the player's disc image
 remembers it; otherwise the game asks for it on its first run. `kero <image>`
 uses another one.
 
+`port/data/initial_pipeline_cache.db` lists the GPU pipelines the game draws
+with, so they are built while it starts instead of stalling the first frame
+that needs each one. The build script copies it next to the program. To add
+to it, play (or run `KERO_ATTRACT=1 KERO_ATTRACTCYCLE=1`, which shows every
+course) and merge the game's own cache in with
+`port/tools/merge_pipeline_cache.py`.
+
 Options are environment variables named after the page's: `KERO_ATTRACT=1`
 for `?attract=1`, `KERO_AUTOPRESS=A`, `KERO_CPU=1` to allow a software
 renderer, `KERO_DISC` for the disc. The game keeps some pointers in 32-bit
