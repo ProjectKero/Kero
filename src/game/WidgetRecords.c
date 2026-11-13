@@ -113,7 +113,7 @@ static inline void InsertText(WidgetRecord *record, char *str) {
 /* Empties the record's glyph grid and puts the cursor back at the indent
  * on the first row. */
 static inline void ResetWidgetText(WidgetRecord *record) {
-    memset(record->glyphs, 0, record->cols * record->rows * 4);
+    memset(record->glyphs, 0, record->cols * record->rows * sizeof(GlyphTableEntry *));
     record->col = record->indentCol;
     record->lineWidth = record->indentCol * record->measureCellWidth;
     record->row = 0;
@@ -437,7 +437,7 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
             cellCount = cols * rows;
             record->measureCellWidth = atlas->measureCellWidth;
             record->measureCellHeight = atlas->measureCellHeight;
-            bufSize = cellCount * 8;
+            bufSize = cellCount * 2 * sizeof(GlyphTableEntry *);
             record->boxWidth = ((record->measureCellWidth * (cols * 2) + 0xf) & ~0xf) + 0x20;
             record->boxHeight = ((rows * record->measureCellHeight + 0xf) & ~0xf) + 0x20;
 
@@ -556,8 +556,8 @@ void NewWidgetTextLine(WidgetRecord *record) {
     record->row = row;
     if (row >= record->rows) {
         record->row = record->rows - 1;
-        memcpy(record->glyphs, record->glyphs + record->cols, record->cols * (record->rows - 1) * 4);
-        memset(record->glyphs + (record->rows - 1) * record->cols, 0, record->cols * 4);
+        memcpy(record->glyphs, record->glyphs + record->cols, record->cols * (record->rows - 1) * sizeof(GlyphTableEntry *));
+        memset(record->glyphs + (record->rows - 1) * record->cols, 0, record->cols * sizeof(GlyphTableEntry *));
     }
     record->flags &= ~WIDGET_FLAG_NEW_LINE;
 }

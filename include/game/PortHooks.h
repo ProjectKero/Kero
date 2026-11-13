@@ -63,6 +63,11 @@ void PortFreeAnimBoneChildren(struct AnimBone **children);
 s32 PortShapeTableRoom(void *data);
 struct ShapeRecord **PortShapeRecordTable(void *offsets, s32 count, void *room);
 
+/* Text the game may write to while drawing it (DrawMultilineText ends each
+ * line in place). A desktop program keeps string literals in read-only
+ * memory, so there it is drawn from a copy. */
+char *PortWritableText(const char *text);
+
 #ifdef KERO_PORT_64BIT
 /* A pointer kept in one of the game's 32-bit slots (a script value, a face
  * mesh link): the pointer's offset from the start of main memory, which
@@ -84,6 +89,7 @@ void *PortPtrFromOffset(s32 offset);
 #define PortFreeAnimBoneChildren(children) ((void) 0)
 #define PortShapeTableRoom(data) 0
 #define PortShapeRecordTable(offsets, count, room) ((struct ShapeRecord **) (offsets))
+#define PortWritableText(text) ((char *) (text))
 #endif
 
 #endif

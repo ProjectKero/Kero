@@ -1,7 +1,7 @@
 /* The native side of the port: what port.h's platform functions do in a
  * desktop build. Options come from the environment (KERO_ATTRACT=5 for
- * ?attract=5), the disc from KERO_DISC: a GKREB2 disc image, or a folder
- * holding the disc's files. Audio goes to SDL. */
+ * ?attract=5), the disc from the command line, KERO_DISC or the player's
+ * choice. Audio goes to SDL. */
 #ifndef _WIN32
 #define _XOPEN_SOURCE 700 /* ucontext on macOS */
 #define _DEFAULT_SOURCE
@@ -9,17 +9,17 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include <SDL3/SDL.h>
+#include <nod.h>
 
 #ifdef _WIN32
 #include <windows.h>
 #else
-#include <dirent.h>
 #include <sys/mman.h>
-#include <sys/stat.h>
 #include <ucontext.h>
 #endif
 
@@ -89,41 +89,73 @@ s32 PortAutopressButtons(void) {
     return mask;
 }
 
-/* --- The disc. Every file has an offset in the image: its real one in a
- * disc image, or one made up in a folder of files (each file after the one
- * before it), so DVDFileInfo's startAddr works the same either way. */
+/* --- The disc: the player's own GKREB2 image, in any format nod reads
+ * (.iso/.gcm, Dolphin's .rvz, .wia, .gcz, .ciso, NFS). Its path comes from
+ * the command line or KERO_DISC, else the one remembered from last time,
+ * else the player picks it. A GameCube disc is one partition laid out like
+ * the disc itself, so a file's offset there is its offset on the disc. */
+
+#define KERO_GAME_ID "GKREB2"
 
 typedef struct DiscFile {
     char *path;
     u32 offset;
     u32 length;
-    char *hostPath; /* a folder's file; NULL in an image */
 } DiscFile;
 
 static DiscFile *sFiles;
 static s32 sFileCount;
 static s32 sFileCapacity;
-static FILE *sImage;
+static NodHandle *sDisc;
+static NodHandle *sPartition;
+static char *sDiscPath; /* from the command line */
 
-static void AddFile(const char *path, u32 offset, u32 length, const char *hostPath) {
+static void AddFile(const char *path, u32 offset, u32 length) {
     DiscFile *file;
 
     if (sFileCount == sFileCapacity) {
         sFileCapacity = sFileCapacity != 0 ? sFileCapacity * 2 : 512;
-        sFiles = realloc(sFiles, (size_t) sFileCapacity * sizeof(*sFiles));
+        sFiles = SDL_realloc(sFiles, (size_t) sFileCapacity * sizeof(*sFiles));
     }
     file = &sFiles[sFileCount++];
     file->path = SDL_strdup(path);
     file->offset = offset;
     file->length = length;
-    file->hostPath = hostPath != NULL ? SDL_strdup(hostPath) : NULL;
 }
 
 static u32 ReadBE32(const u8 *p) { return ((u32) p[0] << 24) | ((u32) p[1] << 16) | ((u32) p[2] << 8) | p[3]; }
 
-/* Lists a GameCube disc image's files from its file system table. */
-static BOOL OpenImage(const char *imagePath) {
-    u8 header[0x430];
+static BOOL ReadPartition(void *addr, size_t length, u64 offset) {
+    u8 *out = addr;
+
+    if (nod_seek(sPartition, (int64_t) offset, 0) < 0) {
+        return FALSE;
+    }
+    while (length > 0) {
+        int64_t read = nod_read(sPartition, out, length);
+
+        if (read <= 0) {
+            return FALSE;
+        }
+        out += read;
+        length -= (size_t) read;
+    }
+    return TRUE;
+}
+
+static void CloseDisc(void) {
+    nod_free(sPartition);
+    nod_free(sDisc);
+    sPartition = NULL;
+    sDisc = NULL;
+    sFileCount = 0;
+}
+
+/* Opens the image at `path` and lists its files. On failure, says why in
+ * `error`. */
+static BOOL OpenImage(const char *path, char *error, size_t errorSize) {
+    NodDiscHeader header;
+    u8 boot[0x430];
     u8 *fst;
     u32 fstOffset;
     u32 fstSize;
@@ -135,15 +167,30 @@ static BOOL OpenImage(const char *imagePath) {
     s32 depth = 0;
     u32 i;
 
-    sImage = fopen(imagePath, "rb");
-    if (sImage == NULL || fread(header, sizeof(header), 1, sImage) != 1 || memcmp(header, "GKREB2", 6) != 0) {
+    CloseDisc();
+    if (nod_disc_open(path, NULL, &sDisc) != NOD_RESULT_OK) {
+        snprintf(error, errorSize, "%s isn't a disc image Kero can read (%s).", path, nod_error_message());
+        CloseDisc();
         return FALSE;
     }
-    fstOffset = ReadBE32(&header[0x424]);
-    fstSize = ReadBE32(&header[0x428]);
-    fst = malloc(fstSize);
-    if (fseek(sImage, (long) fstOffset, SEEK_SET) != 0 || fread(fst, fstSize, 1, sImage) != 1) {
-        free(fst);
+    if (nod_disc_header(sDisc, &header) != NOD_RESULT_OK || memcmp(header.game_id, KERO_GAME_ID, 6) != 0) {
+        snprintf(error, errorSize, "%s is %.6s, not Ribbit King (USA, %s).", path, header.game_id, KERO_GAME_ID);
+        CloseDisc();
+        return FALSE;
+    }
+    if (nod_disc_open_partition_kind(sDisc, NOD_PARTITION_KIND_DATA, NULL, &sPartition) != NOD_RESULT_OK ||
+        !ReadPartition(boot, sizeof(boot), 0)) {
+        snprintf(error, errorSize, "%s could not be read (%s).", path, nod_error_message());
+        CloseDisc();
+        return FALSE;
+    }
+    fstOffset = ReadBE32(&boot[0x424]);
+    fstSize = ReadBE32(&boot[0x428]);
+    fst = SDL_malloc(fstSize);
+    if (!ReadPartition(fst, fstSize, fstOffset)) {
+        snprintf(error, errorSize, "%s could not be read (%s).", path, nod_error_message());
+        SDL_free(fst);
+        CloseDisc();
         return FALSE;
     }
     count = ReadBE32(&fst[8]);
@@ -153,112 +200,173 @@ static BOOL OpenImage(const char *imagePath) {
     for (i = 1; i < count; i++) {
         const u8 *entry = &fst[i * 12];
         const char *name = names + (ReadBE32(entry) & 0xFFFFFF);
-        char path[256];
+        char filePath[256];
 
         while (depth > 0 && i >= dirEnd[depth]) {
             depth--;
         }
-        snprintf(path, sizeof(path), "%s%s", dirPath[depth], name);
+        snprintf(filePath, sizeof(filePath), "%s%s", dirPath[depth], name);
         if (entry[0] != 0) {
             if (depth + 1 < 16) {
                 depth++;
                 dirEnd[depth] = ReadBE32(&entry[8]);
-                snprintf(dirPath[depth], sizeof(dirPath[depth]), "%s/", path);
+                snprintf(dirPath[depth], sizeof(dirPath[depth]), "%s/", filePath);
             }
         } else {
-            AddFile(path, ReadBE32(&entry[4]), ReadBE32(&entry[8]), NULL);
+            AddFile(filePath, ReadBE32(&entry[4]), ReadBE32(&entry[8]));
         }
     }
-    free(fst);
+    SDL_free(fst);
     return TRUE;
 }
 
-static u32 sFolderEnd;
+/* Where the path of the last disc that worked is kept. */
+static char *RememberedDiscFile(void) {
+    char *dir = SDL_GetPrefPath(NULL, "Kero");
+    char *file = NULL;
 
-/* Lists the files under `hostDir`, as disc paths under `discDir`. */
-static void ScanFolder(const char *hostDir, const char *discDir) {
-#ifdef _WIN32
-    char pattern[1024];
-    WIN32_FIND_DATAA found;
-    HANDLE find;
-
-    snprintf(pattern, sizeof(pattern), "%s\\*", hostDir);
-    find = FindFirstFileA(pattern, &found);
-    if (find == INVALID_HANDLE_VALUE) {
-        return;
+    if (dir != NULL) {
+        SDL_asprintf(&file, "%sdisc.txt", dir);
+        SDL_free(dir);
     }
-    do {
-        char host[1024];
-        char disc[256];
+    return file;
+}
 
-        if (found.cFileName[0] == '.') {
-            continue;
-        }
-        snprintf(host, sizeof(host), "%s\\%s", hostDir, found.cFileName);
-        snprintf(disc, sizeof(disc), "%s%s", discDir, found.cFileName);
-        if (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-            strncat(disc, "/", sizeof(disc) - strlen(disc) - 1);
-            ScanFolder(host, disc);
-        } else {
-            AddFile(disc, sFolderEnd, found.nFileSizeLow, host);
-            sFolderEnd += (found.nFileSizeLow + 0x7FFF) & ~0x7FFFu;
-        }
-    } while (FindNextFileA(find, &found));
-    FindClose(find);
-#else
-    DIR *dir = opendir(hostDir);
-    struct dirent *entry;
+static char *RememberedDisc(void) {
+    char *file = RememberedDiscFile();
+    char *path = file != NULL ? SDL_LoadFile(file, NULL) : NULL;
 
-    if (dir == NULL) {
-        return;
+    SDL_free(file);
+    if (path != NULL) {
+        path[strcspn(path, "\r\n")] = '\0';
     }
-    while ((entry = readdir(dir)) != NULL) {
-        char host[1024];
-        char disc[256];
-        struct stat info;
+    return path;
+}
 
-        if (entry->d_name[0] == '.') {
-            continue;
-        }
-        snprintf(host, sizeof(host), "%s/%s", hostDir, entry->d_name);
-        snprintf(disc, sizeof(disc), "%s%s", discDir, entry->d_name);
-        if (stat(host, &info) != 0) {
-            continue;
-        }
-        if (S_ISDIR(info.st_mode)) {
-            strncat(disc, "/", sizeof(disc) - strlen(disc) - 1);
-            ScanFolder(host, disc);
-        } else {
-            AddFile(disc, sFolderEnd, (u32) info.st_size, host);
-            sFolderEnd += ((u32) info.st_size + 0x7FFF) & ~0x7FFFu;
+static void RememberDisc(const char *path) {
+    char *file = RememberedDiscFile();
+
+    if (file != NULL) {
+        SDL_SaveFile(file, path, strlen(path));
+        SDL_free(file);
+    }
+}
+
+/* Opens `path` as the disc and, if it is the right one, remembers it. */
+static BOOL TryDisc(const char *path, char *error, size_t errorSize) {
+    char *full = SDL_strdup(path);
+
+#ifndef _WIN32
+    {
+        char *resolved = realpath(path, NULL);
+
+        if (resolved != NULL) {
+            SDL_free(full);
+            full = SDL_strdup(resolved);
+            free(resolved);
         }
     }
-    closedir(dir);
 #endif
+    if (!OpenImage(full, error, errorSize)) {
+        SDL_free(full);
+        return FALSE;
+    }
+    RememberDisc(full);
+    PortLog("disc %s: %d files", full, (int) sFileCount);
+    SDL_free(full);
+    return TRUE;
+}
+
+typedef struct DiscChoice {
+    SDL_AtomicInt done;
+    char *path;
+} DiscChoice;
+
+static void SDLCALL DiscChosen(void *userdata, const char *const *files, int filter) {
+    DiscChoice *choice = userdata;
+
+    (void) filter;
+    if (files != NULL && files[0] != NULL) {
+        choice->path = SDL_strdup(files[0]);
+    }
+    SDL_SetAtomicInt(&choice->done, 1);
+}
+
+/* Asks the player for their disc image; NULL if they cancel. */
+static char *ChooseDisc(void) {
+    static const SDL_DialogFileFilter kFilters[] = {
+        {"GameCube disc images", "iso;gcm;rvz;wia;gcz;ciso;nfs"},
+        {"All files", "*"},
+    };
+    DiscChoice choice = {{0}, NULL};
+
+    SDL_ShowOpenFileDialog(DiscChosen, &choice, NULL, kFilters, 2, NULL, false);
+    while (SDL_GetAtomicInt(&choice.done) == 0) {
+        SDL_PumpEvents();
+        SDL_Delay(10);
+    }
+    return choice.path;
 }
 
 static void OpenDisc(void) {
     static BOOL sOpened;
-    const char *disc = getenv("KERO_DISC");
+    char error[1024] = "";
+    const char *given = sDiscPath != NULL ? sDiscPath : getenv("KERO_DISC");
+    char *path;
 
     if (sOpened) {
         return;
     }
     sOpened = TRUE;
-    if (disc == NULL) {
-        PortLog("set KERO_DISC to a GKREB2 disc image or a folder of its files");
-        return;
+    if (given != NULL) {
+        if (TryDisc(given, error, sizeof(error))) {
+            return;
+        }
+    } else {
+        path = RememberedDisc();
+        if (path != NULL && TryDisc(path, error, sizeof(error))) {
+            SDL_free(path);
+            return;
+        }
+        SDL_free(path);
+        error[0] = '\0'; /* a disc that moved since last time: just ask again */
     }
-    if (OpenImage(disc)) {
-        PortLog("disc image %s: %d files", disc, (int) sFileCount);
-        return;
+    for (;;) {
+        if (error[0] != '\0') {
+            PortLog("%s", error);
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Kero", error, NULL);
+        } else {
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Kero",
+                                     "Choose your Ribbit King disc image (.iso or .rvz).", NULL);
+        }
+        path = ChooseDisc();
+        if (path == NULL) {
+            PortLog("no disc chosen");
+            exit(1);
+        }
+        if (TryDisc(path, error, sizeof(error))) {
+            SDL_free(path);
+            return;
+        }
+        SDL_free(path);
     }
-    if (sImage != NULL) {
-        fclose(sImage);
-        sImage = NULL;
+}
+
+s32 PortPlatformArgs(int argc, char **argv) {
+    char error[1024];
+
+    if (argc == 3 && strcmp(argv[1], "--check-disc") == 0) {
+        if (!TryDisc(argv[2], error, sizeof(error))) {
+            fprintf(stderr, "%s\n", error);
+            return 1;
+        }
+        CloseDisc();
+        return 0;
     }
-    ScanFolder(disc, "");
-    PortLog("disc folder %s: %d files", disc, (int) sFileCount);
+    if (argc >= 2 && argv[1][0] != '-') {
+        sDiscPath = SDL_strdup(argv[1]);
+    }
+    return -1;
 }
 
 s32 PortDiscFind(const char *path, u32 *offset) {
@@ -275,33 +383,10 @@ s32 PortDiscFind(const char *path, u32 *offset) {
 }
 
 s32 PortDiscRead(void *addr, s32 length, u32 offset) {
-    s32 i;
-
-    if (sImage != NULL) {
-        if (fseek(sImage, (long) offset, SEEK_SET) != 0) {
-            return -1;
-        }
-        return (s32) fread(addr, 1, (size_t) length, sImage);
+    if (sPartition == NULL || !ReadPartition(addr, (size_t) length, offset)) {
+        return -1;
     }
-    for (i = 0; i < sFileCount; i++) {
-        const DiscFile *file = &sFiles[i];
-
-        if (offset >= file->offset && offset - file->offset < file->length) {
-            FILE *host = fopen(file->hostPath, "rb");
-            s32 read;
-
-            if (host == NULL || fseek(host, (long) (offset - file->offset), SEEK_SET) != 0) {
-                if (host != NULL) {
-                    fclose(host);
-                }
-                return -1;
-            }
-            read = (s32) fread(addr, 1, (size_t) length, host);
-            fclose(host);
-            return read;
-        }
-    }
-    return -1;
+    return length;
 }
 
 /* --- Audio: one SDL stream each for the DSP's output and disc music. A
@@ -397,6 +482,17 @@ struct PortFiber {
     void *arg;
 };
 
+/* A fiber's stack. */
+static void *AllocStack(void) {
+    void *stack = mmap(NULL, PORT_STACK_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+
+    if (stack == MAP_FAILED) {
+        PortLog("can't allocate a thread's stack");
+        abort();
+    }
+    return stack;
+}
+
 /* makecontext passes only ints, so a starting fiber finds itself here. */
 static PortFiber *sStarting;
 
@@ -415,7 +511,7 @@ PortFiber *PortFiberFromCurrent(void) {
 PortFiber *PortFiberCreate(PortFiberEntry entry, void *arg) {
     PortFiber *fiber = calloc(1, sizeof(*fiber));
 
-    fiber->stack = mmap(NULL, PORT_STACK_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
+    fiber->stack = AllocStack();
     PortFiberReset(fiber, entry, arg);
     return fiber;
 }
