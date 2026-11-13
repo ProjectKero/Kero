@@ -15,6 +15,7 @@
 
 
 */
+#include "musyx/aramdma.h"
 #include "musyx/assert.h"
 #include "musyx/dspvoice.h"
 #include "musyx/hardware.h"
@@ -348,7 +349,7 @@ u16* dspCmdList = NULL;
 u32 dspCompressorOn = 0;
 #endif
 
-u32 dspHRTFOn = FALSE;
+bool dspHRTFOn = FALSE;
 
 s16* dspHrtfHistoryBuffer = NULL;
 

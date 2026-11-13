@@ -1,12 +1,14 @@
 
-#include "musyx/synth.h"
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
 #include "musyx/macros.h"
+#include "musyx/midictrl.h"
 #include "musyx/sal.h"
 #include "musyx/seq.h"
 #include "musyx/snd.h"
+#include "musyx/synth.h"
 #include "musyx/synthdata.h"
+#include "musyx/vsamples.h"
 
 #include <string.h>
 

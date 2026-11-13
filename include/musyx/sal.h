@@ -84,6 +84,7 @@ void salHandleAuxProcessing();
 #define SAL_MAX_STUDIONUM 8
 extern u8 salMaxStudioNum;
 extern u8 salNumVoices;
+extern SND_MESSAGE_CALLBACK salMessageCallback;
 extern u8 salFrame;
 extern u8 salAuxFrame;
 

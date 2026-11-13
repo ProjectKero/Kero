@@ -1,5 +1,6 @@
 #include "musyx/musyx.h"
 
+#include "musyx/aramdma.h"
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
 #include "musyx/macros.h"
@@ -8,6 +9,7 @@
 #include "musyx/synthdata.h"
 #include "musyx/version.h"
 #include "musyx/voice.h"
+#include "musyx/vsamples.h"
 
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
 #include <dolphin/os.h>

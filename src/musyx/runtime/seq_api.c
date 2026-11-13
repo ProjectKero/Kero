@@ -18,6 +18,7 @@
 
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
+#include "musyx/midictrl.h"
 #include "musyx/seq.h"
 /*
 

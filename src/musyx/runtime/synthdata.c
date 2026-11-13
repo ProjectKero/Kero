@@ -1,7 +1,7 @@
-#include "musyx/synthdata.h"
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
 #include "musyx/snd.h"
+#include "musyx/synthdata.h"
 #include "musyx/version.h"
 
 static SDIR_TAB dataSmpSDirs[128];

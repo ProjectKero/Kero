@@ -8,6 +8,7 @@
 #include "musyx/hardware.h"
 #include "math.h"
 #include "float.h"
+#include "musyx/aramdma.h"
 #include "musyx/assert.h"
 #include "musyx/s3d.h"
 #include "musyx/sal.h"
@@ -15,6 +16,8 @@
 #include "musyx/snd.h"
 #include "musyx/stream.h"
 #include "musyx/synth.h"
+#include "musyx/synth_dbtab.h"
+#include "musyx/vsamples.h"
 
 static volatile const u16 itdOffTab[128] = {
     0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,  1,  1,  1,  1,  1,  2,  2,  2,  2,
