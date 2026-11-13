@@ -157,7 +157,7 @@ SND_VOICEID sndFXStartPara(SND_FXID fid, u8 vol, u8 pan, u8 studio, u8 numPara, 
       } else {
 
         MUSY_ASSERT_MSG(value <= 0x7f, "Lores MIDI controller value out of range.");
-        synthFXSetCtrl(vid, ctrl, (u16)value);
+        synthFXSetCtrl(vid, ctrl, (u8)value);
       }
     }
   }
