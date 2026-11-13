@@ -854,7 +854,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       }
       dspCmdPtr[0] = 0; // SETUP
       dspCmdPtr[1] = DSP_MRAM_ADDR(stp->spb) >> 16;
-      dspCmdPtr[2] = (u32)stp->spb;
+      dspCmdPtr[2] = DSP_MRAM_ADDR(stp->spb);
       dspCmdPtr += 3;
       cyclesUsed += 0x2C62;
       for (in = 0; in < stp->numInputs; in++) {
@@ -878,7 +878,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         }
         dspCmdPtr[0] = 1; // DL_AND_VOL_MIX
         dspCmdPtr[1] = DSP_MRAM_ADDR(dspStudio[stp->in[in].studio].main[salFrame ^ 1]) >> 16;
-        dspCmdPtr[2] = (u32)dspStudio[stp->in[in].studio].main[salFrame ^ 1];
+        dspCmdPtr[2] = DSP_MRAM_ADDR(dspStudio[stp->in[in].studio].main[salFrame ^ 1]);
         dspCmdPtr[3] = stp->in[in].vol;
         dspCmdPtr[4] = stp->in[in].volA;
         dspCmdPtr[5] = stp->in[in].volB;
@@ -1807,9 +1807,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         }
         dspCmdPtr[0] = 4; // MIX_AUXA
         dspCmdPtr[1] = DSP_MRAM_ADDR(stp->auxA[salAuxFrame]) >> 16;
-        dspCmdPtr[2] = (u32)stp->auxA[salAuxFrame];
+        dspCmdPtr[2] = DSP_MRAM_ADDR(stp->auxA[salAuxFrame]);
         dspCmdPtr[3] = DSP_MRAM_ADDR(stp->auxA[getAuxFrame]) >> 16;
-        dspCmdPtr[4] = (u32)stp->auxA[getAuxFrame];
+        dspCmdPtr[4] = DSP_MRAM_ADDR(stp->auxA[getAuxFrame]);
         dspCmdPtr += 5;
       }
       if (stp->type == SND_STUDIO_TYPE_STD) {
@@ -1834,9 +1834,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
           }
           dspCmdPtr[0] = 5; // MIX_AUXB
           dspCmdPtr[1] = DSP_MRAM_ADDR(stp->auxB[salAuxFrame]) >> 16;
-          dspCmdPtr[2] = (u32)stp->auxB[salAuxFrame];
+          dspCmdPtr[2] = DSP_MRAM_ADDR(stp->auxB[salAuxFrame]);
           dspCmdPtr[3] = DSP_MRAM_ADDR(stp->auxB[getAuxFrame]) >> 16;
-          dspCmdPtr[4] = (u32)stp->auxB[getAuxFrame];
+          dspCmdPtr[4] = DSP_MRAM_ADDR(stp->auxB[getAuxFrame]);
           dspCmdPtr += 5;
         }
       } else {
@@ -1860,9 +1860,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         }
         dspCmdPtr[0] = 16; // MIX_AUXB_LR
         dspCmdPtr[1] = DSP_MRAM_ADDR(stp->auxB[salFrame]) >> 16;
-        dspCmdPtr[2] = (u32)stp->auxB[salFrame];
+        dspCmdPtr[2] = DSP_MRAM_ADDR(stp->auxB[salFrame]);
         dspCmdPtr[3] = DSP_MRAM_ADDR(stp->auxB[salFrame ^ 1]) >> 16;
-        dspCmdPtr[4] = (u32)stp->auxB[salFrame ^ 1];
+        dspCmdPtr[4] = DSP_MRAM_ADDR(stp->auxB[salFrame ^ 1]);
         dspCmdPtr += 5;
       }
       if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
@@ -1885,7 +1885,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       }
       dspCmdPtr[0] = 6; // UPLOAD_LRS
       dspCmdPtr[1] = DSP_MRAM_ADDR(stp->main[salFrame]) >> 16;
-      dspCmdPtr[2] = (u32)stp->main[salFrame];
+      dspCmdPtr[2] = DSP_MRAM_ADDR(stp->main[salFrame]);
       dspCmdPtr += 3;
       spb = stp->spb;
       DoDepopFade((s32*)&spb->dpopLHi, (s16*)&spb->dpopLDelta, &stp->hostDPopSum.l);
