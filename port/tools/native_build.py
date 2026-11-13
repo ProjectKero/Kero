@@ -48,11 +48,11 @@ def machine():
 # What to install on Linux for each need, by package manager.
 LINUX_PACKAGES = {
     "compiler": {"apt-get": "clang lld", "dnf": "clang lld", "pacman": "clang lld"},
-    "window": {"apt-get": "libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev "
+    "window": {"apt-get": "libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev "
                           "libwayland-dev libxkbcommon-dev",
                "dnf": "libX11-devel libXext-devel libXrandr-devel libXcursor-devel libXi-devel "
-                      "libXScrnSaver-devel libXtst-devel wayland-devel libxkbcommon-devel",
-               "pacman": "libx11 libxext libxrandr libxcursor libxi libxss libxtst wayland libxkbcommon"},
+                      "libXScrnSaver-devel wayland-devel libxkbcommon-devel",
+               "pacman": "libx11 libxext libxrandr libxcursor libxi libxss wayland libxkbcommon"},
     "sound": {"apt-get": "libasound2-dev libpulse-dev", "dnf": "alsa-lib-devel pulseaudio-libs-devel",
               "pacman": "alsa-lib libpulse"},
 }
@@ -152,8 +152,7 @@ def check_linux_libraries():
     and the game would then fail to open a window: check first."""
     if SYSTEM != "Linux":
         return
-    x11 = has_header("X11/Xlib.h") and has_header("X11/extensions/XTest.h")
-    if not (x11 or has_header("wayland-client.h")):
+    if not (has_header("X11/Xlib.h") or has_header("wayland-client.h")):
         raise Missing("The X11 or Wayland development files are needed for the game's window.\n"
                       "Install them with:  " + linux_install_hint("window"))
     if not (has_header("alsa/asoundlib.h") or has_header("pulse/pulseaudio.h")

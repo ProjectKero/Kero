@@ -29,6 +29,8 @@ set(AURORA_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
 set(AURORA_CACHE_USE_ZSTD OFF CACHE BOOL "" FORCE)
 set(AURORA_SDL3_PROVIDER vendor CACHE STRING "" FORCE)
 set(AURORA_SDL3_LINKAGE static CACHE STRING "" FORCE)
+# SDL uses XTest only to warp the mouse pointer, which the game never does.
+set(SDL_X11_XTEST OFF CACHE BOOL "" FORCE)
 
 # Plain zlib, built from the pinned source.
 if (NOT TARGET ZLIB::ZLIB)
