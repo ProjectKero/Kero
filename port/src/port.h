@@ -14,10 +14,10 @@ void PortYield(void);
 void PortPollPoint(void);
 void PortWakePollers(void);
 
-/* port_input.c: steps the keyboard's stick axes; called every browser frame. */
+/* port_input.c: steps the keyboard's stick axes; called every frame. */
 void PortUpdateKeySticks(void);
 
-/* port_vi.c: lets one frame go by (the browser presents and time passes). */
+/* port_vi.c: lets one frame go by. */
 void PortIdleTick(void);
 
 /* port_dvd.c: completes DVD reads queued as asynchronous. */
@@ -39,17 +39,15 @@ void PortAiStartStream(PortStreamReader read, void *file, u32 offset, u32 length
 void PortAiStopStreamAtEnd(void);
 void PortAiCancelStream(void);
 
-/* What differs between the browser (platform_web.c) and a native build
- * (platform_native.c). */
+/* The platform underneath (port/src/native/platform_native.c). */
 
 /* A clock in milliseconds. */
 double PortNowMs(void);
-/* Waits until PortNowMs() reaches `dueMs` or a little before. In the browser
- * time passes between animation frames instead, so this returns at once. */
+/* Waits until PortNowMs() reaches `dueMs` or a little before. */
 void PortSleepUntil(double dueMs);
 /* Writes one line to the console. */
 void PortLogLine(const char *line);
-/* A number option (?name=value on the page, KERO_NAME=value natively), or
+/* A number option (the environment variable KERO_NAME=value), or
  * `fallback`. A bare option means 1. */
 double PortQueryNumber(const char *name, double fallback);
 /* The buttons the autopress option names (A, B, X, Y, START), as PAD bits. */

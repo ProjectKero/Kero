@@ -87,7 +87,7 @@ s16 g_ringUvRows[38][4] = {
 };
 
 /* The Slimy pulled and dented draws return 0, unlike the void slot type,
- * hence their casts. A wasm indirect call must match the callee's type, so
+ * hence their casts. A call through a function pointer must match the callee's type, so
  * the port reaches them through void wrappers instead. */
 #ifdef KERO_PORT
 #define VOID_NODE_ITEM_DRAW(Name)                                                                                     \

@@ -1,7 +1,7 @@
-/* Scripted input for unattended runs: with ?autopress=A in the page URL,
- * controller 1 is plugged in and A is pulsed every half second, which is
- * enough to walk the menus. ?autopressreads=N stops it after N pad reads
- * (60 a second), e.g. to idle on the title screen into attract mode. Wraps Aurora's PADRead (-Wl,--wrap=PADRead). */
+/* Scripted input for unattended runs: with KERO_AUTOPRESS=A, controller 1
+ * is plugged in and A is pulsed every half second, which is enough to walk
+ * the menus. KERO_AUTOPRESSREADS=N stops it after N pad reads
+ * (60 a second), e.g. to idle on the title screen into attract mode. Wraps Aurora's PADRead (see KERO_WRAPPED in CMakeLists.txt). */
 #include <dolphin/pad.h>
 #include <string.h>
 

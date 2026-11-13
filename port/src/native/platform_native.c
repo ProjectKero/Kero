@@ -1,6 +1,6 @@
 /* The native side of the port: what port.h's platform functions do in a
- * desktop build. Options come from the environment (KERO_ATTRACT=5 for
- * ?attract=5), the disc from the command line, KERO_DISC or the player's
+ * desktop build. Options come from the environment (KERO_ATTRACT=5), the
+ * disc from the command line, KERO_DISC or the player's
  * choice. Audio goes to SDL. */
 #ifndef _WIN32
 #define _XOPEN_SOURCE 700 /* ucontext on macOS */

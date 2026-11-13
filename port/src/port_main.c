@@ -24,10 +24,6 @@ static void LogCallback(AuroraLogLevel level, const char *module, const char *me
 int aurora_main(int argc, char *argv[]) {
     AuroraConfig config = {
         .appName = "Kero",
-#ifdef __EMSCRIPTEN__
-        /* Where the memory cards go; port/web/save.js keeps it in IndexedDB. */
-        .userPath = "/save",
-#endif
         .logCallback = LogCallback,
         /* The GameCube's 24MB of main memory and 16MB of ARAM. A 64-bit
          * build's structures are bigger, so it gets more main memory. */

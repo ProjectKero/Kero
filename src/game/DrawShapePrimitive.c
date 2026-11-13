@@ -252,7 +252,7 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
 
     BindTexture(prim->textureId);
     /* The vertices go to the hook as a third argument, which no hook reads.
-     * The port calls the hook with its own two, since a wasm indirect call
+     * The port calls the hook with its own two, since a call through a function pointer
      * must match the callee's type. */
 #ifdef KERO_PORT
     if (node->callback == NULL || node->callback(node, item)) {

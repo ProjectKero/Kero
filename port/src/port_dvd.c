@@ -1,5 +1,5 @@
 /* DVD for the port: files are read out of the player's own disc image, which
- * the page asked for and keeps in browser storage (port/web/disc.js). Reads
+ * read through nod (port/src/native). Reads
  * complete immediately; "asynchronous" ones report completion the next time
  * a thread blocks, like a drive interrupt arriving later. Disc audio
  * streaming hands the file to the AI (port_ai.c). */

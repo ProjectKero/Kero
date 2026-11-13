@@ -31,7 +31,7 @@
 
 typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
 
-/* A wasm indirect call must match the callee's type, so the port calls
+/* A call through a function pointer must match the callee's type, so the port calls
  * TickPositionedSoundEmitter through a callback that returns a value. */
 #ifdef KERO_PORT
 static s32 TickPositionedSoundEmitterCallback(Scene *scene, Actor *node) {

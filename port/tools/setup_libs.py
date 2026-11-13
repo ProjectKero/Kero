@@ -1,41 +1,25 @@
-#!/usr/bin/env python3
-"""One-time setup for the web port, on Windows, macOS or Linux.
-
-Fetches everything the build needs into port/third_party: Emscripten (emsdk),
-CMake and Ninja (in a Python virtual environment), and the pinned libraries,
-with port/patches applied. Then configures port/build/web.
-
-Needs only git and Python 3.9+. Running it again is safe: it fetches what is
-missing and brings each patched library up to its patch. Build with
-web_build.py afterwards.
-"""
+"""The libraries the build uses, fetched into port/third_party with
+port/patches applied, and CMake and Ninja in a Python virtual environment
+there. Used by native_build.py."""
 import os
-import shutil
 import subprocess
 import sys
-import urllib.request
-import zipfile
 from pathlib import Path
 
 PORT = Path(__file__).resolve().parent.parent
 THIRD_PARTY = PORT / "third_party"
 PATCHES = PORT / "patches"
-BUILD = PORT / "build" / "web"
-EMSDK = THIRD_PARTY / "emsdk"
 VENV = THIRD_PARTY / "venv"
 WINDOWS = os.name == "nt"
 
-EMSCRIPTEN_VERSION = "7.0.0"
-EMDAWNWEBGPU_VERSION = "v20260423.175430"
-
 # (GitHub repo, tag or commit, directory under third_party, patch)
 LIBRARIES = [
-    ("encounter/aurora", "f77492f74b0a81895511220bafa6bdc7e8bb9734", "aurora", "aurora-web.patch"),
+    ("encounter/aurora", "f77492f74b0a81895511220bafa6bdc7e8bb9734", "aurora", "aurora.patch"),
     ("libsdl-org/SDL", "release-3.4.2", "sdl3", None),
     ("abseil/abseil-cpp", "20240722.0", "abseil", None),
     ("Cyan4973/xxHash", "v0.8.3", "xxhash", None),
     ("fmtlib/fmt", "12.1.0", "fmt", None),
-    ("ocornut/imgui", "v1.91.9b-docking", "imgui", "imgui-web.patch"),
+    ("ocornut/imgui", "v1.91.9b-docking", "imgui", None),
     ("wolfpld/tracy", "v0.14.1", "tracy", None),
     ("pnggroup/libpng", "v1.6.58", "libpng", None),
     ("madler/zlib", "v1.3.1", "zlib", None),
@@ -92,20 +76,11 @@ def apply_patch(name, patch):
 
 
 def fetch_libraries():
+    THIRD_PARTY.mkdir(exist_ok=True)
     for repo, ref, name, patch in LIBRARIES:
         fetch_library(repo, ref, name)
         if patch:
             apply_patch(name, patch)
-    dawn = THIRD_PARTY / "emdawnwebgpu"
-    if not dawn.is_dir():
-        print(f"Fetching emdawnwebgpu {EMDAWNWEBGPU_VERSION}")
-        url = (f"https://github.com/google/dawn/releases/download/{EMDAWNWEBGPU_VERSION}/"
-               f"emdawnwebgpu_pkg-{EMDAWNWEBGPU_VERSION}.zip")
-        archive = THIRD_PARTY / "emdawnwebgpu.zip"
-        urllib.request.urlretrieve(url, archive)
-        with zipfile.ZipFile(archive) as z:
-            z.extractall(dawn)
-        archive.unlink()
 
 
 def venv_bin(tool):
@@ -118,48 +93,3 @@ def install_tools():
         run(sys.executable, "-m", "venv", VENV)
     if not venv_bin("cmake").exists() or not venv_bin("ninja").exists():
         run(venv_bin("python"), "-m", "pip", "install", "-q", "--upgrade", "cmake", "ninja")
-
-
-def install_emscripten():
-    if not (EMSDK / "emsdk.py").exists():
-        print("Fetching emsdk")
-        run("git", "clone", "-q", "https://github.com/emscripten-core/emsdk", EMSDK)
-    version_file = EMSDK / "upstream" / "emscripten" / "emscripten-version.txt"
-    if version_file.exists() and EMSCRIPTEN_VERSION in version_file.read_text():
-        return
-    print(f"Installing Emscripten {EMSCRIPTEN_VERSION} (a few minutes)")
-    emsdk = EMSDK / ("emsdk.bat" if WINDOWS else "emsdk")
-    run(emsdk, "install", EMSCRIPTEN_VERSION, cwd=EMSDK)
-    run(emsdk, "activate", EMSCRIPTEN_VERSION, cwd=EMSDK, quiet=True)
-
-
-def build_env():
-    """The environment to build in: Emscripten, CMake and Ninja on the PATH."""
-    env = dict(os.environ)
-    paths = [EMSDK, EMSDK / "upstream" / "emscripten", venv_bin("cmake").parent]
-    env["PATH"] = os.pathsep.join([str(p) for p in paths] + [env.get("PATH", "")])
-    env["EMSDK"] = str(EMSDK)
-    env["EMSDK_PYTHON"] = sys.executable  # what Emscripten's .exe launchers run on Windows
-    return env
-
-
-def configure():
-    emcmake = EMSDK / "upstream" / "emscripten" / ("emcmake.exe" if WINDOWS else "emcmake")
-    run(emcmake, venv_bin("cmake"), "-G", "Ninja", "-S", PORT, "-B", BUILD, "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
-        f"-DCMAKE_MAKE_PROGRAM={venv_bin('ninja')}", env=build_env())
-
-
-def main():
-    if shutil.which("git") is None:
-        sys.exit("git is needed: install it and run this again.")
-    THIRD_PARTY.mkdir(exist_ok=True)
-    install_tools()
-    install_emscripten()
-    fetch_libraries()
-    if not (BUILD / "build.ninja").exists():
-        configure()
-    print("Ready. Build with: python port/tools/web_build.py")
-
-
-if __name__ == "__main__":
-    main()

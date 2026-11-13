@@ -21,9 +21,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-import web_setup
+import setup_libs
 
-PORT = web_setup.PORT
+PORT = setup_libs.PORT
 BUILD = PORT / "build" / "native"
 DIST = PORT / "dist"
 LOG = BUILD / "build.log"
@@ -189,21 +189,17 @@ def run_logged(args, step, env=None):
 def fetch():
     say("Fetching libraries (the first time takes a few minutes)...")
     os.environ["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
-    web_setup.THIRD_PARTY.mkdir(exist_ok=True)
     try:
-        for repo, ref, name, patch in web_setup.LIBRARIES:
-            web_setup.fetch_library(repo, ref, name)
-            if patch:
-                web_setup.apply_patch(name, patch)
-        web_setup.install_tools()
+        setup_libs.fetch_libraries()
+        setup_libs.install_tools()
     except subprocess.CalledProcessError:
         raise Missing("Fetching the libraries failed. Check the internet connection and run this again.")
 
 
 def configure(cc, cxx):
-    args = [web_setup.venv_bin("cmake"), "-G", "Ninja", "-S", PORT, "-B", BUILD,
+    args = [setup_libs.venv_bin("cmake"), "-G", "Ninja", "-S", PORT, "-B", BUILD,
             "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
-            f"-DCMAKE_MAKE_PROGRAM={web_setup.venv_bin('ninja')}",
+            f"-DCMAKE_MAKE_PROGRAM={setup_libs.venv_bin('ninja')}",
             f"-DCMAKE_C_COMPILER={cc}", f"-DCMAKE_CXX_COMPILER={cxx}"]
     say("Configuring (downloads Dawn and nod the first time)...")
     run_logged(args, "Configuring")
@@ -211,7 +207,7 @@ def configure(cc, cxx):
 
 def build():
     say("Building (the first time takes a while)...")
-    run_logged([web_setup.venv_bin("ninja"), "-C", BUILD, "kero"], "Building")
+    run_logged([setup_libs.venv_bin("ninja"), "-C", BUILD, "kero"], "Building")
     DIST.mkdir(exist_ok=True)
     shutil.copy2(BUILD / EXE, DIST / EXE)
     for dll in BUILD.glob("*.dll"):

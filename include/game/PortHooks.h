@@ -8,7 +8,7 @@ struct CourseMeshDecal;
 struct AnimBone;
 struct ShapeRecord;
 
-/* Calls the game makes into the browser port (port/src). On the GameCube
+/* Calls the game makes into the desktop port (port/src). On the GameCube
  * each one is nothing at all, so the game calls them unconditionally. */
 #ifdef KERO_PORT
 #include <math.h>

@@ -25,7 +25,7 @@
 #include "game/JpTitleState.h"
 
 /* The sentinel row's update slot takes the frame count. On the console it
- * shares the other slots' no-op; a wasm indirect call must match the
+ * shares the other slots' no-op; a call through a function pointer must match the
  * callee's type, so the port gives the slot its own. */
 #ifdef KERO_PORT
 static void NoStateUpdateHandler(s32 elapsedTicks) {}

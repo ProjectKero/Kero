@@ -1,5 +1,4 @@
-/* VI for the port: retraces come at 60Hz, each on a browser animation
- * frame. The game's GX work between two VISetNextFrameBuffer calls is one
+/* VI for the port: retraces come at 60Hz. The game's GX work between two VISetNextFrameBuffer calls is one
  * Aurora frame. */
 #include <aurora/aurora.h>
 #include <aurora/event.h>
@@ -19,8 +18,7 @@ static VIRetraceCallback sPostRetrace;
 static BOOL sFrameOpen;
 static const void *const sRetraceWaiters = &sRetraceWaiters;
 
-/* Handles window events. In the browser this also hands control to the page
- * until its next animation frame. */
+/* Handles window events. */
 static void WaitAnimationFrame(void) {
     const AuroraEvent *event = aurora_update();
 
@@ -37,9 +35,8 @@ static void WaitAnimationFrame(void) {
 
 #define RETRACE_MS (1000.0 / 60.0)
 
-/* Waits for the browser frame the next retrace belongs on. The game has no
- * clock of its own: it counts retraces, which come at 60Hz on the console.
- * On a faster display some browser frames pass with no retrace. A retrace
+/* Waits until the next retrace is due. The game has no clock of its own: it
+ * counts retraces, which come at 60Hz on the console. A retrace
  * may come up to a few milliseconds early, so a 60Hz display's jitter
  * doesn't skip frames. */
 static void WaitRetraceTime(void) {
@@ -83,7 +80,7 @@ void PortIdleTick(void) {
     if (sPreRetrace != NULL) {
         sPreRetrace(sRetraceCount + 1);
     }
-    /* ?turbo=N runs N retraces per browser frame, unpaced. */
+    /* KERO_TURBO=N runs N retraces per frame, unpaced. */
     static s32 sTurbo;
 
     if (sTurbo == 0) {

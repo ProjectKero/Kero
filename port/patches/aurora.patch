@@ -1,46 +1,3 @@
-diff --git a/cmake/aurora_core.cmake b/cmake/aurora_core.cmake
-index bdc3d0e..3c064f4 100644
---- a/cmake/aurora_core.cmake
-+++ b/cmake/aurora_core.cmake
-@@ -87,14 +87,20 @@ if (AURORA_ENABLE_RMLUI)
- endif ()
- 
- if (AURORA_ENABLE_GX)
--    target_compile_definitions(aurora_core PUBLIC AURORA_ENABLE_GX WEBGPU_DAWN)
-+    target_compile_definitions(aurora_core PUBLIC AURORA_ENABLE_GX)
-+    if (NOT EMSCRIPTEN)
-+        target_compile_definitions(aurora_core PUBLIC WEBGPU_DAWN)
-+    endif ()
-     target_sources(aurora_core PRIVATE
-             lib/webgpu/gpu.cpp
-             lib/webgpu/gpu_cache.cpp
-             lib/webgpu/gpu_prof.cpp
--            lib/dawn/BackendBinding.cpp
--            lib/dawn/TracyPlatform.cpp
-     )
-+    if (EMSCRIPTEN)
-+        target_sources(aurora_core PRIVATE lib/webgpu/surface_emscripten.cpp)
-+    else ()
-+        target_sources(aurora_core PRIVATE lib/dawn/BackendBinding.cpp lib/dawn/TracyPlatform.cpp)
-+    endif ()
-     if (CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU")
-         set_source_files_properties(lib/dawn/TracyPlatform.cpp PROPERTIES COMPILE_FLAGS -fno-rtti)
-     endif ()
-diff --git a/cmake/aurora_gx.cmake b/cmake/aurora_gx.cmake
-index a4adc13..4d84358 100644
---- a/cmake/aurora_gx.cmake
-+++ b/cmake/aurora_gx.cmake
-@@ -58,7 +58,9 @@ set_target_properties(aurora_gx PROPERTIES FOLDER "aurora")
- 
- target_link_libraries(aurora_gx PUBLIC aurora::core dawn::webgpu_dawn xxHash::xxhash)
- target_link_libraries(aurora_gx PRIVATE absl::btree absl::flat_hash_map sqlite3 Tracy::TracyClient PNG::PNG)
--target_compile_definitions(aurora_gx PRIVATE WEBGPU_DAWN)
-+if (NOT EMSCRIPTEN)
-+  target_compile_definitions(aurora_gx PRIVATE WEBGPU_DAWN)
-+endif ()
- 
- if (AURORA_ENABLE_RMLUI)
-     target_sources(aurora_gx PRIVATE
 diff --git a/include/dolphin/arq.h b/include/dolphin/arq.h
 index de4f885..0af6154 100644
 --- a/include/dolphin/arq.h
@@ -128,43 +85,6 @@ index 3a4e3ec..200f361 100644
  
  typedef struct {
  #ifdef TARGET_PC
-diff --git a/lib/aurora.cpp b/lib/aurora.cpp
-index 0806828..3deaea0 100644
---- a/lib/aurora.cpp
-+++ b/lib/aurora.cpp
-@@ -57,7 +57,11 @@ gx::fifo::ProcessingMode to_fifo_processing_mode(AuroraGxProcessingMode mode) no
-     return gx::fifo::ProcessingMode::Drain;
-   case GX_PROCESSING_THREAD:
-   default:
-+#ifdef __EMSCRIPTEN__
-+    return gx::fifo::ProcessingMode::Drain; // no threads in the browser
-+#else
-     return gx::fifo::ProcessingMode::Thread;
-+#endif
-   }
- }
- #endif
-@@ -358,7 +362,20 @@ AuroraInfo aurora_initialize(int argc, char* argv[], const AuroraConfig* config)
-   return aurora::initialize(argc, argv, *config);
- }
- void aurora_shutdown() { aurora::shutdown(); }
-+#ifdef __EMSCRIPTEN__
-+#include <emscripten.h>
-+// The game owns its main loop, so each update hands control back to the
-+// browser until the next animation frame (requires -sASYNCIFY or JSPI).
-+EM_ASYNC_JS(void, aurora_wait_animation_frame, (), {
-+  await new Promise(resolve => requestAnimationFrame(() => resolve()));
-+});
-+const AuroraEvent* aurora_update() {
-+  aurora_wait_animation_frame();
-+  return aurora::update();
-+}
-+#else
- const AuroraEvent* aurora_update() { return aurora::update(); }
-+#endif
- bool aurora_begin_frame() { return aurora::begin_frame(); }
- void aurora_end_frame() { aurora::end_frame(); }
- SDL_Window* aurora_get_window() { return aurora::window::get_sdl_window(); }
 diff --git a/lib/dolphin/card.cpp b/lib/dolphin/card.cpp
 index 24b537e..f7937de 100644
 --- a/lib/dolphin/card.cpp
@@ -418,7 +338,7 @@ index 2a963a5..d57a6e0 100644
  #endif
  
 diff --git a/lib/gfx/clear.cpp b/lib/gfx/clear.cpp
-index 8b224f7..9e6c129 100644
+index 8b224f7..63db9f9 100644
 --- a/lib/gfx/clear.cpp
 +++ b/lib/gfx/clear.cpp
 @@ -1,3 +1,4 @@
@@ -426,20 +346,6 @@ index 8b224f7..9e6c129 100644
  #include "clear.hpp"
  
  #include "encoding.hpp"
-@@ -146,7 +147,12 @@ void render(const DrawData& data, const wgpu::RenderPassEncoder& pass, const wgp
-   pass.SetBlendConstant(&data.color);
-   pass.SetViewport(0.f, 0.f, static_cast<float>(targetSize.width), static_cast<float>(targetSize.height), data.depth,
-                    data.depth);
--  pass.SetScissorRect(data.rect.x, data.rect.y, data.rect.width, data.rect.height);
-+  // The rect can come from a framebuffer size the target hasn't caught up with yet (a resize).
-+  const auto x = std::min(static_cast<uint32_t>(data.rect.x), targetSize.width);
-+  const auto y = std::min(static_cast<uint32_t>(data.rect.y), targetSize.height);
-+  const auto w = std::min(static_cast<uint32_t>(data.rect.width), targetSize.width - x);
-+  const auto h = std::min(static_cast<uint32_t>(data.rect.height), targetSize.height - y);
-+  pass.SetScissorRect(x, y, w, h);
-   pass.Draw(3);
- }
- } // namespace aurora::gfx::clear
 diff --git a/lib/gfx/efb.cpp b/lib/gfx/efb.cpp
 index 6764311..6e44155 100644
 --- a/lib/gfx/efb.cpp
@@ -463,199 +369,43 @@ index 6764311..6e44155 100644
  
  void shutdown() {
 diff --git a/lib/gfx/frame.cpp b/lib/gfx/frame.cpp
-index 82e25ea..6f1e4bb 100644
+index 82e25ea..72bb74a 100644
 --- a/lib/gfx/frame.cpp
 +++ b/lib/gfx/frame.cpp
-@@ -1,5 +1,9 @@
+@@ -1,5 +1,6 @@
  #include "frame.hpp"
  
-+#ifdef __EMSCRIPTEN__
-+#include <emscripten.h>
-+#endif
 +
  #include "pipeline_cache.hpp"
  #include "readback/readback.hpp"
  #include "recording.hpp"
-@@ -49,6 +53,13 @@ enum class BufferMapState {
- 
- std::array<wgpu::Buffer, StagingBufferCount> g_stagingBuffers;
- std::array<std::atomic<BufferMapState>, StagingBufferCount> g_mappingStates;
-+#ifdef __EMSCRIPTEN__
-+// The browser can't hand out wasm memory for a mapped buffer, so every
-+// GetMappedRange is a fresh heap block. Mapping the staging buffers each
-+// frame fragments the heap until it runs out; record into one heap block
-+// instead and upload the bytes each frame used.
-+uint8_t* g_stagingCpu = nullptr;
-+#endif
- uint32_t g_frameIndex = UINT32_MAX;
- 
- std::array<FramePacket, FrameSlotCount> g_framePackets;
-@@ -179,7 +190,13 @@ void wait_for_gpu_progress(std::chrono::nanoseconds sleepDuration) {
-   if (render_worker::is_idle()) {
-     enqueue_process_events();
-   }
-+#ifdef __EMSCRIPTEN__
-+  // GPU callbacks only arrive from the browser's event loop.
-+  (void)sleepDuration;
-+  emscripten_sleep(0);
-+#else
-   std::this_thread::sleep_for(sleepDuration);
-+#endif
- }
- 
- void pace_frame_start() {
-@@ -219,6 +236,13 @@ void map_staging_buffer(size_t slot, bool releaseSlotOnCompletion = false) {
-                                                      std::memory_order_acquire)) {
-     return;
-   }
-+#ifdef __EMSCRIPTEN__
-+  g_mappingStates[slot].store(BufferMapState::Mapped, std::memory_order_release);
-+  if (releaseSlotOnCompletion) {
-+    g_stagingSlots.release(slot);
-+  }
-+  return;
-+#endif
- 
-   g_stagingBuffers[slot].MapAsync(
-       wgpu::MapMode::Write, 0, StagingBufferSize, wgpu::CallbackMode::AllowSpontaneous,
-@@ -428,9 +452,19 @@ void initialize() {
-                "Shared Storage Buffer");
-   for (size_t i = 0; i < g_stagingBuffers.size(); ++i) {
-     const auto label = fmt::format("Staging Buffer {}", i);
-+#ifdef __EMSCRIPTEN__
-+    createBuffer(g_stagingBuffers[i], wgpu::BufferUsage::CopyDst | wgpu::BufferUsage::CopySrc, StagingBufferSize,
-+                 label.c_str());
-+#else
-     createBuffer(g_stagingBuffers[i], wgpu::BufferUsage::MapWrite | wgpu::BufferUsage::CopySrc, StagingBufferSize,
-                  label.c_str());
-+#endif
-   }
-+#ifdef __EMSCRIPTEN__
-+  if (g_stagingCpu == nullptr) {
-+    g_stagingCpu = static_cast<uint8_t*>(aligned_alloc(16, StagingBufferSize));
-+  }
-+#endif
-   for (auto& state : g_mappingStates) {
-     state.store(BufferMapState::Unmapped, std::memory_order_release);
-   }
-@@ -496,6 +530,19 @@ void initialize() {
-                     .hasDynamicOffset = true,
-                 },
-         },
-+#ifdef __EMSCRIPTEN__
-+        // Per-draw immediates (WebGPU in browsers has no immediate data yet)
-+        wgpu::BindGroupLayoutEntry{
-+            .binding = 1,
-+            .visibility = wgpu::ShaderStage::Vertex | wgpu::ShaderStage::Fragment,
-+            .buffer =
-+                wgpu::BufferBindingLayout{
-+                    .type = wgpu::BufferBindingType::Uniform,
-+                    .hasDynamicOffset = true,
-+                    .minBindingSize = sizeof(gx::DrawImmediateData),
-+                },
-+        },
-+#endif
-     };
-     const wgpu::BindGroupLayoutDescriptor layoutDesc{
-         .label = "Uniform bind group layout",
-@@ -509,6 +556,13 @@ void initialize() {
-             .buffer = g_resources.uniformBuffer,
-             .size = gx::MaxUniformSize,
-         },
-+#ifdef __EMSCRIPTEN__
-+        wgpu::BindGroupEntry{
-+            .binding = 1,
-+            .buffer = g_resources.uniformBuffer,
-+            .size = sizeof(gx::DrawImmediateData),
-+        },
-+#endif
-     };
-     const wgpu::BindGroupDescriptor bindGroupDescriptor{
-         .label = "Uniform bind group",
-@@ -645,7 +699,11 @@ bool begin_frame() {
-     if (size <= 0) {
-       return;
-     }
-+#ifdef __EMSCRIPTEN__
-+    buf = ByteBuffer{g_stagingCpu + bufferOffset, static_cast<size_t>(size)};
-+#else
-     buf = ByteBuffer{static_cast<u8*>(stagingBuf.GetMappedRange(bufferOffset, size)), static_cast<size_t>(size)};
-+#endif
-     bufferOffset += size;
-   };
-   mapBuffer(frame.verts, VertexBufferSize);
-@@ -685,7 +743,27 @@ void end_frame(EndFrameCallback callback) {
-   const size_t stagingSlot = frame.stagingBuffer;
-   render_worker::enqueue_end_frame(frameId, [frameSlot, stagingSlot, callback = std::move(callback)]() mutable {
-     auto& packet = g_framePackets[frameSlot];
-+#ifdef __EMSCRIPTEN__
-+    {
-+      const auto& stats = packet.stats;
-+      const std::array<std::pair<uint64_t, uint64_t>, 5> used{{
-+          {VertexBufferSize, stats.lastVertSize},
-+          {UniformBufferSize, stats.lastUniformSize},
-+          {IndexBufferSize, stats.lastIndexSize},
-+          {StorageBufferSize, stats.lastStorageSize},
-+          {UseTextureBuffer ? TextureUploadSize : 0, UseTextureBuffer ? stats.lastTextureUploadSize : 0},
-+      }};
-+      uint64_t offset = 0;
-+      for (const auto& [capacity, size] : used) {
-+        if (size != 0) {
-+          g_queue.WriteBuffer(g_stagingBuffers[stagingSlot], offset, g_stagingCpu + offset, AURORA_ALIGN(size, 4));
-+        }
-+        offset += capacity;
-+      }
-+    }
-+#else
-     g_stagingBuffers[stagingSlot].Unmap();
-+#endif
-     g_mappingStates[stagingSlot].store(BufferMapState::Unmapped, std::memory_order_release);
-     auto encoder = std::move(packet.encoder);
-     const auto stats = packet.stats;
 diff --git a/lib/gfx/pipeline_cache.cpp b/lib/gfx/pipeline_cache.cpp
-index 46a9903..a13954c 100644
+index 46a9903..b540155 100644
 --- a/lib/gfx/pipeline_cache.cpp
 +++ b/lib/gfx/pipeline_cache.cpp
-@@ -1149,6 +1149,12 @@ void initialize_pipeline_cache() {
+@@ -1149,6 +1149,7 @@ void initialize_pipeline_cache() {
      g_pipelineThread = std::thread(pipeline_worker);
    }
  
-+#ifdef __EMSCRIPTEN__
-+  // No on-disk pipeline cache in the browser (it needs a writer thread).
-+  g_pipelineCacheBroken = true;
-+  return;
-+#endif
 +
    const size_t loadedCount = load_pipeline_cache();
    rebuild_pipeline_cache();
    if (!g_pipelineCacheBroken && loadedCount > 0) {
 diff --git a/lib/gfx/present_target.cpp b/lib/gfx/present_target.cpp
-index 672fb8f..b0f87cb 100644
+index 672fb8f..0d548c6 100644
 --- a/lib/gfx/present_target.cpp
 +++ b/lib/gfx/present_target.cpp
-@@ -50,6 +50,21 @@ struct TargetState {
+@@ -50,6 +50,9 @@ struct TargetState {
  } // namespace present
  
  namespace {
-+#ifdef __EMSCRIPTEN__
-+// Browsers' getCapabilities doesn't report usages; a canvas supports these.
-+wgpu::Status get_surface_caps(const wgpu::Surface& surface, const wgpu::Adapter& adapter, wgpu::SurfaceCapabilities* caps) {
-+  const auto status = surface.GetCapabilities(adapter, caps);
-+  if (status == wgpu::Status::Success && caps->usages == wgpu::TextureUsage::None) {
-+    const_cast<wgpu::TextureUsage&>(caps->usages) = wgpu::TextureUsage::RenderAttachment | wgpu::TextureUsage::CopySrc |
-+                   wgpu::TextureUsage::CopyDst | wgpu::TextureUsage::TextureBinding;
-+  }
-+  return status;
-+}
-+#else
 +wgpu::Status get_surface_caps(const wgpu::Surface& surface, const wgpu::Adapter& adapter, wgpu::SurfaceCapabilities* caps) {
 +  return surface.GetCapabilities(adapter, caps);
 +}
-+#endif
  
  constexpr Module Log{"aurora::gfx::present"};
  std::mutex g_bindMutex;
-@@ -141,7 +156,7 @@ bool bind_sdl_surface(present::TargetState& target) {
+@@ -141,7 +144,7 @@ bool bind_sdl_surface(present::TargetState& target) {
  
    auto surface = webgpu::create_surface(webgpu::g_instance, {.type = AURORA_SURFACE_SDL_MANAGED}, target.label.c_str());
    wgpu::SurfaceCapabilities caps;
@@ -664,7 +414,7 @@ index 672fb8f..b0f87cb 100644
        (caps.usages & target.usage) != target.usage ||
        std::find(caps.formats, caps.formats + caps.formatCount, color_format()) == caps.formats + caps.formatCount) {
      Log.warn("{}: failed to bind new surface", target.label);
-@@ -166,10 +181,12 @@ PresentTargetId create_present_target(PresentTargetDesc&& desc) {
+@@ -166,10 +169,12 @@ PresentTargetId create_present_target(PresentTargetDesc&& desc) {
    }
  
    wgpu::SurfaceCapabilities caps;
@@ -679,18 +429,18 @@ index 672fb8f..b0f87cb 100644
      return InvalidPresentTarget;
    }
  
-@@ -385,6 +402,10 @@ void submit(const Request& request) {
+@@ -385,6 +390,10 @@ void submit(const Request& request) {
    }
  
    auto view = surfaceTexture.texture.CreateView();
-+  // On the web the canvas's own size can lag the configured size during a resize, so clip to the
++  // During a resize the surface's texture can differ from the configured size, so clip to the
 +  // texture actually acquired.
 +  const auto texWidth = surfaceTexture.texture.GetWidth();
 +  const auto texHeight = surfaceTexture.texture.GetHeight();
    const auto encoderLabel = target.label + " encoder";
    const wgpu::CommandEncoderDescriptor encoderDesc{
        .label = encoderLabel.c_str(),
-@@ -404,10 +425,11 @@ void submit(const Request& request) {
+@@ -404,10 +413,11 @@ void submit(const Request& request) {
    auto pass = encoder.BeginRenderPass(&passDesc);
    const auto& viewport = request.viewport;
    pass.SetViewport(viewport.left, viewport.top, viewport.width, viewport.height, 0.f, 1.f);
@@ -706,7 +456,7 @@ index 672fb8f..b0f87cb 100644
  
    pass.SetPipeline(webgpu::copy_pipeline(snapshot.format));
    pass.SetBindGroup(0, request.rmlBindGroup && !request.rmlOverlay ? request.rmlBindGroup
-@@ -433,8 +455,8 @@ void submit(const Request& request) {
+@@ -433,8 +443,8 @@ void submit(const Request& request) {
          .timestampWrites = webgpu::gpu_prof::pass_writes("ImGui"),
      };
      const auto imguiPass = encoder.BeginRenderPass(&imguiPassDesc);
@@ -717,18 +467,6 @@ index 672fb8f..b0f87cb 100644
      imgui::render(imguiPass, request.imguiDrawData);
      imguiPass.End();
    }
-@@ -451,7 +473,11 @@ void submit(const Request& request) {
-   wgpu::ConvertibleStatus status = wgpu::Status::Error;
-   {
-     ZoneScopedN("Present");
-+#ifdef __EMSCRIPTEN__
-+    status = wgpu::Status::Success; // the browser presents when we yield to it
-+#else
-     status = target.surface.Present();
-+#endif
-   }
-   if (status) {
-     target.status = PresentTargetStatus::Ready;
 diff --git a/lib/gfx/present_target.hpp b/lib/gfx/present_target.hpp
 index ee960cb..ae64064 100644
 --- a/lib/gfx/present_target.hpp
@@ -742,7 +480,7 @@ index ee960cb..ae64064 100644
  };
  
 diff --git a/lib/gfx/recording.cpp b/lib/gfx/recording.cpp
-index c2e51f5..2194174 100644
+index c2e51f5..90cf9d3 100644
 --- a/lib/gfx/recording.cpp
 +++ b/lib/gfx/recording.cpp
 @@ -702,6 +702,7 @@ void record_xfb_present(imgui::DrawData drawData, wgpu::BindGroup rmlBindGroup,
@@ -753,70 +491,16 @@ index c2e51f5..2194174 100644
    request.imguiDrawData = std::move(drawData);
    request.rmlBindGroup = std::move(rmlBindGroup);
    request.rmlOverlay = rmlOverlay;
-@@ -831,6 +832,30 @@ void queue_texture_upload_data(const uint8_t* data, uint32_t bytesPerRow, uint32
-   }
- 
-   const uint64_t uploadSize = copyBytesPerRow * rowsPerImage;
-+#ifdef __EMSCRIPTEN__
-+  // A mapped range is a fresh heap block on the web; write the rows instead.
-+  const wgpu::BufferDescriptor descriptor{
-+      .label = "Overflow Texture Upload Buffer",
-+      .usage = wgpu::BufferUsage::CopyDst | wgpu::BufferUsage::CopySrc,
-+      .size = uploadSize,
-+  };
-+  auto buffer = webgpu::g_device.CreateBuffer(&descriptor);
-+  if (bytesPerRow == copyBytesPerRow) {
-+    webgpu::g_queue.WriteBuffer(buffer, 0, data, uploadSize);
-+  } else if (bytesPerRow % 4 == 0) {
-+    for (uint32_t row = 0; row < rowsPerImage; ++row) {
-+      webgpu::g_queue.WriteBuffer(buffer, row * copyBytesPerRow, data, bytesPerRow);
-+      data += bytesPerRow;
-+    }
-+  } else {
-+    std::vector<uint8_t> rows(uploadSize);
-+    for (uint32_t row = 0; row < rowsPerImage; ++row) {
-+      memcpy(rows.data() + row * copyBytesPerRow, data, bytesPerRow);
-+      data += bytesPerRow;
-+    }
-+    webgpu::g_queue.WriteBuffer(buffer, 0, rows.data(), uploadSize);
-+  }
-+#else
-   const wgpu::BufferDescriptor descriptor{
-       .label = "Overflow Texture Upload Buffer",
-       .usage = wgpu::BufferUsage::MapWrite | wgpu::BufferUsage::CopySrc,
-@@ -845,6 +870,7 @@ void queue_texture_upload_data(const uint8_t* data, uint32_t bytesPerRow, uint32
-     dst += copyBytesPerRow;
-   }
-   buffer.Unmap();
-+#endif
- 
-   const wgpu::TexelCopyBufferLayout layout{
-       .offset = 0,
 diff --git a/lib/gfx/render_worker.cpp b/lib/gfx/render_worker.cpp
-index 8a56d78..aea6f5f 100644
+index 8a56d78..1d0a34b 100644
 --- a/lib/gfx/render_worker.cpp
 +++ b/lib/gfx/render_worker.cpp
-@@ -191,6 +191,11 @@ size_t FrameSlotPool::free_count() const {
- }
- 
- void initialize() {
-+#ifdef __EMSCRIPTEN__
-+  // No worker in the browser: WebGPU objects belong to the main thread, so
-+  // every queued item runs inline (enqueue() does this when not running).
-+  return;
-+#endif
-   if (g_running.exchange(true, std::memory_order_acq_rel)) {
-     return;
-   }
-@@ -283,7 +288,11 @@ void synchronize() {
+@@ -283,7 +283,8 @@ void synchronize() {
    sync->cv.wait(lock, [&] { return sync->complete; });
  }
  
 -bool is_worker_thread() noexcept { return g_workerThreadId == std::this_thread::get_id(); }
 +bool is_worker_thread() noexcept {
-+#ifdef __EMSCRIPTEN__
-+  return true; // the main thread does the render worker's job
-+#endif
 +return g_workerThreadId == std::this_thread::get_id(); }
  
  bool is_idle() noexcept { return g_pendingItems.load(std::memory_order_acquire) == 0; }
@@ -857,7 +541,7 @@ index 03dda46..5af0f94 100644
    uint64_t o = 0;
    const auto append = [&](const ByteBuffer& d) noexcept -> bool {
 diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
-index e846a89..87cefde 100644
+index e846a89..4e8b068 100644
 --- a/lib/gx/command_processor.cpp
 +++ b/lib/gx/command_processor.cpp
 @@ -263,7 +263,7 @@ ProcessResult process(const u8* data, u32 size) noexcept {
@@ -879,17 +563,7 @@ index e846a89..87cefde 100644
      }
      immediates.arrayStart[i - GX_VA_POS] = array.cachedRange.offset;
    }
-@@ -468,6 +469,9 @@ static void push_gx_draw(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, gfx::Rang
-       .idxRange = idxRange,
-       .uniformRange = cache.uniformRange,
-       .immediateData = immediates,
-+#ifdef __EMSCRIPTEN__
-+      .immediateRange = gfx::push_uniform(immediates),
-+#endif
-       .vtxCount = vtxCount,
-       .indexCount = numIndices,
-       .instanceCount = instanceCount,
-@@ -510,8 +514,71 @@ static constexpr u16 trunc_vtx_count(GXPrimitive prim, u16 vtxCount) noexcept {
+@@ -510,8 +511,71 @@ static constexpr u16 trunc_vtx_count(GXPrimitive prim, u16 vtxCount) noexcept {
    }
  }
  
@@ -961,7 +635,7 @@ index e846a89..87cefde 100644
    u32 vtxSize;
    if (g_gxState.lastVtxFmt == fmt)
      LIKELY { vtxSize = g_gxState.lastVtxSize; }
-@@ -522,6 +589,7 @@ static void draw_prim(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, ByteReader&
+@@ -522,6 +586,7 @@ static void draw_prim(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, ByteReader&
    if (totalVtxBytes > reader.remaining())
      UNLIKELY { handle_draw_overrun(totalVtxBytes, reader); }
    const auto vertexData = reader.take(totalVtxBytes);
@@ -969,7 +643,7 @@ index e846a89..87cefde 100644
  
    vtxCount = trunc_vtx_count(prim, vtxCount);
    if (vtxCount == 0)
-@@ -604,6 +672,8 @@ void handle_aurora(ByteReader& reader) noexcept {
+@@ -604,6 +669,8 @@ void handle_aurora(ByteReader& reader) noexcept {
      const s32 width = reader.read<s32>();
      const s32 height = reader.read<s32>();
      set_render_scissor({left, top, width, height});
@@ -978,7 +652,7 @@ index e846a89..87cefde 100644
    } else if (subCmd == GX_AURORA_LOAD_PROJECTION_FULL) {
      auto& proj = g_gxState.proj;
      for (int r = 0; r < 4; ++r) {
-@@ -631,6 +701,7 @@ void handle_aurora(ByteReader& reader) noexcept {
+@@ -631,6 +698,7 @@ void handle_aurora(ByteReader& reader) noexcept {
        }
        array.data = newData;
        array.size = arraySize;
@@ -986,7 +660,7 @@ index e846a89..87cefde 100644
        array.le = le;
        array.cachedRange = {};
        g_gxState.dirty |= DirtyImmediates;
-@@ -795,6 +866,7 @@ void handle_aurora(ByteReader& reader) noexcept {
+@@ -795,6 +863,7 @@ void handle_aurora(ByteReader& reader) noexcept {
      }
      const u32 totalVtxBytes = vtxCount * vtxSize;
      const auto vertexData = reader.take(totalVtxBytes);
@@ -994,7 +668,7 @@ index e846a89..87cefde 100644
      const gfx::Range vertRange = gfx::push_verts(vertexData.data(), vertexData.size(), 4);
      if (indexCount != 0) {
        push_gx_draw(prim, fmt, vtxCount, vertRange, idxRange, indexCount);
-@@ -815,7 +887,11 @@ void handle_aurora(ByteReader& reader) noexcept {
+@@ -815,7 +884,11 @@ void handle_aurora(ByteReader& reader) noexcept {
          .width = static_cast<int32_t>(reader.read<u32>()),
          .height = static_cast<int32_t>(reader.read<u32>()),
      };
@@ -1006,20 +680,6 @@ index e846a89..87cefde 100644
 +    color.a = reader.read<u8>();
      const auto z = reader.read<u32>();
      clear_efb(rect, (flags & 0x08) != 0, (flags & 0x01) != 0, (flags & 0x02) != 0, (flags & 0x04) != 0, color, z);
-   }
-diff --git a/lib/gx/gx.cpp b/lib/gx/gx.cpp
-index 490de4c..86a3013 100644
---- a/lib/gx/gx.cpp
-+++ b/lib/gx/gx.cpp
-@@ -598,7 +598,9 @@ void initialize() noexcept {
-         .label = "GX Pipeline Layout",
-         .bindGroupLayoutCount = layouts.size(),
-         .bindGroupLayouts = layouts.data(),
-+#ifndef __EMSCRIPTEN__
-         .immediateSize = sizeof(DrawImmediateData),
-+#endif
-     };
-     sPipelineLayout = g_device.CreatePipelineLayout(&desc);
    }
 diff --git a/lib/gx/gx.hpp b/lib/gx/gx.hpp
 index 257f127..b9794bb 100644
@@ -1041,39 +701,8 @@ index 257f127..b9794bb 100644
    gfx::Viewport logicalViewport{0.f, 0.f, 640.f, 480.f, 0.f, 1.f};
    gfx::Viewport renderViewport{0.f, 0.f, 640.f, 480.f, 0.f, 1.f};
    gfx::ClipRect logicalScissor{0, 0, 640, 480};
-diff --git a/lib/gx/pipeline.cpp b/lib/gx/pipeline.cpp
-index aaf7c60..c553d6b 100644
---- a/lib/gx/pipeline.cpp
-+++ b/lib/gx/pipeline.cpp
-@@ -63,8 +63,12 @@ void render(const DrawData& data, const wgpu::RenderPassEncoder& pass) {
-     return;
-   }
-   const auto& resources = gfx::detail::resources();
-+#ifdef __EMSCRIPTEN__
-+  const std::array offsets{data.uniformRange.offset, data.immediateRange.offset};
-+#else
-   pass.SetImmediates(0, &data.immediateData, sizeof(data.immediateData));
-   const std::array offsets{data.uniformRange.offset};
-+#endif
-   pass.SetBindGroup(1, resources.uniformBindGroup, offsets.size(), offsets.data());
-   if (data.bindGroups.textureBindGroup) {
-     pass.SetBindGroup(2, gfx::find_bind_group(data.bindGroups.textureBindGroup));
-diff --git a/lib/gx/pipeline.hpp b/lib/gx/pipeline.hpp
-index 54456ed..31eac40 100644
---- a/lib/gx/pipeline.hpp
-+++ b/lib/gx/pipeline.hpp
-@@ -11,6 +11,9 @@ struct DrawData {
-   gfx::Range idxRange;
-   gfx::Range uniformRange;
-   DrawImmediateData immediateData;
-+#ifdef __EMSCRIPTEN__
-+  gfx::Range immediateRange; // immediateData, pushed to the uniform buffer
-+#endif
-   uint32_t vtxCount;
-   uint32_t indexCount;
-   uint32_t instanceCount;
 diff --git a/lib/gx/shader.cpp b/lib/gx/shader.cpp
-index 2d10095..201fc3d 100644
+index 2d10095..0bb9f3f 100644
 --- a/lib/gx/shader.cpp
 +++ b/lib/gx/shader.cpp
 @@ -568,6 +568,10 @@ std::string vtx_attr(const ShaderConfig& config, GXAttr attr) {
@@ -1087,82 +716,15 @@ index 2d10095..201fc3d 100644
      UNLIKELY FATAL("unmapped vtx attr {}", underlying(attr));
    }
    if (attr == GX_VA_POS) {
-@@ -1976,7 +1980,7 @@ struct Immediate {{
-     array_start1: vec4u,
-     array_start2: vec4u,
- }};
--var<immediate> imm: Immediate;
-+{12}
- 
- struct Uniform {{
-     render_viewport_size: vec2f,
-@@ -1990,7 +1994,7 @@ var<storage, read> abuf: array<u32>;
- var<uniform> ubuf: Uniform;{1}
- 
- struct VertexOutput {{
--    @builtin(position) pos: vec4f,{2}
-+    @invariant @builtin(position) pos: vec4f,{2}
- }};
- 
- @vertex
-@@ -2007,7 +2011,13 @@ fn fs_main(in: VertexOutput) -> {10} {{{6}{5}{11}
- }}
- )""",
-                   uniBufAttrs, texBindings, vtxOutAttrs, vtxInAttrs, vtxXfrAttrs, fragmentFn, fragmentFnPre,
--                  vtxXfrAttrsPre, uniformPre, fragmentOutput, fragmentOutputType, fragmentReturn);
-+                  vtxXfrAttrsPre, uniformPre, fragmentOutput, fragmentOutputType, fragmentReturn,
-+#ifdef __EMSCRIPTEN__
-+                  "@group(1) @binding(1)\nvar<uniform> imm: Immediate;"
-+#else
-+                  "var<immediate> imm: Immediate;"
-+#endif
-+  );
-   if (dstAlphaMode == DstAlphaMode::DualSource) {
-     shaderSource.insert(0, "enable dual_source_blending;\n");
-   }
 diff --git a/lib/webgpu/gpu.cpp b/lib/webgpu/gpu.cpp
-index 97f886f..f78ee14 100644
+index 97f886f..c183d9d 100644
 --- a/lib/webgpu/gpu.cpp
 +++ b/lib/webgpu/gpu.cpp
-@@ -66,6 +66,7 @@ static std::atomic_bool g_vsyncEnabled = true;
- 
- namespace {
- 
-+#ifndef __EMSCRIPTEN__
- AuroraLogLevel wgpu_log_level(wgpu::LoggingType type) {
-   switch (type) {
-   case wgpu::LoggingType::Verbose:
-@@ -85,6 +86,8 @@ void wgpu_log(wgpu::LoggingType type, wgpu::StringView message) {
+@@ -85,6 +85,7 @@ void wgpu_log(wgpu::LoggingType type, wgpu::StringView message) {
    Log.report(wgpu_log_level(type), "WebGPU message: {}", message);
  }
  
-+#endif
 +
  constexpr std::string_view resampleShaderSource = R"(
  struct Uniforms {
      sampler_mode: u32,
-@@ -993,7 +996,9 @@ bool initialize(AuroraBackend auroraBackend, bool allowCpu) {
-     if (!g_device) {
-       return false;
-     }
-+#ifndef __EMSCRIPTEN__
-     g_device.SetLoggingCallback(wgpu_log);
-+#endif
-   }
-   g_queue = g_device.GetQueue();
- 
-diff --git a/lib/window.cpp b/lib/window.cpp
-index 8ff7027..f6325de 100644
---- a/lib/window.cpp
-+++ b/lib/window.cpp
-@@ -363,6 +363,10 @@ bool create_window(AuroraBackend backend) {
-   flags |= SDL_WINDOW_FULLSCREEN;
- #else
-   flags |= SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE;
-+#ifdef __EMSCRIPTEN__
-+  // The canvas follows the browser window.
-+  flags |= SDL_WINDOW_FILL_DOCUMENT;
-+#endif
-   if (g_config.startFullscreen) {
-     flags |= SDL_WINDOW_FULLSCREEN;
-   }

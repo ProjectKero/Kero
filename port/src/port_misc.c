@@ -52,8 +52,8 @@ void OSPanic(const char *file, int line, const char *msg, ...) {
     abort();
 }
 
-/* Seconds the title screen waits before attract mode (?attract=seconds;
- * bare ?attract means 1). */
+/* Seconds the title screen waits before attract mode (KERO_ATTRACT=seconds;
+ * KERO_ATTRACT alone means 1). */
 f32 g_portTitleIdleSeconds = 30.0f;
 
 void PortInitOptions(void) {
