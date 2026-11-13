@@ -41,7 +41,6 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/TouchMammothEventChild.h"
 #include "game/DispatchActorHit.h"
-#include "game/TryCollectMotionSweep.h"
 #include "game/SceneViewCameras.h"
 #include "game/GetActorWorldBounds.h"
 #include "game/Animation.h"
@@ -68,6 +67,17 @@
 #include "game/ItemId.h"
 #include "game/ModelAnim.h"
 #include "game/FrogKind.h"
+
+/* Offers the sweep's state to SimulateProjectileLanding; when it accepts, collects the
+ * sweep's contacts and clears pathCursor. Returns whether it was accepted. */
+static inline s32 TryCollectMotionSweep(MotionSweep *sweep) {
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
+        CollectSweepHits(sweep);
+        sweep->pathCursor = 0;
+        return 1;
+    }
+    return 0;
+}
 
 /* Puts `actor` on `host`'s first three attach points: at point 0, its
  * forward axis (rot[2]) from point 1 to point 2, and its other axes squared
