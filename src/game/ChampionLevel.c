@@ -3619,72 +3619,72 @@ void AddPlayerSlotFloatDelta(s32 index, f32 delta) {
  * @note Size: 0x16C
  *
  * A getter over the level data for the event scripts: `kind` picks the
- * value (0-19) and `player` is the player index some of them read.
+ * value (LevelDataValue) and `player` is the player index the PLAYER_ ones read.
  * Returns 0 for a kind out of range.
  */
-s32 GetLevelDataValue(s32 kind, s32 player) {
+s32 GetLevelDataValue(LevelDataValue kind, s32 player) {
     LevelData *level = g_levelData;
     s32 result = 0;
 
     switch (kind) {
-    case 0:
+    case LEVEL_VALUE_FINISH_BONUS:
         result = level->finishBonus;
         break;
-    case 1:
+    case LEVEL_VALUE_SUB_STATE:
         result = level->subState;
         break;
-    case 2:
+    case LEVEL_VALUE_PHASE_STEP:
         result = level->phaseStep;
         break;
-    case 3:
+    case LEVEL_VALUE_TURN_NUMBER:
         result = level->turnsTaken + 1;
         break;
-    case 4:
+    case LEVEL_VALUE_ACTIVE_PLAYER_MODEL:
         result = KERO_TO_OFFSET(level->playerStates[level->activePlayer].parts[0]);
         break;
-    case 17:
+    case LEVEL_VALUE_ACTIVE_PLAYER_MODEL_2:
         result = KERO_TO_OFFSET(level->playerStates[level->activePlayer].parts[1]);
         break;
-    case 18:
+    case LEVEL_VALUE_ACTIVE_PLAYER_MODEL_3:
         result = KERO_TO_OFFSET(level->playerStates[level->activePlayer].parts[2]);
         break;
-    case 5:
+    case LEVEL_VALUE_ACTIVE_FROG:
         result = KERO_TO_OFFSET(level->playerStates[level->activePlayer].frog);
         break;
-    case 6:
+    case LEVEL_VALUE_PLAYER_CHARACTER_KIND:
         result = ((ModelExtraData *) level->playerStates[player].parts[0]->extraData)->modelKind;
         break;
-    case 7:
+    case LEVEL_VALUE_ACTIVE_FROG_KIND:
         result = ((ModelExtraData *) level->playerStates[level->activePlayer].frog->extraData)->modelKind;
         break;
-    case 8:
+    case LEVEL_VALUE_LEVEL_MODE:
         result = level->levelMode;
         break;
-    case 9:
+    case LEVEL_VALUE_START_ZONE:
         result = level->startZone + 1;
         break;
-    case 10:
+    case LEVEL_VALUE_AIM_ZONE:
         result = level->aimZone + 1;
         break;
-    case 11:
+    case LEVEL_VALUE_ACTIVE_PLAYER_STROKE_INDEX:
         result = level->playerStates[level->activePlayer].strokeIndex;
         break;
-    case 12:
+    case LEVEL_VALUE_PLAYER_FINISHED:
         result = level->playerStates[player].finished;
         break;
-    case 13:
+    case LEVEL_VALUE_PLAYER_SCORE:
         result = level->playerStates[player].score;
         break;
-    case 14:
+    case LEVEL_VALUE_PLAYER_COUNT:
         result = level->playerCount;
         break;
-    case 15:
+    case LEVEL_VALUE_ACTIVE_PLAYER:
         result = level->activePlayer;
         break;
-    case 16:
+    case LEVEL_VALUE_PLAYER_IS_CPU:
         result = level->playerStates[player].padSlotIndex == -1;
         break;
-    case 19:
+    case LEVEL_VALUE_PLAYER_CONTROL_SCHEME:
         result = level->playerStates[player].controlScheme;
         break;
     }

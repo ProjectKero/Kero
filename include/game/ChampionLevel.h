@@ -41,7 +41,32 @@ void PointAimAt(Vec *target);
 
 void CountFrogOutOfBoundsFrame(void);
 
-s32 GetLevelDataValue(s32 kind, s32 player);
+/* The values GetLevelDataValue reads for the event scripts. The ACTIVE_ ones
+ * read the active player; the PLAYER_ ones read the player passed with them. */
+typedef enum LevelDataValue {
+    LEVEL_VALUE_FINISH_BONUS = 0,              /* LevelData.finishBonus */
+    LEVEL_VALUE_SUB_STATE = 1,                 /* LevelData.subState */
+    LEVEL_VALUE_PHASE_STEP = 2,                /* LevelData.phaseStep */
+    LEVEL_VALUE_TURN_NUMBER = 3,               /* LevelData.turnsTaken + 1 */
+    LEVEL_VALUE_ACTIVE_PLAYER_MODEL = 4,       /* the active player's character model (parts[0]) */
+    LEVEL_VALUE_ACTIVE_FROG = 5,               /* the active player's frog */
+    LEVEL_VALUE_PLAYER_CHARACTER_KIND = 6,     /* the player's character model's modelKind */
+    LEVEL_VALUE_ACTIVE_FROG_KIND = 7,          /* the active player's frog's modelKind (FrogKind) */
+    LEVEL_VALUE_LEVEL_MODE = 8,                /* LevelData.levelMode */
+    LEVEL_VALUE_START_ZONE = 9,                /* LevelData.startZone + 1 */
+    LEVEL_VALUE_AIM_ZONE = 10,                 /* LevelData.aimZone + 1 */
+    LEVEL_VALUE_ACTIVE_PLAYER_STROKE_INDEX = 11, /* the active player's strokeIndex */
+    LEVEL_VALUE_PLAYER_FINISHED = 12,          /* whether the player has holed out */
+    LEVEL_VALUE_PLAYER_SCORE = 13,             /* the player's score */
+    LEVEL_VALUE_PLAYER_COUNT = 14,             /* LevelData.playerCount */
+    LEVEL_VALUE_ACTIVE_PLAYER = 15,            /* LevelData.activePlayer */
+    LEVEL_VALUE_PLAYER_IS_CPU = 16,            /* whether the player has no pad slot */
+    LEVEL_VALUE_ACTIVE_PLAYER_MODEL_2 = 17,    /* the active player's first gimmick model (parts[1]) */
+    LEVEL_VALUE_ACTIVE_PLAYER_MODEL_3 = 18,    /* the active player's second gimmick model (parts[2]) */
+    LEVEL_VALUE_PLAYER_CONTROL_SCHEME = 19     /* the player's controlScheme */
+} LevelDataValue;
+
+s32 GetLevelDataValue(LevelDataValue kind, s32 player);
 
 void AddPlayerSlotFloatDelta(s32 index, f32 delta);
 

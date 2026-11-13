@@ -2568,7 +2568,7 @@ void OpSetIndexedTaskRadius(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x800277A0
  * @note Size: 0x38
  *
- * Returns level value stack[-2] (0-19), for player stack[-1] where it applies
+ * Returns level value stack[-2] (a LevelDataValue), for player stack[-1] where it applies
  * (GetLevelDataValue).
  */
 void OpGetLevelDataValue(KeroFiber *dest, s32 *stack) {
