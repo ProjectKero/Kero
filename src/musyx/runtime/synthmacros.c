@@ -12,6 +12,13 @@
 #include <float.h>
 #include <string.h>
 
+/* The ADSR tables among the curves are stored little-endian. */
+#ifdef KERO_PORT
+#define ADSR_U16(v) (v)
+#else
+#define ADSR_U16(v) ((v) >> 8 | (v) << 8)
+#endif
+
 static u8 DebugMacroSteps;
 
 static SYNTH_VOICE* macActiveMacroRoot;
@@ -141,7 +148,11 @@ static u32 mcmdWait(SYNTH_VOICE* svoice, MSTEP* cstep) {
 }
 
 static u32 mcmdWaitMs(SYNTH_VOICE* svoice, MSTEP* cstep) {
+#ifdef KERO_PORT
+  cstep->para[1] = (cstep->para[1] & ~0xFF00) | 0x100; /* byte 6 of the step as stored on the console */
+#else
   *((u8*)cstep->para + 6) = 1;
+#endif
   return mcmdWait(svoice, cstep);
 }
 
@@ -669,15 +680,14 @@ static void mcmdSetADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
 
   if ((adsr_ptr = dataGetCurve(cstep->para[0] >> 8)) != NULL) {
     if (!(u8)(cstep->para[0] >> 24)) {
-      adsr.data.linear.atime = adsr_ptr->data.linear.atime >> 8 | adsr_ptr->data.linear.atime << 8;
-      adsr.data.linear.dtime = adsr_ptr->data.linear.dtime >> 8 | adsr_ptr->data.linear.dtime << 8;
-      adsr.data.linear.slevel = adsr_ptr->data.linear.slevel >> 8 | adsr_ptr->data.linear.slevel
-                                                                        << 8;
-      adsr.data.linear.rtime = adsr_ptr->data.linear.rtime >> 8 | adsr_ptr->data.linear.rtime << 8;
+      adsr.data.linear.atime = ADSR_U16(adsr_ptr->data.linear.atime);
+      adsr.data.linear.dtime = ADSR_U16(adsr_ptr->data.linear.dtime);
+      adsr.data.linear.slevel = ADSR_U16(adsr_ptr->data.linear.slevel);
+      adsr.data.linear.rtime = ADSR_U16(adsr_ptr->data.linear.rtime);
       hwSetADSR(svoice->id & 0xFF, &adsr, FALSE);
     } else {
       sScale =
-          dspDLSVolTab[(u16)(adsr_ptr->data.dls.slevel >> 8 | adsr_ptr->data.dls.slevel << 8) >> 5];
+          dspDLSVolTab[(u16)ADSR_U16(adsr_ptr->data.dls.slevel) >> 5];
       adsr.data.dls.atime =
           ((u8*)&adsr_ptr->data.dls.atime)[0] << 0 | ((u8*)&adsr_ptr->data.dls.atime)[1] << 8 |
           ((u8*)&adsr_ptr->data.dls.atime)[2] << 16 | ((u8*)&adsr_ptr->data.dls.atime)[3] << 24;
@@ -685,7 +695,7 @@ static void mcmdSetADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
           ((u8*)&adsr_ptr->data.dls.dtime)[0] << 0 | ((u8*)&adsr_ptr->data.dls.dtime)[1] << 8 |
           ((u8*)&adsr_ptr->data.dls.dtime)[2] << 16 | ((u8*)&adsr_ptr->data.dls.dtime)[3] << 24;
       adsr.data.dls.slevel = 4096.f * sScale;
-      adsr.data.dls.rtime = adsr_ptr->data.dls.rtime >> 8 | adsr_ptr->data.dls.rtime << 8;
+      adsr.data.dls.rtime = ADSR_U16(adsr_ptr->data.dls.rtime);
       ascale =
           ((u8*)&adsr_ptr->data.dls.ascale)[0] << 0 | ((u8*)&adsr_ptr->data.dls.ascale)[1] << 8 |
           ((u8*)&adsr_ptr->data.dls.ascale)[2] << 16 | ((u8*)&adsr_ptr->data.dls.ascale)[3] << 24;
@@ -768,8 +778,8 @@ static void mcmdSetPitchADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
       (((u8*)&adsr_ptr->data.dls.dtime)[0] << 0) | (((u8*)&adsr_ptr->data.dls.dtime)[1] << 8) |
       (((u8*)&adsr_ptr->data.dls.dtime)[2] << 16) | (((u8*)&adsr_ptr->data.dls.dtime)[3] << 24);
 
-  adsr.data.dls.slevel = (adsr_ptr->data.dls.slevel >> 8) | (adsr_ptr->data.dls.slevel << 8);
-  adsr.data.dls.rtime = (adsr_ptr->data.dls.rtime >> 8) | (adsr_ptr->data.dls.rtime << 8);
+  adsr.data.dls.slevel = ADSR_U16(adsr_ptr->data.dls.slevel);
+  adsr.data.dls.rtime = ADSR_U16(adsr_ptr->data.dls.rtime);
   ascale =
       (((u8*)&adsr_ptr->data.dls.ascale)[0] << 0) | (((u8*)&adsr_ptr->data.dls.ascale)[1] << 8) |
       (((u8*)&adsr_ptr->data.dls.ascale)[2] << 16) | (((u8*)&adsr_ptr->data.dls.ascale)[3] << 24);

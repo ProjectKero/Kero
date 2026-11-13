@@ -1,10 +1,12 @@
 #include <dolphin/types.h>
 #include <string.h>
+#include <stdint.h>
 #include <dolphin/mtx.h>
 #include <float.h>
 
 #include "game/ModelKeyTable.h"
 #include "game/ModelKeyLookup.h"
+#include "game/PortHooks.h"
 #include "game/AnimSkeleton.h"
 #include "game/RebaseDrawItemTextures.h"
 #include "doom/z_zone.h"
@@ -35,6 +37,16 @@ static inline void AppendTextureBindings(TexBindingCache *cache, ResourceBlob *b
     }
 }
 
+
+/* Turns a shape table entry from an offset into the model's data into the
+ * shape's address. */
+static inline void RelocateShapeRecord(ShapeRecord **slot, void *data) {
+#ifdef KERO_PORT_64BIT
+    *slot = (ShapeRecord *) ((u8 *) data + (uintptr_t) *slot);
+#else
+    *(u32 *) slot += (u32) data;
+#endif
+}
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
@@ -60,7 +72,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
     ShapeRecord *record;
     TexBindingCache *texBindingCache;
 
-    node = Z_Malloc((dataSize + sizeof(ParsedBlobHeader) + 0xF) & ~0xF);
+    node = Z_Malloc((dataSize + sizeof(ParsedBlobHeader) + PortShapeTableRoom(data) + 0xF) & ~0xF);
     if (node != NULL) {
         texObjCache = g_renderState.texObjCache;
         texBindingCache = g_renderState.texBindingCache;
@@ -94,13 +106,12 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
             max->z = max->y = max->x = -FLT_MAX;
         }
 
-        table = (ShapeRecord **) ((u8 *) blob + blob->shapeTableOffset);
+        table = PortShapeRecordTable((u8 *) blob + blob->shapeTableOffset, blob->shapeCount, (u8 *) blob + dataSize);
 
         for (n = 0; n < blob->shapeCount; n++) {
-            u32 *slotAsWord = (u32 *) (table + n);
             u8 recFlags;
 
-            *slotAsWord += (u32) blob;
+            RelocateShapeRecord(table + n, blob);
             record = table[n];
             recFlags = record->flags;
 
@@ -129,7 +140,11 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Ve
         node->recordTable = table;
         node->attachPointCount = blob->attachPointCount;
         if (blob->attachPointCount != 0) {
+#ifdef KERO_PORT_64BIT
+            node->attachPoints = (AttachPoint *) ((u32 *) ((u8 *) blob + blob->shapeTableOffset) + blob->shapeCount);
+#else
             node->attachPoints = (AttachPoint *) (node->recordTable + blob->shapeCount);
+#endif
         }
     }
 

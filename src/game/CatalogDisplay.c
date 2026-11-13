@@ -21,6 +21,7 @@
 #include "game/SoundPlayback.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ShapeRecord.h"
+#include "game/ByteSwap.h"
 
 /* `offset` bytes past `base` in a loaded blob. */
 static inline void *BlobOffset(void *base, u32 offset) {
@@ -65,7 +66,7 @@ static inline void AddShapeRecord(ShapeTable *shapeTable, ShapeRecord *shape, s3
     AppendShapeTableEntry(shapeTable, shape);
 
     if (shape->flags & SHAPE_RECORD_COLLISION_MESH) {
-        shape->faceMesh.next = NULL;
+        SetFaceMeshNext(shape, NULL);
         shape->faceMesh.unused2A = 0;
     } else if (bias > 0) {
         RebasePrimitiveTextures(shape, bias);
@@ -197,6 +198,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     memset(g_actorTable, 0, sizeof(g_actorTable));
 
     raw = LoadDvdAssetEntry(path, &rawSize);
+    KERO_BYTESWAP(CourseFile, raw);
 
     indexBias = scene->texObjCache->count;
 

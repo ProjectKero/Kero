@@ -12,3 +12,5 @@
 # decomp-toolkit writes files with LF
 config/**/*.txt  text eol=lf
 
+# Patches apply byte for byte
+*.patch text eol=lf

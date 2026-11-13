@@ -7,6 +7,7 @@
 #include "doom/z_zone.h"
 #include "game/StreamBuffer.h"
 #include "thp/THPPlayer.h"
+#include "game/ByteSwap.h"
 #include <dolphin/thp.h>
 
 THPPlayer *g_thpPlayer;
@@ -142,6 +143,7 @@ BOOL THPPlayerOpen(THPPlayer *player, char **path, BOOL onMemory) {
         CloseStreamBufferSlot(player->stream);
         return FALSE;
     }
+    KERO_BYTESWAP(THPHeader, &player->header);
     if (strcmp(player->header.magic, "THP") != 0) {
         CloseStreamBufferSlot(player->stream);
         return FALSE;
@@ -155,6 +157,7 @@ BOOL THPPlayerOpen(THPPlayer *player, char **path, BOOL onMemory) {
         CloseStreamBufferSlot(player->stream);
         return FALSE;
     }
+    KERO_BYTESWAP(THPFrameCompInfo, &player->compInfo);
     player->audioExist = 0;
     for (i = 0; i < player->compInfo.numComponents; i++) {
         switch (player->compInfo.frameComp[i]) {
@@ -163,12 +166,14 @@ BOOL THPPlayerOpen(THPPlayer *player, char **path, BOOL onMemory) {
                 CloseStreamBufferSlot(player->stream);
                 return FALSE;
             }
+            KERO_BYTESWAP(THPVideoInfo, &player->videoInfo);
             break;
         case 1:
             if (ServiceLargeStreamBuffer(&player->audioInfo, sizeof(THPAudioInfo), 1, player->stream) != sizeof(THPAudioInfo)) {
                 CloseStreamBufferSlot(player->stream);
                 return FALSE;
             }
+            KERO_BYTESWAP(THPAudioInfo, &player->audioInfo);
             player->audioExist = 1;
             break;
         default:
@@ -338,6 +343,7 @@ BOOL THPPlayerPrepare(THPPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
                 if (ServiceLargeStreamBuffer(frameOffsets, sizeof(frameOffsets), 1, player->stream) != sizeof(frameOffsets)) {
                     return FALSE;
                 }
+                KERO_BYTESWAP(THPFrameOffsets, frameOffsets);
                 player->initOffset = player->header.movieDataOffsets + frameOffsets[0];
                 player->initReadFrame = frame;
                 player->initReadSize = frameOffsets[1] - frameOffsets[0];
@@ -362,6 +368,7 @@ BOOL THPPlayerPrepare(THPPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
             if (player->header.movieDataSize != ServiceLargeStreamBuffer(player->movieData, player->header.movieDataSize, 1, player->stream)) {
                 return FALSE;
             }
+            KERO_BYTESWAP(THPMovieData, player);
             threadData = player->movieData + player->initOffset - player->header.movieDataOffsets;
             CreateVideoDecodeThread(player, 20, threadData);
             if (player->audioExist) {

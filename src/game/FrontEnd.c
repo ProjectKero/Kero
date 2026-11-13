@@ -2,6 +2,7 @@
 #include <string.h>
 #include <dolphin/pad.h>
 
+#include "game/ByteSwap.h"
 #include "game/main.h"
 #include "game/TextureCatalog.h"
 #include "game/GameSettings.h"
@@ -495,6 +496,7 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
 
     SetDvdReadMode(1);
     buf = LoadDvdAssetEntry(&g_titleCatPath, &size);
+    KERO_BYTESWAP(TextureCatalog, buf);
     SetSyncDvdRead();
 
     if (buf != NULL) {
@@ -787,6 +789,15 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
     return FRONT_END_PHASE_TITLE_SCREEN;
 }
 
+/* How long the title screen waits for START before attract mode. The port
+ * can shorten it for testing. */
+#ifdef KERO_PORT
+extern f32 g_portTitleIdleSeconds;
+#define TITLE_IDLE_SECONDS g_portTitleIdleSeconds
+#else
+#define TITLE_IDLE_SECONDS 30.0f
+#endif
+
 /**
  * @note Address: 0x8002478C
  * @note Size: 0xC4
@@ -836,7 +847,7 @@ s32 UpdateTitleScreenState(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds
     }
 
     item->promptScale += elapsedSeconds;
-    if (item->promptScale > 30.0f) {
+    if (item->promptScale > TITLE_IDLE_SECONDS) {
         ShuffleAttractModeCourses();
         AdvanceAttractModeCourse();
         item->promptScale = 0.0f;

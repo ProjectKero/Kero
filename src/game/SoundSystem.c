@@ -15,6 +15,7 @@
 #include "game/MusicStreamState.h"
 #include <dolphin/ai/InitAudioDmaQueue.h>
 #include "game/macros.h"
+#include "game/ByteSwap.h"
 
 SoundBankState g_songBankState;
 MusicStreamState g_musicStreamState;
@@ -496,6 +497,7 @@ s32 PushSoundGroup(s32 trackId, void *data) {
     short groupId;
     void *sampleDir;
 
+    KERO_BYTESWAP(SoundGroupData, header);
     record = &g_songBankState.groupStack[index];
     groupId = (u16) trackId;
     g_songBankState.groupStackDepth++;

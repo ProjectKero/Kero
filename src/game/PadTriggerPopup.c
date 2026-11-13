@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ByteSwap.h"
 #include "game/PadTriggerPopup.h"
 #include <string.h>
 #include "game/Font.h"
@@ -39,7 +40,7 @@ PadTriggerPopupFrame g_padTriggerPopupFrames[1] = {
 };
 
 static inline void DrawPadTriggerPopupFrame(PadTriggerPopupFrame *frame, u32 color, f32 x, f32 y, f32 z) {
-    u8 *colorBytes = (u8 *) &color;
+    u8 *colorBytes = KERO_COLOR_BYTES(color);
 
     SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
     SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
@@ -582,7 +583,7 @@ BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result) {
  * The four color bytes are read straight out of `colorInt`.
  */
 void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s32 colorInt, GlyphMetric *glyphs, s32 count, f32 x, f32 y, f32 depth) {
-    u8 *colorBytes = (u8 *) &colorInt;
+    u8 *colorBytes = KERO_COLOR_BYTES(colorInt);
     s32 i;
 
     BindTexture(atlas->textureId);

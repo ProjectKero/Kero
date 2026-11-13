@@ -11,8 +11,19 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/KeroCodes.h"
 
+/* The no-op instruction shares the native OpNop, called through a cast.
+ * WebAssembly checks each indirect call's signature, so the port gives it
+ * an instruction of its own. */
+#ifdef KERO_PORT
+static void OpNopInstruction(KeroFiber *record) {
+}
+#define NOP_INSTRUCTION OpNopInstruction
+#else
+#define NOP_INSTRUCTION (KeroOp) OpNop
+#endif
+
 KeroOp g_keroOps[56] = {
-    (KeroOp) OpNop,                                     /* 0 */
+    NOP_INSTRUCTION,                                    /* 0 */
     OpAddAlt,                                           /* 1 */
     OpMultiply,                                         /* 2 */
     OpSubtract,                                         /* 3 */
@@ -54,7 +65,7 @@ KeroOp g_keroOps[56] = {
     OpOrAssignIndirect,                                 /* 39 */
     OpXorAssignIndirect,                                /* 40 */
     OpAdd,                                              /* 41 */
-    (KeroOp) OpNop,                                     /* 42 */
+    NOP_INSTRUCTION,                                    /* 42 */
     OpSetResult,                                        /* 43 */
     OpPushResult,                                       /* 44 */
     OpStringEquals,                                     /* 45 */

@@ -1,5 +1,6 @@
 #include <stdio.h>
 
+#include "game/ByteSwap.h"
 #include "game/Planet.h"
 #include "game/TextureCatalog.h"
 #include "game/LocalizedText.h"
@@ -1003,9 +1004,9 @@ u32 g_playerRingColors[8] = {
  * the last quarter. */
 static inline void DrawColorRing(FloatUvRect *rect, PackedColor *color, f32 phase, f32 centreY, f32 depth) {
     if (phase < 0.75f) {
-        color->rgba.a = 0xFF;
+        ((u8 *) &color->packed)[KERO_COLOR_BYTE(3)] = 0xFF;
     } else {
-        color->rgba.a = (255.0f * (4.0f * (1.0f - phase)));
+        ((u8 *) &color->packed)[KERO_COLOR_BYTE(3)] = (255.0f * (4.0f * (1.0f - phase)));
     }
     rect->x0 = 55.0f - 48.0f * phase;
     rect->y0 = centreY - 48.0f * phase;
@@ -1166,6 +1167,7 @@ void LoadLevelTextureSets(LevelData *level) {
     s32 *cursor; /* walks the catalogue's header words, starting at `count` */
     s32 i;
 
+    KERO_BYTESWAP(TextureCatalog, catalog);
     if (catalog != NULL) {
         if (variant > 0) {
             // The length goes through `i` before `keepFirst`.
@@ -1195,6 +1197,7 @@ void LoadLevelTextureSets(LevelData *level) {
     }
     level->textureCatalog = catalog;
     variantCatalog = LoadDvdAssetEntry(&g_planetVariantCatalogPaths[GetCoursePlanetIndex()], &size);
+    KERO_BYTESWAP(TextureCatalog, variantCatalog);
     if (variantCatalog != NULL) {
         TextureCatalog *variantTextures = variantCatalog;
         LoadTextureCacheEntryWithAlpha(LEVEL_TEX(28), TextureCatalogImage(variantTextures, 0), TextureCatalogImageSize(variantTextures, 0), 1, 0x520, 0, 0, 0.0f);
@@ -1927,6 +1930,7 @@ void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fad
         f32 frac;
         u8 *a;
         u8 *b;
+        u8 *out;
 
         frac = SplitFloatToInt(&index, Fmodf(time, 7.0f));
         from = g_playerRingColors[1 + index];
@@ -1938,9 +1942,10 @@ void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fad
         to = g_playerRingColors[1 + index];
         a = (u8 *) &from;
         b = (u8 *) &to;
-        color.rgba.r = (frac * b[0] + (1.0f - frac) * a[0]);
-        color.rgba.g = (frac * b[1] + (1.0f - frac) * a[1]);
-        color.rgba.b = (frac * b[2] + (1.0f - frac) * a[2]);
+        out = (u8 *) &color.packed;
+        out[KERO_COLOR_BYTE(0)] = (frac * b[KERO_COLOR_BYTE(0)] + (1.0f - frac) * a[KERO_COLOR_BYTE(0)]);
+        out[KERO_COLOR_BYTE(1)] = (frac * b[KERO_COLOR_BYTE(1)] + (1.0f - frac) * a[KERO_COLOR_BYTE(1)]);
+        out[KERO_COLOR_BYTE(2)] = (frac * b[KERO_COLOR_BYTE(2)] + (1.0f - frac) * a[KERO_COLOR_BYTE(2)]);
     }
     BindTexture(NO_TEXTURE);
     SetTexObjByIndex(0, GetParticleTaskManagerSlotId(0));

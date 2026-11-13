@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
 #include "game/KeroCodes.h"
+#include "game/PortHooks.h"
 #include "game/WidgetRecord.h"
 
 /* KeroVM: the game's script machine. A scene loads one script container
@@ -133,9 +134,16 @@ void LoadKeroScripts(KeroVM *manager, u32 *scripts);
 s32 StartKeroFiberAt(KeroVM *owner, s32 pc, s32 fiberArg0, s32 fiberArg1);
 
 /* Script values are 32 bits wide. A pointer goes into one as
- * KERO_VALUE_FROM_PTR(p) and comes back typed as KERO_VALUE_PTR(type, value). */
+ * KERO_VALUE_FROM_PTR(p) and comes back typed as KERO_VALUE_PTR(type, value).
+ * On the GameCube the value is the address itself; where a pointer is wider,
+ * it is the pointer's offset from main memory (PortOffsetFromPtr). */
+#ifdef KERO_PORT_64BIT
+#define KERO_VALUE_FROM_PTR(ptr) PortOffsetFromPtr(ptr)
+#define KERO_VALUE_PTR(type, value) ((type *) PortPtrFromOffset(value))
+#else
 #define KERO_VALUE_FROM_PTR(ptr) ((s32) (ptr))
 #define KERO_VALUE_PTR(type, value) ((type *) (value))
+#endif
 
 /* Starts the script of event `eventIndex` on a free record of `owner`, with
  * `eventArg0` and `eventArg1` (s32 script values, like StartKeroFiberAt's) as

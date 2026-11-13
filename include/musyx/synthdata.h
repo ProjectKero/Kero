@@ -66,7 +66,11 @@ typedef struct SDIR_DATA {
   u16 id;               // offset 0x0, size 0x2
   u16 ref_cnt;          // offset 0x2, size 0x2
   u32 offset;           // offset 0x4, size 0x4
+#ifdef KERO_PORT_64BIT
+  u32 addr; // the sample's ARAM address, kept in the data's 32-bit slot
+#else
   void* addr;           // offset 0x8, size 0x4
+#endif
   SAMPLE_HEADER header; // offset 0xC, size 0x10
   u32 extraData;        // offset 0x1C, size 0x4
 } SDIR_DATA;

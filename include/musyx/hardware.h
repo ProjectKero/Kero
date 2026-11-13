@@ -8,6 +8,15 @@
 extern "C" {
 #endif
 
+/* The address the DSP is given for main memory at `ptr`: the address itself
+ * on the GameCube, and its offset from the start of main memory where a
+ * pointer is wider than 32 bits (see PortOffsetFromPtr). */
+#ifdef KERO_PORT_64BIT
+#define DSP_MRAM_ADDR(ptr) ((u32)PortOffsetFromPtr(ptr))
+#else
+#define DSP_MRAM_ADDR(ptr) ((u32)(ptr))
+#endif
+
 #define HW_MAX_STREAM_BUFFERS 64
 #define HW_STREAM_BUFFER_INVALID 0xFF
 

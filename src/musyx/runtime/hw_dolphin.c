@@ -187,7 +187,7 @@ static void salStartDsp(u16* cmdList) {
 
   while (DSPCheckMailToDSP())
     ;
-  DSPSendMailToDSP((u32)cmdList);
+  DSPSendMailToDSP(DSP_MRAM_ADDR(cmdList));
   while (DSPCheckMailToDSP())
     ;
 }

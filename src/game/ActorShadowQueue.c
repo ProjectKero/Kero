@@ -25,6 +25,7 @@
 #include "game/DrawItemList.h"
 #include "game/PlaneOutcode.h"
 #include "game/ShapeRecord.h"
+#include "game/PortHooks.h"
 
 static inline ActorShadowQueue *HeapAllocActorShadowQueue(s32 size) {
     return Z_Malloc(size);
@@ -302,6 +303,7 @@ void DrawActorShadow(IndexedElementArray *faces, Actor *node, f32 scale) {
     FlushChannelState();
     step = 0.5f / scale;
 
+    PortSetDecalDepthOffset(TRUE);
     for (i = 0; i < count; i += kind * sizeof(ClipVertex) / sizeof(s32) + 1) {
         kind = *cursor++;
         switch (kind) {
@@ -313,4 +315,5 @@ void DrawActorShadow(IndexedElementArray *faces, Actor *node, f32 scale) {
             break;
         }
     }
+    PortSetDecalDepthOffset(FALSE);
 }

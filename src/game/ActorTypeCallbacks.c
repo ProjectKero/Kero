@@ -31,6 +31,18 @@
 
 typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
 
+/* A call through a function pointer must match the callee's type, so the port calls
+ * TickPositionedSoundEmitter through a callback that returns a value. */
+#ifdef KERO_PORT
+static s32 TickPositionedSoundEmitterCallback(Scene *scene, Actor *node) {
+    TickPositionedSoundEmitter(scene, node);
+    return 0;
+}
+#define POSITIONED_SOUND_EMITTER_CALLBACK TickPositionedSoundEmitterCallback
+#else
+#define POSITIONED_SOUND_EMITTER_CALLBACK (ActorTypeCallback) TickPositionedSoundEmitter
+#endif
+
 /* Indexed by Actor::type - 1, so it covers types 1 to 13 (ACTOR_TYPE_NONE
  * never dispatches). TickCollisionTreeSiblings' switch sends any type above
  * ACTOR_TYPE_SOUND_EMITTER to the dispatch too, which would read past the
@@ -50,7 +62,7 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
     TickNumberPopup,
     CheckObjectTrigger,
     DispatchActorTick,
-    (ActorTypeCallback) TickPositionedSoundEmitter,
+    POSITIONED_SOUND_EMITTER_CALLBACK,
 };
 
 /**
@@ -235,7 +247,7 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
                 ((((flags = trigger->flags) & ACTOR_FLAG_TRIGGER_STANDING) == 0) ||
                  (((ModelExtraData *) ((Actor *) target)->extraData)->pose == MOVEMENT_POSE_RESTING))) {
                 if (!(flags & ACTOR_FLAG_TRIGGER_FIRED)) {
-                    StartKeroEvent(scene->vm, trigger->eventIndex, (s32) trigger, 0);
+                    StartKeroEvent(scene->vm, trigger->eventIndex, KERO_VALUE_FROM_PTR(trigger), 0);
                     trigger->flags |= ACTOR_FLAG_TRIGGER_FIRED;
                 }
             } else {

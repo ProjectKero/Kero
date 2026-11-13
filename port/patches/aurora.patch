@@ -1,0 +1,730 @@
+diff --git a/include/dolphin/arq.h b/include/dolphin/arq.h
+index de4f885..0af6154 100644
+--- a/include/dolphin/arq.h
++++ b/include/dolphin/arq.h
+@@ -25,8 +25,8 @@ typedef struct ARQRequest {
+   u32 owner;
+   u32 type;
+   u32 priority;
+-  u32 source;
+-  u32 dest;
++  uintptr_t source;
++  uintptr_t dest;
+   u32 length;
+   ARQCallback callback;
+ } ARQRequest;
+diff --git a/include/dolphin/card.h b/include/dolphin/card.h
+index 4d39d1e..dceb297 100644
+--- a/include/dolphin/card.h
++++ b/include/dolphin/card.h
+@@ -327,8 +327,8 @@ s32 CARDRename(s32 chan, const char* oldName, const char* newName);
+ 
+ // CARDStat
+ s32 CARDGetStatus(s32 chan, s32 fileNo, CARDStat* stat);
+-s32 CARDSetStatusAsync(s32 chan, s32 fileNo, const CARDStat* stat, CARDCallback callback);
+-s32 CARDSetStatus(s32 chan, s32 fileNo, const CARDStat*  stat);
++s32 CARDSetStatusAsync(s32 chan, s32 fileNo, CARDStat* stat, CARDCallback callback);
++s32 CARDSetStatus(s32 chan, s32 fileNo, CARDStat* stat);
+ 
+ // CARDWrite
+ s32 CARDWriteAsync(const CARDFileInfo*  fileInfo, const void* addr, s32 length, s32 offset, CARDCallback callback);
+diff --git a/include/dolphin/gx/GXAurora.h b/include/dolphin/gx/GXAurora.h
+index 60a64be..e98fc82 100644
+--- a/include/dolphin/gx/GXAurora.h
++++ b/include/dolphin/gx/GXAurora.h
+@@ -111,6 +111,12 @@ extern "C" {
+ /** Sets whether subsequent draws wait for pipeline compilation. Followed by a u8 boolean. */
+ #define GX_AURORA_SET_DRAWS_BLOCKING 0x0042
+ 
++/**
++ * Sets the fraction of the frame's width, centered, that is presented; the rest is black.
++ * Must be followed by one f32 value.
++ */
++#define GX_AURORA_SET_PRESENT_WIDTH 0x0043
++
+ /**
+  * Asynchronous readback of EFB points.
+  *
+@@ -190,6 +196,11 @@ void AuroraSetViewportPolicy(AuroraViewportPolicy policy);
+  */
+ void AuroraGetRenderSize(u32* width, u32* height);
+ 
++/**
++ * Presents only the middle `fraction` of the frame's width, leaving the sides black. 1 presents the whole frame.
++ */
++void AuroraSetPresentWidth(f32 fraction);
++
+ /**
+  * Flush pending GX state and wait for FIFO processing without signaling a draw-done callback.
+  */
+diff --git a/include/dolphin/gx/GXStruct.h b/include/dolphin/gx/GXStruct.h
+index 3a4e3ec..200f361 100644
+--- a/include/dolphin/gx/GXStruct.h
++++ b/include/dolphin/gx/GXStruct.h
+@@ -54,12 +54,23 @@ typedef struct {
+   u8 vfilter[7];
+ } GXRenderModeObj;
+ 
++#if defined(AURORA_GXCOLOR_WORD_ORDER) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
++// Games that move colors around as packed 0xRRGGBBAA words can ask for the
++// fields in the order that keeps that word and the struct in agreement.
++typedef struct {
++  u8 a;
++  u8 b;
++  u8 g;
++  u8 r;
++} GXColor;
++#else
+ typedef struct {
+   u8 r;
+   u8 g;
+   u8 b;
+   u8 a;
+ } GXColor;
++#endif
+ 
+ typedef struct {
+ #ifdef TARGET_PC
+diff --git a/lib/dolphin/card.cpp b/lib/dolphin/card.cpp
+index 24b537e..f7937de 100644
+--- a/lib/dolphin/card.cpp
++++ b/lib/dolphin/card.cpp
+@@ -768,7 +768,7 @@ s32 CARDSetAttributes(const s32 chan, s32 fileNo [[maybe_unused]], u8 attr [[may
+   return CARD_RESULT_READY;
+ }
+ 
+-s32 CARDSetStatus(const s32 chan, s32 fileNo, const CARDStat* stat) {
++s32 CARDSetStatus(const s32 chan, s32 fileNo, CARDStat* stat) {
+   if (chan < 0 || chan >= 2) {
+     return CARD_RESULT_FATAL_ERROR;
+   }
+@@ -784,6 +784,10 @@ s32 CARDSetStatus(const s32 chan, s32 fileNo, const CARDStat* stat) {
+   } else {
+     res = card->commit();
+   }
++  if (res == aurora::card::ECardResult::READY) {
++    // The SDK fills in the icon, banner and comment offsets of `stat` here.
++    CARDGetStatus(chan, fileNo, stat);
++  }
+ 
+   return static_cast<s32>(res);
+ }
+@@ -797,7 +801,7 @@ s32 __CARDSetStatusEx(const s32 chan, s32 fileNo [[maybe_unused]], CARDDir* dire
+   return CARD_RESULT_READY;
+ }
+ 
+-s32 CARDSetStatusAsync(const s32 chan, const s32 fileNo, const CARDStat* stat, const CARDCallback callback) {
++s32 CARDSetStatusAsync(const s32 chan, const s32 fileNo, CARDStat* stat, const CARDCallback callback) {
+   if (chan < 0 || chan >= 2) {
+     return CARD_RESULT_FATAL_ERROR;
+   }
+@@ -812,8 +816,8 @@ s32 CARDUnmount(const s32 chan) {
+   if (chan < 0 || chan >= 2) {
+     return CARD_RESULT_FATAL_ERROR;
+   }
+-  // TODO:
+-  return CARD_RESULT_NOCARD;
++  // CARDMount is a no-op that succeeds, so unmounting succeeds too.
++  return CARD_RESULT_READY;
+ }
+ 
+ s32 CARDGetCurrentMode(const s32 chan, u32* mode [[maybe_unused]]) {
+diff --git a/lib/dolphin/gx/GXAurora.cpp b/lib/dolphin/gx/GXAurora.cpp
+index 6cfb354..843de04 100644
+--- a/lib/dolphin/gx/GXAurora.cpp
++++ b/lib/dolphin/gx/GXAurora.cpp
+@@ -56,6 +56,11 @@ void AuroraSetDrawsBlocking(bool blocking) {
+   GX_WRITE_U8(blocking);
+ }
+ 
++void AuroraSetPresentWidth(f32 fraction) {
++  GX_WRITE_AURORA(GX_AURORA_SET_PRESENT_WIDTH);
++  GX_WRITE_F32(fraction);
++}
++
+ void GXSetViewportRender(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz) {
+   GX_WRITE_AURORA(GX_AURORA_LOAD_VIEWPORT_RENDER);
+   GX_WRITE_F32(left);
+diff --git a/lib/dolphin/gx/GXLighting.cpp b/lib/dolphin/gx/GXLighting.cpp
+index 4a88255..e65a8c3 100644
+--- a/lib/dolphin/gx/GXLighting.cpp
++++ b/lib/dolphin/gx/GXLighting.cpp
+@@ -170,52 +170,44 @@ void GXLoadLightObjImm(GXLightObj* light_, GXLightID id) {
+ }
+ 
+ void GXSetChanAmbColor(GXChannelID id, GXColor color) {
+-  if (id == GX_COLOR0A0) {
+-    GXSetChanAmbColor(GX_COLOR0, color);
+-    GXSetChanAmbColor(GX_ALPHA0, color);
+-    return;
+-  } else if (id == GX_COLOR1A1) {
+-    GXSetChanAmbColor(GX_COLOR1, color);
+-    GXSetChanAmbColor(GX_ALPHA1, color);
+-    return;
+-  }
+-  CHECK(id >= GX_COLOR0 && id <= GX_ALPHA1, "bad channel {}", static_cast<int>(id));
++  CHECK(id >= GX_COLOR0 && id <= GX_COLOR1A1, "bad channel {}", static_cast<int>(id));
+ 
+-  // XF ambient color registers: 0x100A (chan 0), 0x100B (chan 1)
+-  u32 packed = (static_cast<u32>(color.r) << 24) | (static_cast<u32>(color.g) << 16) |
+-               (static_cast<u32>(color.b) << 8) | static_cast<u32>(color.a);
+-  if (id == GX_COLOR0 || id == GX_ALPHA0) {
+-    __gx->ambColor[0] = packed;
+-    GX_WRITE_XF_REG(0xA, packed);
++  // XF ambient color registers: 0x100A (chan 0), 0x100B (chan 1). A COLORn id sets only the
++  // register's RGB and an ALPHAn id only its alpha; COLORnAn sets both.
++  const u32 chan = id == GX_COLOR0 || id == GX_ALPHA0 || id == GX_COLOR0A0 ? 0 : 1;
++  const u32 rgb = (static_cast<u32>(color.r) << 24) | (static_cast<u32>(color.g) << 16) |
++                  (static_cast<u32>(color.b) << 8);
++  u32 packed = __gx->ambColor[chan];
++  if (id == GX_COLOR0 || id == GX_COLOR1) {
++    packed = rgb | (packed & 0xFF);
++  } else if (id == GX_ALPHA0 || id == GX_ALPHA1) {
++    packed = (packed & ~0xFFu) | color.a;
+   } else {
+-    __gx->ambColor[1] = packed;
+-    GX_WRITE_XF_REG(0xB, packed);
++    packed = rgb | color.a;
+   }
++  __gx->ambColor[chan] = packed;
++  GX_WRITE_XF_REG(chan == 0 ? 0xA : 0xB, packed);
+   __gx->bpSent = 0;
+ }
+ 
+ void GXSetChanMatColor(GXChannelID id, GXColor color) {
+-  if (id == GX_COLOR0A0) {
+-    GXSetChanMatColor(GX_COLOR0, color);
+-    GXSetChanMatColor(GX_ALPHA0, color);
+-    return;
+-  } else if (id == GX_COLOR1A1) {
+-    GXSetChanMatColor(GX_COLOR1, color);
+-    GXSetChanMatColor(GX_ALPHA1, color);
+-    return;
+-  }
+-  CHECK(id >= GX_COLOR0 && id <= GX_ALPHA1, "bad channel {}", static_cast<int>(id));
++  CHECK(id >= GX_COLOR0 && id <= GX_COLOR1A1, "bad channel {}", static_cast<int>(id));
+ 
+-  // XF material color registers: 0x100C (chan 0), 0x100D (chan 1)
+-  u32 packed = (static_cast<u32>(color.r) << 24) | (static_cast<u32>(color.g) << 16) |
+-               (static_cast<u32>(color.b) << 8) | static_cast<u32>(color.a);
+-  if (id == GX_COLOR0 || id == GX_ALPHA0) {
+-    __gx->matColor[0] = packed;
+-    GX_WRITE_XF_REG(0xC, packed);
++  // XF material color registers: 0x100C (chan 0), 0x100D (chan 1). A COLORn id sets only the
++  // register's RGB and an ALPHAn id only its alpha; COLORnAn sets both.
++  const u32 chan = id == GX_COLOR0 || id == GX_ALPHA0 || id == GX_COLOR0A0 ? 0 : 1;
++  const u32 rgb = (static_cast<u32>(color.r) << 24) | (static_cast<u32>(color.g) << 16) |
++                  (static_cast<u32>(color.b) << 8);
++  u32 packed = __gx->matColor[chan];
++  if (id == GX_COLOR0 || id == GX_COLOR1) {
++    packed = rgb | (packed & 0xFF);
++  } else if (id == GX_ALPHA0 || id == GX_ALPHA1) {
++    packed = (packed & ~0xFFu) | color.a;
+   } else {
+-    __gx->matColor[1] = packed;
+-    GX_WRITE_XF_REG(0xD, packed);
++    packed = rgb | color.a;
+   }
++  __gx->matColor[chan] = packed;
++  GX_WRITE_XF_REG(chan == 0 ? 0xC : 0xD, packed);
+   __gx->bpSent = 0;
+ }
+ 
+diff --git a/lib/dolphin/gx/GXManage.cpp b/lib/dolphin/gx/GXManage.cpp
+index 895ba49..821ec24 100644
+--- a/lib/dolphin/gx/GXManage.cpp
++++ b/lib/dolphin/gx/GXManage.cpp
+@@ -13,12 +13,21 @@ static GXFifoObj sFifoObj;
+ constexpr u32 kDrawDoneCommand = static_cast<u32>(GX_BP_REG_DRAWDONE) << 24 | 2;
+ 
+ extern "C" {
++static GXColor make_color(u8 r, u8 g, u8 b, u8 a) {
++  GXColor color;
++  color.r = r;
++  color.g = g;
++  color.b = b;
++  color.a = a;
++  return color;
++}
++
+ GXFifoObj* GXInit(void* base, u32 size) {
+   GXRenderModeObj* rmode;
+   f32 identity_mtx[3][4];
+-  GXColor clear = {64, 64, 64, 255};
+-  GXColor black = {0, 0, 0, 0};
+-  GXColor white = {255, 255, 255, 255};
++  GXColor clear = make_color(64, 64, 64, 255);
++  GXColor black = make_color(0, 0, 0, 0);
++  GXColor white = make_color(255, 255, 255, 255);
+   u32 i;
+ 
+   std::memset(&sGXData, 0, sizeof(sGXData));
+diff --git a/lib/dolphin/os/OSMemory.cpp b/lib/dolphin/os/OSMemory.cpp
+index 2a963a5..d57a6e0 100644
+--- a/lib/dolphin/os/OSMemory.cpp
++++ b/lib/dolphin/os/OSMemory.cpp
+@@ -7,12 +7,14 @@
+ #include "fmt/base.h"
+ 
+ #include <cassert>
++#include <cstdlib>
++#include <cstring>
+ 
+ #include "internal.hpp"
+ #include <dolphin/os.h>
+ #include "dolphin/types.h"
+ 
+-#if !NDEBUG && (INTPTR_MAX > INT32_MAX)
++#if !NDEBUG && (INTPTR_MAX > INT32_MAX) && !defined(AURORA_MEM1_NEAR_IMAGE)
+ #define GUARD_MEMORY 1
+ #endif
+ 
+@@ -92,7 +94,40 @@ static void GuardGCMemory() {
+ static void GuardGCMemory() { }
+ #endif
+ 
+-#if _WIN64 && !NDEBUG
++#if defined(AURORA_MEM1_NEAR_IMAGE)
++// For games that keep pointers as 32-bit offsets from the start of MEM1: map
++// it within 2GB of the program, so the program's globals are in reach too.
++#ifndef _WIN32
++#include <sys/mman.h>
++#endif
++static void* MapAt(void* want, size_t length) {
++#ifdef _WIN32
++  return VirtualAlloc(want, length, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
++#else
++  void* mem1 = mmap(want, length, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++  if (mem1 == MAP_FAILED) {
++    return nullptr;
++  }
++  if (mem1 != want) {
++    munmap(mem1, length);
++    return nullptr;
++  }
++  return mem1;
++#endif
++}
++
++static void* AllocMEM1(u32 size) {
++  const size_t length = (size + 0xFFFF) & ~size_t{0xFFFF};
++  const uintptr_t image = reinterpret_cast<uintptr_t>(&AllocMEM1) & ~uintptr_t{0xFFFFFF};
++  // Past the program, leaving room for its heap to grow.
++  for (uintptr_t distance = 0x40000000; distance + length <= 0x7F000000; distance += 0x8000000) {
++    if (void* mem1 = MapAt(reinterpret_cast<void*>(image + distance), length)) {
++      return mem1;
++    }
++  }
++  Log.fatal("Failed to map MEM1 near the program at {}", reinterpret_cast<void*>(image));
++}
++#elif _WIN64 && !NDEBUG
+ static void* AllocMEM1(u32 size) {
+   // Allocate an entire 32-bit's worth of memory and allocate the real MEM1 in that.
+   // This way, if a 64-bit pointer gets truncated to 32-bit, it will still fall in our guard pages.
+@@ -138,7 +173,14 @@ static void* AllocMEM1(u32 size) {
+ }
+ #else
+ static void* AllocMEM1(u32 size) {
+-  return calloc(1, size);
++  // Games assume MEM1 starts on a large boundary (it is at 0x80000000), so
++  // memory carved from the arena keeps the alignment it would have on hardware.
++  void* mem1 = aligned_alloc(0x10000, (size + 0xFFFF) & ~0xFFFFu);
++  if (mem1 == nullptr) {
++    Log.fatal("Failed to allocate MEM1");
++  }
++  memset(mem1, 0, size);
++  return mem1;
+ }
+ #endif
+ 
+diff --git a/lib/gfx/clear.cpp b/lib/gfx/clear.cpp
+index 8b224f7..63db9f9 100644
+--- a/lib/gfx/clear.cpp
++++ b/lib/gfx/clear.cpp
+@@ -1,3 +1,4 @@
++#include <algorithm>
+ #include "clear.hpp"
+ 
+ #include "encoding.hpp"
+diff --git a/lib/gfx/efb.cpp b/lib/gfx/efb.cpp
+index 6764311..6e44155 100644
+--- a/lib/gfx/efb.cpp
++++ b/lib/gfx/efb.cpp
+@@ -15,7 +15,7 @@ std::mutex g_configMutex;
+ AuroraWindowSize g_displaySize{};
+ std::optional<State> g_applied;
+ float g_scale = 0.f;
+-bool g_aspectFit = false;
++bool g_aspectFit = true;
+ 
+ uint32_t extent(double value) {
+   return static_cast<uint32_t>(std::clamp(std::round(value), 1.0, static_cast<double>(UINT32_MAX)));
+@@ -83,7 +83,7 @@ void initialize(const AuroraSurfaceDesc& desc) {
+   g_displaySize = display_size(desc.width, desc.height, desc.scale);
+   g_applied.reset();
+   g_scale = 0.f;
+-  g_aspectFit = false;
++  g_aspectFit = true;
+ }
+ 
+ void shutdown() {
+diff --git a/lib/gfx/frame.cpp b/lib/gfx/frame.cpp
+index 82e25ea..72bb74a 100644
+--- a/lib/gfx/frame.cpp
++++ b/lib/gfx/frame.cpp
+@@ -1,5 +1,6 @@
+ #include "frame.hpp"
+ 
++
+ #include "pipeline_cache.hpp"
+ #include "readback/readback.hpp"
+ #include "recording.hpp"
+diff --git a/lib/gfx/pipeline_cache.cpp b/lib/gfx/pipeline_cache.cpp
+index 46a9903..b540155 100644
+--- a/lib/gfx/pipeline_cache.cpp
++++ b/lib/gfx/pipeline_cache.cpp
+@@ -1149,6 +1149,7 @@ void initialize_pipeline_cache() {
+     g_pipelineThread = std::thread(pipeline_worker);
+   }
+ 
++
+   const size_t loadedCount = load_pipeline_cache();
+   rebuild_pipeline_cache();
+   if (!g_pipelineCacheBroken && loadedCount > 0) {
+diff --git a/lib/gfx/present_target.cpp b/lib/gfx/present_target.cpp
+index 672fb8f..0d548c6 100644
+--- a/lib/gfx/present_target.cpp
++++ b/lib/gfx/present_target.cpp
+@@ -50,6 +50,9 @@ struct TargetState {
+ } // namespace present
+ 
+ namespace {
++wgpu::Status get_surface_caps(const wgpu::Surface& surface, const wgpu::Adapter& adapter, wgpu::SurfaceCapabilities* caps) {
++  return surface.GetCapabilities(adapter, caps);
++}
+ 
+ constexpr Module Log{"aurora::gfx::present"};
+ std::mutex g_bindMutex;
+@@ -141,7 +144,7 @@ bool bind_sdl_surface(present::TargetState& target) {
+ 
+   auto surface = webgpu::create_surface(webgpu::g_instance, {.type = AURORA_SURFACE_SDL_MANAGED}, target.label.c_str());
+   wgpu::SurfaceCapabilities caps;
+-  if (!surface || surface.GetCapabilities(webgpu::g_adapter, &caps) != wgpu::Status::Success ||
++  if (!surface || get_surface_caps(surface, webgpu::g_adapter, &caps) != wgpu::Status::Success ||
+       (caps.usages & target.usage) != target.usage ||
+       std::find(caps.formats, caps.formats + caps.formatCount, color_format()) == caps.formats + caps.formatCount) {
+     Log.warn("{}: failed to bind new surface", target.label);
+@@ -166,10 +169,12 @@ PresentTargetId create_present_target(PresentTargetDesc&& desc) {
+   }
+ 
+   wgpu::SurfaceCapabilities caps;
+-  if (desc.surface.GetCapabilities(webgpu::g_adapter, &caps) != wgpu::Status::Success || !caps.formatCount ||
++  if (get_surface_caps(desc.surface, webgpu::g_adapter, &caps) != wgpu::Status::Success || !caps.formatCount ||
+       !caps.presentModeCount || !caps.alphaModeCount || (caps.usages & desc.usage) != desc.usage ||
+       (desc.usage & wgpu::TextureUsage::RenderAttachment) == wgpu::TextureUsage::None) {
+-    Log.warn("create_present_target: surface is incompatible with the active adapter");
++    Log.warn("create_present_target: surface is incompatible with the active adapter (formats {} modes {} alpha {} usages {:x} wanted {:x})",
++             caps.formatCount, caps.presentModeCount, caps.alphaModeCount, static_cast<uint64_t>(caps.usages),
++             static_cast<uint64_t>(desc.usage));
+     return InvalidPresentTarget;
+   }
+ 
+@@ -385,6 +390,10 @@ void submit(const Request& request) {
+   }
+ 
+   auto view = surfaceTexture.texture.CreateView();
++  // During a resize the surface's texture can differ from the configured size, so clip to the
++  // texture actually acquired.
++  const auto texWidth = surfaceTexture.texture.GetWidth();
++  const auto texHeight = surfaceTexture.texture.GetHeight();
+   const auto encoderLabel = target.label + " encoder";
+   const wgpu::CommandEncoderDescriptor encoderDesc{
+       .label = encoderLabel.c_str(),
+@@ -404,10 +413,11 @@ void submit(const Request& request) {
+   auto pass = encoder.BeginRenderPass(&passDesc);
+   const auto& viewport = request.viewport;
+   pass.SetViewport(viewport.left, viewport.top, viewport.width, viewport.height, 0.f, 1.f);
+-  const auto x = scissor_coord(std::floor(viewport.left), width);
+-  const auto y = scissor_coord(std::floor(viewport.top), height);
+-  pass.SetScissorRect(x, y, scissor_coord(std::ceil(viewport.left + viewport.width), width) - x,
+-                      scissor_coord(std::ceil(viewport.top + viewport.height), height) - y);
++  const auto margin = viewport.width * (1.f - std::clamp(request.presentWidth, 0.f, 1.f)) / 2.f;
++  const auto x = scissor_coord(std::floor(viewport.left + margin), texWidth);
++  const auto y = scissor_coord(std::floor(viewport.top), texHeight);
++  pass.SetScissorRect(x, y, scissor_coord(std::ceil(viewport.left + viewport.width - margin), texWidth) - x,
++                      scissor_coord(std::ceil(viewport.top + viewport.height), texHeight) - y);
+ 
+   pass.SetPipeline(webgpu::copy_pipeline(snapshot.format));
+   pass.SetBindGroup(0, request.rmlBindGroup && !request.rmlOverlay ? request.rmlBindGroup
+@@ -433,8 +443,8 @@ void submit(const Request& request) {
+         .timestampWrites = webgpu::gpu_prof::pass_writes("ImGui"),
+     };
+     const auto imguiPass = encoder.BeginRenderPass(&imguiPassDesc);
+-    imguiPass.SetViewport(0.f, 0.f, static_cast<float>(width), static_cast<float>(height), 0.f, 1.f);
+-    imguiPass.SetScissorRect(0, 0, width, height);
++    imguiPass.SetViewport(0.f, 0.f, static_cast<float>(texWidth), static_cast<float>(texHeight), 0.f, 1.f);
++    imguiPass.SetScissorRect(0, 0, texWidth, texHeight);
+     imgui::render(imguiPass, request.imguiDrawData);
+     imguiPass.End();
+   }
+diff --git a/lib/gfx/present_target.hpp b/lib/gfx/present_target.hpp
+index ee960cb..ae64064 100644
+--- a/lib/gfx/present_target.hpp
++++ b/lib/gfx/present_target.hpp
+@@ -31,6 +31,7 @@ struct Request {
+   wgpu::BindGroup rmlBindGroup;
+   bool rmlOverlay = false;
+   bool primary = false;
++  float presentWidth = 1.f;
+   imgui::DrawData imguiDrawData;
+ };
+ 
+diff --git a/lib/gfx/recording.cpp b/lib/gfx/recording.cpp
+index c2e51f5..90cf9d3 100644
+--- a/lib/gfx/recording.cpp
++++ b/lib/gfx/recording.cpp
+@@ -702,6 +702,7 @@ void record_xfb_present(imgui::DrawData drawData, wgpu::BindGroup rmlBindGroup,
+   const bool resample = !rmlBindGroup || rmlOverlay;
+   auto request = record_present(efb.xfb, xfb_present_source(), resample);
+   request.primary = true;
++  request.presentWidth = gx::g_gxState.presentWidth;
+   request.imguiDrawData = std::move(drawData);
+   request.rmlBindGroup = std::move(rmlBindGroup);
+   request.rmlOverlay = rmlOverlay;
+diff --git a/lib/gfx/render_worker.cpp b/lib/gfx/render_worker.cpp
+index 8a56d78..1d0a34b 100644
+--- a/lib/gfx/render_worker.cpp
++++ b/lib/gfx/render_worker.cpp
+@@ -283,7 +283,8 @@ void synchronize() {
+   sync->cv.wait(lock, [&] { return sync->complete; });
+ }
+ 
+-bool is_worker_thread() noexcept { return g_workerThreadId == std::this_thread::get_id(); }
++bool is_worker_thread() noexcept {
++return g_workerThreadId == std::this_thread::get_id(); }
+ 
+ bool is_idle() noexcept { return g_pendingItems.load(std::memory_order_acquire) == 0; }
+ 
+diff --git a/lib/gfx/resources.hpp b/lib/gfx/resources.hpp
+index 3fdc0ee..b362333 100644
+--- a/lib/gfx/resources.hpp
++++ b/lib/gfx/resources.hpp
+@@ -7,7 +7,7 @@ inline constexpr bool UseTextureBuffer = true;
+ inline constexpr uint64_t UniformBufferSize = 25165824; // 24 MiB
+ inline constexpr uint64_t VertexBufferSize = 5242880;   // 5 MiB
+ inline constexpr uint64_t IndexBufferSize = 2097152;    // 2 MiB
+-inline constexpr uint64_t StorageBufferSize = 8388608;  // 8 MiB
++inline constexpr uint64_t StorageBufferSize = 33554432; // 32 MiB
+ inline constexpr uint64_t TextureUploadSize = 25165824; // 24 MiB
+ 
+ namespace detail {
+diff --git a/lib/gfx/texture_replacement.cpp b/lib/gfx/texture_replacement.cpp
+index 03dda46..5af0f94 100644
+--- a/lib/gfx/texture_replacement.cpp
++++ b/lib/gfx/texture_replacement.cpp
+@@ -462,7 +462,7 @@ bool remove_mipmaps(gfx::ConvertedTexture& texture) noexcept {
+     return false;
+   }
+ 
+-  ByteBuffer data{size};
++  ByteBuffer data{static_cast<size_t>(size)};
+   std::memcpy(data.data(), texture.data.data(), size);
+   texture.mips = 1;
+   texture.data = std::move(data);
+@@ -685,7 +685,7 @@ std::optional<gfx::ConvertedTexture> load_encoded_replacement(Source&& src) noex
+     return std::nullopt;
+   }
+ 
+-  ByteBuffer blob{n};
++  ByteBuffer blob{static_cast<size_t>(n)};
+   uint8_t* const dst = blob.data();
+   uint64_t o = 0;
+   const auto append = [&](const ByteBuffer& d) noexcept -> bool {
+diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
+index e846a89..4e8b068 100644
+--- a/lib/gx/command_processor.cpp
++++ b/lib/gx/command_processor.cpp
+@@ -263,7 +263,7 @@ ProcessResult process(const u8* data, u32 size) noexcept {
+       const u32 srcOffset = static_cast<u32>(srcArrayIdx) * array.stride;
+       const u32 srcSize = static_cast<u32>(len) * sizeof(u32);
+       AURORA_ASSERT(array.data != nullptr, "indexed XF load from unmapped array {}", arrayType);
+-      AURORA_ASSERT(srcOffset <= array.size && srcSize <= array.size - srcOffset,
++      AURORA_ASSERT(array.size == 0 || (srcOffset <= array.size && srcSize <= array.size - srcOffset),
+                     "indexed XF load outside array {}: offset={}, size={}, array size={}", arrayType, srcOffset,
+                     srcSize, array.size);
+       auto const* srcData = static_cast<const u8*>(array.data) + srcOffset;
+@@ -391,7 +391,8 @@ static void push_gx_draw(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, gfx::Rang
+     }
+     auto& array = state.arrays[i];
+     if (array.cachedRange.size == 0) {
+-      array.cachedRange = gfx::push_storage(static_cast<const uint8_t*>(array.data), array.size);
++      array.cachedRange = gfx::push_storage(static_cast<const uint8_t*>(array.data),
++                                            array.size != 0 ? array.size : array.sizedFromIndices);
+     }
+     immediates.arrayStart[i - GX_VA_POS] = array.cachedRange.offset;
+   }
+@@ -510,8 +511,71 @@ static constexpr u16 trunc_vtx_count(GXPrimitive prim, u16 vtxCount) noexcept {
+   }
+ }
+ 
++// GXSetArray callers that don't know an array's size pass 0. Size those arrays from the largest index
++// the draw uses, growing them as later draws reach further.
++static void size_unsized_arrays(GXVtxFmt fmt, const u8* data, u16 vtxCount, u32 vtxSize) noexcept {
++  auto& state = g_gxState;
++  const auto& vtxFmt = state.vtxFmts[fmt];
++  u32 maxIdx[GX_VA_TEX7 + 1] = {};
++  bool any = false;
++  u32 offsets[GX_VA_TEX7 + 1] = {};
++  u32 offset = 0;
++  for (int i = GX_VA_PNMTXIDX; i <= GX_VA_TEX7; ++i) {
++    const auto& attrFmt = vtxFmt.attrs[i];
++    offsets[i] = offset;
++    switch (state.vtxDesc[i]) {
++    case GX_NONE:
++      break;
++    case GX_DIRECT:
++      offset += comp_type_size(static_cast<GXAttr>(i), attrFmt.type) * comp_cnt_count(static_cast<GXAttr>(i), attrFmt.cnt);
++      break;
++    case GX_INDEX8:
++      offset += i == GX_VA_NRM && attrFmt.cnt == GX_NRM_NBT3 ? 3 : 1;
++      any |= i >= GX_VA_POS && state.arrays[i].size == 0 && state.arrays[i].data != nullptr;
++      break;
++    case GX_INDEX16:
++      offset += i == GX_VA_NRM && attrFmt.cnt == GX_NRM_NBT3 ? 6 : 2;
++      any |= i >= GX_VA_POS && state.arrays[i].size == 0 && state.arrays[i].data != nullptr;
++      break;
++    }
++  }
++  if (!any) {
++    return;
++  }
++  for (int i = GX_VA_POS; i <= GX_VA_TEX7; ++i) {
++    const auto desc = state.vtxDesc[i];
++    auto& array = state.arrays[i];
++    if ((desc != GX_INDEX8 && desc != GX_INDEX16) || array.data == nullptr || array.size != 0) {
++      continue;
++    }
++    const auto& attrFmt = vtxFmt.attrs[i];
++    const u32 count = i == GX_VA_NRM && attrFmt.cnt == GX_NRM_NBT3 ? 3 : 1;
++    u32 maxIndex = 0;
++    for (u32 v = 0; v < vtxCount; ++v) {
++      const u8* p = data + v * vtxSize + offsets[i];
++      for (u32 c = 0; c < count; ++c) {
++        const u32 idx = desc == GX_INDEX8 ? p[c] : (static_cast<u32>(p[c * 2]) << 8 | p[c * 2 + 1]);
++        maxIndex = std::max(maxIndex, idx);
++      }
++    }
++    const u32 elemSize = comp_type_size(static_cast<GXAttr>(i), attrFmt.type) *
++                         comp_cnt_count(static_cast<GXAttr>(i), attrFmt.cnt);
++    const u32 stride = array.stride != 0 ? array.stride : elemSize;
++    const u32 needed = (maxIndex + 1) * std::max<u32>(stride, elemSize);
++    if (needed > array.sizedFromIndices) {
++      array.sizedFromIndices = needed;
++      array.cachedRange = {};
++      state.dirty |= DirtyImmediates;
++    }
++  }
++  (void)maxIdx;
++}
++
++extern "C" uint32_t g_auroraDrawPrims;
++uint32_t g_auroraDrawPrims;
+ static void draw_prim(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, ByteReader& reader) noexcept {
+   ZoneScoped;
++  ++g_auroraDrawPrims;
+   u32 vtxSize;
+   if (g_gxState.lastVtxFmt == fmt)
+     LIKELY { vtxSize = g_gxState.lastVtxSize; }
+@@ -522,6 +586,7 @@ static void draw_prim(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, ByteReader&
+   if (totalVtxBytes > reader.remaining())
+     UNLIKELY { handle_draw_overrun(totalVtxBytes, reader); }
+   const auto vertexData = reader.take(totalVtxBytes);
++  size_unsized_arrays(fmt, vertexData.data(), vtxCount, vtxSize);
+ 
+   vtxCount = trunc_vtx_count(prim, vtxCount);
+   if (vtxCount == 0)
+@@ -604,6 +669,8 @@ void handle_aurora(ByteReader& reader) noexcept {
+     const s32 width = reader.read<s32>();
+     const s32 height = reader.read<s32>();
+     set_render_scissor({left, top, width, height});
++  } else if (subCmd == GX_AURORA_SET_PRESENT_WIDTH) {
++    g_gxState.presentWidth = reader.read<f32>();
+   } else if (subCmd == GX_AURORA_LOAD_PROJECTION_FULL) {
+     auto& proj = g_gxState.proj;
+     for (int r = 0; r < 4; ++r) {
+@@ -631,6 +698,7 @@ void handle_aurora(ByteReader& reader) noexcept {
+       }
+       array.data = newData;
+       array.size = arraySize;
++      array.sizedFromIndices = 0;
+       array.le = le;
+       array.cachedRange = {};
+       g_gxState.dirty |= DirtyImmediates;
+@@ -795,6 +863,7 @@ void handle_aurora(ByteReader& reader) noexcept {
+     }
+     const u32 totalVtxBytes = vtxCount * vtxSize;
+     const auto vertexData = reader.take(totalVtxBytes);
++    size_unsized_arrays(fmt, vertexData.data(), vtxCount, vtxSize);
+     const gfx::Range vertRange = gfx::push_verts(vertexData.data(), vertexData.size(), 4);
+     if (indexCount != 0) {
+       push_gx_draw(prim, fmt, vtxCount, vertRange, idxRange, indexCount);
+@@ -815,7 +884,11 @@ void handle_aurora(ByteReader& reader) noexcept {
+         .width = static_cast<int32_t>(reader.read<u32>()),
+         .height = static_cast<int32_t>(reader.read<u32>()),
+     };
+-    const GXColor color{reader.read<u8>(), reader.read<u8>(), reader.read<u8>(), reader.read<u8>()};
++    GXColor color;
++    color.r = reader.read<u8>();
++    color.g = reader.read<u8>();
++    color.b = reader.read<u8>();
++    color.a = reader.read<u8>();
+     const auto z = reader.read<u32>();
+     clear_efb(rect, (flags & 0x08) != 0, (flags & 0x01) != 0, (flags & 0x02) != 0, (flags & 0x04) != 0, color, z);
+   }
+diff --git a/lib/gx/gx.hpp b/lib/gx/gx.hpp
+index 257f127..b9794bb 100644
+--- a/lib/gx/gx.hpp
++++ b/lib/gx/gx.hpp
+@@ -298,6 +298,7 @@ struct AttrArray {
+   u32 size;
+   u8 stride;
+   bool le = true;
++  u32 sizedFromIndices = 0; // the size draws need, when size is 0 (unknown)
+   gfx::Range cachedRange;
+ };
+ inline bool operator==(const AttrArray& lhs, const AttrArray& rhs) {
+@@ -398,6 +399,7 @@ struct GXState {
+ 
+   // View state
+   AuroraViewportPolicy viewportPolicy = AURORA_VIEWPORT_FIT;
++  float presentWidth = 1.f;
+   gfx::Viewport logicalViewport{0.f, 0.f, 640.f, 480.f, 0.f, 1.f};
+   gfx::Viewport renderViewport{0.f, 0.f, 640.f, 480.f, 0.f, 1.f};
+   gfx::ClipRect logicalScissor{0, 0, 640, 480};
+diff --git a/lib/gx/shader.cpp b/lib/gx/shader.cpp
+index 2d10095..0bb9f3f 100644
+--- a/lib/gx/shader.cpp
++++ b/lib/gx/shader.cpp
+@@ -568,6 +568,10 @@ std::string vtx_attr(const ShaderConfig& config, GXAttr attr) {
+     if (attr == GX_VA_CLR0 || attr == GX_VA_CLR1) {
+       return "vec4f(0.0, 0.0, 0.0, 0.0)"s;
+     }
++    if (attr >= GX_VA_TEX0 && attr <= GX_VA_TEX7) {
++      // A texgen reading coordinates the vertex doesn't carry; hardware reads zeros.
++      return "vec2f(0.0, 0.0)"s;
++    }
+     UNLIKELY FATAL("unmapped vtx attr {}", underlying(attr));
+   }
+   if (attr == GX_VA_POS) {
+diff --git a/lib/webgpu/gpu.cpp b/lib/webgpu/gpu.cpp
+index 97f886f..c183d9d 100644
+--- a/lib/webgpu/gpu.cpp
++++ b/lib/webgpu/gpu.cpp
+@@ -85,6 +85,7 @@ void wgpu_log(wgpu::LoggingType type, wgpu::StringView message) {
+   Log.report(wgpu_log_level(type), "WebGPU message: {}", message);
+ }
+ 
++
+ constexpr std::string_view resampleShaderSource = R"(
+ struct Uniforms {
+     sampler_mode: u32,

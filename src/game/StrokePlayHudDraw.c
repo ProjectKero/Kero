@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 
+#include "game/ByteSwap.h"
 #include "game/StrokePlayHudDraw.h"
 #include "game/WidgetRecords.h"
 #include "game/WidgetRecord.h"
@@ -227,7 +228,7 @@ void DrawStrokePlayOverlayPanel(f32 alpha) {
  * that it always draws at depth 1.0 instead of `cursor->z`.
  */
 static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v) {
-    u8 *colorBytes = (u8 *) &cursor->color;
+    u8 *colorBytes = KERO_COLOR_BYTES(cursor->color);
     s16 duU = (cursor->advance * atlas->atlasCellWidth);
     f32 z = 1.0f;
 

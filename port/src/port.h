@@ -1,0 +1,77 @@
+/* Shared declarations for the port's SDK layer (port/src). */
+#ifndef KERO_PORT_INTERNAL_H
+#define KERO_PORT_INTERNAL_H
+
+#include <dolphin/types.h>
+
+/* port_os.c: the fiber scheduler. */
+void PortInitThreads(void);
+BOOL PortOnMainThread(void);
+void PortBlockOn(const void *obj);
+void PortWakeAll(const void *obj);
+void PortYield(void);
+/* A busy-poll in a background thread: waits for the next frame. */
+void PortPollPoint(void);
+void PortWakePollers(void);
+
+/* port_input.c: steps the keyboard's stick axes; called every frame. */
+void PortUpdateKeySticks(void);
+
+/* port_vi.c: lets one frame go by. */
+void PortIdleTick(void);
+
+/* port_dvd.c: completes DVD reads queued as asynchronous. */
+void PortRunPendingCallbacks(void);
+
+void PortLog(const char *fmt, ...);
+void PortInitOptions(void);
+void PortAiRetrace(void);
+
+/* port_widescreen.c: picks this frame's shape. */
+void PortUpdateWidescreen(void);
+
+/* port_dsp.c: runs a DSP interrupt raised while interrupts were off. */
+void PortDspInterrupt(void);
+
+/* port_ai.c: disc audio streaming, fed by port_dvd.c. */
+typedef s32 (*PortStreamReader)(void *file, void *addr, s32 length, s32 offset);
+void PortAiStartStream(PortStreamReader read, void *file, u32 offset, u32 length);
+void PortAiStopStreamAtEnd(void);
+void PortAiCancelStream(void);
+
+/* The platform underneath (port/src/native/platform_native.c). */
+
+/* A clock in milliseconds. */
+double PortNowMs(void);
+/* Waits until PortNowMs() reaches `dueMs` or a little before. */
+void PortSleepUntil(double dueMs);
+/* Writes one line to the console. */
+void PortLogLine(const char *line);
+/* A number option (the environment variable KERO_NAME=value), or
+ * `fallback`. A bare option means 1. */
+double PortQueryNumber(const char *name, double fallback);
+/* The buttons the autopress option names (A, B, X, Y, START), as PAD bits. */
+s32 PortAutopressButtons(void);
+/* The length of the disc file at `path`, with its offset in the image stored
+ * at `offset`, or -1 if the disc has no such file. */
+s32 PortDiscFind(const char *path, u32 *offset);
+/* Reads `length` bytes at `offset` in the disc image into `addr`. Returns the
+ * count read, or -1. */
+s32 PortDiscRead(void *addr, s32 length, u32 offset);
+/* Handles the command line before anything starts. Returns an exit code
+ * to stop with, or -1 to go on. */
+s32 PortPlatformArgs(int argc, char **argv);
+/* Plays `count` (right, left) frames at `rate` on stream 0 (DMA) or 1 (DTK). */
+void PortAudioSubmit(s32 stream, const s16 *frames, s32 count, s32 rate);
+
+/* Fibers: each OSThread runs on one (port_os.c). */
+typedef struct PortFiber PortFiber;
+typedef void (*PortFiberEntry)(void *arg);
+/* The fiber for the context that is running now. */
+PortFiber *PortFiberFromCurrent(void);
+PortFiber *PortFiberCreate(PortFiberEntry entry, void *arg);
+/* Starts `fiber` over at its entry; a finished thread's slot is reused. */
+void PortFiberReset(PortFiber *fiber, PortFiberEntry entry, void *arg);
+void PortFiberSwap(PortFiber *from, PortFiber *to);
+
+#endif

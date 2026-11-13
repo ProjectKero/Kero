@@ -4,6 +4,7 @@
 #include <string.h>
 #include <dolphin/os.h>
 
+#include "game/ByteSwap.h"
 #include "game/ActorSnapshot.h"
 #include "game/AttractMode.h"
 #include "game/MathConstants.h"
@@ -33,6 +34,7 @@
 #include "game/PickNextUnfinishedPlayer.h"
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
+#include "game/PortHooks.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/Mtx44.h"
 #include "game/ProjectileSweep.h"
@@ -130,8 +132,8 @@ __declspec(section ".data") u8 g_attractZoneEntries[4][3] = {
 
 /* Each player's ring colour, RGBA. */
 GXColor g_attractSlotColors[8] = {
-    { 0xFF, 0xFF, 0xFF, 0xFF }, { 0x00, 0x00, 0xFF, 0xFF }, { 0xFF, 0x00, 0x00, 0xFF }, { 0x00, 0xFF, 0x00, 0xFF },
-    { 0xFA, 0x66, 0x40, 0xFF }, { 0x80, 0xE6, 0xF5, 0xFF }, { 0xF0, 0xF0, 0x80, 0xFF }, { 0xE8, 0x80, 0xF0, 0xFF },
+    KERO_GXCOLOR(0xFF, 0xFF, 0xFF, 0xFF), KERO_GXCOLOR(0x00, 0x00, 0xFF, 0xFF), KERO_GXCOLOR(0xFF, 0x00, 0x00, 0xFF), KERO_GXCOLOR(0x00, 0xFF, 0x00, 0xFF),
+    KERO_GXCOLOR(0xFA, 0x66, 0x40, 0xFF), KERO_GXCOLOR(0x80, 0xE6, 0xF5, 0xFF), KERO_GXCOLOR(0xF0, 0xF0, 0x80, 0xFF), KERO_GXCOLOR(0xE8, 0x80, 0xF0, 0xFF),
 };
 
 /* The attract-mode course sequence: the step AdvanceAttractModeCourse is on
@@ -231,6 +233,7 @@ void ShuffleAttractModeCourses(void) {
             g_attractCourseOrder[i] = (worldOffset + slot);
         }
     }
+    PortPickAttractCourses(g_attractCourseOrder);
 }
 
 /* No player has a rank yet. */

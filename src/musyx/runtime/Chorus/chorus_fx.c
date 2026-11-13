@@ -291,8 +291,70 @@ lbl_803B6E10:
 }
 /* clang-format on */
 #else
+static s32 FloatToSample(f32 value) {
+  if (value >= 2147483647.f) {
+    return 0x7FFFFFFF;
+  }
+  if (value <= -2147483648.f) {
+    return (s32)0x80000000;
+  }
+  return (s32)value;
+}
+
+/* The resampling filter's four taps for a source position's fraction:
+ * the table has 128 phases, picked by these bits of the fraction. */
+static const f32* SrcTaps(u32 posLo) {
+  u32 rotated = (posLo << 7) | (posLo >> 25);
+
+  return &rsmpTab12khz[(rotated & 0x7F0) / sizeof(f32)];
+}
+
+static f32 SrcFilter(const f32* taps, f32 s0, f32 s1, f32 s2, f32 s3) {
+  return s0 * taps[0] + s1 * taps[1] + s2 * taps[2] + s3 * taps[3];
+}
+
+static void SrcFinish(_SND_CHORUS_SRCINFO* src, u32 posLo, u32 posHi, f32 s0, f32 s1,
+                      f32 s2) {
+  src->old[0] = FloatToSample(s0);
+  src->old[1] = FloatToSample(s1);
+  src->old[2] = FloatToSample(s2);
+  src->posLo = posLo;
+  src->posHi = posHi;
+}
+
+/* Resamples 160 samples into dest, reading the source at a pitch below 1
+ * (pitchLo the step's fraction): the source position advances by one
+ * sample only when the fraction carries over. */
 static void do_src1(_SND_CHORUS_SRCINFO* src) {
-  // TODO: Reimplement in C
+  u32 posLo = src->posLo;
+  u32 posHi = src->posHi;
+  f32 s0 = (f32)src->old[0];
+  f32 s1 = (f32)src->old[1];
+  f32 s2 = (f32)src->old[2];
+  f32 s3 = (f32)src->smpBase[posHi];
+  s32* dest = src->dest;
+  u32 i;
+
+  for (i = 0; i < 160; ++i) {
+    const f32* taps = SrcTaps(posLo);
+    u32 next = posLo + src->pitchLo;
+    f32 out = SrcFilter(taps, s0, s1, s2, s3);
+
+    if (next < posLo) {
+      if (++posHi == src->trigger) {
+        posHi = src->target;
+      }
+      s0 = s1;
+      s1 = s2;
+      s2 = s3;
+      if (i != 159) {
+        s3 = (f32)src->smpBase[posHi];
+      }
+    }
+    posLo = next;
+    *dest++ = FloatToSample(out);
+  }
+  SrcFinish(src, posLo, posHi, s0, s1, s2);
 }
 #endif
 
@@ -530,8 +592,49 @@ lbl_803B6FF4:
 #undef smpBasePtr
 }
 #else
+/* As do_src1, for a pitch between 1 and 2: the source advances by one
+ * sample each output sample, and by two when the fraction carries over. */
 static void do_src2(register _SND_CHORUS_SRCINFO* src) {
-  // TODO: Reimplement in C
+  u32 posLo = src->posLo;
+  u32 posHi = src->posHi;
+  f32 s0 = (f32)src->old[0];
+  f32 s1 = (f32)src->old[1];
+  f32 s2 = (f32)src->old[2];
+  f32 s3 = (f32)src->smpBase[posHi];
+  s32* dest = src->dest;
+  u32 i;
+
+  for (i = 0; i < 160; ++i) {
+    const f32* taps = SrcTaps(posLo);
+    u32 next = posLo + src->pitchLo;
+    f32 out = SrcFilter(taps, s0, s1, s2, s3);
+
+    ++posHi;
+    if (next < posLo) {
+      f32 skipped;
+
+      if (posHi == src->trigger) {
+        posHi = src->target;
+      }
+      skipped = (f32)src->smpBase[posHi++];
+      s0 = s2;
+      s1 = s3;
+      s2 = skipped;
+    } else {
+      s0 = s1;
+      s1 = s2;
+      s2 = s3;
+    }
+    if (posHi == src->trigger) {
+      posHi = src->target;
+    }
+    if (i != 159) {
+      s3 = (f32)src->smpBase[posHi];
+    }
+    posLo = next;
+    *dest++ = FloatToSample(out);
+  }
+  SrcFinish(src, posLo, posHi, s0, s1, s2);
 }
 #endif
 

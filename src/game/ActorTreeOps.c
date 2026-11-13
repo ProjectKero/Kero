@@ -2,6 +2,7 @@
 #include <float.h>
 #include <dolphin/mtx.h>
 #include <stddef.h>
+#include "game/ByteSwap.h"
 #include "game/Actor.h"
 #include "game/AnimationNodeState.h"
 #include "game/ActorTreeOps.h"
@@ -185,6 +186,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
         s32 size;
         MsfFile *blob = LoadDvdAssetEntry(msfPath, &size);
 
+        KERO_BYTESWAP(MsfFile, blob);
         if (blob != NULL) {
             s32 modelOffset = blob->modelOffset;
             s32 skeletonOffset = blob->skeletonOffset;

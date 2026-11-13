@@ -383,8 +383,85 @@ lbl_803B599C:
 }
 #else
 /* clang-format on */
+static s32 FloatToSample(f32 value) {
+  if (value >= 2147483647.f) {
+    return 0x7FFFFFFF;
+  }
+  if (value <= -2147483648.f) {
+    return (s32)0x80000000;
+  }
+  return (s32)value;
+}
+
+/* Reads a delay line's output and advances both of its points. */
+static f32 DLtick(_SND_REVSTD_DELAYLINE* dl, f32 input) {
+  f32 output;
+
+  dl->inputs[dl->inPoint / sizeof(f32)] = input;
+  dl->inPoint += sizeof(f32);
+  output = dl->inputs[dl->outPoint / sizeof(f32)];
+  dl->outPoint += sizeof(f32);
+  if (dl->inPoint == dl->length) {
+    dl->inPoint = 0;
+  }
+  if (dl->outPoint == dl->length) {
+    dl->outPoint = 0;
+  }
+  return output;
+}
+
+/* Runs the left, right and surround buffers (160 samples each, one after
+ * another from sptr) through the reverb: a pre-delay, two parallel combs,
+ * then two all-passes with a damping low-pass between them. The result
+ * replaces the input, mixed with the dry signal by the reverb's level. */
 static void HandleReverb(s32* sptr, struct _SND_REVSTD_WORK* rv) {
-  // TODO: Reimplement this in C
+  f32 coef = rv->allPassCoeff;
+  f32 wet = rv->level * 0.6f;
+  f32 dry = 0.6f - wet;
+  s32 k;
+  s32 i;
+
+  for (k = 0; k < 3; ++k) {
+    _SND_REVSTD_DELAYLINE* c0 = &rv->C[k * 2];
+    _SND_REVSTD_DELAYLINE* c1 = &rv->C[k * 2 + 1];
+    _SND_REVSTD_DELAYLINE* ap0 = &rv->AP[k * 2];
+    _SND_REVSTD_DELAYLINE* ap1 = &rv->AP[k * 2 + 1];
+    f32* preDelayEnd = rv->preDelayLine[k] + rv->preDelayTime - 1;
+    f32* preDelay = rv->preDelayPtr[k];
+    f32 lowPass = rv->lpLastout[k];
+
+    for (i = 0; i < 160; ++i, ++sptr) {
+      f32 input = (f32)*sptr;
+      f32 delayed = input;
+      f32 combs;
+      f32 stage;
+      f32 out;
+
+      if (rv->preDelayTime != 0) {
+        delayed = *preDelay;
+        *preDelay++ = input;
+        if (preDelay == preDelayEnd) {
+          preDelay = rv->preDelayLine[k];
+        }
+      }
+      c0->lastOutput = DLtick(c0, rv->combCoef[k * 2] * c0->lastOutput + delayed);
+      c1->lastOutput = DLtick(c1, rv->combCoef[k * 2 + 1] * c1->lastOutput + delayed);
+      combs = c0->lastOutput + c1->lastOutput;
+
+      stage = coef * ap0->lastOutput + combs;
+      out = ap0->lastOutput - coef * stage;
+      ap0->lastOutput = DLtick(ap0, stage);
+
+      lowPass = rv->damping * lowPass + out * 0.3f;
+      stage = coef * ap1->lastOutput + lowPass;
+      out = ap1->lastOutput - coef * stage;
+      ap1->lastOutput = DLtick(ap1, stage);
+
+      *sptr = FloatToSample(wet * out + dry * input);
+    }
+    rv->lpLastout[k] = lowPass;
+    rv->preDelayPtr[k] = preDelay;
+  }
 }
 #endif
 

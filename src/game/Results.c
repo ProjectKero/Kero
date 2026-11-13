@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include "doom/z_zone.h"
+#include "game/ByteSwap.h"
 #include "game/GameHeap.h"
 #include "game/ModelActorMode.h"
 #include "game/Actor.h"
@@ -61,6 +62,7 @@
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
 #include <dolphin/pad.h>
+#include "game/PortHooks.h"
 
 /* The results screen's substate handlers, called through g_resultsPhaseHandlers
  * with the screen's context, the port-0 pad and the frame time. Each returns
@@ -86,6 +88,7 @@ static inline void *InflateArchiveSection(u8 *archive, s32 index, s32 *sizeOut) 
             *sizeOut = size;
         }
     }
+    PortSwapDemoArchiveSection(index, data);
     return data;
 }
 
@@ -402,6 +405,7 @@ void InitResultsState(void) {
         s32 entrySize;
         TextureCatalog *entry = LoadDvdAssetEntry(&g_awardTexCatPath, &entrySize);
 
+        KERO_BYTESWAP(TextureCatalog, entry);
         if (entry != NULL) {
             LoadTextureCacheImage(&g_resultsScreenContext->texCache[0], TextureCatalogImage(entry, 0),
                                    TextureCatalogImageSize(entry, 0), 0x530);
@@ -1877,6 +1881,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
         }
         CloseStreamBufferSlot(slot);
         if (archive != NULL) {
+            KERO_BYTESWAP(DemoArchive, archive);
             if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
                 Actor *actor;
                 ModelExtraData *extra;
