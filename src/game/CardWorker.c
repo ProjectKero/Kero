@@ -14,7 +14,7 @@
 
 /* Queues the job unless the worker is busy: 0 when queued, else the
  * busy worker's last result. */
-static inline s32 QueueCardWorkerJob(s32 channel, s32 opcode, uintptr_t arg1, uintptr_t arg2) {
+static inline s32 QueueCardWorkerJob(s32 channel, s32 opcode, uintptr_t arg1, void *arg2) {
     s32 result;
 
     OSLockMutex(&g_cardWorkerState.mutex);
@@ -501,7 +501,7 @@ s32 GetCardWorkerResult(void) {
  * CARD_WORKAREA_SIZE-class buffer embedded in the save-screen state.
  */
 s32 SubmitCardMountJob(s32 channel, void *workArea) {
-    return QueueCardWorkerJob(channel, 1, 0, (uintptr_t) workArea);
+    return QueueCardWorkerJob(channel, 1, 0, workArea);
 }
 
 /**
@@ -512,7 +512,7 @@ s32 SubmitCardMountJob(s32 channel, void *workArea) {
  * game/CardWorker.c's own opcode-2 case).
  */
 s32 SubmitCardUnmountJob(s32 channel) {
-    return QueueCardWorkerJob(channel, 2, 0, 0);
+    return QueueCardWorkerJob(channel, 2, 0, NULL);
 }
 
 /**
@@ -535,7 +535,7 @@ s32 SubmitCardScanRecordsJob(s32 channel, CardFileRecord *data) {
         g_cardWorkerState.channel = channel;
         g_cardWorkerState.opcode = 4;
         g_cardWorkerState.arg1 = zero;
-        g_cardWorkerState.arg2 = (uintptr_t) data;
+        g_cardWorkerState.arg2 = data;
         g_cardWorkerState.result = -1;
         OSSignalCond(&g_cardWorkerState.cond);
     }
@@ -552,7 +552,7 @@ s32 SubmitCardScanRecordsJob(s32 channel, CardFileRecord *data) {
  * (see game/CardWorker.c's own opcode-3 case).
  */
 s32 SubmitCardFormatJob(s32 channel) {
-    return QueueCardWorkerJob(channel, 3, 0, 0);
+    return QueueCardWorkerJob(channel, 3, 0, NULL);
 }
 
 /**
@@ -566,7 +566,7 @@ s32 SubmitCardFormatJob(s32 channel) {
  * own opcode-5 case).
  */
 s32 SubmitCardDeleteJob(s32 channel, s32 fileNo) {
-    return QueueCardWorkerJob(channel, 5, fileNo, 0);
+    return QueueCardWorkerJob(channel, 5, fileNo, NULL);
 }
 
 /**
@@ -579,7 +579,7 @@ s32 SubmitCardDeleteJob(s32 channel, s32 fileNo) {
  * counterpart of SubmitCardReadByNameJob above.
  */
 s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
-    return QueueCardWorkerJob(channel, 6, fileNo, (uintptr_t) buffer);
+    return QueueCardWorkerJob(channel, 6, fileNo, buffer);
 }
 
 /**
@@ -591,7 +591,7 @@ s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
  * (see game/CardWorker.c's own opcode-7 case).
  */
 s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *buffer) {
-    return QueueCardWorkerJob(channel, 7, (uintptr_t) fileStat, (uintptr_t) buffer);
+    return QueueCardWorkerJob(channel, 7, (uintptr_t) fileStat, buffer);
 }
 
 /**
@@ -607,7 +607,7 @@ s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *buffe
  * write-by-name counterpart of that read.
  */
 s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *data) {
-    return QueueCardWorkerJob(channel, 8, (uintptr_t) fileStat, (uintptr_t) data);
+    return QueueCardWorkerJob(channel, 8, (uintptr_t) fileStat, data);
 }
 
 /**
@@ -622,7 +622,7 @@ s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *data
  */
 void *CardWorkerThreadMain(void *arg) {
     uintptr_t arg1;
-    uintptr_t arg2;
+    void *arg2;
     int channel;
     s32 opcode;
     s32 result;
@@ -644,7 +644,7 @@ void *CardWorkerThreadMain(void *arg) {
             case 0:
                 break;
             case 1:
-                result = MountCard(channel, (void *) arg2);
+                result = MountCard(channel, arg2);
                 break;
             case 2:
                 result = UnmountCard(channel);
@@ -653,19 +653,19 @@ void *CardWorkerThreadMain(void *arg) {
                 result = FormatCard(channel);
                 break;
             case 4:
-                result = ScanCardFileRecords(channel, (CardFileRecord *) arg2);
+                result = ScanCardFileRecords(channel, arg2);
                 break;
             case 5:
                 result = DeleteCardFile(channel, arg1);
                 break;
             case 6:
-                result = ReadCardFileById(channel, arg1, (void *) arg2);
+                result = ReadCardFileById(channel, arg1, arg2);
                 break;
             case 7:
-                result = ReadCardFileByName(channel, (CARDStat *) arg1, (void *) arg2);
+                result = ReadCardFileByName(channel, (CARDStat *) arg1, arg2);
                 break;
             case 8:
-                result = WriteCardFileByName(channel, (CARDStat *) arg1, (void *) arg2);
+                result = WriteCardFileByName(channel, (CARDStat *) arg1, arg2);
                 break;
             case 9:
                 result = 0;
@@ -715,7 +715,7 @@ s32 StartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority) {
  * 0.
  */
 s32 StopCardWorkerThread(s32 channel) {
-    return QueueCardWorkerJob(channel, 9, 0, 0);
+    return QueueCardWorkerJob(channel, 9, 0, NULL);
 }
 
 /**

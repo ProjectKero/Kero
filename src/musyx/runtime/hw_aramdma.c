@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
 #include "musyx/musyx.h"

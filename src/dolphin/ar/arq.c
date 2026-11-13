@@ -65,15 +65,15 @@ void __ARQServiceQueueLo(void) {
     }
 }
 
-void __ARQCallbackHack(uintptr_t unused) {}
+void __ARQCallbackHack(u32 unused) {}
 
 void __ARQInterruptServiceRoutine() {
     if (__ARQCallbackHi) {
-        __ARQCallbackHi((uintptr_t)__ARQRequestPendingHi);
+        __ARQCallbackHi((u32)__ARQRequestPendingHi);
         __ARQRequestPendingHi = NULL;
         __ARQCallbackHi = NULL;        
     } else if (__ARQCallbackLo) {
-        __ARQCallbackLo((uintptr_t)__ARQRequestPendingLo);
+        __ARQCallbackLo((u32)__ARQRequestPendingLo);
         __ARQRequestPendingLo = NULL;
         __ARQCallbackLo = NULL;        
     }
@@ -119,7 +119,7 @@ void ARQReset(void) {
     __ARQ_init_flag = FALSE;
 }
 
-void ARQPostRequest(ARQRequest* request, u32 owner, u32 type, u32 priority, uintptr_t source, uintptr_t dest, u32 length, ARQCallback callback) {
+void ARQPostRequest(ARQRequest* request, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, ARQCallback callback) {
     BOOL level;
 
     ASSERTLINE(437, request);

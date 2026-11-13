@@ -190,8 +190,7 @@ s32 ShrinkIndexedElementArray(IndexedElementArray *array) {
  */
 s32 GetIndexedElementIndex(IndexedElementArray *array, CourseMeshNode *element) {
     u32 stride = array->stride;
-    uintptr_t base = (uintptr_t) array->data;
-    s32 index = ((uintptr_t) element - base) / stride;
+    s32 index = ((u8 *) element - (u8 *) array->data) / stride;
 
     if (index < 0 || index >= array->count) {
         return -1;
