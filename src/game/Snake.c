@@ -183,7 +183,7 @@ void StartSnakePopUp(Scene *scene, Actor *actor, SnakeState *state) {
     target->rot[2].x = dx;
     target->rot[2].y = 0.0f;
     target->rot[2].z = dz;
-    StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) actor, SNAKE_EVENT_POP_UP);
+    StartKeroFiberAt(g_scene->vm, state->eventIndex, KERO_VALUE_FROM_PTR(actor), SNAKE_EVENT_POP_UP);
 }
 
 /* Turns `turned` flat to face away from the camera of `scene`'s view. */
@@ -323,7 +323,7 @@ static inline void ReleaseSnakeCaptive(Actor **rec, SnakeState *st, Actor *playe
         st->sfxEmitter = NULL;
         st->escaped = 0U;
         st->state = SNAKE_PHASE_GRAB;
-        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_BITTEN);
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, KERO_VALUE_FROM_PTR(actor), SNAKE_EVENT_BITTEN);
     }
 }
 
@@ -397,7 +397,7 @@ static inline void TickSnakeEmergeAnim(Scene *scene, Actor *actor, SnakeState *s
         SwitchAnimChannel(rec, SNAKE_ANIM_WALK);
         obj->flags &= ~MODEL_ANIM_HOLD;
         st->state = SNAKE_PHASE_CHASE;
-        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_CHASE);
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, KERO_VALUE_FROM_PTR(actor), SNAKE_EVENT_CHASE);
     }
 }
 
@@ -416,7 +416,7 @@ static inline void TickSnakeRetreatAnim(Scene *scene, Actor *actor, SnakeState *
     if (((ModelExtraData *) rec->extraData)->flags & MODEL_ANIM_DONE) {
         SwitchAnimChannel(rec, SNAKE_ANIM_IN);
         st->state = SNAKE_PHASE_RETREAT_WAIT;
-        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_RETREAT);
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, KERO_VALUE_FROM_PTR(actor), SNAKE_EVENT_RETREAT);
     }
 }
 
@@ -487,7 +487,7 @@ static inline void TickSnakeAmbushWait(Scene *scene, Actor *actor, SnakeState *s
             rec->pos.y = st->home.y;
             rec->pos.z = st->home.z;
             FindNearestNodeAndStoreResult(g_scene->courseMesh, &rec->pos, &rec->pos.y);
-            StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_POP_UP);
+            StartKeroFiberAt(g_scene->vm, st->eventIndex, KERO_VALUE_FROM_PTR(actor), SNAKE_EVENT_POP_UP);
         }
     }
 }
@@ -525,7 +525,7 @@ static inline void TickSnakeChase(Scene *scene, Actor *actor, SnakeState *st) {
         flags = rec->extraData;
         *flags |= MODEL_ANIM_HOLD;
         st->state = SNAKE_PHASE_BITE;
-        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_BITE);
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, KERO_VALUE_FROM_PTR(actor), SNAKE_EVENT_BITE);
     }
 }
 
@@ -626,7 +626,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                 st->counter = 0U;
                 SwitchAnimChannel(rec, SNAKE_ANIM_HOLD_LOOP);
                 st->state = SNAKE_PHASE_HOLD;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_HOLD);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, KERO_VALUE_FROM_PTR(actor), SNAKE_EVENT_HOLD);
             }
             break;
         }
@@ -660,7 +660,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                     }
                     SwitchAnimChannel(rec, SNAKE_ANIM_THROW);
                     st->state = SNAKE_PHASE_LAUNCH;
-                    StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, SNAKE_EVENT_LAUNCH);
+                    StartKeroFiberAt(g_scene->vm, st->eventIndex, KERO_VALUE_FROM_PTR(actor), SNAKE_EVENT_LAUNCH);
                 } else {
                     SwitchAnimChannel(rec, SNAKE_ANIM_HOLD_LOOP);
                 }
@@ -966,9 +966,9 @@ void DrawQuadBatchNode(Actor *node, void *item) {
  * @note Address: 0x8004A698
  * @note Size: 0xC
  *
- * Returns the snake's target actor, as a script value. Called only from
- * the script native OpGetSnakeTarget.
+ * Returns the snake's target actor. Called only from the script native
+ * OpGetSnakeTarget.
  */
-s32 GetSnakeTarget(Actor *actor) {
-    return (s32) ((SnakeExtraData *) actor->extraData)->state.target;
+Actor *GetSnakeTarget(Actor *actor) {
+    return ((SnakeExtraData *) actor->extraData)->state.target;
 }

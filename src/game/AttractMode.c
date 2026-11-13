@@ -2107,12 +2107,12 @@ s32 UpdateAttractModeFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
     case 1:
         level->phaseTime += dt;
         if (level->phaseTime > 2.0f) {
-            void **table = level->introCurveTable;
+            s32 *table = level->introCurveTable;
 
             if (table != NULL) {
-                void *entry = table[g_attractZoneEntries[level->startZone][level->aimZone]];
+                s32 entry = table[g_attractZoneEntries[level->startZone][level->aimZone]];
 
-                level->introCurve = GetKeroResource(g_scene->vm, (s32) entry);
+                level->introCurve = GetKeroResource(g_scene->vm, entry);
                 level->phaseStep = 2;
             } else {
                 level->phaseStep = 3;

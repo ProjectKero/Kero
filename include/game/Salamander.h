@@ -11,7 +11,7 @@ extern f32 kSteerRate;
 
 void TickWaterSplash(Scene *scene, Actor *actor);
 void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset);
-void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color);
+void AppendWaterSplashFrame(Actor *splash, Actor *frame, s32 duration, s32 color);
 Actor *InitWaterSplash(Actor *node);
 void TickSalamander(Scene *scene, Actor *actor);
 void AddSalamanderBonusBubble(struct Actor *actor, struct Actor *holder);

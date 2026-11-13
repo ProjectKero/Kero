@@ -14,7 +14,7 @@
 
 /* Queues the job unless the worker is busy: 0 when queued, else the
  * busy worker's last result. */
-static inline s32 QueueCardWorkerJob(s32 channel, s32 opcode, s32 arg1, s32 arg2) {
+static inline s32 QueueCardWorkerJob(s32 channel, s32 opcode, uintptr_t arg1, uintptr_t arg2) {
     s32 result;
 
     OSLockMutex(&g_cardWorkerState.mutex);
@@ -501,7 +501,7 @@ s32 GetCardWorkerResult(void) {
  * CARD_WORKAREA_SIZE-class buffer embedded in the save-screen state.
  */
 s32 SubmitCardMountJob(s32 channel, void *workArea) {
-    return QueueCardWorkerJob(channel, 1, 0, (s32) workArea);
+    return QueueCardWorkerJob(channel, 1, 0, (uintptr_t) workArea);
 }
 
 /**
@@ -535,7 +535,7 @@ s32 SubmitCardScanRecordsJob(s32 channel, CardFileRecord *data) {
         g_cardWorkerState.channel = channel;
         g_cardWorkerState.opcode = 4;
         g_cardWorkerState.arg1 = zero;
-        g_cardWorkerState.arg2 = (s32) data;
+        g_cardWorkerState.arg2 = (uintptr_t) data;
         g_cardWorkerState.result = -1;
         OSSignalCond(&g_cardWorkerState.cond);
     }
@@ -579,7 +579,7 @@ s32 SubmitCardDeleteJob(s32 channel, s32 fileNo) {
  * counterpart of SubmitCardReadByNameJob above.
  */
 s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
-    return QueueCardWorkerJob(channel, 6, fileNo, (s32) buffer);
+    return QueueCardWorkerJob(channel, 6, fileNo, (uintptr_t) buffer);
 }
 
 /**
@@ -591,7 +591,7 @@ s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
  * (see game/CardWorker.c's own opcode-7 case).
  */
 s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *buffer) {
-    return QueueCardWorkerJob(channel, 7, (s32) fileStat, (s32) buffer);
+    return QueueCardWorkerJob(channel, 7, (uintptr_t) fileStat, (uintptr_t) buffer);
 }
 
 /**
@@ -607,7 +607,7 @@ s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *buffe
  * write-by-name counterpart of that read.
  */
 s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *data) {
-    return QueueCardWorkerJob(channel, 8, (s32) fileStat, (s32) data);
+    return QueueCardWorkerJob(channel, 8, (uintptr_t) fileStat, (uintptr_t) data);
 }
 
 /**
@@ -621,8 +621,8 @@ s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *data
  * clear the directory cache.
  */
 void *CardWorkerThreadMain(void *arg) {
-    s32 arg1;
-    s32 arg2;
+    uintptr_t arg1;
+    uintptr_t arg2;
     int channel;
     s32 opcode;
     s32 result;

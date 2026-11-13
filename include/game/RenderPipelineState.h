@@ -425,7 +425,7 @@ typedef struct BoxDims {
     u16 height;
     u8 format; /* GXTexFmt */
     u8 pad5[0xC - 0x5];
-    s32 texturePtr;
+    void *texturePtr;
 } BoxDims;
 
 /* Every RenderOptionCode value SetRenderOption handles. Values with only a

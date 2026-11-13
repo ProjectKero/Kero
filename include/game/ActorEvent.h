@@ -9,7 +9,7 @@
 /* Starts event `index` of the actor's script, if it has one. */
 static inline void StartActorEvent(Actor *actor, s32 index) {
     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-        StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, index);
+        StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), index);
     }
 }
 
@@ -17,7 +17,7 @@ static inline void StartActorEvent(Actor *actor, s32 index) {
  * alone when the actor has no event. */
 static inline void StartActorEventFiber(Actor *actor, s32 index, KeroFiber **fiber) {
     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-        *fiber = StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, index);
+        *fiber = StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), index);
     }
 }
 

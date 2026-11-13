@@ -491,7 +491,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
                 if (SquareDistVec(&walk->bubble[0]->pos, playerPos) < reach) {
                     HitBonusBubble(walk->bubble[0], player, playerPos);
                 }
-                walk = (BubbleTowerExtraData *) ((u8 *) walk + 4);
+                walk = (BubbleTowerExtraData *) ((u8 *) walk + sizeof(Actor *));
             }
         }
     }

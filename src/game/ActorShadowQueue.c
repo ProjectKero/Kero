@@ -39,7 +39,7 @@ static inline ActorShadowQueue *HeapAllocActorShadowQueue(s32 size) {
  * is looked up on the first flush).
  */
 ActorShadowQueue *AllocActorShadowQueue(s32 capacity) {
-    s32 size = capacity * sizeof(void *) + 0x58;
+    s32 size = capacity * sizeof(void *) + offsetof(ActorShadowQueue, nodes);
     ActorShadowQueue *queue = HeapAllocActorShadowQueue(size);
 
     if (queue != NULL) {
@@ -171,7 +171,7 @@ void FlushActorShadowQueue(ActorShadowQueue *queue) {
 
         walk = (u8 *) queue;
         for (i = 0; i < queue->count; i++) {
-            Actor *node = ((ActorShadowQueue *) walk)->nodes[0]; /* walk moves 4 bytes a node */
+            Actor *node = ((ActorShadowQueue *) walk)->nodes[0]; /* walk moves a pointer a node */
             u8 kind = node->type;
 
             switch (kind) {
@@ -206,7 +206,7 @@ void FlushActorShadowQueue(ActorShadowQueue *queue) {
             }
 
             DrawActorShadow(queue->vertexArray, node, scale);
-            walk += 4;
+            walk += sizeof(void *);
         }
     }
 }

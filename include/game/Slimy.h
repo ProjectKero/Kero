@@ -21,7 +21,7 @@ s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item);
 s32 DrawDentedShapePrimitive(Actor *node, void *item);
 
 void SetSlimyBounceSpeed(Actor *actor, f32 value);
-void SetSlimyLaunchParams(s32 outer, f32 targetX, f32 targetZ, f32 speed, f32 angle, f32 directionSpread, f32 speedSpread, f32 angleSpread);
+void SetSlimyLaunchParams(Actor *outer, f32 targetX, f32 targetZ, f32 speed, f32 angle, f32 directionSpread, f32 speedSpread, f32 angleSpread);
 s32 IsSlimyInSecondPose(void *actor);
 void AnimateSlimyToFirstPose(Actor *actor);
 void AnimateSlimyToSecondPose(Actor *actor);

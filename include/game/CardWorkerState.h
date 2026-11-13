@@ -2,6 +2,7 @@
 #define GAME_CARDWORKERSTATE_H
 
 #include <dolphin/types.h>
+#include <stdint.h>
 #include <dolphin/card.h>
 #include <dolphin/os/OSMutex.h>
 #include <dolphin/os/OSThread.h>
@@ -45,8 +46,8 @@ typedef struct CardWorkerState {
     OSCond cond;         /* +0x18: signaled by every SubmitCard*Job call, waited on by the worker thread */
     s32 channel;          /* +0x20: pending job's CARD channel, or -1 when no job is outstanding */
     s32 opcode;            /* +0x24: pending job's opcode (0-9, see CardWorkerThreadMain's jumptable) */
-    s32 arg1;               /* +0x28: opcode-specific (a fileNo, or a CARDOpen-style fileName pointer, or 0) */
-    s32 arg2;                /* +0x2c: opcode-specific (a data buffer pointer, a CARDMount workArea, or 0) */
+    uintptr_t arg1;         /* +0x28: opcode-specific (a fileNo, a CARDStat pointer for the by-name jobs, or 0) */
+    uintptr_t arg2;          /* +0x2c: opcode-specific (a data buffer pointer, a CARDMount workArea, or 0) */
     s32 result;               /* +0x30: cached result of the last COMPLETED job (a raw CARD_RESULT_* code) */
     s32 freeBytes;             /* +0x34: transient CARDFreeBlocks() byte-count out-param, reused across jobs */
     s32 freeFileCount;         /* +0x38: transient CARDFreeBlocks() free-file-entry out-param */

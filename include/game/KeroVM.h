@@ -132,6 +132,11 @@ void LoadKeroScripts(KeroVM *manager, u32 *scripts);
  * `(s32) actor`. */
 s32 StartKeroFiberAt(KeroVM *owner, s32 pc, s32 fiberArg0, s32 fiberArg1);
 
+/* Script values are 32 bits wide. A pointer goes into one as
+ * KERO_VALUE_FROM_PTR(p) and comes back typed as KERO_VALUE_PTR(type, value). */
+#define KERO_VALUE_FROM_PTR(ptr) ((s32) (ptr))
+#define KERO_VALUE_PTR(type, value) ((type *) (value))
+
 /* Starts the script of event `eventIndex` on a free record of `owner`, with
  * `eventArg0` and `eventArg1` (s32 script values, like StartKeroFiberAt's) as
  * its arguments, and returns the record (NULL if the

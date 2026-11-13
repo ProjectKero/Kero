@@ -624,10 +624,10 @@ Actor *InitWaterSplash(Actor *node) {
  * Adds model `frame` to `splash` with the colour `color` (0xRRGGBB), shown
  * for `duration` 1/30 s frames after the previous one.
  */
-void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color) {
-    WaterSplashExtraData *extraData = ((Actor *) splash)->extraData;
+void AppendWaterSplashFrame(Actor *splash, Actor *frame, s32 duration, s32 color) {
+    WaterSplashExtraData *extraData = splash->extraData;
 
-    extraData->frames[extraData->count] = (Actor *) frame;
+    extraData->frames[extraData->count] = frame;
     extraData->times[extraData->count] = duration;
     ((s32 *) extraData->colors)[extraData->count] = color;
 

@@ -26,9 +26,9 @@
  * rows, scale and the two unnamed ones), its shapeIndex, and flags it as a copy
  * (bit 0x40, low six bits of byte 0x1B cleared). `source` gets
  * flag bit 0x08000000. The copy's extra data (ACTOR_CODE_MAMMOTH_EVENT) remembers `source`
- * and the two values `nearActor` and `eventIndex`. Returns the copy.
+ * `nearActor` and `eventIndex`. Returns the copy.
  */
-Actor *SpawnMammothEvent(Actor *source, s32 nearActor, s32 eventIndex) {
+Actor *SpawnMammothEvent(Actor *source, Actor *nearActor, s32 eventIndex) {
     Actor *copy = AllocActor(ACTOR_TYPE_SHAPE, source, -1);
     MammothEventExtraData *extra;
 
@@ -47,7 +47,7 @@ Actor *SpawnMammothEvent(Actor *source, s32 nearActor, s32 eventIndex) {
     extra = copy->extraData;
     extra->state = MAMMOTH_EVENT_STATE_WAITING;
     extra->source = source;
-    extra->nearActor = (Actor *) nearActor;
+    extra->nearActor = nearActor;
     extra->eventIndex = eventIndex;
     return copy;
 }
@@ -145,7 +145,7 @@ static inline void TickMammothEventWaiting(Scene *scene, Actor *actor, MammothEv
         ((ModelExtraData *) target->extraData)->pose = MOVEMENT_POSE_CARRIED;
         sub->state = MAMMOTH_EVENT_STATE_GRABBED;
         sub->holdPlayer = 1;
-        StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, MAMMOTH_EVENT_MSG_GRAB);
+        StartKeroFiberAt(g_scene->vm, sub->eventIndex, KERO_VALUE_FROM_PTR(actor), MAMMOTH_EVENT_MSG_GRAB);
     }
 }
 
@@ -170,7 +170,7 @@ static inline void TickMammothEventWaitingAgain(Scene *scene, Actor *actor, Mamm
         ((ModelExtraData *) target->extraData)->pose = MOVEMENT_POSE_CARRIED;
         sub->state = MAMMOTH_EVENT_STATE_GRABBED;
         sub->holdPlayer = 1;
-        StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, MAMMOTH_EVENT_MSG_GRAB);
+        StartKeroFiberAt(g_scene->vm, sub->eventIndex, KERO_VALUE_FROM_PTR(actor), MAMMOTH_EVENT_MSG_GRAB);
     } else {
         sub->state = MAMMOTH_EVENT_STATE_WAITING;
     }
@@ -180,7 +180,7 @@ static inline void TickMammothEventWaitingAgain(Scene *scene, Actor *actor, Mamm
 static inline void TickMammothEventGrabbed(Scene *scene, Actor *actor, MammothEventExtraData *sub) {
     sub->state = MAMMOTH_EVENT_STATE_ANIM_START;
     PlaySfxAtPositionB(SFX_MAMMOTH_STATE_2, &actor->pos, 50.0f);
-    StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, MAMMOTH_EVENT_MSG_ANIM_START);
+    StartKeroFiberAt(g_scene->vm, sub->eventIndex, KERO_VALUE_FROM_PTR(actor), MAMMOTH_EVENT_MSG_ANIM_START);
 }
 
 /* TickMammothEvent, MAMMOTH_EVENT_STATE_ANIM_START. */
@@ -192,7 +192,7 @@ static inline void TickMammothEventAnimStart(Scene *scene, Actor *actor, Mammoth
     SwitchAnimChannel(owner, MAMMOTH_ANIM_AC);
     sub->sfxPlayed = 0;
     sub->state = MAMMOTH_EVENT_STATE_ANIM_1;
-    StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, MAMMOTH_EVENT_MSG_ANIM_1);
+    StartKeroFiberAt(g_scene->vm, sub->eventIndex, KERO_VALUE_FROM_PTR(actor), MAMMOTH_EVENT_MSG_ANIM_1);
 }
 
 /* TickMammothEvent, MAMMOTH_EVENT_STATE_ANIM_1. */
@@ -206,7 +206,7 @@ static inline void TickMammothEventAnim1(Scene *scene, Actor *actor, MammothEven
     }
     if (ownerExtra->animTime >= 0x3e8) {
         sub->state = MAMMOTH_EVENT_STATE_ANIM_2;
-        StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, MAMMOTH_EVENT_MSG_ANIM_2);
+        StartKeroFiberAt(g_scene->vm, sub->eventIndex, KERO_VALUE_FROM_PTR(actor), MAMMOTH_EVENT_MSG_ANIM_2);
     }
 }
 
@@ -217,7 +217,7 @@ static inline void TickMammothEventAnim2(Scene *scene, Actor *actor, MammothEven
 
     if (ownerExtra->animTime >= 0x7d0) {
         sub->state = MAMMOTH_EVENT_STATE_ANIM_3;
-        StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, MAMMOTH_EVENT_MSG_ANIM_3);
+        StartKeroFiberAt(g_scene->vm, sub->eventIndex, KERO_VALUE_FROM_PTR(actor), MAMMOTH_EVENT_MSG_ANIM_3);
     }
 }
 
@@ -230,7 +230,7 @@ static inline void TickMammothEventAnim3(Scene *scene, Actor *actor, MammothEven
         PlaySfxAtPositionB(SFX_HOLD_RELEASE, &actor->pos, 50.0f);
         sub->countdown = 0.5f;
         sub->state = MAMMOTH_EVENT_STATE_RELEASE_WAIT;
-        StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, MAMMOTH_EVENT_MSG_RELEASE);
+        StartKeroFiberAt(g_scene->vm, sub->eventIndex, KERO_VALUE_FROM_PTR(actor), MAMMOTH_EVENT_MSG_RELEASE);
     }
 }
 
@@ -239,7 +239,7 @@ static inline void TickMammothEventReleaseWait(Scene *scene, Actor *actor, Mammo
     sub->countdown = sub->countdown - scene->frameDt;
     if (!(sub->countdown > 0.0f)) {
         sub->state = MAMMOTH_EVENT_STATE_LAUNCH;
-        StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, MAMMOTH_EVENT_MSG_LAUNCH);
+        StartKeroFiberAt(g_scene->vm, sub->eventIndex, KERO_VALUE_FROM_PTR(actor), MAMMOTH_EVENT_MSG_LAUNCH);
     }
 }
 
@@ -271,7 +271,7 @@ static inline void TickMammothEventRecover(Scene *scene, Actor *actor, MammothEv
     if (ownerExtra->pose == MOVEMENT_POSE_IDLE && sub->recoverTime > 2.0f) {
         owner->flags |= ACTOR_FLAG_SOLID;
         sub->state = MAMMOTH_EVENT_STATE_WAITING;
-        StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, MAMMOTH_EVENT_MSG_RECOVERED);
+        StartKeroFiberAt(g_scene->vm, sub->eventIndex, KERO_VALUE_FROM_PTR(actor), MAMMOTH_EVENT_MSG_RECOVERED);
     }
 }
 

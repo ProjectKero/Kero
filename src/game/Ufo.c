@@ -570,9 +570,9 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
  * Sets the UFO's frontEffect, the actor its beam keeps in front of it
  * (script: SetUfoFrontEffect).
  */
-void SetUfoFrontEffect(Actor *actor, s32 value) {
+void SetUfoFrontEffect(Actor *actor, Actor *effect) {
     UfoExtraData *extraData = actor->extraData;
-    extraData->frontEffect = (Actor *) value;
+    extraData->frontEffect = effect;
 }
 
 /**

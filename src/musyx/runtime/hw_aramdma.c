@@ -24,7 +24,7 @@ typedef struct ARAMTransferJob {
   // total size: 0x28
   ARQRequest arq;        // offset 0x0, size 0x20
   void (*callback)(u32); // offset 0x20, size 0x4
-  u32 user;    // offset 0x24, size 0x4
+  size_t user; // offset 0x24, size 0x4
 } ARAMTransferJob;
 
 typedef struct ARAMTransferQueue {
@@ -60,7 +60,7 @@ static void aramQueueInit() {
   aramQueueHi.write = aramQueueHi.valid = 0;
 }
 
-static void aramQueueCallback(u32 ptr) {
+static void aramQueueCallback(uintptr_t ptr) {
   u32 i;
   ARQRequest* arq;
   ARAMTransferQueue* aramQueue;
@@ -82,7 +82,7 @@ static void aramQueueCallback(u32 ptr) {
 }
 
 void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(size_t),
-                    u32 user) {
+                    size_t user) {
   ARAMTransferQueue* aramQueue;
   int old;
 
@@ -94,7 +94,7 @@ void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback
       aramQueue->queue[aramQueue->write].arq.owner = 42;
       aramQueue->queue[aramQueue->write].arq.type = 0;
       aramQueue->queue[aramQueue->write].arq.priority = highPrio != 0 ? 1 : 0;
-      aramQueue->queue[aramQueue->write].arq.source = (u32)mram;
+      aramQueue->queue[aramQueue->write].arq.source = (size_t)mram;
       aramQueue->queue[aramQueue->write].arq.dest = aram;
       aramQueue->queue[aramQueue->write].arq.length = len;
       aramQueue->queue[aramQueue->write].arq.callback = aramQueueCallback;
@@ -336,7 +336,7 @@ unsigned char aramAllocateStreamBuffer(u32 len) {
   return (oSb - aramStreamBuffers);
 }
 
-u32 aramGetStreamBufferAddress(unsigned char id, u32* len) {
+size_t aramGetStreamBufferAddress(unsigned char id, size_t* len) {
 #line 467
   MUSY_ASSERT_MSG(id != HW_STREAM_BUFFER_INVALID, "Stream buffer ID is invalid");
 
@@ -413,8 +413,8 @@ void aramFreeStreamBuffer(unsigned char id) {
 // typedef struct ARAMTransferJob {
 //   // total size: 0x28
 //   ARQRequest arq;                  // offset 0x0, size 0x20
-//   void (*callback)(unsigned long); // offset 0x20, size 0x4
-//   unsigned long user;              // offset 0x24, size 0x4
+//   void (*callback)(u32); // offset 0x20, size 0x4
+//   u32 user;              // offset 0x24, size 0x4
 // } ARAMTransferJob;
 //
 // typedef struct ARAMTransferQueue {
@@ -427,16 +427,16 @@ void aramFreeStreamBuffer(unsigned char id) {
 // typedef struct STREAM_BUFFER {
 //   // total size: 0x10
 //   struct STREAM_BUFFER* next; // offset 0x0, size 0x4
-//   unsigned long aram;         // offset 0x4, size 0x4
-//   unsigned long length;       // offset 0x8, size 0x4
-//   unsigned long allocLength;  // offset 0xC, size 0x4
+//   u32 aram;         // offset 0x4, size 0x4
+//   u32 length;       // offset 0x8, size 0x4
+//   u32 allocLength;  // offset 0xC, size 0x4
 // } STREAM_BUFFER;
 //
-// static unsigned long aramTop;                                     // size: 0x4
-// static unsigned long aramWrite;                                   // size: 0x4
-// static unsigned long aramStream;                                  // size: 0x4
-// static void* (*aramUploadCallback)(unsigned long, unsigned long); // size: 0x4
-// static unsigned long aramUploadChunkSize;                         // size: 0x4
+// static u32 aramTop;                                     // size: 0x4
+// static u32 aramWrite;                                   // size: 0x4
+// static u32 aramStream;                                  // size: 0x4
+// static void* (*aramUploadCallback)(u32, u32); // size: 0x4
+// static u32 aramUploadChunkSize;                         // size: 0x4
 //
 // static ARAMTransferQueue aramQueueLo;
 // static ARAMTransferQueue aramQueueHi;
@@ -450,10 +450,10 @@ static void InitStreamBuffers();
 
 static void aramQueueInit() {}
 
-static void aramQueueCallback(u32 ptr) {}
+static void aramQueueCallback(uintptr_t ptr) {}
 
 void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(size_t),
-                    u32 user) {}
+                    size_t user) {}
 
 void aramSyncTransferQueue() {}
 

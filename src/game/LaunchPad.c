@@ -255,7 +255,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
     held = ctx->held;
     if (ctx->flags & LAUNCH_PAD_FLAG_AIM_DONE) {
         if (ctx->timer >= 0.3f && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, LAUNCH_PAD_EVENT_AIMED);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), LAUNCH_PAD_EVENT_AIMED);
         }
     } else {
         AimLaunchPadHeld(ctx, &scale, &pitch, &yaw, &turn, held);

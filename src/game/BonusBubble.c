@@ -305,7 +305,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
                 term = radius;
                 term *= radius;
                 if (dx < term && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, BONUS_BUBBLE_EVENT_DIVER_NEAR);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, KERO_VALUE_FROM_PTR(actor), BONUS_BUBBLE_EVENT_DIVER_NEAR);
                 }
             }
         }

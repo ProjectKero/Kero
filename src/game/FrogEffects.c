@@ -869,7 +869,7 @@ static void InitSmokePuffPool(ParticleEmitter *task, Actor *node) {
  * at `pos` for `duration` seconds: emitAccum 0, cone 180, bit 0x4 of its
  * flags cleared, following `follow`; returns 1. Otherwise returns 0.
  */
-s32 StartSmokePuffs(void *pos, s32 follow, f32 duration) {
+s32 StartSmokePuffs(void *pos, Actor *follow, f32 duration) {
     Actor *outer;
     ParticleEmitter *inner;
     u16 *flagsPtr;
@@ -890,7 +890,7 @@ s32 StartSmokePuffs(void *pos, s32 follow, f32 duration) {
         *flagsPtr = *flagsPtr & ~PARTICLE_TASK_PAUSED;
 
         inner->cone = b;
-        inner->follow = (Actor *) follow;
+        inner->follow = follow;
         return 1;
     }
     return 0;

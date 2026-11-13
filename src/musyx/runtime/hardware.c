@@ -490,7 +490,7 @@ u32 hwGetPos(u32 v) {
 }
 
 void hwFlushStream(void* base, u32 offset, u32 bytes, u8 hwStreamHandle, void (*callback)(size_t),
-                   u32 user) {
+                   size_t user) {
   size_t aram;
   size_t mram;
   size_t len;

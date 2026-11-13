@@ -645,7 +645,7 @@ void FinishFrameCopy(void) {
     if (box != NULL) {
         GXSetTexCopySrc(0, 0, box->width, box->height);
         GXSetTexCopyDst(box->width, box->height, box->format, 0);
-        GXCopyTex((void *)box->texturePtr, g_renderState.clearMode != 0);
+        GXCopyTex(box->texturePtr, g_renderState.clearMode != 0);
         return;
     }
     GXCopyDisp(g_renderState.curXfb, g_renderState.clearMode != 0);

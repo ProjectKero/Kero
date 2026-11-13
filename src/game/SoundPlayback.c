@@ -397,7 +397,7 @@ void PlayStreamTrackAsSe(s32 track) {
  * the no-op PreloadMusicFile. Called by OpPreloadMusicTrack.
  */
 void PreloadMusicTrack(s32 value) {
-    PreloadMusicFile((s32) g_musicTracks[value].filename);
+    PreloadMusicFile(g_musicTracks[value].filename);
 }
 
 /**
