@@ -4,6 +4,10 @@
 #include "musyx/musyx.h"
 #include "musyx/voice.h"
 
+#define SEQ_STATE_FREE 0
+#define SEQ_STATE_PLAYING 1
+#define SEQ_STATE_PAUSED 2
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -246,8 +250,8 @@ unsigned short inpGetFilterSwitch(struct SYNTH_VOICE* svoice);
 unsigned short inpGetFilterParameter(struct SYNTH_VOICE* svoice);
 void inpSetLPFDefaultRange(u32 lowFrq, u32 highFrq);
 #endif
-extern CTRL_DEST inpAuxA[8][4];
-extern CTRL_DEST inpAuxB[8][4];
+extern CTRL_DEST inpAuxA[SND_STUDIO_MAXNUM][4];
+extern CTRL_DEST inpAuxB[SND_STUDIO_MAXNUM][4];
 void inpSetMidiLastNote(u8 midi, u8 midiSet, u8 key);
 u8 inpGetMidiLastNote(u8 midi, u8 midiSet);
 u16 inpGetExCtrl(SYNTH_VOICE* svoice, u8 ctrl);

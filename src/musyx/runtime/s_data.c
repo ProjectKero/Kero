@@ -323,7 +323,7 @@ bool sndPopGroup() {
   if (g->type == 1) {
     RemoveFXTab(g->id);
   }
-  return 1;
+  return TRUE;
 }
 
 /*

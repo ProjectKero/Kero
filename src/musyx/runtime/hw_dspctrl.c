@@ -397,7 +397,7 @@ bool salInitDspCtrl(u8 numVoices, u8 numStudios, u32 defaultStudioDPL2) {
           itdPtr = (u32)dspITDBuffer;
           for (i = 0; i < salNumVoices; ++i) {
             MUSY_DEBUG("Initializing voice %d...\n", i);
-            dspVoice[i].state = 0;
+            dspVoice[i].state = DSP_VOICE_STATE_INACTIVE;
             dspVoice[i].postBreak = 0;
             dspVoice[i].startupBreak = 0;
             dspVoice[i].lastUpdate.pitch = 0xff;
@@ -428,7 +428,7 @@ bool salInitDspCtrl(u8 numVoices, u8 numStudios, u32 defaultStudioDPL2) {
 
           for (i = 0; i < salMaxStudioNum; ++i) {
             MUSY_DEBUG("Initializing studio %d...\n", i);
-            dspStudio[i].state = 0;
+            dspStudio[i].state = DSP_STUDIO_STATE_INACTIVE;
             if (!(dspStudio[i].spb = (_SPB*)SAL_MALLOC(sizeof(_SPB)))) {
               return FALSE;
             }
@@ -530,7 +530,7 @@ void salActivateStudio(u8 studio, u32 isMaster, SND_STUDIO_TYPE type) {
 #endif
   dspStudio[studio].voiceRoot = NULL;
   dspStudio[studio].alienVoiceRoot = NULL;
-  dspStudio[studio].state = 1;
+  dspStudio[studio].state = DSP_STUDIO_STATE_ACTIVE;
   dspStudio[studio].isMaster = isMaster;
   dspStudio[studio].numInputs = 0;
   dspStudio[studio].type = type;
@@ -655,7 +655,7 @@ static void DoDepopFade(s32* dspStart, s16* dspDelta, s32* hostSum) {
 static void HandleDepopVoice(DSPstudioinfo* stp, DSPvoice* dsp_vptr) {
   _PB* pb;
   dsp_vptr->postBreak = 0;
-  dsp_vptr->pb->state = 0;
+  dsp_vptr->pb->state = DSP_PB_STATE_STOPPED;
   pb = dsp_vptr->pb;
 
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 0)
@@ -813,14 +813,14 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
 #endif
   rampResetOffsetFlags[0] = 0;
   for (st = 0; st < salMaxStudioNum; st++) {
-    if (dspStudio[st].state == 1) {
+    if (dspStudio[st].state == DSP_STUDIO_STATE_ACTIVE) {
       stp = &dspStudio[st];
       for (dsp_vptr = stp->voiceRoot; dsp_vptr; dsp_vptr = next_dsp_vptr) {
         next_dsp_vptr = dsp_vptr->next;
         if ((dsp_vptr->postBreak != 0) || ((dsp_vptr->changed[0] & 0x20) != 0)) {
           HandleDepopVoice(stp, dsp_vptr);
           if (dsp_vptr->virtualSampleID != -1) {
-            salSynthSendMessage(dsp_vptr, 3);
+            salSynthSendMessage(dsp_vptr, HW_MESSAGE_VIRTUAL_SAMPLE_END);
           }
           if ((dsp_vptr->state != 1) || (dsp_vptr->startupBreak != 0)) {
             salDeactivateVoice(dsp_vptr);
@@ -901,11 +901,11 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
           for (s = 1; s < 5; s++) {
             rampResetOffsetFlags[s] = 0;
           }
-          if (dsp_vptr->state == 1) {
+          if (dsp_vptr->state == DSP_VOICE_STATE_STARTING) {
             dsp_vptr->virtualSampleID = -1;
             dsp_vptr->pb->ve.currentDelta = 0x8000;
             if (adsrSetup(&dsp_vptr->adsr) != 0) {
-              salSynthSendMessage(dsp_vptr, 0);
+              salSynthSendMessage(dsp_vptr, HW_MESSAGE_SAMPLE_END);
               salDeactivateVoice(dsp_vptr);
               continue;
             }
@@ -916,9 +916,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             case 6:
 #endif
               dsp_vptr->vSampleInfo.loopBufferLength = 0;
-              dsp_vptr->virtualSampleID = salSynthSendMessage(dsp_vptr, 2);
+              dsp_vptr->virtualSampleID = salSynthSendMessage(dsp_vptr, HW_MESSAGE_VIRTUAL_SAMPLE_START);
               if (dsp_vptr->vSampleInfo.loopBufferLength == 0) {
-                salSynthSendMessage(dsp_vptr, 1);
+                salSynthSendMessage(dsp_vptr, HW_MESSAGE_VOICE_KILL);
                 salDeactivateVoice(dsp_vptr);
                 continue;
               }
@@ -941,9 +941,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               pb->itd.flag = 0;
             }
             switch (dsp_vptr->smp_info.compType) { // MUSYXTODO
-            case 0:
-            case 4:
-            case 5: {
+            case SAMPLE_TYPE_ADPCM:
+            case SAMPLE_TYPE_ADPCM_STREAM:
+            case SAMPLE_TYPE_ADPCM_VIRTUAL: {
               SNDADPCMinfo* adpcmInfo;
               u8 i;
               pb->addr.format = 0;
@@ -959,7 +959,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               base = (u32)dsp_vptr->smp_info.addr * 2;
               addr = base + 2;
               dsp_vptr->playInfo.posHi = dsp_vptr->playInfo.posLo = 0;
-              if ((dsp_vptr->smp_info.compType == 4) || (dsp_vptr->smp_info.compType == 5)) {
+              if ((dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_STREAM) || (dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_VIRTUAL)) {
                 pb->loopType = 1;
               } else {
                 pb->adpcmLoop.loop_yn2 = adpcmInfo->loopY0;
@@ -968,7 +968,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
                 pb->loopType = 0;
               }
             } break;
-            case 1: {
+            case SAMPLE_TYPE_ADPCM_PLUS: {
               DSPADPCMplusInfo* adpcmInfo;
               u8 i;
               pb->addr.format = 0;
@@ -990,7 +990,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               dsp_vptr->playInfo.posHi = offset * 0xE;
               dsp_vptr->playInfo.posLo = 0;
             } break;
-            case 3: {
+            case SAMPLE_TYPE_PCM8: {
               u8 i;
               pb->addr.format = 0x19;
               pb->adpcm.gain = 0x100;
@@ -1033,9 +1033,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             if (dsp_vptr->smp_info.loopLength != 0) {
               pb->addr.loopFlag = 1;
               switch (dsp_vptr->smp_info.compType) {
-              case 0:
-              case 1:
-              case 4: {
+              case SAMPLE_TYPE_ADPCM:
+              case SAMPLE_TYPE_ADPCM_PLUS:
+              case SAMPLE_TYPE_ADPCM_STREAM: {
                 u32 bn;
                 u32 bo;
                 bn = dsp_vptr->smp_info.loop / 14;
@@ -1046,7 +1046,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
                 bo = endAddr - (bn * 0xE);
                 endAddr = base + bn * 16 + 2 + bo;
               } break;
-              case 5: {
+              case SAMPLE_TYPE_ADPCM_VIRTUAL: {
                 u32 bn;
                 u32 bo;
                 loopAddr = ((u32)dsp_vptr->vSampleInfo.loopBufferAddr * 2) + 2;
@@ -1078,10 +1078,10 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             } else {
               pb->addr.loopFlag = 0;
               switch (dsp_vptr->smp_info.compType) {
-              case 0:
-              case 1:
-              case 4:
-              case 5: {
+              case SAMPLE_TYPE_ADPCM:
+              case SAMPLE_TYPE_ADPCM_PLUS:
+              case SAMPLE_TYPE_ADPCM_STREAM:
+              case SAMPLE_TYPE_ADPCM_VIRTUAL: {
                 u32 bn;
                 u32 bo;
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 0) // MUSYXTODO
@@ -1203,7 +1203,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             newVoice = 1;
             goto block_186;
           }
-          if ((dsp_vptr->smp_info.compType == 4) || (dsp_vptr->smp_info.compType == 5)) {
+          if ((dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_STREAM) || (dsp_vptr->smp_info.compType == SAMPLE_TYPE_ADPCM_VIRTUAL)) {
             pb->adpcmLoop.loop_pred_scale = dsp_vptr->streamLoopPS;
             if ((dsp_vptr->smp_info.compType == 5) && (dsp_vptr->vSampleInfo.inLoopBuffer == 0) &&
                 (pb->streamLoopCnt != 0)) {
@@ -1232,12 +1232,12 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
 #endif
           if ((dsp_vptr->smp_info.loopLength == 0) &&
               (dsp_vptr->playInfo.posHi >= dsp_vptr->smp_info.length)) {
-            salSynthSendMessage(dsp_vptr, 0);
+            salSynthSendMessage(dsp_vptr, HW_MESSAGE_SAMPLE_END);
             salDeactivateVoice(dsp_vptr);
             continue;
           }
           if (((dsp_vptr->changed[0] & 0x10) != 0) && (adsrSetup(&dsp_vptr->adsr) != 0)) {
-            salSynthSendMessage(dsp_vptr, 0);
+            salSynthSendMessage(dsp_vptr, HW_MESSAGE_SAMPLE_END);
             salDeactivateVoice(dsp_vptr);
             continue;
           }
@@ -1608,7 +1608,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               pptr[1] = 0;
               pptr += 2;
               pb->update.updNum[s]++;
-              salSynthSendMessage(dsp_vptr, 0);
+              salSynthSendMessage(dsp_vptr, HW_MESSAGE_SAMPLE_END);
               salDeactivateVoice(dsp_vptr);
               break;
             } else {
@@ -1665,7 +1665,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             }
           }
           if (VoiceDone != 0) {
-            salSynthSendMessage(dsp_vptr, 0);
+            salSynthSendMessage(dsp_vptr, HW_MESSAGE_SAMPLE_END);
             salDeactivateVoice(dsp_vptr);
           }
           DCStoreRangeNoSync(dsp_vptr->patchData, (u32)pptr - (u32)dsp_vptr->patchData);
@@ -1697,23 +1697,23 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               HandleDepopVoice(stp, dsp_vptr);
             }
             salDeactivateVoice(dsp_vptr);
-            salSynthSendMessage(dsp_vptr, 1);
+            salSynthSendMessage(dsp_vptr, HW_MESSAGE_VOICE_KILL);
             for (v = v - 1; v > 0; v--) {
-              if (voices[v - 1]->state == 2) {
+              if (voices[v - 1]->state == DSP_VOICE_STATE_PLAYING) {
                 HandleDepopVoice(stp, voices[v - 1]);
               }
               salDeactivateVoice(voices[v - 1]);
-              salSynthSendMessage(voices[v - 1], 1);
+              salSynthSendMessage(voices[v - 1], HW_MESSAGE_VOICE_KILL);
             }
             for (st1 = st + 1; st1 < salMaxStudioNum; st1++) {
-              if (dspStudio[st1].state == 1) {
+              if (dspStudio[st1].state == DSP_STUDIO_STATE_ACTIVE) {
                 for (dsp_vptr = dspStudio[st1].voiceRoot; dsp_vptr; dsp_vptr = next_dsp_vptr) {
                   next_dsp_vptr = dsp_vptr->next;
-                  if (dsp_vptr->state == 2) {
+                  if (dsp_vptr->state == DSP_VOICE_STATE_PLAYING) {
                     HandleDepopVoice(&dspStudio[st1], dsp_vptr);
                   }
                   salDeactivateVoice(dsp_vptr);
-                  salSynthSendMessage(dsp_vptr, 1);
+                  salSynthSendMessage(dsp_vptr, HW_MESSAGE_VOICE_KILL);
                 }
               }
             }
@@ -1923,7 +1923,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
   dspCmdPtr[2] = (u32)dspSurround;
   dspCmdPtr += 3;
   for (st = 0; st < salMaxStudioNum; st++) {
-    if ((dspStudio[st].state == 1) && (dspStudio[st].isMaster != 0)) {
+    if ((dspStudio[st].state == DSP_STUDIO_STATE_ACTIVE) && (dspStudio[st].isMaster != 0)) {
       if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
         u16 size;
         dspCmdPtr[0] = 13; // MORE
@@ -2028,7 +2028,7 @@ u32 salSynthSendMessage(DSPvoice* dsp_vptr, u32 mesg) {
 }
 
 void salActivateVoice(DSPvoice* dsp_vptr, u8 studio) {
-  if (dsp_vptr->state != 0) {
+  if (dsp_vptr->state != DSP_VOICE_STATE_INACTIVE) {
     salDeactivateVoice(dsp_vptr);
     dsp_vptr->changed[0] |= 0x20;
   }
@@ -2041,12 +2041,12 @@ void salActivateVoice(DSPvoice* dsp_vptr, u8 studio) {
   dsp_vptr->prev = NULL;
   dspStudio[studio].voiceRoot = dsp_vptr;
   dsp_vptr->startupBreak = 0;
-  dsp_vptr->state = 1;
+  dsp_vptr->state = DSP_VOICE_STATE_STARTING;
   dsp_vptr->studio = studio;
 }
 
 void salDeactivateVoice(DSPvoice* dsp_vptr) {
-  if (dsp_vptr->state == 0) {
+  if (dsp_vptr->state == DSP_VOICE_STATE_INACTIVE) {
     return;
   }
 
@@ -2060,12 +2060,12 @@ void salDeactivateVoice(DSPvoice* dsp_vptr) {
     dsp_vptr->next->prev = dsp_vptr->prev;
   }
 
-  dsp_vptr->state = 0;
+  dsp_vptr->state = DSP_VOICE_STATE_INACTIVE;
 }
 
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 2) // dropped in the SMS 2.0.3 fork (unused; kept for upstream <= 2.0.2)
 void salReconnectVoice(DSPvoice* dsp_vptr, u8 studio) {
-  if (dsp_vptr->state != 0) {
+  if (dsp_vptr->state != DSP_VOICE_STATE_INACTIVE) {
     if (dsp_vptr->prev != NULL) {
       dsp_vptr->prev->next = dsp_vptr->next;
     } else {
@@ -2082,7 +2082,7 @@ void salReconnectVoice(DSPvoice* dsp_vptr, u8 studio) {
 
     dsp_vptr->prev = NULL;
     dspStudio[studio].voiceRoot = dsp_vptr;
-    if (dsp_vptr->state == 2) {
+    if (dsp_vptr->state == DSP_VOICE_STATE_PLAYING) {
       dsp_vptr->nextAlien = dspStudio[dsp_vptr->studio].alienVoiceRoot;
       dspStudio[dsp_vptr->studio].alienVoiceRoot = dsp_vptr;
     }
@@ -2131,7 +2131,7 @@ void salHandleAuxProcessing() {
 
   for (sp = dspStudio, st = 0; st < salMaxStudioNum; ++st, r28 = sp++, r28 = r28) {
 
-    if (sp->state != 1) {
+    if (sp->state != DSP_STUDIO_STATE_ACTIVE) {
       continue;
     }
 

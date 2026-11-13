@@ -385,7 +385,9 @@ typedef struct START_GROUP {
   unsigned short numRunning; // offset 0xC, size 0x2
 } START_GROUP;
 
-static START_GROUP startGroup[64]; // size: 0x400
+#define START_GROUP_SIZE 64
+
+static START_GROUP startGroup[START_GROUP_SIZE]; // size: 0x400
 
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 0) //
 #define RUN_LIST_SIZE 64
@@ -394,7 +396,7 @@ static START_GROUP startGroup[64]; // size: 0x400
 #endif
 
 static u8 startGroupNum;                // size: 0x1
-static START_LIST startListNum[64];     // size: 0x700
+static START_LIST startListNum[START_GROUP_SIZE]; // size: 0x700
 static u8 startListNumnum;              // size: 0x1
 static RUN_LIST runList[RUN_LIST_SIZE]; // size: 0x300
 static u8 runListNum;                   // size: 0x1
@@ -1168,7 +1170,7 @@ bool AddStartingEmitter(SND_EMITTER* em, f32 vol, f32 xPan, f32 yPan, f32 zPan, 
   }
 
   if (i == startGroupNum) {
-    if (startGroupNum == 64) {
+    if (startGroupNum == START_GROUP_SIZE) {
       return FALSE;
     }
 
@@ -1179,7 +1181,7 @@ bool AddStartingEmitter(SND_EMITTER* em, f32 vol, f32 xPan, f32 yPan, f32 zPan, 
     ++startGroupNum;
   }
 
-  if (startListNumnum == 64) {
+  if (startListNumnum == START_GROUP_SIZE) {
     return FALSE;
   }
 

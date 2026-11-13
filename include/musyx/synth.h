@@ -4,6 +4,9 @@
 
 #include "musyx/adsr.h"
 
+#define SYNTH_FLAG_MONO 1
+#define SYNTH_FLAG_SURROUND 2
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -31,7 +34,6 @@ typedef struct SYNTH_VOICELIST {
 } SYNTH_VOICELIST;
 extern SYNTH_VOICELIST voicePrioSortVoices[64];
 extern u8 voicePrioSortVoicesRoot[256];
-extern SYNTH_VOICELIST voicePrioSortVoices[64];
 
 typedef struct SYNTH_ROOTLIST {
   // total size: 0x4
@@ -273,16 +275,16 @@ typedef struct synthITDInfo {
 #pragma pop
 typedef void (*SYNTH_MESSAGE_CALLBACK)(u32, s32);
 
-extern SND_AUX_CALLBACK synthAuxACallback[8];
-extern u8 synthAuxAMIDI[8];
-extern u8 synthAuxAMIDISet[8];
-extern void* synthAuxAUser[8];
-extern SND_AUX_CALLBACK synthAuxBCallback[8];
-extern u8 synthAuxBMIDI[8];
-extern u8 synthAuxBMIDISet[8];
-extern void* synthAuxBUser[8];
+extern SND_AUX_CALLBACK synthAuxACallback[SND_STUDIO_MAXNUM];
+extern u8 synthAuxAMIDI[SND_STUDIO_MAXNUM];
+extern u8 synthAuxAMIDISet[SND_STUDIO_MAXNUM];
+extern void* synthAuxAUser[SND_STUDIO_MAXNUM];
+extern SND_AUX_CALLBACK synthAuxBCallback[SND_STUDIO_MAXNUM];
+extern u8 synthAuxBMIDI[SND_STUDIO_MAXNUM];
+extern u8 synthAuxBMIDISet[SND_STUDIO_MAXNUM];
+extern void* synthAuxBUser[SND_STUDIO_MAXNUM];
 
-extern synthITDInfo synthITDDefault[8];
+extern synthITDInfo synthITDDefault[SND_STUDIO_MAXNUM];
 extern u32 synthFlags;
 extern SYNTH_VOICE* synthVoice;
 extern u8 sndActive;

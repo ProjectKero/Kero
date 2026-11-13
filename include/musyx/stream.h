@@ -7,6 +7,17 @@
 extern "C" {
 #endif
 
+#define STREAM_MAX_SLOTS 64
+#define STREAM_UPDATE_DELAY 3 // Handler calls skipped between refill checks.
+
+#define STREAM_STATE_FREE 0
+#define STREAM_STATE_STARTING 1
+#define STREAM_STATE_PLAYING 2
+#define STREAM_STATE_INACTIVE 3 // Allocated, without a playback voice.
+
+#define STREAM_TYPE_PCM16 0
+#define STREAM_TYPE_ADPCM 1
+
 typedef u32 (*SND_STREAM_UPDATE_CALLBACK)(void* buffer1, u32 len1, void* buffer2, u32 len2,
                                           u32 user);
 typedef struct SNDADPCMinfo {

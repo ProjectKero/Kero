@@ -131,7 +131,7 @@ static u32 mcmdWait(SYNTH_VOICE* svoice, MSTEP* cstep) {
       if (svoice->wait != -1) {
         TimeQueueAdd(svoice);
       }
-      macMakeInactive(svoice, 1);
+      macMakeInactive(svoice, MAC_STATE_YIELDED);
       return 1;
     }
   }
