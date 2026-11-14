@@ -17,6 +17,11 @@
 #include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/ParticleEmitter.h"
+#include "game/ParticlePools.h"
+#include "game/WavePool.h"
+#include "game/NoisePool.h"
+#include "game/RibbonPool.h"
+#include "game/TrailPool.h"
 #include "game/PsVec.h"
 #include "game/Quat.h"
 #include "game/TrigPoly.h"
@@ -204,9 +209,10 @@ static BOOL UsePool(ActorPool *pool) {
 }
 
 /* Effects drawn from values their task steps by time: the countdown of the
- * splash and glow rings, and each ripple's age, size and color. Each value
- * is blended while its guard (the countdown, or the ripple's age) moved the
- * way time does over the tick. */
+ * splash and glow rings, and each particle's age, size, colors and the like
+ * in every kind of pool (a pool's noise heights follow its clock). Each value
+ * is blended while its guard (the countdown, the particle's age or the
+ * pool's clock) moved the way time does over the tick. */
 typedef struct ValueTick {
     void *task;
     f32 *value;
@@ -249,7 +255,8 @@ static void RecordTaskValues(void *task) {
         if (emitter->timer > 0.0f) {
             RecordValue(task, &emitter->timer, &emitter->timer, TRUE);
         }
-    } else if (header->tick == StepRipplePool) {
+    }
+    if (header->tick == StepRipplePool) {
         RipplePool *pool = task;
         s32 i;
         s32 c;
@@ -265,6 +272,110 @@ static void RecordTaskValues(void *task) {
                 RecordValue(task, &p->color.v[c], &p->age, FALSE);
             }
             /* The age last: it is the others' guard. */
+            RecordValue(task, &p->age, &p->age, FALSE);
+        }
+    } else if (header->tick == UpdateTrailPoolEmitter) {
+        TrailPool *pool = task;
+        s32 i;
+        s32 c;
+
+        for (i = 0; i < header->count; i++) {
+            TrailParticle *p = &pool->particles[i];
+
+            if (p->age < 0.0f) {
+                continue;
+            }
+            RecordValue(task, &p->size, &p->age, FALSE);
+            RecordValue(task, &p->t, &p->age, FALSE);
+            for (c = 0; c < 4; c++) {
+                RecordValue(task, &p->color[c], &p->age, FALSE);
+            }
+            RecordValue(task, &p->age, &p->age, FALSE);
+        }
+    } else if (header->tick == UpdateRibbonPool) {
+        RibbonPool *pool = task;
+        s32 i;
+        s32 c;
+
+        for (i = 0; i < header->count; i++) {
+            RibbonParticle *p = &pool->particles[i];
+
+            if (p->age < 0.0f) {
+                continue;
+            }
+            RecordValue(task, &p->length, &p->age, FALSE);
+            RecordValue(task, &p->width, &p->age, FALSE);
+            RecordValue(task, &p->t, &p->age, FALSE);
+            for (c = 0; c < 4; c++) {
+                RecordValue(task, &p->tailColor[c], &p->age, FALSE);
+                RecordValue(task, &p->headColor[c], &p->age, FALSE);
+            }
+            RecordValue(task, &p->age, &p->age, FALSE);
+        }
+    } else if (header->tick == StepNoisePool) {
+        NoisePool *pool = task;
+        s32 i;
+
+        for (i = 0; i < header->count; i++) {
+            RecordValue(task, &pool->particles[i].height, &pool->time, FALSE);
+        }
+        RecordValue(task, &pool->time, &pool->time, FALSE);
+    } else if (header->tick == StepWavePool) {
+        WavePool *pool = task;
+        s32 i;
+
+        for (i = 0; i < header->count; i++) {
+            RecordValue(task, &pool->particles[i].height, &pool->time, FALSE);
+        }
+        RecordValue(task, &pool->time, &pool->time, FALSE);
+    } else if (header->stride == sizeof(EmitterParticle) && header->tick == UpdateDelayedEmitter) {
+        ParticleEmitter *emitter = task;
+        s32 i;
+        s32 c;
+
+        for (i = 0; i < header->count; i++) {
+            EmitterParticle *p = &emitter->channelParticles[i];
+
+            if (p->age < 0.0f) {
+                continue;
+            }
+            for (c = 0; c < 4; c++) {
+                RecordValue(task, &p->channel[c].value, &p->age, FALSE);
+                RecordValue(task, &p->colorA[c], &p->age, FALSE);
+                RecordValue(task, &p->colorB[c], &p->age, FALSE);
+            }
+            RecordValue(task, &p->age, &p->age, FALSE);
+        }
+    } else if (header->stride == sizeof(TaskParticle)) {
+        ParticleEmitter *emitter = task;
+        s32 i;
+        s32 c;
+
+        for (i = 0; i < header->count; i++) {
+            TaskParticle *p = &emitter->particles[i];
+
+            if (p->age < 0.0f) {
+                continue;
+            }
+            RecordValue(task, &p->size, &p->age, FALSE);
+            RecordValue(task, &p->roll, &p->age, FALSE);
+            for (c = 0; c < 4; c++) {
+                RecordValue(task, &p->color[c], &p->age, FALSE);
+            }
+            RecordValue(task, &p->age, &p->age, FALSE);
+        }
+    } else if (header->stride == sizeof(QuadParticle)) {
+        QuadParticleTask *quads = task;
+        s32 i;
+
+        for (i = 0; i < header->count; i++) {
+            QuadParticle *p = &quads->particles[i];
+
+            if (p->age < 0.0f) {
+                continue;
+            }
+            RecordValue(task, &p->size, &p->age, FALSE);
+            RecordValue(task, &p->alpha, &p->age, FALSE);
             RecordValue(task, &p->age, &p->age, FALSE);
         }
     }
@@ -335,9 +446,8 @@ static void RestoreValues(void) {
 
 /* Particles. The emitters (ParticleEmitter) and quad emitters
  * (QuadParticleTask) keep each particle's age and position at the same
- * places, so both are blended the same way; the other pools (ribbons,
- * trails, noise and wave pools, and the delayed emitters' value channels)
- * step at the tick. */
+ * places, so their positions are blended the same way. Other pools place
+ * their particles from values blended above (a trail's or ribbon's t). */
 
 /* One task's particles as the last tick left them, at `first` in the
  * arrays below. */
