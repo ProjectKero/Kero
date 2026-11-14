@@ -83,6 +83,11 @@ void PortInterpTweenPath(struct MotionSweep *sweep);
 struct TrampolineExtraData;
 struct ShapeRecord;
 void PortInterpTweenWeb(struct TrampolineExtraData *web, struct ShapeRecord *shape, f32 depth);
+/* The same for an animation node about to turn a texture (a matrix spinner
+ * or a UV rotation, such as a spinning glow): the turn blends between ticks. */
+#define KERO_TWEEN_TEXTURE_SPIN(state) PortInterpTweenTextureSpin(state)
+struct AnimationNodeState;
+void PortInterpTweenTextureSpin(struct AnimationNodeState *state);
 
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */

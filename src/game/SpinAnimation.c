@@ -8,6 +8,7 @@
 #include "game/Mtx44.h"
 #include "game/Actor.h"
 #include "game/ActorTreeOps.h"
+#include "game/PortHooks.h"
 
 typedef struct Mtx44Block {
     Mtx44 m;
@@ -84,6 +85,7 @@ void UpdateMatrixSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     state->u.spinner.timer += dt;
     switch (state->u.spinner.running) {
     case 1:
+        KERO_TWEEN_TEXTURE_SPIN(state);
         RotZToMtx44(turn, -0.2f);
         ConcatMtx44(combined, state->u.spinner.spin, turn);
         *(Mtx44Block *) state->u.spinner.spin = *(Mtx44Block *) combined;

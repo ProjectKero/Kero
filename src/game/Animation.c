@@ -28,6 +28,7 @@
 #include "game/ShapeSkinning.h"
 #include <dolphin/os/OSCache.h>
 #include "game/RenderPipelineState.h"
+#include "game/PortHooks.h"
 
 /* Animation time is counted in 4800ths of a second. */
 #define ANIMATION_TICKS_PER_SECOND 4800.0f
@@ -1082,6 +1083,7 @@ static inline void UpdateUvRotateAnimation(Actor *node, AnimationNodeState *stat
         f32 sinA;
         f32 cosA;
 
+        KERO_TWEEN_TEXTURE_SPIN(state);
         SinCosPoly(&sinA, &cosA, state->u.uv.angle);
         entry = &state->u.uv.texture->items[state->u.uv.entry];
         entry->indMtx00 = state->u.uv.m[0] * cosA + state->u.uv.m[1] * sinA;

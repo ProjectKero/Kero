@@ -20,6 +20,9 @@
 #include "game/ParticlePools.h"
 #include "game/WavePool.h"
 #include "game/Trampoline.h"
+#include "game/AnimationNodeState.h"
+#include "game/CameraMatrices.h"
+#include "game/Mtx44.h"
 #include "game/NoisePool.h"
 #include "game/RibbonPool.h"
 #include "game/TrailPool.h"
@@ -934,6 +937,131 @@ static void RestoreWebs(void) {
     }
 }
 
+/* Animation nodes that turn a texture each tick: a matrix spinner turns its
+ * spin (drawn re-centered as `shown`), a UV rotation turns an item's
+ * indirect matrix. Both blend the angle, the short way round. */
+#define MAX_TEXTURE_SPINS 32
+
+typedef struct TextureSpinTick {
+    AnimationNodeState *state;
+    f32 from;
+    BOOL active;
+    Mtx44 liveShown;
+    f32 liveInd[4];
+} TextureSpinTick;
+
+static TextureSpinTick sTextureSpins[MAX_TEXTURE_SPINS];
+static s32 sTextureSpinCount;
+
+static f32 SpinnerAngle(const AnimationNodeState *state) {
+    return Atan2Poly(state->u.spinner.spin[0][1], state->u.spinner.spin[0][0]);
+}
+
+static f32 WrapAngle(f32 angle) {
+    if (angle > PI_F) {
+        angle -= 2.0f * PI_F;
+    } else if (angle < -PI_F) {
+        angle += 2.0f * PI_F;
+    }
+    return angle;
+}
+
+void PortInterpTweenTextureSpin(AnimationNodeState *state) {
+    TextureSpinTick *tick;
+    s32 i;
+
+    if (!PortTickFrame()) {
+        return;
+    }
+    for (i = 0; i < sTextureSpinCount; i++) {
+        if (sTextureSpins[i].state == state) {
+            return;
+        }
+    }
+    if (sTextureSpinCount == MAX_TEXTURE_SPINS) {
+        return;
+    }
+    tick = &sTextureSpins[sTextureSpinCount++];
+    tick->state = state;
+    tick->from = state->kind == ANIMATION_KIND_MATRIX_SPIN ? SpinnerAngle(state) : state->u.uv.angle;
+    tick->active = FALSE;
+}
+
+/* The spinner's spin at `angle`, re-centered on the texture as the tick
+ * draws it. */
+static void SpinnerShown(Mtx44 shown, f32 angle) {
+    Mtx44 spin;
+    Mtx44 center;
+
+    RotZToMtx44(spin, angle);
+    Mtx44Identity(center);
+    center[2][0] = -0.5f;
+    center[2][1] = -0.5f;
+    ConcatMtx44(shown, center, spin);
+    shown[2][0] += 0.5f;
+    shown[2][1] += 0.5f;
+}
+
+static void BlendTextureSpins(f32 t) {
+    s32 i;
+
+    for (i = 0; i < sTextureSpinCount; i++) {
+        TextureSpinTick *tick = &sTextureSpins[i];
+        AnimationNodeState *state = tick->state;
+
+        if (state->kind == ANIMATION_KIND_MATRIX_SPIN) {
+            f32 angle = tick->from + WrapAngle(SpinnerAngle(state) - tick->from) * t;
+
+            memcpy(tick->liveShown, state->u.spinner.shown, sizeof(Mtx44));
+            SpinnerShown(state->u.spinner.shown, angle);
+            tick->active = TRUE;
+        } else if (state->kind == ANIMATION_KIND_UV_ROTATE && state->u.uv.texture != NULL) {
+            /* The tick drew its item at the angle it started from, so the
+             * frames before it show the turn from one step back. */
+            DrawItemRecord *entry = &state->u.uv.texture->items[state->u.uv.entry];
+            f32 *m = state->u.uv.m;
+            f32 step = WrapAngle(state->u.uv.angle - tick->from);
+            f32 sinA;
+            f32 cosA;
+
+            tick->liveInd[0] = entry->indMtx00;
+            tick->liveInd[1] = entry->indMtx10;
+            tick->liveInd[2] = entry->indMtx01;
+            tick->liveInd[3] = entry->indMtx11;
+            SinCosPoly(&sinA, &cosA, tick->from - step * (1.0f - t));
+            entry->indMtx00 = m[0] * cosA + m[1] * sinA;
+            entry->indMtx10 = -m[0] * sinA + m[1] * cosA;
+            entry->indMtx01 = m[2] * cosA + m[3] * sinA;
+            entry->indMtx11 = -m[2] * sinA + m[3] * cosA;
+            tick->active = TRUE;
+        }
+    }
+}
+
+static void RestoreTextureSpins(void) {
+    s32 i;
+
+    for (i = 0; i < sTextureSpinCount; i++) {
+        TextureSpinTick *tick = &sTextureSpins[i];
+        AnimationNodeState *state = tick->state;
+
+        if (!tick->active) {
+            continue;
+        }
+        tick->active = FALSE;
+        if (state->kind == ANIMATION_KIND_MATRIX_SPIN) {
+            memcpy(state->u.spinner.shown, tick->liveShown, sizeof(Mtx44));
+        } else {
+            DrawItemRecord *entry = &state->u.uv.texture->items[state->u.uv.entry];
+
+            entry->indMtx00 = tick->liveInd[0];
+            entry->indMtx10 = tick->liveInd[1];
+            entry->indMtx01 = tick->liveInd[2];
+            entry->indMtx11 = tick->liveInd[3];
+        }
+    }
+}
+
 /* Text boxes: their open and close animation. */
 #define MAX_WIDGETS 8
 
@@ -998,6 +1126,7 @@ void PortInterpRecordTick(void) {
     PortInterpRestore();
     sTweenCount = 0;
     sWebCount = 0;
+    sTextureSpinCount = 0;
     sPath.recorded = FALSE;
     if (scene == NULL || !UsePool(scene->actorPool)) {
         sHaveTick = FALSE;
@@ -1207,6 +1336,7 @@ void PortInterpBlend(void) {
     BlendTweens(t);
     BlendPaths(t);
     BlendWebs(t);
+    BlendTextureSpins(t);
     BlendWidgets(t);
     sElapsedLive = scene->elapsedTime;
     sElapsedBlended = sElapsedLive >= sElapsedTick && sElapsedLive - sElapsedTick < 1.0f;
@@ -1265,5 +1395,6 @@ void PortInterpRestore(void) {
     RestoreTweens();
     RestorePaths();
     RestoreWebs();
+    RestoreTextureSpins();
     RestoreWidgets();
 }
