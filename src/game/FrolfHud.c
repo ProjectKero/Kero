@@ -1,5 +1,6 @@
 #include <stdio.h>
 
+#include "game/PortHooks.h"
 #include "game/ByteSwap.h"
 #include "game/Planet.h"
 #include "game/TextureCatalog.h"
@@ -1290,6 +1291,7 @@ void UpdateShotMeter(ShotMeter *meter, f32 dt) {
             rate *= 0.4f;
         }
 
+        KERO_TWEEN(&meter->power);
         if (meter->rising != 0) {
             meter->power += rate;
             if (meter->power >= 1.0f) {
@@ -1306,6 +1308,7 @@ void UpdateShotMeter(ShotMeter *meter, f32 dt) {
         break;
     }
     case SHOT_METER_SLIDE_IN:
+        KERO_TWEEN(&meter->hudSlide);
         meter->hudSlide += 2.0f * dt;
         if (meter->hudSlide >= 1.0f) {
             meter->hudSlide = 1.0f;
@@ -1313,6 +1316,7 @@ void UpdateShotMeter(ShotMeter *meter, f32 dt) {
         }
         break;
     case SHOT_METER_SLIDE_OUT:
+        KERO_TWEEN(&meter->hudSlide);
         meter->hudSlide -= 2.0f * dt;
         if (meter->hudSlide <= 0.0f) {
             meter->hudSlide = 0.0f;
@@ -1326,6 +1330,7 @@ void UpdateShotMeter(ShotMeter *meter, f32 dt) {
     }
 
     if (meter->swapTime < 1.0f) {
+        KERO_TWEEN(&meter->swapTime);
         meter->swapTime = 2.0f * (2.0f * dt) + meter->swapTime;
         if (meter->swapTime >= 1.0f) {
             meter->swapTime = 1.0f;
