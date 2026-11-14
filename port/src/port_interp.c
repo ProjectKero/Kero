@@ -35,6 +35,8 @@ typedef struct ActorTick {
     BOOL rotated;
     Vec pos;
     Mtx33 rot;
+    BOOL scaled;
+    Vec scale;
     BOOL animated;
     s32 animIndex;
     u32 animTime;
@@ -46,6 +48,8 @@ typedef struct ActorBlend {
     BOOL active;
     Vec pos;
     Mtx33 rot;
+    BOOL scaled;
+    Vec scale;
     u32 animTime;
     Vec rootPos;
     Vec blendedPos;
@@ -67,38 +71,54 @@ static BOOL sHaveTick;
 static BOOL sBlended;
 static f32 sAlpha = 1.0f;
 
-/* Whether the rows are a rotation: unit length and at right angles, as
- * blending through a quaternion needs. */
-static BOOL IsRotation(Mtx33 m) {
+/* Splits rows `m` into a rotation and the length of each row, or returns
+ * FALSE if the rows are not at right angles. */
+static BOOL SplitRows(Mtx33 rot, f32 len[3], Mtx33 m) {
     s32 i;
+    s32 k;
 
     for (i = 0; i < 3; i++) {
-        f32 len = m[i][0] * m[i][0] + m[i][1] * m[i][1] + m[i][2] * m[i][2];
-
-        if (fabsf(len - 1.0f) > 0.01f) {
+        len[i] = sqrtf(m[i][0] * m[i][0] + m[i][1] * m[i][1] + m[i][2] * m[i][2]);
+        if (len[i] < 1e-6f) {
             return FALSE;
         }
+        for (k = 0; k < 3; k++) {
+            rot[i][k] = m[i][k] / len[i];
+        }
     }
-    return fabsf(m[0][0] * m[1][0] + m[0][1] * m[1][1] + m[0][2] * m[1][2]) < 0.01f &&
-           fabsf(m[0][0] * m[2][0] + m[0][1] * m[2][1] + m[0][2] * m[2][2]) < 0.01f &&
-           fabsf(m[1][0] * m[2][0] + m[1][1] * m[2][1] + m[1][2] * m[2][2]) < 0.01f;
+    return fabsf(rot[0][0] * rot[1][0] + rot[0][1] * rot[1][1] + rot[0][2] * rot[1][2]) < 0.01f &&
+           fabsf(rot[0][0] * rot[2][0] + rot[0][1] * rot[2][1] + rot[0][2] * rot[2][2]) < 0.01f &&
+           fabsf(rot[1][0] * rot[2][0] + rot[1][1] * rot[2][1] + rot[1][2] * rot[2][2]) < 0.01f;
 }
 
-/* Blends rotation rows from `from` to `to`, or returns FALSE if they are not
- * both rotations. Turns of more than 90 degrees are left alone. */
+/* Blends rows from `from` to `to`: the rotation through quaternions and each
+ * row's length (a scale) straight. Returns FALSE, leaving `out` alone, for
+ * rows that are not at right angles (a shear) and for turns of more than
+ * 90 degrees. */
 static BOOL BlendRows(Mtx33 out, Mtx33 from, Mtx33 to, f32 t) {
+    Mtx33 fromRot, toRot;
+    f32 fromLen[3], toLen[3];
     Quaternion a, b, q;
+    s32 i;
+    s32 k;
 
-    if (!IsRotation(from) || !IsRotation(to)) {
+    if (!SplitRows(fromRot, fromLen, from) || !SplitRows(toRot, toLen, to)) {
         return FALSE;
     }
-    Mtx33ToQuat(&a, from);
-    Mtx33ToQuat(&b, to);
+    Mtx33ToQuat(&a, fromRot);
+    Mtx33ToQuat(&b, toRot);
     if (fabsf(DotQuat(&a, &b)) < 0.7071f) {
         return FALSE;
     }
     QuatSlerp(&q, &a, &b, t);
     QuatToMtx33(out, &q);
+    for (i = 0; i < 3; i++) {
+        f32 len = fromLen[i] + (toLen[i] - fromLen[i]) * t;
+
+        for (k = 0; k < 3; k++) {
+            out[i][k] *= len;
+        }
+    }
     return TRUE;
 }
 
@@ -575,6 +595,11 @@ void PortInterpRecordTick(void) {
         tick->rotated = (actor->flags & ACTOR_FLAG_ROTATED) != 0;
         tick->pos = actor->pos;
         memcpy(tick->rot, actor->rotMtx, sizeof(Mtx33));
+        /* A particle node keeps its tasks where other actors keep a scale. */
+        tick->scaled = actor->type != ACTOR_TYPE_PARTICLE;
+        if (tick->scaled) {
+            tick->scale = actor->scale;
+        }
         tick->animated = model != NULL;
         if (model != NULL) {
             tick->animIndex = model->animIndex;
@@ -638,6 +663,11 @@ static void BlendActor(s32 i, f32 t) {
         if (BlendRows(rot, tick->rot, blend->rot, t)) {
             memcpy(actor->rotMtx, rot, sizeof(Mtx33));
         }
+    }
+    blend->scaled = tick->scaled && (actor->flags & ACTOR_FLAG_SCALED);
+    if (blend->scaled) {
+        blend->scale = actor->scale;
+        LerpVec(&actor->scale, &tick->scale, &blend->scale, t);
     }
     model = AnimatedModel(actor);
     blend->animTime = 0;
@@ -723,6 +753,9 @@ void PortInterpRestore(void) {
             actor->pos.z == blend->blendedPos.z) {
             actor->pos = blend->pos;
             memcpy(actor->rotMtx, blend->rot, sizeof(Mtx33));
+            if (blend->scaled) {
+                actor->scale = blend->scale;
+            }
         }
         model = AnimatedModel(actor);
         if (model != NULL && model->animTime == blend->blendedAnimTime) {
