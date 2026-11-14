@@ -95,8 +95,8 @@ void PortSwapDemoArchiveSection(int index, void *data);
  * which the game turns into AnimBone pointers in place; where a pointer is
  * wider than that, the list is copied out to room of its own first, which
  * PortFreeAnimBoneChildren gives back when the skeleton is freed. */
-struct AnimBone **PortAnimBoneChildren(struct AnimBone **indices, s32 count);
-void PortFreeAnimBoneChildren(struct AnimBone **children);
+union AnimBoneLink *PortAnimBoneChildren(union AnimBoneLink *indices, s32 count);
+void PortFreeAnimBoneChildren(union AnimBoneLink *children);
 
 /* A model's shape table: `count` 32-bit offsets the game turns into
  * ShapeRecord pointers in place. Where a pointer is wider, the table is

@@ -29,11 +29,18 @@ typedef struct AnimBoneTrack {
     u8 pad48[8];
 } AnimBoneTrack; /* size 0x50 */
 
+/* A bone's link to a child: a bone index in the skeleton data, until
+ * BuildAnimSkeleton turns it into the bone itself. */
+typedef union AnimBoneLink {
+    struct AnimBone *bone;
+    s32 index;
+} AnimBoneLink;
+
 typedef struct AnimBone {
     s16 childCount;             /* 0x00 */
     s16 trackCount;             /* 0x02: the skeleton's animCount */
     struct AnimBone *parent;    /* 0x04: NULL for a root */
-    struct AnimBone **children; /* 0x08: into the skeleton data */
+    AnimBoneLink *children;     /* 0x08: into the skeleton data */
     Mtx44Ptr adjustMtx;         /* 0x0C: an extra model-space transform
                                  * PoseAnimBoneTree applies to the bone's
                                  * local pose; NULL for none */
@@ -71,8 +78,7 @@ typedef struct AnimSkeletonData {
 typedef struct AnimBoneDesc {
     s32 parentIndex;    /* 0x0: -1 (or out of range) for a root */
     s32 childCount;     /* 0x4 */
-    AnimBone *children[1]; /* 0x8: really `childCount` bone indices, turned
-                            * into AnimBone pointers in place */
+    AnimBoneLink children[1]; /* 0x8: really `childCount` */
 } AnimBoneDesc;
 
 /* A bone's track for one animation in the skeleton data, followed by its
@@ -123,7 +129,7 @@ ANIM_INLINE s32 GetAnimBoneChildCount(AnimBone *bone) {
 }
 
 ANIM_INLINE AnimBone *GetAnimBoneChild(AnimBone *bone, s32 index) {
-    return bone->children[index];
+    return bone->children[index].bone;
 }
 
 /* The last keyframe of `track` at or before `time`, else the first. */

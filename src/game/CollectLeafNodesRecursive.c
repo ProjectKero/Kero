@@ -21,29 +21,29 @@ u64 CollectLeafNodesRecursive(CourseMeshNode *node, CourseMeshNode **listHead) {
         return node->slotMask;
     }
     mask = 0;
-    if (node->children[0] != NULL) {
-        mask |= CollectLeafNodesRecursive(node->children[0], listHead);
+    if (node->children[0].node != NULL) {
+        mask |= CollectLeafNodesRecursive(node->children[0].node, listHead);
     }
-    if (node->children[1] != NULL) {
-        mask |= CollectLeafNodesRecursive(node->children[1], listHead);
+    if (node->children[1].node != NULL) {
+        mask |= CollectLeafNodesRecursive(node->children[1].node, listHead);
     }
-    if (node->children[2] != NULL) {
-        mask |= CollectLeafNodesRecursive(node->children[2], listHead);
+    if (node->children[2].node != NULL) {
+        mask |= CollectLeafNodesRecursive(node->children[2].node, listHead);
     }
-    if (node->children[3] != NULL) {
-        mask |= CollectLeafNodesRecursive(node->children[3], listHead);
+    if (node->children[3].node != NULL) {
+        mask |= CollectLeafNodesRecursive(node->children[3].node, listHead);
     }
-    if (node->children[4] != NULL) {
-        mask |= CollectLeafNodesRecursive(node->children[4], listHead);
+    if (node->children[4].node != NULL) {
+        mask |= CollectLeafNodesRecursive(node->children[4].node, listHead);
     }
-    if (node->children[5] != NULL) {
-        mask |= CollectLeafNodesRecursive(node->children[5], listHead);
+    if (node->children[5].node != NULL) {
+        mask |= CollectLeafNodesRecursive(node->children[5].node, listHead);
     }
-    if (node->children[6] != NULL) {
-        mask |= CollectLeafNodesRecursive(node->children[6], listHead);
+    if (node->children[6].node != NULL) {
+        mask |= CollectLeafNodesRecursive(node->children[6].node, listHead);
     }
-    if (node->children[7] != NULL) {
-        mask |= CollectLeafNodesRecursive(node->children[7], listHead);
+    if (node->children[7].node != NULL) {
+        mask |= CollectLeafNodesRecursive(node->children[7].node, listHead);
     }
     return mask;
 }

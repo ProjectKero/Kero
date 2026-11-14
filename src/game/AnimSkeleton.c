@@ -498,7 +498,7 @@ void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
         cursor += (offsetof(AnimBoneDesc, children) + bone->childCount * sizeof(s32) + 0xF) & ~0xF;
 
         for (j = 0; j < bone->childCount; j++) {
-            bone->children[j] = &skeleton->bones[(s32) bone->children[j]];
+            bone->children[j].bone = &skeleton->bones[bone->children[j].index];
         }
 
         bone->tracks = &skeleton->tracks[i * skeleton->animCount];

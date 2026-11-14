@@ -519,7 +519,7 @@ void LinkCourseMeshNode(CourseMesh *root, CourseMeshNode *node, CourseMeshVertex
     if (node->isLeaf) {
         node->vertices = vertices;
         if (node->triCount != 0) {
-            node->tris = GetIndexedElement(root->facePool, (u32) node->tris);
+            node->tris = GetIndexedElement(root->facePool, node->trisIndex);
             for (i = 0, face = node->tris; i < node->triCount; i++, face++) {
                 CourseMeshVertex *v0;
 
@@ -531,7 +531,7 @@ void LinkCourseMeshNode(CourseMesh *root, CourseMeshNode *node, CourseMeshVertex
         if (node->quadCount != 0) {
             f32 minLength;
 
-            node->quads = GetIndexedElement(root->facePool, (u32) node->quads);
+            node->quads = GetIndexedElement(root->facePool, node->quadsIndex);
             minLength = COS_5_DEG;
             for (i = 0, face = node->quads; i < node->quadCount; i++, face++) {
                 CourseMeshVertex *v0 = &vertices[face->vtxIndex[0]];
@@ -554,31 +554,31 @@ void LinkCourseMeshNode(CourseMesh *root, CourseMeshNode *node, CourseMeshVertex
     }
 
     if (node->isRenderLeaf) {
-        node->vertices = GetIndexedElement(root->vertexPool, (u32) node->vertices);
+        node->vertices = GetIndexedElement(root->vertexPool, node->verticesIndex);
         for (i = 0; i < 64; i++) {
             if (node->slotTriCount[i] != 0) {
-                node->slotTris[i] = GetIndexedElement(root->slotTriPool, (u32) node->slotTris[i]);
+                node->slotTris[i].faces = GetIndexedElement(root->slotTriPool, node->slotTris[i].index);
                 if (node->tris == NULL) {
-                    node->tris = node->slotTris[i];
+                    node->tris = node->slotTris[i].faces;
                 }
             } else {
-                node->slotTris[i] = NULL;
+                node->slotTris[i].faces = NULL;
             }
             if (node->slotQuadCount[i] != 0) {
-                node->slotQuads[i] = GetIndexedElement(root->slotQuadPool, (u32) node->slotQuads[i]);
+                node->slotQuads[i].faces = GetIndexedElement(root->slotQuadPool, node->slotQuads[i].index);
                 if (node->quads == NULL) {
-                    node->quads = node->slotQuads[i];
+                    node->quads = node->slotQuads[i].faces;
                 }
             } else {
-                node->slotQuads[i] = NULL;
+                node->slotQuads[i].faces = NULL;
             }
         }
         vertices = node->vertices;
     }
     for (i = 0; i < 8; i++) {
-        if ((s32) node->children[i] > 0) {
-            node->children[i] = GetIndexedElement(root->nodePool, (s32) node->children[i] - 1);
-            LinkCourseMeshNode(root, node->children[i], vertices);
+        if (node->children[i].index > 0) {
+            node->children[i].node = GetIndexedElement(root->nodePool, node->children[i].index - 1);
+            LinkCourseMeshNode(root, node->children[i].node, vertices);
         }
     }
 }
@@ -649,7 +649,7 @@ void BuildCourseMeshCollisionLeaf(CourseMesh *root, CourseMeshNode *node, s32 tr
     node->max.y = -FLT_MAX;
     node->max.z = -FLT_MAX;
     if (triCount > 0) {
-        node->tris = (CourseMeshFace *) root->facePool->count;
+        node->trisIndex = root->facePool->count;
         for (tri = tris, i = 0; i < triCount; tri++, i++) {
             face = PushIndexedElement(root->facePool);
             face->vtxIndex[0] = (u8) remap[tri->vtxIndex[0]] - 1;
@@ -665,7 +665,7 @@ void BuildCourseMeshCollisionLeaf(CourseMesh *root, CourseMeshNode *node, s32 tr
         node->triCount = triCount;
     }
     if (quadCount > 0) {
-        node->quads = (CourseMeshFace *) root->facePool->count;
+        node->quadsIndex = root->facePool->count;
         for (quad = quads, j = 0; j < quadCount; quad++, j++) {
             face = PushIndexedElement(root->facePool);
             face->vtxIndex[0] = (u8) remap[quad->vtxIndex[0]] - 1;
@@ -825,7 +825,7 @@ BOOL BuildCourseMeshCollisionNode(CourseMesh *root, CourseMeshNode *node, s32 tr
                 return FALSE;
             }
             memset(child, 0, sizeof(CourseMeshNode));
-            node->children[i] = (CourseMeshNode *) (GetIndexedElementIndex(root->nodePool, child) + 1);
+            node->children[i].index = GetIndexedElementIndex(root->nodePool, child) + 1;
             child->min.x = LerpF32(node->min.x, node->max.x, g_octantBounds[i].minX);
             child->min.y = LerpF32(node->min.y, node->max.y, g_octantBounds[i].minY);
             child->min.z = LerpF32(node->min.z, node->max.z, g_octantBounds[i].minZ);
@@ -938,7 +938,7 @@ BOOL BuildCourseMeshRenderNode(CourseMesh *root, CourseMeshNode *node, s32 triCo
     node->max.x = -FLT_MAX;
     node->max.y = -FLT_MAX;
     node->max.z = -FLT_MAX;
-    node->vertices = (CourseMeshVertex *) root->vertexPool->count;
+    node->verticesIndex = root->vertexPool->count;
     vertices = GetIndexedElementData(root->buildVertices);
     for (k = j = 0; k < root->vertexRemapCount; k++) {
         if (root->vertexRemap[k] != 0) {
@@ -953,7 +953,7 @@ BOOL BuildCourseMeshRenderNode(CourseMesh *root, CourseMeshNode *node, s32 triCo
 
     for (i = 0; i < 64; i++) {
         if (node->slotMask & ((u64) 1 << i)) {
-            node->slotTris[i] = (CourseMeshFace *) root->slotTriPool->count;
+            node->slotTris[i].index = root->slotTriPool->count;
             for (faceCount = j = 0; j < triCount; j++) {
                 if (i == tris[j].slot) {
                     u8 *face = PushIndexedElement(root->slotTriPool);
@@ -966,7 +966,7 @@ BOOL BuildCourseMeshRenderNode(CourseMesh *root, CourseMeshNode *node, s32 triCo
             }
             node->slotTriCount[i] = faceCount;
 
-            node->slotQuads[i] = (CourseMeshFace *) root->slotQuadPool->count;
+            node->slotQuads[i].index = root->slotQuadPool->count;
             for (faceCount = j = 0; j < quadCount; j++) {
                 if (i == quads[j].slot) {
                     u8 *face = PushIndexedElement(root->slotQuadPool);
@@ -1059,7 +1059,7 @@ BOOL BuildCourseMeshNode(CourseMesh *root, CourseMeshNode *node, s32 triCount, C
                 return FALSE;
             }
             memset(child, 0, sizeof(CourseMeshNode));
-            node->children[i] = (CourseMeshNode *) (GetIndexedElementIndex(root->nodePool, child) + 1);
+            node->children[i].index = GetIndexedElementIndex(root->nodePool, child) + 1;
             child->min.x = LerpF32(node->min.x, node->max.x, g_octantBounds[i].minX);
             child->min.y = LerpF32(node->min.y, node->max.y, g_octantBounds[i].minY);
             child->min.z = LerpF32(node->min.z, node->max.z, g_octantBounds[i].minZ);
@@ -1120,29 +1120,29 @@ void DrawCourseMesh(CourseMesh *root, SceneView *view) {
     if (root->node.slotMask != 0) {
         leaves = NULL;
         slotMask = 0;
-        if (root->node.children[0] != NULL) {
-            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[0], &leaves);
+        if (root->node.children[0].node != NULL) {
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[0].node, &leaves);
         }
-        if (root->node.children[1] != NULL) {
-            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[1], &leaves);
+        if (root->node.children[1].node != NULL) {
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[1].node, &leaves);
         }
-        if (root->node.children[2] != NULL) {
-            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[2], &leaves);
+        if (root->node.children[2].node != NULL) {
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[2].node, &leaves);
         }
-        if (root->node.children[3] != NULL) {
-            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[3], &leaves);
+        if (root->node.children[3].node != NULL) {
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[3].node, &leaves);
         }
-        if (root->node.children[4] != NULL) {
-            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[4], &leaves);
+        if (root->node.children[4].node != NULL) {
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[4].node, &leaves);
         }
-        if (root->node.children[5] != NULL) {
-            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[5], &leaves);
+        if (root->node.children[5].node != NULL) {
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[5].node, &leaves);
         }
-        if (root->node.children[6] != NULL) {
-            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[6], &leaves);
+        if (root->node.children[6].node != NULL) {
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[6].node, &leaves);
         }
-        if (root->node.children[7] != NULL) {
-            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[7], &leaves);
+        if (root->node.children[7].node != NULL) {
+            slotMask |= CollectCourseMeshLeavesInFrustum(view, root->node.children[7].node, &leaves);
         }
         if (leaves != NULL) {
             ClearVtxDesc(GX_VTXFMT0);
@@ -1241,29 +1241,29 @@ u64 CollectCourseMeshLeavesInFrustum(SceneView *view, CourseMeshNode *node, Cour
             return node->slotMask;
         }
         mask = 0;
-        if (node->children[0] != NULL) {
-            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[0], listHead);
+        if (node->children[0].node != NULL) {
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[0].node, listHead);
         }
-        if (node->children[1] != NULL) {
-            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[1], listHead);
+        if (node->children[1].node != NULL) {
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[1].node, listHead);
         }
-        if (node->children[2] != NULL) {
-            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[2], listHead);
+        if (node->children[2].node != NULL) {
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[2].node, listHead);
         }
-        if (node->children[3] != NULL) {
-            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[3], listHead);
+        if (node->children[3].node != NULL) {
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[3].node, listHead);
         }
-        if (node->children[4] != NULL) {
-            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[4], listHead);
+        if (node->children[4].node != NULL) {
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[4].node, listHead);
         }
-        if (node->children[5] != NULL) {
-            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[5], listHead);
+        if (node->children[5].node != NULL) {
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[5].node, listHead);
         }
-        if (node->children[6] != NULL) {
-            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[6], listHead);
+        if (node->children[6].node != NULL) {
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[6].node, listHead);
         }
-        if (node->children[7] != NULL) {
-            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[7], listHead);
+        if (node->children[7].node != NULL) {
+            mask |= CollectCourseMeshLeavesInFrustum(view, node->children[7].node, listHead);
         }
         return mask;
     default:
