@@ -233,12 +233,12 @@ s32 PlayAmbientTrack(s32 channel, s32 trackIndex) {
  * @note Address: 0x800CC688
  * @note Size: 0xC
  *
- * Always returns 0x84, ACTOR_TYPE_SOUND_EMITTER's extra-data buffer size. Its sole
+ * Returns the size of ACTOR_TYPE_SOUND_EMITTER's extra data (0x84 on GameCube). Its sole
  * caller is ActorTree's per-type size lookup (0 for most types, 0x120 for
  * ACTOR_TYPE_ANIMATION, this for ACTOR_TYPE_SOUND_EMITTER).
  */
 s32 GetSfxEmitterExtraDataSize(void) {
-    return 0x84;
+    return sizeof(SfxEmitterExtraData);
 }
 
 /**
