@@ -65,6 +65,9 @@ void PortShowError(const char *message);
 double PortQueryNumber(const char *name, double fallback);
 /* The buttons the autopress option names (A, B, X, Y, START), as PAD bits. */
 s32 PortAutopressButtons(void);
+/* Opens the player's disc image, asking for one if none was given or
+ * remembered. Exits if the player gives up. */
+void PortOpenDisc(void);
 /* The length of the disc file at `path`, with its offset in the image stored
  * at `offset`, or -1 if the disc has no such file. */
 s32 PortDiscFind(const char *path, u32 *offset);
