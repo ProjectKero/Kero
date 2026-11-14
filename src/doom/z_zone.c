@@ -92,7 +92,7 @@ void Z_Free(void *ptr) {
         OSReport("Z_Free: freed a pointer (%08X) without ZONEID\n", (u32) block);
         return;
     }
-    KERO_ZONE_FREE();
+    KERO_ZONE_FREE(ptr, block->size - sizeof(memblock_t));
 
     OSLockMutex(&zoneMutex);
     block->flag = 0;

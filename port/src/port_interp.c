@@ -644,6 +644,57 @@ static void RestoreParticles(void) {
     }
 }
 
+/* Tick marks: values the game marks as a tick steps them (the KERO_TWEEN
+ * family), which the frames before the next tick blend. They point into
+ * game memory that the rest of the tick, or a frame drawn before the next
+ * one, may free: a banner that finishes, a level torn down. So every mark
+ * names the memory it reads and writes, and the shared code below only
+ * hands a kind's blend and restore a mark whose memory is still allocated:
+ * when Z_Free frees a block, the marks pointing into it are put back first
+ * if they are blended, then dropped. Other marks, and everything else, blend
+ * on as usual. A kind of mark is one entry of kTickMarks; its own code never
+ * sees a dropped mark. */
+#define TICK_MARK_REFS 3
+
+typedef enum TickMarkKindId {
+    TICK_MARK_TWEEN,
+    TICK_MARK_PATH,
+    TICK_MARK_WEB,
+    TICK_MARK_TEXTURE_SPIN,
+    TICK_MARK_KIND_COUNT
+} TickMarkKindId;
+
+typedef struct TickMark {
+    TickMarkKindId kind;
+    s32 index;                         /* in the kind's own records */
+    const void *refs[TICK_MARK_REFS]; /* the game memory it uses, NULL for none */
+    BOOL live;                         /* FALSE once any of it is freed */
+    BOOL blended;
+} TickMark;
+
+static TickMark *sMarks;
+static s32 sMarkCount;
+static s32 sMarkCapacity;
+
+/* Adds the mark for record `index` of `kind`, using the memory at `a`, `b`
+ * and `c` (each may be NULL). */
+static void AddTickMark(TickMarkKindId kind, s32 index, const void *a, const void *b, const void *c) {
+    TickMark *mark;
+
+    if (sMarkCount == sMarkCapacity) {
+        sMarkCapacity = sMarkCapacity != 0 ? sMarkCapacity * 2 : 64;
+        sMarks = realloc(sMarks, (size_t) sMarkCapacity * sizeof(*sMarks));
+    }
+    mark = &sMarks[sMarkCount++];
+    mark->kind = kind;
+    mark->index = index;
+    mark->refs[0] = a;
+    mark->refs[1] = b;
+    mark->refs[2] = c;
+    mark->live = TRUE;
+    mark->blended = FALSE;
+}
+
 /* Values the game marks as it steps them (KERO_TWEEN): menu tweens and
  * fade clocks. */
 typedef struct TweenTick {
@@ -653,7 +704,6 @@ typedef struct TweenTick {
     f32 from;
     f32 live;
     f32 blended;
-    BOOL active;
 } TweenTick;
 
 static TweenTick *sTweens;
@@ -661,6 +711,7 @@ static s32 sTweenCount;
 static s32 sTweenCapacity;
 
 static void RecordTween(f32 *value, u8 *alpha) {
+    TweenTick *tween;
     s32 i;
 
     if (!PortTickFrame()) {
@@ -676,10 +727,11 @@ static void RecordTween(f32 *value, u8 *alpha) {
         sTweenCapacity = sTweenCapacity != 0 ? sTweenCapacity * 2 : 64;
         sTweens = realloc(sTweens, (size_t) sTweenCapacity * sizeof(*sTweens));
     }
-    sTweens[sTweenCount].value = value;
-    sTweens[sTweenCount].alpha = alpha;
-    sTweens[sTweenCount].from = *value;
-    sTweens[sTweenCount].active = FALSE;
+    tween = &sTweens[sTweenCount];
+    tween->value = value;
+    tween->alpha = alpha;
+    tween->from = *value;
+    AddTickMark(TICK_MARK_TWEEN, sTweenCount, value, alpha, NULL);
     sTweenCount++;
 }
 
@@ -687,40 +739,31 @@ void PortInterpTween(f32 *value) { RecordTween(value, NULL); }
 
 void PortInterpTweenFade(f32 *level, u8 *alpha) { RecordTween(level, alpha); }
 
-static void BlendTweens(f32 t) {
-    s32 i;
+static BOOL BlendTween(s32 index, f32 t) {
+    TweenTick *tween = &sTweens[index];
 
-    for (i = 0; i < sTweenCount; i++) {
-        TweenTick *tween = &sTweens[i];
+    tween->live = *tween->value;
+    tween->blended = tween->from + (tween->live - tween->from) * t;
+    *tween->value = tween->blended;
+    if (tween->alpha != NULL) {
+        tween->liveAlpha = *tween->alpha;
+        *tween->alpha = (u8) (255.0f * tween->blended);
+    }
+    return TRUE;
+}
 
-        tween->live = *tween->value;
-        tween->blended = tween->from + (tween->live - tween->from) * t;
-        *tween->value = tween->blended;
+static void RestoreTween(s32 index) {
+    TweenTick *tween = &sTweens[index];
+
+    if (*tween->value == tween->blended) {
+        *tween->value = tween->live;
         if (tween->alpha != NULL) {
-            tween->liveAlpha = *tween->alpha;
-            *tween->alpha = (u8) (255.0f * tween->blended);
-        }
-        tween->active = TRUE;
-    }
-}
-
-static void RestoreTweens(void) {
-    s32 i;
-
-    for (i = 0; i < sTweenCount; i++) {
-        TweenTick *tween = &sTweens[i];
-
-        if (tween->active) {
-            tween->active = FALSE;
-            if (*tween->value == tween->blended) {
-                *tween->value = tween->live;
-                if (tween->alpha != NULL) {
-                    *tween->alpha = tween->liveAlpha;
-                }
-            }
+            *tween->alpha = tween->liveAlpha;
         }
     }
 }
+
+static void ResetTweens(void) { sTweenCount = 0; }
 
 /* The level's aim arc, which the game traces again each tick: its points,
  * landing and launch as the last trace left them. The arc turns about its
@@ -730,7 +773,6 @@ static void RestoreTweens(void) {
  * camera, which orbits the same point. */
 typedef struct PathTick {
     BOOL recorded;
-    BOOL active;
     Vec *points;
     Vec *live;
     s32 count;
@@ -780,6 +822,9 @@ void PortInterpTweenPath(MotionSweep *sweep) {
     sPath.anchor = level->anchor;
     sPath.landing = level->landing;
     sPath.recorded = TRUE;
+    /* The points are read from the path as it is when drawn, so a trace
+     * that moves them to a bigger block keeps the mark. */
+    AddTickMark(TICK_MARK_PATH, 0, g_levelData, level->path, NULL);
 }
 
 /* `v` turned by `angle` about the vertical axis (positive turns +z toward
@@ -808,8 +853,8 @@ static void BlendArcPoint(Vec *out, Vec *from, Vec *to, Vec *origin, Vec *newOri
     AddVec(out, origin, &local);
 }
 
-static void BlendPaths(f32 t) {
-    MotionSweep *level;
+static BOOL BlendPath(s32 index, f32 t) {
+    MotionSweep *level = &g_levelData->sweep;
     Vec *points;
     Vec origin;
     f32 turn;
@@ -817,15 +862,12 @@ static void BlendPaths(f32 t) {
     s32 count;
     s32 i;
 
-    if (!sPath.recorded || g_levelData == NULL) {
-        return;
-    }
-    level = &g_levelData->sweep;
+    (void) index;
     points = PathPoints(level, &count);
     /* Only the points both traces reached are blended. */
     sPath.blendedCount = count < sPath.count ? count : sPath.count;
     if (sPath.blendedCount == 0 || SquareDistVec(&level->origin, &sPath.origin) > JUMP_DISTANCE * JUMP_DISTANCE) {
-        return;
+        return FALSE;
     }
     turn = Atan2Poly(level->anchor.x, level->anchor.z) - Atan2Poly(sPath.anchor.x, sPath.anchor.z);
     if (turn > PI_F) {
@@ -844,19 +886,15 @@ static void BlendPaths(f32 t) {
     sPath.liveLanding = level->landing;
     BlendArcPoint(&level->landing, &sPath.landing, &sPath.liveLanding, &origin, &level->origin, t, backSin, backCos,
                   turnSin, turnCos);
-    sPath.active = TRUE;
+    return TRUE;
 }
 
-static void RestorePaths(void) {
-    MotionSweep *level;
+static void RestorePath(s32 index) {
+    MotionSweep *level = &g_levelData->sweep;
     Vec *points;
     s32 count;
 
-    if (!sPath.active) {
-        return;
-    }
-    sPath.active = FALSE;
-    level = &g_levelData->sweep;
+    (void) index;
     points = PathPoints(level, &count);
     if (count >= sPath.blendedCount) {
         memcpy(points, sPath.live, (size_t) sPath.blendedCount * sizeof(Vec));
@@ -864,11 +902,11 @@ static void RestorePaths(void) {
     level->landing = sPath.liveLanding;
 }
 
+static void ResetPaths(void) { sPath.recorded = FALSE; }
+
 /* Spiderwebs pressed or springing back: the tick presses a spoke of the
  * web's shape to a depth and drags the rest of its points along, so the
- * frames between press it to the blended depth. A record is only used
- * while the web's shape still has the points it was recorded with, since
- * the level can be freed between ticks (a hole ending). */
+ * frames between press it to the blended depth. */
 #define MAX_WEBS 8
 
 typedef struct WebTick {
@@ -879,7 +917,6 @@ typedef struct WebTick {
     f32 from;
     f32 live;
     f32 blended;
-    BOOL active;
 } WebTick;
 
 static WebTick sWebs[MAX_WEBS];
@@ -907,53 +944,44 @@ void PortInterpTweenWeb(TrampolineExtraData *web, ShapeRecord *shape, f32 depth)
     if (sWebCount == MAX_WEBS) {
         return;
     }
-    tick = &sWebs[sWebCount++];
+    tick = &sWebs[sWebCount];
     tick->web = web;
     tick->shape = shape;
     tick->vertices = shape->firstPrimitive.vertices;
     tick->spoke = web->spoke;
     tick->from = tick->vertices[tick->spoke].pos.y;
     tick->live = depth;
-    tick->active = FALSE;
+    AddTickMark(TICK_MARK_WEB, sWebCount, web, shape, tick->vertices);
+    sWebCount++;
 }
 
-static void BlendWebs(f32 t) {
-    s32 i;
+static BOOL BlendWeb(s32 index, f32 t) {
+    WebTick *tick = &sWebs[index];
 
-    for (i = 0; i < sWebCount; i++) {
-        WebTick *tick = &sWebs[i];
+    /* Only a web still showing the depth its tick left. */
+    if (!WebShows(tick, tick->live)) {
+        return FALSE;
+    }
+    tick->blended = tick->from + (tick->live - tick->from) * t;
+    SetSpiderwebSpokeDepth(tick->web, tick->shape, tick->spoke, tick->blended);
+    return TRUE;
+}
 
-        /* Only a web still showing the depth its tick left. */
-        if (!WebShows(tick, tick->live)) {
-            continue;
-        }
-        tick->blended = tick->from + (tick->live - tick->from) * t;
-        SetSpiderwebSpokeDepth(tick->web, tick->shape, tick->spoke, tick->blended);
-        tick->active = TRUE;
+static void RestoreWeb(s32 index) {
+    WebTick *tick = &sWebs[index];
+
+    if (WebShows(tick, tick->blended)) {
+        SetSpiderwebSpokeDepth(tick->web, tick->shape, tick->spoke, tick->live);
     }
 }
 
-static void RestoreWebs(void) {
-    s32 i;
-
-    for (i = 0; i < sWebCount; i++) {
-        WebTick *tick = &sWebs[i];
-
-        if (tick->active) {
-            tick->active = FALSE;
-            if (WebShows(tick, tick->blended)) {
-                SetSpiderwebSpokeDepth(tick->web, tick->shape, tick->spoke, tick->live);
-            }
-        }
-    }
-}
+static void ResetWebs(void) { sWebCount = 0; }
 
 /* Animation nodes that turn a texture each tick: a matrix spinner turns its
  * spin (drawn re-centered as `shown`), a UV rotation turns an item's
- * indirect matrix. Both blend the angle, the short way round. A record is
- * only used while its node is still the same live animation node, and
- * restore only writes back over what the blend wrote, since the level can
- * be freed between ticks (a hole ending). */
+ * indirect matrix. Both blend the angle, the short way round. Animation
+ * nodes live in the actor pool, so a node is also checked to still be the
+ * live node it was. */
 #define MAX_TEXTURE_SPINS 32
 
 typedef struct TextureSpinTick {
@@ -963,7 +991,6 @@ typedef struct TextureSpinTick {
     DrawItemList *texture;
     s32 entryIndex;
     f32 from;
-    BOOL active;
     DrawItemRecord *entry;
     Mtx44 liveShown;
     Mtx44 blendedShown;
@@ -1002,11 +1029,10 @@ void PortInterpTweenTextureSpin(Actor *node, AnimationNodeState *state) {
     if (sTextureSpinCount == MAX_TEXTURE_SPINS) {
         return;
     }
-    tick = &sTextureSpins[sTextureSpinCount++];
+    tick = &sTextureSpins[sTextureSpinCount];
     tick->node = node;
     tick->state = state;
     tick->kind = state->kind;
-    tick->active = FALSE;
     if (state->kind == ANIMATION_KIND_MATRIX_SPIN) {
         tick->texture = NULL;
         tick->entryIndex = 0;
@@ -1016,6 +1042,8 @@ void PortInterpTweenTextureSpin(Actor *node, AnimationNodeState *state) {
         tick->entryIndex = state->u.uv.entry;
         tick->from = state->u.uv.angle;
     }
+    AddTickMark(TICK_MARK_TEXTURE_SPIN, sTextureSpinCount, node, state, tick->texture);
+    sTextureSpinCount++;
 }
 
 /* Whether the recorded node is still the live animation node it was. */
@@ -1058,130 +1086,127 @@ static void WriteInd(DrawItemRecord *entry, const f32 in[4]) {
     entry->indMtx11 = in[3];
 }
 
-static void BlendTextureSpins(f32 t) {
-    s32 i;
+static BOOL BlendTextureSpin(s32 index, f32 t) {
+    TextureSpinTick *tick = &sTextureSpins[index];
+    AnimationNodeState *state = tick->state;
 
-    for (i = 0; i < sTextureSpinCount; i++) {
-        TextureSpinTick *tick = &sTextureSpins[i];
-        AnimationNodeState *state = tick->state;
-
-        if (!TextureSpinAlive(tick)) {
-            continue;
-        }
-        if (tick->kind == ANIMATION_KIND_MATRIX_SPIN) {
-            f32 angle = tick->from + WrapAngle(SpinnerAngle(state) - tick->from) * t;
-
-            memcpy(tick->liveShown, state->u.spinner.shown, sizeof(Mtx44));
-            SpinnerShown(tick->blendedShown, angle);
-            memcpy(state->u.spinner.shown, tick->blendedShown, sizeof(Mtx44));
-        } else {
-            /* The tick drew its item at the angle it started from, so the
-             * frames before it show the turn from one step back. */
-            f32 *m = state->u.uv.m;
-            f32 step = WrapAngle(state->u.uv.angle - tick->from);
-            f32 sinA;
-            f32 cosA;
-
-            tick->entry = &tick->texture->items[tick->entryIndex];
-            ReadInd(tick->liveInd, tick->entry);
-            SinCosPoly(&sinA, &cosA, tick->from - step * (1.0f - t));
-            tick->blendedInd[0] = m[0] * cosA + m[1] * sinA;
-            tick->blendedInd[1] = -m[0] * sinA + m[1] * cosA;
-            tick->blendedInd[2] = m[2] * cosA + m[3] * sinA;
-            tick->blendedInd[3] = -m[2] * sinA + m[3] * cosA;
-            WriteInd(tick->entry, tick->blendedInd);
-        }
-        tick->active = TRUE;
+    if (!TextureSpinAlive(tick)) {
+        return FALSE;
     }
+    if (tick->kind == ANIMATION_KIND_MATRIX_SPIN) {
+        f32 angle = tick->from + WrapAngle(SpinnerAngle(state) - tick->from) * t;
+
+        memcpy(tick->liveShown, state->u.spinner.shown, sizeof(Mtx44));
+        SpinnerShown(tick->blendedShown, angle);
+        memcpy(state->u.spinner.shown, tick->blendedShown, sizeof(Mtx44));
+    } else {
+        /* The tick drew its item at the angle it started from, so the
+         * frames before it show the turn from one step back. */
+        f32 *m = state->u.uv.m;
+        f32 step = WrapAngle(state->u.uv.angle - tick->from);
+        f32 sinA;
+        f32 cosA;
+
+        tick->entry = &tick->texture->items[tick->entryIndex];
+        ReadInd(tick->liveInd, tick->entry);
+        SinCosPoly(&sinA, &cosA, tick->from - step * (1.0f - t));
+        tick->blendedInd[0] = m[0] * cosA + m[1] * sinA;
+        tick->blendedInd[1] = -m[0] * sinA + m[1] * cosA;
+        tick->blendedInd[2] = m[2] * cosA + m[3] * sinA;
+        tick->blendedInd[3] = -m[2] * sinA + m[3] * cosA;
+        WriteInd(tick->entry, tick->blendedInd);
+    }
+    return TRUE;
 }
 
-static void RestoreTextureSpins(void) {
-    s32 i;
+static void RestoreTextureSpin(s32 index) {
+    TextureSpinTick *tick = &sTextureSpins[index];
 
-    for (i = 0; i < sTextureSpinCount; i++) {
-        TextureSpinTick *tick = &sTextureSpins[i];
-
-        if (!tick->active) {
-            continue;
+    if (!TextureSpinAlive(tick)) {
+        return;
+    }
+    if (tick->kind == ANIMATION_KIND_MATRIX_SPIN) {
+        if (memcmp(tick->state->u.spinner.shown, tick->blendedShown, sizeof(Mtx44)) == 0) {
+            memcpy(tick->state->u.spinner.shown, tick->liveShown, sizeof(Mtx44));
         }
-        tick->active = FALSE;
-        if (!TextureSpinAlive(tick)) {
-            continue;
-        }
-        if (tick->kind == ANIMATION_KIND_MATRIX_SPIN) {
-            if (memcmp(tick->state->u.spinner.shown, tick->blendedShown, sizeof(Mtx44)) == 0) {
-                memcpy(tick->state->u.spinner.shown, tick->liveShown, sizeof(Mtx44));
-            }
-        } else {
-            f32 shown[4];
+    } else {
+        f32 shown[4];
 
-            ReadInd(shown, tick->entry);
-            if (memcmp(shown, tick->blendedInd, sizeof(shown)) == 0) {
-                WriteInd(tick->entry, tick->liveInd);
-            }
+        ReadInd(shown, tick->entry);
+        if (memcmp(shown, tick->blendedInd, sizeof(shown)) == 0) {
+            WriteInd(tick->entry, tick->liveInd);
         }
     }
 }
 
-/* Values the game marks during a tick (the KERO_TWEEN family) point into
- * game memory that the rest of the tick, or the frames drawn before the
- * next one, may free: a banner that finishes, a level torn down. Every kind
- * of mark is listed in kTickMarks, and PortInterpZoneFree applies two rules
- * to all of them, so a kind listed here can never write into freed memory:
- *
- * - A zone block freed while a frame is blended: everything blended is put
- *   back first, while the block is still there.
- * - A zone block freed during a tick: the marks made so far are dropped,
- *   and the frames before the next tick don't blend them.
- *
- * A new kind of mark goes in this table, not in PortInterpBlend. */
-static void DropTweens(void) { sTweenCount = 0; }
-static void DropPaths(void) { sPath.recorded = FALSE; }
-static void DropWebs(void) { sWebCount = 0; }
-static void DropTextureSpins(void) { sTextureSpinCount = 0; }
+static void ResetTextureSpins(void) { sTextureSpinCount = 0; }
 
+/* Each kind of tick mark: blend returns whether it blended the record. */
 typedef struct TickMarkKind {
-    void (*blend)(f32 t);
-    void (*restore)(void);
-    void (*drop)(void);
+    BOOL (*blend)(s32 index, f32 t);
+    void (*restore)(s32 index);
+    void (*reset)(void);
 } TickMarkKind;
 
-static const TickMarkKind kTickMarks[] = {
-    {BlendTweens, RestoreTweens, DropTweens},
-    {BlendPaths, RestorePaths, DropPaths},
-    {BlendWebs, RestoreWebs, DropWebs},
-    {BlendTextureSpins, RestoreTextureSpins, DropTextureSpins},
+static const TickMarkKind kTickMarks[TICK_MARK_KIND_COUNT] = {
+    [TICK_MARK_TWEEN] = {BlendTween, RestoreTween, ResetTweens},
+    [TICK_MARK_PATH] = {BlendPath, RestorePath, ResetPaths},
+    [TICK_MARK_WEB] = {BlendWeb, RestoreWeb, ResetWebs},
+    [TICK_MARK_TEXTURE_SPIN] = {BlendTextureSpin, RestoreTextureSpin, ResetTextureSpins},
 };
-
-#define TICK_MARK_KINDS ((s32) (sizeof(kTickMarks) / sizeof(kTickMarks[0])))
 
 static void BlendTickMarks(f32 t) {
     s32 i;
 
-    for (i = 0; i < TICK_MARK_KINDS; i++) {
-        kTickMarks[i].blend(t);
+    for (i = 0; i < sMarkCount; i++) {
+        TickMark *mark = &sMarks[i];
+
+        mark->blended = mark->live && kTickMarks[mark->kind].blend(mark->index, t);
+    }
+}
+
+static void RestoreTickMark(TickMark *mark) {
+    if (mark->blended) {
+        mark->blended = FALSE;
+        kTickMarks[mark->kind].restore(mark->index);
     }
 }
 
 static void RestoreTickMarks(void) {
     s32 i;
 
-    for (i = 0; i < TICK_MARK_KINDS; i++) {
-        kTickMarks[i].restore();
+    for (i = 0; i < sMarkCount; i++) {
+        RestoreTickMark(&sMarks[i]);
     }
 }
 
 static void DropTickMarks(void) {
     s32 i;
 
-    for (i = 0; i < TICK_MARK_KINDS; i++) {
-        kTickMarks[i].drop();
+    for (i = 0; i < TICK_MARK_KIND_COUNT; i++) {
+        kTickMarks[i].reset();
     }
+    sMarkCount = 0;
 }
 
-void PortInterpZoneFree(void) {
-    PortInterpRestore();
-    DropTickMarks();
+void PortInterpZoneFree(void *ptr, u32 size) {
+    const u8 *start = ptr;
+    s32 i;
+    s32 r;
+
+    for (i = 0; i < sMarkCount; i++) {
+        TickMark *mark = &sMarks[i];
+
+        for (r = 0; r < TICK_MARK_REFS && mark->live; r++) {
+            const u8 *ref = mark->refs[r];
+
+            if (ref != NULL && ref >= start && ref < start + size) {
+                /* Put back while the block is still there. */
+                RestoreTickMark(mark);
+                mark->live = FALSE;
+            }
+        }
+    }
 }
 
 /* Text boxes: their open and close animation. */
