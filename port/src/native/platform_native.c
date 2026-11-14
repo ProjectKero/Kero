@@ -36,8 +36,30 @@ void PortSleepUntil(double dueMs) {
 }
 
 void PortLogLine(const char *line) {
+    static FILE *sLog;
+    static BOOL sLogOpened;
+
     fprintf(stdout, "%s\n", line);
     fflush(stdout);
+    /* A double-clicked program has no console to read: keep a copy. */
+    if (!sLogOpened) {
+        const char *dir = SDL_GetBasePath();
+        char path[1024];
+
+        sLogOpened = TRUE;
+        if (dir != NULL) {
+            SDL_snprintf(path, sizeof(path), "%skero.log", dir);
+            sLog = fopen(path, "w");
+        }
+    }
+    if (sLog != NULL) {
+        fprintf(sLog, "%s\n", line);
+        fflush(sLog);
+    }
+}
+
+void PortShowError(const char *message) {
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Kero", message, NULL);
 }
 
 /* The environment variable for option `name`: KERO_ and the name in capitals. */

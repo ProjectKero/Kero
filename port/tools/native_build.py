@@ -233,6 +233,22 @@ def build():
         shutil.copy2(cache, DIST / cache.name)
 
 
+def check_starts():
+    # Run the program once, asking it to check a disc that isn't there:
+    # it should start and say so. Windows stops a program that's missing a
+    # DLL before it can print anything, so check for that here.
+    result = subprocess.run([str(DIST / EXE), "--check-disc", str(DIST / "no-such-disc.iso")],
+                            capture_output=True, text=True)
+    if result.returncode in (0, 1):
+        return
+    if WINDOWS and result.returncode & 0xFFFFFFFF == 0xC0000135:
+        raise Missing("kero.exe was built, but Windows can't find a DLL it needs.\n"
+                      "If it isn't one in port\\dist, install the Microsoft Visual C++ Redistributable:\n"
+                      "  winget install Microsoft.VCRedist.2015+.x64")
+    raise Missing(f"kero.exe was built, but it stopped with code {result.returncode:#x} when run.\n"
+                  + (result.stderr or result.stdout).strip())
+
+
 def check_disc(disc):
     path = Path(disc).expanduser()
     if not path.is_file():
@@ -264,6 +280,7 @@ def main():
         if not (BUILD / "build.ninja").exists():
             configure(cc, cxx)
         build()
+        check_starts()
         if args:
             check_disc(args[0])
     except Missing as problem:
