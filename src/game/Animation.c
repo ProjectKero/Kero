@@ -1083,7 +1083,7 @@ static inline void UpdateUvRotateAnimation(Actor *node, AnimationNodeState *stat
         f32 sinA;
         f32 cosA;
 
-        KERO_TWEEN_TEXTURE_SPIN(state);
+        KERO_TWEEN_TEXTURE_SPIN(node, state);
         SinCosPoly(&sinA, &cosA, state->u.uv.angle);
         entry = &state->u.uv.texture->items[state->u.uv.entry];
         entry->indMtx00 = state->u.uv.m[0] * cosA + state->u.uv.m[1] * sinA;

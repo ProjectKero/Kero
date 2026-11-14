@@ -85,7 +85,7 @@ void UpdateMatrixSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     state->u.spinner.timer += dt;
     switch (state->u.spinner.running) {
     case 1:
-        KERO_TWEEN_TEXTURE_SPIN(state);
+        KERO_TWEEN_TEXTURE_SPIN(node, state);
         RotZToMtx44(turn, -0.2f);
         ConcatMtx44(combined, state->u.spinner.spin, turn);
         *(Mtx44Block *) state->u.spinner.spin = *(Mtx44Block *) combined;

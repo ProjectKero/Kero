@@ -654,6 +654,7 @@ typedef struct TweenTick {
     f32 live;
     f32 blended;
     BOOL active;
+    BOOL dead; /* its memory was freed */
 } TweenTick;
 
 static TweenTick *sTweens;
@@ -680,6 +681,7 @@ static void RecordTween(f32 *value, u8 *alpha) {
     sTweens[sTweenCount].alpha = alpha;
     sTweens[sTweenCount].from = *value;
     sTweens[sTweenCount].active = FALSE;
+    sTweens[sTweenCount].dead = FALSE;
     sTweenCount++;
 }
 
@@ -693,6 +695,9 @@ static void BlendTweens(f32 t) {
     for (i = 0; i < sTweenCount; i++) {
         TweenTick *tween = &sTweens[i];
 
+        if (tween->dead) {
+            continue;
+        }
         tween->live = *tween->value;
         tween->blended = tween->from + (tween->live - tween->from) * t;
         *tween->value = tween->blended;
@@ -712,7 +717,7 @@ static void RestoreTweens(void) {
 
         if (tween->active) {
             tween->active = FALSE;
-            if (*tween->value == tween->blended) {
+            if (!tween->dead && *tween->value == tween->blended) {
                 *tween->value = tween->live;
                 if (tween->alpha != NULL) {
                     *tween->alpha = tween->liveAlpha;
@@ -866,23 +871,32 @@ static void RestorePaths(void) {
 
 /* Spiderwebs pressed or springing back: the tick presses a spoke of the
  * web's shape to a depth and drags the rest of its points along, so the
- * frames between press it to the blended depth. */
+ * frames between press it to the blended depth. A record is only used
+ * while the web's shape still has the points it was recorded with, since
+ * the level can be freed between ticks (a hole ending). */
 #define MAX_WEBS 8
 
 typedef struct WebTick {
     TrampolineExtraData *web;
     ShapeRecord *shape;
+    ShapeVertex *vertices;
     s32 spoke;
     f32 from;
     f32 live;
     f32 blended;
     BOOL active;
+    BOOL dead; /* its memory was freed */
 } WebTick;
 
 static WebTick sWebs[MAX_WEBS];
 static s32 sWebCount;
 
-static f32 *WebSpokeHeight(const WebTick *tick) { return &tick->shape->firstPrimitive.vertices[tick->spoke].pos.y; }
+/* Whether the web's shape still has the recorded points, with its spoke at
+ * `height`. */
+static BOOL WebShows(const WebTick *tick, f32 height) {
+    return !tick->dead && tick->shape->firstPrimitive.vertices == tick->vertices && tick->web->spoke == tick->spoke &&
+           tick->vertices[tick->spoke].pos.y == height;
+}
 
 void PortInterpTweenWeb(TrampolineExtraData *web, ShapeRecord *shape, f32 depth) {
     WebTick *tick;
@@ -902,10 +916,12 @@ void PortInterpTweenWeb(TrampolineExtraData *web, ShapeRecord *shape, f32 depth)
     tick = &sWebs[sWebCount++];
     tick->web = web;
     tick->shape = shape;
+    tick->vertices = shape->firstPrimitive.vertices;
     tick->spoke = web->spoke;
-    tick->from = *WebSpokeHeight(tick);
+    tick->from = tick->vertices[tick->spoke].pos.y;
     tick->live = depth;
     tick->active = FALSE;
+    tick->dead = FALSE;
 }
 
 static void BlendWebs(f32 t) {
@@ -915,7 +931,7 @@ static void BlendWebs(f32 t) {
         WebTick *tick = &sWebs[i];
 
         /* Only a web still showing the depth its tick left. */
-        if (tick->web->spoke != tick->spoke || *WebSpokeHeight(tick) != tick->live) {
+        if (!WebShows(tick, tick->live)) {
             continue;
         }
         tick->blended = tick->from + (tick->live - tick->from) * t;
@@ -932,7 +948,7 @@ static void RestoreWebs(void) {
 
         if (tick->active) {
             tick->active = FALSE;
-            if (*WebSpokeHeight(tick) == tick->blended) {
+            if (WebShows(tick, tick->blended)) {
                 SetSpiderwebSpokeDepth(tick->web, tick->shape, tick->spoke, tick->live);
             }
         }
@@ -941,15 +957,26 @@ static void RestoreWebs(void) {
 
 /* Animation nodes that turn a texture each tick: a matrix spinner turns its
  * spin (drawn re-centered as `shown`), a UV rotation turns an item's
- * indirect matrix. Both blend the angle, the short way round. */
+ * indirect matrix. Both blend the angle, the short way round. A record is
+ * only used while its node is still the same live animation node, and
+ * restore only writes back over what the blend wrote, since the level can
+ * be freed between ticks (a hole ending). */
 #define MAX_TEXTURE_SPINS 32
 
 typedef struct TextureSpinTick {
+    Actor *node;
     AnimationNodeState *state;
+    s32 kind;
+    DrawItemList *texture;
+    s32 entryIndex;
     f32 from;
     BOOL active;
+    BOOL dead; /* its memory was freed */
+    DrawItemRecord *entry;
     Mtx44 liveShown;
+    Mtx44 blendedShown;
     f32 liveInd[4];
+    f32 blendedInd[4];
 } TextureSpinTick;
 
 static TextureSpinTick sTextureSpins[MAX_TEXTURE_SPINS];
@@ -968,7 +995,7 @@ static f32 WrapAngle(f32 angle) {
     return angle;
 }
 
-void PortInterpTweenTextureSpin(AnimationNodeState *state) {
+void PortInterpTweenTextureSpin(Actor *node, AnimationNodeState *state) {
     TextureSpinTick *tick;
     s32 i;
 
@@ -984,9 +1011,34 @@ void PortInterpTweenTextureSpin(AnimationNodeState *state) {
         return;
     }
     tick = &sTextureSpins[sTextureSpinCount++];
+    tick->node = node;
     tick->state = state;
-    tick->from = state->kind == ANIMATION_KIND_MATRIX_SPIN ? SpinnerAngle(state) : state->u.uv.angle;
+    tick->kind = state->kind;
     tick->active = FALSE;
+    tick->dead = FALSE;
+    if (state->kind == ANIMATION_KIND_MATRIX_SPIN) {
+        tick->texture = NULL;
+        tick->entryIndex = 0;
+        tick->from = SpinnerAngle(state);
+    } else {
+        tick->texture = state->u.uv.texture;
+        tick->entryIndex = state->u.uv.entry;
+        tick->from = state->u.uv.angle;
+    }
+}
+
+/* Whether the recorded node is still the live animation node it was. */
+static BOOL TextureSpinAlive(const TextureSpinTick *tick) {
+    const AnimationNodeState *state = tick->state;
+
+    if (tick->dead) {
+        return FALSE;
+    }
+    if (tick->node->type != ACTOR_TYPE_ANIMATION || tick->node->extraData != state || state->kind != tick->kind) {
+        return FALSE;
+    }
+    return tick->kind == ANIMATION_KIND_MATRIX_SPIN ||
+           (state->u.uv.texture == tick->texture && state->u.uv.entry == tick->entryIndex && tick->texture != NULL);
 }
 
 /* The spinner's spin at `angle`, re-centered on the texture as the tick
@@ -1004,6 +1056,20 @@ static void SpinnerShown(Mtx44 shown, f32 angle) {
     shown[2][1] += 0.5f;
 }
 
+static void ReadInd(f32 out[4], const DrawItemRecord *entry) {
+    out[0] = entry->indMtx00;
+    out[1] = entry->indMtx10;
+    out[2] = entry->indMtx01;
+    out[3] = entry->indMtx11;
+}
+
+static void WriteInd(DrawItemRecord *entry, const f32 in[4]) {
+    entry->indMtx00 = in[0];
+    entry->indMtx10 = in[1];
+    entry->indMtx01 = in[2];
+    entry->indMtx11 = in[3];
+}
+
 static void BlendTextureSpins(f32 t) {
     s32 i;
 
@@ -1011,32 +1077,33 @@ static void BlendTextureSpins(f32 t) {
         TextureSpinTick *tick = &sTextureSpins[i];
         AnimationNodeState *state = tick->state;
 
-        if (state->kind == ANIMATION_KIND_MATRIX_SPIN) {
+        if (!TextureSpinAlive(tick)) {
+            continue;
+        }
+        if (tick->kind == ANIMATION_KIND_MATRIX_SPIN) {
             f32 angle = tick->from + WrapAngle(SpinnerAngle(state) - tick->from) * t;
 
             memcpy(tick->liveShown, state->u.spinner.shown, sizeof(Mtx44));
-            SpinnerShown(state->u.spinner.shown, angle);
-            tick->active = TRUE;
-        } else if (state->kind == ANIMATION_KIND_UV_ROTATE && state->u.uv.texture != NULL) {
+            SpinnerShown(tick->blendedShown, angle);
+            memcpy(state->u.spinner.shown, tick->blendedShown, sizeof(Mtx44));
+        } else {
             /* The tick drew its item at the angle it started from, so the
              * frames before it show the turn from one step back. */
-            DrawItemRecord *entry = &state->u.uv.texture->items[state->u.uv.entry];
             f32 *m = state->u.uv.m;
             f32 step = WrapAngle(state->u.uv.angle - tick->from);
             f32 sinA;
             f32 cosA;
 
-            tick->liveInd[0] = entry->indMtx00;
-            tick->liveInd[1] = entry->indMtx10;
-            tick->liveInd[2] = entry->indMtx01;
-            tick->liveInd[3] = entry->indMtx11;
+            tick->entry = &tick->texture->items[tick->entryIndex];
+            ReadInd(tick->liveInd, tick->entry);
             SinCosPoly(&sinA, &cosA, tick->from - step * (1.0f - t));
-            entry->indMtx00 = m[0] * cosA + m[1] * sinA;
-            entry->indMtx10 = -m[0] * sinA + m[1] * cosA;
-            entry->indMtx01 = m[2] * cosA + m[3] * sinA;
-            entry->indMtx11 = -m[2] * sinA + m[3] * cosA;
-            tick->active = TRUE;
+            tick->blendedInd[0] = m[0] * cosA + m[1] * sinA;
+            tick->blendedInd[1] = -m[0] * sinA + m[1] * cosA;
+            tick->blendedInd[2] = m[2] * cosA + m[3] * sinA;
+            tick->blendedInd[3] = -m[2] * sinA + m[3] * cosA;
+            WriteInd(tick->entry, tick->blendedInd);
         }
+        tick->active = TRUE;
     }
 }
 
@@ -1045,22 +1112,70 @@ static void RestoreTextureSpins(void) {
 
     for (i = 0; i < sTextureSpinCount; i++) {
         TextureSpinTick *tick = &sTextureSpins[i];
-        AnimationNodeState *state = tick->state;
 
         if (!tick->active) {
             continue;
         }
         tick->active = FALSE;
-        if (state->kind == ANIMATION_KIND_MATRIX_SPIN) {
-            memcpy(state->u.spinner.shown, tick->liveShown, sizeof(Mtx44));
-        } else {
-            DrawItemRecord *entry = &state->u.uv.texture->items[state->u.uv.entry];
-
-            entry->indMtx00 = tick->liveInd[0];
-            entry->indMtx10 = tick->liveInd[1];
-            entry->indMtx01 = tick->liveInd[2];
-            entry->indMtx11 = tick->liveInd[3];
+        if (!TextureSpinAlive(tick)) {
+            continue;
         }
+        if (tick->kind == ANIMATION_KIND_MATRIX_SPIN) {
+            if (memcmp(tick->state->u.spinner.shown, tick->blendedShown, sizeof(Mtx44)) == 0) {
+                memcpy(tick->state->u.spinner.shown, tick->liveShown, sizeof(Mtx44));
+            }
+        } else {
+            f32 shown[4];
+
+            ReadInd(shown, tick->entry);
+            if (memcmp(shown, tick->blendedInd, sizeof(shown)) == 0) {
+                WriteInd(tick->entry, tick->liveInd);
+            }
+        }
+    }
+}
+
+/* Whether `p` lies in the `size` bytes at `start`. */
+static BOOL InBlock(const void *p, const u8 *start, u32 size) {
+    const u8 *q = (const u8 *) p;
+
+    return q >= start && q < start + size;
+}
+
+void PortInterpZoneFreed(void *ptr, u32 size) {
+    const u8 *start = ptr;
+    s32 i;
+
+    /* Values the tick marked that live in the block are dropped: the
+     * frames before the next tick must not write into freed memory. */
+    for (i = 0; i < sTweenCount; i++) {
+        TweenTick *tween = &sTweens[i];
+
+        if (InBlock(tween->value, start, size) || (tween->alpha != NULL && InBlock(tween->alpha, start, size))) {
+            tween->dead = TRUE;
+        }
+    }
+    for (i = 0; i < sWebCount; i++) {
+        WebTick *tick = &sWebs[i];
+
+        if (InBlock(tick->web, start, size) || InBlock(tick->shape, start, size) ||
+            InBlock(tick->vertices, start, size)) {
+            tick->dead = TRUE;
+        }
+    }
+    for (i = 0; i < sTextureSpinCount; i++) {
+        TextureSpinTick *tick = &sTextureSpins[i];
+
+        if (InBlock(tick->state, start, size) ||
+            (tick->texture != NULL && InBlock(tick->texture, start, size))) {
+            tick->dead = TRUE;
+        }
+    }
+    if (sPath.recorded && g_levelData != NULL &&
+        (InBlock(g_levelData, start, size) ||
+         (g_levelData->sweep.path != NULL && (InBlock(g_levelData->sweep.path, start, size) ||
+                                              InBlock(GetIndexedElementData(g_levelData->sweep.path), start, size))))) {
+        sPath.recorded = FALSE;
     }
 }
 
@@ -1168,6 +1283,8 @@ void PortInterpRecordTick(void) {
 void PortInterpForget(void) {
     PortInterpRestore();
     sHaveTick = FALSE;
+    sWebCount = 0;
+    sTextureSpinCount = 0;
 }
 
 void PortInterpSetAlpha(f32 alpha) { sAlpha = alpha; }

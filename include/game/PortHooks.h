@@ -31,7 +31,8 @@
 #define KERO_TWEEN_FADE(fade) ((void) 0)
 #define KERO_TWEEN_PATH(sweep) ((void) 0)
 #define KERO_TWEEN_WEB(web, shape, depth) ((void) 0)
-#define KERO_TWEEN_TEXTURE_SPIN(state) ((void) 0)
+#define KERO_TWEEN_TEXTURE_SPIN(node, state) ((void) 0)
+#define KERO_ZONE_FREED(ptr, size) ((void) 0)
 #define PortSkipIntroMovie(pad, intro) FALSE
 #define KERO_PAST_END(original, safe) (original)
 #endif

@@ -85,9 +85,14 @@ struct ShapeRecord;
 void PortInterpTweenWeb(struct TrampolineExtraData *web, struct ShapeRecord *shape, f32 depth);
 /* The same for an animation node about to turn a texture (a matrix spinner
  * or a UV rotation, such as a spinning glow): the turn blends between ticks. */
-#define KERO_TWEEN_TEXTURE_SPIN(state) PortInterpTweenTextureSpin(state)
+#define KERO_TWEEN_TEXTURE_SPIN(node, state) PortInterpTweenTextureSpin(node, state)
+struct Actor;
 struct AnimationNodeState;
-void PortInterpTweenTextureSpin(struct AnimationNodeState *state);
+void PortInterpTweenTextureSpin(struct Actor *node, struct AnimationNodeState *state);
+/* A zone block about to be freed: values marked in it this tick are
+ * dropped, so the frames before the next tick never write into it. */
+#define KERO_ZONE_FREED(ptr, size) PortInterpZoneFreed(ptr, size)
+void PortInterpZoneFreed(void *ptr, u32 size);
 
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */
