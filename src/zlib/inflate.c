@@ -298,8 +298,8 @@ uInt  dictLength;
   if (z == Z_NULL || z->state == Z_NULL || z->state->mode != DICT0)
     return Z_STREAM_ERROR;
 
-  if (adler32(1L, dictionary, dictLength) != z->adler) return Z_DATA_ERROR;
-  z->adler = 1L;
+  if (adler32(1, dictionary, dictLength) != z->adler) return Z_DATA_ERROR;
+  z->adler = 1;
 
   if (length >= ((uInt)1<<z->state->wbits))
   {

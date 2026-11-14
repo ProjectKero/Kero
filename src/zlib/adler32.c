@@ -7,7 +7,7 @@
 
 #include "zlib/zlib.h"
 
-#define BASE 65521L /* largest prime smaller than 65536 */
+#define BASE 65521 /* largest prime smaller than 65536 */
 #define NMAX 5552
 /* NMAX is the largest n such that 255n(n+1)/2 + (n+1)(BASE-1) <= 2^32-1 */
 
@@ -23,11 +23,11 @@ uLong ZEXPORT adler32(adler, buf, len)
     const Bytef *buf;
     uInt len;
 {
-    unsigned long s1 = adler & 0xffff;
-    unsigned long s2 = (adler >> 16) & 0xffff;
+    uLong s1 = adler & 0xffff;
+    uLong s2 = (adler >> 16) & 0xffff;
     int k;
 
-    if (buf == Z_NULL) return 1L;
+    if (buf == Z_NULL) return 1;
 
     while (len > 0) {
         k = len < NMAX ? len : NMAX;
