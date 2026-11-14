@@ -223,6 +223,9 @@ def build():
     say("Building (the first time takes a while)...")
     run_logged([setup_libs.venv_bin("ninja"), "-C", BUILD, "kero"], "Building")
     DIST.mkdir(exist_ok=True)
+    # Clear out DLLs an earlier build needed and this one may not.
+    for dll in DIST.glob("*.dll"):
+        dll.unlink()
     shutil.copy2(BUILD / EXE, DIST / EXE)
     for dll in BUILD.glob("*.dll"):
         shutil.copy2(dll, DIST / dll.name)
