@@ -13,10 +13,13 @@ void PortBeginFrame(void);
 static void LogCallback(AuroraLogLevel level, const char *module, const char *message, unsigned int len) {
     static const char *const names[] = {"DEBUG", "INFO", "WARNING", "ERROR", "FATAL"};
 
+    char line[1024];
+
     (void) len;
-    fprintf(level >= LOG_ERROR ? stderr : stdout, "[%s: %s] %s\n", names[level], module, message);
+    snprintf(line, sizeof(line), "[%s: %s] %s", names[level], module, message);
+    PortLogLine(line);
     if (level == LOG_FATAL) {
-        fflush(stdout);
+        PortShowError(message);
         abort();
     }
 }

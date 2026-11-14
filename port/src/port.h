@@ -45,8 +45,10 @@ void PortAiCancelStream(void);
 double PortNowMs(void);
 /* Waits until PortNowMs() reaches `dueMs` or a little before. */
 void PortSleepUntil(double dueMs);
-/* Writes one line to the console. */
+/* Writes one line to the console and to kero.log next to the program. */
 void PortLogLine(const char *line);
+/* Shows the player an error the game can't go on from. */
+void PortShowError(const char *message);
 /* A number option (the environment variable KERO_NAME=value), or
  * `fallback`. A bare option means 1. */
 double PortQueryNumber(const char *name, double fallback);
