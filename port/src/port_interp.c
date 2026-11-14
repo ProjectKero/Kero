@@ -73,6 +73,8 @@ typedef struct ActorBlend {
     u32 animTime;
     Vec rootPos;
     Vec blendedPos;
+    Mtx33 blendedRot;
+    Vec blendedScale;
     u32 blendedAnimTime;
 } ActorBlend;
 
@@ -1210,10 +1212,12 @@ static void BlendActor(s32 i, f32 t) {
             memcpy(actor->rotMtx, rot, sizeof(Mtx33));
         }
     }
+    memcpy(blend->blendedRot, actor->rotMtx, sizeof(Mtx33));
     blend->scaled = tick->scaled && (actor->flags & ACTOR_FLAG_SCALED);
     if (blend->scaled) {
         blend->scale = actor->scale;
         LerpVec(&actor->scale, &tick->scale, &blend->scale, t);
+        blend->blendedScale = actor->scale;
     }
     model = AnimatedModel(actor);
     blend->animTime = 0;
@@ -1362,14 +1366,19 @@ void PortInterpRestore(void) {
             continue;
         }
         blend->active = FALSE;
-        /* Drawing code that moved the actor itself keeps its move. */
+        /* Drawing code that moved, turned or scaled the actor itself (the
+         * planet select's planets grow and spin as they are drawn) keeps
+         * what it set. */
         if (actor->pos.x == blend->blendedPos.x && actor->pos.y == blend->blendedPos.y &&
             actor->pos.z == blend->blendedPos.z) {
             actor->pos = blend->pos;
+        }
+        if (memcmp(actor->rotMtx, blend->blendedRot, sizeof(Mtx33)) == 0) {
             memcpy(actor->rotMtx, blend->rot, sizeof(Mtx33));
-            if (blend->scaled) {
-                actor->scale = blend->scale;
-            }
+        }
+        if (blend->scaled && actor->scale.x == blend->blendedScale.x && actor->scale.y == blend->blendedScale.y &&
+            actor->scale.z == blend->blendedScale.z) {
+            actor->scale = blend->scale;
         }
         model = AnimatedModel(actor);
         if (model != NULL && model->animTime == blend->blendedAnimTime) {

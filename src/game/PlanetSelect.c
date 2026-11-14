@@ -372,6 +372,8 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
     state->helpRequested = 0;
 
     if (state->selectedIndex != state->targetIndex) {
+        KERO_TWEEN(&state->slots[state->selectedIndex].highlight);
+        KERO_TWEEN(&state->slots[state->targetIndex].highlight);
         if (state->transitionBlend > 0.0f) {
             state->transitionBlend += dt;
             RotateWorldCarousel(state->selectedIndex, state->targetIndex, state->transitionBlend);

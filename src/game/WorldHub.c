@@ -1250,6 +1250,7 @@ s32 UpdateWorldHubPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->phaseStep += 1;
             /* fallthrough */
         case 1:
+            KERO_TWEEN(&state->worldSlots[state->currentWorldIndex].highlight);
             state->orientationBlend += dt;
             if (state->orientationBlend >= 1.0f) {
                 state->orientationBlend = 1.0f;
@@ -1288,6 +1289,7 @@ s32 UpdateWorldHubPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             SetActorPose(state->posed.actor, 0xB);
             state->phaseStep = 1;
         }
+        KERO_TWEEN(&state->worldSlots[state->currentWorldIndex].highlight);
         state->orientationBlend -= dt;
         if (state->orientationBlend <= 0.0f) {
             state->orientationBlend = 0.0f;
@@ -1400,6 +1402,8 @@ s32 UpdateWorldHubCourseSelect(WorldHubState *state, PadSlot *pad, f32 dt) {
     state->helpOverlayWanted = 0;
 
     if (state->currentWorldIndex != state->targetWorldIndex) {
+        KERO_TWEEN(&state->worldSlots[state->currentWorldIndex].highlight);
+        KERO_TWEEN(&state->worldSlots[state->targetWorldIndex].highlight);
         if (state->worldTransitionBlend > 0.0f) {
             state->worldTransitionBlend += dt;
             RotateWorldCarousel(state->currentWorldIndex, state->targetWorldIndex, state->worldTransitionBlend);
