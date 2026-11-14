@@ -5,6 +5,14 @@
 
 #include <dolphin/types.h>
 
+/* The game writes ATTRIBUTE_ALIGN after the declarator, as CodeWarrior
+ * wants. Aurora's MSVC spelling (__declspec) must come before it, so give
+ * clang the attribute form on every target. */
+#ifdef __clang__
+#undef ATTRIBUTE_ALIGN
+#define ATTRIBUTE_ALIGN(num) __attribute__((aligned(num)))
+#endif
+
 /* A native 64-bit build, where a pointer no longer fits the 32-bit slots
  * the game's data and some SDK structures keep them in. */
 #if defined(_WIN64) || defined(__LP64__)
