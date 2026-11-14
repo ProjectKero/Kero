@@ -39,15 +39,14 @@
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
 
-Actor *g_gimmickModelActors[18];
+Actor *g_mysterySpacePrizeModels[18];
 
 /**
  * @note Address: 0x8007D4F0
  * @note Size: 0xB8
  *
- * Same subtype-0x31 extra-data init as InitMysterySpace above, minus the
- * g_gimmickModelActors[0] template link and the trailing decal spawn - just sets
- * ctx->extentMinY (0x24) to the negated y-vs-nearest-node facing delta.
+ * Sets `ctx` up as a Mystery Space of `radius` like InitMysterySpace, but
+ * with no link and no ground decal.
  */
 void InitMysterySpaceNoDecal(Actor *ctx, f32 radius) {
     MysterySpaceExtraData *extra;
@@ -59,7 +58,7 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 radius) {
     extra->flags |= MYSTERY_SPACE_FLAG_ARMED;
     extra->mode = 0;
     extra->kind = 0;
-    extra->model = g_gimmickModelActors[0];
+    extra->model = g_mysterySpacePrizeModels[0];
     extra->home = ctx->pos;
 
     FindNearestNodeAndStoreResult(g_scene->courseMesh, &ctx->pos.x, &extra->groundY);
@@ -71,14 +70,10 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 radius) {
  * @note Address: 0x8007D40C
  * @note Size: 0xE4
  *
- * Initializes ctx's own subtype-0x31 extra data at ctx->extraData: sets
- * +0x2c to `radius`, ORs bit 0x1 into +0x22, clears +0x23/+0x21, records the
- * shared g_gimmickModelActors[0] template pointer at +0x24, copies ctx's own
- * position into +0x34/0x38/0x3c, resolves the nearest scene node
- * (FindNearestNodeAndStoreResult), computes a facing-angle delta from
- * ctx's own z minus the resolved node's own +0x40 (scaled by 1.05f,
- * negated) into ctx->0x24, links `link` into extra->0x48, and finally spawns
- * a marker decal slot on the scene.
+ * Sets `ctx` up as an armed Mystery Space of `radius`, holding still at
+ * its current position with the first prize model. Its bounds reach down to
+ * the ground below, it keeps `link`, and a decal is projected onto the
+ * ground under `link`.
  */
 void InitMysterySpace(Actor *ctx, Actor *link, f32 radius) {
     MysterySpaceExtraData *extra;
@@ -91,7 +86,7 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 radius) {
     extra->flags |= MYSTERY_SPACE_FLAG_ARMED;
     extra->mode = 0;
     extra->kind = 0;
-    extra->model = g_gimmickModelActors[0];
+    extra->model = g_mysterySpacePrizeModels[0];
     extra->home = ctx->pos;
 
     FindNearestNodeAndStoreResult(g_scene->courseMesh, &ctx->pos.x, &extra->groundY);
@@ -107,24 +102,22 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 radius) {
  * @note Address: 0x8007D358
  * @note Size: 0xB4
  *
- * Spawns 17 coded actor, one per slot at g_actorTable[0x12B + i]
- * (0x4AC / 4 == 0x12B), reading each slot's own sub-object's +0x14 u16 as
- * AllocActor's shapeIndex. Stores the new actor pointers into the shared
- * g_gimmickModelActors table (see SetMysterySpacePrize (game/MysterySpace.c)), gives each a
- * (9,9,9) scale, and OR's in flags 0x30000040.
+ * Spawns the 17 Mystery Space prize models, one copy of the shape of each
+ * of the scene's actors 0x12B to 0x13B, into g_mysterySpacePrizeModels.
+ * Each is scaled up nine times and starts hidden and disabled.
  */
-void SpawnGimmickModels(void) {
+void SpawnMysterySpacePrizeModels(void) {
     s32 i;
 
     for (i = 0; i < 17; i++) {
         Actor *model = g_actorTable[0x12B + i];
         Actor *actor = AllocActor(ACTOR_TYPE_SHAPE, 0, model->shapeIndex);
 
-        g_gimmickModelActors[i] = actor;
-        g_gimmickModelActors[i]->scale.x = 9.0f;
-        g_gimmickModelActors[i]->scale.y = 9.0f;
-        g_gimmickModelActors[i]->scale.z = 9.0f;
-        g_gimmickModelActors[i]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_SCALED | ACTOR_FLAG_HIDDEN;
+        g_mysterySpacePrizeModels[i] = actor;
+        g_mysterySpacePrizeModels[i]->scale.x = 9.0f;
+        g_mysterySpacePrizeModels[i]->scale.y = 9.0f;
+        g_mysterySpacePrizeModels[i]->scale.z = 9.0f;
+        g_mysterySpacePrizeModels[i]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_SCALED | ACTOR_FLAG_HIDDEN;
     }
 }
 
@@ -132,14 +125,13 @@ void SpawnGimmickModels(void) {
  * @note Address: 0x8007D334
  * @note Size: 0x24
  *
- * Gives the Mystery Space actor `actor` gimmick model `kind - 1` of the shared
- * g_gimmickModelActors table (MysterySpaceExtraData.model) and stores `kind` as
- * its kind. Sole caller: the script native OpSetMysterySpacePrize.
+ * Gives the Mystery Space `actor` the prize of `kind` (1-based), the
+ * model it shows when it pops. Sole caller: the script native OpSetMysterySpacePrize.
  */
 void SetMysterySpacePrize(Actor *actor, s32 kind) {
     MysterySpaceExtraData *obj = actor->extraData;
 
-    obj->model = g_gimmickModelActors[kind - 1];
+    obj->model = g_mysterySpacePrizeModels[kind - 1];
     obj->kind = kind;
 }
 
@@ -147,7 +139,7 @@ void SetMysterySpacePrize(Actor *actor, s32 kind) {
  * @note Address: 0x8007D324
  * @note Size: 0x10
  *
- * Returns the Mystery Space actor's kind (MysterySpaceExtraData +0x21, signed).
+ * Returns the Mystery Space's prize kind.
  */
 s32 GetMysterySpaceKind(Actor *actor) {
     return ((MysterySpaceExtraData *) actor->extraData)->kind;
@@ -213,9 +205,9 @@ typedef struct BalloonStringVertex {
     s16 v;             /* 0x16 */
 } BalloonStringVertex;
 
-/* The model offset of each gimmick kind from its Mystery Space (indexed by
+/* The prize model offset of each prize kind from its Mystery Space (indexed by
  * kind - 1). */
-Vec kGimmickModelOffsets[18] = {
+Vec kMysterySpacePrizeOffsets[18] = {
     { 0.0f, -0.2f, 0.0f },
     { 0.0f, -0.2f, 0.0f },
     { 0.0f, 0.3f, 0.0f },
@@ -298,7 +290,7 @@ static inline void TickMysterySpacePop(Scene *scene, Actor *actor, MysterySpaceE
     PlaySfxAtPositionB(SFX_MYSTERY_SPACE_EVENT, &actor->pos, 20.0f);
     actor->flags |= ACTOR_FLAG_HIDDEN;
     extra->model->flags &= ~ACTOR_FLAG_HIDDEN;
-    AddVec(&extra->model->pos, &actor->pos, &kGimmickModelOffsets[extra->kind - 1]);
+    AddVec(&extra->model->pos, &actor->pos, &kMysterySpacePrizeOffsets[extra->kind - 1]);
     burst = GetLevelEffectActor(0);
     if (burst != NULL) {
         Vec delta;
@@ -390,8 +382,8 @@ static inline void TickMysterySpaceReset(Scene *scene, Actor *actor, MysterySpac
  * takes hold of the player and goes to WAIT_GRAB_EVENT, which waits for that
  * event, runs MYSTERY_SPACE_EVENT_GRABBED and goes to PAUSE. PAUSE waits 0.5f
  * seconds. POP: MYSTERY_SPACE_EVENT_POP with a sound, the balloon hides
- * and its gimmick model is shown at its place (moved by the row of
- * kGimmickModelOffsets for its kind), with a burst actor set in front of the
+ * and its prize model is shown at its place (moved by the row of
+ * kMysterySpacePrizeOffsets for its kind), with a burst actor set in front of the
  * balloon towards the camera. SPIN: the model turns about the vertical for
  * 4.0f seconds, a sound playing partway. SPIN_DONE to SETTLE step on (the
  * model is hidden again at HIDE_MODEL, with MYSTERY_SPACE_EVENT_HIDE_MODEL).

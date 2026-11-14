@@ -4193,7 +4193,7 @@ event_21(arg0, arg1) {
     InitLilyPad(50, 4.0f, 15.0f, 0.4f, 0.1f);
     InitCloud(GetActor(90), cloud_events, 0, GetActor(90), GetActor(91), GetActor(92));
     sub_030A3();
-    SpawnGimmickModels();
+    SpawnMysterySpacePrizeModels();
     InitMysterySpace(69, 351, 1.0f);
     InitMysterySpace(80, 350, 1.0f);
     InitMysterySpace(86, 348, 1.0f);

@@ -362,7 +362,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpRollWeightedTable, /* 0x25D */
     OpIsSlimyInSecondPose, /* 0x25E */
     OpGivePlayerItem, /* 0x25F */
-    OpSpawnGimmickModels, /* 0x260 */
+    OpSpawnMysterySpacePrizeModels, /* 0x260 */
     OpInitMysterySpace, /* 0x261 */
     OpSetMysterySpacePrize, /* 0x262 */
     OpSetClodField25, /* 0x263 */

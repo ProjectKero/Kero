@@ -4576,7 +4576,7 @@ event_21(arg0, arg1) {
     init_random_fly(353);
     init_random_fly(354);
     sub_03148();
-    SpawnGimmickModels();
+    SpawnMysterySpacePrizeModels();
     InitMysterySpace(100, 364, 2.0f);
     InitMysterySpace(101, 365, 2.0f);
     InitMysterySpace(102, 366, 2.0f);

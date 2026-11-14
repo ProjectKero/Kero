@@ -19588,7 +19588,7 @@ L0745A:
   07697  0x001c  OpPop
   07698  0x0017  OpCall -> L030A3
   0769B  0x0019  OpPushImmediate16 0
-  0769D  0x0260  native OpSpawnGimmickModels
+  0769D  0x0260  native OpSpawnMysterySpacePrizeModels
   0769E  0x001c  OpPop
   0769F  0x0019  OpPushImmediate16 155
   076A1  0x0019  OpPushImmediate16 394

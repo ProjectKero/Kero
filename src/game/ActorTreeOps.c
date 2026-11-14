@@ -414,7 +414,7 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
  * callback draws get no extra data; animation nodes get 0x120 bytes and
  * sound emitters GetSfxEmitterExtraDataSize() (0x84), with the first word
  * cleared. Any other type is refused (NULL). The actor takes `type` and
- * `shapeIndex` (most callers pass -1; SpawnGimmickModels passes the
+ * `shapeIndex` (most callers pass -1; SpawnMysterySpacePrizeModels passes the
  * template's, OpAllocActor a script word), starts hidden and is pooled
  * under `owner` (with no owner for NULL or -1). Animation nodes clear
  * their subtype; types 5 and 6 also zero their scale and set flag

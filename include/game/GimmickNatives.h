@@ -227,7 +227,7 @@ void OpSetMysterySpaceBobMode(KeroFiber *dest, s32 *stack);
 void OpGetMysterySpaceKind(KeroFiber *dest, s32 *stack);
 void OpSetMysterySpacePrize(KeroFiber *dest, s32 *stack);
 void OpInitMysterySpace(KeroFiber *dest, s32 *stack);
-void OpSpawnGimmickModels(KeroFiber *record, s32 *stack);
+void OpSpawnMysterySpacePrizeModels(KeroFiber *record, s32 *stack);
 void OpRollWeightedTable(KeroFiber *dest, s32 *stack);
 void OpEmpty348(KeroFiber *record, s32 *stack);
 void OpAddWeightedRollOutcome(KeroFiber *dest, s32 *stack);

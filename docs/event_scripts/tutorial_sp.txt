@@ -17335,7 +17335,7 @@ L06871:
 L0689E:
   0689E  0x0017  OpCall -> L030A3
   068A1  0x0019  OpPushImmediate16 0
-  068A3  0x0260  native OpSpawnGimmickModels
+  068A3  0x0260  native OpSpawnMysterySpacePrizeModels
   068A4  0x001c  OpPop
   068A5  0x0019  OpPushImmediate16 84
   068A7  0x0019  OpPushImmediate16 102

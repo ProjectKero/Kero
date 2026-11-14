@@ -4472,7 +4472,7 @@ event_41(arg0, arg1) {
     InitSwitch(GetActor(295), GetActor(415));
     InitSwitch(GetActor(296), GetActor(416));
     sub_030A3();
-    SpawnGimmickModels();
+    SpawnMysterySpacePrizeModels();
     InitMysterySpace(112, 436, 2.0f);
     InitMysterySpace(113, 437, 2.0f);
     InitMysterySpace(114, 438, 2.0f);

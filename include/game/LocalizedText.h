@@ -83,10 +83,10 @@ extern char **g_resultsPopupLinesB[6];
 extern char **g_selectionDescriptions[6];
 #define SELECTIONDESCRIPTION(n) (g_selectionDescriptions[GetLanguage()][n])
 
-/* Per-language save-screen and memory card messages, [language][message]
- * (a save screen's 1-based messageKind picks message messageKind - 1). */
+/* Per-language save-screen and memory card messages, [language][message - 1]
+ * (message is a SaveMessage, which starts at 1). */
 extern char **g_saveMessageTexts[6];
-#define SAVEMESSAGETEXT(n) (g_saveMessageTexts[GetLanguage()][n])
+#define SAVEMESSAGETEXT(message) (g_saveMessageTexts[GetLanguage()][(message) - 1])
 
 /* The save screen's per-language file comments, indexed by GetLanguage()'s return value. */
 extern char *g_saveFileComments[6];

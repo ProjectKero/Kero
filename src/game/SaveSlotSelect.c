@@ -407,7 +407,7 @@ void ExitSaveSlotSelectState(void) {
  * frame: advances `bgScrollPhase` (wrapping at 0x780), re-polls the pad on
  * every step but the first, runs the phase handler
  * (g_saveSlotSelectPhaseHandlers) and moves to the phase it returns,
- * refreshes the message widget when `messageKind` changes (hidden for 0),
+ * refreshes the message widget when `messageKind` changes (hidden for SAVE_MESSAGE_NONE),
  * opens or closes the help popup (kind 1, or 2 in delete mode), re-rolls
  * the two decorative random timers when they run out, and advances the
  * widgets, popups and both fades. Then draws the screen, the widgets,
@@ -454,8 +454,8 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
 
         if (item->messageKind != item->prevMessageKind) {
             ClearWidgetRecordText(item->widget);
-            if (item->messageKind > 0) {
-                SetWidgetRecordText(item->widget, SAVEMESSAGETEXT(item->messageKind - 1));
+            if (item->messageKind > SAVE_MESSAGE_NONE) {
+                SetWidgetRecordText(item->widget, SAVEMESSAGETEXT(item->messageKind));
                 item->widget->flags &= ~WIDGET_FLAG_HIDDEN;
             } else {
                 item->widget->flags |= WIDGET_FLAG_HIDDEN;
@@ -574,7 +574,7 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 nextPhase;
 
     if (state->subStep == 0) {
-        state->flags &= ~(SAVE_SELECT_FLAGS_MESSAGES_4_TO_6 | SAVE_SELECT_FLAG_YES_NO | SAVE_SELECT_FLAG_OVERLAY_QUAD_9 | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_CONFIRM_A | SAVE_SELECT_FLAG_CONFIRM_B);
+        state->flags &= ~(SAVE_SELECT_FLAGS_CLEARED_ON_RESTART | SAVE_SELECT_FLAG_YES_NO | SAVE_SELECT_FLAG_OVERLAY_QUAD_9 | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_CONFIRM_A | SAVE_SELECT_FLAG_CONFIRM_B);
         state->recordCount = 0;
         state->unused69 = 0;
         state->cardStatus = 0;
@@ -673,15 +673,15 @@ s32 SaveSlotPhaseProbeCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapsed
         switch (status) {
         case 1:
             nextPhase = SAVE_SLOT_SELECT_PHASE_MOUNT_CARD;
-            state->messageKind = 0;
+            state->messageKind = SAVE_MESSAGE_NONE;
             break;
         case 3:
             nextPhase = SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
-            state->messageKind = 1;
+            state->messageKind = SAVE_MESSAGE_NO_CARD;
             break;
         case 2:
             nextPhase = SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
-            state->messageKind = 5;
+            state->messageKind = SAVE_MESSAGE_WRONG_DEVICE;
             break;
         }
     }
@@ -764,25 +764,25 @@ s32 SaveSlotPhaseMountCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     getCardWorkerResult = GetCardWorkerResult();
     switch (getCardWorkerResult) {
     case 0:
-        state->messageKind = 0;
+        state->messageKind = SAVE_MESSAGE_NONE;
         state->cardMounted = 1;
         return SAVE_SLOT_SELECT_PHASE_SCAN_CARD;
     case -6:
-        state->messageKind = 2;
+        state->messageKind = SAVE_MESSAGE_CARD_CORRUPTED;
         return SAVE_SLOT_SELECT_PHASE_CONFIRM_FORMAT;
     case -13:
-        state->messageKind = 2;
+        state->messageKind = SAVE_MESSAGE_CARD_CORRUPTED;
         return SAVE_SLOT_SELECT_PHASE_CONFIRM_FORMAT;
     case -3:
-        state->messageKind = 1;
+        state->messageKind = SAVE_MESSAGE_NO_CARD;
     default:
         return SAVE_SLOT_SELECT_PHASE_INIT;
     case -2:
-        state->messageKind = 5;
+        state->messageKind = SAVE_MESSAGE_WRONG_DEVICE;
         return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -5:
     case -128:
-        state->messageKind = 4;
+        state->messageKind = SAVE_MESSAGE_CARD_DAMAGED;
         return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -1:
         return -1;
@@ -808,7 +808,7 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     getCardWorkerResult = GetCardWorkerResult();
     switch (getCardWorkerResult) {
     case -3:
-        state->messageKind = 1;
+        state->messageKind = SAVE_MESSAGE_NO_CARD;
     default:
         return SAVE_SLOT_SELECT_PHASE_INIT;
     case 0:
@@ -819,13 +819,13 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         }
         if (GetCardFreeFileCount() >= 2) {
             if (GetCardFreeBlockCount() >= 4) {
-                state->messageKind = 0;
+                state->messageKind = SAVE_MESSAGE_NONE;
                 return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
             }
-            state->messageKind = 7;
+            state->messageKind = SAVE_MESSAGE_NO_FREE_BLOCKS;
             return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
         }
-        state->messageKind = 6;
+        state->messageKind = SAVE_MESSAGE_NO_FREE_FILES;
         return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -1:
         return -1;
@@ -887,45 +887,45 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
                 state->newSaveFile = 0;
                 if (GetCardFreeFileCount() >= 1) {
                     if (GetCardFreeBlockCount() >= 2) {
-                        state->messageKind = 0;
+                        state->messageKind = SAVE_MESSAGE_NONE;
                         return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
                     }
-                    state->messageKind = 7;
+                    state->messageKind = SAVE_MESSAGE_NO_FREE_BLOCKS;
                     return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
                 }
-                state->messageKind = 6;
+                state->messageKind = SAVE_MESSAGE_NO_FREE_FILES;
                 return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
             }
         }
-        state->messageKind = 3;
+        state->messageKind = SAVE_MESSAGE_SAVE_FILE_CORRUPTED;
         return SAVE_SLOT_SELECT_PHASE_CONFIRM_DELETE_FILE;
     case -4:
     case -10:
         state->newSaveFile = 1;
         if (GetCardFreeFileCount() >= 2) {
             if (GetCardFreeBlockCount() >= 4) {
-                state->messageKind = 0;
+                state->messageKind = SAVE_MESSAGE_NONE;
             } else {
-                state->messageKind = 7;
+                state->messageKind = SAVE_MESSAGE_NO_FREE_BLOCKS;
             }
         } else {
-            state->messageKind = 6;
+            state->messageKind = SAVE_MESSAGE_NO_FREE_FILES;
         }
         return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -6:
     case -13:
-        state->messageKind = 2;
+        state->messageKind = SAVE_MESSAGE_CARD_CORRUPTED;
         return SAVE_SLOT_SELECT_PHASE_CONFIRM_FORMAT;
     case -3:
-        state->messageKind = 1;
+        state->messageKind = SAVE_MESSAGE_NO_CARD;
     default:
         return SAVE_SLOT_SELECT_PHASE_INIT;
     case -2:
-        state->messageKind = 5;
+        state->messageKind = SAVE_MESSAGE_WRONG_DEVICE;
         return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -5:
     case -128:
-        state->messageKind = 4;
+        state->messageKind = SAVE_MESSAGE_CARD_DAMAGED;
         return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
     case -1:
         return -1;
@@ -961,25 +961,25 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     if (state->subStep == 0) {
         messageKind2 = state->messageKind;
         switch (messageKind2) {
-        case 4:
-            state->flags |= SAVE_SELECT_FLAG_MESSAGE_4_SEEN;
+        case SAVE_MESSAGE_CARD_DAMAGED:
+            state->flags |= SAVE_SELECT_FLAG_SEEN_CARD_DAMAGED;
             state->newSaveFile = 1U;
             break;
-        case 1:
+        case SAVE_MESSAGE_NO_CARD:
             state->newSaveFile = 1U;
             state->cardStatus = 3U;
             break;
-        case 5:
-            state->flags |= SAVE_SELECT_FLAG_MESSAGE_5_SEEN;
+        case SAVE_MESSAGE_WRONG_DEVICE:
+            state->flags |= SAVE_SELECT_FLAG_SEEN_WRONG_DEVICE;
             state->cardStatus = 2U;
             state->newSaveFile = 1U;
             break;
-        case 6:
-            state->flags |= SAVE_SELECT_FLAG_MESSAGE_6_SEEN;
+        case SAVE_MESSAGE_NO_FREE_FILES:
+            state->flags |= SAVE_SELECT_FLAG_SEEN_NO_FREE_FILES;
             state->cardStatus = 1U;
             break;
-        case 7:
-            state->flags |= SAVE_SELECT_FLAG_MESSAGE_7_SEEN;
+        case SAVE_MESSAGE_NO_FREE_BLOCKS:
+            state->flags |= SAVE_SELECT_FLAG_SEEN_NO_FREE_BLOCKS;
             state->cardStatus = 1U;
             break;
         }
@@ -1107,26 +1107,26 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Address: 0x8009C40C
  * @note Size: 0x80
  *
- * Shows save-screen message `code` (1-based) in the state's widget right
+ * Shows save-screen message `message` in the state's widget right
  * away. Called by several `g_saveScreenStateHandlers` entries
  * (SaveScreenPhaseConfirmFormat, SaveScreenPhaseConfirmSave, SaveScreenPhaseConfirmOverwrite,
- * SaveScreenPhaseConfirmDeleteFile) with codes 2/0x11/0xF/3. It is the same lookup
+ * SaveScreenPhaseConfirmDeleteFile). It is the same lookup
  * UpdateSaveScreenState makes when `messageKind` changes, done directly:
  * it clears `messageKind`/`prevMessageKind` so nothing stays pending.
  */
-void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
+void ShowSaveScreenMessage(SaveSlotSelectState *state, SaveMessage message) {
     ClearWidgetRecordText(state->widget);
-    SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(code - 1));
+    SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(message));
     state->widget->flags &= ~WIDGET_FLAG_HIDDEN;
     state->prevMessageKind = 0;
-    state->messageKind = 0;
+    state->messageKind = SAVE_MESSAGE_NONE;
 }
 
 /* Clears the message and opens the memory-card confirm popup with choice
  * `selected` highlighted, moving to sub-step 1. */
 static inline void OpenSaveSlotConfirm(SaveSlotSelectState *state, s32 selected) {
     state->prevMessageKind = 0;
-    state->messageKind = 0;
+    state->messageKind = SAVE_MESSAGE_NONE;
     state->flags &= ~(SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_OVERLAY_QUAD_9 | SAVE_SELECT_FLAG_YES_NO);
     state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, selected);
     state->subStep = 1;
@@ -1152,13 +1152,13 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     result = -1;
     if (state->subStep == 0) {
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(9));
+        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(SAVE_MESSAGE_CREATE_SAVE_PROMPT));
         state->widget->flags = (state->widget->flags & ~WIDGET_FLAG_HIDDEN);
         OpenSaveSlotConfirm(state, 0);
     }
     switch (ProbeCardStatus(state, 0)) {
     case 3:
-        state->messageKind = 1;
+        state->messageKind = SAVE_MESSAGE_NO_CARD;
         /* fallthrough */
     default:
     case 2:
@@ -1208,7 +1208,7 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 d
     result = -1;
     if (state->subStep == 0) {
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(8));
+        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(SAVE_MESSAGE_CANNOT_SAVE_WARNING));
         widget3 = state->widget;
         widgetFlags = widget3->flags & ~WIDGET_FLAG_HIDDEN;
         widget3->flags = widgetFlags;
@@ -1282,7 +1282,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
     switch (subStep2) {
     case 0:
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(1));
+        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(SAVE_MESSAGE_CARD_CORRUPTED));
         widget2 = state->widget;
         widgetFlags = widget2->flags & ~WIDGET_FLAG_HIDDEN;
         widget2->flags = widgetFlags;
@@ -1330,7 +1330,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         break;
     case 2:
         SubmitCardFormatJob(0);
-        state->messageKind = 8;
+        state->messageKind = SAVE_MESSAGE_FORMATTING;
         state->subStep += 1;
         break;
     case 3:
@@ -1341,11 +1341,11 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         case 0:
         case -3:
             result = SAVE_SLOT_SELECT_PHASE_INIT;
-            state->messageKind = 0;
+            state->messageKind = SAVE_MESSAGE_NONE;
             break;
         default:
             result = SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON;
-            state->messageKind = 0xE;
+            state->messageKind = SAVE_MESSAGE_FORMAT_FAILED;
             break;
         }
         break;
@@ -1387,7 +1387,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
             return SAVE_SLOT_SELECT_PHASE_INIT;
         }
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(2));
+        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(SAVE_MESSAGE_SAVE_FILE_CORRUPTED));
         state->widget->flags = (state->widget->flags & ~WIDGET_FLAG_HIDDEN);
         OpenSaveSlotConfirm(state, 1);
         break;
@@ -1411,12 +1411,12 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
                 state->savedSlotCount = 0;
                 if (GetCardFreeFileCount() >= 1) {
                     if (GetCardFreeBlockCount() >= pagesLeft) {
-                        state->messageKind = 0;
+                        state->messageKind = SAVE_MESSAGE_NONE;
                     } else {
-                        state->messageKind = 7;
+                        state->messageKind = SAVE_MESSAGE_NO_FREE_BLOCKS;
                     }
                 } else {
-                    state->messageKind = 6;
+                    state->messageKind = SAVE_MESSAGE_NO_FREE_FILES;
                 }
             }
         }
@@ -1444,13 +1444,13 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
         case -1:
             break;
         case 0:
-            state->messageKind = 0;
+            state->messageKind = SAVE_MESSAGE_NONE;
         default:
             result = SAVE_SLOT_SELECT_PHASE_INIT;
             break;
         case -5:
             result = SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON;
-            state->messageKind = 0xD;
+            state->messageKind = SAVE_MESSAGE_ERASE_FAILED;
             break;
         }
         break;
@@ -1493,12 +1493,12 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
 
     if (state->subStep == 0) {
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(11));
+        SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(SAVE_MESSAGE_ERASE_PROMPT));
         widget = state->widget;
         widgetFlags = widget->flags & ~WIDGET_FLAG_HIDDEN;
         widget->flags = widgetFlags;
         state->prevMessageKind = 0;
-        state->messageKind = 0;
+        state->messageKind = SAVE_MESSAGE_NONE;
         state->flags &= ~(SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_OVERLAY_QUAD_9);
         state->flags |= SAVE_SELECT_FLAG_CONFIRM_B | SAVE_SELECT_FLAG_CONFIRM_A;
         state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
@@ -1569,9 +1569,9 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         state->flags &= ~(SAVE_SELECT_FLAG_CONFIRM_B | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_OVERLAY_QUAD_9);
         state->prevMessageKind = 0;
         if (state->deleteMode != 0) {
-            state->messageKind = 0x13;
+            state->messageKind = SAVE_MESSAGE_ERASING;
         } else {
-            state->messageKind = 0x10;
+            state->messageKind = SAVE_MESSAGE_SAVING;
         }
         PrepareSaveCardFile(state);
         g_resetHandled = TRUE;
@@ -1581,17 +1581,17 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
     getCardWorkerResult = GetCardWorkerResult();
     switch (getCardWorkerResult) {
     case 0:
-        state->messageKind = 0;
+        state->messageKind = SAVE_MESSAGE_NONE;
         g_resetHandled = FALSE;
         prevPhase2 = state->prevPhase;
         return (prevPhase2 == SAVE_SLOT_SELECT_PHASE_CONFIRM_ERASE) ? (s32)SAVE_SLOT_SELECT_PHASE_INIT
                                                                     : (s32)SAVE_SLOT_SELECT_PHASE_EXIT_TO_HOLE_PREVIEW;
     case -3:
         g_resetHandled = FALSE;
-        state->messageKind = 1;
+        state->messageKind = SAVE_MESSAGE_NO_CARD;
         return SAVE_SLOT_SELECT_PHASE_INIT;
     default:
-        state->messageKind = 0xB;
+        state->messageKind = SAVE_MESSAGE_SAVE_FAILED;
         g_resetHandled = FALSE;
         return SAVE_SLOT_SELECT_PHASE_WAIT_FOR_BUTTON;
     case -1:

@@ -4241,7 +4241,7 @@ event_28(arg0, arg1) {
     AttachMatrixSpinAnimation(GetActor(99), 1);
     SetFrogTeleporterTextures(GetActor(98), GetActor(99), 101, 102, 103, 104);
     sub_031A2();
-    SpawnGimmickModels();
+    SpawnMysterySpacePrizeModels();
     InitMysterySpace(106, 413, 1.0f);
     InitMysterySpace(108, 414, 2.0f);
     InitMysterySpace(109, 415, 2.0f);

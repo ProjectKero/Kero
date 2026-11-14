@@ -4447,7 +4447,7 @@ event_36(arg0, arg1) {
     AddSpiderWebCandidate(GetActor(193));
     PlaceSpidersUnderRandomWebs(local_4);
     sub_030A3();
-    SpawnGimmickModels();
+    SpawnMysterySpacePrizeModels();
     InitMysterySpace(146, 240, 2.0f);
     InitMysterySpace(147, 241, 1.0f);
     InitMysterySpace(148, 242, 2.0f);

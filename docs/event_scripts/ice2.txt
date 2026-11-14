@@ -22174,7 +22174,7 @@ L08090:
   085C3  0x001c  OpPop
   085C4  0x0017  OpCall -> L03148
   085C7  0x0019  OpPushImmediate16 0
-  085C9  0x0260  native OpSpawnGimmickModels
+  085C9  0x0260  native OpSpawnMysterySpacePrizeModels
   085CA  0x001c  OpPop
   085CB  0x0019  OpPushImmediate16 100
   085CD  0x0019  OpPushImmediate16 364

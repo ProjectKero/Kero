@@ -5013,7 +5013,7 @@ event_41(arg0, arg1) {
     init_random_fly(224);
     init_random_fly(225);
     sub_030A3();
-    SpawnGimmickModels();
+    SpawnMysterySpacePrizeModels();
     InitMysterySpace(192, 241, 2.0f);
     InitMysterySpace(193, 242, 2.0f);
     InitMysterySpace(194, 243, 2.0f);

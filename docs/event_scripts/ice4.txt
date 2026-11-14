@@ -23262,7 +23262,7 @@ L0879C:
   08CE1  0x001c  OpPop
   08CE2  0x0017  OpCall -> L030A3
   08CE5  0x0019  OpPushImmediate16 0
-  08CE7  0x0260  native OpSpawnGimmickModels
+  08CE7  0x0260  native OpSpawnMysterySpacePrizeModels
   08CE8  0x001c  OpPop
   08CE9  0x0019  OpPushImmediate16 209
   08CEB  0x0019  OpPushImmediate16 389

@@ -4520,7 +4520,7 @@ event_22(arg0, arg1) {
         ClearActorFlags(GetActor(153), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
     sub_030A3();
-    SpawnGimmickModels();
+    SpawnMysterySpacePrizeModels();
     InitMysterySpace(158, 263, 2.0f);
     InitMysterySpace(159, 264, 2.0f);
     InitMysterySpace(199, 265, 2.0f);

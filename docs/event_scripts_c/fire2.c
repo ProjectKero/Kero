@@ -4129,7 +4129,7 @@ event_11(arg0, arg1) {
     SetFrogTeleporterTextures(GetActor(126), GetActor(125), 121, 122, 123, 124);
     SetFrogTeleporterTextures(GetActor(128), GetActor(127), 121, 122, 123, 124);
     sub_030A3();
-    SpawnGimmickModels();
+    SpawnMysterySpacePrizeModels();
     InitMysterySpace(131, 342, 2.0f);
     InitMysterySpace(132, 343, 2.0f);
     InitMysterySpace(133, 344, 2.0f);

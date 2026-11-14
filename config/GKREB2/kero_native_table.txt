@@ -364,7 +364,7 @@
 349 OpRollWeightedTable
 350 OpIsSlimyInSecondPose
 351 OpGivePlayerItem
-352 OpSpawnGimmickModels
+352 OpSpawnMysterySpacePrizeModels
 353 OpInitMysterySpace
 354 OpSetMysterySpacePrize
 355 OpSetClodField25
