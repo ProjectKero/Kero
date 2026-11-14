@@ -14,6 +14,8 @@
 #include "game/GlowRings.h"
 #include "game/ModelExtraData.h"
 #include "game/ParticleEmitter.h"
+#include "game/PsVec.h"
+#include "game/Quat.h"
 #include "game/ParticleTaskManager.h"
 #include "game/QuadParticleEmitters.h"
 #include "game/QuadParticleTask.h"
@@ -26,10 +28,6 @@
  * they end, not blended. */
 #define JUMP_DISTANCE 5.0f
 #define CAMERA_TURN_COS 0.5f
-
-typedef struct Quat {
-    f32 x, y, z, w;
-} Quat;
 
 /* One actor slot as the last tick left it. */
 typedef struct ActorTick {
@@ -69,73 +67,6 @@ static BOOL sHaveTick;
 static BOOL sBlended;
 static f32 sAlpha = 1.0f;
 
-static f32 DistanceSq(const Vec *a, const Vec *b) {
-    f32 dx = a->x - b->x;
-    f32 dy = a->y - b->y;
-    f32 dz = a->z - b->z;
-
-    return dx * dx + dy * dy + dz * dz;
-}
-
-static void BlendVec(Vec *out, const Vec *from, const Vec *to, f32 t) {
-    out->x = from->x + (to->x - from->x) * t;
-    out->y = from->y + (to->y - from->y) * t;
-    out->z = from->z + (to->z - from->z) * t;
-}
-
-/* The rotation whose matrix has rows `m` (row-vector convention). */
-static Quat QuatFromRows(Mtx33 m) {
-    Quat q;
-    f32 trace = m[0][0] + m[1][1] + m[2][2];
-
-    if (trace > 0.0f) {
-        f32 s = sqrtf(trace + 1.0f) * 2.0f;
-
-        q.w = 0.25f * s;
-        q.x = (m[1][2] - m[2][1]) / s;
-        q.y = (m[2][0] - m[0][2]) / s;
-        q.z = (m[0][1] - m[1][0]) / s;
-    } else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) {
-        f32 s = sqrtf(1.0f + m[0][0] - m[1][1] - m[2][2]) * 2.0f;
-
-        q.w = (m[1][2] - m[2][1]) / s;
-        q.x = 0.25f * s;
-        q.y = (m[1][0] + m[0][1]) / s;
-        q.z = (m[2][0] + m[0][2]) / s;
-    } else if (m[1][1] > m[2][2]) {
-        f32 s = sqrtf(1.0f + m[1][1] - m[0][0] - m[2][2]) * 2.0f;
-
-        q.w = (m[2][0] - m[0][2]) / s;
-        q.x = (m[1][0] + m[0][1]) / s;
-        q.y = 0.25f * s;
-        q.z = (m[2][1] + m[1][2]) / s;
-    } else {
-        f32 s = sqrtf(1.0f + m[2][2] - m[0][0] - m[1][1]) * 2.0f;
-
-        q.w = (m[0][1] - m[1][0]) / s;
-        q.x = (m[2][0] + m[0][2]) / s;
-        q.y = (m[2][1] + m[1][2]) / s;
-        q.z = 0.25f * s;
-    }
-    return q;
-}
-
-static void RowsFromQuat(Mtx33 m, Quat q) {
-    f32 xx = q.x * q.x, yy = q.y * q.y, zz = q.z * q.z;
-    f32 xy = q.x * q.y, xz = q.x * q.z, yz = q.y * q.z;
-    f32 wx = q.w * q.x, wy = q.w * q.y, wz = q.w * q.z;
-
-    m[0][0] = 1.0f - 2.0f * (yy + zz);
-    m[0][1] = 2.0f * (xy + wz);
-    m[0][2] = 2.0f * (xz - wy);
-    m[1][0] = 2.0f * (xy - wz);
-    m[1][1] = 1.0f - 2.0f * (xx + zz);
-    m[1][2] = 2.0f * (yz + wx);
-    m[2][0] = 2.0f * (xz + wy);
-    m[2][1] = 2.0f * (yz - wx);
-    m[2][2] = 1.0f - 2.0f * (xx + yy);
-}
-
 /* Whether the rows are a rotation: unit length and at right angles, as
  * blending through a quaternion needs. */
 static BOOL IsRotation(Mtx33 m) {
@@ -156,36 +87,18 @@ static BOOL IsRotation(Mtx33 m) {
 /* Blends rotation rows from `from` to `to`, or returns FALSE if they are not
  * both rotations. Turns of more than 90 degrees are left alone. */
 static BOOL BlendRows(Mtx33 out, Mtx33 from, Mtx33 to, f32 t) {
-    Quat a, b, q;
-    f32 dot;
-    f32 len;
+    Quaternion a, b, q;
 
     if (!IsRotation(from) || !IsRotation(to)) {
         return FALSE;
     }
-    a = QuatFromRows(from);
-    b = QuatFromRows(to);
-    dot = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
-    if (dot < 0.0f) {
-        b.x = -b.x;
-        b.y = -b.y;
-        b.z = -b.z;
-        b.w = -b.w;
-        dot = -dot;
-    }
-    if (dot < 0.7071f) {
+    Mtx33ToQuat(&a, from);
+    Mtx33ToQuat(&b, to);
+    if (fabsf(DotQuat(&a, &b)) < 0.7071f) {
         return FALSE;
     }
-    q.x = a.x + (b.x - a.x) * t;
-    q.y = a.y + (b.y - a.y) * t;
-    q.z = a.z + (b.z - a.z) * t;
-    q.w = a.w + (b.w - a.w) * t;
-    len = sqrtf(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
-    q.x /= len;
-    q.y /= len;
-    q.z /= len;
-    q.w /= len;
-    RowsFromQuat(out, q);
+    QuatSlerp(&q, &a, &b, t);
+    QuatToMtx33(out, &q);
     return TRUE;
 }
 
@@ -475,11 +388,11 @@ static void BlendParticles(f32 t) {
 
             /* Only a particle that lived through the tick, and moved a
              * believable distance, is blended. */
-            if (age < 0.0f || p->age <= age || DistanceSq(&p->pos, &sParticlePos[k]) > JUMP_DISTANCE * JUMP_DISTANCE) {
+            if (age < 0.0f || p->age <= age || SquareDistVec(&p->pos, &sParticlePos[k]) > JUMP_DISTANCE * JUMP_DISTANCE) {
                 continue;
             }
             sParticleLive[k] = p->pos;
-            BlendVec(&p->pos, &sParticlePos[k], &sParticleLive[k], t);
+            LerpVec(&p->pos, &sParticlePos[k], &sParticleLive[k], t);
             sParticleBlended[k] = TRUE;
         }
     }
@@ -711,13 +624,13 @@ static void BlendActor(s32 i, f32 t) {
 
     blend->active = FALSE;
     if (actor->type == ACTOR_TYPE_NONE || actor->type != tick->type ||
-        DistanceSq(&actor->pos, &tick->pos) > JUMP_DISTANCE * JUMP_DISTANCE) {
+        SquareDistVec(&actor->pos, &tick->pos) > JUMP_DISTANCE * JUMP_DISTANCE) {
         return;
     }
     blend->active = TRUE;
     blend->pos = actor->pos;
     memcpy(blend->rot, actor->rotMtx, sizeof(Mtx33));
-    BlendVec(&actor->pos, &tick->pos, &blend->pos, t);
+    LerpVec(&actor->pos, &tick->pos, &blend->pos, t);
     blend->blendedPos = actor->pos;
     if (tick->rotated && (actor->flags & ACTOR_FLAG_ROTATED)) {
         Mtx33 rot;
@@ -736,21 +649,20 @@ static void BlendActor(s32 i, f32 t) {
         blend->rootPos = model->rootPos;
         if (BlendAnimTime(&time, tick, model, t)) {
             model->animTime = time;
-            BlendVec(&model->rootPos, &tick->rootPos, &blend->rootPos, t);
+            LerpVec(&model->rootPos, &tick->rootPos, &blend->rootPos, t);
         }
         blend->blendedAnimTime = model->animTime;
     }
 }
 
 static BOOL BlendCamera(SceneCamera *out, SceneCamera *from, SceneCamera *to, f32 t) {
-    if (DistanceSq(&from->eye, &to->eye) > JUMP_DISTANCE * JUMP_DISTANCE) {
+    if (SquareDistVec(&from->eye, &to->eye) > JUMP_DISTANCE * JUMP_DISTANCE) {
         return FALSE;
     }
-    if (from->forward.x * to->forward.x + from->forward.y * to->forward.y + from->forward.z * to->forward.z <
-        CAMERA_TURN_COS) {
+    if (DotVec(&from->forward, &to->forward) < CAMERA_TURN_COS) {
         return FALSE;
     }
-    BlendVec(&out->eye, &from->eye, &to->eye, t);
+    LerpVec(&out->eye, &from->eye, &to->eye, t);
     if (!BlendRows(out->basis, from->basis, to->basis, t)) {
         memcpy(out->basis, to->basis, sizeof(Mtx33));
     }
