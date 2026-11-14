@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <stddef.h>
 #include <string.h>
 
 #include "doom/z_zone.h"
@@ -175,7 +176,7 @@ void ResetResourceSlotToUnloaded(TextureCacheEntry *slot) {
  * a pool of four draw-item records per entry, placed after the entries.
  */
 TexBindingCache *AllocTexBindingCache(s32 capacity) {
-    s32 size = capacity * 0xC4 + 0x14;
+    s32 size = capacity * (s32) (sizeof(DrawItemList) + 4 * sizeof(DrawItemRecord)) + (s32) offsetof(TexBindingCache, entries);
     TexBindingCache *cache = HeapAllocTexBindingCache(size);
 
     if (cache != NULL) {
