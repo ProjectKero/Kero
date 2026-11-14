@@ -103,9 +103,11 @@ extern OctantBounds g_octantBounds[8];
  * the root's nodePool, which holds just this struct.
  */
 typedef struct CourseMeshNode {
-    /* +0x000 */ struct CourseMeshNode *children[8]; /* only valid when !isLeaf; loaded and
-                                                  * built nodes first hold 1-based
-                                                  * nodePool indices (0: none) */
+    /* +0x000 */ union {
+        struct CourseMeshNode *node; /* only valid when !isLeaf */
+        s32 index;                   /* loaded and built nodes first hold a
+                                      * 1-based nodePool index (0: none) */
+    } children[8];
     /* +0x020 */ Vec min;
     /* +0x02C */ Vec max;
     /* +0x038 */ u64 slotMask; /* bit n: the subtree draws faces of slot n */
@@ -114,13 +116,28 @@ typedef struct CourseMeshNode {
     /* +0x046 */ u16 isLeaf;       /* a collision leaf: its face count */
     /* +0x048 */ u16 triCount;
     /* +0x04A */ u16 quadCount;
-    /* +0x04C */ CourseMeshFace *tris;
-    /* +0x050 */ CourseMeshFace *quads;
+    /* +0x04C */ union {
+        CourseMeshFace *tris;
+        u32 trisIndex;  /* until linked: the first tri's facePool index */
+    };
+    /* +0x050 */ union {
+        CourseMeshFace *quads;
+        u32 quadsIndex; /* until linked: the first quad's facePool index */
+    };
     /* +0x054 */ u8 slotTriCount[64]; /* per draw slot (DrawCourseMeshNodeSlot) */
-    /* +0x094 */ CourseMeshFace *slotTris[64];
+    /* +0x094 */ union {
+        CourseMeshFace *faces;
+        u32 index;      /* until linked: the first face's slotTriPool index */
+    } slotTris[64];
     /* +0x194 */ u8 slotQuadCount[64];
-    /* +0x1D4 */ CourseMeshFace *slotQuads[64];
-    /* +0x2D4 */ CourseMeshVertex *vertices;
+    /* +0x1D4 */ union {
+        CourseMeshFace *faces;
+        u32 index;      /* until linked: the first face's slotQuadPool index */
+    } slotQuads[64];
+    /* +0x2D4 */ union {
+        CourseMeshVertex *vertices;
+        u32 verticesIndex; /* until linked: the first vertex's vertexPool index */
+    };
 } CourseMeshNode;
 
 /* A projected decal on the mesh, drawn by DrawCourseMeshDecal while `node`'s box

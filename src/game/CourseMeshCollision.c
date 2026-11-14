@@ -320,7 +320,7 @@ s32 FindNearestCourseMeshNode(CourseMeshNode *node, Vec *point, FoundNodeResult 
     found = 0;
     tmp.dist = out->dist;
     for (i = 0; i < 8; i++) {
-        CourseMeshNode *child = node->children[i];
+        CourseMeshNode *child = node->children[i].node;
 
         if (child != NULL && point->x >= child->min.x && point->x <= child->max.x &&
             point->z >= child->min.z && point->z <= child->max.z &&
@@ -524,7 +524,7 @@ void CollectGroundProbeLeavesInBox(CourseMeshNode *node, Vec *box, CourseMeshNod
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        child = node->children[i];
+        child = node->children[i].node;
         if (child != NULL && CheckAabbOverlap(box, &child->min, &child->max)) {
             if (child->isLeaf != 0) {
                 child->next = *listHead;
@@ -962,28 +962,28 @@ void CullCourseMeshFaces(CourseMeshNode *node, s32 planeCount, Plane *planes, In
         AppendVisibleMeshFaces(node, planeCount, planes, out);
         return;
     }
-    if ((child = node->children[0]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+    if ((child = node->children[0].node) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
         CullCourseMeshFaces(child, planeCount, planes, out);
     }
-    if ((child = node->children[1]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+    if ((child = node->children[1].node) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
         CullCourseMeshFaces(child, planeCount, planes, out);
     }
-    if ((child = node->children[2]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+    if ((child = node->children[2].node) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
         CullCourseMeshFaces(child, planeCount, planes, out);
     }
-    if ((child = node->children[3]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+    if ((child = node->children[3].node) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
         CullCourseMeshFaces(child, planeCount, planes, out);
     }
-    if ((child = node->children[4]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+    if ((child = node->children[4].node) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
         CullCourseMeshFaces(child, planeCount, planes, out);
     }
-    if ((child = node->children[5]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+    if ((child = node->children[5].node) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
         CullCourseMeshFaces(child, planeCount, planes, out);
     }
-    if ((child = node->children[6]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+    if ((child = node->children[6].node) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
         CullCourseMeshFaces(child, planeCount, planes, out);
     }
-    if ((child = node->children[7]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+    if ((child = node->children[7].node) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
         CullCourseMeshFaces(child, planeCount, planes, out);
     }
 }
@@ -1143,7 +1143,7 @@ s32 PushSphereOutOfCourseMeshNode(CourseMeshNode *node, SphereSweep *query) {
     radius = query->radius;
     result = 0;
     for (i = 0; i < 8; i++) {
-        CourseMeshNode *child = node->children[i];
+        CourseMeshNode *child = node->children[i].node;
 
         if (child != NULL && query->end.x + radius >= child->min.x &&
             query->end.x - radius <= child->max.x &&

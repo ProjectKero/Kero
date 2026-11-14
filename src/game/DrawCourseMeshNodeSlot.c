@@ -49,7 +49,7 @@ void DrawCourseMeshNodeSlot(CourseMeshNode *node, s32 slot, s32 texGenCount, BOO
 
     triCount = node->slotTriCount[slot];
     if ((s32) triCount > 0) {
-        tri = (u8 *) node->slotTris[slot];
+        tri = (u8 *) node->slotTris[slot].faces;
         GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
         if (hasColor) {
             for (i = 0; i < triCount; i++, tri += 4) {
@@ -69,7 +69,7 @@ void DrawCourseMeshNodeSlot(CourseMeshNode *node, s32 slot, s32 texGenCount, BOO
 
     quadCount = node->slotQuadCount[slot];
     if ((s32) quadCount > 0) {
-        quad = (u8 *) node->slotQuads[slot];
+        quad = (u8 *) node->slotQuads[slot].faces;
         GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
         if (hasColor) {
             for (i = 0; i < quadCount; i++, quad += 4) {

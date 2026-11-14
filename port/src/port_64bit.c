@@ -7,14 +7,14 @@
 #include "game/ModelKeyLookup.h"
 #include "game/PortHooks.h"
 
-AnimBone **PortAnimBoneChildren(AnimBone **indices, s32 count) {
+AnimBoneLink *PortAnimBoneChildren(AnimBoneLink *indices, s32 count) {
 #ifdef KERO_PORT_64BIT
     const s32 *index = (const s32 *) indices;
-    AnimBone **children = malloc((size_t) count * sizeof(AnimBone *));
+    AnimBoneLink *children = malloc((size_t) count * sizeof(AnimBoneLink));
     s32 i;
 
     for (i = 0; i < count; i++) {
-        children[i] = (AnimBone *) (intptr_t) index[i];
+        children[i].index = index[i];
     }
     return children;
 #else
@@ -23,7 +23,7 @@ AnimBone **PortAnimBoneChildren(AnimBone **indices, s32 count) {
 #endif
 }
 
-void PortFreeAnimBoneChildren(AnimBone **children) {
+void PortFreeAnimBoneChildren(AnimBoneLink *children) {
 #ifdef KERO_PORT_64BIT
     free(children);
 #else
