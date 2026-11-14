@@ -30,9 +30,9 @@ void make_crc_table(uLongf *crc_table)
     static const Byte p[] = {0, 1, 2, 4, 5, 7, 8, 10, 11, 12, 16, 22, 23, 26};
 
     /* make exclusive-or pattern from polynomial (0xEDB88320) */
-    poly = 0L;
+    poly = 0;
     for (n = 0; n < sizeof(p) / sizeof(Byte); n++) {
-        poly |= 1L << (31 - p[n]);
+        poly |= 1U << (31 - p[n]);
     }
 
     for (n = 0; n < 256; n++) {
@@ -55,9 +55,9 @@ void make_crc_table(uLongf *crc_table)
 uLong crc32_with_table(const uLongf *crc_table, uLong crc, const Bytef *buf, int len)
 {
     if (buf == Z_NULL) {
-        return 0L;
+        return 0;
     }
-    crc = crc ^ 0xffffffffL;
+    crc = crc ^ 0xffffffff;
     while (len >= 8) {
         DO8(buf);
         len -= 8;
@@ -67,5 +67,5 @@ uLong crc32_with_table(const uLongf *crc_table, uLong crc, const Bytef *buf, int
             DO1(buf);
         } while (--len);
     }
-    return crc ^ 0xffffffffL;
+    return crc ^ 0xffffffff;
 }
