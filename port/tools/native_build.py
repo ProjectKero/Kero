@@ -200,7 +200,8 @@ def configure(cc, cxx):
     args = [setup_libs.venv_bin("cmake"), "-G", "Ninja", "-S", PORT, "-B", BUILD,
             "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
             f"-DCMAKE_MAKE_PROGRAM={setup_libs.venv_bin('ninja')}",
-            f"-DCMAKE_C_COMPILER={cc}", f"-DCMAKE_CXX_COMPILER={cxx}"]
+            # CMake reads backslashes in paths as escapes: give it forward slashes.
+            f"-DCMAKE_C_COMPILER={Path(cc).as_posix()}", f"-DCMAKE_CXX_COMPILER={Path(cxx).as_posix()}"]
     if WINDOWS:
         # Windows programs also build their resources (icon, version) with
         # a resource compiler: LLVM's own, next to its clang.
@@ -210,7 +211,10 @@ def configure(cc, cxx):
         if rc is None:
             raise Missing("LLVM's resource compiler (llvm-rc.exe) is missing from the LLVM install.\n"
                           "Reinstall LLVM with:  winget install LLVM.LLVM")
-        args.append(f"-DCMAKE_RC_COMPILER={rc}")
+        args.append(f"-DCMAKE_RC_COMPILER={Path(rc).as_posix()}")
+    # A configure that never finished may have kept a bad setting; start it over.
+    (BUILD / "CMakeCache.txt").unlink(missing_ok=True)
+    shutil.rmtree(BUILD / "CMakeFiles", ignore_errors=True)
     say("Configuring (downloads Dawn and nod the first time)...")
     run_logged(args, "Configuring")
 
