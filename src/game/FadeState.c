@@ -18,6 +18,7 @@
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXVert.h>
 #include "game/DrawItemList.h"
+#include "game/PortHooks.h"
 
 /**
  * @note Address: 0x8013F718
@@ -194,13 +195,13 @@ void DrawFadeState(FadeState *fadeState) {
     ConcatMtx44(mtx.m, mtx.m, translate.m);
     ConcatMtx44(mtx.m, mtx.m, rotate.m);
 
-    uv[0][0] = -0.5f;
+    uv[0][0] = KERO_FULL_WIDTH_SPAN(-0.5f);
     uv[0][1] = -0.5f;
-    uv[1][0] = 0.5f;
+    uv[1][0] = KERO_FULL_WIDTH_SPAN(0.5f);
     uv[1][1] = -0.5f;
-    uv[2][0] = 0.5f;
+    uv[2][0] = KERO_FULL_WIDTH_SPAN(0.5f);
     uv[2][1] = 0.5f;
-    uv[3][0] = -0.5f;
+    uv[3][0] = KERO_FULL_WIDTH_SPAN(-0.5f);
     uv[3][1] = 0.5f;
     for (i = 0; i < 4; i++) {
         f32 *p = uv[i];
@@ -220,6 +221,7 @@ void DrawFadeState(FadeState *fadeState) {
     FlushChannelState();
 
     z = fadeState->level;
+    PortDrawFullWidth(TRUE);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(0.0f, 0.0f, z);
     GXTexCoord2f32(uv[0][0], uv[0][1]);
@@ -230,4 +232,5 @@ void DrawFadeState(FadeState *fadeState) {
     GXPosition3f32(0.0f, viewportRect.height, z);
     GXTexCoord2f32(uv[3][0], uv[3][1]);
     GXEnd();
+    PortDrawFullWidth(FALSE);
 }

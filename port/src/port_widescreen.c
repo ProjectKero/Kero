@@ -212,6 +212,10 @@ void PortDrawFullWidth(BOOL full) {
     SendProjection();
 }
 
+f32 PortFullWidthScale(void) {
+    return sFullViewport ? sWidth : 1.0f;
+}
+
 void __wrap_GXSetProjection(const Mtx44 mtx, GXProjectionType type) {
     memcpy(sProjection, mtx, sizeof(Mtx44));
     sProjectionType = type;
