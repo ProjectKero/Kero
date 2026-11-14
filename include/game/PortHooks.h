@@ -26,6 +26,8 @@
 #define KERO_FRAME_STEP(step) (step)
 #define KERO_TICK_COUNT(count) (count)
 #define KERO_FRAME_TICKS(ticks) (ticks)
+#define KERO_TWEEN(value) ((void) 0)
+#define KERO_TWEEN_FADE(fade) ((void) 0)
 #endif
 
 #endif

@@ -10,6 +10,8 @@
 
 #include "game/Actor.h"
 #include "game/ActorPool.h"
+#include "game/FrogEffects.h"
+#include "game/GlowRings.h"
 #include "game/ModelExtraData.h"
 #include "game/ParticleEmitter.h"
 #include "game/ParticleTaskManager.h"
@@ -209,11 +211,141 @@ static BOOL UsePool(ActorPool *pool) {
     return pool != NULL;
 }
 
+/* Effects drawn from values their task steps by time: the countdown of the
+ * splash and glow rings, and each ripple's age, size and color. Each value
+ * is blended while its guard (the countdown, or the ripple's age) moved the
+ * way time does over the tick. */
+typedef struct ValueTick {
+    void *task;
+    f32 *value;
+    const f32 *guard;
+    f32 guardFrom;
+    f32 from;
+    f32 live;
+    f32 blended;
+    BOOL countsDown;
+    BOOL active;
+} ValueTick;
+
+static ValueTick *sValues;
+static s32 sValueCount;
+static s32 sValueCapacity;
+
+static void RecordValue(void *task, f32 *value, const f32 *guard, BOOL countsDown) {
+    ValueTick *tick;
+
+    if (sValueCount == sValueCapacity) {
+        sValueCapacity = sValueCapacity != 0 ? sValueCapacity * 2 : 256;
+        sValues = realloc(sValues, (size_t) sValueCapacity * sizeof(*sValues));
+    }
+    tick = &sValues[sValueCount++];
+    tick->task = task;
+    tick->value = value;
+    tick->guard = guard;
+    tick->guardFrom = *guard;
+    tick->from = *value;
+    tick->countsDown = countsDown;
+    tick->active = FALSE;
+}
+
+static void RecordTaskValues(void *task) {
+    ParticleHeader *header = task;
+
+    if (header->tick == TickSplash || header->tick == TickFadeOutCountdown) {
+        ParticleEmitter *emitter = task;
+
+        if (emitter->timer > 0.0f) {
+            RecordValue(task, &emitter->timer, &emitter->timer, TRUE);
+        }
+    } else if (header->tick == StepRipplePool) {
+        RipplePool *pool = task;
+        s32 i;
+        s32 c;
+
+        for (i = 0; i < header->count; i++) {
+            RippleParticle *p = &pool->particles[i];
+
+            if (p->age < 0.0f) {
+                continue;
+            }
+            RecordValue(task, &p->size, &p->age, FALSE);
+            for (c = 0; c < 4; c++) {
+                RecordValue(task, &p->color.v[c], &p->age, FALSE);
+            }
+            /* The age last: it is the others' guard. */
+            RecordValue(task, &p->age, &p->age, FALSE);
+        }
+    }
+}
+
+/* Whether `task` is still one of the particle task manager's. */
+static BOOL TaskAlive(void *task) {
+    ParticleTaskManager *manager = g_particleTaskManager;
+    s32 t;
+
+    if (manager == NULL) {
+        return FALSE;
+    }
+    for (t = 0; t < manager->taskCount; t++) {
+        if (manager->tasks[t] == task) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static void BlendValues(f32 t) {
+    void *checked = NULL;
+    BOOL alive = FALSE;
+    s32 i;
+
+    for (i = 0; i < sValueCount; i++) {
+        ValueTick *tick = &sValues[i];
+        f32 guard;
+
+        if (tick->task != checked) {
+            checked = tick->task;
+            alive = TaskAlive(checked);
+        }
+        if (!alive) {
+            continue;
+        }
+        guard = *tick->guard;
+        if (tick->countsDown ? !(guard < tick->guardFrom) : !(guard > tick->guardFrom)) {
+            continue;
+        }
+        tick->live = *tick->value;
+        tick->blended = tick->from + (tick->live - tick->from) * t;
+        tick->active = TRUE;
+    }
+    /* Written once every guard has been read. */
+    for (i = 0; i < sValueCount; i++) {
+        if (sValues[i].active) {
+            *sValues[i].value = sValues[i].blended;
+        }
+    }
+}
+
+static void RestoreValues(void) {
+    s32 i;
+
+    for (i = sValueCount - 1; i >= 0; i--) {
+        ValueTick *tick = &sValues[i];
+
+        if (tick->active) {
+            tick->active = FALSE;
+            if (*tick->value == tick->blended) {
+                *tick->value = tick->live;
+            }
+        }
+    }
+}
+
 /* Particles. The emitters (ParticleEmitter) and quad emitters
  * (QuadParticleTask) keep each particle's age and position at the same
- * places, so both are blended the same way; the other pools (ripples,
- * ribbons, trails, noise and wave pools, and the delayed emitters' value
- * channels) step at the tick. */
+ * places, so both are blended the same way; the other pools (ribbons,
+ * trails, noise and wave pools, and the delayed emitters' value channels)
+ * step at the tick. */
 
 /* One task's particles as the last tick left them, at `first` in the
  * arrays below. */
@@ -260,6 +392,7 @@ static void RecordParticles(void) {
 
     sParticleTaskCount = 0;
     sParticleCount = 0;
+    sValueCount = 0;
     if (manager == NULL) {
         return;
     }
@@ -271,6 +404,9 @@ static void RecordParticles(void) {
         s32 count;
         s32 i;
 
+        if (task != NULL) {
+            RecordTaskValues(task);
+        }
         if (task == NULL || (particles = TaskParticles(task, &stride)) == NULL) {
             continue;
         }
@@ -372,6 +508,84 @@ static void RestoreParticles(void) {
     }
 }
 
+/* Values the game marks as it steps them (KERO_TWEEN): menu tweens and
+ * fade clocks. */
+typedef struct TweenTick {
+    f32 *value;
+    u8 *alpha; /* an OverlayFade's alpha, 255 times its level, or NULL */
+    u8 liveAlpha;
+    f32 from;
+    f32 live;
+    f32 blended;
+    BOOL active;
+} TweenTick;
+
+static TweenTick *sTweens;
+static s32 sTweenCount;
+static s32 sTweenCapacity;
+
+static void RecordTween(f32 *value, u8 *alpha) {
+    s32 i;
+
+    if (!PortTickFrame()) {
+        return;
+    }
+    /* A value stepped twice before a frame is drawn blends from the first. */
+    for (i = 0; i < sTweenCount; i++) {
+        if (sTweens[i].value == value) {
+            return;
+        }
+    }
+    if (sTweenCount == sTweenCapacity) {
+        sTweenCapacity = sTweenCapacity != 0 ? sTweenCapacity * 2 : 64;
+        sTweens = realloc(sTweens, (size_t) sTweenCapacity * sizeof(*sTweens));
+    }
+    sTweens[sTweenCount].value = value;
+    sTweens[sTweenCount].alpha = alpha;
+    sTweens[sTweenCount].from = *value;
+    sTweens[sTweenCount].active = FALSE;
+    sTweenCount++;
+}
+
+void PortInterpTween(f32 *value) { RecordTween(value, NULL); }
+
+void PortInterpTweenFade(f32 *level, u8 *alpha) { RecordTween(level, alpha); }
+
+static void BlendTweens(f32 t) {
+    s32 i;
+
+    for (i = 0; i < sTweenCount; i++) {
+        TweenTick *tween = &sTweens[i];
+
+        tween->live = *tween->value;
+        tween->blended = tween->from + (tween->live - tween->from) * t;
+        *tween->value = tween->blended;
+        if (tween->alpha != NULL) {
+            tween->liveAlpha = *tween->alpha;
+            *tween->alpha = (u8) (255.0f * tween->blended);
+        }
+        tween->active = TRUE;
+    }
+}
+
+static void RestoreTweens(void) {
+    s32 i;
+
+    for (i = 0; i < sTweenCount; i++) {
+        TweenTick *tween = &sTweens[i];
+
+        if (tween->active) {
+            tween->active = FALSE;
+            if (*tween->value == tween->blended) {
+                *tween->value = tween->live;
+                if (tween->alpha != NULL) {
+                    *tween->alpha = tween->liveAlpha;
+                }
+            }
+        }
+    }
+}
+
 /* Text boxes: their open and close animation. */
 #define MAX_WIDGETS 8
 
@@ -434,6 +648,7 @@ void PortInterpRecordTick(void) {
     s32 i;
 
     PortInterpRestore();
+    sTweenCount = 0;
     if (scene == NULL || !UsePool(scene->actorPool)) {
         sHaveTick = FALSE;
         return;
@@ -564,6 +779,8 @@ void PortInterpBlend(void) {
     /* Effects drawn from the scene's clock (texture scrolls, pulses) move
      * on between ticks too. */
     BlendParticles(t);
+    BlendValues(t);
+    BlendTweens(t);
     BlendWidgets(t);
     sElapsedLive = scene->elapsedTime;
     sElapsedBlended = sElapsedLive >= sElapsedTick && sElapsedLive - sElapsedTick < 1.0f;
@@ -612,5 +829,7 @@ void PortInterpRestore(void) {
         sElapsedBlended = FALSE;
     }
     RestoreParticles();
+    RestoreValues();
+    RestoreTweens();
     RestoreWidgets();
 }

@@ -2,6 +2,7 @@
 #include <dolphin/pad.h>
 #include <string.h>
 
+#include "game/PortHooks.h"
 #include "game/PicwickState.h"
 #include "game/PicwickScreen.h"
 #include "game/GameSystem.h"
@@ -1829,12 +1830,14 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
         flashState = state->flashState;
         switch (flashState) {
         case 1:
+            KERO_TWEEN(&state->flashTime);
             state->flashTime += 1.0f / 30.0f;
             if (state->flashTime > 0.2f) {
                 state->flashState = 2;
             }
             break;
         case 2:
+            KERO_TWEEN(&state->flashTime);
             state->flashTime += 1.0f / 30.0f;
             if (state->flashTime > 0.4f) {
                 state->flashState = 0;

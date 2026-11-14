@@ -70,6 +70,7 @@ void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta) {
     /* kind is SCREEN_FADE_OVERLAY_KIND_VISUAL or _TIMER */
     if ((s32) overlay->kind < 3 && (s32) overlay->kind >= 1) {
         if (overlay->elapsed < overlay->duration) {
+            KERO_TWEEN(&overlay->elapsed);
             overlay->elapsed += delta;
             if (overlay->elapsed > overlay->duration) {
                 overlay->elapsed = overlay->duration;

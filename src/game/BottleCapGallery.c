@@ -890,7 +890,9 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
             if (gallery->flashAlpha < 0xFF) {
                 gallery->flashAlpha = gallery->flashAlpha + 0xF;
             }
+            KERO_TWEEN(&gallery->titleX);
             gallery->titleX += 0.3f * (-0.3f - gallery->titleX);
+            KERO_TWEEN(&gallery->titleY);
             gallery->titleY += 0.3f * -gallery->titleY;
         } else {
             s32 flash = gallery->flashAlpha;
@@ -898,7 +900,9 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
             if (flash != 0) {
                 gallery->flashAlpha = flash - 0xF;
             }
+            KERO_TWEEN(&gallery->titleX);
             gallery->titleX += 0.2f * (-5.1f - gallery->titleX);
+            KERO_TWEEN(&gallery->titleY);
             gallery->titleY += 0.3f * (640.1f - gallery->titleY);
         }
 
@@ -918,15 +922,21 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
                 slot->y = 640.1f;
                 break;
             case BOTTLE_CAP_SLOT_INSPECTED:
+                KERO_TWEEN(&slot->x);
                 slot->x += 0.3f * -slot->x;
+                KERO_TWEEN(&slot->y);
                 slot->y += 0.3f * -slot->y;
                 break;
             case BOTTLE_CAP_SLOT_LEAVING_NEXT:
+                KERO_TWEEN(&slot->x);
                 slot->x += 0.4f * (-4.85f - slot->x);
+                KERO_TWEEN(&slot->y);
                 slot->y += 0.4f * (-640.1f - slot->y);
                 break;
             case BOTTLE_CAP_SLOT_LEAVING_PREV:
+                KERO_TWEEN(&slot->x);
                 slot->x += 0.4f * (3.6f - slot->x);
+                KERO_TWEEN(&slot->y);
                 slot->y += 0.4f * (640.1f - slot->y);
                 break;
             }

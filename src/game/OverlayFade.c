@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/OverlayFade.h"
+#include "game/PortHooks.h"
 
 /**
  * @note Address: 0x800C5A74
@@ -10,6 +11,7 @@
 void FadeUpOverlay(OverlayFade *fade, f32 step) {
     f32 maxVal = 1.0f;
 
+    KERO_TWEEN_FADE(fade);
     fade->level += step;
     if (fade->level > maxVal) {
         fade->level = maxVal;
@@ -26,6 +28,7 @@ void FadeUpOverlay(OverlayFade *fade, f32 step) {
 void FadeDownOverlay(OverlayFade *fade, f32 step) {
     f32 minVal = 0.0f;
 
+    KERO_TWEEN_FADE(fade);
     fade->level -= step;
     if (fade->level < minVal) {
         fade->level = minVal;

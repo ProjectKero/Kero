@@ -2,6 +2,7 @@
 
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/ApproachValue.h"
+#include "game/PortHooks.h"
 
 /**
  * @note Address: 0x800699A8
@@ -16,6 +17,7 @@
 s32 TickApproachIntegratorWidget(ApproachValue *approach) {
     f32 delta = approach->target - approach->current;
 
+    KERO_TWEEN(&approach->current);
     if (delta < approach->threshold && delta > -approach->threshold) {
         approach->current = approach->target;
         return 0;

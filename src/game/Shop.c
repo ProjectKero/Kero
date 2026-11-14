@@ -2,6 +2,7 @@
 #include <dolphin/pad.h>
 #include <string.h>
 
+#include "game/PortHooks.h"
 #include "game/PicwickScreen.h"
 #include "game/main.h"
 #include "game/Scene.h"
@@ -848,6 +849,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                 }
             } else {
                 if (state->popupEase < 0.03f) {
+                    KERO_TWEEN(&state->popupEase);
                     state->popupEase += 0.02f;
                     anchor->pos.y -= 0.02f;
                 } else {
@@ -874,6 +876,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
             if (state->spin > 6.281853f) {
                 state->spin -= 6.281853f;
             }
+            KERO_TWEEN(&state->dropY);
             state->dropY += 20.000002f;
             if (state->dropY >= 321.0f) {
                 state->dropY = 321.0f;
@@ -885,6 +888,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
             if (state->stepTimer > 0.0f) {
                 state->stepTimer -= (1.0f / 30.0f);
             } else if (state->popupEase > 0.0f) {
+                KERO_TWEEN(&state->popupEase);
                 state->popupEase -= 0.02f;
                 anchor->pos.y += 0.02f;
             } else {
@@ -894,6 +898,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                 PlayUISound(SFX_SHOP_ITEM_PLACED);
             }
             state->fallSpeed += 1.2f;
+            KERO_TWEEN(&state->popupY);
             state->popupY += state->fallSpeed;
             if (state->popupY >= 365.0f) {
                 state->popupY = 365.0f;
@@ -905,6 +910,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
             if (state->spin > 6.281853f) {
                 state->spin -= 6.281853f;
             }
+            KERO_TWEEN(&state->dropY);
             state->dropY += 20.000002f;
             if (state->dropY >= 356.0f) {
                 state->dropY = 356.0f;
@@ -912,6 +918,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                 state->mode = SHOP_GRID_MODE_SETTLE;
             }
             state->fallSpeed += 1.2f;
+            KERO_TWEEN(&state->popupY);
             state->popupY += state->fallSpeed;
             if (state->popupY >= 365.0f) {
                 state->popupY = 365.0f;
@@ -922,6 +929,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
 
             state->unused0B4 += 0.3f * (8400.0f - state->unused0B4);
             state->dropSpeed += 0.8000001f;
+            KERO_TWEEN(&state->dropY);
             state->dropY += state->dropSpeed;
             state->spin -= 60.0f * (0.2f * state->spin) * frameTime;
             if (state->dropY >= 424.0f) {

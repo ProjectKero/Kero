@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include <string.h>
 
+#include "game/PortHooks.h"
 #include "game/main.h"
 #include "game/Gashapon.h"
 #include "game/Scene.h"
@@ -710,7 +711,9 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             RotYXZToMtx44(turn.m, -DEG_TO_RAD(48.0f), 0.0f, 0.0f);
             ConcatMtx44(both.m, rot33.m, turn.m);
             Mtx44ToMtx33(both.m, capsule->rotMtx);
+            KERO_TWEEN(&state->popupY);
             state->popupY += 8.0f;
+            KERO_TWEEN(&state->popupScale);
             state->popupScale += 0.02f;
             state->timer -= 0.033333335f;
             if (state->timer <= 0.0f) {
@@ -758,8 +761,11 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 }
                 state->phase = GASHAPON_PHASE_IDLE;
             } else {
+                KERO_TWEEN(&state->popupX);
                 state->popupX += 0.3f * (state->popupGoalX - state->popupX);
+                KERO_TWEEN(&state->popupY);
                 state->popupY += 0.3f * (state->popupGoalY - state->popupY);
+                KERO_TWEEN(&state->popupScale);
                 state->popupScale = 0.3f * (1.0f - state->popupScale) + state->popupScale;
             }
             break;
@@ -768,8 +774,11 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 PlayUISound(SFX_MESSAGE_CLOSE);
                 state->phase = GASHAPON_PHASE_IDLE;
             } else {
+                KERO_TWEEN(&state->popupX);
                 state->popupX += 0.3f * (state->popupGoalX - state->popupX);
+                KERO_TWEEN(&state->popupY);
                 state->popupY += 0.3f * (state->popupGoalY - state->popupY);
+                KERO_TWEEN(&state->popupScale);
                 state->popupScale = 0.3f * (1.0f - state->popupScale) + state->popupScale;
             }
             break;

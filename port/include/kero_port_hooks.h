@@ -56,6 +56,15 @@ void PortBeginFrameDraw(void);
 f32 PortFrameShare(void);
 BOOL PortTickFrame(void);
 
+/* A value the game is about to step for this tick, such as a menu tween or
+ * a fade's clock: the frames before the next tick blend it from where it
+ * is now to where the tick leaves it. */
+#define KERO_TWEEN(value) PortInterpTween(value)
+void PortInterpTween(f32 *value);
+/* The same for an OverlayFade, whose alpha follows its level. */
+#define KERO_TWEEN_FADE(fade) PortInterpTweenFade(&(fade)->level, &(fade)->alpha)
+void PortInterpTweenFade(f32 *level, u8 *alpha);
+
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */
 #define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN_EXIT

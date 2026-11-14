@@ -18,6 +18,7 @@
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXVert.h>
 #include "game/DrawItemList.h"
+#include "game/PortHooks.h"
 
 /**
  * @note Address: 0x8013F718
@@ -94,9 +95,11 @@ void UpdateFadeState(FadeState *fadeState, f32 dt) {
         return;
     }
 
+    KERO_TWEEN(&fadeState->posAccum);
     fadeState->posAccum = fadeState->rate * dt + fadeState->posAccum;
 
     if (fadeState->elapsed < fadeState->duration) {
+        KERO_TWEEN(&fadeState->elapsed);
         fadeState->elapsed += dt;
         if (fadeState->elapsed > fadeState->duration) {
             fadeState->elapsed = fadeState->duration;
