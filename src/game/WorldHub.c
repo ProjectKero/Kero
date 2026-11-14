@@ -536,7 +536,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
     Scene *scene = g_scene;
     f32 frameDt = 1.0f / 30.0f;
 
-    state->pulsePhase += elapsedFrames * frameDt;
+    state->pulsePhase += KERO_FRAME_TICKS(elapsedFrames) * frameDt;
     if (state->pulsePhase > (12.0f * PI_F)) {
         state->pulsePhase -= (12.0f * PI_F);
     }
@@ -586,7 +586,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 
         if (state->phase != WORLD_HUB_PHASE_MOVIE && state->phase != WORLD_HUB_PHASE_HOLD && state->phase != WORLD_HUB_PHASE_START_COURSE) {
             if (state->phase == WORLD_HUB_PHASE_COURSE_SELECT) {
-                DrawWorldHubScene(state, scene, elapsedFrames * frameDt);
+                DrawWorldHubScene(state, scene, KERO_FRAME_TICKS(elapsedFrames) * frameDt);
             } else {
                 ActivateSceneView(scene, SCENE_SLOT_MAIN);
                 DrawWorldHubReflection(state, scene);

@@ -25,6 +25,7 @@
 #define PortBeginFrameDraw() ((void) 0)
 #define KERO_FRAME_STEP(step) (step)
 #define KERO_TICK_COUNT(count) (count)
+#define KERO_FRAME_TICKS(ticks) (ticks)
 #endif
 
 #endif

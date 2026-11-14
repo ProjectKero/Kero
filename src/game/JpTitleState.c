@@ -38,6 +38,7 @@
 #include "game/GameSettings.h"
 #include <dolphin/pad.h>
 #include "game/WidgetRecord.h"
+#include "game/PortHooks.h"
 
 JpTitleState *g_jpTitleState;
 
@@ -266,7 +267,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
     JpTitleState *blob = g_jpTitleState;
     f32 secondsPerFrame = 1.0f / 30.0f;
 
-    blob->timer += elapsedFrames * secondsPerFrame;
+    blob->timer += KERO_FRAME_TICKS(elapsedFrames) * secondsPerFrame;
     if (blob->timer > (12.0f * PI_F)) {
         blob->timer -= 37.699112f;
     }

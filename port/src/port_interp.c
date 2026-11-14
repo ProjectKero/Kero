@@ -16,6 +16,7 @@
 #include "game/QuadParticleEmitters.h"
 #include "game/QuadParticleTask.h"
 #include "game/Scene.h"
+#include "game/WidgetRecords.h"
 #include "kero_port.h"
 #include "port.h"
 
@@ -371,6 +372,63 @@ static void RestoreParticles(void) {
     }
 }
 
+/* Text boxes: their open and close animation. */
+#define MAX_WIDGETS 8
+
+static u8 sWidgetMask;
+static f32 sWidgetPhase[MAX_WIDGETS];
+static f32 sWidgetLive[MAX_WIDGETS];
+static f32 sWidgetBlended[MAX_WIDGETS];
+static u8 sWidgetBlendMask;
+
+static void RecordWidgets(void) {
+    WidgetRecordManager *manager = g_widgetRecordManager;
+    s32 i;
+
+    sWidgetMask = 0;
+    if (manager == NULL) {
+        return;
+    }
+    for (i = 0; i < manager->count && i < MAX_WIDGETS; i++) {
+        if (manager->activeMask & (1 << i)) {
+            sWidgetMask |= 1 << i;
+            sWidgetPhase[i] = manager->records[i].phase;
+        }
+    }
+}
+
+static void BlendWidgets(f32 t) {
+    WidgetRecordManager *manager = g_widgetRecordManager;
+    s32 i;
+
+    sWidgetBlendMask = 0;
+    if (manager == NULL) {
+        return;
+    }
+    for (i = 0; i < manager->count && i < MAX_WIDGETS; i++) {
+        WidgetRecord *record = &manager->records[i];
+
+        if ((manager->activeMask & sWidgetMask & (1 << i)) && fabsf(record->phase - sWidgetPhase[i]) < 0.5f) {
+            sWidgetLive[i] = record->phase;
+            record->phase = sWidgetPhase[i] + (sWidgetLive[i] - sWidgetPhase[i]) * t;
+            sWidgetBlended[i] = record->phase;
+            sWidgetBlendMask |= 1 << i;
+        }
+    }
+}
+
+static void RestoreWidgets(void) {
+    WidgetRecordManager *manager = g_widgetRecordManager;
+    s32 i;
+
+    for (i = 0; i < MAX_WIDGETS; i++) {
+        if ((sWidgetBlendMask & (1 << i)) && manager != NULL && manager->records[i].phase == sWidgetBlended[i]) {
+            manager->records[i].phase = sWidgetLive[i];
+        }
+    }
+    sWidgetBlendMask = 0;
+}
+
 void PortInterpRecordTick(void) {
     Scene *scene = g_scene;
     s32 i;
@@ -401,6 +459,7 @@ void PortInterpRecordTick(void) {
     }
     sElapsedTick = scene->elapsedTime;
     RecordParticles();
+    RecordWidgets();
     sTickScene = scene;
     sHaveTick = TRUE;
 }
@@ -505,6 +564,7 @@ void PortInterpBlend(void) {
     /* Effects drawn from the scene's clock (texture scrolls, pulses) move
      * on between ticks too. */
     BlendParticles(t);
+    BlendWidgets(t);
     sElapsedLive = scene->elapsedTime;
     sElapsedBlended = sElapsedLive >= sElapsedTick && sElapsedLive - sElapsedTick < 1.0f;
     if (sElapsedBlended) {
@@ -552,4 +612,5 @@ void PortInterpRestore(void) {
         sElapsedBlended = FALSE;
     }
     RestoreParticles();
+    RestoreWidgets();
 }

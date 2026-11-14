@@ -209,7 +209,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
     s32 newPhase;
     f32 dt = 1.0f / 30.0f;
 
-    state->highlightPulsePhase += elapsedFrames * dt;
+    state->highlightPulsePhase += KERO_FRAME_TICKS(elapsedFrames) * dt;
     if (state->highlightPulsePhase > (12.0f * PI_F)) {
         state->highlightPulsePhase -= (12.0f * PI_F);
     }

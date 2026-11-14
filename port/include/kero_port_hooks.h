@@ -47,8 +47,11 @@ void PortBeginFrameDraw(void);
 /* A step that drawing code takes each time it draws, such as a fade or a
  * spin. KERO_FRAME_STEP splits a tick's worth of it between the frames
  * drawn for the tick, so it moves as fast as it does at 30 frames a second;
- * KERO_TICK_COUNT, for a whole count, takes it only in a tick's own frame. */
+ * KERO_TICK_COUNT, for a whole count, takes it only in a tick's own frame.
+ * KERO_FRAME_TICKS(ticks) is the ticks a frame covers, for a step the game
+ * scales by the ticks it ran: the frame's share of a tick on the port. */
 #define KERO_FRAME_STEP(step) ((step) * PortFrameShare())
+#define KERO_FRAME_TICKS(ticks) PortFrameShare()
 #define KERO_TICK_COUNT(count) (PortTickFrame() ? (count) : 0)
 f32 PortFrameShare(void);
 BOOL PortTickFrame(void);

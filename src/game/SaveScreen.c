@@ -46,6 +46,7 @@
 #include "musyx/musyx.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include "game/PortHooks.h"
 
 
 /* One save screen phase handler (g_saveScreenStateHandlers; SAVE_SCREEN_PHASE_EXIT
@@ -1219,7 +1220,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
     Scene *scene = g_scene;
     f32 dt = 1.0f / 30.0f;
 
-    state->pulsePhase += elapsedFrames * dt;
+    state->pulsePhase += KERO_FRAME_TICKS(elapsedFrames) * dt;
     if (state->pulsePhase > (12.0f * PI_F)) {
         state->pulsePhase -= (12.0f * PI_F);
     }

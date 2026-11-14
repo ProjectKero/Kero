@@ -58,6 +58,7 @@
 #include "game/SfxIds.h"
 #include <dolphin/gx/GXStruct.h>
 #include "game/TextLinePair.h"
+#include "game/PortHooks.h"
 
 /* The save slot picker's (GAME_STATE_SAVE_SLOT_SELECT's and
  * GAME_STATE_SAVE_SLOT_DELETE's) phase: an index into
@@ -418,7 +419,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
     SaveSlotSelectState *item = g_saveSlotSelectState;
     f32 dt = 1.0f / 30.0f;
 
-    item->pulsePhase += elapsedFrames * dt;
+    item->pulsePhase += KERO_FRAME_TICKS(elapsedFrames) * dt;
     if (item->pulsePhase > (12.0f * PI_F)) {
         item->pulsePhase -= (12.0f * PI_F);
     }
