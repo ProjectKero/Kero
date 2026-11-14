@@ -4,6 +4,7 @@
 #include <dolphin/mtx.h>
 #include <stdlib.h>
 
+#include "game/PortHooks.h"
 #include "game/ByteSwap.h"
 #include "game/PsVec.h"
 #include "game/ProjectileSweep.h"
@@ -303,6 +304,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
     f32 minFall;
     f32 height;
 
+    KERO_TWEEN_PATH(sweep);
     if (sweep->path != NULL) {
         sweep->path->count = 0;
     }
@@ -413,6 +415,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     f32 minFall;
     f32 height;
 
+    KERO_TWEEN_PATH(sweep);
     if (sweep->path != NULL) {
         sweep->path->count = 0;
     }

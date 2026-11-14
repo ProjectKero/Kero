@@ -28,6 +28,7 @@
 #define KERO_FRAME_TICKS(ticks) (ticks)
 #define KERO_TWEEN(value) ((void) 0)
 #define KERO_TWEEN_FADE(fade) ((void) 0)
+#define KERO_TWEEN_PATH(sweep) ((void) 0)
 #endif
 
 #endif

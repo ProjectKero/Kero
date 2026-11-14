@@ -11,8 +11,11 @@
 #include "game/Actor.h"
 #include "game/ActorPool.h"
 #include "game/FrogEffects.h"
+#include "game/GameState.h"
 #include "game/GlowRings.h"
+#include "game/IndexedElementArray.h"
 #include "game/ModelExtraData.h"
+#include "game/MotionSweep.h"
 #include "game/ParticleEmitter.h"
 #include "game/PsVec.h"
 #include "game/Quat.h"
@@ -594,6 +597,111 @@ static void RestoreTweens(void) {
     }
 }
 
+/* Sweep paths the game traces again each tick (the aim arc): the points and
+ * landing of the last trace, blended into the new one point by point. */
+#define MAX_PATHS 4
+
+typedef struct PathTick {
+    MotionSweep *sweep;
+    Vec *points;
+    Vec *live;
+    s32 count;
+    s32 capacity;
+    s32 blendedCount;
+    Vec landing;
+    Vec liveLanding;
+    BOOL active;
+} PathTick;
+
+static PathTick sPaths[MAX_PATHS];
+static s32 sPathCount;
+
+static Vec *PathPoints(MotionSweep *sweep, s32 *count) {
+    if (sweep->path == NULL) {
+        *count = 0;
+        return NULL;
+    }
+    *count = sweep->path->count;
+    return GetIndexedElementData(sweep->path);
+}
+
+void PortInterpTweenPath(MotionSweep *sweep) {
+    PathTick *path;
+    Vec *points;
+    s32 count;
+    s32 i;
+
+    /* Only the level's own sweep: the AI traces trial shots in sweeps on
+     * its stack. */
+    if (!PortTickFrame() || g_levelData == NULL || sweep != &g_levelData->sweep) {
+        return;
+    }
+    for (i = 0; i < sPathCount; i++) {
+        if (sPaths[i].sweep == sweep) {
+            return;
+        }
+    }
+    if (sPathCount == MAX_PATHS) {
+        return;
+    }
+    path = &sPaths[sPathCount++];
+    path->sweep = sweep;
+    path->active = FALSE;
+    points = PathPoints(sweep, &count);
+    if (count > path->capacity) {
+        path->capacity = count;
+        path->points = realloc(path->points, (size_t) count * sizeof(Vec));
+        path->live = realloc(path->live, (size_t) count * sizeof(Vec));
+    }
+    path->count = count;
+    memcpy(path->points, points, (size_t) count * sizeof(Vec));
+    path->landing = sweep->landing;
+}
+
+static void BlendPaths(f32 t) {
+    s32 p;
+
+    for (p = 0; p < sPathCount; p++) {
+        PathTick *path = &sPaths[p];
+        s32 count;
+        Vec *points = PathPoints(path->sweep, &count);
+        s32 i;
+
+        /* Only the points both traces reached are blended. */
+        path->blendedCount = count < path->count ? count : path->count;
+        if (path->blendedCount == 0 ||
+            SquareDistVec(&points[0], &path->points[0]) > JUMP_DISTANCE * JUMP_DISTANCE) {
+            continue;
+        }
+        for (i = 0; i < path->blendedCount; i++) {
+            path->live[i] = points[i];
+            LerpVec(&points[i], &path->points[i], &path->live[i], t);
+        }
+        path->liveLanding = path->sweep->landing;
+        LerpVec(&path->sweep->landing, &path->landing, &path->liveLanding, t);
+        path->active = TRUE;
+    }
+}
+
+static void RestorePaths(void) {
+    s32 p;
+
+    for (p = 0; p < sPathCount; p++) {
+        PathTick *path = &sPaths[p];
+
+        if (path->active) {
+            s32 count;
+            Vec *points = PathPoints(path->sweep, &count);
+
+            path->active = FALSE;
+            if (count >= path->blendedCount) {
+                memcpy(points, path->live, (size_t) path->blendedCount * sizeof(Vec));
+            }
+            path->sweep->landing = path->liveLanding;
+        }
+    }
+}
+
 /* Text boxes: their open and close animation. */
 #define MAX_WIDGETS 8
 
@@ -657,6 +765,7 @@ void PortInterpRecordTick(void) {
 
     PortInterpRestore();
     sTweenCount = 0;
+    sPathCount = 0;
     if (scene == NULL || !UsePool(scene->actorPool)) {
         sHaveTick = FALSE;
         return;
@@ -798,6 +907,7 @@ void PortInterpBlend(void) {
     BlendParticles(t);
     BlendValues(t);
     BlendTweens(t);
+    BlendPaths(t);
     BlendWidgets(t);
     sElapsedLive = scene->elapsedTime;
     sElapsedBlended = sElapsedLive >= sElapsedTick && sElapsedLive - sElapsedTick < 1.0f;
@@ -851,5 +961,6 @@ void PortInterpRestore(void) {
     RestoreParticles();
     RestoreValues();
     RestoreTweens();
+    RestorePaths();
     RestoreWidgets();
 }

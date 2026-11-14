@@ -64,6 +64,11 @@ void PortInterpTween(f32 *value);
 /* The same for an OverlayFade, whose alpha follows its level. */
 #define KERO_TWEEN_FADE(fade) PortInterpTweenFade(&(fade)->level, &(fade)->alpha)
 void PortInterpTweenFade(f32 *level, u8 *alpha);
+/* The same for a sweep about to trace its path again (the aim arc): each
+ * point and the landing blend from the last trace to the new one. */
+#define KERO_TWEEN_PATH(sweep) PortInterpTweenPath(sweep)
+struct MotionSweep;
+void PortInterpTweenPath(struct MotionSweep *sweep);
 
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */
