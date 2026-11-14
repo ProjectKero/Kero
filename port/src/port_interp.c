@@ -19,6 +19,8 @@
 #include "game/ParticleEmitter.h"
 #include "game/PsVec.h"
 #include "game/Quat.h"
+#include "game/TrigPoly.h"
+#include "game/MathConstants.h"
 #include "game/ParticleTaskManager.h"
 #include "game/QuadParticleEmitters.h"
 #include "game/QuadParticleTask.h"
@@ -31,6 +33,8 @@
  * they end, not blended. */
 #define JUMP_DISTANCE 5.0f
 #define CAMERA_TURN_COS 0.5f
+/* How far ahead a turning camera's pivot may be. */
+#define CAMERA_PIVOT_RANGE 100.0f
 
 /* One actor slot as the last tick left it. */
 typedef struct ActorTick {
@@ -597,24 +601,27 @@ static void RestoreTweens(void) {
     }
 }
 
-/* Sweep paths the game traces again each tick (the aim arc): the points and
- * landing of the last trace, blended into the new one point by point. */
-#define MAX_PATHS 4
-
+/* The level's aim arc, which the game traces again each tick: its points,
+ * landing and launch as the last trace left them. The arc turns about its
+ * origin as the player aims, so it blends as a turn of the old arc toward
+ * the new one's heading, with the shape blended in between: points blended
+ * in a straight line would cut across the turn and drift against the
+ * camera, which orbits the same point. */
 typedef struct PathTick {
-    MotionSweep *sweep;
+    BOOL recorded;
+    BOOL active;
     Vec *points;
     Vec *live;
     s32 count;
     s32 capacity;
     s32 blendedCount;
+    Vec origin;
+    Vec anchor;
     Vec landing;
     Vec liveLanding;
-    BOOL active;
 } PathTick;
 
-static PathTick sPaths[MAX_PATHS];
-static s32 sPathCount;
+static PathTick sPath;
 
 static Vec *PathPoints(MotionSweep *sweep, s32 *count) {
     if (sweep->path == NULL) {
@@ -626,80 +633,114 @@ static Vec *PathPoints(MotionSweep *sweep, s32 *count) {
 }
 
 void PortInterpTweenPath(MotionSweep *sweep) {
-    PathTick *path;
+    MotionSweep *level;
     Vec *points;
     s32 count;
-    s32 i;
 
-    /* Only the level's own sweep: the AI traces trial shots in sweeps on
-     * its stack. */
-    if (!PortTickFrame() || g_levelData == NULL || sweep != &g_levelData->sweep) {
+    if (!PortTickFrame() || sPath.recorded || g_levelData == NULL) {
         return;
     }
-    for (i = 0; i < sPathCount; i++) {
-        if (sPaths[i].sweep == sweep) {
-            return;
-        }
-    }
-    if (sPathCount == MAX_PATHS) {
+    /* Aiming traces a copy of the level's sweep that shares its path, and
+     * copies it back afterwards; the AI traces trial shots in sweeps of its
+     * own. Only the level's path is the arc that is drawn. */
+    level = &g_levelData->sweep;
+    if (sweep->path == NULL || sweep->path != level->path) {
         return;
     }
-    path = &sPaths[sPathCount++];
-    path->sweep = sweep;
-    path->active = FALSE;
-    points = PathPoints(sweep, &count);
-    if (count > path->capacity) {
-        path->capacity = count;
-        path->points = realloc(path->points, (size_t) count * sizeof(Vec));
-        path->live = realloc(path->live, (size_t) count * sizeof(Vec));
+    points = PathPoints(level, &count);
+    if (count > sPath.capacity) {
+        sPath.capacity = count;
+        sPath.points = realloc(sPath.points, (size_t) count * sizeof(Vec));
+        sPath.live = realloc(sPath.live, (size_t) count * sizeof(Vec));
     }
-    path->count = count;
-    memcpy(path->points, points, (size_t) count * sizeof(Vec));
-    path->landing = sweep->landing;
+    sPath.count = count;
+    memcpy(sPath.points, points, (size_t) count * sizeof(Vec));
+    sPath.origin = level->origin;
+    sPath.anchor = level->anchor;
+    sPath.landing = level->landing;
+    sPath.recorded = TRUE;
+}
+
+/* `v` turned by `angle` about the vertical axis (positive turns +z toward
+ * +x, as Atan2Poly(x, z) measures a heading). */
+static void TurnAboutY(Vec *out, Vec *v, f32 sine, f32 cosine) {
+    f32 x = v->x * cosine + v->z * sine;
+    f32 z = v->z * cosine - v->x * sine;
+
+    out->x = x;
+    out->y = v->y;
+    out->z = z;
+}
+
+/* A point of the old trace and the matching one of the new, blended: both
+ * taken relative to their trace's origin, the new one turned back to the
+ * old heading, blended, then turned `t` of the way to the new heading. */
+static void BlendArcPoint(Vec *out, Vec *from, Vec *to, Vec *origin, Vec *newOrigin, f32 t, f32 backSin, f32 backCos,
+                          f32 turnSin, f32 turnCos) {
+    Vec a, b, local;
+
+    SubVec(&a, from, &sPath.origin);
+    SubVec(&b, to, newOrigin);
+    TurnAboutY(&b, &b, backSin, backCos);
+    LerpVec(&local, &a, &b, t);
+    TurnAboutY(&local, &local, turnSin, turnCos);
+    AddVec(out, origin, &local);
 }
 
 static void BlendPaths(f32 t) {
-    s32 p;
+    MotionSweep *level;
+    Vec *points;
+    Vec origin;
+    f32 turn;
+    f32 backSin, backCos, turnSin, turnCos;
+    s32 count;
+    s32 i;
 
-    for (p = 0; p < sPathCount; p++) {
-        PathTick *path = &sPaths[p];
-        s32 count;
-        Vec *points = PathPoints(path->sweep, &count);
-        s32 i;
-
-        /* Only the points both traces reached are blended. */
-        path->blendedCount = count < path->count ? count : path->count;
-        if (path->blendedCount == 0 ||
-            SquareDistVec(&points[0], &path->points[0]) > JUMP_DISTANCE * JUMP_DISTANCE) {
-            continue;
-        }
-        for (i = 0; i < path->blendedCount; i++) {
-            path->live[i] = points[i];
-            LerpVec(&points[i], &path->points[i], &path->live[i], t);
-        }
-        path->liveLanding = path->sweep->landing;
-        LerpVec(&path->sweep->landing, &path->landing, &path->liveLanding, t);
-        path->active = TRUE;
+    if (!sPath.recorded || g_levelData == NULL) {
+        return;
     }
+    level = &g_levelData->sweep;
+    points = PathPoints(level, &count);
+    /* Only the points both traces reached are blended. */
+    sPath.blendedCount = count < sPath.count ? count : sPath.count;
+    if (sPath.blendedCount == 0 || SquareDistVec(&level->origin, &sPath.origin) > JUMP_DISTANCE * JUMP_DISTANCE) {
+        return;
+    }
+    turn = Atan2Poly(level->anchor.x, level->anchor.z) - Atan2Poly(sPath.anchor.x, sPath.anchor.z);
+    if (turn > PI_F) {
+        turn -= 2.0f * PI_F;
+    } else if (turn < -PI_F) {
+        turn += 2.0f * PI_F;
+    }
+    SinCosPoly(&backSin, &backCos, -turn);
+    SinCosPoly(&turnSin, &turnCos, t * turn);
+    LerpVec(&origin, &sPath.origin, &level->origin, t);
+    for (i = 0; i < sPath.blendedCount; i++) {
+        sPath.live[i] = points[i];
+        BlendArcPoint(&points[i], &sPath.points[i], &sPath.live[i], &origin, &level->origin, t, backSin, backCos,
+                      turnSin, turnCos);
+    }
+    sPath.liveLanding = level->landing;
+    BlendArcPoint(&level->landing, &sPath.landing, &sPath.liveLanding, &origin, &level->origin, t, backSin, backCos,
+                  turnSin, turnCos);
+    sPath.active = TRUE;
 }
 
 static void RestorePaths(void) {
-    s32 p;
+    MotionSweep *level;
+    Vec *points;
+    s32 count;
 
-    for (p = 0; p < sPathCount; p++) {
-        PathTick *path = &sPaths[p];
-
-        if (path->active) {
-            s32 count;
-            Vec *points = PathPoints(path->sweep, &count);
-
-            path->active = FALSE;
-            if (count >= path->blendedCount) {
-                memcpy(points, path->live, (size_t) path->blendedCount * sizeof(Vec));
-            }
-            path->sweep->landing = path->liveLanding;
-        }
+    if (!sPath.active) {
+        return;
     }
+    sPath.active = FALSE;
+    level = &g_levelData->sweep;
+    points = PathPoints(level, &count);
+    if (count >= sPath.blendedCount) {
+        memcpy(points, sPath.live, (size_t) sPath.blendedCount * sizeof(Vec));
+    }
+    level->landing = sPath.liveLanding;
 }
 
 /* Text boxes: their open and close animation. */
@@ -765,7 +806,7 @@ void PortInterpRecordTick(void) {
 
     PortInterpRestore();
     sTweenCount = 0;
-    sPathCount = 0;
+    sPath.recorded = FALSE;
     if (scene == NULL || !UsePool(scene->actorPool)) {
         sHaveTick = FALSE;
         return;
@@ -869,16 +910,75 @@ static void BlendActor(s32 i, f32 t) {
     }
 }
 
+/* Where two cameras' lines of sight come closest, if both look toward it
+ * from in front: the point a camera turning between them orbits. */
+static BOOL CameraPivot(Vec *pivot, SceneCamera *from, SceneCamera *to) {
+    Vec w;
+    Vec a;
+    Vec b;
+    f32 cosine = DotVec(&from->forward, &to->forward);
+    f32 denom = 1.0f - cosine * cosine;
+    f32 d;
+    f32 e;
+    f32 s;
+    f32 u;
+
+    if (denom < 1e-6f) {
+        return FALSE;
+    }
+    SubVec(&w, &from->eye, &to->eye);
+    d = DotVec(&from->forward, &w);
+    e = DotVec(&to->forward, &w);
+    s = (cosine * e - d) / denom;
+    u = (e - cosine * d) / denom;
+    if (s <= 0.0f || u <= 0.0f || s > CAMERA_PIVOT_RANGE || u > CAMERA_PIVOT_RANGE) {
+        return FALSE;
+    }
+    ScaleAddVec(&a, &from->forward, s, &from->eye);
+    ScaleAddVec(&b, &to->forward, u, &to->eye);
+    LerpVec(pivot, &a, &b, 0.5f);
+    return TRUE;
+}
+
+/* The camera's eye relative to `pivot`, in the camera's own axes. */
+static void EyeInCameraAxes(Vec *out, SceneCamera *camera, Vec *pivot) {
+    Vec v;
+
+    SubVec(&v, &camera->eye, pivot);
+    out->x = DotVec(&camera->right, &v);
+    out->y = DotVec(&camera->up, &v);
+    out->z = DotVec(&camera->forward, &v);
+}
+
+/* Blends a camera. One that turns about a point (orbiting the player while
+ * aiming) keeps its place relative to that point as it turns, so the eye
+ * swings around it with the view instead of cutting across. */
 static BOOL BlendCamera(SceneCamera *out, SceneCamera *from, SceneCamera *to, f32 t) {
+    Vec pivot;
+
     if (SquareDistVec(&from->eye, &to->eye) > JUMP_DISTANCE * JUMP_DISTANCE) {
         return FALSE;
     }
     if (DotVec(&from->forward, &to->forward) < CAMERA_TURN_COS) {
         return FALSE;
     }
-    LerpVec(&out->eye, &from->eye, &to->eye, t);
     if (!BlendRows(out->basis, from->basis, to->basis, t)) {
         memcpy(out->basis, to->basis, sizeof(Mtx33));
+        LerpVec(&out->eye, &from->eye, &to->eye, t);
+    } else if (CameraPivot(&pivot, from, to)) {
+        Vec a;
+        Vec b;
+        Vec local;
+
+        EyeInCameraAxes(&a, from, &pivot);
+        EyeInCameraAxes(&b, to, &pivot);
+        LerpVec(&local, &a, &b, t);
+        out->eye = pivot;
+        ScaleAddVec(&out->eye, &out->right, local.x, &out->eye);
+        ScaleAddVec(&out->eye, &out->up, local.y, &out->eye);
+        ScaleAddVec(&out->eye, &out->forward, local.z, &out->eye);
+    } else {
+        LerpVec(&out->eye, &from->eye, &to->eye, t);
     }
     return TRUE;
 }
