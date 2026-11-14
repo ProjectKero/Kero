@@ -21,6 +21,7 @@
 #define PortShapeRecordTable(offsets, count, room) ((struct ShapeRecord **) (offsets))
 #define PortWritableText(text) ((char *) (text))
 #define PortPickAttractCourses(order) ((void) 0)
+#define PortSkipIntroMovie(pad, intro) FALSE
 #endif
 
 #endif

@@ -11,6 +11,7 @@ struct SceneView;
 struct CourseMeshDecal;
 struct AnimBone;
 struct ShapeRecord;
+struct PadSlot;
 
 #include <math.h>
 
@@ -73,6 +74,10 @@ char *PortWritableText(const char *text);
  * course in turn, four per demo, instead of four random courses of one
  * world: for recording the pipelines the whole game draws with. */
 void PortPickAttractCourses(u16 *order);
+
+/* Whether to stop the movie playing now: TRUE while START and A are both
+ * held, if it is the new game's opening movie (`intro`). */
+BOOL PortSkipIntroMovie(const struct PadSlot *pad, BOOL intro);
 
 #ifdef KERO_PORT_64BIT
 /* A pointer kept in one of the game's 32-bit slots (a script value, a face

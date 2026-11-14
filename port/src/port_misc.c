@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "game/GameSystem.h"
 #include "game/PortHooks.h"
 #include "port.h"
 
@@ -97,4 +98,10 @@ void PortPickAttractCourses(u16 *order) {
     }
     PortLog("attract courses %d-%d", (int) sNext, (int) (sNext + 3) % 40);
     sNext = (sNext + 4) % 40;
+}
+
+BOOL PortSkipIntroMovie(const PadSlot *pad, BOOL intro) {
+    const u32 buttons = PAD_BUTTON_START | PAD_BUTTON_A;
+
+    return intro && (pad->held & buttons) == buttons;
 }
