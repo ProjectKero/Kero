@@ -18,12 +18,10 @@
  * @note Address: 0x8012CCFC
  * @note Size: 0x64
  *
- * Allocates a `count*0x80+0x10`-byte buffer via Z_Malloc, zeroes
- * it, and on success stores `count` at offset 4 (unlike its siblings,
- * which store it at offset 0).
+ * Allocates a zeroed actor pool with room for `count` actors.
  */
 ActorPool *AllocActorPool(s32 count) {
-    s32 size = (count << 7) + 0x10;
+    s32 size = count * (s32) sizeof(Actor) + (s32) offsetof(ActorPool, slots);
     void *buf = AllocFromGameHeap(size);
 
     if (buf != NULL) {

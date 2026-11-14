@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <stddef.h>
 #include "game/ByteSwap.h"
 #include "game/PadTriggerPopup.h"
 #include <string.h>
@@ -140,7 +141,7 @@ PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count) {
         FreePopupManager(mgr);
     }
 
-    size = count * sizeof(PadTriggerPopupRecord) + 4;
+    size = count * sizeof(PadTriggerPopupRecord) + offsetof(PadTriggerPopupManager, records);
     mgr = Z_Malloc(size);
     if (mgr != NULL) {
         memset(mgr, 0, size);

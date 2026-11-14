@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <stddef.h>
 #include <string.h>
 
 #include "game/TypewriterText.h"
@@ -76,7 +77,7 @@ TypewriterText *CreateTypewriterText(s32 maxGlyphs) {
     s32 size;
     TypewriterText *tw;
 
-    size = maxGlyphs * 0x14 + 0x30;
+    size = maxGlyphs * (s32) sizeof(TypewriterGlyph) + (s32) offsetof(TypewriterText, glyphs);
     tw = Z_Malloc(size);
     if (tw != NULL) {
         memset(tw, 0, size);

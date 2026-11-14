@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <stddef.h>
 #include <string.h>
 
 #include "game/Scene.h"
@@ -11,11 +12,10 @@
  * @note Address: 0x8012A5C4
  * @note Size: 0x64
  *
- * Allocates a `count*8+8`-byte buffer via Z_Malloc, zeroes it,
- * and on success stores `count` at offset 0.
+ * Allocates a zeroed shape table with room for `count` entries.
  */
 ShapeTable *AllocShapeTable(s32 count) {
-    s32 size = count * 8 + 8;
+    s32 size = count * (s32) sizeof(ShapeTableEntry) + (s32) offsetof(ShapeTable, entries);
     void *buf = AllocFromGameHeap(size);
 
     if (buf != NULL) {
