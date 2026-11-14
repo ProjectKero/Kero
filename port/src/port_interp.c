@@ -71,54 +71,106 @@ static BOOL sHaveTick;
 static BOOL sBlended;
 static f32 sAlpha = 1.0f;
 
-/* Splits rows `m` into a rotation and the length of each row, or returns
- * FALSE if the rows are not at right angles. */
-static BOOL SplitRows(Mtx33 rot, f32 len[3], Mtx33 m) {
+static void Mtx33ToMtx(Mtx out, Mtx33 m) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        out[i][0] = m[i][0];
+        out[i][1] = m[i][1];
+        out[i][2] = m[i][2];
+        out[i][3] = 0.0f;
+    }
+}
+
+static void MtxToMtx33(Mtx33 out, Mtx m) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        out[i][0] = m[i][0];
+        out[i][1] = m[i][1];
+        out[i][2] = m[i][2];
+    }
+}
+
+static f32 Det3(Mtx m) {
+    return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+           m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+}
+
+/* Polar decomposition: splits `m` into a rotation and a symmetric stretch,
+ * m = rot * stretch, by averaging the rotation estimate with its inverse
+ * transpose until it settles. Returns FALSE for a matrix that is singular
+ * or mirrored, which has no rotation to blend. */
+static BOOL PolarDecompose(Mtx rot, Mtx stretch, Mtx33 m) {
+    Mtx inv;
+    Mtx rotT;
+    s32 iter;
     s32 i;
     s32 k;
 
-    for (i = 0; i < 3; i++) {
-        len[i] = sqrtf(m[i][0] * m[i][0] + m[i][1] * m[i][1] + m[i][2] * m[i][2]);
-        if (len[i] < 1e-6f) {
+    Mtx33ToMtx(rot, m);
+    if (Det3(rot) <= 0.0f) {
+        return FALSE;
+    }
+    for (iter = 0; iter < 20; iter++) {
+        f32 change = 0.0f;
+
+        if (MTXInverse(rot, inv) == 0) {
             return FALSE;
         }
-        for (k = 0; k < 3; k++) {
-            rot[i][k] = m[i][k] / len[i];
+        for (i = 0; i < 3; i++) {
+            for (k = 0; k < 3; k++) {
+                f32 next = 0.5f * (rot[i][k] + inv[k][i]);
+
+                change += fabsf(next - rot[i][k]);
+                rot[i][k] = next;
+            }
+        }
+        if (change < 1e-6f) {
+            break;
         }
     }
-    return fabsf(rot[0][0] * rot[1][0] + rot[0][1] * rot[1][1] + rot[0][2] * rot[1][2]) < 0.01f &&
-           fabsf(rot[0][0] * rot[2][0] + rot[0][1] * rot[2][1] + rot[0][2] * rot[2][2]) < 0.01f &&
-           fabsf(rot[1][0] * rot[2][0] + rot[1][1] * rot[2][1] + rot[1][2] * rot[2][2]) < 0.01f;
+    if (Det3(rot) <= 0.0f) {
+        return FALSE;
+    }
+    MTXTranspose(rot, rotT);
+    Mtx33ToMtx(stretch, m);
+    MTXConcat(rotT, stretch, stretch);
+    return TRUE;
 }
 
-/* Blends rows from `from` to `to`: the rotation through quaternions and each
- * row's length (a scale) straight. Returns FALSE, leaving `out` alone, for
- * rows that are not at right angles (a shear) and for turns of more than
- * 90 degrees. */
+/* Blends rows from `from` to `to`: the rotation through quaternions and the
+ * rest (scale and shear) straight. Returns FALSE, leaving `out` alone, for
+ * matrices with no rotation to blend and for turns of more than 90
+ * degrees. */
 static BOOL BlendRows(Mtx33 out, Mtx33 from, Mtx33 to, f32 t) {
-    Mtx33 fromRot, toRot;
-    f32 fromLen[3], toLen[3];
+    Mtx fromRot, fromStretch, toRot, toStretch, rot, stretch;
+    Mtx33 rows;
     Quaternion a, b, q;
     s32 i;
     s32 k;
 
-    if (!SplitRows(fromRot, fromLen, from) || !SplitRows(toRot, toLen, to)) {
+    if (!PolarDecompose(fromRot, fromStretch, from) || !PolarDecompose(toRot, toStretch, to)) {
         return FALSE;
     }
-    Mtx33ToQuat(&a, fromRot);
-    Mtx33ToQuat(&b, toRot);
+    MtxToMtx33(rows, fromRot);
+    Mtx33ToQuat(&a, rows);
+    MtxToMtx33(rows, toRot);
+    Mtx33ToQuat(&b, rows);
     if (fabsf(DotQuat(&a, &b)) < 0.7071f) {
         return FALSE;
     }
     QuatSlerp(&q, &a, &b, t);
-    QuatToMtx33(out, &q);
+    QuatToMtx33(rows, &q);
+    Mtx33ToMtx(rot, rows);
     for (i = 0; i < 3; i++) {
-        f32 len = fromLen[i] + (toLen[i] - fromLen[i]) * t;
-
         for (k = 0; k < 3; k++) {
-            out[i][k] *= len;
+            stretch[i][k] = fromStretch[i][k] + (toStretch[i][k] - fromStretch[i][k]) * t;
         }
+        stretch[i][3] = 0.0f;
     }
+    MTXConcat(rot, stretch, rot);
+    MtxToMtx33(out, rot);
     return TRUE;
 }
 
