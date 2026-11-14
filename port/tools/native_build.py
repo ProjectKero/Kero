@@ -327,6 +327,7 @@ def main():
     say(f"  {program}" if not WINDOWS else f"  {program}   (or double-click it)")
     if not args:
         say("\nThe first time, it asks for your Ribbit King disc image (.iso or .rvz).")
+    say("Alt+Enter or F11 switches fullscreen; the keyboard controls are in port/README.md.")
     return 0
 
 

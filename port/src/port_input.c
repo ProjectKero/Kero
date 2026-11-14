@@ -75,7 +75,7 @@ static s8 KeyAxis(s32 axis) {
 
 /* Keyboard play on controller 1, on top of any gamepad: arrows are the
  * control stick, IJKL the C stick, TFGH the d-pad, X/Space A, Z B, C X, V Y,
- * Enter START, Q/W the L/R triggers, E Z. */
+ * Enter START, Q/W the L/R triggers, E Z. Nothing while Alt is held. */
 static void ReadKeyboard(PADStatus *pad) {
     static const struct {
         SDL_Scancode key;
@@ -99,6 +99,9 @@ static void ReadKeyboard(PADStatus *pad) {
 
     if (keys == NULL) {
         return;
+    }
+    if (SDL_GetModState() & SDL_KMOD_ALT) {
+        return; /* Alt+Enter switches fullscreen; don't let it press START too */
     }
     for (i = 0; i < sizeof(kButtons) / sizeof(kButtons[0]); i++) {
         if (keys[kButtons[i].key]) {

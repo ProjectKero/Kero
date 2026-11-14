@@ -65,6 +65,11 @@ void PortShowError(const char *message);
 double PortQueryNumber(const char *name, double fallback);
 /* The buttons the autopress option names (A, B, X, Y, START), as PAD bits. */
 s32 PortAutopressButtons(void);
+/* Picks a starting window size that fits on the screen, title bar and all,
+ * and where to put it. */
+void PortChooseWindow(s32 *x, s32 *y, u32 *width, u32 *height);
+/* Makes Alt+Enter and F11 switch between a window and fullscreen. */
+void PortWatchFullscreenKeys(void);
 /* Opens the player's disc image, asking for one if none was given or
  * remembered. Exits if the player gives up. */
 void PortOpenDisc(void);
