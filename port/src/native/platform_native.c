@@ -330,7 +330,7 @@ static char *ChooseDisc(void) {
     return choice.path;
 }
 
-static void OpenDisc(void) {
+void PortOpenDisc(void) {
     static BOOL sOpened;
     char error[1024] = "";
     const char *given = sDiscPath != NULL ? sDiscPath : getenv("KERO_DISC");
@@ -394,7 +394,7 @@ s32 PortPlatformArgs(int argc, char **argv) {
 s32 PortDiscFind(const char *path, u32 *offset) {
     s32 i;
 
-    OpenDisc();
+    PortOpenDisc();
     for (i = 0; i < sFileCount; i++) {
         if (SDL_strcasecmp(sFiles[i].path, path) == 0) {
             *offset = sFiles[i].offset;
