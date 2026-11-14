@@ -11,6 +11,10 @@
 #include "game/Actor.h"
 #include "game/ActorPool.h"
 #include "game/ModelExtraData.h"
+#include "game/ParticleEmitter.h"
+#include "game/ParticleTaskManager.h"
+#include "game/QuadParticleEmitters.h"
+#include "game/QuadParticleTask.h"
 #include "game/Scene.h"
 #include "kero_port.h"
 #include "port.h"
@@ -204,6 +208,169 @@ static BOOL UsePool(ActorPool *pool) {
     return pool != NULL;
 }
 
+/* Particles. The emitters (ParticleEmitter) and quad emitters
+ * (QuadParticleTask) keep each particle's age and position at the same
+ * places, so both are blended the same way; the other pools (ripples,
+ * ribbons, trails, noise and wave pools, and the delayed emitters' value
+ * channels) step at the tick. */
+
+/* One task's particles as the last tick left them, at `first` in the
+ * arrays below. */
+typedef struct ParticleTaskTick {
+    void *task;
+    s32 first;
+    s32 count;
+} ParticleTaskTick;
+
+static ParticleTaskTick *sParticleTasks;
+static s32 sParticleTaskCount;
+static s32 sParticleTaskCapacity;
+static f32 *sParticleAges;
+static Vec *sParticlePos;
+static Vec *sParticleLive;
+static u8 *sParticleBlended;
+static s32 sParticleCount;
+static s32 sParticleCapacity;
+
+/* The particles of `task` and their size, or NULL if its particles are not
+ * blended. */
+static u8 *TaskParticles(void *task, s32 *stride) {
+    ParticleHeader *header = task;
+
+    if (header->stride == sizeof(TaskParticle) && header->tick != UpdateDelayedEmitter) {
+        *stride = sizeof(TaskParticle);
+        return (u8 *) ((ParticleEmitter *) task)->particles;
+    }
+    if (header->stride == sizeof(QuadParticle)) {
+        *stride = sizeof(QuadParticle);
+        return (u8 *) ((QuadParticleTask *) task)->particles;
+    }
+    return NULL;
+}
+
+/* A particle's age and position: the same words in both layouts. */
+static TaskParticle *ParticleAt(u8 *particles, s32 stride, s32 i) {
+    return (TaskParticle *) (particles + (size_t) stride * i);
+}
+
+static void RecordParticles(void) {
+    ParticleTaskManager *manager = g_particleTaskManager;
+    s32 t;
+
+    sParticleTaskCount = 0;
+    sParticleCount = 0;
+    if (manager == NULL) {
+        return;
+    }
+    for (t = 0; t < manager->taskCount; t++) {
+        void *task = manager->tasks[t];
+        ParticleTaskTick *record;
+        u8 *particles;
+        s32 stride;
+        s32 count;
+        s32 i;
+
+        if (task == NULL || (particles = TaskParticles(task, &stride)) == NULL) {
+            continue;
+        }
+        count = ((ParticleHeader *) task)->count;
+        if (sParticleTaskCount == sParticleTaskCapacity) {
+            sParticleTaskCapacity = sParticleTaskCapacity != 0 ? sParticleTaskCapacity * 2 : 64;
+            sParticleTasks = realloc(sParticleTasks, (size_t) sParticleTaskCapacity * sizeof(*sParticleTasks));
+        }
+        if (sParticleCount + count > sParticleCapacity) {
+            while (sParticleCount + count > sParticleCapacity) {
+                sParticleCapacity = sParticleCapacity != 0 ? sParticleCapacity * 2 : 1024;
+            }
+            sParticleAges = realloc(sParticleAges, (size_t) sParticleCapacity * sizeof(*sParticleAges));
+            sParticlePos = realloc(sParticlePos, (size_t) sParticleCapacity * sizeof(*sParticlePos));
+            sParticleLive = realloc(sParticleLive, (size_t) sParticleCapacity * sizeof(*sParticleLive));
+            sParticleBlended = realloc(sParticleBlended, (size_t) sParticleCapacity);
+        }
+        record = &sParticleTasks[sParticleTaskCount++];
+        record->task = task;
+        record->first = sParticleCount;
+        record->count = count;
+        for (i = 0; i < count; i++) {
+            TaskParticle *p = ParticleAt(particles, stride, i);
+
+            sParticleAges[sParticleCount + i] = p->age;
+            sParticlePos[sParticleCount + i] = p->pos;
+            sParticleBlended[sParticleCount + i] = FALSE;
+        }
+        sParticleCount += count;
+    }
+}
+
+/* Whether `task` is still the one recorded in slot `record`. */
+static BOOL SameParticleTask(const ParticleTaskTick *record) {
+    ParticleTaskManager *manager = g_particleTaskManager;
+    s32 t;
+
+    if (manager == NULL) {
+        return FALSE;
+    }
+    for (t = 0; t < manager->taskCount; t++) {
+        if (manager->tasks[t] == record->task) {
+            return ((ParticleHeader *) record->task)->count == record->count;
+        }
+    }
+    return FALSE;
+}
+
+static void BlendParticles(f32 t) {
+    s32 r;
+
+    for (r = 0; r < sParticleTaskCount; r++) {
+        ParticleTaskTick *record = &sParticleTasks[r];
+        u8 *particles;
+        s32 stride;
+        s32 i;
+
+        if (!SameParticleTask(record) || (particles = TaskParticles(record->task, &stride)) == NULL) {
+            record->task = NULL;
+            continue;
+        }
+        for (i = 0; i < record->count; i++) {
+            TaskParticle *p = ParticleAt(particles, stride, i);
+            s32 k = record->first + i;
+            f32 age = sParticleAges[k];
+
+            /* Only a particle that lived through the tick, and moved a
+             * believable distance, is blended. */
+            if (age < 0.0f || p->age <= age || DistanceSq(&p->pos, &sParticlePos[k]) > JUMP_DISTANCE * JUMP_DISTANCE) {
+                continue;
+            }
+            sParticleLive[k] = p->pos;
+            BlendVec(&p->pos, &sParticlePos[k], &sParticleLive[k], t);
+            sParticleBlended[k] = TRUE;
+        }
+    }
+}
+
+static void RestoreParticles(void) {
+    s32 r;
+
+    for (r = 0; r < sParticleTaskCount; r++) {
+        ParticleTaskTick *record = &sParticleTasks[r];
+        u8 *particles;
+        s32 stride;
+        s32 i;
+
+        if (record->task == NULL || (particles = TaskParticles(record->task, &stride)) == NULL) {
+            continue;
+        }
+        for (i = 0; i < record->count; i++) {
+            s32 k = record->first + i;
+
+            if (sParticleBlended[k]) {
+                ParticleAt(particles, stride, i)->pos = sParticleLive[k];
+                sParticleBlended[k] = FALSE;
+            }
+        }
+    }
+}
+
 void PortInterpRecordTick(void) {
     Scene *scene = g_scene;
     s32 i;
@@ -233,6 +400,7 @@ void PortInterpRecordTick(void) {
         sCameraTicks[i] = scene->views[i].camera;
     }
     sElapsedTick = scene->elapsedTime;
+    RecordParticles();
     sTickScene = scene;
     sHaveTick = TRUE;
 }
@@ -336,6 +504,7 @@ void PortInterpBlend(void) {
     }
     /* Effects drawn from the scene's clock (texture scrolls, pulses) move
      * on between ticks too. */
+    BlendParticles(t);
     sElapsedLive = scene->elapsedTime;
     sElapsedBlended = sElapsedLive >= sElapsedTick && sElapsedLive - sElapsedTick < 1.0f;
     if (sElapsedBlended) {
@@ -382,4 +551,5 @@ void PortInterpRestore(void) {
         scene->elapsedTime = sElapsedLive;
         sElapsedBlended = FALSE;
     }
+    RestoreParticles();
 }
