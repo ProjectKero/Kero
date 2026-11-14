@@ -26,6 +26,15 @@ X11/Wayland and sound development packages. Given the player's disc image
 remembers it; otherwise the game asks for it on its first run. `kero <image>`
 uses another one.
 
+## Playing
+
+A gamepad works as the GameCube controller. On the keyboard: arrows are the
+control stick, IJKL the C stick, TFGH the d-pad, X or Space A, Z B, C X, V Y,
+Enter START, Q/W the L/R triggers and E Z. Alt+Enter or F11 switches between
+a window and fullscreen.
+
+## Pipeline cache
+
 `port/data/initial_pipeline_cache.db` lists the GPU pipelines the game draws
 with, so they are built while it starts instead of stalling the first frame
 that needs each one. The build script copies it next to the program. To add
@@ -40,7 +49,7 @@ slots (script values, MusyX's DSP structures); a 64-bit build stores them as
 offsets from the start of game memory (`PortOffsetFromPtr`), which is mapped
 within 2GB of the program (`AURORA_MEM1_NEAR_IMAGE`) so the program's globals
 are in reach too. Nothing needs low addresses, so the same scheme works on an
-arm64 Mac. Only the Linux build has been tested.
+arm64 Mac.
 
 ## Ground rules
 

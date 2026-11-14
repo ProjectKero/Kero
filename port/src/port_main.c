@@ -46,7 +46,9 @@ int aurora_main(int argc, char *argv[]) {
         return exitCode;
     }
     config.allowCpuAdapter = PortQueryNumber("cpu", 0.0) != 0.0;
+    PortChooseWindow(&config.windowPosX, &config.windowPosY, &config.windowWidth, &config.windowHeight);
     aurora_initialize(argc, argv, &config);
+    PortWatchFullscreenKeys();
     /* The boot screens are drawn from the program's own data, so the game
      * would get as far as the language menu before it first reads the disc:
      * ask for the disc before anything starts. */

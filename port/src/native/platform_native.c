@@ -58,6 +58,56 @@ void PortLogLine(const char *line) {
     }
 }
 
+void PortChooseWindow(s32 *x, s32 *y, u32 *width, u32 *height) {
+    SDL_DisplayID display;
+    SDL_Rect usable;
+    s32 w = 1280;
+    s32 h = 960;
+
+    *x = -1; /* let the system place it */
+    *y = -1;
+    *width = (u32) w;
+    *height = (u32) h;
+    if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
+        return;
+    }
+    display = SDL_GetPrimaryDisplay();
+    if (display != 0 && SDL_GetDisplayUsableBounds(display, &usable)) {
+        /* Leave room for the title bar and frame, which the size leaves out. */
+        if (h > usable.h * 85 / 100) {
+            h = usable.h * 85 / 100;
+            w = h * 4 / 3;
+        }
+        if (w > usable.w * 95 / 100) {
+            w = usable.w * 95 / 100;
+            h = w * 3 / 4;
+        }
+        *width = (u32) w;
+        *height = (u32) h;
+        *x = usable.x + (usable.w - w) / 2;
+        *y = usable.y + (usable.h - h) / 2;
+    }
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+}
+
+static bool SDLCALL FullscreenKeys(void *userdata, SDL_Event *event) {
+    SDL_Window *window;
+
+    (void) userdata;
+    if (event->type != SDL_EVENT_KEY_DOWN || event->key.repeat) {
+        return true;
+    }
+    if (event->key.key == SDLK_F11 || (event->key.key == SDLK_RETURN && (event->key.mod & SDL_KMOD_ALT))) {
+        window = SDL_GetWindowFromID(event->key.windowID);
+        if (window != NULL) {
+            SDL_SetWindowFullscreen(window, (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) == 0);
+        }
+    }
+    return true;
+}
+
+void PortWatchFullscreenKeys(void) { SDL_AddEventWatch(FullscreenKeys, NULL); }
+
 void PortShowError(const char *message) {
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Kero", message, NULL);
 }
