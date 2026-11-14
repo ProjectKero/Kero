@@ -13,7 +13,6 @@
 #include "kero_port.h"
 #include "port.h"
 
-extern u32 g_auroraDrawPrims; /* debug counter in the Aurora patch */
 static u32 sRetraceCount;
 static VIRetraceCallback sPreRetrace;
 static VIRetraceCallback sPostRetrace;
@@ -205,10 +204,7 @@ void PortBeginFrame(void) {
 
 /* The game shows a finished frame: submit Aurora's frame and start the
  * next. */
-static u32 sFramesShown;
-
 static void PresentFrame(void) {
-    sFramesShown++;
     sShownAlpha = sFrameAlpha;
     sShownMs = PortNowMs();
     if (sFrameOpen) {
@@ -244,12 +240,6 @@ void PortIdleTick(void) {
         WaitRetraceTime();
     }
     sRetraceCount++;
-    if (sRetraceCount % 120 == 0) {
-        const AuroraStats *stats = aurora_get_stats();
-
-        PortLog("%.0fms: retrace %u, frame %u (state %d): %u prims total, %u draws, %u pipelines queued, %u created", PortNowMs(), sRetraceCount, sFramesShown, g_gameStateIndex, g_auroraDrawPrims, stats->drawCallCount,
-                stats->queuedPipelines, stats->createdPipelines);
-    }
     PortAiRetrace();
     if (sPostRetrace != NULL) {
         sPostRetrace(sRetraceCount);
