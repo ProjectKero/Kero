@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <stddef.h>
 #include <string.h>
 
 #include "game/BitArray.h"
@@ -1043,7 +1044,7 @@ void OpClearEventFlag(KeroFiber *dest, s32 *stack) {
  * Allocates a zeroed KeroVM with `count` fibers.
  */
 KeroVM *AllocKeroVM(s32 count) {
-    s32 size = count * 0x42C + 0x530;
+    s32 size = count * (s32) sizeof(KeroFiber) + (s32) offsetof(KeroVM, fibers);
     void *buf = AllocFromGameHeap(size);
 
     if (buf != NULL) {
