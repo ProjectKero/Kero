@@ -79,10 +79,10 @@ void PortStartFrameLoop(void) { sFrameLoop = TRUE; }
 
 BOOL PortTickFrame(void) { return !sInSubframe; }
 
-f32 PortFrameShare(void) {
-    f32 share = sFrameAlpha - sShownAlpha;
+f32 PortFrameTicks(void) {
+    f32 ticks = sFrameAlpha - sShownAlpha;
 
-    return share < 0.0f ? 0.0f : share > 1.0f ? 1.0f : share;
+    return ticks < 0.0f ? 0.0f : ticks > 1.0f ? 1.0f : ticks;
 }
 
 /* How far from the last tick to the current one a frame drawn now is. */
