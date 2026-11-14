@@ -28,7 +28,7 @@ void InitCraneArm(Actor *node);
 void TickMysterySpace(Scene *scene, Actor *actor);
 
 /* Where each balloon kind's burst appears relative to the balloon. */
-extern Vec kGimmickModelOffsets[18];
+extern Vec kMysterySpacePrizeOffsets[18];
 
 s32 GetMysterySpaceKind(Actor *actor);
 
@@ -41,11 +41,12 @@ struct Actor;
 
 void SetMysterySpacePrize(struct Actor *actor, s32 kind);
 
-void SpawnGimmickModels(void);
+void SpawnMysterySpacePrizeModels(void);
 void InitMysterySpace(Actor *ctx, Actor *link, f32 radius);
 void InitMysterySpaceNoDecal(Actor *ctx, f32 radius);
 
-/* 1-indexed value table read by SetMysterySpacePrize. */
-extern Actor *g_gimmickModelActors[18];
+/* The Mystery Space prize models, by prize kind - 1 (SpawnMysterySpacePrizeModels,
+ * SetMysterySpacePrize). */
+extern Actor *g_mysterySpacePrizeModels[18];
 
 #endif

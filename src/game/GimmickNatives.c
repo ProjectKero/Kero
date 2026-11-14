@@ -1432,10 +1432,10 @@ void OpRollWeightedTable(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x8002D68C
  * @note Size: 0x20
  *
- * Calls SpawnGimmickModels.
+ * Calls SpawnMysterySpacePrizeModels.
  */
-void OpSpawnGimmickModels(KeroFiber *record, s32 *stack) {
-    SpawnGimmickModels();
+void OpSpawnMysterySpacePrizeModels(KeroFiber *record, s32 *stack) {
+    SpawnMysterySpacePrizeModels();
 }
 
 /**

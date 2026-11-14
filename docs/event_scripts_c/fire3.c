@@ -4192,7 +4192,7 @@ event_17(arg0, arg1) {
     InitCloud(GetActor(204), cloud_204_events, 1, GetActor(204), GetActor(205), GetActor(206));
     attach_cloud_effect(GetActor(204));
     sub_030A3();
-    SpawnGimmickModels();
+    SpawnMysterySpacePrizeModels();
     InitMysterySpace(155, 394, 2.0f);
     InitMysterySpace(156, 393, 2.0f);
     InitMysterySpace(157, 392, 2.0f);

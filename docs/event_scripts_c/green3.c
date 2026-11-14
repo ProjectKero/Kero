@@ -4613,7 +4613,7 @@ event_24(arg0, arg1) {
         ClearActorFlags(GetActor(138), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
     sub_030A3();
-    SpawnGimmickModels();
+    SpawnMysterySpacePrizeModels();
     InitMysterySpace(178, 318, 1.0f);
     InitMysterySpace(179, 319, 2.0f);
     InitMysterySpace(180, 320, 2.0f);

@@ -4911,7 +4911,7 @@ event_34(arg0, arg1) {
     SetSnakeLaunch(GetActor(386), 2.0f, -45.0f);
     SetSnakeLaunch(GetActor(410), 1.8f, -45.0f);
     sub_030A3();
-    SpawnGimmickModels();
+    SpawnMysterySpacePrizeModels();
     InitMysterySpace(224, 394, 2.0f);
     InitMysterySpace(225, 395, 2.0f);
     InitMysterySpace(226, 396, 2.0f);

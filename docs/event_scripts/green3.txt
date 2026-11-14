@@ -22324,7 +22324,7 @@ L086B8:
 L086E5:
   086E5  0x0017  OpCall -> L030A3
   086E8  0x0019  OpPushImmediate16 0
-  086EA  0x0260  native OpSpawnGimmickModels
+  086EA  0x0260  native OpSpawnMysterySpacePrizeModels
   086EB  0x001c  OpPop
   086EC  0x0019  OpPushImmediate16 178
   086EE  0x0019  OpPushImmediate16 318
