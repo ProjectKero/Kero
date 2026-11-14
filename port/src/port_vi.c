@@ -39,39 +39,40 @@ static void WaitAnimationFrame(void) {
 /* The game ticks once every two retraces. */
 #define TICK_MS (2.0 * RETRACE_MS)
 
-/* Frames shown per game tick: KERO_FPS / 30, so 4 for 120Hz. */
-static s32 sFramesPerTick;
+/* Whether frames are drawn between ticks (KERO_FPS above 30, or unset), and
+ * the shortest time between frames KERO_FPS allows (0 for none: the display
+ * paces them). */
+static BOOL sSubframes;
+static double sMinFrameMs;
 /* Set once the game's frame loop runs: before it, there are no game states
  * to draw. */
 static BOOL sFrameLoop;
 /* From when the game shows a tick's frame until it starts the next tick:
  * the frames in between are drawn then. */
 static BOOL sBetweenTicks;
-/* The in-between frames of this tick shown so far. */
-static s32 sSubframesShown;
 static BOOL sInSubframe;
-/* The game state that drew the last tick's frame, if any did. */
+/* The game state that drew this tick's frame, if any did. */
 static s16 sDrawnState = -1;
 static BOOL sTickDrawn;
-/* When the last retrace was due, and when the next is. */
-static double sLastDue;
+/* When the current tick is due, on the PortNowMs clock: ticks are due one
+ * TICK_MS apart, and a frame drawn at time t shows the world (t - due) /
+ * TICK_MS of the way from the last tick to this one. */
+static double sTickDue;
+/* When the next retrace is due, for the retraces that are paced by time
+ * (outside the game's frame loop, and while nothing is drawn). */
 static double sDue;
-/* About how long drawing a frame between ticks takes. */
-static double sSubframeMs;
+/* When the last frame was shown. */
+static double sShownMs;
 /* How far between the last tick and this one the frame being drawn is, and
  * where the last frame shown was on the same scale. */
 static f32 sFrameAlpha = 1.0f;
 static f32 sShownAlpha;
 
 static void InitFrameRate(void) {
-    s32 fps = (s32) PortQueryNumber("fps", 120.0);
+    double fps = PortQueryNumber("fps", 0.0);
 
-    sFramesPerTick = fps / 30;
-    if (sFramesPerTick < 1) {
-        sFramesPerTick = 1;
-    } else if (sFramesPerTick > 8) {
-        sFramesPerTick = 8;
-    }
+    sSubframes = fps == 0.0 || fps > 30.0;
+    sMinFrameMs = fps > 30.0 ? 1000.0 / fps : 0.0;
 }
 
 void PortStartFrameLoop(void) { sFrameLoop = TRUE; }
@@ -84,16 +85,25 @@ f32 PortFrameShare(void) {
     return share < 0.0f ? 0.0f : share > 1.0f ? 1.0f : share;
 }
 
+/* How far from the last tick to the current one a frame drawn now is. */
+static f32 AlphaNow(void) {
+    double alpha = (PortNowMs() - sTickDue) / TICK_MS;
+
+    return alpha < 0.0 ? 0.0f : alpha > 1.0 ? 1.0f : (f32) alpha;
+}
+
 void PortBeginFrameDraw(void) {
-    if (sInSubframe) {
-        PortInterpBlend();
-        return;
+    if (!sInSubframe) {
+        if (g_gameStateIndex != sDrawnState) {
+            sDrawnState = g_gameStateIndex;
+            PortInterpForget();
+        }
+        if (!sTickDrawn) {
+            sTickDrawn = TRUE;
+            sFrameAlpha = sSubframes ? AlphaNow() : 1.0f;
+            PortInterpSetAlpha(sFrameAlpha);
+        }
     }
-    if (g_gameStateIndex != sDrawnState) {
-        sDrawnState = g_gameStateIndex;
-        PortInterpForget();
-    }
-    sTickDrawn = TRUE;
     PortInterpBlend();
 }
 
@@ -113,63 +123,66 @@ static void WaitUntil(double due, double early) {
  * tick's frame and is about to step the next tick, and the state that drew
  * it is still the one running. */
 static BOOL CanDrawSubframe(void) {
-    return sFrameLoop && sFramesPerTick > 1 && sBetweenTicks && sTickDrawn && !sInSubframe &&
-           !g_frameUpdateSuspended && g_gameStateIndex == sDrawnState &&
-           !(g_gameStateFlags & GAME_STATE_FLAG_TRANSITION_PENDING);
+    return sSubframes && sTickDrawn && !sInSubframe && !g_frameUpdateSuspended &&
+           g_gameStateIndex == sDrawnState && !(g_gameStateFlags & GAME_STATE_FLAG_TRANSITION_PENDING);
 }
 
 static void PresentFrame(void);
 
-/* Draws the game state again, `alpha` of the way from the last tick to this
- * one, and shows it. */
-static void DrawSubframe(f32 alpha) {
+/* Draws the game state again, as far between the last tick and this one as
+ * the time now, and shows it. */
+static void DrawSubframe(void) {
     sInSubframe = TRUE;
-    sFrameAlpha = alpha;
-    PortInterpSetAlpha(alpha);
+    sFrameAlpha = AlphaNow();
+    PortInterpSetAlpha(sFrameAlpha);
     g_gameStates[g_gameStateIndex].update(0);
     PortInterpRestore();
     sInSubframe = FALSE;
     PresentFrame();
 }
 
-/* Waits until the next retrace is due. The game has no clock of its own: it
- * counts retraces, which come at 60Hz on the console. A retrace
+/* Waits for the next retrace. The game has no clock of its own: it counts
+ * retraces, which come at 60Hz on the console, and ticks once every two.
+ *
+ * In the game's frame loop, its ticks are paced by the clock instead: the
+ * first retrace after a tick's frame is shown comes when the next tick is
+ * due, and until then the game state is drawn again as often as the display
+ * takes frames (presenting waits for a free swap chain image, so the
+ * display's refresh paces this). The tick's second retrace comes at once.
+ *
+ * Elsewhere, and while nothing is drawn, retraces are paced at 60Hz. One
  * may come up to a few milliseconds early, so a 60Hz display's jitter
- * doesn't skip frames. While the game waits out the first retrace after a
- * tick's frame, the frames between ticks are drawn, and that retrace comes
- * with the last of them, so the next tick's frame is still due one tick
- * after the last. */
+ * doesn't skip frames. */
 static void WaitRetraceTime(void) {
     double now = PortNowMs();
 
-    if (CanDrawSubframe() && now < sLastDue + TICK_MS) {
-        double base = sLastDue;
-        s32 i;
+    if (sFrameLoop && sBetweenTicks && sTickDrawn) {
+        double next = sTickDue + TICK_MS;
 
-        for (i = sSubframesShown + 1; i < sFramesPerTick && CanDrawSubframe(); i++) {
-            double due = base + TICK_MS * i / sFramesPerTick;
-            double start;
-
-            /* A frame that would make the next tick late is left out, so a
-             * slow machine shows fewer frames instead of slowing the game. */
-            if (PortNowMs() + sSubframeMs > base + TICK_MS) {
-                break;
-            }
-            WaitUntil(due, 1.0);
-            start = PortNowMs();
-            DrawSubframe((f32) (i + 1) / (f32) sFramesPerTick);
-            sSubframeMs = sSubframeMs * 0.75 + (PortNowMs() - start) * 0.25;
-            sSubframesShown = i;
+        if (next < now - TICK_MS) {
+            /* Fell behind (a long load or a stall): start again from now. */
+            next = now;
         }
-        sLastDue = base + TICK_MS * (sFramesPerTick - 1) / sFramesPerTick;
-        sDue = base + TICK_MS;
+        while ((now = PortNowMs()) < next && CanDrawSubframe()) {
+            if (now < sShownMs + sMinFrameMs) {
+                WaitUntil(sShownMs + sMinFrameMs < next ? sShownMs + sMinFrameMs : next, 0.0);
+                continue;
+            }
+            DrawSubframe();
+        }
+        if (PortNowMs() < next) {
+            WaitUntil(next, 0.0);
+        }
+        sTickDue = next;
+        return;
+    }
+    if (sFrameLoop && !sBetweenTicks && sTickDrawn) {
         return;
     }
     if (sDue < now - RETRACE_MS) {
         sDue = now;
     }
-    WaitUntil(sDue, sFramesPerTick > 1 ? 1.0 : 4.0);
-    sLastDue = sDue;
+    WaitUntil(sDue, 4.0);
     sDue += RETRACE_MS;
 }
 
@@ -194,6 +207,7 @@ static u32 sFramesShown;
 static void PresentFrame(void) {
     sFramesShown++;
     sShownAlpha = sFrameAlpha;
+    sShownMs = PortNowMs();
     if (sFrameOpen) {
         aurora_end_frame();
         sFrameOpen = FALSE;
@@ -216,7 +230,7 @@ void PortIdleTick(void) {
         }
         InitFrameRate();
         if (sTurbo > 1) {
-            sFramesPerTick = 1;
+            sSubframes = FALSE;
         }
     }
     if (sTurbo > 1) {
@@ -230,7 +244,7 @@ void PortIdleTick(void) {
     if (sRetraceCount % 120 == 0) {
         const AuroraStats *stats = aurora_get_stats();
 
-        PortLog("retrace %u, frame %u (state %d): %u prims total, %u draws, %u pipelines queued, %u created", sRetraceCount, sFramesShown, g_gameStateIndex, g_auroraDrawPrims, stats->drawCallCount,
+        PortLog("%.0fms: retrace %u, frame %u (state %d): %u prims total, %u draws, %u pipelines queued, %u created", PortNowMs(), sRetraceCount, sFramesShown, g_gameStateIndex, g_auroraDrawPrims, stats->drawCallCount,
                 stats->queuedPipelines, stats->createdPipelines);
     }
     PortAiRetrace();
@@ -254,8 +268,6 @@ void VIWaitForRetrace(void) {
         sTickDrawn = FALSE;
         PortInterpRecordTick();
         sShownAlpha -= 1.0f;
-        sFrameAlpha = 1.0f / (f32) sFramesPerTick;
-        PortInterpSetAlpha(sFrameAlpha);
     }
 }
 
@@ -286,7 +298,6 @@ void VISetNextFrameBuffer(void *fb) {
     PortInterpRestore();
     PresentFrame();
     sBetweenTicks = TRUE;
-    sSubframesShown = 0;
 }
 void VISetBlack(BOOL black) { (void) black; }
 
