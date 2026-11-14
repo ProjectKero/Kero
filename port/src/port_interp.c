@@ -442,7 +442,8 @@ static BOOL SameParticleTask(const ParticleTaskTick *record) {
     ParticleTaskManager *manager = g_particleTaskManager;
     s32 t;
 
-    if (manager == NULL) {
+    /* A task forgotten earlier is NULL, like the manager's free slots. */
+    if (manager == NULL || record->task == NULL) {
         return FALSE;
     }
     for (t = 0; t < manager->taskCount; t++) {
