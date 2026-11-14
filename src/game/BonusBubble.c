@@ -4,6 +4,7 @@
 
 #include "game/ActorCode.h"
 #include "game/BonusBubble.h"
+#include "game/PortHooks.h"
 #include "game/RenderPipeline.h"
 #include "game/GameState.h"
 #include "game/RenderPipelineState.h"
@@ -745,6 +746,7 @@ void DrawBillboardNumber(BonusBubbleExtraData *bubble) {
  * `small` it uses the rows at 0.7 scale. A negative value would take its
  * sign from glyph 21 and its digits from negative glyph indices, all outside
  * the 12-glyph table, so only non-negative values are ever drawn this way.
+ * The port draws a minus sign and the digits of -value instead.
  */
 void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
     UvRect *rects[4];
@@ -775,7 +777,8 @@ void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
         if (value >= 0) {
             rects[0] = &g_billboardGlyphs[BILLBOARD_GLYPH_PLUS];
         } else {
-            rects[0] = &g_billboardGlyphs[21];
+            rects[0] = &g_billboardGlyphs[KERO_PAST_END(21, BILLBOARD_GLYPH_MINUS)];
+            value = KERO_PAST_END(value, -value);
         }
         rects[1] = &g_billboardGlyphs[value / 10];
         rects[2] = &g_billboardGlyphs[value % 10];

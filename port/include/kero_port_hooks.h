@@ -40,6 +40,11 @@ BOOL PortDecalInView(struct SceneView *view, struct CourseMeshDecal *decal);
  * Nintendo" screen, which only GameCube licensees had to show. */
 #define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN_EXIT
 
+/* A spot where the GameCube code reads or writes past the end of an array.
+ * That is harmless with the GameCube's memory layout, but the port lays
+ * memory out differently, so it uses `safe` instead of `original`. */
+#define KERO_PAST_END(original, safe) (safe)
+
 /* How far, in radians, the hub camera may turn from straight ahead to
  * follow the player: less on a wide screen, so the view's edge stops where
  * it did on 4:3, before the room's walls run out. */

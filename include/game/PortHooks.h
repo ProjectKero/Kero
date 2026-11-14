@@ -22,6 +22,7 @@
 #define PortWritableText(text) ((char *) (text))
 #define PortPickAttractCourses(order) ((void) 0)
 #define PortSkipIntroMovie(pad, intro) FALSE
+#define KERO_PAST_END(original, safe) (original)
 #endif
 
 #endif
