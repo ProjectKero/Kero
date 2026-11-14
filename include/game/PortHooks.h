@@ -10,6 +10,7 @@
 #define KERO_CULL_ASPECT(aspect) (aspect)
 #define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN
 #define PortDrawFullWidth(full) ((void) 0)
+#define KERO_FULL_WIDTH_SPAN(x) (x)
 #define PortSetDecalDepthOffset(on) ((void) 0)
 #define PortDecalInView(view, decal) FALSE
 #define KERO_FOLLOW_ANGLE_LIMIT(view) DEG_TO_RAD(15.0f)

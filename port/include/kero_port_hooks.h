@@ -24,6 +24,13 @@ f32 PortCullWidth(void);
  * middle: for full-screen fades, which must cover the widened play field. */
 void PortDrawFullWidth(BOOL full);
 
+/* A horizontal distance from the middle of the screen, widened to match:
+ * while PortDrawFullWidth is on, the screen's width covers the whole frame,
+ * so a texture laid across it is spread over the wider frame by this much to
+ * keep its shape (the screen wipe). */
+f32 PortFullWidthScale(void);
+#define KERO_FULL_WIDTH_SPAN(x) ((x) * PortFullWidthScale())
+
 /* While TRUE, draws are pulled slightly towards the camera. Decals are
  * course triangles drawn again over themselves with a LEQUAL depth test,
  * which needs both draws to compute bit-identical depths, and not every GPU
