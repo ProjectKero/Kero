@@ -166,7 +166,7 @@ void InitJpTitleState(void) {
     Scene *scene = g_scene;
     JpTitleState *blob = Z_Malloc(sizeof(JpTitleState));
     s32 assetSize;
-    u8 *asset;
+    TextureCatalog *catalog;
 
     g_jpTitleState = blob;
 
@@ -179,17 +179,15 @@ void InitJpTitleState(void) {
     memset(blob, 0, sizeof(JpTitleState));
 
     SetDvdReadMode(1);
-    asset = LoadDvdAssetEntry(&g_modeSelCatPath, &assetSize);
-    KERO_BYTESWAP(TextureCatalog, asset);
+    catalog = LoadDvdAssetEntry(&g_modeSelCatPath, &assetSize);
+    KERO_BYTESWAP(TextureCatalog, catalog);
     SetSyncDvdRead();
 
-    if (asset != NULL) {
-        TextureCatalog *catalog = (TextureCatalog *) asset;
-
+    if (catalog != NULL) {
         LoadTextureCacheImage(&blob->tex[0], TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 0x430);
         LoadTextureCacheImage(&blob->tex[1], TextureCatalogImage(catalog, 1), TextureCatalogImageSize(catalog, 1), 0x430);
     }
-    blob->asset = asset;
+    blob->asset = catalog;
 
     SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags & OPTION_FLAG_RUMBLE) != 0);
 

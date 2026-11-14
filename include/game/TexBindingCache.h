@@ -6,6 +6,7 @@
 #include <dolphin/gx/GXStruct.h>
 
 struct TextureCacheEntry;
+struct TexBindingCache;
 
 /* TexImageDesc.flags */
 #define TEX_IMAGE_FLAG_MIPMAPS 1 /* the image has mipmaps */
