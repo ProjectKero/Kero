@@ -592,14 +592,14 @@ static inline void RestorePadInput(LevelData *level, s8 slot, u32 held, u32 trg)
  * closest sibling of Champion mode's `UpdateLevelState`, not a simplified
  * "bumper screen" clone like Attract Mode's own update:
  *
- * 1) Has the SAME "message pending" branch Champion's own update has
- *    (`ctx->messageShown == 0` gates the full per-frame dispatch/gameplay tick,
- *    else a lighter `DismissLevelMessageOnStart` tail runs instead) - Attract Mode's own
+ * 1) Has the SAME pause branch Champion's own update has
+ *    (`ctx->paused == 0` gates the full per-frame dispatch/gameplay tick,
+ *    else a lighter `UpdateLevelPauseMenu` tail runs instead) - Attract Mode's own
  *    update has NO such branch at all (see UpdateLevelStateAttractMode).
  *
  * 2) The "should dispatch run this frame" decision (Champion's own
  *    reset-combo/terminal-state check) is factored out into a
- *    shared helper, `IsLevelMessageHoldingDispatch` -
+ *    shared helper, `IsLevelPauseHoldingDispatch` -
  *    same reset-combo mask (0x1600), same 5 terminal states (5/7/8/9/0xA).
  *
  * 3) Dispatches through `g_strokePlayPhaseHandlers`, the SAME generic per-"kind"
@@ -641,8 +641,8 @@ static inline void RestorePadInput(LevelData *level, s8 slot, u32 held, u32 trg)
  * `DrawStrokePlayOverlayPanel` call - a StrokePlay-specific bracket not
  * present in Champion's own update), `DrawCameraTargetBillboard`,
  * `DrawFrolfHud`, `DrawStickWigglePrompt`, `DrawTimingCountdown`, and the same
- * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
- * `ctx->messageShown`.
+ * `DrawPadDisconnectedMessage`/`DrawPauseBox` pause tail gated on
+ * `ctx->paused`.
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     s32 i;
@@ -668,10 +668,10 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
 
-        if (level->messageShown == 0) {
+        if (level->paused == 0) {
             /* This reads pads[activeSlot] even when no pad is active
              * (slot -1); the handlers below get NULL then. */
-            if (IsLevelMessageHoldingDispatch(ctx, level->pads[activeSlot], 0.033333335f) == 0) {
+            if (IsLevelPauseHoldingDispatch(ctx, level->pads[activeSlot], 0.033333335f) == 0) {
                 s32 newState;
 
                 if (activeSlot == -1) {
@@ -734,7 +734,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 UpdateActivePadTriggerPopupRecords(0.033333335f, (level->pads[0])->trg);
             }
         } else {
-            DismissLevelMessageOnStart(ctx, level->pads[activeSlot], 0.033333335f);
+            UpdateLevelPauseMenu(ctx, level->pads[activeSlot], 0.033333335f);
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
@@ -864,9 +864,9 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
 
-    if (level->messageShown != 0) {
-        DrawFormattedLevelMessage(level->messageParam, level->messageArg);
-        DrawIndexedLevelBox(level->messageKind >= 3, level->messageArg);
+    if (level->paused != 0) {
+        DrawPadDisconnectedMessage(level->messageParam, level->disconnectedPad);
+        DrawPauseBox(level->pauseMenuStep >= PAUSE_MENU_CONFIRM_QUIT, level->disconnectedPad);
     }
 
     RestoreRenderState();

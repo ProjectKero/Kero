@@ -959,7 +959,7 @@ u8 g_nameBannerQuadCounts[6][5] = {
     { 0x0a, 0x0f, 0x0f, 0x13, 0x08 },
 };
 
-/* Six screen rects (position + UV corners), directly before g_levelBoxUvRects. */
+/* Six screen rects (position + UV corners), directly before g_pauseBoxUvRects. */
 FloatUvRect g_bonusCounterRects[6] = {
     { 267.0f, 76.0f, 399.0f, 130.0f, 0x0000, 0x0000, 0x2100, 0x3600 },
     { 389.0f, 78.0f, 437.0f, 132.0f, 0x0000, 0x0000, 0x1000, 0x1492 },
@@ -969,7 +969,7 @@ FloatUvRect g_bonusCounterRects[6] = {
     { 388.0f, 133.0f, 436.0f, 187.0f, 0x0000, 0x0000, 0x1000, 0x1492 },
 };
 
-FloatUvRect g_levelBoxUvRects[2] = {
+FloatUvRect g_pauseBoxUvRects[2] = {
     { 191.0f, 219.0f, 447.0f, 259.0f, {  0x0000, 0x1800, 0x4000, 0x2C00 } },
     { 191.0f, 159.0f, 447.0f, 199.0f, {  0x0000, 0x2C00, 0x4000, 0x4000 } },
 };
@@ -1827,11 +1827,11 @@ void DrawTurnIntro(LevelData *ctx, PlayerState *rec) {
  * world hub -1), but it is never read.
  * Lazily kicks a resource load (`GetResourceSlot(8)` -> `LoadTextureCacheEntry`) the
  * first time `IsResourceSlotLoaded(8)` reports not-yet-loaded, then always sets
- * up a fixed TEV/texture render state and draws the `index`'th
- * `g_levelBoxUvRects` rect via `DrawFloatUvRectQuad`, bound through
+ * up a fixed TEV/texture render state and draws `box`'s
+ * `g_pauseBoxUvRects` rect via `DrawFloatUvRectQuad`, bound through
  * `GetResourceSlotBinding(8)`.
  */
-void DrawIndexedLevelBox(u32 index, s32 unused) {
+void DrawPauseBox(PauseBox box, s32 unused) {
     if (IsResourceSlotLoaded(8) == 0) {
         LoadTextureCacheEntry(GetResourceSlot(8), 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
     }
@@ -1840,24 +1840,25 @@ void DrawIndexedLevelBox(u32 index, s32 unused) {
     SetPosTexVtxFormat();
     FlushChannelState();
 
-    DrawFloatUvRectQuad(&g_levelBoxUvRects[index], 1.0f);
+    DrawFloatUvRectQuad(&g_pauseBoxUvRects[box], 1.0f);
 }
 
 /**
  * @note Address: 0x8000D988
  * @note Size: 0xE4
  *
- * Called once per frame from
- * `UpdateLevelState` as `DrawFormattedLevelMessage(ctx[
- * 0x861B], ctx[0x861A])`. A no-op unless `player >= 0`. Formats a
+ * Called every frame the level is paused, as
+ * `DrawPadDisconnectedMessage(level->messageParam, level->disconnectedPad)`.
+ * A no-op unless `player >= 0`. Says that the controller in port `player`
+ * is not detected and asks for START. Formats a
  * message string via `sprintf` using the current language's format
- * string (`g_levelMessageFormats[lang][0]`) and `g_playerNumberStrings[player]`, draws it,
+ * string (`g_padDisconnectedLines[lang][0]`) and `g_playerNumberStrings[player]`, draws it,
  * then draws the current language's fixed line-1/line-2 text
- * (`g_levelMessageFormats[lang][1]`/`[2]`) - the line-2 draw is skipped
+ * (`g_padDisconnectedLines[lang][1]`/`[2]`) - the line-2 draw is skipped
  * when that language's own line-2 string is empty (first byte 0). The
  * colour (`0xF2F264FF`, a packed RGBA value) is the same for all 3 lines.
  */
-void DrawFormattedLevelMessage(s32 unused, s32 player) {
+void DrawPadDisconnectedMessage(s32 unused, s32 player) {
     char buf[0x100];
     s32 lang;
     char *line;
@@ -1869,11 +1870,11 @@ void DrawFormattedLevelMessage(s32 unused, s32 player) {
     lang = GetLanguage();
     BindTextRenderState();
 
-    sprintf(buf, g_levelMessageFormats[lang][0], g_playerNumberStrings[player]);
+    sprintf(buf, g_padDisconnectedLines[lang][0], g_playerNumberStrings[player]);
     DrawText(1.0f, 320.0f, 140.0f, buf, 0xF2F264FF);
-    line = g_levelMessageFormats[lang][1];
+    line = g_padDisconnectedLines[lang][1];
     DrawText(1.0f, 320.0f, 160.0f, line, 0xF2F264FF);
-    line = g_levelMessageFormats[lang][2];
+    line = g_padDisconnectedLines[lang][2];
     if (line[0] != 0) {
         DrawText(1.0f, 320.0f, 180.0f, line, 0xF2F264FF);
     }

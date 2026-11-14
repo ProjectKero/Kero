@@ -635,11 +635,11 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         DrawActivePadTriggerPopupRecords();
 
         if (state->paused != 0) {
-            if (state->pauseMenuStep == 0) {
-                DrawIndexedLevelBox(0, -1);
+            if (state->pauseMenuStep == PAUSE_MENU_PAUSED) {
+                DrawPauseBox(PAUSE_BOX_PAUSED, -1);
             }
-            if (state->pauseMenuStep > 2) {
-                DrawIndexedLevelBox(1, -1);
+            if (state->pauseMenuStep > PAUSE_MENU_CHOOSE) {
+                DrawPauseBox(PAUSE_BOX_QUIT_GAME, -1);
             }
         }
 
@@ -2069,7 +2069,7 @@ void *GetWorldHubPlayer(void) {
  * @note Size: 0x2D8
  *
  * The world hub's pause menu, run instead of the phase handlers while
- * `state->paused` is set. Step 0 is the plain pause screen, which START
+ * `state->paused` is set. PAUSE_MENU_PAUSED is the plain pause screen, which START
  * closes. Otherwise it opens a CONTINUE/QUIT popup; QUIT asks Yes/No, and
  * Yes quits to the front end. Every other answer closes the menu.
  */
@@ -2077,12 +2077,12 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 language = GetLanguage();
     s32 result;
 
-    if (state->pauseMenuStep == 0) {
+    if (state->pauseMenuStep == PAUSE_MENU_PAUSED) {
         if (pad->trg & PAD_BUTTON_START) {
             state->paused = FALSE;
             StartChampionFade();
         }
-    } else if (state->pauseMenuStep == 1) {
+    } else if (state->pauseMenuStep == PAUSE_MENU_OPEN_CHOICES) {
         state->activePopupWidget = AllocPadTriggerPopupRecord();
         if (state->activePopupWidget != NULL) {
             AddPadTriggerPopupItem(state->activePopupWidget, 0, g_pauseMenuPrompts[language].line0, PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED);
@@ -2095,7 +2095,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
         state->activePopupWidget->flags |= 5;
         state->pauseMenuStep++;
-    } else if (state->pauseMenuStep == 2) {
+    } else if (state->pauseMenuStep == PAUSE_MENU_CHOOSE) {
         if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
             ReleasePadTriggerPopupRecord(state->activePopupWidget);
             state->activePopupWidget = NULL;
@@ -2116,11 +2116,11 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
                 StartChampionFade();
             }
         }
-    } else if (state->pauseMenuStep == 3) {
+    } else if (state->pauseMenuStep == PAUSE_MENU_CONFIRM_QUIT) {
         if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
             CloseHubPopup(state);
             if (result == 0) {
-                OnLevelMessageClosed(0);
+                OnPauseMenuClosed(0);
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_FRONT_END;
             } else {
@@ -2131,6 +2131,6 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
 
     if (!state->paused) {
-        OnLevelMessageClosed(0);
+        OnPauseMenuClosed(0);
     }
 }

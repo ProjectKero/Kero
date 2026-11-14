@@ -176,8 +176,8 @@ void LatchTimingPress(s32 unused, s32 ticks, LevelData *level) {
  *
  * Called once per frame from the shared draw-path tail of UpdateLevelState,
  * UpdateLevelStateStrokePlay and UpdateLevelStateAttractMode, right after
- * DrawStickWigglePrompt and before the pending-message-formatting block
- * (DrawFormattedLevelMessage/DrawIndexedLevelBox). Entirely gated on `g_timingCountdown.enabled` (reset to 0
+ * DrawStickWigglePrompt and before the pause block
+ * (DrawPadDisconnectedMessage/DrawPauseBox). Entirely gated on `g_timingCountdown.enabled` (reset to 0
  * by StopTimingCountdown, GetTimingPressError (game/TimingCountdown.c)) - draws nothing while
  * that flag is clear.
  *

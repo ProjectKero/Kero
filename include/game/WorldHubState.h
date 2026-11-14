@@ -155,8 +155,9 @@ typedef struct WorldHubState {
         u32 pad4;
     } iconSlots[5];   /* 0x1FC: 5 heap-allocated per-planet-icon handles (stride 8), all freed by Exit's own loop */
     s32 staticCountdown;   /* 0x224: nonzero gates one of Update's draw-phase branches (BindTexture/MTRandomSmall/DrawTiledScrollBackground block) */
-    u8 paused;        /* 0x228: the pause menu is up; UpdateWorldHubPauseMenu runs instead of the phase handlers */
-    u8 pauseMenuStep; /* 0x229: UpdateWorldHubPauseMenu's step: 0 plain pause, 1 open CONTINUE/QUIT, 2 poll it, 3 poll the quit Yes/No */
+    u8 paused;        /* 0x228: the pause menu is up; UpdateWorldHubPauseMenu runs instead of the phase handlers.
+                       * Nothing on the GameCube sets it. */
+    u8 pauseMenuStep; /* 0x229: UpdateWorldHubPauseMenu's PauseMenuStep */
     u8 pad22A[0x230 - 0x22A]; /* 0x22A: unconfirmed */
 } WorldHubState;
 

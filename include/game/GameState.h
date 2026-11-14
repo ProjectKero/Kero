@@ -173,7 +173,7 @@ typedef enum GameStateIndex {
                                        * g_levelTransitionParams fields, no "already-shuffled round-data" special case,
                                        * and a SpawnGlowRingNode registration. `update` is the closest match to Champion's
                                        * UpdateLevelState: it has the same "message pending" branch and factors the
-                                       * "does this frame's dispatch run" decision into IsLevelMessageHoldingDispatch
+                                       * "does this frame's dispatch run" decision into IsLevelPauseHoldingDispatch
                                        * (reset-combo mask 0x1600, five terminal states). It does not exit on input, and
                                        * dispatches through g_strokePlayPhaseHandlers (the generic per-throw state
                                        * machine shared with Attract Mode). `exit` has no finisher-list rank copy: only
@@ -416,10 +416,11 @@ typedef struct LevelData {
     f32 windPhase;              /* 0x860C: the fractional part of elapsedTime * windSpeed, animating the wind display */
     f32 overlaySlide;           /* 0x8610: 0 to 1 at 2 a second, the HUD overlay sliding in */
     f32 savedGoalDistance;      /* 0x8614: the camera distance the follow camera eases back to */
-    u8 messageShown;            /* 0x8618: a level message is up (START dismisses it unless messageKind is set) */
-    u8 messageKind;             /* 0x8619: 0 for a message START dismisses; picks DrawIndexedLevelBox's box */
-    s8 messageArg;              /* 0x861A: the name DrawFormattedLevelMessage formats in, -1 for none */
-    u8 messageParam;            /* 0x861B: passed to DrawFormattedLevelMessage, which ignores it */
+    u8 paused;                  /* 0x8618: the pause menu is up; UpdateLevelPauseMenu runs instead of the phase handlers.
+                                 * Nothing on the GameCube sets it. */
+    u8 pauseMenuStep;           /* 0x8619: PauseMenuStep; only PAUSE_MENU_PAUSED is handled */
+    s8 disconnectedPad;         /* 0x861A: the controller port DrawPadDisconnectedMessage names, -1 for none */
+    u8 messageParam;            /* 0x861B: passed to DrawPadDisconnectedMessage, which ignores it */
     u32 *searchTable;           /* 0x861C: StartTableSearch's table (its first word is its size in words) */
     u16 searchCount;            /* 0x8620: records in it */
     u16 searchHitCount;         /* 0x8622 */
