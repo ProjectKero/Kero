@@ -317,7 +317,7 @@ void InitWorldHubState(void) {
     s32 sizeOut;
     AlignedMtx44 firstMtx;
     AlignedMtx44 rotMtx;
-    u8 *asset;
+    TextureCatalog *catalog;
     CourseTemplateEntry *tmpl;
 
     ResetScene(scene);
@@ -436,18 +436,16 @@ void InitWorldHubState(void) {
     }
 
     g_activeCourse = NULL;
-    asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
-    KERO_BYTESWAP(TextureCatalog, asset);
-    if (asset != NULL) {
-        TextureCatalog *catalog = (TextureCatalog *) asset;
-
+    catalog = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
+    KERO_BYTESWAP(TextureCatalog, catalog);
+    if (catalog != NULL) {
         LoadTextureCacheImage(&state->texCache[0], TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 0x530);
         LoadTextureCacheImage(&state->texCache[2], TextureCatalogImage(catalog, 2), TextureCatalogImageSize(catalog, 2), 0x530);
         LoadTextureCacheImage(&state->texCache[3], TextureCatalogImage(catalog, 3), TextureCatalogImageSize(catalog, 3), 0x530);
         LoadTextureCacheImage(&state->texCache[4], TextureCatalogImage(catalog, 4), TextureCatalogImageSize(catalog, 4), 0x530);
         LoadTextureCacheImage(&state->texCache[5], TextureCatalogImage(catalog, 5), TextureCatalogImageSize(catalog, 5), 0x530);
     }
-    state->dvdAssetEntry = asset;
+    state->dvdAssetEntry = catalog;
     SetSyncDvdRead();
 
     scene->activeView->status = SCENE_VIEW_FOLLOW;

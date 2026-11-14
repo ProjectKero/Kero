@@ -107,7 +107,7 @@ static inline void GrowPlanet(PlanetSelectState *state, Actor *planet, s32 index
 void InitPlanetSelectState(void) {
     Scene *scene = g_scene;
     s32 sizeOut;
-    u8 *asset;
+    TextureCatalog *catalog;
 
     g_selectScreenState.planetSelect = Z_Malloc(sizeof(PlanetSelectState));
     memset(g_selectScreenState.planetSelect, 0, sizeof(PlanetSelectState));
@@ -120,17 +120,15 @@ void InitPlanetSelectState(void) {
     SetDvdReadMode(1);
     LoadStateScene(scene, g_stateAssetTable, FALSE, NULL);
 
-    asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
-    KERO_BYTESWAP(TextureCatalog, asset);
-    if (asset != NULL) {
-        TextureCatalog *catalog = (TextureCatalog *) asset;
-
+    catalog = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
+    KERO_BYTESWAP(TextureCatalog, catalog);
+    if (catalog != NULL) {
         LoadTextureCacheImage(&g_selectScreenState.planetSelect->texCacheEntry16C, TextureCatalogImage(catalog, 1),
                                TextureCatalogImageSize(catalog, 1), 0x530);
         LoadTextureCacheImage(&g_selectScreenState.planetSelect->texCacheEntry178, TextureCatalogImage(catalog, 2),
                                TextureCatalogImageSize(catalog, 2), 0x530);
     }
-    g_selectScreenState.planetSelect->dvdAssetEntry = asset;
+    g_selectScreenState.planetSelect->dvdAssetEntry = catalog;
 
     scene->activeView->status = SCENE_VIEW_IDLE;
     {
