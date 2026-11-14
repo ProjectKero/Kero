@@ -294,29 +294,39 @@ static s32 sParticleTaskCapacity;
 static f32 *sParticleAges;
 static Vec *sParticlePos;
 static Vec *sParticleLive;
-static u8 *sParticleBlended;
+static BOOL *sParticleBlended;
 static s32 sParticleCount;
 static s32 sParticleCapacity;
 
-/* The particles of `task` and their size, or NULL if its particles are not
- * blended. */
-static u8 *TaskParticles(void *task, s32 *stride) {
+/* The particles of `task` whose positions are blended: an emitter's
+ * (`*emitter`) or a quad task's (`*quad`). Returns FALSE for other pools. */
+static BOOL TaskParticles(void *task, TaskParticle **emitter, QuadParticle **quad) {
     ParticleHeader *header = task;
+    ParticleEmitter *emitterTask = task;
+    QuadParticleTask *quadTask = task;
 
+    *emitter = NULL;
+    *quad = NULL;
     if (header->stride == sizeof(TaskParticle) && header->tick != UpdateDelayedEmitter) {
-        *stride = sizeof(TaskParticle);
-        return (u8 *) ((ParticleEmitter *) task)->particles;
+        *emitter = emitterTask->particles;
+        return TRUE;
     }
     if (header->stride == sizeof(QuadParticle)) {
-        *stride = sizeof(QuadParticle);
-        return (u8 *) ((QuadParticleTask *) task)->particles;
+        *quad = quadTask->particles;
+        return TRUE;
     }
-    return NULL;
+    return FALSE;
 }
 
-/* A particle's age and position: the same words in both layouts. */
-static TaskParticle *ParticleAt(u8 *particles, s32 stride, s32 i) {
-    return (TaskParticle *) (particles + (size_t) stride * i);
+/* Particle `i`'s age and position, from whichever list it is in. */
+static void ParticleAt(TaskParticle *emitter, QuadParticle *quad, s32 i, f32 **age, Vec **pos) {
+    if (emitter != NULL) {
+        *age = &emitter[i].age;
+        *pos = &emitter[i].pos;
+    } else {
+        *age = &quad[i].age;
+        *pos = &quad[i].pos;
+    }
 }
 
 static void RecordParticles(void) {
@@ -331,19 +341,20 @@ static void RecordParticles(void) {
     }
     for (t = 0; t < manager->taskCount; t++) {
         void *task = manager->tasks[t];
+        ParticleHeader *header = task;
         ParticleTaskTick *record;
-        u8 *particles;
-        s32 stride;
+        TaskParticle *emitter;
+        QuadParticle *quad;
         s32 count;
         s32 i;
 
         if (task != NULL) {
             RecordTaskValues(task);
         }
-        if (task == NULL || (particles = TaskParticles(task, &stride)) == NULL) {
+        if (task == NULL || !TaskParticles(task, &emitter, &quad)) {
             continue;
         }
-        count = ((ParticleHeader *) task)->count;
+        count = header->count;
         if (sParticleTaskCount == sParticleTaskCapacity) {
             sParticleTaskCapacity = sParticleTaskCapacity != 0 ? sParticleTaskCapacity * 2 : 64;
             sParticleTasks = realloc(sParticleTasks, (size_t) sParticleTaskCapacity * sizeof(*sParticleTasks));
@@ -355,17 +366,19 @@ static void RecordParticles(void) {
             sParticleAges = realloc(sParticleAges, (size_t) sParticleCapacity * sizeof(*sParticleAges));
             sParticlePos = realloc(sParticlePos, (size_t) sParticleCapacity * sizeof(*sParticlePos));
             sParticleLive = realloc(sParticleLive, (size_t) sParticleCapacity * sizeof(*sParticleLive));
-            sParticleBlended = realloc(sParticleBlended, (size_t) sParticleCapacity);
+            sParticleBlended = realloc(sParticleBlended, (size_t) sParticleCapacity * sizeof(*sParticleBlended));
         }
         record = &sParticleTasks[sParticleTaskCount++];
         record->task = task;
         record->first = sParticleCount;
         record->count = count;
         for (i = 0; i < count; i++) {
-            TaskParticle *p = ParticleAt(particles, stride, i);
+            f32 *age;
+            Vec *pos;
 
-            sParticleAges[sParticleCount + i] = p->age;
-            sParticlePos[sParticleCount + i] = p->pos;
+            ParticleAt(emitter, quad, i, &age, &pos);
+            sParticleAges[sParticleCount + i] = *age;
+            sParticlePos[sParticleCount + i] = *pos;
             sParticleBlended[sParticleCount + i] = FALSE;
         }
         sParticleCount += count;
@@ -382,7 +395,9 @@ static BOOL SameParticleTask(const ParticleTaskTick *record) {
     }
     for (t = 0; t < manager->taskCount; t++) {
         if (manager->tasks[t] == record->task) {
-            return ((ParticleHeader *) record->task)->count == record->count;
+            ParticleHeader *header = record->task;
+
+            return header->count == record->count;
         }
     }
     return FALSE;
@@ -393,26 +408,29 @@ static void BlendParticles(f32 t) {
 
     for (r = 0; r < sParticleTaskCount; r++) {
         ParticleTaskTick *record = &sParticleTasks[r];
-        u8 *particles;
-        s32 stride;
+        TaskParticle *emitter;
+        QuadParticle *quad;
         s32 i;
 
-        if (!SameParticleTask(record) || (particles = TaskParticles(record->task, &stride)) == NULL) {
+        if (!SameParticleTask(record) || !TaskParticles(record->task, &emitter, &quad)) {
             record->task = NULL;
             continue;
         }
         for (i = 0; i < record->count; i++) {
-            TaskParticle *p = ParticleAt(particles, stride, i);
             s32 k = record->first + i;
-            f32 age = sParticleAges[k];
+            f32 *age;
+            Vec *pos;
+
+            ParticleAt(emitter, quad, i, &age, &pos);
 
             /* Only a particle that lived through the tick, and moved a
              * believable distance, is blended. */
-            if (age < 0.0f || p->age <= age || SquareDistVec(&p->pos, &sParticlePos[k]) > JUMP_DISTANCE * JUMP_DISTANCE) {
+            if (sParticleAges[k] < 0.0f || *age <= sParticleAges[k] ||
+                SquareDistVec(pos, &sParticlePos[k]) > JUMP_DISTANCE * JUMP_DISTANCE) {
                 continue;
             }
-            sParticleLive[k] = p->pos;
-            LerpVec(&p->pos, &sParticlePos[k], &sParticleLive[k], t);
+            sParticleLive[k] = *pos;
+            LerpVec(pos, &sParticlePos[k], &sParticleLive[k], t);
             sParticleBlended[k] = TRUE;
         }
     }
@@ -423,18 +441,22 @@ static void RestoreParticles(void) {
 
     for (r = 0; r < sParticleTaskCount; r++) {
         ParticleTaskTick *record = &sParticleTasks[r];
-        u8 *particles;
-        s32 stride;
+        TaskParticle *emitter;
+        QuadParticle *quad;
         s32 i;
 
-        if (record->task == NULL || (particles = TaskParticles(record->task, &stride)) == NULL) {
+        if (record->task == NULL || !TaskParticles(record->task, &emitter, &quad)) {
             continue;
         }
         for (i = 0; i < record->count; i++) {
             s32 k = record->first + i;
 
             if (sParticleBlended[k]) {
-                ParticleAt(particles, stride, i)->pos = sParticleLive[k];
+                f32 *age;
+                Vec *pos;
+
+                ParticleAt(emitter, quad, i, &age, &pos);
+                *pos = sParticleLive[k];
                 sParticleBlended[k] = FALSE;
             }
         }
