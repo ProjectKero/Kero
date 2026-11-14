@@ -39,7 +39,11 @@
 #define JUMP_DISTANCE 5.0f
 #define CAMERA_TURN_COS 0.5f
 /* How far ahead a turning camera's pivot may be. */
-#define CAMERA_PIVOT_RANGE 100.0f
+#define CAMERA_PIVOT_RANGE 50.0f
+/* The least turn (as its sine) and the most the two lines of sight may miss
+ * each other by for a camera to orbit a point. */
+#define CAMERA_PIVOT_MIN_SIN 0.01f
+#define CAMERA_PIVOT_MISS 0.5f
 
 /* One actor slot as the last tick left it. */
 typedef struct ActorTick {
@@ -75,6 +79,7 @@ static ActorBlend *sBlends;
 static SceneCamera sCameraTicks[SCENE_SLOT_COUNT];
 static SceneCamera sCameraLive[SCENE_SLOT_COUNT];
 static BOOL sCameraBlended[SCENE_SLOT_COUNT];
+static SceneCamera sCameraWritten[SCENE_SLOT_COUNT];
 static Scene *sTickScene;
 static f32 sElapsedTick;
 static f32 sElapsedLive;
@@ -1033,7 +1038,8 @@ static BOOL CameraPivot(Vec *pivot, SceneCamera *from, SceneCamera *to) {
     f32 s;
     f32 u;
 
-    if (denom < 1e-6f) {
+    /* Lines of sight that are nearly parallel meet nowhere useful. */
+    if (denom < CAMERA_PIVOT_MIN_SIN * CAMERA_PIVOT_MIN_SIN) {
         return FALSE;
     }
     SubVec(&w, &from->eye, &to->eye);
@@ -1046,6 +1052,10 @@ static BOOL CameraPivot(Vec *pivot, SceneCamera *from, SceneCamera *to) {
     }
     ScaleAddVec(&a, &from->forward, s, &from->eye);
     ScaleAddVec(&b, &to->forward, u, &to->eye);
+    /* Lines that pass well wide of each other don't share a turning point. */
+    if (SquareDistVec(&a, &b) > CAMERA_PIVOT_MISS * CAMERA_PIVOT_MISS) {
+        return FALSE;
+    }
     LerpVec(pivot, &a, &b, 0.5f);
     return TRUE;
 }
@@ -1111,6 +1121,7 @@ void PortInterpBlend(void) {
 
         sCameraLive[i] = *camera;
         sCameraBlended[i] = BlendCamera(camera, &sCameraTicks[i], &sCameraLive[i], t);
+        sCameraWritten[i] = *camera;
     }
     /* Effects drawn from the scene's clock (texture scrolls, pulses) move
      * on between ticks too. */
@@ -1159,10 +1170,13 @@ void PortInterpRestore(void) {
         }
     }
     for (i = 0; i < SCENE_SLOT_COUNT; i++) {
-        if (sCameraBlended[i]) {
+        /* Drawing code that placed the camera itself (the world hub's
+         * turns) keeps it. */
+        if (sCameraBlended[i] &&
+            memcmp(&scene->views[i].camera, &sCameraWritten[i], sizeof(SceneCamera)) == 0) {
             scene->views[i].camera = sCameraLive[i];
-            sCameraBlended[i] = FALSE;
         }
+        sCameraBlended[i] = FALSE;
     }
     if (sElapsedBlended) {
         scene->elapsedTime = sElapsedLive;
