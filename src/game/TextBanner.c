@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "doom/z_zone.h"
+#include "game/PortHooks.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
 #include "game/RenderPipeline.h"
@@ -35437,6 +35438,7 @@ void SetTextBannerAnchor(TextBanner *banner, f32 x, f32 y) {
  */
 void AdvanceTextBanner(TextBanner *banner, f32 dt) {
     if (banner != NULL) {
+        KERO_TWEEN(&banner->elapsed);
         banner->elapsed += dt;
     }
 }
