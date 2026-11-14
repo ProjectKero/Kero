@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <stddef.h>
 #include <float.h>
 #include <dolphin/mtx.h>
 #include <string.h>
@@ -70,6 +71,28 @@ typedef struct {
     u16 v2;
     u16 v3;
 } QuadIndexEntry;
+
+/* The ring shape: a centre vertex and four rings of eight. */
+#define RING_SHAPE_VERTICES 33
+#define RING_SHAPE_FANS 8   /* the centre to the first ring */
+#define RING_SHAPE_QUADS 24 /* each ring to the next one out */
+
+/* What follows the ring shape's vertices: the triangle and quad counts,
+ * then their index streams. */
+typedef struct RingShapeIndices {
+    u16 fanCount;
+    u16 quadCount;
+    FanIndexEntry fans[RING_SHAPE_FANS];
+    QuadIndexEntry quads[RING_SHAPE_QUADS];
+} RingShapeIndices;
+
+/* The index streams after `shape`'s vertices. */
+#define RingShapeIndicesOf(shape) ((RingShapeIndices *) &(shape)->firstPrimitive.vertices[RING_SHAPE_VERTICES])
+
+/* The whole ring shape record: header, one primitive, its vertices and
+ * index streams. */
+#define RING_SHAPE_SIZE \
+    (offsetof(ShapeRecord, firstPrimitive.vertices) + RING_SHAPE_VERTICES * sizeof(ShapeVertex) + sizeof(RingShapeIndices))
 
 static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData *web);
 
@@ -564,7 +587,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
  *
- * Allocates a fresh 0x45C-byte "shape" record (Z_Malloc, memset to
+ * Allocates a fresh RING_SHAPE_SIZE-byte "shape" record (Z_Malloc, memset to
  * 0xFF first), then:
  *  - fills a fixed AABB-ish box (extentMin/extentMax, independent of
  *    both arguments - always +-(4/sqrt(2)) on X/Z, +-2/sqrt(2) on Y),
@@ -612,18 +635,18 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     f32 diag;
     f32 angleStep = DEG_TO_RAD(45.0f);
 
-    raw = Z_Malloc(0x45C);
+    raw = Z_Malloc(RING_SHAPE_SIZE);
     entry = raw;
     extentMin = &entry->min;
     extentMax = &entry->max;
     primMin = &entry->firstPrimitive.min;
     primMax = &entry->firstPrimitive.max;
     zeroVec = &entry->firstPrimitive.vertices[0].pos;
-    memset(raw, 0xFF, 0x45C);
+    memset(raw, 0xFF, RING_SHAPE_SIZE);
 
-    /* After the 33 vertices: the triangle and quad counts, then their index streams. */
-    fan = (FanIndexEntry *) ((u16 *) &entry->firstPrimitive.vertices[33] + 2);
-    quad = (QuadIndexEntry *) (fan + 8);
+    fan = RingShapeIndicesOf(entry)->fans;
+    /* Artificial: the quads are reached past the fans, not through RingShapeIndices, kept for code generation. */
+    quad = (QuadIndexEntry *) (fan + RING_SHAPE_FANS);
 
     diag = 4.0f / FastSqrt(2.0f);
 
@@ -643,10 +666,10 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     entry->firstPrimitive.flags = SHAPE_PRIMITIVE_TRANSLUCENT | SHAPE_PRIMITIVE_INDEXED_UVS;
     entry->firstPrimitive.unused2C = 1;
     entry->firstPrimitive.textureId = texId;
-    entry->firstPrimitive.vertexCount = 0x21;
-    entry->firstPrimitive.triangleCount = 0x20;
+    entry->firstPrimitive.vertexCount = RING_SHAPE_VERTICES;
+    entry->firstPrimitive.triangleCount = RING_SHAPE_FANS + RING_SHAPE_QUADS;
     entry->firstPrimitive.unused1E = 0x7a;
-    entry->firstPrimitive.size = 0x43c;
+    entry->firstPrimitive.size = RING_SHAPE_SIZE - offsetof(ShapeRecord, firstPrimitive);
 
     *primMax = *extentMax;
     *primMin = *extentMin;
@@ -655,8 +678,8 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     entry->firstPrimitive.uvCount = 0;
     entry->firstPrimitive.uvSetCount = 1;
     entry->firstPrimitive.unused2E = 0;
-    ((u16 *) &entry->firstPrimitive.vertices[33])[0] = 8;
-    ((u16 *) &entry->firstPrimitive.vertices[33])[1] = 0x18;
+    RingShapeIndicesOf(entry)->fanCount = RING_SHAPE_FANS;
+    RingShapeIndicesOf(entry)->quadCount = RING_SHAPE_QUADS;
 
     SplatVec(zeroVec, 0.0f);
 
@@ -720,7 +743,7 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
         }
     }
 
-    DCFlushRange(raw, 0x45C);
+    DCFlushRange(raw, RING_SHAPE_SIZE);
     return AppendShapeTableEntry(g_scene->shapeTable, raw);
 }
 
