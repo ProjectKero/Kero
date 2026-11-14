@@ -38,6 +38,7 @@
 #include "game/SplatVec.h"
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
+#include "game/PortHooks.h"
 
 s32 g_ringShapeIndex = -1;
 s32 g_ringTargetShapeIndex = -1;
@@ -294,6 +295,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
     remaining = remaining / 6.0f;
     amplitude = web->amplitude * CosPoly(web->timer * FastSqrt(20.0f / web->mass));
     amplitude *= remaining;
+    KERO_TWEEN_WEB(web, GetActorShape(actor), amplitude);
     SetSpiderwebSpokeDepth(web, GetActorShape(actor), web->spoke, amplitude);
     if (holder != NULL) {
         holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
@@ -368,6 +370,7 @@ void TickTrampoline(Scene *scene, Actor *actor) {
             web->state = SPIDERWEB_REBOUND;
             StartActorEvent(actor, SPIDERWEB_EVENT_REBOUND);
         } else {
+            KERO_TWEEN_WEB(web, GetActorShape(actor), web->depth * CosPoly(web->timer / 0.8f));
             SetSpiderwebSpokeDepth(web, GetActorShape(actor), web->spoke,
                                    web->depth * CosPoly(web->timer / 0.8f));
             holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;

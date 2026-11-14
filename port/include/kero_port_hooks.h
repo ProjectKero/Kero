@@ -77,6 +77,12 @@ void PortInterpTweenFade(f32 *level, u8 *alpha);
 #define KERO_TWEEN_PATH(sweep) PortInterpTweenPath(sweep)
 struct MotionSweep;
 void PortInterpTweenPath(struct MotionSweep *sweep);
+/* The same for a spiderweb about to press its spoke to `depth`: the web's
+ * points blend from the depth they show now. */
+#define KERO_TWEEN_WEB(web, shape, depth) PortInterpTweenWeb(web, shape, depth)
+struct TrampolineExtraData;
+struct ShapeRecord;
+void PortInterpTweenWeb(struct TrampolineExtraData *web, struct ShapeRecord *shape, f32 depth);
 
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */

@@ -19,6 +19,7 @@
 #include "game/ParticleEmitter.h"
 #include "game/ParticlePools.h"
 #include "game/WavePool.h"
+#include "game/Trampoline.h"
 #include "game/NoisePool.h"
 #include "game/RibbonPool.h"
 #include "game/TrailPool.h"
@@ -858,6 +859,81 @@ static void RestorePaths(void) {
     level->landing = sPath.liveLanding;
 }
 
+/* Spiderwebs pressed or springing back: the tick presses a spoke of the
+ * web's shape to a depth and drags the rest of its points along, so the
+ * frames between press it to the blended depth. */
+#define MAX_WEBS 8
+
+typedef struct WebTick {
+    TrampolineExtraData *web;
+    ShapeRecord *shape;
+    s32 spoke;
+    f32 from;
+    f32 live;
+    f32 blended;
+    BOOL active;
+} WebTick;
+
+static WebTick sWebs[MAX_WEBS];
+static s32 sWebCount;
+
+static f32 *WebSpokeHeight(const WebTick *tick) { return &tick->shape->firstPrimitive.vertices[tick->spoke].pos.y; }
+
+void PortInterpTweenWeb(TrampolineExtraData *web, ShapeRecord *shape, f32 depth) {
+    WebTick *tick;
+    s32 i;
+
+    if (!PortTickFrame()) {
+        return;
+    }
+    for (i = 0; i < sWebCount; i++) {
+        if (sWebs[i].web == web) {
+            return;
+        }
+    }
+    if (sWebCount == MAX_WEBS) {
+        return;
+    }
+    tick = &sWebs[sWebCount++];
+    tick->web = web;
+    tick->shape = shape;
+    tick->spoke = web->spoke;
+    tick->from = *WebSpokeHeight(tick);
+    tick->live = depth;
+    tick->active = FALSE;
+}
+
+static void BlendWebs(f32 t) {
+    s32 i;
+
+    for (i = 0; i < sWebCount; i++) {
+        WebTick *tick = &sWebs[i];
+
+        /* Only a web still showing the depth its tick left. */
+        if (tick->web->spoke != tick->spoke || *WebSpokeHeight(tick) != tick->live) {
+            continue;
+        }
+        tick->blended = tick->from + (tick->live - tick->from) * t;
+        SetSpiderwebSpokeDepth(tick->web, tick->shape, tick->spoke, tick->blended);
+        tick->active = TRUE;
+    }
+}
+
+static void RestoreWebs(void) {
+    s32 i;
+
+    for (i = 0; i < sWebCount; i++) {
+        WebTick *tick = &sWebs[i];
+
+        if (tick->active) {
+            tick->active = FALSE;
+            if (*WebSpokeHeight(tick) == tick->blended) {
+                SetSpiderwebSpokeDepth(tick->web, tick->shape, tick->spoke, tick->live);
+            }
+        }
+    }
+}
+
 /* Text boxes: their open and close animation. */
 #define MAX_WIDGETS 8
 
@@ -921,6 +997,7 @@ void PortInterpRecordTick(void) {
 
     PortInterpRestore();
     sTweenCount = 0;
+    sWebCount = 0;
     sPath.recorded = FALSE;
     if (scene == NULL || !UsePool(scene->actorPool)) {
         sHaveTick = FALSE;
@@ -1129,6 +1206,7 @@ void PortInterpBlend(void) {
     BlendValues(t);
     BlendTweens(t);
     BlendPaths(t);
+    BlendWebs(t);
     BlendWidgets(t);
     sElapsedLive = scene->elapsedTime;
     sElapsedBlended = sElapsedLive >= sElapsedTick && sElapsedLive - sElapsedTick < 1.0f;
@@ -1186,5 +1264,6 @@ void PortInterpRestore(void) {
     RestoreValues();
     RestoreTweens();
     RestorePaths();
+    RestoreWebs();
     RestoreWidgets();
 }

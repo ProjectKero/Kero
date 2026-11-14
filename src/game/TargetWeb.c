@@ -22,6 +22,7 @@
 #include "game/SfxIds.h"
 #include "game/MathConstants.h"
 #include "game/PsVec.h"
+#include "game/PortHooks.h"
 
 /**
  * @note Address: 0x80053624
@@ -92,7 +93,7 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
         f32 sqrtRatio;
         f32 cosVal;
         f32 scaled;
-        void *tableEntry;
+        ShapeRecord *tableEntry;
         Actor *attached;
 
         remaining /= 2.0f;
@@ -102,6 +103,7 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
         scaled *= remaining;
         tableEntry = GetActorShape(actor);
 
+        KERO_TWEEN_WEB(sub, tableEntry, scaled);
         SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, scaled);
 
         attached = sub->holder;
