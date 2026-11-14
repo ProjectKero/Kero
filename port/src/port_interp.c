@@ -676,8 +676,13 @@ static TickMark *sMarks;
 static s32 sMarkCount;
 static s32 sMarkCapacity;
 
-/* Adds the mark for record `index` of `kind`, using the memory at `a`, `b`
- * and `c` (each may be NULL). */
+/* Adds the mark for record `index` of `kind`. `a`, `b` and `c` (each may be
+ * NULL) must cover every block of game memory the kind's blend and restore
+ * read or write for this record, including memory reached through another
+ * pointer: a kind that blends foo->bar->x passes both foo and foo->bar.
+ * Z_Free only drops marks whose refs fall in the block it frees, so memory
+ * left out here can be freed and then written by the blend or restore.
+ * A record that needs more than TICK_MARK_REFS blocks raises the count. */
 static void AddTickMark(TickMarkKindId kind, s32 index, const void *a, const void *b, const void *c) {
     TickMark *mark;
 
@@ -1141,7 +1146,10 @@ static void RestoreTextureSpin(s32 index) {
 
 static void ResetTextureSpins(void) { sTextureSpinCount = 0; }
 
-/* Each kind of tick mark: blend returns whether it blended the record. */
+/* Each kind of tick mark: blend returns whether it blended the record.
+ * Blend and restore may only touch game memory their record passed to
+ * AddTickMark (see there); anything reached that wasn't passed is not
+ * protected from being freed. */
 typedef struct TickMarkKind {
     BOOL (*blend)(s32 index, f32 t);
     void (*restore)(s32 index);
