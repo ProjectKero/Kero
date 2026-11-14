@@ -3,6 +3,7 @@
 #include "game/Scene.h"
 #include "game/DispatchActorHit.h"
 #include "game/Target.h"
+#include "game/PortHooks.h"
 #include "game/Actor.h"
 #include "game/TargetExtraData.h"
 #include "game/CourseMeshCollision.h"
@@ -99,11 +100,13 @@ void AddTargetBox(s32 table, s32 index, f32 halfX, f32 halfZ) {
  * @note Size: 0x44
  *
  * Empties the target zone sets: the ring sets (g_targetRings) and the box
- * sets (g_targetBoxes) defined in game/Target.c.
+ * sets (g_targetBoxes) defined in game/Target.c. On the GameCube the box
+ * clear runs 4 bytes past g_targetBoxes into g_targetRings, which was
+ * just cleared anyway.
  */
 void ResetTargetZoneSets(void) {
     memset(g_targetRings.sets, 0, sizeof(g_targetRings.sets));
-    memset(g_targetBoxes, 0, 0x28);
+    memset(g_targetBoxes, 0, KERO_PAST_END(0x28, sizeof(g_targetBoxes)));
 }
 
 Actor *g_currentActor;

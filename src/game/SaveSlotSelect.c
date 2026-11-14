@@ -871,7 +871,7 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
     case 0:
         state->foundFileLength = GetCardJobSize();
         if ((state->foundFileLength == state->fileLength)
-            && (crc32_with_table(state->crcTable, 0, (data = state->cardFile.saveData) + 4, 0x414) == *(u32 *) data)) {
+            && (data = state->cardFile.saveData, crc32_with_table(state->crcTable, 0, data + 4, 0x414) == *(u32 *) data)) {
             memcpy(&g_saveDataBuffer, data, sizeof(SaveDataBuffer));
             state->savedSlotCount = 0;
             for (j = 0; j < 4; j++) {
