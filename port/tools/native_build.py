@@ -48,6 +48,7 @@ def machine():
 # What to install on Linux for each need, by package manager.
 LINUX_PACKAGES = {
     "compiler": {"apt-get": "clang lld", "dnf": "clang lld", "pacman": "clang lld"},
+    "git": {"apt-get": "git", "dnf": "git", "pacman": "git"},
     "window": {"apt-get": "libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev "
                           "libwayland-dev libxkbcommon-dev",
                "dnf": "libX11-devel libXext-devel libXrandr-devel libXcursor-devel libXi-devel "
@@ -79,6 +80,32 @@ def check_platform():
             raise Missing(f"Kero builds for 64-bit Intel/AMD or ARM Linux; this machine is {platform.machine()}.")
     else:
         raise Missing(f"Kero builds on Windows, macOS and Linux, not {SYSTEM}.")
+
+
+# The Visual C++ runtime that kero.exe and Dawn's DLL need. Windows has
+# it once any program has installed it, but a fresh PC may not.
+VC_RUNTIME = ("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_atomic_wait.dll")
+VC_RUNTIME_INSTALL = ["winget", "install", "--id", "Microsoft.VCRedist.2015+.x64", "--exact",
+                      "--accept-package-agreements", "--accept-source-agreements"]
+
+
+def check_windows_runtime():
+    if not WINDOWS:
+        return
+    system32 = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
+    if all((system32 / dll).exists() for dll in VC_RUNTIME):
+        return
+    command = " ".join(VC_RUNTIME_INSTALL)
+    say("The Microsoft Visual C++ Redistributable, which the game needs to run, isn't installed.")
+    if sys.stdin.isatty() and input("Install it now? [Y/n] ").strip().lower() in ("", "y", "yes"):
+        try:
+            subprocess.run(VC_RUNTIME_INSTALL)
+        except OSError:
+            pass  # no winget: fall through to the instructions
+        if all((system32 / dll).exists() for dll in VC_RUNTIME):
+            say("Installed.")
+            return
+    raise Missing(f"Install it with:  {command}\nthen run this again.")
 
 
 def find_tool(*names):
@@ -165,7 +192,9 @@ def check_basics():
     if sys.version_info < (3, 9):
         raise Missing(f"Python 3.9 or newer is needed; this is {platform.python_version()}.")
     if shutil.which("git") is None:
-        raise Missing("git is needed to fetch the libraries Kero uses.")
+        hint = ("winget install --id Git.Git --exact" if WINDOWS else
+                "xcode-select --install" if MACOS else linux_install_hint("git"))
+        raise Missing(f"git is needed to fetch the libraries Kero uses.\nInstall it with:  {hint}")
     try:
         import ensurepip  # noqa: F401 (Debian and Ubuntu split it out of Python)
     except ImportError:
@@ -246,8 +275,8 @@ def check_starts():
         return
     if WINDOWS and result.returncode & 0xFFFFFFFF == 0xC0000135:
         raise Missing("kero.exe was built, but Windows can't find a DLL it needs.\n"
-                      "If it isn't one in port\\dist, install the Microsoft Visual C++ Redistributable:\n"
-                      "  winget install Microsoft.VCRedist.2015+.x64")
+                      "If it isn't one in port\\dist, reinstall the Microsoft Visual C++ Redistributable:\n"
+                      f"  {' '.join(VC_RUNTIME_INSTALL)} --force")
     raise Missing(f"kero.exe was built, but it stopped with code {result.returncode:#x} when run.\n"
                   + (result.stderr or result.stdout).strip())
 
@@ -274,6 +303,7 @@ def main():
     try:
         check_basics()
         check_platform()
+        check_windows_runtime()
         cc, cxx = compilers()
         check_compiler(cc)
         check_linux_libraries()
