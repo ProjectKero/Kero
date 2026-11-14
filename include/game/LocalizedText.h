@@ -44,7 +44,7 @@ extern char **g_characterNameTable[6];
 #define CHARACTERNAME(n) (g_characterNameTable[GetLanguage()][n])
 
 /* The three lines of the controller-removed message, per language. */
-extern char *g_levelMessageFormats[6][3];
+extern char *g_padDisconnectedLines[6][3];
 
 /* The scoreboard caption in each language. */
 extern char *g_helpPopupTitleTexts[6];

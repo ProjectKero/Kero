@@ -6,6 +6,7 @@
 #include "game/ShotMeter.h"
 #include "game/MotionSweep.h"
 #include "game/StickWiggle.h"
+#include "game/PauseMenu.h"
 
 struct PlayerState;
 
@@ -13,9 +14,9 @@ struct LevelData;
 
 void DrawPlayerColorRings(struct LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fade);
 
-void DrawFormattedLevelMessage(s32 unused, s32 player);
+void DrawPadDisconnectedMessage(s32 unused, s32 player);
 
-void DrawIndexedLevelBox(u32 index, s32 unused);
+void DrawPauseBox(PauseBox box, s32 unused);
 
 void DrawTurnIntro(struct LevelData *ctx, struct PlayerState *rec);
 
@@ -55,10 +56,10 @@ extern u8 g_nameBannerQuadCounts[6][5];
 #define NAMEBANNERUVRECTS(planet) (g_nameBannerUvRects[GetLanguage()][planet])
 #define NAMEBANNERQUADCOUNT(planet) (g_nameBannerQuadCounts[GetLanguage()][planet])
 
-/* Six screen rects (position + UV corners), directly before g_levelBoxUvRects. */
+/* Six screen rects (position + UV corners), directly before g_pauseBoxUvRects. */
 extern FloatUvRect g_bonusCounterRects[6];
 
-extern FloatUvRect g_levelBoxUvRects[2];
+extern FloatUvRect g_pauseBoxUvRects[2];
 
 extern FloatUvRect g_championBlinkRects[9];
 

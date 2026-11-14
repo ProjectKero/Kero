@@ -58,7 +58,7 @@ void InitMusicStream(void);
 s32 GetSoundMode(void);
 
 /* A no-op hook UpdateLevelState calls with 0. */
-void OnLevelMessageClosed(s32 message);
+void OnPauseMenuClosed(s32 unused);
 
 void InitSoundBankAndAmbientChannels(void);
 

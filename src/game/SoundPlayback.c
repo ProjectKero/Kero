@@ -40,10 +40,10 @@ s8 g_volumeLevels[4] = {0, 60, 100, 127};
  * @note Address: 0x800CD024
  * @note Size: 0x4
  *
- * Does nothing; takes (and ignores) the level message argument its caller
- * UpdateLevelState sets up.
+ * Called when the level or world hub pause menu closes. Does nothing;
+ * every caller passes 0.
  */
-void OnLevelMessageClosed(s32 message) {
+void OnPauseMenuClosed(s32 unused) {
 }
 
 /**

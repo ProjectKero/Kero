@@ -1105,7 +1105,7 @@ char *g_saveSlotEmptyLabels[6] = {
 
 char *g_playerNumberStrings[2] = { "1", "2" };
 
-char *g_levelMessageFormats[6][3] = {
+char *g_padDisconnectedLines[6][3] = {
     {
         "",
         "",

@@ -530,22 +530,22 @@ static inline void DrawPlayerMarkers(LevelData *level) {
  *
  * Champion mode's game-state update. For each elapsed frame it refreshes
  * the four pads (pad 0 reuses the frame's g_padStatus on the first
- * iteration), feeds the timing input while no level message is shown, and
+ * iteration), feeds the timing input while the level isn't paused, and
  * then either runs the current state's handler from
- * g_championStateHandlers (unless IsLevelMessageHoldingDispatch holds it),
+ * g_championStateHandlers (unless IsLevelPauseHoldingDispatch holds it),
  * applying any state change and, outside LEVEL_PHASE_COURSE_INTRO and
  * LEVEL_PHASE_LOADING_SCREEN, ticking the shot
  * meter, the aim pulse (aimPulse), the turn banner timer, the scene, the
  * Picwick menu, the effect trails, the wind phase and the trigger popups;
- * or, with a message shown, steps the popups and closes the message on
- * START. The fade overlay, text banner and rumble advance every frame.
+ * or, while paused, steps the popups and runs UpdateLevelPauseMenu. The fade overlay, text banner and rumble advance every frame.
  *
  * Afterwards it drives the rumble motor, points the scene's focus at the
  * active frog from LEVEL_PHASE_AIM to LEVEL_PHASE_NEXT_TURN, and draws the
  * frame: the course intro, the loading screen, or the scene with the other
  * players' markers, the aim trail and its landing decal (fading in red or
  * green by flags bits 0-1), the camera target billboard and the HUD; then
- * the fade overlay and any level message.
+ * the fade overlay and, while paused, the pause box and the
+ * controller-disconnected message.
  */
 void UpdateLevelState(s32 elapsedFrames) {
     s32 activeSlot;
@@ -560,7 +560,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         }
         level->pads[1] = GetPadState(1);
 
-        if (level->messageShown == 0) {
+        if (level->paused == 0) {
             AccumulateStickWiggle(0, 1, level);
             LatchTimingPress(0, 1, level);
         }
@@ -570,8 +570,8 @@ void UpdateLevelState(s32 elapsedFrames) {
 
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
 
-        if (level->messageShown == 0) {
-            if (!IsLevelMessageHoldingDispatch(level, level->pads[activeSlot], (1.0f / 30.0f))) {
+        if (level->paused == 0) {
+            if (!IsLevelPauseHoldingDispatch(level, level->pads[activeSlot], (1.0f / 30.0f))) {
                 s32 newState;
 
                 if (activeSlot == -1) {
@@ -620,7 +620,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
         } else {
             UpdateLevelPadTriggerPopups(level);
-            DismissLevelMessageOnStart(level, level->pads[activeSlot], (1.0f / 30.0f));
+            UpdateLevelPauseMenu(level, level->pads[activeSlot], (1.0f / 30.0f));
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
@@ -739,10 +739,10 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
 
-        if (level->messageShown != 0) {
-            DrawFormattedLevelMessage(level->messageParam, level->messageArg);
+        if (level->paused != 0) {
+            DrawPadDisconnectedMessage(level->messageParam, level->disconnectedPad);
 
-            DrawIndexedLevelBox(level->messageKind >= 3, level->messageArg);
+            DrawPauseBox(level->pauseMenuStep >= PAUSE_MENU_CONFIRM_QUIT, level->disconnectedPad);
 
             if (level->subState != LEVEL_PHASE_LOADING_SCREEN && level->subState != LEVEL_PHASE_COURSE_INTRO) {
                 DrawActivePadTriggerPopupRecords();
@@ -3833,7 +3833,7 @@ s32 GetCoursePlanetIndex(void) {
  *
  * Fades `g_screenFadeOverlay` from `g_messageDimColor` to `g_messageDimClearColor`
  * (Champion mode's fade colors, same pair stroke play's
- * own DismissLevelMessageOnStart uses), kind 2, over 0.2/0.1, then sets
+ * own UpdateLevelPauseMenu uses), kind 2, over 0.2/0.1, then sets
  * its easing type to 2. No caller is known.
  */
 void StartChampionFade(void) {
@@ -3845,16 +3845,15 @@ void StartChampionFade(void) {
  * @note Address: 0x800062DC
  * @note Size: 0x84
  *
- * Whether this frame's per-substate dispatch should wait on the level
- * message: returns 0 (run the dispatch) if the active player (`ctx[0xE]`)
+ * Whether this frame's per-substate dispatch should wait on the pause
+ * menu: returns 0 (run the dispatch) if the active player (`ctx[0xE]`)
  * has no pad slot, if that pad holds the reset combo START+X+B (which also
  * sets g_resetButtonPressed), or if the substate `ctx[0]` is one of the
  * phases LEVEL_PHASE_DIALOG, LEVEL_PHASE_PICWICK_MENU,
  * LEVEL_PHASE_COURSE_INTRO, LEVEL_PHASE_LOADING_SCREEN or LEVEL_PHASE_FLYOVER;
- * otherwise returns the message-pending
- * byte `ctx[0x8618]`.
+ * otherwise returns `paused`.
  */
-s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
+s32 IsLevelPauseHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
     s32 slot = level->playerStates[level->activePlayer].padSlotIndex;
 
     if (slot == -1) {
@@ -3868,27 +3867,26 @@ s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
     if (level->subState == LEVEL_PHASE_LOADING_SCREEN || level->subState == LEVEL_PHASE_FLYOVER || level->subState == LEVEL_PHASE_DIALOG || level->subState == LEVEL_PHASE_PICWICK_MENU || level->subState == LEVEL_PHASE_COURSE_INTRO) {
         return 0;
     }
-    return level->messageShown;
+    return level->paused;
 }
 
 /**
  * @note Address: 0x8000623C
  * @note Size: 0xA0
  *
- * If the level message hasn't been shown yet (`ctx[0x8619]` clear) and
- * START was just pressed, clears the message-pending flag `ctx[0x8618]` and
- * fades g_screenFadeOverlay out from the message dim (30% black)
+ * The level's pause menu. Only the plain PAUSED step is handled: START
+ * clears `paused` and fades g_screenFadeOverlay out from the pause dim (30% black)
  * to clear (g_messageDimColor -> g_messageDimClearColor, kind 2, easing type 2).
  * `dt` is unused.
  */
-void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad, f32 dt) {
+void UpdateLevelPauseMenu(LevelData *level, PadSlot *activePad, f32 dt) {
     GetLanguage();
 
-    switch (level->messageKind) {
-    case 0:
+    switch (level->pauseMenuStep) {
+    case PAUSE_MENU_PAUSED:
         if (activePad->trg & PAD_BUTTON_START) {
-            level->messageShown = 0;
-            OnLevelMessageClosed(0);
+            level->paused = 0;
+            OnPauseMenuClosed(0);
             SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor, 0.2f, 0.1f);
             SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
         }
