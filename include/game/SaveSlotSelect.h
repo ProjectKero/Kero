@@ -25,7 +25,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
 s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code);
+void ShowSaveScreenMessage(SaveSlotSelectState *state, SaveMessage message);
 s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt);

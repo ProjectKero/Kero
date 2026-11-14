@@ -1190,9 +1190,9 @@ void ExitSaveScreenState(void) {
  * both), updates the shared hint/message widget at `state->widget`
  * whenever `state->messageKind` (current message kind) differs from
  * `state->prevMessageKind` (the last-applied one) via ClearWidgetRecordText +
- * SetWidgetRecordText(widget, g_saveMessageTexts[GetLanguage()]
- * [messageKind-1]) - toggling the widget's own `+0x20` bit 2 to hide it
- * when messageKind is 0 - runs the message box per-frame tick
+ * SetWidgetRecordText(widget, SAVEMESSAGETEXT(messageKind)) - toggling
+ * the widget's own `+0x20` bit 2 to hide it for SAVE_MESSAGE_NONE - runs
+ * the message box per-frame tick
  * (UpdateTypewriterText(state->typewriter, dt)) and, if the movie
  * (`state->movie`) is set, UpdateMovieState(state->movie); ticks
  * `TickSceneFrame(scene, dt)`/UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords(dt, g_padStatus->
@@ -1246,8 +1246,8 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
 
         if (state->messageKind != state->prevMessageKind) {
             ClearWidgetRecordText(state->widget);
-            if (state->messageKind > 0) {
-                SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(state->messageKind - 1));
+            if (state->messageKind > SAVE_MESSAGE_NONE) {
+                SetWidgetRecordText(state->widget, SAVEMESSAGETEXT(state->messageKind));
                 state->widget->flags &= ~WIDGET_FLAG_HIDDEN;
             } else {
                 state->widget->flags |= WIDGET_FLAG_HIDDEN;
@@ -1486,7 +1486,7 @@ s32 SaveScreenPhaseResetCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 nextState;
 
     if (state->subStep == 0) {
-        state->flags &= ~SAVE_SELECT_FLAGS_MESSAGES_4_TO_6;
+        state->flags &= ~SAVE_SELECT_FLAGS_CLEARED_ON_RESTART;
         state->recordCount = 0;
         state->unused69 = 0;
         state->cardStatus = 0;
@@ -1494,7 +1494,7 @@ s32 SaveScreenPhaseResetCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         state->newSaveFile = 1;
         state->unused6E = 1;
         state->savedSlotCount = 0;
-        state->messageKind = 0;
+        state->messageKind = SAVE_MESSAGE_NONE;
         if (state->cardMounted != 0) {
             SubmitCardUnmountJob(0);
         }
@@ -1552,13 +1552,13 @@ s32 SaveScreenPhaseProbeCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         switch (newState) {
         case 1:
             result = SAVE_SCREEN_PHASE_MOUNT_CARD;
-            state->messageKind = 0;
+            state->messageKind = SAVE_MESSAGE_NONE;
             break;
         case 3:
-            state->messageKind = 1;
+            state->messageKind = SAVE_MESSAGE_NO_CARD;
             break;
         case 2:
-            state->messageKind = 5;
+            state->messageKind = SAVE_MESSAGE_WRONG_DEVICE;
             break;
         }
     }
@@ -1592,20 +1592,20 @@ s32 SaveScreenPhaseMountCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
     case -13:
     case -6:
-        state->messageKind = 2;
+        state->messageKind = SAVE_MESSAGE_CARD_CORRUPTED;
         return SAVE_SCREEN_PHASE_CONFIRM_FORMAT;
 
     case -3:
-        state->messageKind = 1;
+        state->messageKind = SAVE_MESSAGE_NO_CARD;
         return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     case -2:
-        state->messageKind = 5;
+        state->messageKind = SAVE_MESSAGE_WRONG_DEVICE;
         return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     case -5:
     case -128:
-        state->messageKind = 4;
+        state->messageKind = SAVE_MESSAGE_CARD_DAMAGED;
         return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     default:
@@ -1635,7 +1635,7 @@ s32 SaveScreenPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     result = GetCardWorkerResult();
     switch (result) {
     case -3:
-        state->messageKind = 1;
+        state->messageKind = SAVE_MESSAGE_NO_CARD;
     default:
         return SAVE_SCREEN_PHASE_RESET_CARD;
 
@@ -1649,10 +1649,10 @@ s32 SaveScreenPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             if (GetCardFreeBlockCount() >= 4) {
                 return SAVE_SCREEN_PHASE_CONFIRM_SAVE;
             }
-            state->messageKind = 7;
+            state->messageKind = SAVE_MESSAGE_NO_FREE_BLOCKS;
             return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
         }
-        state->messageKind = 6;
+        state->messageKind = SAVE_MESSAGE_NO_FREE_FILES;
         return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     case -1:
@@ -1707,11 +1707,11 @@ s32 SaveScreenPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt
 
             if (((SaveDataBuffer *) saveData)->crc == crc32_with_table(state->crcTable, 0, saveData + 4, 0x414)) {
                 if (GetCardFreeFileCount() < 1) {
-                    state->messageKind = 6;
+                    state->messageKind = SAVE_MESSAGE_NO_FREE_FILES;
                     return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
                 }
                 if (GetCardFreeBlockCount() < 2) {
-                    state->messageKind = 7;
+                    state->messageKind = SAVE_MESSAGE_NO_FREE_BLOCKS;
                     return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
                 }
                 if (g_saveDataBuffer.saveId != ((SaveDataBuffer *) saveData)->saveId ||
@@ -1720,7 +1720,7 @@ s32 SaveScreenPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt
                 }
                 return SAVE_SCREEN_PHASE_CONFIRM_SAVE;
             }
-            state->messageKind = 3;
+            state->messageKind = SAVE_MESSAGE_SAVE_FILE_CORRUPTED;
             return SAVE_SCREEN_PHASE_CONFIRM_DELETE_FILE;
         }
         return g_saveDataBuffer.isNewFile != 0 ? (s32)SAVE_SCREEN_PHASE_CONFIRM_SAVE
@@ -1734,16 +1734,16 @@ s32 SaveScreenPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt
         return SAVE_SCREEN_PHASE_CONFIRM_FORMAT;
 
     case -3:
-        state->messageKind = 1;
+        state->messageKind = SAVE_MESSAGE_NO_CARD;
         return SAVE_SCREEN_PHASE_RESET_CARD;
 
     case -2:
-        state->messageKind = 5;
+        state->messageKind = SAVE_MESSAGE_WRONG_DEVICE;
         return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     case -5:
     case -128:
-        state->messageKind = 4;
+        state->messageKind = SAVE_MESSAGE_CARD_DAMAGED;
         return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     default:
@@ -1756,7 +1756,7 @@ s32 SaveScreenPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt
 
 /* Shows message `message` and opens the memory-card confirm popup with
  * choice `selected` highlighted, moving to sub-step 1. */
-static inline void OpenSaveConfirm(SaveSlotSelectState *state, s32 message, s32 selected) {
+static inline void OpenSaveConfirm(SaveSlotSelectState *state, SaveMessage message, s32 selected) {
     ShowSaveScreenMessage(state, message);
     state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, selected);
     state->subStep = 1;
@@ -1787,7 +1787,7 @@ s32 SaveScreenPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
     result = -1;
 
     if (state->subStep == 0) {
-        OpenSaveConfirm(state, 0x11, 0);
+        OpenSaveConfirm(state, SAVE_MESSAGE_SAVE_PROMPT, 0);
     }
 
     switch (ProbeCardStatus(state, 0)) {
@@ -1796,7 +1796,7 @@ s32 SaveScreenPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         break;
 
     case 3:
-        state->messageKind = 1;
+        state->messageKind = SAVE_MESSAGE_NO_CARD;
         /* fallthrough */
     default:
         result = SAVE_SCREEN_PHASE_RESET_CARD;
@@ -1874,7 +1874,7 @@ s32 SaveScreenPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 d
 
     if (state->subStep == 0) {
         state->prevMessageKind = 0;
-        state->messageKind = 0x10;
+        state->messageKind = SAVE_MESSAGE_SAVING;
         PrepareSaveCardFile(state);
 
         g_resetHandled = TRUE;
@@ -1885,20 +1885,20 @@ s32 SaveScreenPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 d
     result = GetCardWorkerResult();
     switch (result) {
     case 0:
-        state->messageKind = 0;
+        state->messageKind = SAVE_MESSAGE_NONE;
         g_resetHandled = FALSE;
         state->saveResult = 1;
         return SAVE_SCREEN_PHASE_DIALOGUE;
 
     case -3:
         g_resetHandled = FALSE;
-        state->messageKind = 1;
+        state->messageKind = SAVE_MESSAGE_NO_CARD;
         return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     default:
         g_resetHandled = FALSE;
         state->saveResult = 2;
-        state->messageKind = 0xB;
+        state->messageKind = SAVE_MESSAGE_SAVE_FAILED;
         return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
 
     case -1:
@@ -1929,7 +1929,7 @@ s32 SaveScreenPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 d
     result = -1;
     switch (state->subStep) {
     case 0:
-        OpenSaveConfirm(state, 2, 1);
+        OpenSaveConfirm(state, SAVE_MESSAGE_CARD_CORRUPTED, 1);
         break;
     case 1: {
         s32 outResult;
@@ -1953,7 +1953,7 @@ s32 SaveScreenPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 d
     }
     case 2:
         SubmitCardFormatJob(0);
-        state->messageKind = 8;
+        state->messageKind = SAVE_MESSAGE_FORMATTING;
         state->subStep += 1;
         break;
     case 3:
@@ -1964,11 +1964,11 @@ s32 SaveScreenPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 d
         case 0:
         case -3:
             result = SAVE_SCREEN_PHASE_RESET_CARD;
-            state->messageKind = 0;
+            state->messageKind = SAVE_MESSAGE_NONE;
             break;
         default:
             result = SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
-            state->messageKind = 0xE;
+            state->messageKind = SAVE_MESSAGE_FORMAT_FAILED;
             break;
         }
         break;
@@ -2016,7 +2016,7 @@ s32 SaveScreenPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f
             return SAVE_SCREEN_PHASE_RESET_CARD;
         }
 
-        OpenSaveConfirm(state, 3, 1);
+        OpenSaveConfirm(state, SAVE_MESSAGE_SAVE_FILE_CORRUPTED, 1);
         break;
     }
 
@@ -2064,7 +2064,7 @@ s32 SaveScreenPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f
             break;
 
         case 0:
-            state->messageKind = 0;
+            state->messageKind = SAVE_MESSAGE_NONE;
             /* fallthrough */
         default:
             result = SAVE_SCREEN_PHASE_RESET_CARD;
@@ -2072,7 +2072,7 @@ s32 SaveScreenPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f
 
         case -5:
             result = SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
-            state->messageKind = 0xD;
+            state->messageKind = SAVE_MESSAGE_ERASE_FAILED;
             break;
         }
         break;
@@ -2098,7 +2098,7 @@ s32 SaveScreenPhaseShowCardError(SaveSlotSelectState *state, PadSlot *pad, f32 d
     s32 newState;
 
     if (pad->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) {
-        state->messageKind = 0;
+        state->messageKind = SAVE_MESSAGE_NONE;
         state->saveResult = 2;
         return SAVE_SCREEN_PHASE_DIALOGUE;
     }
@@ -2108,7 +2108,7 @@ s32 SaveScreenPhaseShowCardError(SaveSlotSelectState *state, PadSlot *pad, f32 d
         case 1:
         case 2:
         case 3:
-            state->messageKind = 1;
+            state->messageKind = SAVE_MESSAGE_NO_CARD;
             return SAVE_SCREEN_PHASE_RESET_CARD;
         }
     }
@@ -2172,7 +2172,7 @@ s32 SaveScreenPhaseConfirmOverwrite(SaveSlotSelectState *state, PadSlot *pad, f3
     result = -1;
 
     if (state->subStep == 0) {
-        OpenSaveConfirm(state, 0xF, 0);
+        OpenSaveConfirm(state, SAVE_MESSAGE_OVERWRITE_PROMPT, 0);
     }
 
     switch (ProbeCardStatus(state, 0)) {
@@ -2181,7 +2181,7 @@ s32 SaveScreenPhaseConfirmOverwrite(SaveSlotSelectState *state, PadSlot *pad, f3
         break;
 
     case 3:
-        state->messageKind = 1;
+        state->messageKind = SAVE_MESSAGE_NO_CARD;
         /* fallthrough */
     default:
         result = SAVE_SCREEN_PHASE_RESET_CARD;

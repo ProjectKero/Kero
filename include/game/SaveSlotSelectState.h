@@ -23,6 +23,31 @@ typedef struct SaveCardFile {
     u8 pad3C58[0x4000 - 0x3C58];
 } SaveCardFile;
 
+/* A save-screen or Memory Card message: SaveSlotSelectState.messageKind and
+ * SAVEMESSAGETEXT's argument. Each picks a line of g_saveMessageTexts. */
+typedef enum SaveMessage {
+    SAVE_MESSAGE_NONE = 0,             /* no message; the message box is hidden */
+    SAVE_MESSAGE_NO_CARD = 1,          /* no Memory Card in Slot A */
+    SAVE_MESSAGE_CARD_CORRUPTED = 2,   /* the card is corrupted; format it? */
+    SAVE_MESSAGE_SAVE_FILE_CORRUPTED = 3, /* the Ribbit King save file is corrupted; delete it? */
+    SAVE_MESSAGE_CARD_DAMAGED = 4,     /* the card is damaged and can't be used */
+    SAVE_MESSAGE_WRONG_DEVICE = 5,     /* the device in Slot A is not a Memory Card */
+    SAVE_MESSAGE_NO_FREE_FILES = 6,    /* not enough free space (too few free files) */
+    SAVE_MESSAGE_NO_FREE_BLOCKS = 7,   /* not enough free space (too few free blocks) */
+    SAVE_MESSAGE_FORMATTING = 8,       /* formatting the card */
+    SAVE_MESSAGE_CANNOT_SAVE_WARNING = 9, /* starting now means the game can't be saved */
+    SAVE_MESSAGE_CREATE_SAVE_PROMPT = 10, /* save Ribbit King game data on the card? */
+    SAVE_MESSAGE_SAVE_FAILED = 11,     /* save failed */
+    SAVE_MESSAGE_ERASE_PROMPT = 12,    /* erase the Ribbit King save data? */
+    SAVE_MESSAGE_ERASE_FAILED = 13,    /* erase failed */
+    SAVE_MESSAGE_FORMAT_FAILED = 14,   /* format failed; insert a different card */
+    SAVE_MESSAGE_OVERWRITE_PROMPT = 15, /* the card has other Ribbit King save data; overwrite it? */
+    SAVE_MESSAGE_SAVING = 16,          /* saving; don't touch the card or the POWER Button */
+    SAVE_MESSAGE_SAVE_PROMPT = 17,     /* save the Ribbit King game file onto the card? */
+    SAVE_MESSAGE_PLACEHOLDER = 18,     /* "xxx" in the English and Spanish tables; never shown */
+    SAVE_MESSAGE_ERASING = 19,         /* erasing; don't touch the card or the POWER Button */
+} SaveMessage;
+
 /* SaveSlotSelectState.flags */
 #define SAVE_SELECT_FLAG_YES_NO 1                    /* DrawSaveScreenOverlay draws the Yes/No choice */
 #define SAVE_SELECT_FLAG_OVERLAY_QUAD_9 2                    /* DrawSaveScreenOverlay draws one more quad */
@@ -30,13 +55,13 @@ typedef struct SaveCardFile {
 #define SAVE_SELECT_FLAG_MESSAGE_PHASE 8                   /* set when a message phase begins; cleared when the confirm popup opens */
 #define SAVE_SELECT_FLAG_CONFIRM_A 0x10               /* set when the memory-card confirm popup opens */
 #define SAVE_SELECT_FLAG_CONFIRM_B 0x20               /* set with CONFIRM_A; cleared when the next phase starts */
-#define SAVE_SELECT_FLAG_MESSAGE_4_SEEN 0x10000       /* message kind 4 was shown */
+#define SAVE_SELECT_FLAG_SEEN_CARD_DAMAGED 0x10000    /* SAVE_MESSAGE_CARD_DAMAGED was shown */
 #define SAVE_SELECT_FLAG_MESSAGE_UNUSED_20000 0x20000 /* never set */
-#define SAVE_SELECT_FLAG_MESSAGE_5_SEEN 0x40000       /* message kind 5 was shown */
-#define SAVE_SELECT_FLAG_MESSAGE_6_SEEN 0x80000       /* message kind 6 was shown */
-#define SAVE_SELECT_FLAG_MESSAGE_7_SEEN 0x100000      /* message kind 7 was shown */
+#define SAVE_SELECT_FLAG_SEEN_WRONG_DEVICE 0x40000    /* SAVE_MESSAGE_WRONG_DEVICE was shown */
+#define SAVE_SELECT_FLAG_SEEN_NO_FREE_FILES 0x80000   /* SAVE_MESSAGE_NO_FREE_FILES was shown */
+#define SAVE_SELECT_FLAG_SEEN_NO_FREE_BLOCKS 0x100000 /* SAVE_MESSAGE_NO_FREE_BLOCKS was shown */
 #define SAVE_SELECT_FLAGS_MESSAGES_SEEN 0x1F0000      /* any of the message bits */
-#define SAVE_SELECT_FLAGS_MESSAGES_4_TO_6 0xF0000     /* the bits the save screen clears when it restarts */
+#define SAVE_SELECT_FLAGS_CLEARED_ON_RESTART 0xF0000  /* the bits the save screen clears when it restarts */
 
 /* The 0x2E39E0-byte heap block behind g_saveSlotSelectState, allocated by
  * both InitSaveSlotSelectState (the "PLAY WHICH GAME?" slot picker, game
@@ -80,13 +105,13 @@ typedef struct SaveSlotSelectState {
                              * g_saveDataBuffer is (re)created from scratch */
     u8 recordCount;         /* +0x6B - number of scanned entries in `records` */
     u8 cardMounted;         /* +0x6C */
-    u8 prevMessageKind;     /* +0x6D - the messageKind last shown in `widget` */
+    u8 prevMessageKind;     /* +0x6D - the SaveMessage last shown in `widget` */
     u8 unused6E;            /* +0x6E - set when a slot record is created fresh; never read */
     u8 unused6F;            /* +0x6F - set when the memory card confirm popup opens; never read */
     u8 savedSlotCount;      /* +0x70 - save slots in use in the save file read */
     u8 saveResult;          /* +0x71 - card write outcome: 1 done, 2 failed */
-    s16 messageKind;        /* +0x72 - 0 hides `widget`; N shows message N-1 of
-                             * g_saveMessageTexts[language] */
+    s16 messageKind;        /* +0x72 - the SaveMessage to show in `widget`
+                             * (SAVE_MESSAGE_NONE hides it) */
     u32 fileLength;         /* +0x74 - save file size (0x4000), CARDStat.length */
     u32 foundFileLength;    /* +0x78 - length of the save file found on the card */
     s32 cardMemSize[2];     /* +0x7C - CARDProbeEx memSize, per channel */
