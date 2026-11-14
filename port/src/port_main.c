@@ -33,6 +33,8 @@ int aurora_main(int argc, char *argv[]) {
         .mem1Size = 0x1800000,
 #endif
         .mem2Size = 0x1000000,
+        /* Frames between ticks are paced by the display. */
+        .vsync = true,
     };
 
     /* A software renderer (lavapipe, SwiftShader) is too slow to play on,

@@ -169,9 +169,12 @@ static void WaitRetraceTime(void) {
                 continue;
             }
             DrawSubframe();
+            WaitAnimationFrame();
         }
         if (PortNowMs() < next) {
             WaitUntil(next, 0.0);
+        } else {
+            WaitAnimationFrame();
         }
         sTickDue = next;
         return;
