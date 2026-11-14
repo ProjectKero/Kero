@@ -209,6 +209,7 @@ void MainLoop(void) {
     g_prevGameStateIndex = -1;
     g_gameStates[g_gameStateIndex = GAME_STATE_FRONT_END].init();
     g_resetComboHoldCounter = 0;
+    PortStartFrameLoop();
 
     for (;;) {
         if (g_resetButtonPressed) {

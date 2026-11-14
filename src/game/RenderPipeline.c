@@ -21,6 +21,7 @@
 #include "game/SceneCamera.h"
 #include "doom/z_zone.h"
 #include "game/MathConstants.h"
+#include "game/PortHooks.h"
 #include <dolphin/gx/GXBump.h>
 #include <dolphin/gx/GXCull.h>
 #include <dolphin/gx/GXEnum.h>
@@ -533,6 +534,7 @@ s32 ResetRenderState(void) {
     RenderState *rs = &g_renderState;
     s32 i;
 
+    PortBeginFrameDraw();
     if ((s8) g_skipFrameCopy != 0) {
         GXSetDrawSync(0xFEEB);
         GXClearGPMetric();

@@ -1,0 +1,385 @@
+/* Frames between the game's ticks. The game steps its world 30 times a
+ * second; when the port shows more frames than that, each one in between is
+ * drawn with the cameras, actors and animations moved part of the way from
+ * where the last tick left them to where this one does. Nothing the game
+ * steps is changed: the blended values are written in only while a frame is
+ * drawn, and the tick's own values are put back once it is shown. */
+#include <math.h>
+#include <string.h>
+#include <stdlib.h>
+
+#include "game/Actor.h"
+#include "game/ActorPool.h"
+#include "game/ModelExtraData.h"
+#include "game/Scene.h"
+#include "kero_port.h"
+#include "port.h"
+
+/* Moves longer than these in one tick are cuts and teleports: drawn where
+ * they end, not blended. */
+#define JUMP_DISTANCE 5.0f
+#define CAMERA_TURN_COS 0.5f
+
+typedef struct Quat {
+    f32 x, y, z, w;
+} Quat;
+
+/* One actor slot as the last tick left it. */
+typedef struct ActorTick {
+    u8 type;
+    BOOL rotated;
+    Vec pos;
+    Mtx33 rot;
+    BOOL animated;
+    s32 animIndex;
+    u32 animTime;
+    Vec rootPos;
+} ActorTick;
+
+/* What a blended frame overwrote in one actor slot, and what it wrote. */
+typedef struct ActorBlend {
+    BOOL active;
+    Vec pos;
+    Mtx33 rot;
+    u32 animTime;
+    Vec rootPos;
+    Vec blendedPos;
+    u32 blendedAnimTime;
+} ActorBlend;
+
+static ActorPool *sPool;
+static s32 sCapacity;
+static ActorTick *sTicks;
+static ActorBlend *sBlends;
+static SceneCamera sCameraTicks[SCENE_SLOT_COUNT];
+static SceneCamera sCameraLive[SCENE_SLOT_COUNT];
+static BOOL sCameraBlended[SCENE_SLOT_COUNT];
+static Scene *sTickScene;
+static f32 sElapsedTick;
+static f32 sElapsedLive;
+static BOOL sElapsedBlended;
+static BOOL sHaveTick;
+static BOOL sBlended;
+static f32 sAlpha = 1.0f;
+
+static f32 DistanceSq(const Vec *a, const Vec *b) {
+    f32 dx = a->x - b->x;
+    f32 dy = a->y - b->y;
+    f32 dz = a->z - b->z;
+
+    return dx * dx + dy * dy + dz * dz;
+}
+
+static void BlendVec(Vec *out, const Vec *from, const Vec *to, f32 t) {
+    out->x = from->x + (to->x - from->x) * t;
+    out->y = from->y + (to->y - from->y) * t;
+    out->z = from->z + (to->z - from->z) * t;
+}
+
+/* The rotation whose matrix has rows `m` (row-vector convention). */
+static Quat QuatFromRows(Mtx33 m) {
+    Quat q;
+    f32 trace = m[0][0] + m[1][1] + m[2][2];
+
+    if (trace > 0.0f) {
+        f32 s = sqrtf(trace + 1.0f) * 2.0f;
+
+        q.w = 0.25f * s;
+        q.x = (m[1][2] - m[2][1]) / s;
+        q.y = (m[2][0] - m[0][2]) / s;
+        q.z = (m[0][1] - m[1][0]) / s;
+    } else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) {
+        f32 s = sqrtf(1.0f + m[0][0] - m[1][1] - m[2][2]) * 2.0f;
+
+        q.w = (m[1][2] - m[2][1]) / s;
+        q.x = 0.25f * s;
+        q.y = (m[1][0] + m[0][1]) / s;
+        q.z = (m[2][0] + m[0][2]) / s;
+    } else if (m[1][1] > m[2][2]) {
+        f32 s = sqrtf(1.0f + m[1][1] - m[0][0] - m[2][2]) * 2.0f;
+
+        q.w = (m[2][0] - m[0][2]) / s;
+        q.x = (m[1][0] + m[0][1]) / s;
+        q.y = 0.25f * s;
+        q.z = (m[2][1] + m[1][2]) / s;
+    } else {
+        f32 s = sqrtf(1.0f + m[2][2] - m[0][0] - m[1][1]) * 2.0f;
+
+        q.w = (m[0][1] - m[1][0]) / s;
+        q.x = (m[2][0] + m[0][2]) / s;
+        q.y = (m[2][1] + m[1][2]) / s;
+        q.z = 0.25f * s;
+    }
+    return q;
+}
+
+static void RowsFromQuat(Mtx33 m, Quat q) {
+    f32 xx = q.x * q.x, yy = q.y * q.y, zz = q.z * q.z;
+    f32 xy = q.x * q.y, xz = q.x * q.z, yz = q.y * q.z;
+    f32 wx = q.w * q.x, wy = q.w * q.y, wz = q.w * q.z;
+
+    m[0][0] = 1.0f - 2.0f * (yy + zz);
+    m[0][1] = 2.0f * (xy + wz);
+    m[0][2] = 2.0f * (xz - wy);
+    m[1][0] = 2.0f * (xy - wz);
+    m[1][1] = 1.0f - 2.0f * (xx + zz);
+    m[1][2] = 2.0f * (yz + wx);
+    m[2][0] = 2.0f * (xz + wy);
+    m[2][1] = 2.0f * (yz - wx);
+    m[2][2] = 1.0f - 2.0f * (xx + yy);
+}
+
+/* Whether the rows are a rotation: unit length and at right angles, as
+ * blending through a quaternion needs. */
+static BOOL IsRotation(Mtx33 m) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        f32 len = m[i][0] * m[i][0] + m[i][1] * m[i][1] + m[i][2] * m[i][2];
+
+        if (fabsf(len - 1.0f) > 0.01f) {
+            return FALSE;
+        }
+    }
+    return fabsf(m[0][0] * m[1][0] + m[0][1] * m[1][1] + m[0][2] * m[1][2]) < 0.01f &&
+           fabsf(m[0][0] * m[2][0] + m[0][1] * m[2][1] + m[0][2] * m[2][2]) < 0.01f &&
+           fabsf(m[1][0] * m[2][0] + m[1][1] * m[2][1] + m[1][2] * m[2][2]) < 0.01f;
+}
+
+/* Blends rotation rows from `from` to `to`, or returns FALSE if they are not
+ * both rotations. Turns of more than 90 degrees are left alone. */
+static BOOL BlendRows(Mtx33 out, Mtx33 from, Mtx33 to, f32 t) {
+    Quat a, b, q;
+    f32 dot;
+    f32 len;
+
+    if (!IsRotation(from) || !IsRotation(to)) {
+        return FALSE;
+    }
+    a = QuatFromRows(from);
+    b = QuatFromRows(to);
+    dot = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
+    if (dot < 0.0f) {
+        b.x = -b.x;
+        b.y = -b.y;
+        b.z = -b.z;
+        b.w = -b.w;
+        dot = -dot;
+    }
+    if (dot < 0.7071f) {
+        return FALSE;
+    }
+    q.x = a.x + (b.x - a.x) * t;
+    q.y = a.y + (b.y - a.y) * t;
+    q.z = a.z + (b.z - a.z) * t;
+    q.w = a.w + (b.w - a.w) * t;
+    len = sqrtf(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+    q.x /= len;
+    q.y /= len;
+    q.z /= len;
+    q.w /= len;
+    RowsFromQuat(out, q);
+    return TRUE;
+}
+
+static ModelExtraData *AnimatedModel(Actor *actor) {
+    if (actor->type != ACTOR_TYPE_MODEL || actor->extraData == NULL) {
+        return NULL;
+    }
+    return actor->extraData;
+}
+
+/* Sizes the per-slot records for the scene's actor pool. */
+static BOOL UsePool(ActorPool *pool) {
+    if (pool != sPool) {
+        sPool = pool;
+        sHaveTick = FALSE;
+        if (pool != NULL && pool->capacity > sCapacity) {
+            sCapacity = pool->capacity;
+            sTicks = realloc(sTicks, (size_t) sCapacity * sizeof(*sTicks));
+            sBlends = realloc(sBlends, (size_t) sCapacity * sizeof(*sBlends));
+            memset(sBlends, 0, (size_t) sCapacity * sizeof(*sBlends));
+        }
+    }
+    return pool != NULL;
+}
+
+void PortInterpRecordTick(void) {
+    Scene *scene = g_scene;
+    s32 i;
+
+    PortInterpRestore();
+    if (scene == NULL || !UsePool(scene->actorPool)) {
+        sHaveTick = FALSE;
+        return;
+    }
+    for (i = 0; i < sPool->highWater; i++) {
+        Actor *actor = &sPool->slots[i];
+        ActorTick *tick = &sTicks[i];
+        ModelExtraData *model = AnimatedModel(actor);
+
+        tick->type = actor->type;
+        tick->rotated = (actor->flags & ACTOR_FLAG_ROTATED) != 0;
+        tick->pos = actor->pos;
+        memcpy(tick->rot, actor->rotMtx, sizeof(Mtx33));
+        tick->animated = model != NULL;
+        if (model != NULL) {
+            tick->animIndex = model->animIndex;
+            tick->animTime = model->animTime;
+            tick->rootPos = model->rootPos;
+        }
+    }
+    for (i = 0; i < SCENE_SLOT_COUNT; i++) {
+        sCameraTicks[i] = scene->views[i].camera;
+    }
+    sElapsedTick = scene->elapsedTime;
+    sTickScene = scene;
+    sHaveTick = TRUE;
+}
+
+void PortInterpForget(void) {
+    PortInterpRestore();
+    sHaveTick = FALSE;
+}
+
+void PortInterpSetAlpha(f32 alpha) { sAlpha = alpha; }
+
+/* The animation time `t` of the way from the last tick's to this one's, or
+ * FALSE when the animation changed or ran backwards. A looping animation
+ * that wrapped is blended across the wrap. */
+static BOOL BlendAnimTime(u32 *out, const ActorTick *tick, const ModelExtraData *model, f32 t) {
+    u32 from = tick->animTime;
+    u32 to = model->animTime;
+
+    if (tick->animIndex != model->animIndex) {
+        return FALSE;
+    }
+    if (to >= from) {
+        *out = from + (u32) ((f32) (to - from) * t);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static void BlendActor(s32 i, f32 t) {
+    Actor *actor = &sPool->slots[i];
+    ActorTick *tick = &sTicks[i];
+    ActorBlend *blend = &sBlends[i];
+    ModelExtraData *model;
+
+    blend->active = FALSE;
+    if (actor->type == ACTOR_TYPE_NONE || actor->type != tick->type ||
+        DistanceSq(&actor->pos, &tick->pos) > JUMP_DISTANCE * JUMP_DISTANCE) {
+        return;
+    }
+    blend->active = TRUE;
+    blend->pos = actor->pos;
+    memcpy(blend->rot, actor->rotMtx, sizeof(Mtx33));
+    BlendVec(&actor->pos, &tick->pos, &blend->pos, t);
+    blend->blendedPos = actor->pos;
+    if (tick->rotated && (actor->flags & ACTOR_FLAG_ROTATED)) {
+        Mtx33 rot;
+
+        if (BlendRows(rot, tick->rot, blend->rot, t)) {
+            memcpy(actor->rotMtx, rot, sizeof(Mtx33));
+        }
+    }
+    model = AnimatedModel(actor);
+    blend->animTime = 0;
+    blend->blendedAnimTime = 0;
+    if (model != NULL && tick->animated) {
+        u32 time;
+
+        blend->animTime = model->animTime;
+        blend->rootPos = model->rootPos;
+        if (BlendAnimTime(&time, tick, model, t)) {
+            model->animTime = time;
+            BlendVec(&model->rootPos, &tick->rootPos, &blend->rootPos, t);
+        }
+        blend->blendedAnimTime = model->animTime;
+    }
+}
+
+static BOOL BlendCamera(SceneCamera *out, SceneCamera *from, SceneCamera *to, f32 t) {
+    if (DistanceSq(&from->eye, &to->eye) > JUMP_DISTANCE * JUMP_DISTANCE) {
+        return FALSE;
+    }
+    if (from->forward.x * to->forward.x + from->forward.y * to->forward.y + from->forward.z * to->forward.z <
+        CAMERA_TURN_COS) {
+        return FALSE;
+    }
+    BlendVec(&out->eye, &from->eye, &to->eye, t);
+    if (!BlendRows(out->basis, from->basis, to->basis, t)) {
+        memcpy(out->basis, to->basis, sizeof(Mtx33));
+    }
+    return TRUE;
+}
+
+void PortInterpBlend(void) {
+    Scene *scene = g_scene;
+    f32 t = sAlpha;
+    s32 i;
+
+    if (sBlended || !sHaveTick || t >= 1.0f || scene == NULL || scene != sTickScene ||
+        scene->actorPool != sPool) {
+        return;
+    }
+    sBlended = TRUE;
+    for (i = 0; i < sPool->highWater; i++) {
+        BlendActor(i, t);
+    }
+    for (i = 0; i < SCENE_SLOT_COUNT; i++) {
+        SceneCamera *camera = &scene->views[i].camera;
+
+        sCameraLive[i] = *camera;
+        sCameraBlended[i] = BlendCamera(camera, &sCameraTicks[i], &sCameraLive[i], t);
+    }
+    /* Effects drawn from the scene's clock (texture scrolls, pulses) move
+     * on between ticks too. */
+    sElapsedLive = scene->elapsedTime;
+    sElapsedBlended = sElapsedLive >= sElapsedTick && sElapsedLive - sElapsedTick < 1.0f;
+    if (sElapsedBlended) {
+        scene->elapsedTime = sElapsedTick + (sElapsedLive - sElapsedTick) * t;
+    }
+}
+
+void PortInterpRestore(void) {
+    Scene *scene = sTickScene;
+    s32 i;
+
+    if (!sBlended) {
+        return;
+    }
+    sBlended = FALSE;
+    for (i = 0; i < sPool->highWater; i++) {
+        Actor *actor = &sPool->slots[i];
+        ActorBlend *blend = &sBlends[i];
+        ModelExtraData *model;
+
+        if (!blend->active) {
+            continue;
+        }
+        blend->active = FALSE;
+        /* Drawing code that moved the actor itself keeps its move. */
+        if (actor->pos.x == blend->blendedPos.x && actor->pos.y == blend->blendedPos.y &&
+            actor->pos.z == blend->blendedPos.z) {
+            actor->pos = blend->pos;
+            memcpy(actor->rotMtx, blend->rot, sizeof(Mtx33));
+        }
+        model = AnimatedModel(actor);
+        if (model != NULL && model->animTime == blend->blendedAnimTime) {
+            model->animTime = blend->animTime;
+            model->rootPos = blend->rootPos;
+        }
+    }
+    for (i = 0; i < SCENE_SLOT_COUNT; i++) {
+        if (sCameraBlended[i]) {
+            scene->views[i].camera = sCameraLive[i];
+            sCameraBlended[i] = FALSE;
+        }
+    }
+    if (sElapsedBlended) {
+        scene->elapsedTime = sElapsedLive;
+        sElapsedBlended = FALSE;
+    }
+}

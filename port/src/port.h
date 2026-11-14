@@ -20,6 +20,17 @@ void PortUpdateKeySticks(void);
 /* port_vi.c: lets one frame go by. */
 void PortIdleTick(void);
 
+/* port_interp.c: frames between the game's ticks. RecordTick keeps where
+ * the cameras, actors and animations are as a tick starts; Blend moves them
+ * `alpha` (SetAlpha) of the way from there to where they are now, for one
+ * frame's drawing, and Restore puts them back. Forget drops the record, so
+ * the next frame is drawn as it stands. */
+void PortInterpRecordTick(void);
+void PortInterpForget(void);
+void PortInterpSetAlpha(f32 alpha);
+void PortInterpBlend(void);
+void PortInterpRestore(void);
+
 /* port_dvd.c: completes DVD reads queued as asynchronous. */
 void PortRunPendingCallbacks(void);
 

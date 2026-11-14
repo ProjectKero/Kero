@@ -35,6 +35,15 @@ void PortSetDecalDepthOffset(BOOL on);
  * view. */
 BOOL PortDecalInView(struct SceneView *view, struct CourseMeshDecal *decal);
 
+/* The game's frame loop starts. The port draws game states between ticks
+ * only from then on. */
+void PortStartFrameLoop(void);
+
+/* A game state starts drawing its frame. When the port shows more frames
+ * than the game's 30 ticks a second, it moves the cameras, actors and
+ * animations part of the way from the last tick to this one first. */
+void PortBeginFrameDraw(void);
+
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */
 #define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN_EXIT
