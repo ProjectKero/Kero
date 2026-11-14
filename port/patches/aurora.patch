@@ -541,7 +541,7 @@ index 03dda46..5af0f94 100644
    uint64_t o = 0;
    const auto append = [&](const ByteBuffer& d) noexcept -> bool {
 diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
-index e846a89..4e8b068 100644
+index e846a89..ba95b5f 100644
 --- a/lib/gx/command_processor.cpp
 +++ b/lib/gx/command_processor.cpp
 @@ -263,7 +263,7 @@ ProcessResult process(const u8* data, u32 size) noexcept {
@@ -563,7 +563,7 @@ index e846a89..4e8b068 100644
      }
      immediates.arrayStart[i - GX_VA_POS] = array.cachedRange.offset;
    }
-@@ -510,8 +511,71 @@ static constexpr u16 trunc_vtx_count(GXPrimitive prim, u16 vtxCount) noexcept {
+@@ -510,6 +511,66 @@ static constexpr u16 trunc_vtx_count(GXPrimitive prim, u16 vtxCount) noexcept {
    }
  }
  
@@ -627,15 +627,10 @@ index e846a89..4e8b068 100644
 +  (void)maxIdx;
 +}
 +
-+extern "C" uint32_t g_auroraDrawPrims;
-+uint32_t g_auroraDrawPrims;
  static void draw_prim(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, ByteReader& reader) noexcept {
    ZoneScoped;
-+  ++g_auroraDrawPrims;
    u32 vtxSize;
-   if (g_gxState.lastVtxFmt == fmt)
-     LIKELY { vtxSize = g_gxState.lastVtxSize; }
-@@ -522,6 +586,7 @@ static void draw_prim(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, ByteReader&
+@@ -522,6 +583,7 @@ static void draw_prim(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, ByteReader&
    if (totalVtxBytes > reader.remaining())
      UNLIKELY { handle_draw_overrun(totalVtxBytes, reader); }
    const auto vertexData = reader.take(totalVtxBytes);
@@ -643,7 +638,7 @@ index e846a89..4e8b068 100644
  
    vtxCount = trunc_vtx_count(prim, vtxCount);
    if (vtxCount == 0)
-@@ -604,6 +669,8 @@ void handle_aurora(ByteReader& reader) noexcept {
+@@ -604,6 +666,8 @@ void handle_aurora(ByteReader& reader) noexcept {
      const s32 width = reader.read<s32>();
      const s32 height = reader.read<s32>();
      set_render_scissor({left, top, width, height});
@@ -652,7 +647,7 @@ index e846a89..4e8b068 100644
    } else if (subCmd == GX_AURORA_LOAD_PROJECTION_FULL) {
      auto& proj = g_gxState.proj;
      for (int r = 0; r < 4; ++r) {
-@@ -631,6 +698,7 @@ void handle_aurora(ByteReader& reader) noexcept {
+@@ -631,6 +695,7 @@ void handle_aurora(ByteReader& reader) noexcept {
        }
        array.data = newData;
        array.size = arraySize;
@@ -660,7 +655,7 @@ index e846a89..4e8b068 100644
        array.le = le;
        array.cachedRange = {};
        g_gxState.dirty |= DirtyImmediates;
-@@ -795,6 +863,7 @@ void handle_aurora(ByteReader& reader) noexcept {
+@@ -795,6 +860,7 @@ void handle_aurora(ByteReader& reader) noexcept {
      }
      const u32 totalVtxBytes = vtxCount * vtxSize;
      const auto vertexData = reader.take(totalVtxBytes);
@@ -668,7 +663,7 @@ index e846a89..4e8b068 100644
      const gfx::Range vertRange = gfx::push_verts(vertexData.data(), vertexData.size(), 4);
      if (indexCount != 0) {
        push_gx_draw(prim, fmt, vtxCount, vertRange, idxRange, indexCount);
-@@ -815,7 +884,11 @@ void handle_aurora(ByteReader& reader) noexcept {
+@@ -815,7 +881,11 @@ void handle_aurora(ByteReader& reader) noexcept {
          .width = static_cast<int32_t>(reader.read<u32>()),
          .height = static_cast<int32_t>(reader.read<u32>()),
      };

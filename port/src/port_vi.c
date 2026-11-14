@@ -10,8 +10,6 @@
 
 #include "port.h"
 
-extern s16 g_gameStateIndex;
-extern u32 g_auroraDrawPrims; /* debug counter in the Aurora patch */
 static u32 sRetraceCount;
 static VIRetraceCallback sPreRetrace;
 static VIRetraceCallback sPostRetrace;
@@ -97,12 +95,6 @@ void PortIdleTick(void) {
         WaitRetraceTime();
     }
     sRetraceCount++;
-    if (sRetraceCount % 120 == 0) {
-        const AuroraStats *stats = aurora_get_stats();
-
-        PortLog("retrace %u (state %d): %u prims total, %u draws, %u pipelines queued, %u created", sRetraceCount, g_gameStateIndex, g_auroraDrawPrims, stats->drawCallCount,
-                stats->queuedPipelines, stats->createdPipelines);
-    }
     PortAiRetrace();
     if (sPostRetrace != NULL) {
         sPostRetrace(sRetraceCount);
