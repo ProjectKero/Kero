@@ -122,6 +122,15 @@ set_property(SOURCE ${KERO_PORT_SOURCES} APPEND PROPERTY COMPILE_DEFINITIONS ${_
 # nod reads the player's disc image. It comes with Aurora's DVD library,
 # which the port doesn't use (port_dvd.c reads through nod itself).
 target_link_libraries(kero PRIVATE aurora::dvd)
+if (WIN32)
+  # nod's Windows package hands clang its DLL's import library: link its
+  # static library first instead, so kero.exe needs no nod.dll.
+  include(FetchContent)
+  FetchContent_GetProperties(nod_prebuilt SOURCE_DIR _nod_dir)
+  if (EXISTS "${_nod_dir}/lib/nod_static.lib")
+    target_link_libraries(kero PRIVATE "${_nod_dir}/lib/nod_static.lib" ntdll userenv ws2_32 dbghelp bcrypt)
+  endif ()
+endif ()
 
 # Leave out code nothing calls, so SDK calls in dead code (ARQ, zlib's
 # dictionary support) need no stand-ins.
@@ -129,14 +138,11 @@ target_compile_options(kero PRIVATE -ffunction-sections -fdata-sections)
 if (WIN32)
   target_link_options(kero PRIVATE -fuse-ld=lld "SHELL:-Wl,/OPT:REF" "SHELL:-Wl,/STACK:8388608")
   # Windows looks for a program's DLLs next to it: copy over the ones the
-  # prebuilt Dawn and nod packages come with (Dawn's shader compiler too).
+  # prebuilt Dawn package comes with (Dawn's shader compiler too). Dawn's
+  # Windows package comes only as a DLL.
   include(FetchContent)
-  set(_dlls "")
-  foreach (_package dawn_prebuilt nod_prebuilt)
-    FetchContent_GetProperties(${_package} SOURCE_DIR _dir)
-    file(GLOB_RECURSE _found "${_dir}/*.dll")
-    list(APPEND _dlls ${_found})
-  endforeach ()
+  FetchContent_GetProperties(dawn_prebuilt SOURCE_DIR _dir)
+  file(GLOB_RECURSE _dlls "${_dir}/*.dll")
   if (_dlls)
     add_custom_command(TARGET kero POST_BUILD
       COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${_dlls} "$<TARGET_FILE_DIR:kero>")
