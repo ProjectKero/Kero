@@ -201,6 +201,16 @@ def configure(cc, cxx):
             "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
             f"-DCMAKE_MAKE_PROGRAM={setup_libs.venv_bin('ninja')}",
             f"-DCMAKE_C_COMPILER={cc}", f"-DCMAKE_CXX_COMPILER={cxx}"]
+    if WINDOWS:
+        # Windows programs also build their resources (icon, version) with
+        # a resource compiler: LLVM's own, next to its clang.
+        rc = Path(cc).parent / "llvm-rc.exe"
+        if not rc.exists():
+            rc = find_tool("llvm-rc")
+        if rc is None:
+            raise Missing("LLVM's resource compiler (llvm-rc.exe) is missing from the LLVM install.\n"
+                          "Reinstall LLVM with:  winget install LLVM.LLVM")
+        args.append(f"-DCMAKE_RC_COMPILER={rc}")
     say("Configuring (downloads Dawn and nod the first time)...")
     run_logged(args, "Configuring")
 
