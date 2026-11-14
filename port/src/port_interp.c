@@ -654,7 +654,6 @@ typedef struct TweenTick {
     f32 live;
     f32 blended;
     BOOL active;
-    BOOL dead; /* its memory was freed */
 } TweenTick;
 
 static TweenTick *sTweens;
@@ -681,7 +680,6 @@ static void RecordTween(f32 *value, u8 *alpha) {
     sTweens[sTweenCount].alpha = alpha;
     sTweens[sTweenCount].from = *value;
     sTweens[sTweenCount].active = FALSE;
-    sTweens[sTweenCount].dead = FALSE;
     sTweenCount++;
 }
 
@@ -695,9 +693,6 @@ static void BlendTweens(f32 t) {
     for (i = 0; i < sTweenCount; i++) {
         TweenTick *tween = &sTweens[i];
 
-        if (tween->dead) {
-            continue;
-        }
         tween->live = *tween->value;
         tween->blended = tween->from + (tween->live - tween->from) * t;
         *tween->value = tween->blended;
@@ -717,7 +712,7 @@ static void RestoreTweens(void) {
 
         if (tween->active) {
             tween->active = FALSE;
-            if (!tween->dead && *tween->value == tween->blended) {
+            if (*tween->value == tween->blended) {
                 *tween->value = tween->live;
                 if (tween->alpha != NULL) {
                     *tween->alpha = tween->liveAlpha;
@@ -885,7 +880,6 @@ typedef struct WebTick {
     f32 live;
     f32 blended;
     BOOL active;
-    BOOL dead; /* its memory was freed */
 } WebTick;
 
 static WebTick sWebs[MAX_WEBS];
@@ -894,7 +888,7 @@ static s32 sWebCount;
 /* Whether the web's shape still has the recorded points, with its spoke at
  * `height`. */
 static BOOL WebShows(const WebTick *tick, f32 height) {
-    return !tick->dead && tick->shape->firstPrimitive.vertices == tick->vertices && tick->web->spoke == tick->spoke &&
+    return tick->shape->firstPrimitive.vertices == tick->vertices && tick->web->spoke == tick->spoke &&
            tick->vertices[tick->spoke].pos.y == height;
 }
 
@@ -921,7 +915,6 @@ void PortInterpTweenWeb(TrampolineExtraData *web, ShapeRecord *shape, f32 depth)
     tick->from = tick->vertices[tick->spoke].pos.y;
     tick->live = depth;
     tick->active = FALSE;
-    tick->dead = FALSE;
 }
 
 static void BlendWebs(f32 t) {
@@ -971,7 +964,6 @@ typedef struct TextureSpinTick {
     s32 entryIndex;
     f32 from;
     BOOL active;
-    BOOL dead; /* its memory was freed */
     DrawItemRecord *entry;
     Mtx44 liveShown;
     Mtx44 blendedShown;
@@ -1015,7 +1007,6 @@ void PortInterpTweenTextureSpin(Actor *node, AnimationNodeState *state) {
     tick->state = state;
     tick->kind = state->kind;
     tick->active = FALSE;
-    tick->dead = FALSE;
     if (state->kind == ANIMATION_KIND_MATRIX_SPIN) {
         tick->texture = NULL;
         tick->entryIndex = 0;
@@ -1031,9 +1022,6 @@ void PortInterpTweenTextureSpin(Actor *node, AnimationNodeState *state) {
 static BOOL TextureSpinAlive(const TextureSpinTick *tick) {
     const AnimationNodeState *state = tick->state;
 
-    if (tick->dead) {
-        return FALSE;
-    }
     if (tick->node->type != ACTOR_TYPE_ANIMATION || tick->node->extraData != state || state->kind != tick->kind) {
         return FALSE;
     }
@@ -1135,48 +1123,65 @@ static void RestoreTextureSpins(void) {
     }
 }
 
-/* Whether `p` lies in the `size` bytes at `start`. */
-static BOOL InBlock(const void *p, const u8 *start, u32 size) {
-    const u8 *q = (const u8 *) p;
+/* Values the game marks during a tick (the KERO_TWEEN family) point into
+ * game memory that the rest of the tick, or the frames drawn before the
+ * next one, may free: a banner that finishes, a level torn down. Every kind
+ * of mark is listed in kTickMarks, and PortInterpZoneFree applies two rules
+ * to all of them, so a kind listed here can never write into freed memory:
+ *
+ * - A zone block freed while a frame is blended: everything blended is put
+ *   back first, while the block is still there.
+ * - A zone block freed during a tick: the marks made so far are dropped,
+ *   and the frames before the next tick don't blend them.
+ *
+ * A new kind of mark goes in this table, not in PortInterpBlend. */
+static void DropTweens(void) { sTweenCount = 0; }
+static void DropPaths(void) { sPath.recorded = FALSE; }
+static void DropWebs(void) { sWebCount = 0; }
+static void DropTextureSpins(void) { sTextureSpinCount = 0; }
 
-    return q >= start && q < start + size;
-}
+typedef struct TickMarkKind {
+    void (*blend)(f32 t);
+    void (*restore)(void);
+    void (*drop)(void);
+} TickMarkKind;
 
-void PortInterpZoneFreed(void *ptr, u32 size) {
-    const u8 *start = ptr;
+static const TickMarkKind kTickMarks[] = {
+    {BlendTweens, RestoreTweens, DropTweens},
+    {BlendPaths, RestorePaths, DropPaths},
+    {BlendWebs, RestoreWebs, DropWebs},
+    {BlendTextureSpins, RestoreTextureSpins, DropTextureSpins},
+};
+
+#define TICK_MARK_KINDS ((s32) (sizeof(kTickMarks) / sizeof(kTickMarks[0])))
+
+static void BlendTickMarks(f32 t) {
     s32 i;
 
-    /* Values the tick marked that live in the block are dropped: the
-     * frames before the next tick must not write into freed memory. */
-    for (i = 0; i < sTweenCount; i++) {
-        TweenTick *tween = &sTweens[i];
+    for (i = 0; i < TICK_MARK_KINDS; i++) {
+        kTickMarks[i].blend(t);
+    }
+}
 
-        if (InBlock(tween->value, start, size) || (tween->alpha != NULL && InBlock(tween->alpha, start, size))) {
-            tween->dead = TRUE;
-        }
-    }
-    for (i = 0; i < sWebCount; i++) {
-        WebTick *tick = &sWebs[i];
+static void RestoreTickMarks(void) {
+    s32 i;
 
-        if (InBlock(tick->web, start, size) || InBlock(tick->shape, start, size) ||
-            InBlock(tick->vertices, start, size)) {
-            tick->dead = TRUE;
-        }
+    for (i = 0; i < TICK_MARK_KINDS; i++) {
+        kTickMarks[i].restore();
     }
-    for (i = 0; i < sTextureSpinCount; i++) {
-        TextureSpinTick *tick = &sTextureSpins[i];
+}
 
-        if (InBlock(tick->state, start, size) ||
-            (tick->texture != NULL && InBlock(tick->texture, start, size))) {
-            tick->dead = TRUE;
-        }
+static void DropTickMarks(void) {
+    s32 i;
+
+    for (i = 0; i < TICK_MARK_KINDS; i++) {
+        kTickMarks[i].drop();
     }
-    if (sPath.recorded && g_levelData != NULL &&
-        (InBlock(g_levelData, start, size) ||
-         (g_levelData->sweep.path != NULL && (InBlock(g_levelData->sweep.path, start, size) ||
-                                              InBlock(GetIndexedElementData(g_levelData->sweep.path), start, size))))) {
-        sPath.recorded = FALSE;
-    }
+}
+
+void PortInterpZoneFree(void) {
+    PortInterpRestore();
+    DropTickMarks();
 }
 
 /* Text boxes: their open and close animation. */
@@ -1241,10 +1246,7 @@ void PortInterpRecordTick(void) {
     s32 i;
 
     PortInterpRestore();
-    sTweenCount = 0;
-    sWebCount = 0;
-    sTextureSpinCount = 0;
-    sPath.recorded = FALSE;
+    DropTickMarks();
     if (scene == NULL || !UsePool(scene->actorPool)) {
         sHaveTick = FALSE;
         return;
@@ -1283,8 +1285,7 @@ void PortInterpRecordTick(void) {
 void PortInterpForget(void) {
     PortInterpRestore();
     sHaveTick = FALSE;
-    sWebCount = 0;
-    sTextureSpinCount = 0;
+    DropTickMarks();
 }
 
 void PortInterpSetAlpha(f32 alpha) { sAlpha = alpha; }
@@ -1454,10 +1455,7 @@ void PortInterpBlend(void) {
      * on between ticks too. */
     BlendParticles(t);
     BlendValues(t);
-    BlendTweens(t);
-    BlendPaths(t);
-    BlendWebs(t);
-    BlendTextureSpins(t);
+    BlendTickMarks(t);
     BlendWidgets(t);
     sElapsedLive = scene->elapsedTime;
     sElapsedBlended = sElapsedLive >= sElapsedTick && sElapsedLive - sElapsedTick < 1.0f;
@@ -1518,9 +1516,6 @@ void PortInterpRestore(void) {
     }
     RestoreParticles();
     RestoreValues();
-    RestoreTweens();
-    RestorePaths();
-    RestoreWebs();
-    RestoreTextureSpins();
+    RestoreTickMarks();
     RestoreWidgets();
 }

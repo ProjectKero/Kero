@@ -89,10 +89,11 @@ void PortInterpTweenWeb(struct TrampolineExtraData *web, struct ShapeRecord *sha
 struct Actor;
 struct AnimationNodeState;
 void PortInterpTweenTextureSpin(struct Actor *node, struct AnimationNodeState *state);
-/* A zone block about to be freed: values marked in it this tick are
- * dropped, so the frames before the next tick never write into it. */
-#define KERO_ZONE_FREED(ptr, size) PortInterpZoneFreed(ptr, size)
-void PortInterpZoneFreed(void *ptr, u32 size);
+/* A zone block is about to be freed: blended values are put back while it
+ * is still there, and the values marked so far this tick are dropped (see
+ * kTickMarks in port_interp.c). */
+#define KERO_ZONE_FREE() PortInterpZoneFree()
+void PortInterpZoneFree(void);
 
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */
