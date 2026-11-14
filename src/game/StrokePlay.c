@@ -792,7 +792,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         if (level->flags & (LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED)) {
             if (level->fadeTime < 1.0f) {
-                level->fadeTime += 0.033333335f;
+                level->fadeTime += KERO_FRAME_STEP(0.033333335f);
                 if (level->fadeTime > 1.0f) {
                     level->fadeTime = 1.0f;
                 }
@@ -805,7 +805,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             }
         } else {
             if (level->fadeTime > 0.0f) {
-                level->fadeTime -= 0.033333335f;
+                level->fadeTime -= KERO_FRAME_STEP(0.033333335f);
                 if (level->fadeTime < 0.0f) {
                     level->fadeTime = 0.0f;
                 }
@@ -2530,6 +2530,7 @@ s32 UpdateStrokePlayFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 #include "game/FlyIntroCurve.h"
+#include "game/PortHooks.h"
 
 /* The speed of a throw at the sweep's angle with the player's power. */
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec) {

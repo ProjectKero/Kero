@@ -838,7 +838,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         if (level->flags & (LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED)) {
             if (level->fadeTime < kOne) {
-                level->fadeTime += (1.0f / 30.0f);
+                level->fadeTime += KERO_FRAME_STEP(1.0f / 30.0f);
                 if (level->fadeTime > kOne) {
                     level->fadeTime = kOne;
                 }
@@ -857,7 +857,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             }
         } else {
             if (level->fadeTime > 0.0f) {
-                level->fadeTime -= (1.0f / 30.0f);
+                level->fadeTime -= KERO_FRAME_STEP(1.0f / 30.0f);
                 if (level->fadeTime < 0.0f) {
                     level->fadeTime = 0.0f;
                 }

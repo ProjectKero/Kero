@@ -43,6 +43,7 @@
 #include "game/main.h"
 #include "game/SfxIds.h"
 #include "game/ActorShape.h"
+#include "game/PortHooks.h"
 
 
 BottleCapGallery *g_bottleCapState;
@@ -875,7 +876,7 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
     f32 frameTime = 0.016666668f;
     s32 frame;
 
-    gallery->spin += 0.116666675f;
+    gallery->spin += KERO_FRAME_STEP(0.116666675f);
     gallery->previousSelected = gallery->selected;
     for (frame = 0; frame < frames; frame++) {
         BottleCapSlot *slot;

@@ -44,6 +44,15 @@ void PortStartFrameLoop(void);
  * animations part of the way from the last tick to this one first. */
 void PortBeginFrameDraw(void);
 
+/* A step that drawing code takes each time it draws, such as a fade or a
+ * spin. KERO_FRAME_STEP splits a tick's worth of it between the frames
+ * drawn for the tick, so it moves as fast as it does at 30 frames a second;
+ * KERO_TICK_COUNT, for a whole count, takes it only in a tick's own frame. */
+#define KERO_FRAME_STEP(step) ((step) * PortFrameShare())
+#define KERO_TICK_COUNT(count) (PortTickFrame() ? (count) : 0)
+f32 PortFrameShare(void);
+BOOL PortTickFrame(void);
+
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */
 #define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN_EXIT

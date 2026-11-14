@@ -668,7 +668,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
                 if (level->flags & (LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED)) {
                     if (level->fadeTime < 1.0f) {
-                        level->fadeTime += (1.0f / 30.0f);
+                        level->fadeTime += KERO_FRAME_STEP(1.0f / 30.0f);
                         if (level->fadeTime > 1.0f) {
                             level->fadeTime = 1.0f;
                         }
@@ -686,7 +686,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         level->fadeColor[3] = 1.0f;
                     }
                 } else if (level->fadeTime > 0.0f) {
-                    level->fadeTime -= (1.0f / 30.0f);
+                    level->fadeTime -= KERO_FRAME_STEP(1.0f / 30.0f);
                     if (level->fadeTime < 0.0f) {
                         level->fadeTime = 0.0f;
                     }
@@ -2658,6 +2658,7 @@ s32 UpdateChampionFlyoverPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
 #include "game/FlyIntroCurve.h"
 #include "game/ModelAnim.h"
+#include "game/PortHooks.h"
 
 /**
  * @note Address: 0x800085E0

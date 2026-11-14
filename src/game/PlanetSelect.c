@@ -59,6 +59,7 @@
 #include "game/ResourceSlotTable.h"
 #include "game/SfxIds.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/PortHooks.h"
 #include <dolphin/gx/GXEnum.h>
 
 static const Color4f kGroupBColor = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -263,7 +264,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
     }
 
     ResetRenderState();
-    DrawPlanetSelectScene(state, scene, dt);
+    DrawPlanetSelectScene(state, scene, KERO_FRAME_STEP(dt));
     SetScreenRenderState();
 
     DrawPlanetSelectPrompt(state);

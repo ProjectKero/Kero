@@ -58,6 +58,10 @@ static double sLastDue;
 static double sDue;
 /* About how long drawing a frame between ticks takes. */
 static double sSubframeMs;
+/* How far between the last tick and this one the frame being drawn is, and
+ * where the last frame shown was on the same scale. */
+static f32 sFrameAlpha = 1.0f;
+static f32 sShownAlpha;
 
 static void InitFrameRate(void) {
     s32 fps = (s32) PortQueryNumber("fps", 120.0);
@@ -71,6 +75,14 @@ static void InitFrameRate(void) {
 }
 
 void PortStartFrameLoop(void) { sFrameLoop = TRUE; }
+
+BOOL PortTickFrame(void) { return !sInSubframe; }
+
+f32 PortFrameShare(void) {
+    f32 share = sFrameAlpha - sShownAlpha;
+
+    return share < 0.0f ? 0.0f : share > 1.0f ? 1.0f : share;
+}
 
 void PortBeginFrameDraw(void) {
     if (sInSubframe) {
@@ -112,6 +124,7 @@ static void PresentFrame(void);
  * one, and shows it. */
 static void DrawSubframe(f32 alpha) {
     sInSubframe = TRUE;
+    sFrameAlpha = alpha;
     PortInterpSetAlpha(alpha);
     g_gameStates[g_gameStateIndex].update(0);
     PortInterpRestore();
@@ -180,6 +193,7 @@ static u32 sFramesShown;
 
 static void PresentFrame(void) {
     sFramesShown++;
+    sShownAlpha = sFrameAlpha;
     if (sFrameOpen) {
         aurora_end_frame();
         sFrameOpen = FALSE;
@@ -239,7 +253,9 @@ void VIWaitForRetrace(void) {
         sBetweenTicks = FALSE;
         sTickDrawn = FALSE;
         PortInterpRecordTick();
-        PortInterpSetAlpha(1.0f / (f32) sFramesPerTick);
+        sShownAlpha -= 1.0f;
+        sFrameAlpha = 1.0f / (f32) sFramesPerTick;
+        PortInterpSetAlpha(sFrameAlpha);
     }
 }
 

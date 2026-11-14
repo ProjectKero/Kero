@@ -24,6 +24,7 @@
 #include <dolphin/gx/GXVert.h>
 #include "game/ActorShape.h"
 #include "game/MathConstants.h"
+#include "game/PortHooks.h"
 
 /* The texture cell of each flipbook frame. */
 u8 g_flipbookTexCoordIndex[8] = {12, 22, 23, 23};
@@ -111,7 +112,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             NormalizeVec3Into(&toEmitter, &p->pos);
             facing = DotVec(&toEmitter, &eyeDelta);
             if (facing <= 0.0f) {
-                emitter->flipbookFrame = (emitter->flipbookFrame + 1) & 3;
+                emitter->flipbookFrame = (emitter->flipbookFrame + KERO_TICK_COUNT(1)) & 3;
                 continue;
             }
             fade = facing * facing;

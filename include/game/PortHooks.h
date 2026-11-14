@@ -23,6 +23,8 @@
 #define PortPickAttractCourses(order) ((void) 0)
 #define PortStartFrameLoop() ((void) 0)
 #define PortBeginFrameDraw() ((void) 0)
+#define KERO_FRAME_STEP(step) (step)
+#define KERO_TICK_COUNT(count) (count)
 #endif
 
 #endif
