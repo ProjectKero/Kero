@@ -25,6 +25,7 @@
 #include "game/PadTriggerPopup.h"
 #include "game/MathConstants.h"
 #include "game/Scene.h"
+#include "game/PortHooks.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
 #include "game/AssetTables.h"
@@ -488,7 +489,7 @@ s32 UpdateJpTitleMoviePhase(void *arg, PadSlot *pad, f32 dt) {
         break;
     case 2:
         UpdateMovieState(ctx->movie, dt);
-        if ((s32) ctx->movie->state != MOVIE_PLAYING) {
+        if ((s32) ctx->movie->state != MOVIE_PLAYING || PortSkipIntroMovie(pad, ctx->phase == JP_TITLE_PHASE_MOVIE_NEW_GAME)) {
             CloseMovie(ctx->movie);
             DestroyMovie(ctx->movie);
             ctx->movie = NULL;

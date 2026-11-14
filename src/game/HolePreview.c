@@ -25,6 +25,7 @@
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/SoundPlayback.h"
+#include "game/PortHooks.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/OverlayFade.h"
 #include "game/SaveSlotState.h"
@@ -449,7 +450,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
             UpdateTextWindowScript(state->textWindow, state->movie);
         }
 
-        if (GetMovieState(state->movie) != MOVIE_PLAYING) {
+        if (GetMovieState(state->movie) != MOVIE_PLAYING || PortSkipIntroMovie(pad, state->pendingAction == 1)) {
             CloseMovie(state->movie);
             DestroyMovie(state->movie);
             if (state->textWindow != NULL) {

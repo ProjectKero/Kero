@@ -29,6 +29,7 @@
 #define KERO_TWEEN(value) ((void) 0)
 #define KERO_TWEEN_FADE(fade) ((void) 0)
 #define KERO_TWEEN_PATH(sweep) ((void) 0)
+#define PortSkipIntroMovie(pad, intro) FALSE
 #endif
 
 #endif
