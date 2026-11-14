@@ -870,30 +870,32 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
     switch (GetCardWorkerResult()) {
     case 0:
         state->foundFileLength = GetCardJobSize();
-        if ((state->foundFileLength == state->fileLength)
-            && (data = state->cardFile.saveData, crc32_with_table(state->crcTable, 0, data + 4, 0x414) == *(u32 *) data)) {
-            memcpy(&g_saveDataBuffer, data, sizeof(SaveDataBuffer));
-            state->savedSlotCount = 0;
-            for (j = 0; j < 4; j++) {
-                if (g_saveDataBuffer.slots[j].kdMagic == SAVE_SLOT_MAGIC_KD) {
-                    if (g_saveDataBuffer.usedSlotMask & (1 << j)) {
-                        state->savedSlotCount = (state->savedSlotCount + 1);
-                    } else {
-                        g_saveDataBuffer.slots[j].kdMagic = 0;
+        if (state->foundFileLength == state->fileLength) {
+            data = state->cardFile.saveData;
+            if (crc32_with_table(state->crcTable, 0, data + 4, 0x414) == *(u32 *) data) {
+                memcpy(&g_saveDataBuffer, data, sizeof(SaveDataBuffer));
+                state->savedSlotCount = 0;
+                for (j = 0; j < 4; j++) {
+                    if (g_saveDataBuffer.slots[j].kdMagic == SAVE_SLOT_MAGIC_KD) {
+                        if (g_saveDataBuffer.usedSlotMask & (1 << j)) {
+                            state->savedSlotCount = (state->savedSlotCount + 1);
+                        } else {
+                            g_saveDataBuffer.slots[j].kdMagic = 0;
+                        }
                     }
                 }
-            }
-            state->newSaveFile = 0;
-            if (GetCardFreeFileCount() >= 1) {
-                if (GetCardFreeBlockCount() >= 2) {
-                    state->messageKind = 0;
+                state->newSaveFile = 0;
+                if (GetCardFreeFileCount() >= 1) {
+                    if (GetCardFreeBlockCount() >= 2) {
+                        state->messageKind = 0;
+                        return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
+                    }
+                    state->messageKind = 7;
                     return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
                 }
-                state->messageKind = 7;
+                state->messageKind = 6;
                 return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
             }
-            state->messageKind = 6;
-            return SAVE_SLOT_SELECT_PHASE_PICK_SLOT;
         }
         state->messageKind = 3;
         return SAVE_SLOT_SELECT_PHASE_CONFIRM_DELETE_FILE;
