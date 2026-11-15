@@ -702,10 +702,10 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 UpdateShotMeter(&level->shot, 0.033333335f);
 
                 if (level->flags & LEVEL_FLAG_AIMING) {
-                    f32 t = level->aimPulse - 0.02f;
-                    level->aimPulse = t;
+                    f32 t = level->sweep.ribbonHue - 0.02f;
+                    level->sweep.ribbonHue = t;
                     if (t < 0.0f) {
-                        level->aimPulse += 1.0f;
+                        level->sweep.ribbonHue += 1.0f;
                     }
                 }
 
@@ -1077,7 +1077,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 break;
             }
 
-            level->aimCharge = 0.0f;
+            level->sweep.aimCharge = 0.0f;
             level->sweep.windScale = rec->preset.params[3];
             FitShotToTarget(level);
 
@@ -1162,7 +1162,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             CollectSweepHits(&level->sweep);
         }
         CopySceneSlotView(scene, LEVEL_VIEW_OVERHEAD, LEVEL_VIEW_AIM);
-        level->aimCharge = 0.0f;
+        level->sweep.aimCharge = 0.0f;
         level->phaseTime = 0.0f;
         level->phaseStep += 1;
         switch (g_strokePlayThrowKind) {
@@ -1986,13 +1986,13 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
         f32 rate;
         f32 power;
 
-        if (levelData->aimCharge < 1.0f) {
-            levelData->aimCharge = 2.0f * (0.25f * tilt * dt) + levelData->aimCharge;
-            if (levelData->aimCharge > 1.0f) {
-                levelData->aimCharge = 1.0f;
+        if (levelData->sweep.aimCharge < 1.0f) {
+            levelData->sweep.aimCharge = 2.0f * (0.25f * tilt * dt) + levelData->sweep.aimCharge;
+            if (levelData->sweep.aimCharge > 1.0f) {
+                levelData->sweep.aimCharge = 1.0f;
             }
         }
-        rate = levelData->aimCharge * dt;
+        rate = levelData->sweep.aimCharge * dt;
         maxPower = shot->maxSpeed;
         powerDelta = 2.0f * (0.5f * (rate * stick.z)) + (power = shot->speed);
         if (powerDelta >= maxPower) {
@@ -2014,7 +2014,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
             changed = TRUE;
         }
     } else {
-        levelData->aimCharge = 0.0f;
+        levelData->sweep.aimCharge = 0.0f;
     }
 
     if (buttons & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {

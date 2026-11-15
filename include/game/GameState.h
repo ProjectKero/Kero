@@ -361,10 +361,7 @@ typedef struct LevelData {
             Vec aimDir;         /* 0x324: sweep.anchor, the flat unit direction from aimFrom to aimPoint */
             u8 pad330[0x36C - 0x330];
             Vec aimPoint;       /* 0x36C: where the aim was last pointed */
-            u8 pad378[0x384 - 0x378];
-            f32 aimPulse;       /* 0x384: counted down by 0.02 a frame, wrapping back up by 1 */
-            f32 aimCharge;      /* 0x388: ramps to 1 while aiming */
-            u8 pad38C[0x440 - 0x38C];
+            u8 pad378[0x440 - 0x378];
             f32 fadeColor[4];   /* 0x440: the level-end fade (LerpVec4), over the sweep's last contacts */
             f32 fadeTime;       /* 0x450 */
         };
@@ -477,7 +474,7 @@ typedef struct LevelData {
 /* LevelData.flags: the turn is over: the next phase starts a new turn */
 #define LEVEL_FLAG_TURN_ENDED 0x10000000
 
-/* LevelData.flags: the player is aiming: the aim trail is drawn and aimPulse runs */
+/* LevelData.flags: the player is aiming: the aim trail is drawn and sweep.ribbonHue runs */
 #define LEVEL_FLAG_AIMING 0x40000000
 
 /* LevelData.flags: the shot HUD has slid in (shot.hudSlide) */
