@@ -40,8 +40,10 @@ typedef struct MotionSweep {
     s32 contactCount;          /* +0x94 */
     union {
         SweepContact contacts[10]; /* +0x98 */
-        /* Artificial: the level's aim-trail tint shares its memory with the
-         * last two contacts, from the middle of contacts[8] on. */
+        /* The level's aim-trail tint shares its memory with the last two
+         * contacts, from the middle of contacts[8] on: a shot touching more
+         * than eight things overwrites it, and tinting the trail overwrites
+         * those contacts. */
         struct {
             SweepContact contactsBeforeTint[8];
             s32 tintKey;
