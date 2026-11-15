@@ -669,6 +669,7 @@ typedef enum TickMarkKindId {
     TICK_MARK_SHAPE_BLEND,
     TICK_MARK_GRASS,
     TICK_MARK_ATTACH,
+    TICK_MARK_FRAME_FLAG,
     TICK_MARK_KIND_COUNT
 } TickMarkKindId;
 
@@ -1514,6 +1515,50 @@ static void RestoreAttach(s32 index) { (void) index; }
 
 static void ResetAttached(void) { sAttachedCount = 0; }
 
+/* A "drawn this frame" bit that the game clears each tick (the Bubble
+ * Ghost draws its bubble once, from whichever of its primitives comes
+ * first). Each frame before the next tick clears it again, or only the
+ * first frame of a tick would draw. */
+#define MAX_FRAME_FLAGS 16
+
+typedef struct FrameFlagTick {
+    u16 *flags;
+    u16 bit;
+} FrameFlagTick;
+
+static FrameFlagTick sFrameFlags[MAX_FRAME_FLAGS];
+static s32 sFrameFlagCount;
+
+void PortInterpFrameFlag(u16 *flags, u16 bit) {
+    s32 i;
+
+    if (!PortTickFrame()) {
+        return;
+    }
+    for (i = 0; i < sFrameFlagCount; i++) {
+        if (sFrameFlags[i].flags == flags && sFrameFlags[i].bit == bit) {
+            return;
+        }
+    }
+    if (sFrameFlagCount == MAX_FRAME_FLAGS) {
+        return;
+    }
+    sFrameFlags[sFrameFlagCount].flags = flags;
+    sFrameFlags[sFrameFlagCount].bit = bit;
+    AddTickMark(TICK_MARK_FRAME_FLAG, sFrameFlagCount, flags, NULL, NULL);
+    sFrameFlagCount++;
+}
+
+static BOOL BlendFrameFlag(s32 index, f32 t) {
+    (void) t;
+    *sFrameFlags[index].flags &= ~sFrameFlags[index].bit;
+    return FALSE;
+}
+
+static void RestoreFrameFlag(s32 index) { (void) index; }
+
+static void ResetFrameFlags(void) { sFrameFlagCount = 0; }
+
 /* Each kind of tick mark: blend returns whether it blended the record.
  * Blend and restore may only touch game memory their record passed to
  * AddTickMark (see there); anything reached that wasn't passed is not
@@ -1533,6 +1578,7 @@ static const TickMarkKind kTickMarks[TICK_MARK_KIND_COUNT] = {
     [TICK_MARK_SHAPE_BLEND] = {BlendShapeBlend, RestoreShapeBlend, ResetShapeBlends},
     [TICK_MARK_GRASS] = {BlendGrass, RestoreGrass, ResetGrass},
     [TICK_MARK_ATTACH] = {BlendAttach, RestoreAttach, ResetAttached},
+    [TICK_MARK_FRAME_FLAG] = {BlendFrameFlag, RestoreFrameFlag, ResetFrameFlags},
 };
 
 static void BlendTickMarks(f32 t) {

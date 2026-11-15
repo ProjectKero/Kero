@@ -113,6 +113,10 @@ void PortInterpTweenGrass(struct Actor *actor, struct GrassBurst *burst);
 /* `rider` just put at `host`'s attach point `point`. */
 #define KERO_TWEEN_ATTACH(rider, host, point) PortInterpTweenAttach(rider, host, point)
 void PortInterpTweenAttach(struct Actor *rider, struct Actor *host, u16 point);
+/* `bit` of `flags` means "drawn this frame" and the game just cleared it
+ * for this tick; it is cleared again before each frame until the next. */
+#define KERO_FRAME_FLAG(flags, bit) PortInterpFrameFlag(flags, bit)
+void PortInterpFrameFlag(u16 *flags, u16 bit);
 
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */

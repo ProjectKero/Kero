@@ -44,6 +44,7 @@
 #include "game/TimedEventLogSet.h"
 #include "game/MathConstants.h"
 #include "game/ModelAnim.h"
+#include "game/PortHooks.h"
 
 /* Whether the level's player can grab `actor`: allowed by the level flags, a
  * kind-6 carriable and within range on the ground plane. */
@@ -637,6 +638,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
     Vec delta;
 
     extra->flags &= ~BUBBLE_GHOST_FLAG_BUBBLE_DRAWN;
+    KERO_FRAME_FLAG(&extra->flags, BUBBLE_GHOST_FLAG_BUBBLE_DRAWN);
     SubVecXZ(&delta, &actor->pos, &g_scene->activeView->camera.eye);
     if (NormalizeVec3(&delta) > 1e-07f) {
         actor->rot[2] = delta;
