@@ -353,19 +353,7 @@ typedef struct LevelData {
     Vec windDir;                /* 0x2E8: a random flat direction (FinishChampionLevelLoad) */
     f32 windSpeed;              /* 0x2F4: 0 to 2.5, none in Champion mode; pushes the shot (sweep.extraAccel) and shows on the HUD */
     u8 pad2F8[0x300 - 0x2F8];
-    union {
-        MotionSweep sweep;      /* 0x300: the throw's arc */
-        struct {
-            u8 pad300[0x318 - 0x300];
-            Vec aimFrom;        /* 0x318: sweep.origin, the point the aim line starts from */
-            Vec aimDir;         /* 0x324: sweep.anchor, the flat unit direction from aimFrom to aimPoint */
-            u8 pad330[0x36C - 0x330];
-            Vec aimPoint;       /* 0x36C: where the aim was last pointed */
-            u8 pad378[0x440 - 0x378];
-            f32 fadeColor[4];   /* 0x440: the level-end fade (LerpVec4), over the sweep's last contacts */
-            f32 fadeTime;       /* 0x450 */
-        };
-    };
+    MotionSweep sweep;          /* 0x300: the throw's arc, aimed from sweep.origin along sweep.anchor */
     ShotMeter shot;             /* 0x460 */
     struct IndexedElementArray *aimTrail; /* 0x480: the aim trail's points */
     f32 aimDistance;            /* 0x484: from the aim to the target, which locks below a threshold */

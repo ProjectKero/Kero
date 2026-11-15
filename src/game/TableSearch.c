@@ -13,7 +13,7 @@
  * Starts a search of a table of `stride`-word records (the first word of the
  * table is its size in words; each record has a position at +4, +8, +0xC)
  * for the ones ahead of the level's actor: within `range` of it on the
- * ground plane and within `angle` of the direction it faces (from aimFrom
+ * ground plane and within `angle` of the direction it faces (from sweep.origin
  * toward aimTarget). Records the table, its record count and `stride` in
  * the level data and the record numbers found (1-based, at most 64, in
  * searchHits) and then pops the first one like NextTableSearchHit does,
@@ -30,14 +30,14 @@ s32 StartTableSearch(LevelData *level, u32 *table, s32 stride, f32 angle, f32 ra
     level->searchTable = table;
     level->searchCount = *table / stride;
     level->searchStride = stride;
-    ComputeNormalizedXZDelta(&facing, &level->aimFrom, &level->aimTarget);
+    ComputeNormalizedXZDelta(&facing, &level->sweep.origin, &level->aimTarget);
     found = 0;
     entry = (f32 *) table;
     for (i = 0; i < level->searchCount; i++) {
         offset.x = entry[1];
         offset.y = entry[2];
         offset.z = entry[3];
-        if (ComputeNormalizedXZDelta(&offset, &level->aimFrom, &offset) <= range && DotVec(&facing, &offset) >= cosine) {
+        if (ComputeNormalizedXZDelta(&offset, &level->sweep.origin, &offset) <= range && DotVec(&facing, &offset) >= cosine) {
             level->searchHits[found++] = i + 1;
             if (found >= 0x40) {
                 break;

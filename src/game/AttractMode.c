@@ -837,29 +837,29 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
 
         if (level->flags & (LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED)) {
-            if (level->fadeTime < kOne) {
-                level->fadeTime += (1.0f / 30.0f);
-                if (level->fadeTime > kOne) {
-                    level->fadeTime = kOne;
+            if (level->sweep.trailTintLevel < kOne) {
+                level->sweep.trailTintLevel += (1.0f / 30.0f);
+                if (level->sweep.trailTintLevel > kOne) {
+                    level->sweep.trailTintLevel = kOne;
                 }
             }
 
             if (level->flags & LEVEL_FLAG_SPEED_BOOSTED) {
-                level->fadeColor[0] = kOne;
-                level->fadeColor[1] = 0.0f;
-                level->fadeColor[2] = 0.0f;
-                level->fadeColor[3] = kOne;
+                level->sweep.trailTint[0] = kOne;
+                level->sweep.trailTint[1] = 0.0f;
+                level->sweep.trailTint[2] = 0.0f;
+                level->sweep.trailTint[3] = kOne;
             } else {
-                level->fadeColor[0] = 0.0f;
-                level->fadeColor[1] = kOne;
-                level->fadeColor[2] = 0.0f;
-                level->fadeColor[3] = kOne;
+                level->sweep.trailTint[0] = 0.0f;
+                level->sweep.trailTint[1] = kOne;
+                level->sweep.trailTint[2] = 0.0f;
+                level->sweep.trailTint[3] = kOne;
             }
         } else {
-            if (level->fadeTime > 0.0f) {
-                level->fadeTime -= (1.0f / 30.0f);
-                if (level->fadeTime < 0.0f) {
-                    level->fadeTime = 0.0f;
+            if (level->sweep.trailTintLevel > 0.0f) {
+                level->sweep.trailTintLevel -= (1.0f / 30.0f);
+                if (level->sweep.trailTintLevel < 0.0f) {
+                    level->sweep.trailTintLevel = 0.0f;
                 }
             }
         }
@@ -867,7 +867,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         {
             s32 packed;
 
-            if (level->fadeTime > 0.0f) {
+            if (level->sweep.trailTintLevel > 0.0f) {
                 f32 white[4];
                 f32 fadeColor[4];
                 s32 quantized;
@@ -876,7 +876,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 white[1] = kOne;
                 white[2] = kOne;
                 white[3] = kOne;
-                LerpVec4(fadeColor, white, level->fadeColor, level->fadeTime);
+                LerpVec4(fadeColor, white, level->sweep.trailTint, level->sweep.trailTintLevel);
 
                 QuantizeColor4f(&quantized, fadeColor);
                 packed = quantized;
@@ -884,7 +884,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 packed = -1;
             }
 
-            DrawChampionTrailMarkerDecal(level->aimTrail, &level->aimFrom, &level->sweep.landing, &level->sweep.landingNormal, packed, kOne);
+            DrawChampionTrailMarkerDecal(level->aimTrail, &level->sweep.origin, &level->sweep.landing, &level->sweep.landingNormal, packed, kOne);
         }
         DrawChampionAimRibbon(&level->sweep, (level->flags >> 1) & 1);
     }
@@ -1017,7 +1017,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             ResetSceneViewOrbit(view);
             SetSceneViewFollowTarget(view, child1, 0.0f, 1.0f, 0.0f);
             OrbitSceneViewCamera(view, &child1->rot[2], 1);
-            level->aimFrom = anim->pos;
+            level->sweep.origin = anim->pos;
 
             if (cfg != NULL) {
                 f32 height;
@@ -1029,8 +1029,8 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->sweep.landing.y = height;
                 level->sweep.angle = cfg->angle;
                 level->sweep.sideAccel = cfg->sideAccel;
-                level->aimDir.x = cfg->aimDirX;
-                level->aimDir.z = cfg->aimDirZ;
+                level->sweep.anchor.x = cfg->aimDirX;
+                level->sweep.anchor.z = cfg->aimDirZ;
                 anim->rot[0].x = cfg->aimDirZ;
                 anim->rot[0].z = -cfg->aimDirX;
                 anim->rot[2].x = cfg->aimDirX;
@@ -1042,7 +1042,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 anim->rot[1].x = 0.0f;
             }
 
-            NormalizeVec3(&level->aimDir);
+            NormalizeVec3(&level->sweep.anchor);
             ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
 
             level->sweep.gravityScale = ((ModelExtraData *) anim->extraData)->scale;
@@ -1062,10 +1062,10 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             {
                 f32 targetY;
 
-                level->aimPoint.x = level->aimTarget.x;
+                level->sweep.aimPoint.x = level->aimTarget.x;
                 targetY = level->aimTarget.y;
-                level->aimPoint.y = targetY - 1.0f;
-                level->aimPoint.z = level->aimTarget.z;
+                level->sweep.aimPoint.y = targetY - 1.0f;
+                level->sweep.aimPoint.z = level->aimTarget.z;
                 level->player = NULL;
                 level->outOfBoundsFrames = 0;
                 StepSceneViewFrames(view, 0x3C);
@@ -1127,7 +1127,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         SlideShotHud(&level->shot, 1);
         view = ActivateSceneView(scene, LEVEL_VIEW_AIM);
         SetSceneViewFollowTarget(view, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
-        OrbitSceneViewCamera(view, &level->aimDir, 0);
+        OrbitSceneViewCamera(view, &level->sweep.anchor, 0);
         CopySceneSlotView(scene, LEVEL_VIEW_CHASE, LEVEL_VIEW_AIM);
         if (level->sweep.path == NULL) {
             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
@@ -1170,7 +1170,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     StartArcChaseCamera(ActivateSceneView(scene, LEVEL_VIEW_CHASE), &level->sweep, 0);
                 }
                 view = ActivateSceneView(scene, LEVEL_VIEW_OVERHEAD);
-                StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
+                StartSceneViewOverhead(view, &level->sweep.landing, &level->sweep.anchor, level->landingViewHeight);
                 lv->flags &= ~LEVEL_FLAG_SHOT_HUD;
             } else {
                 view = ActivateSceneView(scene, LEVEL_VIEW_CHASE);
@@ -1180,7 +1180,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         } else if (mask & PAD_BUTTON_A) {
             if (view != &scene->views[LEVEL_VIEW_AIM]) {
                 view = ActivateSceneView(scene, LEVEL_VIEW_AIM);
-                OrbitSceneViewCamera(view, &level->aimDir, 0);
+                OrbitSceneViewCamera(view, &level->sweep.anchor, 0);
                 memcpy(&scene->views[LEVEL_VIEW_CHASE], view, sizeof(SceneView));
                 SlideShotHud(&level->shot, 1);
                 lv->flags |= LEVEL_FLAG_SHOT_HUD;
@@ -1260,7 +1260,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     if (level->phaseStep == 0) {
-        OrbitSceneViewCamera(ActivateSceneView(g_scene, LEVEL_VIEW_AIM), &level->aimDir, 0);
+        OrbitSceneViewCamera(ActivateSceneView(g_scene, LEVEL_VIEW_AIM), &level->sweep.anchor, 0);
         level->flags = (level->flags & ~LEVEL_FLAG_AIMING) | LEVEL_FLAG_SHOT_HUD;
 
         if (level->sweep.path != NULL) {
@@ -1819,7 +1819,7 @@ static void FitShotToTarget(LevelData *level) {
     u8 *teePos;
     s32 done;
 
-    dist = DistanceXZBetween(&level->aimFrom, &level->aimTarget);
+    dist = DistanceXZBetween(&level->sweep.origin, &level->aimTarget);
     if (dist < 2.0f) {
         level->flags |= LEVEL_FLAG_PUTT;
     } else {
@@ -1836,7 +1836,7 @@ static void FitShotToTarget(LevelData *level) {
             f32 dz;
             f32 gate;
 
-            dz = level->aimTarget.y - level->aimFrom.y;
+            dz = level->aimTarget.y - level->sweep.origin.y;
             SinCosPoly(&sinV, &cosV, -level->sweep.angle);
             gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
             if (gate > 0.0f) {
