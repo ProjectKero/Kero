@@ -738,10 +738,10 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         UpdateShotMeter(&level->shot, (1.0f / 30.0f));
 
         if (level->flags & LEVEL_FLAG_AIMING) {
-            f32 t = level->aimPulse - 0.02f;
-            level->aimPulse = t;
+            f32 t = level->sweep.ribbonHue - 0.02f;
+            level->sweep.ribbonHue = t;
             if (t < 0.0f) {
-                level->aimPulse += kOne;
+                level->sweep.ribbonHue += kOne;
             }
         }
 
@@ -1051,7 +1051,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             if (cfg != NULL) {
                 level->sweep.speed = cfg->speed;
             }
-            level->aimCharge = 0.0f;
+            level->sweep.aimCharge = 0.0f;
             level->sweep.windScale = rec->preset.params[3];
             FitShotToTarget(level);
 
@@ -1136,7 +1136,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             CollectSweepHits(&level->sweep);
         }
         CopySceneSlotView(scene, LEVEL_VIEW_OVERHEAD, LEVEL_VIEW_AIM);
-        level->aimCharge = 0.0f;
+        level->sweep.aimCharge = 0.0f;
         level->phaseTime = 0.0f;
         level->phaseStep += 1;
     }
@@ -1640,14 +1640,14 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
         if (mag > 0.0f) {
             f32 scaledCharge;
 
-            if (levelData->aimCharge < 1.0f) {
-                levelData->aimCharge += (2.0f * (0.25f * mag * dt));
-                if (levelData->aimCharge > 1.0f) {
-                    levelData->aimCharge = 1.0f;
+            if (levelData->sweep.aimCharge < 1.0f) {
+                levelData->sweep.aimCharge += (2.0f * (0.25f * mag * dt));
+                if (levelData->sweep.aimCharge > 1.0f) {
+                    levelData->sweep.aimCharge = 1.0f;
                 }
             }
 
-            scaledCharge = levelData->aimCharge * dt;
+            scaledCharge = levelData->sweep.aimCharge * dt;
             powerDelta = (2.0f * (0.5f * (scaledCharge * stick.z))) + levelData->sweep.speed;
 
             if (powerDelta >= levelData->sweep.maxSpeed) {
@@ -1671,7 +1671,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
                 anyDelta = TRUE;
             }
         } else {
-            levelData->aimCharge = 0.0f;
+            levelData->sweep.aimCharge = 0.0f;
         }
     }
 
