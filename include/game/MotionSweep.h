@@ -38,7 +38,18 @@ typedef struct MotionSweep {
     f32 sideAccel;             /* +0x8C: sideways acceleration (perpendicular to the heading) */
     Actor *touchedNodes; /* +0x90: the nodes the path was found to touch, linked through listNext */
     s32 contactCount;          /* +0x94 */
-    SweepContact contacts[10]; /* +0x98 */
+    union {
+        SweepContact contacts[10]; /* +0x98 */
+        /* Artificial: the level's aim-trail tint shares its memory with the
+         * last two contacts, from the middle of contacts[8] on. */
+        struct {
+            SweepContact contactsBeforeTint[8];
+            s32 tintKey;
+            f32 tintX;
+            f32 trailTint[4];      /* the aim trail's tint: green for a putt, red when speed-boosted */
+            f32 trailTintLevel;    /* how far the trail is tinted, 0 to 1, eased in and out while aiming */
+        };
+    };
 } MotionSweep;
 
 

@@ -172,8 +172,8 @@ static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 
     level->sweep.landing.y = *height;
     level->sweep.angle = -0.785398f;
     level->sweep.sideAccel = 0.0f;
-    level->aimDir.x = faceX;
-    level->aimDir.z = faceZ;
+    level->sweep.anchor.x = faceX;
+    level->sweep.anchor.z = faceZ;
     anim->rot[0].x = faceZ;
     anim->rot[0].z = negFaceX;
     anim->rot[2].x = faceX;
@@ -571,10 +571,10 @@ void ExitLevelStateStrokePlay(void) {
 
 /* Sets the level's fade colour to (`r`, `g`, 0), opaque. */
 static inline void SetLevelFadeColor(LevelData *level, f32 r, f32 g) {
-    level->fadeColor[0] = r;
-    level->fadeColor[1] = g;
-    level->fadeColor[2] = 0.0f;
-    level->fadeColor[3] = 1.0f;
+    level->sweep.trailTint[0] = r;
+    level->sweep.trailTint[1] = g;
+    level->sweep.trailTint[2] = 0.0f;
+    level->sweep.trailTint[3] = 1.0f;
 }
 
 /* Puts back the held and trg fields saved before a muted phase call; `slot`
@@ -791,10 +791,10 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
 
         if (level->flags & (LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED)) {
-            if (level->fadeTime < 1.0f) {
-                level->fadeTime += KERO_FRAME_STEP(0.033333335f);
-                if (level->fadeTime > 1.0f) {
-                    level->fadeTime = 1.0f;
+            if (level->sweep.trailTintLevel < 1.0f) {
+                level->sweep.trailTintLevel += KERO_FRAME_STEP(0.033333335f);
+                if (level->sweep.trailTintLevel > 1.0f) {
+                    level->sweep.trailTintLevel = 1.0f;
                 }
             }
 
@@ -804,10 +804,10 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 SetLevelFadeColor(level, 0.0f, 1.0f);
             }
         } else {
-            if (level->fadeTime > 0.0f) {
-                level->fadeTime -= KERO_FRAME_STEP(0.033333335f);
-                if (level->fadeTime < 0.0f) {
-                    level->fadeTime = 0.0f;
+            if (level->sweep.trailTintLevel > 0.0f) {
+                level->sweep.trailTintLevel -= KERO_FRAME_STEP(0.033333335f);
+                if (level->sweep.trailTintLevel < 0.0f) {
+                    level->sweep.trailTintLevel = 0.0f;
                 }
             }
         }
@@ -815,7 +815,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         {
             s32 packed;
 
-            if (level->fadeTime > 0.0f) {
+            if (level->sweep.trailTintLevel > 0.0f) {
                 f32 in4[4];
                 f32 out4[4];
                 s32 quantized;
@@ -824,7 +824,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 in4[1] = 1.0f;
                 in4[2] = 1.0f;
                 in4[3] = 1.0f;
-                LerpVec4(out4, in4, level->fadeColor, level->fadeTime);
+                LerpVec4(out4, in4, level->sweep.trailTint, level->sweep.trailTintLevel);
 
                 QuantizeColor4f(&quantized, out4);
                 packed = quantized;
@@ -832,7 +832,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 packed = -1;
             }
 
-            DrawChampionTrailMarkerDecal(level->aimTrail, &level->aimFrom, &level->sweep.landing, &level->sweep.landingNormal, packed, 1.0f);
+            DrawChampionTrailMarkerDecal(level->aimTrail, &level->sweep.origin, &level->sweep.landing, &level->sweep.landingNormal, packed, 1.0f);
         }
         DrawChampionAimRibbon(&level->sweep, (level->flags >> 1) & 1);
     }
@@ -1024,7 +1024,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             ResetSceneViewOrbit(view);
             SetSceneViewFollowTarget(view, child1, 0.0f, 1.0f, 0.0f);
             OrbitSceneViewCamera(view, &child1->rot[2], 1);
-            level->aimFrom = anim->pos;
+            level->sweep.origin = anim->pos;
 
             switch (g_strokePlayThrowKind) {
             case 1:
@@ -1044,10 +1044,10 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 break;
             }
 
-            level->aimDir.x = anim->rot[2].x;
-            level->aimDir.y = 0.0f;
-            level->aimDir.z = anim->rot[2].z;
-            NormalizeVec3(&level->aimDir);
+            level->sweep.anchor.x = anim->rot[2].x;
+            level->sweep.anchor.y = 0.0f;
+            level->sweep.anchor.z = anim->rot[2].z;
+            NormalizeVec3(&level->sweep.anchor);
             ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
 
             level->sweep.gravityScale = ((ModelExtraData *) anim->extraData)->scale;
@@ -1153,7 +1153,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         SlideShotHud(&level->shot, 1);
         view = ActivateSceneView(scene, LEVEL_VIEW_AIM);
         SetSceneViewFollowTarget(view, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
-        OrbitSceneViewCamera(view, &level->aimDir, 0);
+        OrbitSceneViewCamera(view, &level->sweep.anchor, 0);
         CopySceneSlotView(scene, LEVEL_VIEW_CHASE, LEVEL_VIEW_AIM);
         if (level->sweep.path == NULL) {
             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
@@ -1217,7 +1217,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     StartArcChaseCamera(ActivateSceneView(scene, LEVEL_VIEW_CHASE), &level->sweep, 0);
                 }
                 view = ActivateSceneView(scene, LEVEL_VIEW_OVERHEAD);
-                StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
+                StartSceneViewOverhead(view, &level->sweep.landing, &level->sweep.anchor, level->landingViewHeight);
                 lv->flags &= ~LEVEL_FLAG_SHOT_HUD;
             }
             g_strokePlayThrowKind = 0;
@@ -1373,7 +1373,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                         StartArcChaseCamera(ActivateSceneView(scene, LEVEL_VIEW_CHASE), &level->sweep, 0);
                     }
                     view = ActivateSceneView(scene, LEVEL_VIEW_OVERHEAD);
-                    StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
+                    StartSceneViewOverhead(view, &level->sweep.landing, &level->sweep.anchor, level->landingViewHeight);
                     PlayUISound(SFX_OVERHEAD_VIEW);
                     lv->flags &= ~LEVEL_FLAG_SHOT_HUD;
                 } else {
@@ -1383,7 +1383,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 if (view != &scene->views[LEVEL_VIEW_AIM]) {
                 backToAim:
                     view = ActivateSceneView(scene, LEVEL_VIEW_AIM);
-                    OrbitSceneViewCamera(view, &level->aimDir, 0);
+                    OrbitSceneViewCamera(view, &level->sweep.anchor, 0);
                     memcpy(&scene->views[LEVEL_VIEW_CHASE], view, sizeof(SceneView));
                     SlideShotHud(&level->shot, 1);
                     lv->flags |= LEVEL_FLAG_SHOT_HUD;
@@ -1476,7 +1476,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     if (level->phaseStep == 0) {
-        OrbitSceneViewCamera(ActivateSceneView(g_scene, LEVEL_VIEW_AIM), &level->aimDir, 0);
+        OrbitSceneViewCamera(ActivateSceneView(g_scene, LEVEL_VIEW_AIM), &level->sweep.anchor, 0);
         level->flags = (level->flags & ~LEVEL_FLAG_AIMING) | LEVEL_FLAG_SHOT_HUD;
 
         if (level->sweep.path != NULL) {
@@ -2178,7 +2178,7 @@ static void FitShotToTarget(LevelData *level) {
     u8 *teePos;
     s32 done;
 
-    dist = DistanceXZBetween(&level->aimFrom, &level->aimTarget);
+    dist = DistanceXZBetween(&level->sweep.origin, &level->aimTarget);
     if (dist < 2.0f) {
         level->flags |= LEVEL_FLAG_PUTT;
     } else {
@@ -2195,7 +2195,7 @@ static void FitShotToTarget(LevelData *level) {
             f32 dz;
             f32 gate;
 
-            dz = level->aimTarget.y - level->aimFrom.y;
+            dz = level->aimTarget.y - level->sweep.origin.y;
             SinCosPoly(&sinV, &cosV, -level->sweep.angle);
             gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
             if (gate > 0.0f) {
