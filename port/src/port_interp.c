@@ -23,6 +23,10 @@
 #include "game/AnimationNodeState.h"
 #include "game/CameraMatrices.h"
 #include "game/Mtx44.h"
+#include "game/AnimBlendState.h"
+#include "game/GrassBurstExtraData.h"
+#include "game/ShapeRecord.h"
+#include <math.h>
 #include "game/NoisePool.h"
 #include "game/RibbonPool.h"
 #include "game/TrailPool.h"
@@ -52,7 +56,6 @@
 /* One actor slot as the last tick left it. */
 typedef struct ActorTick {
     u8 type;
-    BOOL rotated;
     Vec pos;
     Mtx33 rot;
     BOOL scaled;
@@ -661,6 +664,9 @@ typedef enum TickMarkKindId {
     TICK_MARK_PATH,
     TICK_MARK_WEB,
     TICK_MARK_TEXTURE_SPIN,
+    TICK_MARK_UV_SCROLL,
+    TICK_MARK_SHAPE_BLEND,
+    TICK_MARK_GRASS,
     TICK_MARK_KIND_COUNT
 } TickMarkKindId;
 
@@ -1146,6 +1152,286 @@ static void RestoreTextureSpin(s32 index) {
 
 static void ResetTextureSpins(void) { sTextureSpinCount = 0; }
 
+/* Texture scrolls (ANIMATION_KIND_SCROLL and GROUP_SCROLL): each tick
+ * shifts a shape's texture coordinates by the scroll speed. The frames
+ * before the next tick show the coordinates shifted back by the part of
+ * that step still to come, and put them back afterwards. */
+#define MAX_UV_SCROLLS 32
+
+typedef struct UvScrollTick {
+    Actor *node;
+    AnimationNodeState *state;
+    s32 kind;
+    ShapeRecord *shape; /* SCROLL's shape */
+    Actor *target;      /* GROUP_SCROLL's parent of the scrolled shapes */
+    f32 stepU;
+    f32 stepV;
+    s16 shiftU;
+    s16 shiftV;
+} UvScrollTick;
+
+static UvScrollTick sUvScrolls[MAX_UV_SCROLLS];
+static s32 sUvScrollCount;
+
+/* The separate texture coordinate pairs after a primitive's vertices. */
+static s16 (*PrimitiveUvPairs(ShapePrimitive *primitive))[2] {
+    return (s16 (*)[2]) ((ShapeSkinVertex *) primitive->vertices + primitive->vertexCount);
+}
+
+static void ShiftPrimitiveUvs(ShapePrimitive *primitive, s16 shiftU, s16 shiftV) {
+    s16 (*pair)[2] = PrimitiveUvPairs(primitive);
+    s32 k;
+
+    for (k = 0; k < primitive->uvCount; k++) {
+        pair[k][0] = (s16) (pair[k][0] + shiftU);
+        pair[k][1] = (s16) (pair[k][1] + shiftV);
+    }
+}
+
+void PortInterpTweenUvScroll(Actor *node, AnimationNodeState *state, f32 dt) {
+    UvScrollTick *tick;
+    s32 i;
+
+    if (!PortTickFrame()) {
+        return;
+    }
+    for (i = 0; i < sUvScrollCount; i++) {
+        if (sUvScrolls[i].state == state) {
+            return;
+        }
+    }
+    if (sUvScrollCount == MAX_UV_SCROLLS) {
+        return;
+    }
+    tick = &sUvScrolls[sUvScrollCount];
+    tick->node = node;
+    tick->state = state;
+    tick->kind = state->kind;
+    tick->stepU = 1024.0f * (state->u.scroll.speedU * dt);
+    tick->stepV = 1024.0f * (state->u.scroll.speedV * dt);
+    if (state->kind == ANIMATION_KIND_SCROLL) {
+        tick->shape = state->u.scroll.target;
+        tick->target = NULL;
+        /* A one-shape scroll steps its first primitive once for each
+         * primitive the shape has. */
+        tick->stepU *= tick->shape->primitiveCount;
+        tick->stepV *= tick->shape->primitiveCount;
+    } else {
+        tick->shape = NULL;
+        tick->target = state->target;
+    }
+    AddTickMark(TICK_MARK_UV_SCROLL, sUvScrollCount, node, state, tick->shape);
+    sUvScrollCount++;
+}
+
+static BOOL UvScrollAlive(const UvScrollTick *tick) {
+    const AnimationNodeState *state = tick->state;
+
+    if (tick->node->type != ACTOR_TYPE_ANIMATION || tick->node->extraData != state || state->kind != tick->kind) {
+        return FALSE;
+    }
+    return tick->kind == ANIMATION_KIND_SCROLL ? state->u.scroll.target == tick->shape && tick->shape != NULL
+                                               : state->target == tick->target && tick->target != NULL;
+}
+
+/* Shifts what the tick scrolled: the same shapes UpdateScrollAnimation and
+ * UpdateGroupScrollAnimation walk. */
+static void ShiftScrolledUvs(const UvScrollTick *tick, s16 shiftU, s16 shiftV) {
+    Actor *child;
+
+    if (tick->kind == ANIMATION_KIND_SCROLL) {
+        ShiftPrimitiveUvs(&tick->shape->firstPrimitive, shiftU, shiftV);
+        return;
+    }
+    for (child = tick->target->child; child != NULL; child = child->next) {
+        if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | ACTOR_FLAG_HIDDEN)) &&
+            child->type == ACTOR_TYPE_SHAPE) {
+            ShapeRecord *shape = g_scene->shapeTable->entries[child->shapeIndex].shape;
+            ShapePrimitive *primitive = &shape->firstPrimitive;
+            s32 i;
+
+            for (i = 0; i < shape->primitiveCount; i++) {
+                ShiftPrimitiveUvs(primitive, shiftU, shiftV);
+                primitive = NextShapePrimitive(primitive);
+            }
+        }
+    }
+}
+
+static BOOL BlendUvScroll(s32 index, f32 t) {
+    UvScrollTick *tick = &sUvScrolls[index];
+
+    if (!UvScrollAlive(tick)) {
+        return FALSE;
+    }
+    tick->shiftU = (s16) -(s32) floorf((1.0f - t) * tick->stepU + 0.5f);
+    tick->shiftV = (s16) -(s32) floorf((1.0f - t) * tick->stepV + 0.5f);
+    if (tick->shiftU == 0 && tick->shiftV == 0) {
+        return FALSE;
+    }
+    ShiftScrolledUvs(tick, tick->shiftU, tick->shiftV);
+    return TRUE;
+}
+
+static void RestoreUvScroll(s32 index) {
+    UvScrollTick *tick = &sUvScrolls[index];
+
+    if (UvScrollAlive(tick)) {
+        ShiftScrolledUvs(tick, (s16) -tick->shiftU, (s16) -tick->shiftV);
+    }
+}
+
+static void ResetUvScrolls(void) { sUvScrollCount = 0; }
+
+/* Vertex-animated actors (AnimBlendState): a frame-sequence node steps the
+ * blend weight between two keyframes each tick. The frames before the next
+ * tick blend the weight; when the tick moved on to the next keyframe pair,
+ * they blend from the start of the new pair. */
+#define MAX_SHAPE_BLENDS 64
+
+typedef struct ShapeBlendTick {
+    AnimBlendState *shown;
+    u16 fromShape;
+    u16 toShape;
+    f32 weight;
+    f32 live;
+    f32 blended;
+} ShapeBlendTick;
+
+static ShapeBlendTick sShapeBlends[MAX_SHAPE_BLENDS];
+static s32 sShapeBlendCount;
+
+void PortInterpTweenShapeBlend(AnimBlendState *shown) {
+    ShapeBlendTick *tick;
+    s32 i;
+
+    if (!PortTickFrame()) {
+        return;
+    }
+    for (i = 0; i < sShapeBlendCount; i++) {
+        if (sShapeBlends[i].shown == shown) {
+            return;
+        }
+    }
+    if (sShapeBlendCount == MAX_SHAPE_BLENDS) {
+        return;
+    }
+    tick = &sShapeBlends[sShapeBlendCount];
+    tick->shown = shown;
+    tick->fromShape = shown->fromShape;
+    tick->toShape = shown->toShape;
+    tick->weight = shown->weight;
+    AddTickMark(TICK_MARK_SHAPE_BLEND, sShapeBlendCount, shown, NULL, NULL);
+    sShapeBlendCount++;
+}
+
+static BOOL BlendShapeBlend(s32 index, f32 t) {
+    ShapeBlendTick *tick = &sShapeBlends[index];
+    AnimBlendState *shown = tick->shown;
+    f32 start;
+
+    if (shown->fromShape == tick->fromShape && shown->toShape == tick->toShape) {
+        start = tick->weight;
+    } else if (shown->fromShape == tick->toShape) {
+        start = 0.0f;
+    } else {
+        return FALSE;
+    }
+    tick->live = shown->weight;
+    tick->blended = start + (tick->live - start) * t;
+    shown->weight = tick->blended;
+    return TRUE;
+}
+
+static void RestoreShapeBlend(s32 index) {
+    ShapeBlendTick *tick = &sShapeBlends[index];
+
+    if (tick->shown->weight == tick->blended) {
+        tick->shown->weight = tick->live;
+    }
+}
+
+static void ResetShapeBlends(void) { sShapeBlendCount = 0; }
+
+/* The Snake's grass bursts: each tick moves and turns every blade and
+ * rebuilds its corners and normals. The frames before the next tick blend
+ * those points. */
+#define MAX_GRASS_BURSTS 4
+
+typedef struct GrassTick {
+    Actor *actor;
+    GrassBurst *burst;
+    Vec from[BURST_PIECE_COUNT][5];
+    Vec live[BURST_PIECE_COUNT][5];
+} GrassTick;
+
+static GrassTick sGrass[MAX_GRASS_BURSTS];
+static s32 sGrassCount;
+
+void PortInterpTweenGrass(Actor *actor, GrassBurst *burst) {
+    GrassTick *tick;
+    s32 i;
+
+    if (!PortTickFrame()) {
+        return;
+    }
+    for (i = 0; i < sGrassCount; i++) {
+        if (sGrass[i].burst == burst) {
+            return;
+        }
+    }
+    if (sGrassCount == MAX_GRASS_BURSTS) {
+        return;
+    }
+    tick = &sGrass[sGrassCount];
+    tick->actor = actor;
+    tick->burst = burst;
+    for (i = 0; i < BURST_PIECE_COUNT; i++) {
+        memcpy(tick->from[i], burst->pieces[i].points, sizeof(tick->from[i]));
+    }
+    AddTickMark(TICK_MARK_GRASS, sGrassCount, actor, burst, NULL);
+    sGrassCount++;
+}
+
+static BOOL GrassAlive(const GrassTick *tick) {
+    const GrassBurstExtraData *extra = tick->actor->extraData;
+
+    return tick->actor->type != ACTOR_TYPE_NONE && extra != NULL && &extra->burst == tick->burst;
+}
+
+static BOOL BlendGrass(s32 index, f32 t) {
+    GrassTick *tick = &sGrass[index];
+    s32 i;
+    s32 p;
+
+    if (!GrassAlive(tick)) {
+        return FALSE;
+    }
+    for (i = 0; i < BURST_PIECE_COUNT; i++) {
+        BurstPiece *piece = &tick->burst->pieces[i];
+
+        memcpy(tick->live[i], piece->points, sizeof(tick->live[i]));
+        for (p = 0; p < 5; p++) {
+            LerpVec(&piece->points[p], &tick->from[i][p], &tick->live[i][p], t);
+        }
+    }
+    return TRUE;
+}
+
+static void RestoreGrass(s32 index) {
+    GrassTick *tick = &sGrass[index];
+    s32 i;
+
+    if (!GrassAlive(tick)) {
+        return;
+    }
+    for (i = 0; i < BURST_PIECE_COUNT; i++) {
+        memcpy(tick->burst->pieces[i].points, tick->live[i], sizeof(tick->live[i]));
+    }
+}
+
+static void ResetGrass(void) { sGrassCount = 0; }
+
 /* Each kind of tick mark: blend returns whether it blended the record.
  * Blend and restore may only touch game memory their record passed to
  * AddTickMark (see there); anything reached that wasn't passed is not
@@ -1161,6 +1447,9 @@ static const TickMarkKind kTickMarks[TICK_MARK_KIND_COUNT] = {
     [TICK_MARK_PATH] = {BlendPath, RestorePath, ResetPaths},
     [TICK_MARK_WEB] = {BlendWeb, RestoreWeb, ResetWebs},
     [TICK_MARK_TEXTURE_SPIN] = {BlendTextureSpin, RestoreTextureSpin, ResetTextureSpins},
+    [TICK_MARK_UV_SCROLL] = {BlendUvScroll, RestoreUvScroll, ResetUvScrolls},
+    [TICK_MARK_SHAPE_BLEND] = {BlendShapeBlend, RestoreShapeBlend, ResetShapeBlends},
+    [TICK_MARK_GRASS] = {BlendGrass, RestoreGrass, ResetGrass},
 };
 
 static void BlendTickMarks(f32 t) {
@@ -1290,7 +1579,6 @@ void PortInterpRecordTick(void) {
         ModelExtraData *model = AnimatedModel(actor);
 
         tick->type = actor->type;
-        tick->rotated = (actor->flags & ACTOR_FLAG_ROTATED) != 0;
         tick->pos = actor->pos;
         memcpy(tick->rot, actor->rotMtx, sizeof(Mtx33));
         /* A particle node keeps its tasks where other actors keep a scale. */
@@ -1356,7 +1644,10 @@ static void BlendActor(s32 i, f32 t) {
     memcpy(blend->rot, actor->rotMtx, sizeof(Mtx33));
     LerpVec(&actor->pos, &tick->pos, &blend->pos, t);
     blend->blendedPos = actor->pos;
-    if (tick->rotated && (actor->flags & ACTOR_FLAG_ROTATED)) {
+    /* Drawing reads an actor's rows whether or not it is flagged rotated
+     * (the flag is for collision), and some turn without it, like the
+     * world carousel; only a particle node keeps something else there. */
+    if (tick->scaled && memcmp(tick->rot, blend->rot, sizeof(Mtx33)) != 0) {
         Mtx33 rot;
 
         if (BlendRows(rot, tick->rot, blend->rot, t)) {

@@ -37,6 +37,7 @@
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXVert.h>
+#include "game/PortHooks.h"
 
 static void SpawnGrassBurst(Actor *target, s32 value);
 
@@ -795,6 +796,7 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
     BurstPiece *piece = burst->pieces;
     s32 i;
 
+    KERO_TWEEN_GRASS(actor, burst);
     dt = scene->frameDt;
     {
         Actor *parent = actor->parent;

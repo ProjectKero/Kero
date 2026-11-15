@@ -94,6 +94,18 @@ void PortInterpTweenTextureSpin(struct Actor *node, struct AnimationNodeState *s
  * marks in port_interp.c). */
 #define KERO_ZONE_FREE(ptr, size) PortInterpZoneFree(ptr, size)
 void PortInterpZoneFree(void *ptr, u32 size);
+/* An animation node about to scroll a texture (ANIMATION_KIND_SCROLL or
+ * GROUP_SCROLL) by its speed over `dt`. */
+#define KERO_TWEEN_UV_SCROLL(node, state, dt) PortInterpTweenUvScroll(node, state, dt)
+void PortInterpTweenUvScroll(struct Actor *node, struct AnimationNodeState *state, f32 dt);
+/* A vertex-animated actor's keyframe pair and weight, about to be stepped. */
+#define KERO_TWEEN_SHAPE_BLEND(shown) PortInterpTweenShapeBlend(shown)
+struct AnimBlendState;
+void PortInterpTweenShapeBlend(struct AnimBlendState *shown);
+/* A Snake grass burst about to move its blades. */
+#define KERO_TWEEN_GRASS(actor, burst) PortInterpTweenGrass(actor, burst)
+struct GrassBurst;
+void PortInterpTweenGrass(struct Actor *actor, struct GrassBurst *burst);
 
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */

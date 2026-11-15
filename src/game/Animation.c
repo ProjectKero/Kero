@@ -325,6 +325,7 @@ void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
         f32 scale = 1024.0f;
         s32 primitiveCount = shape->primitiveCount;
 
+        KERO_TWEEN_UV_SCROLL(node, state, dt);
         for (i = 0; i < primitiveCount; i++) {
             s16 shiftU;
             s16 shiftV;
@@ -414,6 +415,7 @@ void UpdateFrameSequenceAnimation(Actor *node, AnimationNodeState *state, f32 dt
             if ((s32) node->parent->type == ACTOR_TYPE_ANIM_BLEND) {
                 AnimBlendState *shown = node->parent->extraData;
 
+                KERO_TWEEN_SHAPE_BLEND(shown);
                 shown->fromShape = seq->frame;
                 shown->toShape = seq->nextFrame;
                 shown->weight = seq->blend;
@@ -448,6 +450,7 @@ void UpdateGroupScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) 
         s16 shiftV;
         Actor *child;
 
+        KERO_TWEEN_UV_SCROLL(node, state, dt);
         state->u.scroll.minV = 0x7FFF;
         state->u.scroll.minU = 0x7FFF;
         shiftU = ((s32) stepU - baseU);
