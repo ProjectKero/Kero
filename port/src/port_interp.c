@@ -26,6 +26,7 @@
 #include "game/AnimBlendState.h"
 #include "game/GrassBurstExtraData.h"
 #include "game/ShapeRecord.h"
+#include "game/ShapeSkinning.h"
 #include <math.h>
 #include "game/NoisePool.h"
 #include "game/RibbonPool.h"
@@ -667,6 +668,7 @@ typedef enum TickMarkKindId {
     TICK_MARK_UV_SCROLL,
     TICK_MARK_SHAPE_BLEND,
     TICK_MARK_GRASS,
+    TICK_MARK_ATTACH,
     TICK_MARK_KIND_COUNT
 } TickMarkKindId;
 
@@ -1432,6 +1434,74 @@ static void RestoreGrass(s32 index) {
 
 static void ResetGrass(void) { sGrassCount = 0; }
 
+/* An actor held at another's attach point (a frog in the Snake's mouth or on
+ * a Salamander's back): each tick puts it where that point is on the
+ * holder's pose. The frames before the next tick put it where the point is
+ * on the holder's blended pose, so the two move together. */
+#define MAX_ATTACHED 4
+
+typedef struct AttachTick {
+    Actor *rider;
+    Actor *host;
+    u16 point;
+} AttachTick;
+
+static AttachTick sAttached[MAX_ATTACHED];
+static s32 sAttachedCount;
+
+void PortInterpTweenAttach(Actor *rider, Actor *host, u16 point) {
+    AttachTick *tick;
+    s32 i;
+
+    if (!PortTickFrame()) {
+        return;
+    }
+    for (i = 0; i < sAttachedCount; i++) {
+        if (sAttached[i].rider == rider) {
+            return;
+        }
+    }
+    if (sAttachedCount == MAX_ATTACHED) {
+        return;
+    }
+    tick = &sAttached[sAttachedCount];
+    tick->rider = rider;
+    tick->host = host;
+    tick->point = point;
+    AddTickMark(TICK_MARK_ATTACH, sAttachedCount, rider, host, NULL);
+    sAttachedCount++;
+}
+
+/* The rider's blend, when it is a pool actor whose position was blended. */
+static ActorBlend *AttachedRiderBlend(const AttachTick *tick) {
+    s32 slot = tick->rider - sPool->slots;
+
+    if (slot < 0 || slot >= sPool->highWater || !sBlends[slot].active) {
+        return NULL;
+    }
+    return &sBlends[slot];
+}
+
+static BOOL BlendAttach(s32 index, f32 t) {
+    AttachTick *tick = &sAttached[index];
+    ActorBlend *blend = AttachedRiderBlend(tick);
+    u16 point = tick->point;
+    Vec pos;
+
+    if (blend == NULL || tick->host->type == ACTOR_TYPE_NONE || AnimatedModel(tick->host) == NULL ||
+        !GetAttachPointPositions(tick->host, 1, &point, &pos, FALSE)) {
+        return FALSE;
+    }
+    /* The actor restore puts the live position back. */
+    tick->rider->pos = pos;
+    blend->blendedPos = pos;
+    return TRUE;
+}
+
+static void RestoreAttach(s32 index) { (void) index; }
+
+static void ResetAttached(void) { sAttachedCount = 0; }
+
 /* Each kind of tick mark: blend returns whether it blended the record.
  * Blend and restore may only touch game memory their record passed to
  * AddTickMark (see there); anything reached that wasn't passed is not
@@ -1450,6 +1520,7 @@ static const TickMarkKind kTickMarks[TICK_MARK_KIND_COUNT] = {
     [TICK_MARK_UV_SCROLL] = {BlendUvScroll, RestoreUvScroll, ResetUvScrolls},
     [TICK_MARK_SHAPE_BLEND] = {BlendShapeBlend, RestoreShapeBlend, ResetShapeBlends},
     [TICK_MARK_GRASS] = {BlendGrass, RestoreGrass, ResetGrass},
+    [TICK_MARK_ATTACH] = {BlendAttach, RestoreAttach, ResetAttached},
 };
 
 static void BlendTickMarks(f32 t) {

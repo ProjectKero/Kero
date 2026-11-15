@@ -19,6 +19,7 @@
 #include "game/FrogMovement.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
+#include "game/PortHooks.h"
 #include "game/ShapeSkinning.h"
 #include "game/GroundProbe.h"
 #include "game/SoundPlayback.h"
@@ -586,6 +587,7 @@ static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *r
     case SALAMANDER_STATE_PUT_DOWN:
         GetAttachPointPositions(GetSalamanderBody(state), 1, &kRiderAttachPoints[0], &attach, FALSE);
         rider->pos = attach;
+        KERO_TWEEN_ATTACH(rider, GetSalamanderBody(state), kRiderAttachPoints[0]);
         break;
     case SALAMANDER_STATE_UNUSED_5:
     case SALAMANDER_STATE_UNUSED_7:

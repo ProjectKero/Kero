@@ -106,6 +106,9 @@ void PortInterpTweenShapeBlend(struct AnimBlendState *shown);
 #define KERO_TWEEN_GRASS(actor, burst) PortInterpTweenGrass(actor, burst)
 struct GrassBurst;
 void PortInterpTweenGrass(struct Actor *actor, struct GrassBurst *burst);
+/* `rider` just put at `host`'s attach point `point`. */
+#define KERO_TWEEN_ATTACH(rider, host, point) PortInterpTweenAttach(rider, host, point)
+void PortInterpTweenAttach(struct Actor *rider, struct Actor *host, u16 point);
 
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */

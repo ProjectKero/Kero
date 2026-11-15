@@ -336,6 +336,7 @@ static inline void LaunchSnakeCaptive(Actor **rec, SnakeState *st, u16 *idx, Vec
 
     GetAttachPointPositions((*rec), 1, idx, pos, 0);
     player->pos = (*pos);
+    KERO_TWEEN_ATTACH(player, (*rec), (*idx));
     if (((ModelExtraData *) (*rec)->extraData)->animTime >= 0xFAU) {
         MotionSweep *dst = ((ModelExtraData *) player->extraData)->sweep;
         f32 dx;
@@ -414,6 +415,7 @@ static inline void TickSnakeRetreatAnim(Scene *scene, Actor *actor, SnakeState *
 
     GetAttachPointPositions(rec, 1, &idx, &pos, 0);
     player->pos = pos;
+    KERO_TWEEN_ATTACH(player, rec, idx);
     if (((ModelExtraData *) rec->extraData)->flags & MODEL_ANIM_DONE) {
         SwitchAnimChannel(rec, SNAKE_ANIM_IN);
         st->state = SNAKE_PHASE_RETREAT_WAIT;
@@ -622,6 +624,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             player->pos = pos;
+            KERO_TWEEN_ATTACH(player, rec, idx);
             if (((ModelExtraData *) rec->extraData)->flags & MODEL_ANIM_DONE) {
                 st->sfxEmitter = SpawnSfxEmitterActor(SFX_SNAKE_HOLD, rec, 20.0f);
                 st->counter = 0U;
@@ -642,6 +645,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             player->pos = pos;
+            KERO_TWEEN_ATTACH(player, rec, idx);
             obj = rec->extraData;
             if (st->escaped == 0) {
                 s32 tblIdx = obj->animTime;
