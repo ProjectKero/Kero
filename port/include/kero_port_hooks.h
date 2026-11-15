@@ -69,6 +69,10 @@ BOOL PortTickFrame(void);
  * is now to where the tick leaves it. */
 #define KERO_TWEEN(value) PortInterpTween(value)
 void PortInterpTween(f32 *value);
+/* A tweened value that jumped this tick (a move finished and reset it):
+ * the frames before the next tick show where it is now. */
+#define KERO_TWEEN_DROP(value) PortInterpTweenDrop(value)
+void PortInterpTweenDrop(f32 *value);
 /* The same for an OverlayFade, whose alpha follows its level. */
 #define KERO_TWEEN_FADE(fade) PortInterpTweenFade(&(fade)->level, &(fade)->alpha)
 void PortInterpTweenFade(f32 *level, u8 *alpha);

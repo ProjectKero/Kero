@@ -1251,6 +1251,7 @@ s32 UpdateWorldHubPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             /* fallthrough */
         case 1:
             KERO_TWEEN(&state->worldSlots[state->currentWorldIndex].highlight);
+            KERO_TWEEN(&state->orientationBlend);
             state->orientationBlend += dt;
             if (state->orientationBlend >= 1.0f) {
                 state->orientationBlend = 1.0f;
@@ -1290,6 +1291,7 @@ s32 UpdateWorldHubPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->phaseStep = 1;
         }
         KERO_TWEEN(&state->worldSlots[state->currentWorldIndex].highlight);
+        KERO_TWEEN(&state->orientationBlend);
         state->orientationBlend -= dt;
         if (state->orientationBlend <= 0.0f) {
             state->orientationBlend = 0.0f;
@@ -1404,6 +1406,7 @@ s32 UpdateWorldHubCourseSelect(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->currentWorldIndex != state->targetWorldIndex) {
         KERO_TWEEN(&state->worldSlots[state->currentWorldIndex].highlight);
         KERO_TWEEN(&state->worldSlots[state->targetWorldIndex].highlight);
+        KERO_TWEEN(&state->worldTransitionBlend);
         if (state->worldTransitionBlend > 0.0f) {
             state->worldTransitionBlend += dt;
             RotateWorldCarousel(state->currentWorldIndex, state->targetWorldIndex, state->worldTransitionBlend);
@@ -1412,6 +1415,7 @@ s32 UpdateWorldHubCourseSelect(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->worldSlots[state->targetWorldIndex].highlight = 1.0f;
                 state->currentWorldIndex = state->targetWorldIndex;
                 state->worldTransitionBlend = 0.0f;
+                KERO_TWEEN_DROP(&state->worldTransitionBlend);
                 ShowWorldName(state);
             } else {
                 state->worldSlots[state->currentWorldIndex].highlight -= dt;
@@ -1425,6 +1429,7 @@ s32 UpdateWorldHubCourseSelect(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->worldSlots[state->targetWorldIndex].highlight = 1.0f;
                 state->currentWorldIndex = state->targetWorldIndex;
                 state->worldTransitionBlend = 0.0f;
+                KERO_TWEEN_DROP(&state->worldTransitionBlend);
                 ShowWorldName(state);
             } else {
                 state->worldSlots[state->currentWorldIndex].highlight -= dt;
@@ -1467,6 +1472,7 @@ s32 UpdateWorldHubCourseSelect(WorldHubState *state, PadSlot *pad, f32 dt) {
             sound = SFX_MENU_CURSOR;
         }
     }
+    KERO_TWEEN(&state->worldTransitionBlend);
     if (pad->held & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)) {
         state->worldTransitionBlend += dt;
         state->targetWorldIndex = state->currentWorldIndex + 1;

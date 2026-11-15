@@ -752,6 +752,18 @@ void PortInterpTween(f32 *value) { RecordTween(value, NULL); }
 
 void PortInterpTweenFade(f32 *level, u8 *alpha) { RecordTween(level, alpha); }
 
+void PortInterpTweenDrop(f32 *value) {
+    s32 i;
+
+    for (i = 0; i < sMarkCount; i++) {
+        TickMark *mark = &sMarks[i];
+
+        if (mark->kind == TICK_MARK_TWEEN && sTweens[mark->index].value == value) {
+            mark->live = FALSE;
+        }
+    }
+}
+
 static BOOL BlendTween(s32 index, f32 t) {
     TweenTick *tween = &sTweens[index];
 
