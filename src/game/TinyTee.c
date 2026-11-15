@@ -384,21 +384,21 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
  * @note Address: 0x80037204
  * @note Size: 0x3C
  *
- * If the target's extra data byte +0x33 is already set, returns 0 (no-op
- * guard). Otherwise sets it to 1, clears the byte at +0x34, puts the mover
- * in MOVEMENT_POSE_GRABBED, and returns the (now 1) +0x33 byte fresh-read.
+ * If the tee is already armed, returns 0. Otherwise arms it, clears its
+ * used flag, puts the mover in MOVEMENT_POSE_GRABBED and returns the (now 1)
+ * armed flag, read again.
  */
 s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *sub1 = target->extraData;
+    TinyTeeExtraData *tee = target->extraData;
     ModelExtraData *sub2 = mover->extraData;
 
-    if (sub1[0x33] != 0) {
+    if (tee->body.armed != 0) {
         return 0;
     }
-    sub1[0x33] = 1;
-    sub1[0x34] = 0;
+    tee->body.armed = 1;
+    tee->body.used = 0;
     sub2->pose = MOVEMENT_POSE_GRABBED;
-    return sub1[0x33];
+    return tee->body.armed;
 }
 
 /**
