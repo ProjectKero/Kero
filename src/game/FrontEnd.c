@@ -1398,19 +1398,17 @@ static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc) {
 void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState) {
     s32 i;
     s32 cursor = menuState->cursor;
-    DrawItemList *blobPtr;
-    u8 *sub;
+    DrawItemList *list;
     TexturedRect *bgRects;
     TexturedRect *choiceRects;
 
     DrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTexture(cache->boundIndex);
 
-    blobPtr = g_renderState.drawItemList;
-    sub = (u8 *) blobPtr->items;
-    ((DrawItemRecord *) sub)->alphaRemapTex = 0;
+    list = g_renderState.drawItemList;
+    list->items->alphaRemapTex = 0;
     SetDrawItemList(NULL);
-    SetDrawItemList(blobPtr);
+    SetDrawItemList(list);
 
     EnableAlphaBlend();
     SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_VTX);
