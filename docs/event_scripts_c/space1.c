@@ -6,7 +6,7 @@
 
 attach_blizzard_monster_effect(arg0) {  // 00001
     var local_2, local_3, local_4;
-    local_3 = AllocActor(5, arg0, 1 | HI);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
     if (local_3) {
         SetActorPos(local_3, 0, 1.0f, 0);
         local_4 = AllocAnimationNode(arg0, 9, 0);
@@ -36,7 +36,7 @@ attach_blizzard_monster_effect(arg0) {  // 00001
 
 play_smushy_burst_effect(arg0, arg1) {  // 00114
     var local_2, local_3;
-    local_2 = AllocActor(5, arg0, -1);
+    local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
     if (local_2) {
         local_3 = AllocAnimationNode(arg0, 9, 0);
         if (!local_3) {
@@ -65,7 +65,7 @@ play_smushy_burst_effect(arg0, arg1) {  // 00114
 
 orphan_00200(arg0) {
     var local_2, local_3, local_4;
-    local_3 = AllocActor(5, arg0, 1 | HI);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
     if (local_3) {
         local_4 = AllocAnimationNode(arg0, 9, 0);
         if (!local_4) {
@@ -87,7 +87,7 @@ orphan_00200(arg0) {
 attach_cloud_effect(arg0) {  // 00292
     var local_2, local_3, local_4;
     SpawnPositionedSfxEmitterActor(356, arg0, 0, -10.0f, 0, 30.0f);
-    local_3 = AllocActor(5, arg0, 1 | HI);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
     if (local_3) {
         local_4 = AllocAnimationNode(arg0, 9, 0);
         if (!local_4) {
@@ -115,8 +115,8 @@ orphan_00339(arg0, arg1, arg2, arg3) {
 
 attach_timing_gimmick_effect(arg0) {  // 0035F
     var local_2, local_3, local_4, local_5, local_6;
-    local_3 = AllocActor(5, arg0, 1 | HI);
-    local_5 = AllocActor(5, arg0, 1 | HI);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    local_5 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
     if (local_3 && local_5) {
         local_4 = AllocAnimationNode(arg0, 9, 0);
         local_6 = AllocAnimationNode(arg0, 9, 0);
@@ -154,7 +154,7 @@ attach_timing_gimmick_effect(arg0) {  // 0035F
 
 pulse_timing_gimmick_effect(arg0, arg1) {  // 004ED
     var local_2;
-    local_2 = FindNthChildOfType(arg0, 5, 1);
+    local_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 1);
     if (local_2) {
         ClearTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED);
         Wait(arg1);
@@ -165,8 +165,8 @@ pulse_timing_gimmick_effect(arg0, arg1) {  // 004ED
 
 start_timing_gimmick_effect(arg0, arg1) {  // 00524
     var local_2, local_3;
-    local_2 = FindNthChildOfType(arg0, 5, 0);
-    local_3 = FindNthChildOfType(arg0, 5, 1);
+    local_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
+    local_3 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 1);
     if (local_2) {
         ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
     }
@@ -178,8 +178,8 @@ start_timing_gimmick_effect(arg0, arg1) {  // 00524
 
 stop_timing_gimmick_effect(arg0, arg1) {  // 00568
     var local_2, local_3;
-    local_2 = FindNthChildOfType(arg0, 5, 0);
-    local_3 = FindNthChildOfType(arg0, 5, 1);
+    local_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
+    local_3 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 1);
     if (local_2) {
         SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
     }
@@ -191,7 +191,7 @@ stop_timing_gimmick_effect(arg0, arg1) {  // 00568
 
 orphan_005AC(arg0, arg1) {
     var local_2, local_3, local_4;
-    local_3 = AllocActor(5, arg0, -1);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
     if (local_3) {
         local_4 = AllocAnimationNode(arg0, 9, 0);
         SetAnimationPlacePoint(local_4, 0, 0.6f, -1.0f);
@@ -217,7 +217,7 @@ orphan_005AC(arg0, arg1) {
 
 attach_clod_effect(arg0) {  // 00670
     var local_2, local_3;
-    local_3 = AllocActor(5, arg0, 1 | HI);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
     if (local_3) {
         ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
@@ -233,7 +233,7 @@ attach_clod_effect(arg0) {  // 00670
 
 burst_clod_effect(arg0, arg1) {  // 006F7
     var local_2;
-    local_2 = FindNthChildOfType(arg0, 5, 0);
+    local_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
     SetActorFlags(local_2, ACTOR_FLAG_HIDDEN);
     ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
     Wait(3);
@@ -248,7 +248,7 @@ init_mystery_space_effect() {  // 0073E
     if (local_3) {
         SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
         AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 2, 17);
-        StepTrailPool(local_3, 1, 2, 19);
+        BuildParticlePool(local_3, 1, POOL_BUILD_RIBBON, 19);
         AllocTaskAndApplySpawnTemplateInline1(local_3, 2, 2, 18);
         AllocTaskAndApplySpawnTemplate(local_3, 3, 10, 20, GetActor(27));
         SetTaskParticleSpin(local_3, 3, 60.0f);
@@ -258,17 +258,17 @@ init_mystery_space_effect() {  // 0073E
     return local_2;
 }
 
-play_mystery_space_trail(arg0, arg1, arg2) {  // 007C5
+play_mystery_space_beam(arg0, arg1, arg2) {  // 007C5
     var local_2;
     if (arg0) {
-        local_2 = AllocActor(5, arg0, -1);
+        local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
         if (local_2) {
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
             SetActorPosFromExtraData(arg0, local_2, 0);
             if (arg1 == 1) {
-                StepTrailPool(local_2, 0, 4, 21);
+                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, 21);
             } else {
-                StepTrailPool(local_2, 0, 4, 22);
+                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, 22);
             }
             Wait(60);
             Wait(1);
@@ -298,7 +298,7 @@ play_mystery_space_effect() {  // 00848
 
 orphan_008A5(arg0, arg1) {
     var local_2, local_3;
-    local_2 = AllocActor(5, arg0, 1 | HI);
+    local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
     if (local_2) {
         local_3 = AllocAnimationNode(arg0, 9, 0);
         if (!local_3) {
@@ -330,7 +330,7 @@ orphan_008A5(arg0, arg1) {
 
 attach_gold_fly_effect(arg0) {  // 009BD
     var local_2, local_3, local_4;
-    local_3 = AllocActor(5, arg0, 1 | HI);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
     if (local_3) {
         local_4 = AllocAnimationNode(arg0, 9, 0);
         if (!local_4) {
@@ -354,7 +354,7 @@ attach_gold_fly_effect(arg0) {  // 009BD
 
 attach_poison_fly_effect(arg0) {  // 00A85
     var local_2, local_3, local_4;
-    local_3 = AllocActor(5, arg0, 1 | HI);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
     if (local_3) {
         local_4 = AllocAnimationNode(arg0, 9, 0);
         if (!local_4) {
@@ -376,7 +376,7 @@ attach_poison_fly_effect(arg0) {  // 00A85
 
 make_ufo_front_effect(arg0) {  // 00B29
     var local_2, local_3;
-    local_3 = AllocActor(5, arg0, -1);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
     if (local_3) {
         SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
         ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
@@ -391,7 +391,7 @@ orphan_00B83(arg0, arg1, arg2, arg3) {
     var local_2, local_3, local_4, local_5;
     local_5 = InitExplosion(arg0, arg2, 35, 0, -0.5f, 0);
     LinkAlphaFollower(local_5, arg3);
-    local_3 = AllocActor(5, arg0, -1);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
     if (local_3) {
         local_4 = AllocAnimationNode(arg0, 9, 0);
         if (!local_4) {
@@ -425,7 +425,7 @@ orphan_00B83(arg0, arg1, arg2, arg3) {
 
 orphan_00CD2(arg0, arg1) {
     var local_2, local_3;
-    local_2 = AllocActor(5, arg0, 1 | HI);
+    local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
     if (local_2) {
         local_3 = AllocAnimationNode(arg0, 9, 0);
         if (!local_3) {
@@ -455,7 +455,7 @@ orphan_00CD2(arg0, arg1) {
 
 attach_launch_pad_effect(arg0) {  // 00DD3
     var local_2, local_3;
-    local_3 = AllocActor(5, arg0, -1);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
     if (local_3) {
         AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 3, 39);
         ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
@@ -472,7 +472,7 @@ play_meteor_crater_explosion(arg0, arg1, arg2) {  // 00E48
     var local_2, local_3, local_4;
     local_4 = InitExplosion(GetMeteorCraterMeteor(arg0), arg1, 40, 0, 0.5f, 0);
     LinkAlphaFollower(local_4, arg2);
-    local_2 = AllocActor(5, GetMeteorCraterMeteor(arg0), 1 | HI);
+    local_2 = AllocActor(ACTOR_TYPE_PARTICLE, GetMeteorCraterMeteor(arg0), 1 | HI);
     if (local_2) {
         local_3 = AllocAnimationNode(GetMeteorCraterMeteor(arg0), 9, 0);
         if (!local_3) {
@@ -483,7 +483,7 @@ play_meteor_crater_explosion(arg0, arg1, arg2) {  // 00E48
             SetAnimationPlacePoint(local_3, 0, 0, 0);
             SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            StepTrailPool(local_2, 2, 3, 41);
+            BuildParticlePool(local_2, 2, POOL_BUILD_TRAIL, 41);
             SpawnQuadParticleTask(local_2, 1, 30, 42, GetActor(638));
             SetTaskCone(0, local_2, 1, 1.0f);
             SetTaskParticleSpin(local_2, 1, 60.0f);
@@ -504,16 +504,16 @@ play_meteor_crater_explosion(arg0, arg1, arg2) {  // 00E48
 play_meteor_crater_trail(arg0, arg1) {  // 00F79
     var local_2, local_3, local_4;
     if (arg0) {
-        local_2 = AllocActor(5, arg0, -1);
+        local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
         if (local_2) {
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
             local_3 = GetMeteorCraterMeteor(arg0);
             PlaceActorAtOffset(local_2, local_3, 0, 0.3f, 0);
             local_4 = GetMeteorCraterSize(arg0);
             if (local_4 == 1) {
-                StepTrailPool(local_2, 0, 4, 43);
+                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, 43);
             } else {
-                StepTrailPool(local_2, 0, 4, 44);
+                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, 44);
             }
             Wait(150);
             ReleaseActor(local_2);
@@ -526,7 +526,7 @@ play_meteor_crater_trail(arg0, arg1) {  // 00F79
 
 play_water_splash_particles(arg0, arg1) {  // 01009
     var local_2, local_3;
-    local_2 = AllocActor(5, arg0, -1);
+    local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
     if (local_2) {
         local_3 = AllocAnimationNode(arg0, 9, 0);
         if (!local_3) {
@@ -556,7 +556,7 @@ play_water_splash_particles(arg0, arg1) {  // 01009
 
 orphan_01108(arg0, arg1) {
     var local_2, local_3, local_4;
-    local_3 = AllocActor(5, arg0, -1);
+    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
     if (local_3) {
         local_4 = AllocAnimationNode(arg0, 9, 0);
         if (!local_4) {
@@ -596,11 +596,11 @@ init_random_fly(arg0) {  // 011D4
 hide_child_effects(arg0) {  // 0121C
     var local_2, local_3;
     local_2 = 0;
-    local_3 = FindNthChildOfType(arg0, 5, local_2);
+    local_3 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, local_2);
     while (local_3) {
         SetActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         local_2 = local_2 + 1;
-        local_3 = FindNthChildOfType(arg0, 5, local_2);
+        local_3 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, local_2);
     }
     return;
 }
@@ -721,7 +721,7 @@ bob_mystery_space(arg0) {  // 0168B
 
 orphan_01699(arg0, arg1) {
     var local_2;
-    local_2 = FindNthChildOfType(arg0, 5, 0);
+    local_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
     ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
     Wait(arg1);
     ClearActorFlags(GetActor(175), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
@@ -1005,7 +1005,7 @@ sub_01DCE(arg0) {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12;
     SetActorFlags(arg0, ACTOR_FLAG_DISABLED);
     local_4 = GetActor(7);
-    local_11 = FindNthChildOfType(local_4, 5, 1);
+    local_11 = FindNthChildOfType(local_4, ACTOR_TYPE_PARTICLE, 1);
     if (local_11) {
         SetActorFlags(local_11, ACTOR_FLAG_HIDDEN);
     }
@@ -1027,24 +1027,24 @@ sub_01DCE(arg0) {
             StartSceneLightFade(0, 1.0f, 0.2f, 0.01f);
             StartSceneLightFade(1, 1.0f, 0.2f, 0.01f);
             StartSceneLightFade(2, 1.0f, 0.2f, 0.01f);
-            local_5 = AllocActor(5, local_4, -1);
+            local_5 = AllocActor(ACTOR_TYPE_PARTICLE, local_4, -1);
             local_6 = AllocAnimationNode(local_4, 11, 0);
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
             SetAnimationTarget(local_6, local_5);
             SetAnimationPlacePoint(local_6, 0, 1.0f, 0);
             SetAnimationPlaceRotation(local_6, 1, 0);
-            StepTrailPool(local_5, 1, 3, 49);
+            BuildParticlePool(local_5, 1, POOL_BUILD_TRAIL, 49);
             SetTaskFlags(local_5, 1, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
-            local_7 = AllocActor(5, local_4, -1);
+            local_7 = AllocActor(ACTOR_TYPE_PARTICLE, local_4, -1);
             local_8 = AllocAnimationNode(local_4, 11, 0);
             ClearActorFlags(local_7, ACTOR_FLAG_HIDDEN);
             SetAnimationTarget(local_8, local_7);
             SetAnimationPlacePoint(local_8, 0, -1.3f, 0);
             SetAnimationPlaceRotation(local_8, 1, 0);
-            StepTrailPool(local_7, 0, 4, 51);
-            StepTrailPool(local_7, 1, 4, 52);
-            StepTrailPool(local_7, 2, 4, 53);
+            BuildParticlePool(local_7, 0, POOL_BUILD_WAVE, 51);
+            BuildParticlePool(local_7, 1, POOL_BUILD_WAVE, 52);
+            BuildParticlePool(local_7, 2, POOL_BUILD_WAVE, 53);
             Wait(5);
             if (ActivePlayerStrokeIndex() == 0) {
                 PlayUISound(371);
@@ -1054,7 +1054,7 @@ sub_01DCE(arg0) {
             Wait(15);
             SetTaskFlags(local_5, 1, PARTICLE_TASK_PAUSED);
             Wait(40);
-            local_9 = AllocActor(5, local_4, -1);
+            local_9 = AllocActor(ACTOR_TYPE_PARTICLE, local_4, -1);
             local_10 = AllocAnimationNode(local_4, 11, 0);
             ClearActorFlags(local_9, ACTOR_FLAG_HIDDEN);
             SetAnimationTarget(local_10, local_9);
@@ -1062,8 +1062,8 @@ sub_01DCE(arg0) {
             SetAnimationPlaceRotation(local_10, 1, 0);
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_9, 1, 150, 56, 19);
             Wait(5);
-            StepTrailPool(local_9, 0, 2, 54);
-            StepTrailPool(local_5, 2, 2, 50);
+            BuildParticlePool(local_9, 0, POOL_BUILD_RIBBON, 54);
+            BuildParticlePool(local_5, 2, POOL_BUILD_RIBBON, 50);
             SetTaskFlags(local_5, 2, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
             AllocTaskAndApplySpawnTemplateInline1(local_5, 3, 2, 55);
@@ -1111,7 +1111,7 @@ sub_02185() {
         local_4 = GetActor(7);
         RelinkActorPoolNode(local_4, 0);
         PlaceActorAtAimTarget(local_4, 0, 1.0f, 0);
-        local_5 = AllocActor(5, local_4, -1);
+        local_5 = AllocActor(ACTOR_TYPE_PARTICLE, local_4, -1);
         if (local_5) {
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_5, 0, 64, 59, 9);
             SetTaskFlags(local_5, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
@@ -1125,12 +1125,12 @@ sub_02185() {
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         local_5 = AllocAnimationNode(local_4, 20, 0);
         SetYawSpinRate(local_5, 30.0f);
-        local_4 = AllocActor(5, 0, -1);
+        local_4 = AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
         PlaceActorAtAimTarget(local_4, 0, -0.1f, 0);
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         SetActorFlags(local_4, ACTOR_FLAG_DEFER_DRAW);
-        StepTrailPool(local_4, 0, 0, 57);
-        StepTrailPool(local_4, 1, 0, 58);
+        BuildParticlePool(local_4, 0, POOL_BUILD_NOISE, 57);
+        BuildParticlePool(local_4, 1, POOL_BUILD_NOISE, 58);
         local_4 = GetActor(29);
         PlaceActorAtAimTarget(local_4, 0, -0.2f, 0);
         QueueLateTimedShapeNode(local_4, 60);

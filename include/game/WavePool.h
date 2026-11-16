@@ -37,7 +37,7 @@ typedef struct WavePool {
     NoiseParticle particles[1]; /* 0x110 */
 } WavePool;
 
-/* The parameters of StepTrailPool's mode 4. */
+/* The parameters of BuildParticlePool's POOL_BUILD_WAVE. */
 #define WAVE_POOL_BUILT 0x12
 
 typedef struct WavePoolParams {

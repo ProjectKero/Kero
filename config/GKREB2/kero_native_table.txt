@@ -98,7 +98,7 @@
 83 OpPlaceActorAtAimTarget
 84 OpGetLevelDataValue
 85 OpGetRivalWins
-86 OpStepTrailPool
+86 OpBuildParticlePool
 87 OpAllocTaskAndApplySpawnTemplateInline1
 88 OpSetTaskFlags
 89 OpClearTaskFlags

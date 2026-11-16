@@ -958,7 +958,7 @@ PSVEC_INLINE void LerpColor(register GXColor *dst, register GXColor *a, register
 #endif
 }
 
-/* The pair every u8 -> float color dequantize multiplies by (StepTrailPool and
+/* The pair every u8 -> float color dequantize multiplies by (BuildParticlePool and
  * the level-state color blend). */
 
 /* dst[0..3] = the r, g, b, a of the GXColor (or packed color word) at `src` as floats times `scale` (a pair), through

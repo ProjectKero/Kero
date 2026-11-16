@@ -96,7 +96,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpPlaceActorAtAimTarget, /* 0x153 */
     OpGetLevelDataValue, /* 0x154 */
     OpGetRivalWins, /* 0x155 */
-    OpStepTrailPool, /* 0x156 */
+    OpBuildParticlePool, /* 0x156 */
     OpAllocTaskAndApplySpawnTemplateInline1, /* 0x157 */
     OpSetTaskFlags, /* 0x158 */
     OpClearTaskFlags, /* 0x159 */

@@ -1187,7 +1187,7 @@ init_mystery_space_effect:  ; 0073E
   0076C  0x0019  OpPushImmediate16 2
   0076E  0x0019  OpPushImmediate16 19
   00770  0x0019  OpPushImmediate16 4
-  00772  0x0156  native OpStepTrailPool
+  00772  0x0156  native OpBuildParticlePool
   00773  0x001d  OpDrop 4
   00775  0x001c  OpPop
   00776  0x0032  OpPushLocal 3
@@ -1240,7 +1240,7 @@ L007BF:
   007C3  0x0020  OpRestoreFrame
   007C4  0x0018  OpReturn
 
-play_mystery_space_trail:  ; 007C5
+play_mystery_space_beam:  ; 007C5
   007C5  0x001f  OpEnterFrame 3
   007C7  0x0032  OpPushLocal -4
   007C9  0x0008  OpLogicalNot
@@ -1283,7 +1283,7 @@ L007CE:
   00807  0x0019  OpPushImmediate16 4
   00809  0x0019  OpPushImmediate16 21
   0080B  0x0019  OpPushImmediate16 4
-  0080D  0x0156  native OpStepTrailPool
+  0080D  0x0156  native OpBuildParticlePool
   0080E  0x001d  OpDrop 4
   00810  0x001c  OpPop
   00811  0x0016  OpJumpRelative -> L00821
@@ -1293,7 +1293,7 @@ L00813:
   00817  0x0019  OpPushImmediate16 4
   00819  0x0019  OpPushImmediate16 22
   0081B  0x0019  OpPushImmediate16 4
-  0081D  0x0156  native OpStepTrailPool
+  0081D  0x0156  native OpBuildParticlePool
   0081E  0x001d  OpDrop 4
   00820  0x001c  OpPop
 L00821:
@@ -2395,7 +2395,7 @@ L00EB5:
   00EEA  0x0019  OpPushImmediate16 3
   00EEC  0x0019  OpPushImmediate16 41
   00EEE  0x0019  OpPushImmediate16 4
-  00EF0  0x0156  native OpStepTrailPool
+  00EF0  0x0156  native OpBuildParticlePool
   00EF1  0x001d  OpDrop 4
   00EF3  0x001c  OpPop
   00EF4  0x0032  OpPushLocal 2
@@ -2545,7 +2545,7 @@ L00F82:
   00FD6  0x0019  OpPushImmediate16 4
   00FD8  0x0019  OpPushImmediate16 43
   00FDA  0x0019  OpPushImmediate16 4
-  00FDC  0x0156  native OpStepTrailPool
+  00FDC  0x0156  native OpBuildParticlePool
   00FDD  0x001d  OpDrop 4
   00FDF  0x001c  OpPop
   00FE0  0x0016  OpJumpRelative -> L00FF0
@@ -2555,7 +2555,7 @@ L00FE2:
   00FE6  0x0019  OpPushImmediate16 4
   00FE8  0x0019  OpPushImmediate16 44
   00FEA  0x0019  OpPushImmediate16 4
-  00FEC  0x0156  native OpStepTrailPool
+  00FEC  0x0156  native OpBuildParticlePool
   00FED  0x001d  OpDrop 4
   00FEF  0x001c  OpPop
 L00FF0:
@@ -7481,7 +7481,7 @@ L02CE9:
   02DCA  0x0019  OpPushImmediate16 3
   02DCC  0x0019  OpPushImmediate16 49
   02DCE  0x0019  OpPushImmediate16 4
-  02DD0  0x0156  native OpStepTrailPool
+  02DD0  0x0156  native OpBuildParticlePool
   02DD1  0x001d  OpDrop 4
   02DD3  0x001c  OpPop
   02DD4  0x0032  OpPushLocal 5
@@ -7549,7 +7549,7 @@ L02CE9:
   02E3B  0x0019  OpPushImmediate16 4
   02E3D  0x0019  OpPushImmediate16 51
   02E3F  0x0019  OpPushImmediate16 4
-  02E41  0x0156  native OpStepTrailPool
+  02E41  0x0156  native OpBuildParticlePool
   02E42  0x001d  OpDrop 4
   02E44  0x001c  OpPop
   02E45  0x0032  OpPushLocal 7
@@ -7557,7 +7557,7 @@ L02CE9:
   02E49  0x0019  OpPushImmediate16 4
   02E4B  0x0019  OpPushImmediate16 52
   02E4D  0x0019  OpPushImmediate16 4
-  02E4F  0x0156  native OpStepTrailPool
+  02E4F  0x0156  native OpBuildParticlePool
   02E50  0x001d  OpDrop 4
   02E52  0x001c  OpPop
   02E53  0x0032  OpPushLocal 7
@@ -7565,7 +7565,7 @@ L02CE9:
   02E57  0x0019  OpPushImmediate16 4
   02E59  0x0019  OpPushImmediate16 53
   02E5B  0x0019  OpPushImmediate16 4
-  02E5D  0x0156  native OpStepTrailPool
+  02E5D  0x0156  native OpBuildParticlePool
   02E5E  0x001d  OpDrop 4
   02E60  0x001c  OpPop
   02E61  0x0019  OpPushImmediate16 5
@@ -7679,7 +7679,7 @@ L02E88:
   02F0C  0x0019  OpPushImmediate16 2
   02F0E  0x0019  OpPushImmediate16 54
   02F10  0x0019  OpPushImmediate16 4
-  02F12  0x0156  native OpStepTrailPool
+  02F12  0x0156  native OpBuildParticlePool
   02F13  0x001d  OpDrop 4
   02F15  0x001c  OpPop
   02F16  0x0032  OpPushLocal 5
@@ -7687,7 +7687,7 @@ L02E88:
   02F1A  0x0019  OpPushImmediate16 2
   02F1C  0x0019  OpPushImmediate16 50
   02F1E  0x0019  OpPushImmediate16 4
-  02F20  0x0156  native OpStepTrailPool
+  02F20  0x0156  native OpBuildParticlePool
   02F21  0x001d  OpDrop 4
   02F23  0x001c  OpPop
   02F24  0x0032  OpPushLocal 5
@@ -8046,7 +8046,7 @@ L03105:
   03163  0x0019  OpPushImmediate16 0
   03165  0x0019  OpPushImmediate16 57
   03167  0x0019  OpPushImmediate16 4
-  03169  0x0156  native OpStepTrailPool
+  03169  0x0156  native OpBuildParticlePool
   0316A  0x001d  OpDrop 4
   0316C  0x001c  OpPop
   0316D  0x0032  OpPushLocal 4
@@ -8054,7 +8054,7 @@ L03105:
   03171  0x0019  OpPushImmediate16 0
   03173  0x0019  OpPushImmediate16 58
   03175  0x0019  OpPushImmediate16 4
-  03177  0x0156  native OpStepTrailPool
+  03177  0x0156  native OpBuildParticlePool
   03178  0x001d  OpDrop 4
   0317A  0x001c  OpPop
   0317B  0x001b  OpPushLocalRef 4

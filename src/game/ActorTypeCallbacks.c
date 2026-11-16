@@ -132,7 +132,7 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
  * @note Size: 0x1F0
  *
  * Steps the four trail pools an actor keeps (the table at actor+0x68, see
- * StepTrailPool) by the scene's frame time. The actor's extents (vecA/vecB)
+ * BuildParticlePool) by the scene's frame time. The actor's extents (vecA/vecB)
  * start out empty; a pool that has flag 0x20 in its +0x18 is stepped with the
  * extents emptied again, so it can grow them from its particles, and its result
  * is moved by the actor's position and merged with what was there before.

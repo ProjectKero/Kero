@@ -400,7 +400,10 @@ SELECTORS = {'QueryShot': LEVEL_CMDS, 'GetLevelDataValue': LEVEL_VALUES}
 # handler: (index of its enum argument, enumerator names)
 ENUM_ARGS = {'SetFrogEnergy': (0, enum_names('include/game/GameState.h', 'FROG_ENERGY_')),
              'InitFly': (1, enum_names('include/game/Fly.h', 'FLY_KIND_')),
-             'ScoreComboEvent': (0, enum_names('include/game/ComboScoreTable.h', 'COMBO_SCORE_'))}
+             'ScoreComboEvent': (0, enum_names('include/game/ComboScoreTable.h', 'COMBO_SCORE_')),
+             'AllocActor': (0, enum_names('include/game/Actor.h', 'ACTOR_TYPE_')),
+             'FindNthChildOfType': (1, enum_names('include/game/Actor.h', 'ACTOR_TYPE_')),
+             'BuildParticlePool': (2, enum_names('include/game/ParticlePools.h', 'POOL_BUILD_'))}
 
 
 # the unlock-mask bits, and the courses of the cleared-courses bit set (`1 << bit` in scripts)
@@ -1494,7 +1497,7 @@ LIBRARY_NAMES = {
     0x00670: 'attach_clod_effect',              # on the Clods (fire3)
     0x006F7: 'burst_clod_effect',               # the Clods' events (fire3)
     0x0073E: 'init_mystery_space_effect',       # after the InitMysterySpace calls
-    0x007C5: 'play_mystery_space_trail',        # (space, GetMysterySpaceRadius(space))
+    0x007C5: 'play_mystery_space_beam',         # (space, GetMysterySpaceRadius(space)): the light cylinder
     0x00848: 'play_mystery_space_effect',       # a Mystery Space's event, step 2
     0x009BD: 'attach_gold_fly_effect',          # particle tasks 26-28 on a gold fly
     0x00A85: 'attach_poison_fly_effect',        # particle tasks 29-30 on a poison fly
