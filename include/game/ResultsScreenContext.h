@@ -50,12 +50,12 @@ typedef struct ResultsScreenContext {
     f32 timer;                       /* 0x08: seconds in the current phase */
     WidgetRecord *widget;            /* 0x0C: from AllocWidgetRecord */
     PadTriggerPopupRecord *popup;    /* 0x10: the phase's prompt popup */
-    void *popupWidget;               /* 0x14: from SetupHelpPopupWidget */
+    struct PadTriggerPopupRecord *popupWidget;               /* 0x14: from SetupHelpPopupWidget */
     s32 characterCount;              /* 0x18: characters spawned by SpawnCharacterActor */
     Actor *characterParts[7][3];     /* 0x1C: each character's model actors; [5][0] and [6][0] are the "item" and "box" props */
     PadSlot *pads[4];                /* 0x70 */
     TextureCacheEntry texCache[2];   /* 0x80 */
-    void *awardTexBuffer;            /* 0x98: the loaded award texture archive */
+    struct TextureCatalog *awardTexBuffer;            /* 0x98: the loaded award texture archive */
     u8 pad9C[0x13B8 - 0x9C];         /* 0x9C */
     u8 demoLoadState;                /* 0x13B8: set to 2 once LoadResultsDemoArchive has run; nothing reads it */
     TextBanner *banners[4];    /* 0x13BC */

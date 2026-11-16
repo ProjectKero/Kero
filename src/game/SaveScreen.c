@@ -1073,7 +1073,7 @@ void InitSaveScreenState(void) {
     g_resetHandled = FALSE;
     state = (g_saveSlotSelectState = Z_Malloc(sizeof(*state)));
     if (state != NULL) {
-        void *actor;
+        KeroVM *actor;
 
         memset(state, 0, 0x2DF9E0);
         ResetScene(scene);
@@ -1115,7 +1115,7 @@ void InitSaveScreenState(void) {
         }
 
         actor = scene->vm;
-        ((KeroVM *) actor)->globals[SCRIPT_GLOBAL_DIALOG_STEP] = 0;
+        actor->globals[SCRIPT_GLOBAL_DIALOG_STEP] = 0;
     }
 
     {

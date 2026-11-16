@@ -216,19 +216,19 @@ void UnpoolActor(Actor *node) {
  * bytes, and ORs `flags` into the actor's flags with the borrowed flag
  * cleared. Returns the new buffer.
  */
-void *AllocExtraBuffer(void *ctx, s32 size, s32 flags) {
-    void *old = ((Actor *) ctx)->extraData;
+void *AllocExtraBuffer(Actor *ctx, s32 size, s32 flags) {
+    void *old = ctx->extraData;
 
-    if (old != NULL && (((Actor *) ctx)->flags & ACTOR_FLAG_EXTRA_BORROWED) == 0) {
+    if (old != NULL && (ctx->flags & ACTOR_FLAG_EXTRA_BORROWED) == 0) {
         Z_Free(old);
     }
 
-    ((Actor *) ctx)->extraData = Z_Malloc(size);
-    memset(((Actor *) ctx)->extraData, 0, size);
+    ctx->extraData = Z_Malloc(size);
+    memset(ctx->extraData, 0, size);
 
-    ((Actor *) ctx)->flags = (((Actor *) ctx)->flags & ~ACTOR_FLAG_EXTRA_BORROWED) | flags;
+    ctx->flags = (ctx->flags & ~ACTOR_FLAG_EXTRA_BORROWED) | flags;
 
-    return ((Actor *) ctx)->extraData;
+    return ctx->extraData;
 }
 
 /* The corners of each face of a box as BuildAabbCorners orders them. */
@@ -369,7 +369,7 @@ static inline void SubmitShapePrimitive(SceneView *view, Actor *node, ShapePrimi
  * is set (the inverse direction divides by it instead - see
  * BuildNodeWorldToLocalMtx).
  */
-void BuildNodeLocalToWorldMtx(void *outMtx, void *node) {
+void BuildNodeLocalToWorldMtx(void *outMtx, Actor *node) {
     NodeLocalToWorldMtx(outMtx, node);
 }
 

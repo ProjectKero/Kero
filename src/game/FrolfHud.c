@@ -1162,7 +1162,7 @@ void LoadLevelTextureSets(LevelData *level) {
     s32 size;
     s32 variant = GetCoursePlanetIndex();
     TextureCatalog *catalog = LoadDvdAssetEntry(&g_gameTexCatPath, &size);
-    void *variantCatalog;
+    TextureCatalog *variantCatalog;
     s32 keepFirst;
     s32 keepSecond;
     s32 *cursor; /* walks the catalogue's header words, starting at `count` */

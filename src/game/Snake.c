@@ -59,14 +59,14 @@ static inline Actor *GetLevelPlayer(void) {
  * fixed ARGB color constant for +0x30 based on target's own +0x74 substruct's
  * own +0x78 u16 field (11/12/15, else a default). Returns actor.
  */
-void *InitSnake(void *target, void *actor, s32 eventIndex, f32 aimX, f32 aimZ) {
+void *InitSnake(Actor *target, Actor *actor, s32 eventIndex, f32 aimX, f32 aimZ) {
     SnakeExtraData *sub;
     ModelExtraData *outer;
     u16 kind;
 
-    outer = ((Actor *) target)->extraData;
+    outer = target->extraData;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SNAKE);
-    sub = ((Actor *) actor)->extraData;
+    sub = actor->extraData;
     sub->state.state = SNAKE_PHASE_DORMANT;
     sub->state.target = target;
     sub->state.eventIndex = eventIndex;
@@ -74,12 +74,12 @@ void *InitSnake(void *target, void *actor, s32 eventIndex, f32 aimX, f32 aimZ) {
     sub->state.launchAimZ = aimZ;
     sub->state.launchSpeed = 3.0f;
     sub->state.launchLift = -1.0f;
-    sub->state.home.x = ((Actor *) target)->pos.x;
-    sub->state.home.y = ((Actor *) target)->pos.y;
-    sub->state.home.z = ((Actor *) target)->pos.z;
+    sub->state.home.x = target->pos.x;
+    sub->state.home.y = target->pos.y;
+    sub->state.home.z = target->pos.z;
     sub->state.timer = 10.0f * MTRandomFloat() + 2.0f;
-    ((Actor *) target)->flags |= ACTOR_FLAG_HIDDEN;
-    ((Actor *) actor)->flags |= ACTOR_FLAG_SOLID;
+    target->flags |= ACTOR_FLAG_HIDDEN;
+    actor->flags |= ACTOR_FLAG_SOLID;
     kind = outer->modelKind;
     switch (kind) {
     case 11:

@@ -293,7 +293,7 @@ void InitShopState(void) {
     if (g_actorTable[0] != 0) {
         u16 count = g_actorTable[0]->shapeIndex;
         ShapeRecord *shape = scene->shapeTable->entries[count].shape;
-        void *texBindingCache = g_renderState.texBindingCache;
+        TexBindingCache *texBindingCache = g_renderState.texBindingCache;
         DrawItemList *texCacheEntry = GetTextureCacheSlot(texBindingCache, shape->firstPrimitive.textureId);
         u8 alpha;
 
@@ -1198,7 +1198,7 @@ void UpdateShopState(s32 elapsedFrames) {
         {
             f32 tiltMinus = ctx->dropY - sinRaw;
             f32 tiltPlus = ctx->dropY + sinRaw;
-            void *entry = &g_shopRects[ctx->shownKind + 0x23]; /* see this file's own comment on g_shopRects */
+            TexturedRect *entry = &g_shopRects[ctx->shownKind + 0x23]; /* see this file's own comment on g_shopRects */
 
             DrawQuadAtPointsF(entry,
                         (sumB - sinRaw), (tiltPlus - cosRaw),

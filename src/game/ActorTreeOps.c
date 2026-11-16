@@ -353,7 +353,7 @@ void PoolNodeReleaseHook(Actor *actor) {
  * Always returns TRUE - every known caller discards the result.
  */
 BOOL SnapActorToGroundHeight(Actor *actor) {
-    void *ctx = g_scene->courseMesh;
+    CourseMesh *ctx = g_scene->courseMesh;
     f32 candidate;
     GroundProbe probe;
     s32 bits;

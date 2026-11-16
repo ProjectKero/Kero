@@ -47,7 +47,7 @@ static inline void SetSkyDomeVertex(SkyDomeVertex *vtx, Vec *pos, f32 s, f32 t) 
 
 /* Clears the texture cache entries of the dome's texture slots. */
 static inline void ReleaseSkyDomeTexSlots(SkyDome *dome) {
-    void *base = g_renderState.texBindingCache;
+    TexBindingCache *base = g_renderState.texBindingCache;
     s32 i;
 
     for (i = 0; i < 5; i++) {

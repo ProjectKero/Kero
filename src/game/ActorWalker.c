@@ -172,10 +172,10 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
  * and markerTime (+0x7E).
  */
 void SetModelMarker(Actor *actor, s16 markerSfx, s16 markerTime) {
-    void *extraData = ((Actor *) actor)->extraData;
+    ModelExtraData *extraData = ((Actor *) actor)->extraData;
 
-    ((ModelExtraData *) extraData)->markerSfx = markerSfx;
-    ((ModelExtraData *) extraData)->markerTime = markerTime;
+    extraData->markerSfx = markerSfx;
+    extraData->markerTime = markerTime;
 }
 
 /**

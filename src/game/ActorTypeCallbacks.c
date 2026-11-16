@@ -233,7 +233,7 @@ s32 StepActorTrailTasks(Scene *scene, Actor *actor) {
  * clears ACTOR_FLAG_TRIGGER_FIRED so it fires again on the next entry.
  */
 s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
-    void *target;
+    Actor *target;
     s32 flags;
 
     if (trigger->eventIndex >= 0) {
@@ -245,7 +245,7 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
         if (target != NULL) {
             if ((TestPointInsideConvexFaceRegion(trigger, target) != 0) &&
                 ((((flags = trigger->flags) & ACTOR_FLAG_TRIGGER_STANDING) == 0) ||
-                 (((ModelExtraData *) ((Actor *) target)->extraData)->pose == MOVEMENT_POSE_RESTING))) {
+                 (((ModelExtraData *) target->extraData)->pose == MOVEMENT_POSE_RESTING))) {
                 if (!(flags & ACTOR_FLAG_TRIGGER_FIRED)) {
                     StartKeroEvent(scene->vm, trigger->eventIndex, KERO_TO_OFFSET(trigger), 0);
                     trigger->flags |= ACTOR_FLAG_TRIGGER_FIRED;

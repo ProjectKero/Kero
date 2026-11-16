@@ -8,7 +8,8 @@
 struct Scene;
 
 void TickFrozo(struct Scene *scene, Actor *actor);
-s32 TickFrozoSwing(void *scene, Actor *actor, void *extra);
+struct FrozoExtraData;
+s32 TickFrozoSwing(void *scene, Actor *actor, struct FrozoExtraData *extra);
 void AddFrozoBonusBubble(struct Actor *actor, struct Actor *bubble);
 Actor *SpawnFrozo(Actor *model);
 

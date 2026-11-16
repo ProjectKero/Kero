@@ -148,7 +148,7 @@ s32 FindNearestNodeAndStoreResult(CourseMesh *root, void *point, f32 *outDist) {
  * success, copies it into the shared `g_courseMeshHitPlane` plane, caches its kind
  * in `root` and returns that plane; returns NULL on failure.
  */
-Plane *FindNearestNodeAndCacheResult(CourseMesh *root, void *point) {
+Plane *FindNearestNodeAndCacheResult(CourseMesh *root, Vec *point) {
     FoundNodeResult out;
 
     out.dist = -FLT_MAX;
@@ -600,7 +600,7 @@ CourseMeshFace *FindNearestFaceInLeaf(CourseMeshNode *leaf, Vec *point, f32 *out
  * plane and kind in `root` and returns the cached plane, or NULL if no
  * face qualified; `*outDist`, if given, receives the signed distance.
  */
-Plane *FindNearestFaceInLeaves(CourseMesh *root, CourseMeshNode *leaves, void *point, f32 *outDist) {
+Plane *FindNearestFaceInLeaves(CourseMesh *root, CourseMeshNode *leaves, Vec *point, f32 *outDist) {
     CourseMeshNode *node = leaves;
     f32 best = FLT_MAX;
 

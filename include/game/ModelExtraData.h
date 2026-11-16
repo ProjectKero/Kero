@@ -118,7 +118,7 @@ typedef struct ModelExtraData {
     AnimSkeleton *skeleton; /* 0xD4: &link->skeletons[animIndex >= 0x8000] */
     ShapeSkinVertex *vertexCursor; /* 0xD8: where SkinShapePrimitive writes the
                                     * next primitive's skinned vertices */
-    void *vertexBuffer; /* 0xDC: AllocShapeVertexBuffer(link), only set when link != NULL */
+    struct ShapeSkinVertex *vertexBuffer; /* 0xDC: AllocShapeVertexBuffer(link), only set when link != NULL */
     u16 firstTexIndex; /* 0xE0: copied from link->firstTexIndex */
     u16 firstTexBindingIndex; /* 0xE2: copied from link->firstTexBindingIndex */
     u16 padE4;

@@ -28,7 +28,7 @@ typedef struct SoundBankState {
     u8 flagA;                  /* +0x00A */
     SND_HOOKS hooks;           /* +0x00C - MusyX's allocator */
     SND_LISTENER listener;     /* +0x014 */
-    void *listenerOwner;       /* +0x0A4 - whose view `listener` follows; NULL while not added to MusyX */
+    struct SceneView *listenerOwner;       /* +0x0A4 - whose view `listener` follows; NULL while not added to MusyX */
     SND_FVECTOR listenerPos;   /* +0x0A8 - last position, for the listener's velocity */
     f32 listenerFrontSurround; /* +0x0B4 - sndAddListenerEx front_sur */
     f32 listenerBackSurround;  /* +0x0B8 - sndAddListenerEx back_sur */

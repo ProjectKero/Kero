@@ -267,11 +267,11 @@ typedef struct Scene {
      * OpQueueLateTimedShapeNode). Distinct from spawnQueueAHead below
      * (same push shape, different queue). Released (FreeShapeTexAnimNoisyUVs) and zeroed by
      * ResetScene. */
-    void *spawnQueueBHead;
+    struct Actor *spawnQueueBHead;
     /* +0x24: singly-linked spawn-queue list head ("A") - see
      * OpQueueEarlyTimedShapeNode.
      * Released (FreeShapeTexAnimNoisyUVs) and zeroed by ResetScene. */
-    void *spawnQueueAHead;
+    struct Actor *spawnQueueAHead;
     /* +0x28: the current player's actor while the player-state update runs
      * (UpdateLevelState and siblings set and clear it). DrawSceneFrame
      * aims the active view's focus data at its bounds. */
@@ -316,7 +316,7 @@ typedef struct Scene {
      * after the initial memset) - genuinely set somewhere else,
      * unconfirmed. */
     void *shapeBlob;
-    void *texCacheBlob;
+    struct TexImageDesc *texCacheBlob;
     /* +0x70: 4 copies of the default full-viewport render/UI widget - one
      * per player slot (see InitScene's own comment: "almost
      * certainly one such widget per player slot in this 4-player game").

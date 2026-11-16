@@ -38,7 +38,7 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *mover, Vec *pos, Vec *out, f32 
 void ResolveCircleOverlapXZ(s32 count, struct Actor **array, f32 x, f32 y, struct Actor *actor, Vec *pt);
 s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold);
 s32 ResolveSweepVsCapsuleNode(struct Actor *node, struct SweepQueryContext *ctx, s32 canStepUp, f32 threshold, f32 yPad);
-s32 ResolveSweepVsQuadFootprint(Actor *node, struct Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad);
+s32 ResolveSweepVsQuadFootprint(Actor *node, struct Actor *ref, Vec *pos, f32 *outT, f32 radius, f32 yPad);
 s32 FindNearestSteppableNodeY(struct Actor *actor, Vec *pos, f32 *outValue, void **outNode, f32 radius);
 s32 ResolveActorSweepCollision(struct Actor *actor, Vec *dest, s32 canStepUp, f32 threshold, f32 yPad);
 s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f32 *segA, f32 *segB);

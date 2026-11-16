@@ -39,8 +39,8 @@ Actor *SpawnFollowAnimation(Actor *parent, f32 x, f32 y, f32 z) {
  * Sets the follow animation's status to FOLLOW_STATUS_WAIT_FINISH.
  * Called by the script native OpSetFollowAnimationWaiting.
  */
-void SetFollowAnimationWaiting(void *actor) {
-    AnimationNodeState *extraData = ((Actor *) actor)->extraData;
+void SetFollowAnimationWaiting(Actor *actor) {
+    AnimationNodeState *extraData = actor->extraData;
     extraData->u.follow.status = FOLLOW_STATUS_WAIT_FINISH;
 }
 

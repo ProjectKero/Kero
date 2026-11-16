@@ -540,7 +540,7 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
     }
 
     case 4: {
-        void *dst = Z_Malloc(count * sizeof(QuatKey4));
+        QuatKey4 *dst = Z_Malloc(count * sizeof(QuatKey4));
         QuatKey4 *d;
         s32 i;
 
@@ -582,7 +582,7 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
     }
 
     case 5: {
-        void *dst = Z_Malloc(count * sizeof(QuatKey4));
+        QuatKey4 *dst = Z_Malloc(count * sizeof(QuatKey4));
         QuatKey4 *d;
         s32 i;
 
@@ -601,7 +601,7 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
     }
 
     case 3: {
-        void *dst = Z_Malloc(count * sizeof(VecKey3));
+        VecKey3 *dst = Z_Malloc(count * sizeof(VecKey3));
         VecKey3 *d;
         s32 i;
 

@@ -39,15 +39,15 @@
  * picked by the texture of `dustSource`, or the plain preset with none.
  * Returns `ctx`.
  */
-void *InitDirtClod(void *ctx, void *dustSource) {
+void *InitDirtClod(Actor *ctx, Actor *dustSource) {
     DirtClodExtraData *sub;
     s32 result;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_DIRT_CLOD);
-    sub = ((Actor *) ctx)->extraData;
+    sub = ctx->extraData;
     sub->state = DIRT_CLOD_STATE_IDLE;
     if (dustSource != NULL) {
-        result = GetSceneTextureId(((Actor *) dustSource)->shapeIndex);
+        result = GetSceneTextureId(dustSource->shapeIndex);
     } else {
         result = NO_TEXTURE;
     }

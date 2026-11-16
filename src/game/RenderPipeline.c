@@ -2473,7 +2473,7 @@ void BindTexture(s32 texId) {
         rs->drawItemList = NULL;
         SetUntexturedSlots();
     } else {
-        void *slot;
+        DrawItemList *slot;
 
         rs->cachedTextureId = texId;
         slot = GetTextureCacheSlot(rs->texBindingCache, texId);
@@ -2493,7 +2493,7 @@ void BindTexture(s32 texId) {
  * (ApplyDrawItemList) for a non-NULL list, or resets a fixed default slot
  * configuration (11 SetSlotOption calls) when cleared to NULL.
  */
-void SetDrawItemList(void *list) {
+void SetDrawItemList(DrawItemList *list) {
     if (g_renderState.drawItemList != list) {
         g_renderState.drawItemList = list;
         g_renderState.cachedTextureId = 0xFFFF;

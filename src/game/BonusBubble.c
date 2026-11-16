@@ -520,7 +520,7 @@ void DrawBonusBubble(Actor *node, void *item) {
  * node, first draws the back faces (front-face culling), then draws the
  * front faces.
  */
-void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
+void DrawShapePrimitiveSeparateUvs(Actor *node, ShapePrimitive *item) {
     ShapePrimitive *prim;
     u8 *uv;
     s32 stride;

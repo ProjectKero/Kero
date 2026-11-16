@@ -11,7 +11,7 @@
 typedef struct ActorShadowQueue {
     DrawItemRecord record;  /* 0x00 - record.texIndex caches the shadow texture */
     DrawItemList list;      /* 0x28 - list.items = &record */
-    void *vertexArray;      /* 0x4C - CreateIndexedElementArray, made on first flush */
+    struct IndexedElementArray *vertexArray;      /* 0x4C - CreateIndexedElementArray, made on first flush */
     s32 count;              /* 0x50 */
     s32 capacity;           /* 0x54 */
     void *nodes[1];         /* 0x58 - really `capacity` nodes */

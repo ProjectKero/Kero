@@ -782,12 +782,12 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     DrawLevelSlotHighlights(ctx, g_scene);
 
     if (level->flags & LEVEL_FLAG_AIMING) {
-        void *trail = level->aimTrail;
+        IndexedElementArray *trail = level->aimTrail;
 
         if (trail == NULL) {
             trail = (level->aimTrail = CreateIndexedElementArray(4, 0x200, 0x100));
         } else {
-            ((IndexedElementArray *) trail)->count = 0;
+            trail->count = 0;
         }
 
         if (level->flags & (LEVEL_FLAG_PUTT | LEVEL_FLAG_SPEED_BOOSTED)) {
@@ -2347,7 +2347,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
  */
 s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     LevelData *lv = (LevelData *) level;
-    void *scene = g_scene;
+    Scene *scene = g_scene;
     s32 state = lv->phaseStep;
 
     switch (state) {

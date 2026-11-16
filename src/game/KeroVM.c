@@ -1353,8 +1353,8 @@ void CloseEventMessageWidget(KeroVM *owner, s32 slot) {
  * Sets widget rect `index` of the KeroVM at `base` to {a, b, c, d}.
  * `unused7` is passed by the caller but never read.
  */
-void SetEventWidgetRect(void *base, s32 index, s16 x, s16 y, s16 cols, s16 rows, s32 unused7) {
-    EventWidgetRect *record = &((KeroVM *) base)->widgetRects[index];
+void SetEventWidgetRect(KeroVM *base, s32 index, s16 x, s16 y, s16 cols, s16 rows, s32 unused7) {
+    EventWidgetRect *record = &base->widgetRects[index];
 
     record->x = x;
     record->y = y;

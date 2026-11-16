@@ -35,7 +35,7 @@ s32 GetMysterySpaceKind(Actor *actor);
 f32 GetMysterySpaceRadius(Actor *actor);
 void PlaceActorOnMysterySpace(Actor *source, Actor *dest, f32 lift);
 
-void SetMysterySpaceBobMode(void *actor, s32 value);
+void SetMysterySpaceBobMode(Actor *actor, s32 value);
 
 struct Actor;
 

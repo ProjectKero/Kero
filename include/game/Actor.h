@@ -85,7 +85,7 @@ typedef struct Actor {
     struct Actor *parent;     /* 0x00 - owning node, NULL at the root (LoadPoolNodeTree); a child's position is offset by it (QueueCallbackNodeDraw) */
     struct Actor *next;       /* 0x04 - sibling/walk-next link: CollectAabbNodesAlongClippedSegment walks it, QueryCollisionTreeRange follows the tree's sibling chain */
     struct Actor *child;      /* 0x08 - first-child link of a "branch" tree node (QueryCollisionTreeRange, type == 2) */
-    void *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot (game/ActorPool.c)) - NOT the free-list link, see listNext at +0x1C */
+    struct ActorPool *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot (game/ActorPool.c)) - NOT the free-list link, see listNext at +0x1C */
     u32 flags;                /* 0x10 - flag bits, see ACTOR_FLAG_*; low 2 bits identify shape-kind (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) */
     u16 shapeIndex;           /* 0x14 - the actor's scene shape-table index (g_scene->shapeTable,
                                * 8-byte entries): its model for render-slot actors, and the id

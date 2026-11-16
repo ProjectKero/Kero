@@ -19,7 +19,7 @@
  */
 s32 LayoutGlyphCells(GlyphCell *cells, char *text, s32 x, s32 y) {
     s32 count = 0;
-    void *atlas = GetFontAtlas(0);
+    FontAtlasContext *atlas = GetFontAtlas(0);
 
     for (;;) {
         s32 code = (u8) *text++;
@@ -56,7 +56,7 @@ s32 LayoutGlyphCells(GlyphCell *cells, char *text, s32 x, s32 y) {
 s32 LayoutGlyphCellsLfLines(GlyphCell *cells, char *text, s32 x, s32 y, s32 lineHeight) {
     s32 count = 0;
     s32 startX = x;
-    void *atlas = GetFontAtlas(0);
+    FontAtlasContext *atlas = GetFontAtlas(0);
 
     for (;;) {
         s32 code = (u8) *text++;
@@ -98,7 +98,7 @@ s32 LayoutGlyphCellsLfLines(GlyphCell *cells, char *text, s32 x, s32 y, s32 line
 s32 LayoutGlyphCellsCrLines(GlyphCell *cells, char *text, s32 x, s32 y, s32 lineHeight) {
     s32 count = 0;
     s32 startX = x;
-    void *atlas = GetFontAtlas(0);
+    FontAtlasContext *atlas = GetFontAtlas(0);
 
     for (;;) {
         s32 code = (u8) *text++;

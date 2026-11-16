@@ -625,7 +625,7 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     ShapeVertex *vtx;
     FanIndexEntry *fan;
     QuadIndexEntry *quad;
-    void *raw;
+    ShapeRecord *raw;
     ShapeRecord *entry;
     Vec *extentMin;
     Vec *extentMax;

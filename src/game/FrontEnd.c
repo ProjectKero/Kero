@@ -492,7 +492,7 @@ void ExitFrontEndState(void) {
  */
 s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     s32 size;
-    void *buf;
+    TextureCatalog *buf;
 
     SetDvdReadMode(1);
     buf = LoadDvdAssetEntry(&g_titleCatPath, &size);
@@ -1398,7 +1398,7 @@ static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc) {
 void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState) {
     s32 i;
     s32 cursor = menuState->cursor;
-    u8 *blobPtr;
+    DrawItemList *blobPtr;
     u8 *sub;
     TexturedRect *bgRects;
     TexturedRect *choiceRects;
@@ -1406,8 +1406,8 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     DrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTexture(cache->boundIndex);
 
-    blobPtr = (u8 *) g_renderState.drawItemList;
-    sub = (u8 *) ((DrawItemList *) blobPtr)->items;
+    blobPtr = g_renderState.drawItemList;
+    sub = (u8 *) blobPtr->items;
     ((DrawItemRecord *) sub)->alphaRemapTex = 0;
     SetDrawItemList(NULL);
     SetDrawItemList(blobPtr);

@@ -34,7 +34,7 @@ typedef struct JpTitleState {
     u8 pad14[4];            /* 0x14 */
     Movie *movie;           /* 0x18 */
     TextureCacheEntry tex[2]; /* 0x1C - the main-menu and options-menu sheets (InitJpTitleState) */
-    void *asset;            /* 0x34 - the DVD asset blob */
+    struct TextureCatalog *asset;            /* 0x34 - the DVD asset blob */
 } JpTitleState;
 
 /* The JP title screen's rectangle tables: the main menu's, the options menu's, and the options menu's two text pointers per row. */

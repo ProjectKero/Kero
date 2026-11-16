@@ -9,7 +9,7 @@
 
 void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
 
-void AimTinyTeeLaunch(void *ctx, f32 targetX, f32 targetZ, f32 value, f32 angleDeg);
+void AimTinyTeeLaunch(Actor *ctx, f32 targetX, f32 targetZ, f32 value, f32 angleDeg);
 
 s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos);
 
@@ -26,6 +26,6 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
 
 extern Actor *g_actorCode07Sfx;
 
-s32 CountActorChainLength(void *actor);
+s32 CountActorChainLength(Actor *actor);
 
 #endif
