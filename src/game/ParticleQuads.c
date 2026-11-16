@@ -18,6 +18,7 @@
 #include "game/TrigPoly.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ShapeRecord.h"
+#include "game/DrawItemList.h"
 #include "game/CameraMatrices.h"
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/gx/GXGeometry.h>
@@ -31,15 +32,15 @@ u8 g_flipbookTexCoordIndex[8] = {12, 22, 23, 23};
 
 /* Sends corner `corner` of the quad in the particle's colour, with texture
  * corner index `uv`. */
-static inline void SendParticleCorner(f32 (*quad)[3], s32 corner, u8 *color, s32 uv) {
+static inline void SendParticleCorner(f32 (*quad)[3], s32 corner, GXColor *color, s32 uv) {
     GXPosition3f32(quad[corner][0], quad[corner][1], quad[corner][2]);
-    GXColor4u8(color[0], color[1], color[2], color[3]);
+    GXColor4u8(color->r, color->g, color->b, color->a);
     GXTexCoord1x8(uv);
 }
 
 /* Draws the quad in the particle's colour, its texture corners turned to
  * the 0, 2, 3, 1 order the corners are listed in. */
-static inline void DrawParticleQuad(f32 (*quad)[3], u8 *color) {
+static inline void DrawParticleQuad(f32 (*quad)[3], GXColor *color) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     SendParticleCorner(quad, 0, color, 0);
     SendParticleCorner(quad, 1, color, 2);
@@ -72,7 +73,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
     Vec eyeLocal;
     Vec eyeDelta;
     Vec toEmitter;
-    u8 color[4];
+    PackedColor color;
     f32 sinA;
     f32 cosA;
     s32 fogWasOn;
@@ -117,7 +118,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             }
             fade = facing * facing;
             fade *= fade;
-            *(u32 *) color = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
+            color.packed = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
                 | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
             SinCosPoly(&sinA, &cosA, 2.0f * (PI_F * (p->roll + facing)));
             size = p->size * fade;
@@ -144,7 +145,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             }
             TransformPoints(cameraMtx.m, quad, quad, 4);
             GXSetArray(GX_VA_TEX0, g_ringUvRows[g_flipbookTexCoordIndex[emitter->flipbookFrame]], 4);
-            DrawParticleQuad(quad, color);
+            DrawParticleQuad(quad, &color.rgba);
         }
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
@@ -251,7 +252,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
     Vec eyeLocal;
     Vec eyeDelta;
     Vec toEmitter;
-    u8 color[4];
+    PackedColor color;
     f32 sinA;
     f32 cosA;
     s32 fogWasOn;
@@ -292,7 +293,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
             facing = DotVec(&toEmitter, &eyeDelta);
             fade = facing * facing;
             fade *= fade;
-            *(u32 *) color = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
+            color.packed = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
                 | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
             SinCosPoly(&sinA, &cosA, 2.0f * (PI_F * (p->roll + facing)));
             size = p->size * fade;
@@ -318,7 +319,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
                 cameraMtx.m[3][2] = p->pos.z;
             }
             TransformPoints(cameraMtx.m, quad, quad, 4);
-            DrawParticleQuad(quad, color);
+            DrawParticleQuad(quad, &color.rgba);
         }
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
@@ -351,7 +352,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
     Vec eyeLocal;
     Vec eyeDelta;
     Vec toEmitter;
-    u8 color[4];
+    PackedColor color;
     f32 sinA;
     f32 cosA;
     s32 fogWasOn;
@@ -392,7 +393,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
             facing = 1.0f;
             fade = facing * facing;
             fade *= fade;
-            *(u32 *) color = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
+            color.packed = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
                 | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
             SinCosPoly(&sinA, &cosA, 2.0f * (PI_F * (p->roll + facing)));
             size = p->size * fade;
@@ -418,7 +419,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
                 cameraMtx.m[3][2] = p->pos.z;
             }
             TransformPoints(cameraMtx.m, quad, quad, 4);
-            DrawParticleQuad(quad, color);
+            DrawParticleQuad(quad, &color.rgba);
         }
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);

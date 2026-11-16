@@ -1704,9 +1704,9 @@ s32 SaveScreenPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt
     switch (result) {
     case 0:
         if (state->fileLength == GetCardJobSize()) {
-            u8 *saveData = state->cardFile.saveData;
+            SaveDataBuffer *saveData = &state->cardFile.saveData;
 
-            if (((SaveDataBuffer *) saveData)->crc == crc32_with_table(state->crcTable, 0, saveData + 4, 0x414)) {
+            if (saveData->crc == crc32_with_table(state->crcTable, 0, (const u8 *) &saveData->saveId, 0x414)) {
                 if (GetCardFreeFileCount() < 1) {
                     state->messageKind = SAVE_MESSAGE_NO_FREE_FILES;
                     return SAVE_SCREEN_PHASE_SHOW_CARD_ERROR;
@@ -1856,7 +1856,7 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
     memset(&state->cardFile, 0, state->fileLength);
     memcpy(state->cardFile.comment, SAVEFILECOMMENT, 0x40);
     memcpy((u8 *) &state->cardFile + SAVE_CARD_FILE_ICON_ADDR, g_saveBannerIcons, sizeof(state->cardFile.bannerIcons));
-    memcpy(state->cardFile.saveData, &g_saveDataBuffer, sizeof(SaveDataBuffer));
+    memcpy(&state->cardFile.saveData, &g_saveDataBuffer, sizeof(SaveDataBuffer));
 }
 
 /**

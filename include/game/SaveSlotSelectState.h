@@ -10,6 +10,7 @@
 #include "game/WidgetRecord.h"
 #include "game/TypewriterText.h"
 #include "game/Movie.h"
+#include "game/SaveSlotState.h"
 
 /* The Memory Card save file as written to the card: CARDStat.commentAddr is
  * 0 and iconAddr SAVE_CARD_FILE_ICON_ADDR (see PrepareSaveCardFile), and the
@@ -19,7 +20,7 @@
 typedef struct SaveCardFile {
     char comment[0x40];      /* +0x0000 - game name + file comment, per language */
     u8 bannerIcons[0x3800];  /* +0x0040 - banner and icon images */
-    u8 saveData[0x418];      /* +0x3840 - checksummed copy of g_saveDataBuffer */
+    SaveDataBuffer saveData;  /* +0x3840 - checksummed copy of g_saveDataBuffer */
     u8 pad3C58[0x4000 - 0x3C58];
 } SaveCardFile;
 

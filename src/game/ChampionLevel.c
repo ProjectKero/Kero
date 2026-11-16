@@ -2849,7 +2849,7 @@ Actor *SpawnCharacterExtraParts(PlayerState *player, s32 kind) {
     s32 part;
     s32 slot;
     Actor *actor;
-    u8 *extra;
+    ModelExtraData *extra;
 
     switch (kind) {
     case 13:
@@ -2875,9 +2875,9 @@ Actor *SpawnCharacterExtraParts(PlayerState *player, s32 kind) {
         actor->flags &= ~ACTOR_FLAG_SHADOW;
         actor->subtype = MODEL_MODE_WALKER_PART;
         extra = actor->extraData;
-        ((ModelExtraData *) extra)->scale = ((ModelExtraData *) player->parts[0]->extraData)->scale;
-        ((ModelExtraData *) extra)->modelKind = part;
-        ((ModelExtraData *) extra)->collisionRadius = ((ModelExtraData *) player->parts[0]->extraData)->collisionRadius;
+        extra->scale = ((ModelExtraData *) player->parts[0]->extraData)->scale;
+        extra->modelKind = part;
+        extra->collisionRadius = ((ModelExtraData *) player->parts[0]->extraData)->collisionRadius;
         SpawnCharacterExtraParts(player, part);
         return actor;
     }
