@@ -40,7 +40,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
 
 void SetGqr6AndCullCourseMesh(CourseMesh *root, s32 planeCount, Plane *planes, IndexedElementArray *out);
 
-Plane *FindNearestFaceInLeaves(CourseMesh *root, CourseMeshNode *leaves, void *point, f32 *outDist);
+Plane *FindNearestFaceInLeaves(CourseMesh *root, CourseMeshNode *leaves, Vec *point, f32 *outDist);
 
 CourseMeshFace *FindNearestFaceInLeaf(CourseMeshNode *leaf, Vec *point, f32 *outDist);
 
@@ -58,7 +58,7 @@ s32 FindLeafGroundHeight(CourseMeshNode *leaf, Vec *point, FoundNodeResult *out)
 
 s32 FindClosestGroundPlane(CourseMesh *root, CourseMeshNode *leaves, Vec *ptA, f32 *outVal);
 
-Plane *FindNearestNodeAndCacheResult(CourseMesh *root, void *point);
+Plane *FindNearestNodeAndCacheResult(CourseMesh *root, Vec *point);
 
 s32 FindNearestNodeAndStoreResult(CourseMesh *root, void *point, f32 *outDist);
 

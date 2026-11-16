@@ -178,7 +178,7 @@ done:
  * if the manager isn't allocated or the slot is empty. Called by
  * BeginAdditiveParticleDraw and SetParticleQuadBlendState before binding.
  */
-void ResolveParticleTaskManagerTexture(void *ctx, s32 slot) {
+void ResolveParticleTaskManagerTexture(ParticleEmitter *ctx, s32 slot) {
     ParticleEmitter *emitter = ctx;
     ParticleTaskManager *manager = g_particleTaskManager;
     TextureCacheEntry *texture;
@@ -449,7 +449,7 @@ static inline void MarkParticlesUnborn(s32 count, ParticleEmitter *task) {
 
 /* A new task of `count` elements of `stride` bytes after its 0x110-byte header, cleared and set up to
  * run `tick`, or NULL when the heap is full. */
-static inline ParticleEmitter *NewParticleTask(s32 count, void *initVec, ParticleTaskTickFn tick, ParticleHookFn hook, u32 stride) {
+static inline ParticleEmitter *NewParticleTask(s32 count, Vec *initVec, ParticleTaskTickFn tick, ParticleHookFn hook, u32 stride) {
     ParticleEmitter *task;
     u32 size = count * stride + offsetof(ParticleEmitter, particles);
 
@@ -462,7 +462,7 @@ static inline ParticleEmitter *NewParticleTask(s32 count, void *initVec, Particl
         task->header.texture = -1;
 
         if (initVec != NULL) {
-            task->pos = *(Vec *) initVec;
+            task->pos = *initVec;
             task->prevPos = task->pos;
         }
 

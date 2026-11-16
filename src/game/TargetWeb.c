@@ -74,10 +74,10 @@ void InitTargetWeb(Actor *actor, f32 radius, f32 launchPower) {
  * depending on `sub->0x2c`'s own near/far flags (gated on `actor->flags` bit
  * 0x800000) before clearing those flags.
  */
-s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
+s32 TickTargetWebLaunch(Scene *scene, Actor *actor, TrampolineExtraData *sub) {
     f32 remaining;
 
-    sub->timer += ((Scene *) scene)->frameDt;
+    sub->timer += scene->frameDt;
     remaining = 2.0f - sub->timer;
 
     if (remaining < 0.0f) {
@@ -112,7 +112,7 @@ s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
             attached->pos.y = blended;
             sub->holderPos.y = attached->pos.y;
         } else if (!(actor->flags & ACTOR_FLAG_SOLID)) {
-            sub->idleTimer += ((Scene *) scene)->frameDt;
+            sub->idleTimer += scene->frameDt;
             if (sub->idleTimer >= 0.5f) {
                 actor->flags |= ACTOR_FLAG_SOLID;
             }

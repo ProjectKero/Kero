@@ -1520,7 +1520,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 #pragma inline_max_size(600)
 /* Runs sweep passes over `head`'s nodes until a pass finds no winner; returns 1 if any pass committed a hit.
  * Artificial: the per-pass `found` copy of `result`, kept for register allocation. */
-static inline s32 ResolveSweepPasses(f32 yPad, f32 threshold, Vec *dest, s32 canStepUp, Actor *actor, SweepQueryContext *sweep, void *head) {
+static inline s32 ResolveSweepPasses(f32 yPad, f32 threshold, Vec *dest, s32 canStepUp, Actor *actor, SweepQueryContext *sweep, Actor *head) {
     Actor *node;
     s32 result;
     Vec *srcPoints;
@@ -1556,7 +1556,7 @@ static inline s32 ResolveSweepPasses(f32 yPad, f32 threshold, Vec *dest, s32 can
     sweep->bestFraction = sentinel;
     SubVec(&sweep->delta0, dest, &actor->pos);
 
-    for (node = (Actor *) head; node != NULL; node = node->listNext) {
+    for (node = head; node != NULL; node = node->listNext) {
         u32 flags = node->flags;
 
         /* A node is skipped when either bit is set. ACTOR_FLAG_HIT_MARK is the
@@ -1856,7 +1856,7 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
  * `pos` at which the circle met the edge's line and returns 1; returns 0
  * when none is.
  */
-s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad) {
+s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, Vec *pos, f32 *outT, f32 radius, f32 yPad) {
     Vec quad[8];
     AlignedMtx44 scratch;
     Vec *p = pos;

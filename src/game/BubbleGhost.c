@@ -261,8 +261,8 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
  * `index`'s first value from kBubbleGhostPointTable (150 or 200) to
  * SetBonusBubblePoints for the actor at extraData+0x40.
  */
-void SetBubbleGhostPointTier(void *actor, s32 index) {
-    BubbleGhostExtraData *extraData = ((Actor *) actor)->extraData;
+void SetBubbleGhostPointTier(Actor *actor, s32 index) {
+    BubbleGhostExtraData *extraData = actor->extraData;
 
     extraData->tier = index;
     SetBonusBubblePoints(extraData->bubble, kBubbleGhostPointTable[extraData->tier][0]);
@@ -290,8 +290,8 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
  * [`x`, `y`]; when `y` is not above `x` (within 1e-07f), the maximum
  * becomes `x + 0.5f` instead. Sole caller: OpSetBubbleGhostLaunch.
  */
-void SetBubbleGhostLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 x, f32 y) {
-    BubbleGhostExtraData *sub = ((Actor *) actor)->extraData;
+void SetBubbleGhostLaunch(Actor *actor, s32 launchYaw, s32 yawSpread, f32 x, f32 y) {
+    BubbleGhostExtraData *sub = actor->extraData;
 
     sub->launchYaw = launchYaw;
     sub->yawSpread = yawSpread;

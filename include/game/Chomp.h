@@ -14,7 +14,7 @@ void TickChomp(Scene *scene, Actor *actor);
 
 /* launchYaw/yawSpread are stored into 16-bit fields. The only caller is
  * OpSetChompLaunch, which forwards script argument words. */
-void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed);
+void SetChompLaunch(Actor *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed);
 
 Actor *InitChomp(Actor *ctx);
 

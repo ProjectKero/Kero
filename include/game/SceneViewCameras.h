@@ -42,7 +42,7 @@ void ResetSceneViewOrbit(struct SceneView *view);
 
 void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed);
 void SetVec3(Vec *dst, f32 x, f32 y, f32 z);
-void SetSceneViewFollowTarget(struct SceneView *actor, void *srcVec, f32 f1, f32 f2, f32 f3);
+void SetSceneViewFollowTarget(struct SceneView *actor, Actor *srcVec, f32 f1, f32 f2, f32 f3);
 void StepSceneViewFrames(SceneView *view, s32 frames);
 void UpdateSceneViews(Scene *scene);
 

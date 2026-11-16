@@ -296,8 +296,8 @@ void StopFadeAndDisable(Actor *actor) {
  * callback. Also sets bit 0x20000000 in `actor`'s own +0x10
  * flags word and always returns 1.
  */
-s32 SetFadeAnimationTarget(Actor *actor, void *ctx, s8 kind, f32 duration) {
-    ActorDrawHook callback = ((Actor *) ctx)->callback;
+s32 SetFadeAnimationTarget(Actor *actor, Actor *ctx, s8 kind, f32 duration) {
+    ActorDrawHook callback = ctx->callback;
     AnimationNodeState *sub = ((Actor *) actor)->extraData;
 
     if (callback != FadeTargetDrawCallback) {

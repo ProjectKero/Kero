@@ -187,15 +187,15 @@ s32 LoadTextureCacheEntryWithAlpha(TextureCacheEntry *entry, void *image, s32 un
  * All 11 callers pass `size`, which is not read. LoadLanguageMenuImage and LoadLicenseScreenImage
  * forward their own `entry` unmodified (see their comments).
  */
-void LoadTextureCacheImage(void *entry, void *srcPtr, s32 size, s32 flags) {
+void LoadTextureCacheImage(TextureCacheEntry *entry, TexImageDesc *srcPtr, s32 size, s32 flags) {
     RenderState *rs;
     DrawItemList *slot;
 
-    ((TextureCacheEntry *) entry)->image = srcPtr;
+    entry->image = srcPtr;
     LoadTextureCacheEntry(entry, 1, flags | 0x100);
 
     rs = &g_renderState;
-    slot = GetTextureCacheSlot(rs->texBindingCache, ((TextureCacheEntry *) entry)->boundIndex);
+    slot = GetTextureCacheSlot(rs->texBindingCache, entry->boundIndex);
     if (slot != NULL && slot->items != NULL) {
         s8 alpha;
 
@@ -206,7 +206,7 @@ void LoadTextureCacheImage(void *entry, void *srcPtr, s32 size, s32 flags) {
         SetSlotAlpha(slot, alpha);
     }
 
-    slot = GetTextureCacheSlot(rs->texBindingCache, ((TextureCacheEntry *) entry)->boundIndex);
+    slot = GetTextureCacheSlot(rs->texBindingCache, entry->boundIndex);
     if (slot != NULL) {
         slot->items->alphaPreset = 2;
         slot->items->type = 2;

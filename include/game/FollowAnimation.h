@@ -12,7 +12,7 @@ void StartFollowLimitTimer(Actor *ctx, f32 value, FollowHook onLimit, FollowHook
 /* Does nothing; `arg` is unused, but its caller passes one. */
 void ApplyActorInitValue35(s32 arg);
 
-void SetFollowAnimationWaiting(void *actor);
+void SetFollowAnimationWaiting(Actor *actor);
 
 /* Spawns a positioned emitter actor (ACTOR_TYPE_ANIMATION, kind 0x1D) at (x, y, z) from `parent`. */
 Actor *SpawnFollowAnimation(Actor *parent, f32 x, f32 y, f32 z);

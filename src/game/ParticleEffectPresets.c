@@ -65,7 +65,7 @@ static inline s32 TickPresetEmitter(ParticleEmitter *task, f32 dt, void (*preset
 }
 
 /* The effect setup ConfigureInwardHalfScatterEffect and ConfigureOutwardScatterEffect share. */
-static inline void FillScatterEffect(void *task) {
+static inline void FillScatterEffect(ParticleEmitter *task) {
     ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
@@ -81,7 +81,7 @@ static inline void FillScatterEffect(void *task) {
 }
 
 /* The effect setup both ConfigureDirtClodDustEffect and ConfigureUnusedDirtClodDustEffect perform. */
-static inline void FillDirtClodDustEffect(void *task) {
+static inline void FillDirtClodDustEffect(ParticleEmitter *task) {
     ParticleEmitter *base = task;
     f32 t2, t1, t0;
 
@@ -97,7 +97,7 @@ static inline void FillDirtClodDustEffect(void *task) {
 }
 
 /* The effect setup both ConfigureTexturedDirtClodDustEffect and ConfigureUnusedTexturedDirtClodDustEffect perform. */
-static inline void FillTexturedDirtClodDustEffect(void *task) {
+static inline void FillTexturedDirtClodDustEffect(ParticleEmitter *task) {
     ParticleEmitter *base = task;
     f32 t2, t1, t0;
 

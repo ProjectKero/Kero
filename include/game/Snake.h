@@ -15,7 +15,7 @@ void StartSnakePopUp(Scene *scene, Actor *actor, SnakeState *state);
 void SetSnakeLaunch(Actor *actor, f32 launchSpeed, f32 launchLift);
 void ResumeSnake(Actor *actor);
 void PauseSnake(Actor *actor);
-void *InitSnake(void *target, void *actor, s32 eventIndex, f32 aimX, f32 aimZ);
+void *InitSnake(Actor *target, Actor *actor, s32 eventIndex, f32 aimX, f32 aimZ);
 
 Actor *GetSnakeTarget(Actor *actor);
 

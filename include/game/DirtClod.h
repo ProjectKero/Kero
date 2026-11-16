@@ -8,7 +8,7 @@
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 
-void *InitDirtClod(void *ctx, void *dustSource);
+void *InitDirtClod(Actor *ctx, Actor *dustSource);
 
 
 struct Actor;

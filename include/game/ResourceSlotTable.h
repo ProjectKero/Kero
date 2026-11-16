@@ -18,10 +18,11 @@ TextureCacheEntry *GetResourceSlot(s32 index);
 void ResetResourceSlots(void);
 void InitResourceSlotTable(void);
 
+struct TexImageDesc;
 /* Called from game/Font.c's LoadLanguageMenuImage and LoadLicenseScreenImage and from
  * PlanetSelectState and its siblings. Every caller passes `size`, but it is
  * never read. */
-void LoadTextureCacheImage(void *entry, void *srcPtr, s32 size, s32 flags);
+void LoadTextureCacheImage(TextureCacheEntry *entry, struct TexImageDesc *srcPtr, s32 size, s32 flags);
 
 /* Points `entry` at the image data `image`, loads and binds it (`bind`,
  * `bindFlags`, see LoadTextureCacheEntry) and starts its fade at `alpha`;

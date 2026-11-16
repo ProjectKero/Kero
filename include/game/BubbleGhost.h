@@ -21,13 +21,13 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
 
 s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *extra);
 
-void SetBubbleGhostLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 x, f32 y);
+void SetBubbleGhostLaunch(Actor *actor, s32 launchYaw, s32 yawSpread, f32 x, f32 y);
 
 void SetBubbleGhostTimes(f32 x, f32 y, f32 z);
 
 /* `index` is s32-wide although only its low byte is stored (extraData+0x28):
  * the caller forwards a raw argSlot word. */
-void SetBubbleGhostPointTier(void *actor, s32 index);
+void SetBubbleGhostPointTier(Actor *actor, s32 index);
 
 Actor *InitBubbleGhost(Actor *actor, Actor *bubble);
 

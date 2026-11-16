@@ -976,8 +976,8 @@ void AnimateSlimyToFirstPose(Actor *actor) {
  * Reads the actor's own extra-data +0x1C byte and returns 1 if it is >= 7,
  * else 0.
  */
-s32 IsSlimyInSecondPose(void *actor) {
-    SlimyExtraData *extraData = ((Actor *) actor)->extraData;
+s32 IsSlimyInSecondPose(Actor *actor) {
+    SlimyExtraData *extraData = actor->extraData;
     u8 state = extraData->body.state;
     return state >= 7;
 }
@@ -1065,7 +1065,7 @@ static inline f32 GetPullDepth(SlimyBody *body) {
  * position (pullX, pullZ), `pull` deep at the middle. Drawn like
  * DrawPulledShapePrimitive otherwise.
  */
-s32 DrawDentedShapePrimitive(Actor *node, void *item) {
+s32 DrawDentedShapePrimitive(Actor *node, ShapePrimitive *item) {
     f32 centerX, centerZ;
     ShapePrimitive *prim = item;
     SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
@@ -1205,7 +1205,7 @@ s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
  * texture coordinates are drawn indexed from the primitive's arrays, with
  * the same three vertex layouts as DrawShapePrimitive.
  */
-s32 DrawPulledShapePrimitive(Actor *node, void *item) {
+s32 DrawPulledShapePrimitive(Actor *node, ShapePrimitive *item) {
     ShapePrimitive *prim = item;
     SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
     f32 amount = body->pull;

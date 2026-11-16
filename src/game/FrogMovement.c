@@ -2244,7 +2244,7 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
 
 /* Launches `actor` off the nearest steep face within half a unit of it, as
  * LaunchRandomHop does with no angle. Returns 1 once launched. */
-static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *actorNode, Vec *boxMin, Vec *boxMax) {
+static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, CourseMesh *actorNode, Vec *boxMin, Vec *boxMax) {
     CourseMeshNode *boxList = CollectLeavesInBox(actorNode, boxMin, boxMax);
     if (boxList != NULL) {
         f32 ledgeDist;

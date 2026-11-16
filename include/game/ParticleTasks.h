@@ -23,7 +23,7 @@ ParticleTaskManager *AllocParticleTaskManager(s32 count);
  * were stepped. */
 s32 StepParticleTask(struct ParticleEmitter *task, f32 dt);
 
-void ResolveParticleTaskManagerTexture(void *ctx, s32 slot);
+void ResolveParticleTaskManagerTexture(ParticleEmitter *ctx, s32 slot);
 
 f32 RandomSpreadClamped(f32 value, f32 rate, f32 min, f32 max);
 

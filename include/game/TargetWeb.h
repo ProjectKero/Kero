@@ -11,7 +11,7 @@ struct Scene;
 
 s32 HitTargetWeb(Actor *target, Actor *mover, Vec *moverPos);
 void TickTargetWeb(struct Scene *scene, Actor *actor);
-s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub);
+s32 TickTargetWebLaunch(Scene *scene, Actor *actor, TrampolineExtraData *sub);
 
 struct Actor;
 

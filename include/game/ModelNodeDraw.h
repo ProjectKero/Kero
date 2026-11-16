@@ -21,9 +21,9 @@ void BuildNodeMirroredLocalToWorldMtx(Mtx44 outMtx, Actor *node);
 
 /* Builds a Actor's own local-to-world (forward) transform Mtx44 -
  * see BuildNodeWorldToLocalMtx's doc comment. */
-void BuildNodeLocalToWorldMtx(void *outMtx, void *node);
+void BuildNodeLocalToWorldMtx(void *outMtx, Actor *node);
 
-void *AllocExtraBuffer(void *ctx, s32 size, s32 flags);
+void *AllocExtraBuffer(Actor *ctx, s32 size, s32 flags);
 
 extern Actor **g_actorPool;
 

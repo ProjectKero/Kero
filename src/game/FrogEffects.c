@@ -667,7 +667,7 @@ s32 PullDustCloudParticles(ParticleEmitter *unused, TaskParticle *particle, f32 
  * the cloud follows it; without one the cone is 90, nothing is followed and
  * the cloud starts 0.25f lower. Returns 1, or 0 with no effectsNode.
  */
-s32 StartDustCloudAt(void *pos, void *actor, f32 duration) {
+s32 StartDustCloudAt(Vec *pos, Actor *actor, f32 duration) {
     Actor *outer = g_levelData->effectsNode;
     ParticleEmitter *inner;
     u16 flags;
@@ -676,7 +676,7 @@ s32 StartDustCloudAt(void *pos, void *actor, f32 duration) {
     if (outer != NULL) {
         inner = outer->particleTasks[2];
 
-        inner->pos = *(Vec *) pos;
+        inner->pos = *pos;
         a = 0.0f;
         b = 0.5f;
         c = 2.0f;
@@ -870,7 +870,7 @@ static void InitSmokePuffPool(ParticleEmitter *task, Actor *node) {
  * at `pos` for `duration` seconds: emitAccum 0, cone 180, bit 0x4 of its
  * flags cleared, following `follow`; returns 1. Otherwise returns 0.
  */
-s32 StartSmokePuffs(void *pos, Actor *follow, f32 duration) {
+s32 StartSmokePuffs(Vec *pos, Actor *follow, f32 duration) {
     Actor *outer;
     ParticleEmitter *inner;
     u16 *flagsPtr;
@@ -880,7 +880,7 @@ s32 StartSmokePuffs(void *pos, Actor *follow, f32 duration) {
     outer = g_levelData->effectsNode;
     if (outer != NULL) {
         inner = outer->particleTasks[3];
-        inner->pos = *(Vec *) pos;
+        inner->pos = *pos;
         a = 0.0f;
         b = 180.0f;
         flagsPtr = &inner->header.flags;

@@ -538,13 +538,13 @@ void StepSceneViewFrames(SceneView *view, s32 frames) {
  * the target's position plus that offset, and copies it into
  * lookTargetStart.
  */
-void SetSceneViewFollowTarget(SceneView *actor, void *srcVec, f32 f1, f32 f2, f32 f3) {
+void SetSceneViewFollowTarget(SceneView *actor, Actor *srcVec, f32 f1, f32 f2, f32 f3) {
     ((SceneView *) actor)->followTarget = srcVec;
     ((SceneView *) actor)->targetOffset.x = f1;
     ((SceneView *) actor)->targetOffset.y = f2;
     ((SceneView *) actor)->targetOffset.z = f3;
 
-    AddVec(&((SceneView *) actor)->lookTarget, &((Actor *) srcVec)->pos, &((SceneView *) actor)->targetOffset);
+    AddVec(&((SceneView *) actor)->lookTarget, &srcVec->pos, &((SceneView *) actor)->targetOffset);
 
     ((SceneView *) actor)->lookTargetStart.x = ((SceneView *) actor)->lookTarget.x;
     ((SceneView *) actor)->lookTargetStart.y = ((SceneView *) actor)->lookTarget.y;

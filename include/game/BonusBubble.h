@@ -20,7 +20,7 @@ void DrawBillboardNumber(BonusBubbleExtraData *bubble);
 
 void DrawBillboardNodePrimitive(Actor *node, void *item);
 
-void DrawShapePrimitiveSeparateUvs(Actor *node, void *item);
+void DrawShapePrimitiveSeparateUvs(Actor *node, ShapePrimitive *item);
 
 void DrawBonusBubble(Actor *node, void *item);
 

@@ -110,7 +110,7 @@ void AddFrozoBonusBubble(Actor *actor, Actor *bubble) {
  * `>=2000` (bit `0x2`) - forwards FROZO_EVENT_SWING_2000, sets the bit. Returns 1 when
  * it launched the target and 0 otherwise (the only caller ignores it).
  */
-s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
+s32 TickFrozoSwing(void *scene, Actor *actor, FrozoExtraData *extra) {
     Actor *target;
     ModelExtraData *ownerExtra;
     FrozoExtraData *rec;

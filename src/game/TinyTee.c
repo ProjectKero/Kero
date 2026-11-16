@@ -419,7 +419,7 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * Asm: paired-single code has no C form. It takes the ps_rsqrte estimate.
  */
-void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 targetZ, register f32 value, register f32 angleDeg) {
+void AimTinyTeeLaunch(register Actor *ctx, register f32 targetX, register f32 targetZ, register f32 value, register f32 angleDeg) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
     register const f32 *pNRCoef = kRsqrtNRCoeffs;
     register f32 degToRad = DEG_TO_RAD(1.0f);
@@ -493,8 +493,8 @@ void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
  * Counts the tiny tees chained after `actor` through their extra data's
  * body.next (TinyTeeExtraData).
  */
-s32 CountActorChainLength(void *actor) {
-    TinyTeeExtraData *cur = ((Actor *) actor)->extraData;
+s32 CountActorChainLength(Actor *actor) {
+    TinyTeeExtraData *cur = actor->extraData;
     s32 count = 0;
     Actor **ptr = &cur->body.next;
     Actor *node;

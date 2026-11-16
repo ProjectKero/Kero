@@ -157,14 +157,14 @@ s32 GetMysterySpaceKind(Actor *actor) {
  *
  * The low six bits of +0x1B are the node's draw kind (Actor.drawKind).
  */
-void SetMysterySpaceBobMode(void *actor, s32 value) {
-    MysterySpaceExtraData *extraData = ((Actor *) actor)->extraData;
+void SetMysterySpaceBobMode(Actor *actor, s32 value) {
+    MysterySpaceExtraData *extraData = actor->extraData;
 
     extraData->mode = value;
     if (value != 1) {
         return;
     }
-    ((Actor *) actor)->drawKind = DRAW_KIND_BALLOON_STRING;
+    actor->drawKind = DRAW_KIND_BALLOON_STRING;
 }
 
 /**

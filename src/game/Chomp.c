@@ -223,8 +223,8 @@ Actor *InitChomp(Actor *ctx) {
  * Reached only through the script native OpSetChompLaunch, which forwards
  * three stack values.
  */
-void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
-    ChompExtraData *extraData = ((Actor *) actor)->extraData;
+void SetChompLaunch(Actor *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
+    ChompExtraData *extraData = actor->extraData;
     extraData->launchYaw = launchYaw;
     extraData->yawSpread = yawSpread;
     extraData->maxSpeed = maxSpeed;
