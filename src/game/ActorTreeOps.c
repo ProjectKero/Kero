@@ -353,12 +353,12 @@ void PoolNodeReleaseHook(Actor *actor) {
  * Always returns TRUE - every known caller discards the result.
  */
 BOOL SnapActorToGroundHeight(Actor *actor) {
-    CourseMesh *ctx = g_scene->courseMesh;
+    CourseMesh *courseMesh = g_scene->courseMesh;
     f32 candidate;
     GroundProbe probe;
     s32 bits;
 
-    if (ctx == NULL || FindNearestNodeAndStoreResult(ctx, &actor->pos, &candidate) == 0) {
+    if (courseMesh == NULL || FindNearestNodeAndStoreResult(courseMesh, &actor->pos, &candidate) == 0) {
         candidate = -FLT_MAX;
     }
 

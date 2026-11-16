@@ -1930,7 +1930,7 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
             case PATH_GROUND_PAST_PATH_END: {
                 CourseMeshNode *list;
                 Plane *found;
-                CourseMesh *actorNode;
+                CourseMesh *courseMesh;
                 f32 best;
 
                 Vec *probe = &trajectoryPos;
@@ -1939,15 +1939,15 @@ void UpdateFlightMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
                     goto descend_probing;
                 }
 
-                actorNode = g_scene->courseMesh;
+                courseMesh = g_scene->courseMesh;
                 found = NULL;
-                list = CollectLeavesInBox(actorNode, &actor->pos, &trajectoryPos);
+                list = CollectLeavesInBox(courseMesh, &actor->pos, &trajectoryPos);
                 if (list != NULL) {
-                    found = FindNearestFaceInLeaves(actorNode, list, &trajectoryPos, NULL);
+                    found = FindNearestFaceInLeaves(courseMesh, list, &trajectoryPos, NULL);
                 }
 
                 if (found != NULL) {
-                    if ((actorNode->cachedKind & SURFACE_TYPE_MASK) == SURFACE_CUP_WALL) {
+                    if ((courseMesh->cachedKind & SURFACE_TYPE_MASK) == SURFACE_CUP_WALL) {
                         return;
                     }
                     if (found->normal.y < COS_75_DEG) {
@@ -2244,11 +2244,11 @@ void UpdateLandingMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
 
 /* Launches `actor` off the nearest steep face within half a unit of it, as
  * LaunchRandomHop does with no angle. Returns 1 once launched. */
-static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, CourseMesh *actorNode, Vec *boxMin, Vec *boxMax) {
-    CourseMeshNode *boxList = CollectLeavesInBox(actorNode, boxMin, boxMax);
+static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, CourseMesh *courseMesh, Vec *boxMin, Vec *boxMax) {
+    CourseMeshNode *boxList = CollectLeavesInBox(courseMesh, boxMin, boxMax);
     if (boxList != NULL) {
         f32 ledgeDist;
-        Plane *ledge = FindNearestFaceInLeaves(actorNode, boxList, &actor->pos, &ledgeDist);
+        Plane *ledge = FindNearestFaceInLeaves(courseMesh, boxList, &actor->pos, &ledgeDist);
         if (ledge != NULL) {
             if (IS_STEEP_FACE(ledge) && ledgeDist < 0.5f) {
                 obj->moveDir.x = ledge->normal.x;
@@ -2351,12 +2351,12 @@ void UpdateSkidMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
             if ((actor->pos.y - spProbe.y) > 0.5f) {
 ledge_search:
                 {
-                    void *actorNode = g_scene->courseMesh;
+                    CourseMesh *courseMesh = g_scene->courseMesh;
 
                     AddVec(&boxMin, &actor->pos, &actor->extentMin);
                     AddVec(&boxMax, &actor->pos, &actor->extentMax);
 
-                    if (LaunchOffNearbyLedge(actor, extra, actorNode, &boxMin, &boxMax)) {
+                    if (LaunchOffNearbyLedge(actor, extra, courseMesh, &boxMin, &boxMax)) {
                         return;
                     }
 
@@ -3575,11 +3575,11 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         nodePos = *node;
 
         if (!atEnd) {
-            CourseMesh *tree = g_scene->courseMesh;
-            CourseMeshNode *list = CollectLeavesInBox(tree, &actor->pos, &nodePos);
+            CourseMesh *courseMesh = g_scene->courseMesh;
+            CourseMeshNode *list = CollectLeavesInBox(courseMesh, &actor->pos, &nodePos);
             if (list != NULL) {
                 f32 planeY;
-                Plane *plane = FindNearestFaceInLeaves(tree, list, &nodePos, &planeY);
+                Plane *plane = FindNearestFaceInLeaves(courseMesh, list, &nodePos, &planeY);
 
                 if (plane != NULL && planeY < 0.0f) {
                     ScaleAddVec(&nodePos, &plane->normal, -planeY, &nodePos);
@@ -5344,27 +5344,27 @@ s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, Actor **hitOut) {
     Actor *node[1];
     s32 bits;
     s32 code = -1;
-    CourseMesh *ctx;
+    CourseMesh *courseMesh;
     CourseMeshNode *candidate;
     f32 best;
 
     probe.pos = self->pos;
     best = -FLT_MAX;
-    ctx = g_scene->courseMesh;
+    courseMesh = g_scene->courseMesh;
 
-    candidate = CollectLeavesInBox(ctx, &obj->prevPos, &self->pos);
+    candidate = CollectLeavesInBox(courseMesh, &obj->prevPos, &self->pos);
     if (candidate != NULL) {
-        Plane *hit = FindNearestFaceInLeaves(ctx, candidate, &self->pos, NULL);
+        Plane *hit = FindNearestFaceInLeaves(courseMesh, candidate, &self->pos, NULL);
         if (hit != NULL && hit->normal.y < 0.0f) {
             code = 5;
         } else {
             /* FindSegmentFaceHitInLeaf (game/CourseMeshCollision.c) writes the
              * segment hit point here; only its Y is used. */
             Vec tmp;
-            if (SegmentHitsLeafFaces(ctx, candidate, &obj->prevPos, &self->pos, &tmp) != 0) {
+            if (SegmentHitsLeafFaces(courseMesh, candidate, &obj->prevPos, &self->pos, &tmp) != 0) {
                 best = tmp.y;
                 code = 0;
-            } else if (FindClosestGroundPlane(ctx, candidate, &self->pos, &best) != 0) {
+            } else if (FindClosestGroundPlane(courseMesh, candidate, &self->pos, &best) != 0) {
                 code = 0;
             }
         }
