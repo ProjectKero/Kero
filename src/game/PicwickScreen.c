@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <stddef.h>
 #include <dolphin/pad.h>
 #include <string.h>
 
@@ -672,7 +673,7 @@ void DrawPicwickItemsTab(PicwickScreen *screen) {
     }
 
     for (i = screen->stockCount; i < 5; i++) {
-        u8 marker = state[0x7E8 + i]; /* stockMarkers[i]; the typed form changes the addressing */
+        u8 marker = state[offsetof(PicwickScreen, stockMarkers) + i]; /* stockMarkers[i]; the typed form changes the addressing */
 
         if (marker != 0 && (screen->stockX[i].current != screen->stockX[i].target || screen->stockY[i].current != screen->stockY[i].target)) {
             DrawColoredQuadOffset(&g_picwickTabRects[marker + 0xA], 1, color, screen->stockX[i].current, screen->stockY[i].current);
