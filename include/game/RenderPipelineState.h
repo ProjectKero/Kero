@@ -231,7 +231,7 @@ typedef struct RenderState {
      * through via xfbIndex/xfbCount below. */
     void *xfbList[4];
     void *curXfb; /* the active XFB address - VISetNextFrameBuffer's/GXCopyDisp's own arg, cycled from xfbList[] */
-    void* texCopyBox; /* NULL = full-screen GXCopyDisp path; non-NULL = a BoxDims* for the partial GXCopyTex path, both in FinishFrameCopy */
+    struct BoxDims *texCopyBox; /* NULL = full-screen GXCopyDisp path; non-NULL = a BoxDims* for the partial GXCopyTex path, both in FinishFrameCopy */
     u32 clearColor; /* packed GXColor, read via *(GXColor*)&sp8 by FinishFrameCopy's GXSetCopyClear call */
     u32 clearZValue; /* GXSetCopyClear's 2nd arg */
     u8 xfbCount; /* number of xfbList[] entries in use */
@@ -406,7 +406,7 @@ typedef struct RenderState {
      * GetTextureCacheSlot). Set by SetTexBindingCacheBase; read by
      * BindTexture, BindTextRenderState and LoadTextureCacheImage. A
      * different array from texObjCache below (0x40-byte entries). */
-    void *texBindingCache;
+    struct TexBindingCache *texBindingCache;
     TexObjCache *texObjCache;       /* +0x116C: the loaded textures */
     TexObjCacheEntry *texObjs[8];  /* +0x1170: bound to GX_TEXMAP0-7 by GXLoadTexObj when texObjDirtyMask says so */
     Mtx44 texMtx[10];      /* +0x1190: GX_TEXMTX0-9 (SetChannelMtx chan 6-15) */

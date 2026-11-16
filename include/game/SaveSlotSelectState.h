@@ -89,7 +89,7 @@ typedef struct SaveSlotSelectState {
     TypewriterText *typewriter;       /* +0x1C - the save screen's typewriter text */
     TextureCacheEntry textures[4];    /* +0x20 - the screen's texture catalog entries;
                                        * textures[0] is the background/decoration atlas */
-    void *dvdAssetList;     /* +0x50 - the loaded texture catalog, freed on exit */
+    struct TextureCatalog *dvdAssetList;     /* +0x50 - the loaded texture catalog, freed on exit */
     Movie *movie;           /* +0x54 - the save screen's background movie */
     u8 pad58[0x60 - 0x58];
     u8 deleteMode;          /* +0x60 - set when entered as GAME_STATE_SAVE_SLOT_DELETE */

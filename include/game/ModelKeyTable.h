@@ -13,7 +13,7 @@ typedef struct ModelKeyNode {
     struct ModelKeyNode *next; /* 0x00 */
     u8 type;                        /* 0x04 */
     u8 bucketIndex;                 /* 0x05 */
-    void *data;                     /* 0x08 - heap-owned */
+    struct ParsedBlobHeader *data;                     /* 0x08 - heap-owned */
     const char *key;                /* 0x0C */
     union {
         struct {

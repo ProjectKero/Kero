@@ -3486,7 +3486,7 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, s32 *stack) {
 void OpSetShapePrimitiveFlags(KeroFiber *record, s32 *stack) {
     Actor *src = KERO_TO_POINTER(Actor, stack[-3]);
     s32 idx2 = src->shapeIndex;
-    u8 *base = g_renderState.texBindingCache;
+    TexBindingCache *base = g_renderState.texBindingCache;
     /* the binding cache is read with a ShapeTable's layout here */
     ShapeRecord *elem = ((ShapeTable *) base)->entries[idx2].shape;
     s32 n = elem->primitiveCount;

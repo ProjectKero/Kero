@@ -1987,7 +1987,7 @@ s32 ResolveSweepVsCapsuleNode(Actor *node, SweepQueryContext *ctx, s32 canStepUp
 
             if (overlap < kSweepMaxStepUp) {
                 ctx->srcPoints[1].y += overlap;
-                SubVec(&ctx->delta0, &ctx->srcPoints[1], &((Actor *) ctx->self)->pos);
+                SubVec(&ctx->delta0, &ctx->srcPoints[1], &ctx->self->pos);
                 return 0;
             }
         }

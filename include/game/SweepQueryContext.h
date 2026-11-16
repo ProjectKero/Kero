@@ -12,9 +12,9 @@
  * TestLocalSweepVsFacePlaneAndPolygon, written
  * in asm, reads the same fields (+0x4/+0xB8/+0xC0/+0xA0) by offset. */
 typedef struct SweepQueryContext {
-    void *self;                 /* 0x00 - the querying object (set once) */
+    struct Actor *self;                 /* 0x00 - the querying object (set once) */
     f32 threshold;                 /* 0x04 - margin/band threshold (called "margin" by the TestSweepVs* family) */
-    void *winnerNode;                 /* 0x08 - winning candidate node, NULL until a hit improves; ResolveActorSweepCollision's own retry condition */
+    struct Actor *winnerNode;                 /* 0x08 - winning candidate node, NULL until a hit improves; ResolveActorSweepCollision's own retry condition */
     f32 bestFraction;                    /* 0x0C - running best time-of-impact fraction, seeded from a large "no hit yet" sentinel (kCollisionFltMax) */
     Vec delta0;                             /* 0x10 - cached raw world-space "other - self" delta, re-derived from other's current position every retry pass */
     u8 pad1C[0x28 - 0x1c];
