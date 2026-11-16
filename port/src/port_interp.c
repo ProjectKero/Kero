@@ -238,6 +238,7 @@ typedef struct ValueTick {
     f32 blended;
     BOOL countsDown;
     BOOL active;
+    f32 period; /* for an angle that wraps: the turn it wraps by, else 0 */
 } ValueTick;
 
 static ValueTick *sValues;
@@ -259,6 +260,13 @@ static void RecordValue(void *task, f32 *value, const f32 *guard, BOOL countsDow
     tick->from = *value;
     tick->countsDown = countsDown;
     tick->active = FALSE;
+    tick->period = 0.0f;
+}
+
+/* An angle that wraps by `period`: blended the short way across the wrap. */
+static void RecordAngle(void *task, f32 *value, const f32 *guard, f32 period) {
+    RecordValue(task, value, guard, FALSE);
+    sValues[sValueCount - 1].period = period;
 }
 
 static void RecordTaskValues(void *task) {
@@ -334,6 +342,8 @@ static void RecordTaskValues(void *task) {
         for (i = 0; i < header->count; i++) {
             RecordValue(task, &pool->particles[i].height, &pool->time, FALSE);
         }
+        /* The pool turns by its spin, wrapping a whole turn either way. */
+        RecordAngle(task, &pool->spin, &pool->time, 2.0f * PI_F);
         RecordValue(task, &pool->time, &pool->time, FALSE);
     } else if (header->tick == StepWavePool) {
         WavePool *pool = task;
@@ -342,6 +352,8 @@ static void RecordTaskValues(void *task) {
         for (i = 0; i < header->count; i++) {
             RecordValue(task, &pool->particles[i].height, &pool->time, FALSE);
         }
+        /* The pool turns by its spin, wrapping a whole turn either way. */
+        RecordAngle(task, &pool->spin, &pool->time, 2.0f * PI_F);
         RecordValue(task, &pool->time, &pool->time, FALSE);
     } else if (header->stride == sizeof(EmitterParticle) && header->tick == UpdateDelayedEmitter) {
         ParticleEmitter *emitter = task;
@@ -433,7 +445,18 @@ static void BlendValues(f32 t) {
             continue;
         }
         tick->live = *tick->value;
-        tick->blended = tick->from + (tick->live - tick->from) * t;
+        if (tick->period != 0.0f) {
+            f32 delta = tick->live - tick->from;
+
+            if (delta > 0.5f * tick->period) {
+                delta -= tick->period;
+            } else if (delta < -0.5f * tick->period) {
+                delta += tick->period;
+            }
+            tick->blended = tick->from + delta * t;
+        } else {
+            tick->blended = tick->from + (tick->live - tick->from) * t;
+        }
         tick->active = TRUE;
     }
     /* Written once every guard has been read. */
