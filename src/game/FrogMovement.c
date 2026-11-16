@@ -445,7 +445,8 @@ static void StandUpright(Actor *actor);
 /* Meant to move the path cursor forward while the next node is closer to
  * `pos`. Bug: `cand` never advances, so every pass measures the first node
  * of the path; the second pass ties the first and stops the loop, and the
- * cursor never moves. */
+ * cursor never moves. SeekTrackCursorToActorHeight puts the cursor back on
+ * the frog when it leaves the ground, so this has no visible effect. */
 static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
     u16 cursor = track->pathCursor;
     u16 count = track->pathCount;
