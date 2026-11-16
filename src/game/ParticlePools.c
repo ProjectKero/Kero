@@ -1170,15 +1170,16 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
  * @note Address: 0x8003B620
  * @note Size: 0x1CC
  *
- * Operates on the trail pool `owner`'s table holds at `index` (owner+0x68):
- * mode 0 runs BuildNoisePool, 2 BuildRibbonPool and 4 BuildWavePool on it with
- * `params`; mode 3 builds it. Building allocates a task for the pool
- * (UpdateTrailPoolEmitter is its callback), links it to `owner`, copies `params` in
- * (with three packed colors unpacked to floats and the per-step value at
- * +0x6C worked out from +0x68/+0x70) and marks every particle unused. Other
- * modes do nothing.
+ * Builds the pool `owner`'s table holds at `index` (owner+0x68) as `kind`:
+ * POOL_BUILD_NOISE runs BuildNoisePool, POOL_BUILD_RIBBON BuildRibbonPool and
+ * POOL_BUILD_WAVE BuildWavePool on it with `params`; POOL_BUILD_TRAIL builds a
+ * trail pool here. That allocates a task for the pool (UpdateTrailPoolEmitter
+ * is its callback), links it to `owner`, copies `params` in (with three packed
+ * colors unpacked to floats and the per-step value at +0x6C worked out from
+ * +0x68/+0x70) and marks every particle unused. Any other kind builds
+ * nothing.
  */
-void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
+void BuildParticlePool(Actor *owner, s32 index, s32 kind, void *params) {
     TrailPoolParams *p = params;
     TrailPool *pool;
     s32 i;
@@ -1188,17 +1189,17 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
     GXColor packedC;
     PsPair scale;
 
-    switch (mode) {
-    case 0:
+    switch (kind) {
+    case POOL_BUILD_NOISE:
         BuildNoisePool(owner, index, params);
         break;
-    case 4:
+    case POOL_BUILD_WAVE:
         BuildWavePool(owner, index, params);
         break;
-    case 2:
+    case POOL_BUILD_RIBBON:
         BuildRibbonPool(owner, index, params);
         break;
-    case 3:
+    case POOL_BUILD_TRAIL:
         pool = AllocParticleTask(p->taskCount, NULL, UpdateTrailPoolEmitter, NULL, 0x50);
         if (pool != NULL) {
             owner->particleTasks[index] = pool;

@@ -2528,15 +2528,15 @@ void OpSetTaskLifeSpread(KeroFiber *dest, s32 *stack) {
  * @note Address: 0x80027828
  * @note Size: 0x64
  *
- * Steps pool stack[-3] of owner stack[-4] in mode stack[-2] (StepTrailPool),
- * with the TrailPoolParams in script resource stack[-1], past its first word.
+ * Builds pool stack[-3] of owner stack[-4] as kind stack[-2] (BuildParticlePool),
+ * with that kind's params in script resource stack[-1], past its first word.
  */
-void OpStepTrailPool(KeroFiber *record, s32 *stack) {
+void OpBuildParticlePool(KeroFiber *record, s32 *stack) {
     Actor *owner = KERO_TO_POINTER(Actor, stack[-4]);
     s32 index = stack[-3];
     u8 *resolved = GetKeroResource(record->vm, stack[-1]);
 
-    StepTrailPool(owner, index, stack[-2], resolved + 4);
+    BuildParticlePool(owner, index, stack[-2], resolved + 4);
 }
 
 /**

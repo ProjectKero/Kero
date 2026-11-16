@@ -78,7 +78,7 @@ void OpPlaceActorAtAimTarget(KeroFiber *dest, s32 *stack);
 void OpGetLevelDataValue(KeroFiber *dest, s32 *stack);
 void OpSetIndexedTaskRadius(KeroFiber *dest, s32 *stack);
 void OpFillBurstPoolFromShape(KeroFiber *dest, s32 *stack);
-void OpStepTrailPool(KeroFiber *record, s32 *stack);
+void OpBuildParticlePool(KeroFiber *record, s32 *stack);
 void OpSetTaskLifeSpread(KeroFiber *dest, s32 *stack);
 void OpSetTaskSpeedSpread(KeroFiber *dest, s32 *stack);
 void OpSetTaskSizeSpread(KeroFiber *dest, s32 *stack);

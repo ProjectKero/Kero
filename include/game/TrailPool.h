@@ -22,7 +22,7 @@ typedef struct TrailParticle {
     f32 colorStep[4]; /* 0x40 */
 } TrailParticle;
 
-/* The pool StepParticlePool steps (built by StepTrailPool): `count` particles from
+/* The pool StepParticlePool steps (built by BuildParticlePool): `count` particles from
  * +0x110. Only the fields those functions touch are named. */
 #define TRAIL_POOL_BUILT 6
 

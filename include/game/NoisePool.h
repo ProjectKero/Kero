@@ -46,7 +46,7 @@ typedef struct NoisePool {
     NoiseParticle particles[1]; /* 0x110 */
 } NoisePool;
 
-/* The parameters of StepTrailPool's mode 0. */
+/* The parameters of BuildParticlePool's POOL_BUILD_NOISE. */
 #define NOISE_POOL_BUILT 4
 #define POOL_MODE_CYCLE_COLOR 4 /* the pools' color cycle mode (low three bits) */
 

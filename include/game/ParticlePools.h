@@ -25,16 +25,24 @@ struct NoisePool;
 
 struct SceneView;
 
-/* Modes: 0 BuildNoisePool, 2 BuildRibbonPool, 4 BuildWavePool, 3 builds the trail pool
- * table[index] of `owner` from `params` (a TrailPoolParams); others do nothing. */
-void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params);
+/* The kinds of particle pool BuildParticlePool builds. */
+typedef enum ParticlePoolKind {
+    POOL_BUILD_NOISE = 0,  /* BuildNoisePool */
+    POOL_BUILD_RIBBON = 2, /* BuildRibbonPool */
+    POOL_BUILD_TRAIL = 3,  /* a TrailPool */
+    POOL_BUILD_WAVE = 4    /* BuildWavePool */
+} ParticlePoolKind;
+
+/* Builds the pool table[index] of `owner` of kind `kind` (a ParticlePoolKind)
+ * from `params`, the kind's own params block; any other kind builds nothing. */
+void BuildParticlePool(Actor *owner, s32 index, s32 kind, void *params);
 
 void BuildWavePool(Actor *owner, s32 index, struct WavePoolParams *params);
 void DrawWavePool(struct SceneView *view, Actor *node, void *item);
 s32 StepWavePool(void *data, f32 dt);
 void DrawTrailPool(struct SceneView *view, Actor *node, void *item);
 
-/* The task callback of a TrailPool (see StepTrailPool). */
+/* The task callback of a TrailPool (see BuildParticlePool). */
 s32 UpdateTrailPoolEmitter(void *data, f32 dt);
 
 /* Steps every live particle by `dt` seconds, growing the pool's bounds to
@@ -42,7 +50,7 @@ s32 UpdateTrailPoolEmitter(void *data, f32 dt);
 s32 StepParticlePool(TrailPool *pool, f32 dt);
 
 /* Builds the ribbon pool table[index] of `owner` from `params` (a
- * RibbonPoolParams), the mode 2 of StepTrailPool. */
+ * RibbonPoolParams), BuildParticlePool's POOL_BUILD_RIBBON. */
 void BuildRibbonPool(Actor *owner, s32 index, struct RibbonPoolParams *params);
 
 void DrawRibbonPool(struct SceneView *view, Actor *node, void *item);
