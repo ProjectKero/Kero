@@ -2471,7 +2471,7 @@ void BindTexture(s32 texId) {
         rs->drawItemList = NULL;
         SetUntexturedSlots();
     } else {
-        void *slot;
+        DrawItemList *slot;
 
         rs->cachedTextureId = texId;
         slot = GetTextureCacheSlot(rs->texBindingCache, texId);

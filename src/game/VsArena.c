@@ -627,7 +627,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     OverlayFade *glow = &state->tabGlow[4 + playerIndex];
     s32 panelColor = (u8) (s32) (255.0f * glow->level) | 0xFFFFFF00;
     u32 leftColor, rightColor;
-    void *slotActor;
+    Actor *slotActor;
     s32 i;
     f32 tabValue;
     s32 x0, y0, x1, y1;

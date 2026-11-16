@@ -2410,7 +2410,7 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * and, once that reaches 10, sets unlock flag 3 (SetUnlockFlag(CLIP_CHAMPION_TURNS)).
  */
 s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    void *scene = g_scene;
+    Scene *scene = g_scene;
 
     switch (level->phaseStep) {
     case 0:

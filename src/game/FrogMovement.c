@@ -2028,12 +2028,12 @@ static inline void CrossVecAzFirst(register Vec *a, register Vec *b, register Ve
 /* Finds the ground under the actor and, when it is a solid track, turns the actor's basis onto the
  * ground's normal; otherwise seats it on the ground by height. */
 static inline void AlignActorToGroundNormal(ModelExtraData *extra, Actor *actor, Vec *normal) {
-    void *hitTrack;
+    Actor *hitTrack;
 
     extra->flags &= ~MODEL_CATAPULT_HIT;
     hitTrack = FindGroundUnderActor(actor, extra, &actor->pos, normal);
 
-    if (hitTrack != NULL && (((Actor *) hitTrack)->flags & ACTOR_FLAG_TABLE_ENTRY)) {
+    if (hitTrack != NULL && (hitTrack->flags & ACTOR_FLAG_TABLE_ENTRY)) {
         extra->groundNode = hitTrack;
         NormalizeVec3(normal);
 
@@ -3355,7 +3355,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *ob
             if (found->flags & ACTOR_FLAG_STEPPABLE) {
                 u32 next = obj->sweep->pathCursor + 8;
                 MotionSweep *track = obj->sweep;
-                void *candidate;
+                Vec *candidate;
                 pathArray = track->path;
 
                 if ((s32) next >= track->pathCount) {
@@ -3575,7 +3575,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         nodePos = *node;
 
         if (!atEnd) {
-            void *tree = g_scene->courseMesh;
+            CourseMesh *tree = g_scene->courseMesh;
             CourseMeshNode *list = CollectLeavesInBox(tree, &actor->pos, &nodePos);
             if (list != NULL) {
                 f32 planeY;
@@ -3710,7 +3710,7 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     }
 
     if (!(obj->flags & MODEL_LANDED)) {
-        void *hitOut;
+        Actor *hitOut;
         s32 kind = FindGroundHeight(actor, obj, &hitOut);
         switch (kind) {
         case GROUND_HEIGHT_COURSE_MESH:
@@ -4367,7 +4367,7 @@ static inline void UpdateDescendProbingMovementState(Actor *actor, ModelExtraDat
     Vec *node;
     s32 atEnd;
     Vec pos;
-    void *hitOut;
+    Actor *hitOut;
     PathGroundKind kind;
 
     node = AdvanceTrackCursor(actor, extra, dt, &atEnd);
@@ -4380,7 +4380,7 @@ static inline void UpdateDescendProbingMovementState(Actor *actor, ModelExtraDat
     kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
     switch (kind) {
     case PATH_GROUND_LIQUID:
-        if (!(extra->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF) && GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_LAVA)) {
+        if (!(extra->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF) && GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE && hitOut != NULL && (hitOut->flags & ACTOR_FLAG_LAVA)) {
             SetMovementPose(actor, MOVEMENT_POSE_LAVA_DROP);
             goto turn;
         }
@@ -4747,7 +4747,7 @@ static void TiltTowardUpright(Actor *actor) {
  * search-found flag and FindSurfacesAboveAndBelow's own status bits.
  */
 s32 RefineActorGroundY(Actor *actor, ModelExtraData *obj, Vec *pos, f32 weight) {
-    void *node = obj->contact;
+    Actor *node = obj->contact;
 
     if (node != NULL) {
         Vec out;
@@ -5042,21 +5042,21 @@ sel2_unrecognized: {
  * PATH_GROUND_LIQUID from the hit node's flags; anything else continues the loop; falling off the end
  * returns PATH_GROUND_NO_HIT.
  */
-PathGroundKind ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 steps, Vec *pos, void **hitOut) {
+PathGroundKind ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 steps, Vec *pos, Actor **hitOut) {
     MotionSweep *track = obj->sweep;
     u16 cursor = track->pathCursor;
     u16 count = track->pathCount;
     s32 nextIdx = cursor + steps;
 
     if (nextIdx >= (s32) count) {
-        void *ctx = track->path;
+        IndexedElementArray *ctx = track->path;
         *pos = *(Vec *) GetIndexedElement(ctx, (count - 1));
         return PATH_GROUND_PAST_PATH_END;
     }
 
     if (track->contactCount > 0) {
         {
-            void *ctx = track->path;
+            IndexedElementArray *ctx = track->path;
             *pos = *(Vec *) GetIndexedElement(ctx, nextIdx);
         }
 
@@ -5338,14 +5338,14 @@ s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 r
  * returned when the frog's height is within [best, best + 0.25) of that
  * surface; otherwise GROUND_HEIGHT_NONE (-1).
  */
-s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
+s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, Actor **hitOut) {
     Actor *self = actor;
     GroundProbe probe;
     Actor *node[1];
     s32 bits;
     s32 code = -1;
-    void *ctx;
-    void *candidate;
+    CourseMesh *ctx;
+    CourseMeshNode *candidate;
     f32 best;
 
     probe.pos = self->pos;

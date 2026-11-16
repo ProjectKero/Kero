@@ -1774,7 +1774,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
  */
 s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outNode, f32 radius) {
     f32 box[2][3];
-    void *list;
+    Actor *list;
     f32 best;
     f32 bestValue;
 
@@ -1793,7 +1793,7 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
     *outNode = NULL;
     best = kCollisionFltMax;
 
-    for (; list != NULL; list = ((Actor *) list)->listNext) {
+    for (; list != NULL; list = list->listNext) {
         Actor *node = list;
         s32 flags = node->flags;
         s32 valid;

@@ -86,7 +86,7 @@ s32 FindGroundHeightWithCourseMesh(struct Actor *actor, struct ModelExtraData *o
  * reads it back when the result is GROUND_HEIGHT_STEPPABLE_NODE and stores it in obj->contact;
  * UpdateLandingMovementState and
  * UpdateFlightMovementState pass NULL. */
-s32 FindGroundHeight(struct Actor *actor, struct ModelExtraData *obj, void **hitOut);
+s32 FindGroundHeight(struct Actor *actor, struct ModelExtraData *obj, struct Actor **hitOut);
 
 s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 reach);
 
@@ -106,7 +106,7 @@ typedef enum PathGroundKind {
 /* Writes a pointer through `hitOut`: DispatchFrogMovementState reads it
  * back (and its +0x10) after the call;
  * UpdateFlightMovementState passes NULL. */
-PathGroundKind ProbePathGroundAhead(struct Actor *actor, struct ModelExtraData *obj, s32 steps, Vec *pos, void **hitOut);
+PathGroundKind ProbePathGroundAhead(struct Actor *actor, struct ModelExtraData *obj, s32 steps, Vec *pos, struct Actor **hitOut);
 
 /* Called from 5 sites across the ground/ledge-probe movement states. */
 void ChooseGroundPose(Actor *actor, struct ModelExtraData *obj);

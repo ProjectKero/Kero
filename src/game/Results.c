@@ -774,7 +774,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * (primary) model actor.
  */
 Actor *SpawnCharacterActor(Character character) {
-    void *scene = g_scene;
+    Scene *scene = g_scene;
     Actor *rec;
     s32 j;
     s32 partId;

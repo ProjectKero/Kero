@@ -92,7 +92,7 @@ s32 TickTargetWebLaunch(Scene *scene, Actor *actor, TrampolineExtraData *sub) {
         f32 sqrtRatio;
         f32 cosVal;
         f32 scaled;
-        void *tableEntry;
+        ShapeRecord *tableEntry;
         Actor *attached;
 
         remaining /= 2.0f;
@@ -192,7 +192,7 @@ void TickTargetWeb(Scene *scene, Actor *actor) {
         break;
     case TARGET_WEB_STATE_PRESS: {
         f32 cosVal;
-        void *tableEntry;
+        ShapeRecord *tableEntry;
         f32 blended;
 
         sub->timer += ((Scene *) scene)->frameDt;

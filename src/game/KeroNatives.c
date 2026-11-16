@@ -1667,7 +1667,7 @@ void OpSetSceneCollisionActor(KeroFiber *record, s32 *stack) {
  * radius, speed and pull to stack[-3..-1]. Does nothing for a NULL node.
  */
 void OpInitTubePath(KeroFiber *unused, s32 *stack) {
-    void *slot = KERO_TO_POINTER(void, stack[-4]);
+    Actor *slot = KERO_TO_POINTER(void, stack[-4]);
 
     if (slot != NULL) {
         InitCtxSubtypeAndAllocExtraData(slot, ACTOR_CODE_TUBE);
@@ -3374,7 +3374,7 @@ void OpSetShapePrimitiveTexture(KeroFiber *record, s32 *stack) {
     for (i = 0; i < n; i++) {
         if (i == stack[-2]) {
             s32 texId = cur->textureId;
-            void *base = g_renderState.texBindingCache;
+            TexBindingCache *base = g_renderState.texBindingCache;
             DrawItemList *slot = GetTextureCacheSlot(base, texId);
             u16 val = (stack[-1] + root->firstTexIndex);
 

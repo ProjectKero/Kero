@@ -352,19 +352,19 @@ void InitGashaponState(void) {
     if (g_actorTable[0] != 0) {
         Actor *slotRec = g_actorTable[0];
         u16 idx = slotRec->shapeIndex;
-        void *base = g_renderState.texBindingCache;
+        TexBindingCache *base = g_renderState.texBindingCache;
         ShapeRecord *shape = scene->shapeTable->entries[idx].shape;
         u16 texId = shape->firstPrimitive.textureId;
-        void *cacheSlot = GetTextureCacheSlot(base, texId);
+        DrawItemList *cacheSlot = GetTextureCacheSlot(base, texId);
         f32 progress = 0.1f;
         s8 fadeByte;
 
-        ((DrawItemList *) cacheSlot)->transparency = progress;
-        fadeByte = (255.0f * (1.0f - ((DrawItemList *) cacheSlot)->transparency));
-        ((DrawItemList *) cacheSlot)->defaultChanColor.rgba.a = fadeByte;
-        ((DrawItemList *) cacheSlot)->color0C.rgba.a = fadeByte;
-        ((DrawItemList *) cacheSlot)->flags |= DRAW_ITEM_LIST_FLAG_BLEND;
-        ((DrawItemList *) cacheSlot)->items->alphaPreset = 3;
+        cacheSlot->transparency = progress;
+        fadeByte = (255.0f * (1.0f - cacheSlot->transparency));
+        cacheSlot->defaultChanColor.rgba.a = fadeByte;
+        cacheSlot->color0C.rgba.a = fadeByte;
+        cacheSlot->flags |= DRAW_ITEM_LIST_FLAG_BLEND;
+        cacheSlot->items->alphaPreset = 3;
     }
 
     state->phase = GASHAPON_PHASE_IDLE;
@@ -424,7 +424,7 @@ void InitGashaponState(void) {
  * whole state blob via Z_Free, and clears the state pointer.
  */
 void ExitGashaponState(void) {
-    void *child;
+    Actor *child;
 
     SetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1);

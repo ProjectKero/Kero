@@ -196,7 +196,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  */
 void InitScorecardState(void) {
     ScorecardSprite *s;
-    void *scene = g_scene;
+    Scene *scene = g_scene;
     ScorecardContext *ctx = Z_Malloc(sizeof(ScorecardContext));
     s32 planet;
     f32 zeroFloat;
@@ -369,7 +369,7 @@ void InitScorecardState(void) {
     ctx->sprites[8].size.current = ctx->sprites[8].size.target = zeroFloat;
 
     {
-        SceneView *view = ((Scene *) scene)->activeView;
+        SceneView *view = scene->activeView;
 
         view->status = SCENE_VIEW_IDLE;
         SetVec3(&view->camera.eye, zeroFloat, 0.5f, -1.4f);

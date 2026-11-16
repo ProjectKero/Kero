@@ -622,7 +622,7 @@ s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *data
  */
 void *CardWorkerThreadMain(void *arg) {
     uintptr_t arg1;
-    void *arg2;
+    CardFileRecord *arg2;
     int channel;
     s32 opcode;
     s32 result;

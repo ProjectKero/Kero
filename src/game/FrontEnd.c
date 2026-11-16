@@ -492,7 +492,7 @@ void ExitFrontEndState(void) {
  */
 s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     s32 size;
-    void *buf;
+    TextureCatalog *buf;
 
     SetDvdReadMode(1);
     buf = LoadDvdAssetEntry(&g_titleCatPath, &size);

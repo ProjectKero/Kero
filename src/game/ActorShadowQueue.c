@@ -147,7 +147,7 @@ void FlushActorShadowQueue(ActorShadowQueue *queue) {
     f32 scale;
 
     if (queue->count != 0) {
-        void *base;
+        TexBindingCache *base;
         u8 *walk;
         s32 i;
 
