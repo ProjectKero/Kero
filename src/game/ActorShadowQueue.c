@@ -148,7 +148,6 @@ void FlushActorShadowQueue(ActorShadowQueue *queue) {
 
     if (queue->count != 0) {
         TexBindingCache *base;
-        u8 *walk;
         s32 i;
 
         if (queue->vertexArray == NULL) {
@@ -170,9 +169,8 @@ void FlushActorShadowQueue(ActorShadowQueue *queue) {
 
         SetDrawItemList(&queue->list);
 
-        walk = (u8 *) queue;
         for (i = 0; i < queue->count; i++) {
-            Actor *node = ((ActorShadowQueue *) walk)->nodes[0]; /* walk moves a pointer a node */
+            Actor *node = queue->nodes[i];
             u8 kind = node->type;
 
             switch (kind) {
@@ -207,7 +205,6 @@ void FlushActorShadowQueue(ActorShadowQueue *queue) {
             }
 
             DrawActorShadow(queue->vertexArray, node, scale);
-            walk += sizeof(void *);
         }
     }
 }

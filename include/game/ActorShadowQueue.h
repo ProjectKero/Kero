@@ -14,7 +14,7 @@ typedef struct ActorShadowQueue {
     struct IndexedElementArray *vertexArray;      /* 0x4C - CreateIndexedElementArray, made on first flush */
     s32 count;              /* 0x50 */
     s32 capacity;           /* 0x54 */
-    void *nodes[1];         /* 0x58 - really `capacity` nodes */
+    struct Actor *nodes[1];       /* 0x58 - really `capacity` nodes */
 } ActorShadowQueue;
 
 void FlushActorShadowQueue(ActorShadowQueue *queue);

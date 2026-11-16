@@ -446,12 +446,12 @@ static void StandUpright(Actor *actor);
 static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
     u16 cursor = track->pathCursor;
     u16 count = track->pathCount;
-    u8 *cand = track->path->data;
+    Vec *cand = (Vec *) track->path->data;
     s32 idx;
     f32 best = FLT_MAX;
 
     for (idx = cursor; idx < count; idx++) {
-        f32 distSq = SquareDistVec((Vec *) cand, pos);
+        f32 distSq = SquareDistVec(cand, pos);
 
         if (distSq >= best) {
             break;
