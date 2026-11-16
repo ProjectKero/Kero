@@ -247,8 +247,8 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
  * FROG_ANIM_FACEDOWN_RE and clears and sets flags in its state, then moves to
  * CARRIED_ANIM. CARRIED_ANIM waits for the carried actor to finish (flag
  * 0x80000000), then hands it back (state -1) and moves to LET_GO_WAIT. RESET
- * restarts at WAIT_FOR_FROG. LET_GO_WAIT waits for the trigger (or for its
- * `event` to reach a condition), runs CLOD_EVENT_LET_GO, lets the carried
+ * restarts at WAIT_FOR_FROG. LET_GO_WAIT waits until the trigger has no event
+ * or its last `event` script has ended, runs CLOD_EVENT_LET_GO, lets the carried
  * actor go (ChooseGroundPose) and moves to DONE.
  */
 void TickClod(Scene *scene, Actor *actor) {
@@ -298,7 +298,7 @@ void TickClod(Scene *scene, Actor *actor) {
         break;
     case CLOD_STATE_LET_GO_WAIT:
         trigger = extra->trigger;
-        if (!(trigger->flags & ACTOR_FLAG_HAS_EVENT) || (((Actor *) extra->event)->shapeIndex & 0x80)) {
+        if (!(trigger->flags & ACTOR_FLAG_HAS_EVENT) || (extra->event->waitFlags & KERO_WAIT_ENDED)) {
             StartActorEventFiber(trigger, CLOD_EVENT_LET_GO, &extra->event);
             actor->flags |= ACTOR_FLAG_SOLID;
             ChooseGroundPose(extra->carried, extra->carried->extraData);
