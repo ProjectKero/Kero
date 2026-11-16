@@ -1,4 +1,62 @@
 // fire4.db: 34 events, 254 subroutines (62 script starts, 153 orphan functions); 43318 code words, 43318 emitted (15 unreachable) (tools/kerovm_decompile.py)
+/* script resources the code names (GetKeroResource index: name; users)
+ *     1  BLIZZARD_MONSTER_EFFECT_PARTICLES_1; attach_blizzard_monster_effect
+ *     2  BLIZZARD_MONSTER_EFFECT_PARTICLES_2; attach_blizzard_monster_effect
+ *     3  SMUSHY_BURST_EFFECT_QUAD_PARTICLES; play_smushy_burst_effect
+ *     4  PARTICLES_4; orphan_00200
+ *     5  CLOUD_EFFECT_PARTICLES; attach_cloud_effect
+ *     6  EXPLOSION_6; orphan_00339
+ *     8  TIMING_GIMMICK_EFFECT_PARTICLES_1; attach_timing_gimmick_effect
+ *    11  TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_1; attach_timing_gimmick_effect
+ *    12  TIMING_GIMMICK_EFFECT_PARTICLES_2; attach_timing_gimmick_effect
+ *    13  TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_2; attach_timing_gimmick_effect
+ *    14  QUAD_PARTICLES_14; orphan_005AC
+ *    15  CLOD_EFFECT_QUAD_PARTICLES; attach_clod_effect
+ *    17  MYSTERY_SPACE_EFFECT_PARTICLES_1; init_mystery_space_effect
+ *    18  MYSTERY_SPACE_EFFECT_PARTICLES_2; init_mystery_space_effect
+ *    19  MYSTERY_SPACE_EFFECT_RIBBON_POOL; init_mystery_space_effect
+ *    20  MYSTERY_SPACE_EFFECT_PARTICLES_3; init_mystery_space_effect
+ *    21  MYSTERY_SPACE_BEAM_WAVE_POOL_1M; play_mystery_space_beam
+ *    22  MYSTERY_SPACE_BEAM_WAVE_POOL_2M; play_mystery_space_beam
+ *    23  QUAD_PARTICLES_23; orphan_008A5
+ *    24  QUAD_PARTICLES_24; orphan_008A5
+ *    25  PARTICLES_25; orphan_008A5
+ *    26  GOLD_FLY_EFFECT_QUAD_PARTICLES; attach_gold_fly_effect
+ *    27  GOLD_FLY_EFFECT_PARTICLES_1; attach_gold_fly_effect
+ *    28  GOLD_FLY_EFFECT_PARTICLES_2; attach_gold_fly_effect
+ *    29  POISON_FLY_EFFECT_PARTICLES; attach_poison_fly_effect
+ *    30  POISON_FLY_EFFECT_QUAD_PARTICLES; attach_poison_fly_effect
+ *    31  UFO_FRONT_EFFECT_QUAD_PARTICLES; make_ufo_front_effect
+ *    32  QUAD_PARTICLES_32; orphan_00B83
+ *    33  QUAD_PARTICLES_33; orphan_00B83
+ *    35  EXPLOSION_35; orphan_00B83
+ *    37  QUAD_PARTICLES_37; orphan_00CD2
+ *    38  QUAD_PARTICLES_38; orphan_00CD2
+ *    39  LAUNCH_PAD_EFFECT_PARTICLES; attach_launch_pad_effect
+ *    40  METEOR_CRATER_EXPLOSION; play_meteor_crater_explosion
+ *    41  METEOR_CRATER_EXPLOSION_TRAIL_POOL; play_meteor_crater_explosion
+ *    42  METEOR_CRATER_EXPLOSION_QUAD_PARTICLES; play_meteor_crater_explosion
+ *    43  METEOR_CRATER_TRAIL_WAVE_POOL_1; play_meteor_crater_trail
+ *    44  METEOR_CRATER_TRAIL_WAVE_POOL_2; play_meteor_crater_trail
+ *    45  WATER_SPLASH_PARTICLES_1; play_water_splash_particles
+ *    46  WATER_SPLASH_PARTICLES_2; play_water_splash_particles
+ *    48  QUAD_PARTICLES_48; orphan_01108
+ *    49  TRAIL_POOL_49; sub_01ECD
+ *    50  RIBBON_POOL_50; sub_01ECD
+ *    51  WAVE_POOL_51; sub_01ECD
+ *    52  WAVE_POOL_52; sub_01ECD
+ *    53  WAVE_POOL_53; sub_01ECD
+ *    54  RIBBON_POOL_54; sub_01ECD
+ *    55  PARTICLES_55; sub_01ECD
+ *    56  PACKED_PARTICLES_56; sub_01ECD
+ *    57  NOISE_POOL_57; sub_02284
+ *    58  NOISE_POOL_58; sub_02284
+ *    59  PACKED_PARTICLES_59; sub_02284
+ *    60  TEX_ANIM_60; sub_02284
+ *    61  SMUSHY_61; event_14
+ *    69  INTRO_CURVES_69; event_14
+ *    70  TEX_ANIM_70; event_14
+ */
 
 /* unreachable:
   00000  0x002a  OpNop
@@ -15,12 +73,12 @@ attach_blizzard_monster_effect(arg0) {  // 00001
             local_3 = 0;
         } else {
             SetAnimationTarget(local_4, local_3);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 32, 1);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 32, BLIZZARD_MONSTER_EFFECT_PARTICLES_1);
             SetTaskSpeedSpread(local_3, 0, 0.1f);
             SetTaskSizeSpread(local_3, 0, 0.1f);
             SetTaskColorSpread(local_3, 0, 0.1f, 0, 0, 0);
             SetTaskRadius(local_3, 0, 1.0f);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 128, 2);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 128, BLIZZARD_MONSTER_EFFECT_PARTICLES_2);
             SetTaskSpeedSpread(local_3, 1, 0.1f);
             SetTaskSizeSpread(local_3, 1, 0.1f);
             SetTaskColorSpread(local_3, 1, 0.1f, 0, 0, 0);
@@ -47,7 +105,7 @@ play_smushy_burst_effect(arg0, arg1) {  // 00114
             SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
             SetAnimationTarget(local_3, local_2);
             SetAnimationPlacePoint(local_3, 0, 1.2f, 0);
-            SpawnQuadParticleTask(local_2, 0, 40, 3, GetActor(632));
+            SpawnQuadParticleTask(local_2, 0, 40, SMUSHY_BURST_EFFECT_QUAD_PARTICLES, GetActor(632));
             SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED | PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             SetTaskCone(0, local_2, 0, 1.0f);
             SetTaskParticleSpin(local_2, 0, 60.0f);
@@ -73,7 +131,7 @@ orphan_00200(arg0) {
             local_3 = 0;
         } else {
             SetAnimationTarget(local_4, local_3);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 256, 4);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 256, PARTICLES_4);
             SetTaskSpeedSpread(local_3, 0, 0.05f);
             SetTaskSizeSpread(local_3, 0, 0.05f);
             ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
@@ -95,7 +153,7 @@ attach_cloud_effect(arg0) {  // 00292
             local_3 = 0;
         } else {
             SetAnimationTarget(local_4, local_3);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 256, 5);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 256, CLOUD_EFFECT_PARTICLES);
             SetTaskSpeedSpread(local_3, 0, 0.05f);
             SetTaskSizeSpread(local_3, 0, 0.05f);
             ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
@@ -108,7 +166,7 @@ attach_cloud_effect(arg0) {  // 00292
 
 orphan_00339(arg0, arg1, arg2, arg3) {
     var local_4;
-    local_4 = InitExplosion(arg0, arg1, 6, 0, -0.1f, 0);
+    local_4 = InitExplosion(arg0, arg1, EXPLOSION_6, 0, -0.1f, 0);
     LinkAlphaFollower(arg1, arg2);
     return;
 }
@@ -130,18 +188,18 @@ attach_timing_gimmick_effect(arg0) {  // 0035F
             SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
             SetAnimationTarget(local_4, local_3);
             SetAnimationPlacePoint(local_4, 0, 0.4f, 5.0f);
-            SpawnQuadParticleTask(local_3, 2, 15, 11, GetActor(27));
+            SpawnQuadParticleTask(local_3, 2, 15, TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_1, GetActor(27));
             SetTaskParticleSpin(local_3, 2, 60.0f);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 3, 10, 12);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 3, 10, TIMING_GIMMICK_EFFECT_PARTICLES_2);
             SetTaskRadius(local_3, 3, 3.0f);
             SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DYNAMIC);
             SetAnimationTarget(local_6, local_5);
             SetAnimationPlacePoint(local_6, 0, 0.5f, 5.0f);
-            AllocTaskAndApplySpawnTemplateInline1(local_5, 0, 5, 8);
+            AllocTaskAndApplySpawnTemplateInline1(local_5, 0, 5, TIMING_GIMMICK_EFFECT_PARTICLES_1);
             SetTaskRadius(local_5, 0, 1.0f);
             SetTaskFlags(local_5, 0, PARTICLE_TASK_PAUSED);
-            SpawnQuadParticleTask(local_5, 1, 20, 13, GetActor(27));
+            SpawnQuadParticleTask(local_5, 1, 20, TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_2, GetActor(27));
             SetTaskRadius(local_5, 1, 1.7f);
             SetTaskParticleSpin(local_3, 1, 60.0f);
             SetTaskFlags(local_5, 1, PARTICLE_TASK_CONE_EDGE);
@@ -202,7 +260,7 @@ orphan_005AC(arg0, arg1) {
             ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
             SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
             SetAnimationTarget(local_4, local_3);
-            SpawnQuadParticleTask(local_3, 0, 25, 14, GetActor(638));
+            SpawnQuadParticleTask(local_3, 0, 25, QUAD_PARTICLES_14, GetActor(638));
             SetTaskFlags(local_3, -1, PARTICLE_TASK_LOCAL_SPACE);
             Wait(30);
             SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
@@ -221,7 +279,7 @@ attach_clod_effect(arg0) {  // 00670
     if (local_3) {
         ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-        SpawnQuadParticleTask(local_3, 0, 30, 15, GetActor(28));
+        SpawnQuadParticleTask(local_3, 0, 30, CLOD_EFFECT_QUAD_PARTICLES, GetActor(28));
         SetTaskCone(0, local_3, 0, 0.7f);
         SetTaskParticleSpin(local_3, 0, 60.0f);
         SetTaskFlags(local_3, -1, PARTICLE_TASK_CONE_EDGE);
@@ -247,10 +305,10 @@ init_mystery_space_effect() {  // 0073E
     local_3 = GetLevelEffectActor(0);
     if (local_3) {
         SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-        AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 2, 17);
-        BuildParticlePool(local_3, 1, POOL_BUILD_RIBBON, 19);
-        AllocTaskAndApplySpawnTemplateInline1(local_3, 2, 2, 18);
-        AllocTaskAndApplySpawnTemplate(local_3, 3, 10, 20, GetActor(27));
+        AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 2, MYSTERY_SPACE_EFFECT_PARTICLES_1);
+        BuildParticlePool(local_3, 1, POOL_BUILD_RIBBON, MYSTERY_SPACE_EFFECT_RIBBON_POOL);
+        AllocTaskAndApplySpawnTemplateInline1(local_3, 2, 2, MYSTERY_SPACE_EFFECT_PARTICLES_2);
+        AllocTaskAndApplySpawnTemplate(local_3, 3, 10, MYSTERY_SPACE_EFFECT_PARTICLES_3, GetActor(27));
         SetTaskParticleSpin(local_3, 3, 60.0f);
         SetTaskFlags(local_3, 3, PARTICLE_TASK_JITTER_ALONG_VELOCITY);
         SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
@@ -266,9 +324,9 @@ play_mystery_space_beam(arg0, arg1, arg2) {  // 007C5
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
             SetActorPosFromExtraData(arg0, local_2, 0);
             if (arg1 == 1) {
-                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, 21);
+                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, MYSTERY_SPACE_BEAM_WAVE_POOL_1M);
             } else {
-                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, 22);
+                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, MYSTERY_SPACE_BEAM_WAVE_POOL_2M);
             }
             Wait(60);
             Wait(1);
@@ -309,12 +367,12 @@ orphan_008A5(arg0, arg1) {
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
             SetAnimationTarget(local_3, local_2);
             SetAnimationPlacePoint(local_3, 0, 1.2f, 0);
-            AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 1, 25);
+            AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 1, PARTICLES_25);
             SetTaskFlags(local_2, 0, PARTICLE_TASK_LOCAL_SPACE);
-            SpawnQuadParticleTask(local_2, 1, 64, 23, GetActor(632));
+            SpawnQuadParticleTask(local_2, 1, 64, QUAD_PARTICLES_23, GetActor(632));
             SetTaskCone(0, local_2, 1, 1.0f);
             SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
-            SpawnQuadParticleTask(local_2, 2, 5, 24, GetActor(638));
+            SpawnQuadParticleTask(local_2, 2, 5, QUAD_PARTICLES_24, GetActor(638));
             SetTaskFlags(local_2, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             Wait(2);
             SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED);
@@ -341,10 +399,10 @@ attach_gold_fly_effect(arg0) {  // 009BD
             ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
             SetAnimationTarget(local_4, local_3);
             SetAnimationPlacePoint(local_4, 0, 0, 0);
-            SpawnQuadParticleTask(local_3, 0, 3, 26, GetActor(24));
+            SpawnQuadParticleTask(local_3, 0, 3, GOLD_FLY_EFFECT_QUAD_PARTICLES, GetActor(24));
             SetTaskDrawFlags(local_3, 0, 2);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 15, 27);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 2, 15, 28);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 15, GOLD_FLY_EFFECT_PARTICLES_1);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 2, 15, GOLD_FLY_EFFECT_PARTICLES_2);
             SetTaskColorSpread(local_3, 2, 1.0f, 1.0f, 1.0f, 0.54f);
         }
     }
@@ -365,8 +423,8 @@ attach_poison_fly_effect(arg0) {  // 00A85
             ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
             SetAnimationTarget(local_4, local_3);
             SetAnimationPlacePoint(local_4, 0, 0, 0);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 4, 29);
-            SpawnQuadParticleTask(local_3, 1, 4, 30, GetActor(639));
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 4, POISON_FLY_EFFECT_PARTICLES);
+            SpawnQuadParticleTask(local_3, 1, 4, POISON_FLY_EFFECT_QUAD_PARTICLES, GetActor(639));
             SetTaskDrawFlags(local_3, 1, 2);
         }
     }
@@ -380,7 +438,7 @@ make_ufo_front_effect(arg0) {  // 00B29
     if (local_3) {
         SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
         ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
-        SpawnQuadParticleTask(local_3, 0, 10, 31, GetActor(631));
+        SpawnQuadParticleTask(local_3, 0, 10, UFO_FRONT_EFFECT_QUAD_PARTICLES, GetActor(631));
         SetTaskDrawFlags(local_3, 0, 2);
     }
     local_2 = local_3;
@@ -389,7 +447,7 @@ make_ufo_front_effect(arg0) {  // 00B29
 
 orphan_00B83(arg0, arg1, arg2, arg3) {
     var local_2, local_3, local_4, local_5;
-    local_5 = InitExplosion(arg0, arg2, 35, 0, -0.5f, 0);
+    local_5 = InitExplosion(arg0, arg2, EXPLOSION_35, 0, -0.5f, 0);
     LinkAlphaFollower(local_5, arg3);
     local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
     if (local_3) {
@@ -402,8 +460,8 @@ orphan_00B83(arg0, arg1, arg2, arg3) {
             ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
             SetAnimationTarget(local_4, local_3);
             SetAnimationPlacePoint(local_4, 0.1f, 0.1f, 0.1f);
-            SpawnQuadParticleTask(local_3, 2, 65, 33, GetActor(638));
-            SpawnAnimatedQuadParticleTask(local_3, 0, 60, 32, GetActor(630));
+            SpawnQuadParticleTask(local_3, 2, 65, QUAD_PARTICLES_33, GetActor(638));
+            SpawnAnimatedQuadParticleTask(local_3, 0, 60, QUAD_PARTICLES_32, GetActor(630));
             SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
             SetTaskCone(0, local_3, 0, 5.0f);
             SetTaskFlags(local_3, 0, PARTICLE_TASK_LOCAL_SPACE);
@@ -436,8 +494,8 @@ orphan_00CD2(arg0, arg1) {
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
             SetAnimationTarget(local_3, local_2);
             SetAnimationPlacePoint(local_3, 0, 0, 0);
-            SpawnQuadParticleTask(local_2, 0, 25, 37, GetActor(27));
-            SpawnQuadParticleTask(local_2, 1, 20, 38, GetActor(27));
+            SpawnQuadParticleTask(local_2, 0, 25, QUAD_PARTICLES_37, GetActor(27));
+            SpawnQuadParticleTask(local_2, 1, 20, QUAD_PARTICLES_38, GetActor(27));
             SetTaskCone(0, local_2, 1, 1.5f);
             SetTaskFlags(local_2, 1, PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             SetTaskFlags(local_2, -1, PARTICLE_TASK_LOCAL_SPACE);
@@ -457,7 +515,7 @@ attach_launch_pad_effect(arg0) {  // 00DD3
     var local_2, local_3;
     local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
     if (local_3) {
-        AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 3, 39);
+        AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 3, LAUNCH_PAD_EFFECT_PARTICLES);
         ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
         SetTaskParticleSpin(local_3, 0, 60.0f);
@@ -470,7 +528,7 @@ attach_launch_pad_effect(arg0) {  // 00DD3
 
 play_meteor_crater_explosion(arg0, arg1, arg2) {  // 00E48
     var local_2, local_3, local_4;
-    local_4 = InitExplosion(GetMeteorCraterMeteor(arg0), arg1, 40, 0, 0.5f, 0);
+    local_4 = InitExplosion(GetMeteorCraterMeteor(arg0), arg1, METEOR_CRATER_EXPLOSION, 0, 0.5f, 0);
     LinkAlphaFollower(local_4, arg2);
     local_2 = AllocActor(ACTOR_TYPE_PARTICLE, GetMeteorCraterMeteor(arg0), 1 | HI);
     if (local_2) {
@@ -483,8 +541,8 @@ play_meteor_crater_explosion(arg0, arg1, arg2) {  // 00E48
             SetAnimationPlacePoint(local_3, 0, 0, 0);
             SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            BuildParticlePool(local_2, 2, POOL_BUILD_TRAIL, 41);
-            SpawnQuadParticleTask(local_2, 1, 30, 42, GetActor(638));
+            BuildParticlePool(local_2, 2, POOL_BUILD_TRAIL, METEOR_CRATER_EXPLOSION_TRAIL_POOL);
+            SpawnQuadParticleTask(local_2, 1, 30, METEOR_CRATER_EXPLOSION_QUAD_PARTICLES, GetActor(638));
             SetTaskCone(0, local_2, 1, 1.0f);
             SetTaskParticleSpin(local_2, 1, 60.0f);
             SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
@@ -511,9 +569,9 @@ play_meteor_crater_trail(arg0, arg1) {  // 00F79
             PlaceActorAtOffset(local_2, local_3, 0, 0.3f, 0);
             local_4 = GetMeteorCraterSize(arg0);
             if (local_4 == 1) {
-                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, 43);
+                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, METEOR_CRATER_TRAIL_WAVE_POOL_1);
             } else {
-                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, 44);
+                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, METEOR_CRATER_TRAIL_WAVE_POOL_2);
             }
             Wait(150);
             ReleaseActor(local_2);
@@ -537,11 +595,11 @@ play_water_splash_particles(arg0, arg1) {  // 01009
             SetAnimationPlacePoint(local_3, 0, 0, 0.4f);
             SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 512, 45);
+            AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 512, WATER_SPLASH_PARTICLES_1);
             SetTaskRadius(local_2, 0, 0.2f);
             SetTaskColorSpread(local_2, 0, 0.1f, 0.1f, 0.2f, 0.1f);
             SetTaskFlags(local_2, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
-            AllocTaskAndApplySpawnTemplateInline1(local_2, 1, 512, 46);
+            AllocTaskAndApplySpawnTemplateInline1(local_2, 1, 512, WATER_SPLASH_PARTICLES_2);
             SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
             SetTaskRadius(local_2, 1, 0.2f);
             Wait(20);
@@ -567,7 +625,7 @@ orphan_01108(arg0, arg1) {
             SetAnimationPlacePoint(local_4, 0, 0, 0);
             SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
             ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SpawnQuadParticleTask(local_3, 0, 8, 48, GetActor(638));
+            SpawnQuadParticleTask(local_3, 0, 8, QUAD_PARTICLES_48, GetActor(638));
             SetTaskCone(0, local_3, 0, 1.2f);
             SetTaskFlags(local_3, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             Wait(10);
@@ -1071,7 +1129,7 @@ sub_01ECD(arg0) {
             SetAnimationTarget(local_6, local_5);
             SetAnimationPlacePoint(local_6, 0, 1.0f, 0);
             SetAnimationPlaceRotation(local_6, 1, 0);
-            BuildParticlePool(local_5, 1, POOL_BUILD_TRAIL, 49);
+            BuildParticlePool(local_5, 1, POOL_BUILD_TRAIL, TRAIL_POOL_49);
             SetTaskFlags(local_5, 1, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
             local_7 = AllocActor(ACTOR_TYPE_PARTICLE, local_4, -1);
@@ -1080,9 +1138,9 @@ sub_01ECD(arg0) {
             SetAnimationTarget(local_8, local_7);
             SetAnimationPlacePoint(local_8, 0, -1.3f, 0);
             SetAnimationPlaceRotation(local_8, 1, 0);
-            BuildParticlePool(local_7, 0, POOL_BUILD_WAVE, 51);
-            BuildParticlePool(local_7, 1, POOL_BUILD_WAVE, 52);
-            BuildParticlePool(local_7, 2, POOL_BUILD_WAVE, 53);
+            BuildParticlePool(local_7, 0, POOL_BUILD_WAVE, WAVE_POOL_51);
+            BuildParticlePool(local_7, 1, POOL_BUILD_WAVE, WAVE_POOL_52);
+            BuildParticlePool(local_7, 2, POOL_BUILD_WAVE, WAVE_POOL_53);
             Wait(5);
             if (ActivePlayerStrokeIndex() == 0) {
                 PlayUISound(371);
@@ -1098,13 +1156,13 @@ sub_01ECD(arg0) {
             SetAnimationTarget(local_10, local_9);
             SetAnimationPlacePoint(local_10, 0, 1.0f, 0);
             SetAnimationPlaceRotation(local_10, 1, 0);
-            AllocTaskAndApplySpawnTemplateInlineQuantized1(local_9, 1, 150, 56, 19);
+            AllocTaskAndApplySpawnTemplateInlineQuantized1(local_9, 1, 150, PACKED_PARTICLES_56, 19);
             Wait(5);
-            BuildParticlePool(local_9, 0, POOL_BUILD_RIBBON, 54);
-            BuildParticlePool(local_5, 2, POOL_BUILD_RIBBON, 50);
+            BuildParticlePool(local_9, 0, POOL_BUILD_RIBBON, RIBBON_POOL_54);
+            BuildParticlePool(local_5, 2, POOL_BUILD_RIBBON, RIBBON_POOL_50);
             SetTaskFlags(local_5, 2, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
-            AllocTaskAndApplySpawnTemplateInline1(local_5, 3, 2, 55);
+            AllocTaskAndApplySpawnTemplateInline1(local_5, 3, 2, PARTICLES_55);
             Wait(5);
             SetTaskFlags(local_5, 3, PARTICLE_TASK_PAUSED);
             Wait(15);
@@ -1151,7 +1209,7 @@ sub_02284() {
         PlaceActorAtAimTarget(local_4, 0, 1.0f, 0);
         local_5 = AllocActor(ACTOR_TYPE_PARTICLE, local_4, -1);
         if (local_5) {
-            AllocTaskAndApplySpawnTemplateInlineQuantized1(local_5, 0, 64, 59, 9);
+            AllocTaskAndApplySpawnTemplateInlineQuantized1(local_5, 0, 64, PACKED_PARTICLES_59, 9);
             SetTaskFlags(local_5, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
             FillBurstPoolFromShape(local_5, 0, GetActor(9));
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
@@ -1167,11 +1225,11 @@ sub_02284() {
         PlaceActorAtAimTarget(local_4, 0, -0.1f, 0);
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         SetActorFlags(local_4, ACTOR_FLAG_DEFER_DRAW);
-        BuildParticlePool(local_4, 0, POOL_BUILD_NOISE, 57);
-        BuildParticlePool(local_4, 1, POOL_BUILD_NOISE, 58);
+        BuildParticlePool(local_4, 0, POOL_BUILD_NOISE, NOISE_POOL_57);
+        BuildParticlePool(local_4, 1, POOL_BUILD_NOISE, NOISE_POOL_58);
         local_4 = GetActor(29);
         PlaceActorAtAimTarget(local_4, 0, -0.2f, 0);
-        QueueLateTimedShapeNode(local_4, 60);
+        QueueLateTimedShapeNode(local_4, TEX_ANIM_60);
     }
     return;
 }
@@ -3791,38 +3849,38 @@ event_14(arg0, arg1) {
     if (CheckMusicEnabled()) {
         PlayStreamTrack(13, 1);
     }
-    SetIntroCurveTable(69);
+    SetIntroCurveTable(INTRO_CURVES_69);
     sub_02284();
     SetSkyDomePosition(50.0f, 0, 60.0f);
     sub_0A00B();
-    QueueEarlyTimedShapeNode(GetActor(10), 70);
-    QueueEarlyTimedShapeNode(GetActor(11), 70);
-    QueueEarlyTimedShapeNode(GetActor(12), 70);
-    QueueEarlyTimedShapeNode(GetActor(13), 70);
-    QueueEarlyTimedShapeNode(GetActor(14), 70);
-    QueueEarlyTimedShapeNode(GetActor(15), 70);
-    QueueEarlyTimedShapeNode(GetActor(16), 70);
-    QueueEarlyTimedShapeNode(GetActor(17), 70);
-    QueueEarlyTimedShapeNode(GetActor(18), 70);
-    QueueEarlyTimedShapeNode(GetActor(19), 70);
-    QueueEarlyTimedShapeNode(GetActor(20), 70);
-    QueueEarlyTimedShapeNode(GetActor(21), 70);
-    InitSmushy(GetActor(54), 61, smushy_events);
-    InitSmushy(GetActor(55), 61, smushy_events);
-    InitSmushy(GetActor(56), 61, smushy_events);
-    InitSmushy(GetActor(58), 61, smushy_events);
-    InitSmushy(GetActor(59), 61, smushy_events);
-    InitSmushy(GetActor(60), 61, smushy_events);
-    InitSmushy(GetActor(61), 61, smushy_events);
-    InitSmushy(GetActor(63), 61, smushy_events);
-    InitSmushy(GetActor(109), 61, smushy_events);
-    InitSmushy(GetActor(110), 61, smushy_events);
-    InitSmushy(GetActor(111), 61, smushy_events);
-    InitSmushy(GetActor(112), 61, smushy_events);
-    InitSmushy(GetActor(198), 61, smushy_events);
-    InitSmushy(GetActor(199), 61, smushy_events);
-    InitSmushy(GetActor(261), 61, smushy_events);
-    InitSmushy(GetActor(262), 61, smushy_events);
+    QueueEarlyTimedShapeNode(GetActor(10), TEX_ANIM_70);
+    QueueEarlyTimedShapeNode(GetActor(11), TEX_ANIM_70);
+    QueueEarlyTimedShapeNode(GetActor(12), TEX_ANIM_70);
+    QueueEarlyTimedShapeNode(GetActor(13), TEX_ANIM_70);
+    QueueEarlyTimedShapeNode(GetActor(14), TEX_ANIM_70);
+    QueueEarlyTimedShapeNode(GetActor(15), TEX_ANIM_70);
+    QueueEarlyTimedShapeNode(GetActor(16), TEX_ANIM_70);
+    QueueEarlyTimedShapeNode(GetActor(17), TEX_ANIM_70);
+    QueueEarlyTimedShapeNode(GetActor(18), TEX_ANIM_70);
+    QueueEarlyTimedShapeNode(GetActor(19), TEX_ANIM_70);
+    QueueEarlyTimedShapeNode(GetActor(20), TEX_ANIM_70);
+    QueueEarlyTimedShapeNode(GetActor(21), TEX_ANIM_70);
+    InitSmushy(GetActor(54), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(55), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(56), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(58), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(59), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(60), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(61), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(63), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(109), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(110), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(111), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(112), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(198), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(199), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(261), SMUSHY_61, smushy_events);
+    InitSmushy(GetActor(262), SMUSHY_61, smushy_events);
     InitBonusBubble(GetActor(64), 10);
     InitBonusBubble(GetActor(65), 10);
     InitBonusBubble(GetActor(66), 10);

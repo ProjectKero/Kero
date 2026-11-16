@@ -1,4 +1,12 @@
 // ct_award.db: 1 events, 142 subroutines (39 script starts, 98 orphan functions); 19169 code words, 19169 emitted (13 unreachable) (tools/kerovm_decompile.py)
+/* script resources the code names (GetKeroResource index: name; users)
+ *     1  TABLE_1; event_0
+ *    31  TABLE_31; event_0
+ *    36  TABLE_36; event_0
+ *    37  TABLE_37; event_0
+ *    38  TABLE_38; event_0
+ *    39  TABLE_39; event_0
+ */
 
 /* unreachable:
   00000  0x002a  OpNop
@@ -1954,7 +1962,7 @@ event_0(arg0, arg1) {
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
         SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
         SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
-        SetResultsWidgetText(1, 0, GetScriptResourceEntry(1, local_3 + GetLanguage() * 5));
+        SetResultsWidgetText(1, 0, GetScriptResourceEntry(TABLE_1, local_3 + GetLanguage() * 5));
         Wait(60);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
@@ -1967,19 +1975,19 @@ event_0(arg0, arg1) {
         local_15 = GetLanguage();
         switch (local_15) {
         case 1:
-            SetResultsWidgetText(3, 1, GetScriptResourceEntry(31, local_3));
+            SetResultsWidgetText(3, 1, GetScriptResourceEntry(TABLE_31, local_3));
             break;
         case 2:
-            SetResultsWidgetText(3, 1, GetScriptResourceEntry(36, local_3));
+            SetResultsWidgetText(3, 1, GetScriptResourceEntry(TABLE_36, local_3));
             break;
         case 4:
-            SetResultsWidgetText(3, 1, GetScriptResourceEntry(38, local_3));
+            SetResultsWidgetText(3, 1, GetScriptResourceEntry(TABLE_38, local_3));
             break;
         case 5:
-            SetResultsWidgetText(3, 1, GetScriptResourceEntry(39, local_3));
+            SetResultsWidgetText(3, 1, GetScriptResourceEntry(TABLE_39, local_3));
             break;
         case 3:
-            SetResultsWidgetText(3, 1, GetScriptResourceEntry(37, local_3));
+            SetResultsWidgetText(3, 1, GetScriptResourceEntry(TABLE_37, local_3));
             break;
         }
         Wait(60);
