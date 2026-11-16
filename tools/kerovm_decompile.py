@@ -406,6 +406,43 @@ ENUM_ARGS = {'SetFrogEnergy': (0, enum_names('include/game/GameState.h', 'FROG_E
              'BuildParticlePool': (2, enum_names('include/game/ParticlePools.h', 'POOL_BUILD_'))}
 
 
+# --- script resources -----------------------------------------------------------
+# Natives that take an index into the file's resource table (GetKeroResource,
+# game/KeroVM.c): handler -> [(k, kind)], the index being the handler's
+# stack[-k], so argument len(args) - k. A constant index is printed by the
+# name the file's resource table (resource_names) gives it.
+POOL_KINDS = {'POOL_BUILD_NOISE': 'NOISE_POOL', 'POOL_BUILD_RIBBON': 'RIBBON_POOL',
+              'POOL_BUILD_TRAIL': 'TRAIL_POOL', 'POOL_BUILD_WAVE': 'WAVE_POOL'}
+RESOURCE_ARGS = {
+    'OpenChoicePopup': [(1, 'CHOICES')],
+    'GetScriptResourceEntry': [(2, 'TABLE')],
+    'SetAnimationTracks': [(2, 'POS_TRACK'), (1, 'ROT_TRACK')],
+    'LoadCurveChannel': [(1, 'CURVE')],
+    'QueueLateTimedShapeNode': [(1, 'TEX_ANIM')],
+    'QueueEarlyTimedShapeNode': [(1, 'TEX_ANIM')],
+    'AddSceneLight': [(1, 'LIGHT')],
+    'AllocTaskAndApplySpawnTemplateInline1': [(1, 'PARTICLES')],
+    'AllocTaskAndApplySpawnTemplateInlineQuantized1': [(2, 'PACKED_PARTICLES')],
+    'AllocTaskAndApplySpawnTemplate': [(2, 'PARTICLES')],
+    'AllocTaskWithRateBlockAndSpawnTemplate': [(1, 'PARTICLES')],
+    'SpawnTaskWithResolvedOffset': [(1, 'PARTICLES')],
+    'SpawnQuadParticleTask': [(2, 'QUAD_PARTICLES')],
+    'SpawnAnimatedQuadParticleTask': [(2, 'QUAD_PARTICLES')],
+    'BuildParticlePool': [(1, None)],  # kind from its pool kind argument
+    'SetIntroCurveTable': [(1, 'INTRO_CURVES')],
+    'SelectLevelTransitionCandidates': [(1, 'TRANSITION')],
+    'StartTableSearch': [(4, 'SEARCH_TABLE')],
+    'InitExplosion': [(4, 'EXPLOSION')],
+    'InitSlimy': [(2, 'SLIMY')],
+    'InitBlizzardMonster': [(2, 'BLIZZARD_MONSTER')],
+    'InitSmushy': [(2, 'SMUSHY')],
+    'SpawnCloudElectricity': [(1, 'ELECTRICITY')],
+    'SpawnCloudLightning': [(1, 'LIGHTNING')],
+    'ApplyCustomizationEntry': [(1, 'CUSTOMIZATION')],
+}
+RESOURCE_TOKEN = re.compile(r'\bRESOURCE(\d+)_([A-Z_]+)\b')
+
+
 # the unlock-mask bits, and the courses of the cleared-courses bit set (`1 << bit` in scripts)
 UNLOCK_BITS = {v.bit_length() - 1: n for v, n in flag_names('include/game/SaveSlotState.h', 'UNLOCK_MASK_').items()}
 COURSE_BITS = enum_names('include/game/WorldHubCourse.h', 'HUB_COURSE_')
@@ -484,6 +521,13 @@ def native_call(name, args):
         i, names = BIT_ARGS[name]
         if args[i].kind == 'bit' and args[i].val in names:
             args = args[:i] + [E(names[args[i].val], 100)] + args[i + 1:]
+    for k, kind in RESOURCE_ARGS.get(name, ()):
+        i = len(args) - k
+        if 0 <= i < len(args) and args[i].kind == 'const' and isinstance(args[i].val, int) and args[i].val > 0:
+            if kind is None:
+                kind = POOL_KINDS.get(ENUM_ARGS[name][1].get(args[2].val), 'POOL') \
+                    if args[2].kind == 'const' else 'POOL'
+            args = args[:i] + [E('RESOURCE%d_%s' % (args[i].val, kind))] + args[i + 1:]
     if name in ENUM_ARGS and len(args) > ENUM_ARGS[name][0]:
         i, names = ENUM_ARGS[name]
         args = args[:i] + [enum_expr(args[i], names)] + args[i + 1:]
@@ -1230,7 +1274,7 @@ class Decompiler:
         """Writes the dump; `names` (from name_library) names further
         functions by start address."""
         header, pieces = self.render_all()
-        out.write(header)
+        texts = []
         for start, text in pieces:
             if start is not None and names and start in names:
                 text = re.sub(r'\b(?:orphan|sub)_%05X\b' % start, names[start], text)
@@ -1240,7 +1284,71 @@ class Decompiler:
             if names:
                 text = re.sub(r'\b(?:orphan|sub)_([0-9A-F]{5})\b',
                               lambda m: names.get(int(m.group(1), 16), m.group(0)), text)
-            out.write(text)
+            texts.append(text)
+        table, res_names = self.resource_names(texts)
+        out.write(header)
+        out.write(table)
+        for text in texts:
+            out.write(RESOURCE_TOKEN.sub(lambda m: res_names[int(m.group(1))], text))
+
+    def resource(self, idx):
+        """Resource idx's body words (past its word-count header), or None."""
+        try:
+            off = struct.unpack_from('>I', self.blob, self.str_base + idx * 4)[0]
+            n = struct.unpack_from('>I', self.blob, self.str_base + off)[0]
+            if not 0 < n < 0x10000:
+                return None
+            return self.blob[self.str_base + off + 4:self.str_base + off + 4 + n * 4]
+        except struct.error:
+            return None
+
+    def resource_names(self, texts):
+        """(table comment, {index: name}) for the resources the code passes as
+        constants (RESOURCE_ARGS). A resource is named after the function that
+        uses it, past a leading verb, and its kind: play_mystery_space_beam's
+        wave pool is MYSTERY_SPACE_BEAM_WAVE_POOL. Several of one function's
+        resources of one kind get their wave-pool radius (_1M) or a count (_2).
+        One no named function uses keeps its kind and index (PARTICLES_57)."""
+        uses = {}
+        for text in texts:
+            m = re.match(r'\n(\w+)\(', text)
+            for t in RESOURCE_TOKEN.finditer(text):
+                users, kinds = uses.setdefault(int(t.group(1)), ([], []))
+                if m and m.group(1) not in users:
+                    users.append(m.group(1))
+                if t.group(2) not in kinds:
+                    kinds.append(t.group(2))
+        if not uses:
+            return '', {}
+        base, detail = {}, {}
+        for n, (users, kinds) in sorted(uses.items()):
+            kind = kinds[0] if len(kinds) == 1 else 'RESOURCE'
+            named = [u for u in users if not re.match(r'(orphan|sub|event|script)_[0-9A-F]+$|event_\d+$', u)]
+            detail[n] = ''
+            body = self.resource(n)
+            if kind == 'WAVE_POOL' and body and len(body) >= 8:
+                radius = struct.unpack_from('>f', body, 4)[0]
+                detail[n] = '%gM' % round(radius)
+            if named:
+                user = re.sub(r'^(play|spawn|init|start|show|run|do|attach|make)_', '', named[0]).upper()
+                # no repeated kind word: WATER_SPLASH_PARTICLES, not ..._PARTICLES_PARTICLES
+                base[n] = user if user.endswith('_' + kind.split('_')[-1]) else '%s_%s' % (user, kind)
+            else:
+                base[n] = '%s_%d' % (kind, n)
+        res_names = {}
+        for n in sorted(uses):
+            same = [m for m in sorted(uses) if base[m] == base[n]]
+            if len(same) == 1:
+                res_names[n] = base[n]
+            elif len(set(detail[m] for m in same)) == len(same) and detail[n]:
+                res_names[n] = '%s_%s' % (base[n], detail[n])
+            else:
+                res_names[n] = '%s_%d' % (base[n], same.index(n) + 1)
+        lines = ['/* script resources the code names (GetKeroResource index: name; users)']
+        for n in sorted(uses):
+            users = uses[n][0]
+            lines.append(' *   %3d  %s%s' % (n, res_names[n], ('; ' + ', '.join(users[:4]) + (', ...' if len(users) > 4 else '')) if users else ''))
+        return '\n'.join(lines) + '\n */\n', res_names
 
     def render_all(self):
         """(header line, [(function start or None, text)]) in address order,
