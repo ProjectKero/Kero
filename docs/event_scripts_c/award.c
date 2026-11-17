@@ -1626,19 +1626,19 @@ event_0(arg0, arg1) {
     var results_character_part = GetResultsCharacterPart(0, 0);
     SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_STAND_N);
     var local_3 = 1;
-    var local_17 = 0;
+    var results_character_part_4 = 0;
     do {
-        local_17 = GetResultsCharacterPart(0 + local_3, 0);
-        if (local_17 != 0) {
-            model_kind = GetModelKind(local_17);
+        results_character_part_4 = GetResultsCharacterPart(0 + local_3, 0);
+        if (results_character_part_4 != 0) {
+            model_kind = GetModelKind(results_character_part_4);
             if (model_kind == CHARACTER_PAPPY || model_kind == CHARACTER_PEPE_PAPPY_PAPOO) {
-                SetActorShapeHidden(local_17, 6, 0);
+                SetActorShapeHidden(results_character_part_4, 6, 0);
             }
             if (model_kind == CHARACTER_SLUGGY && GetResultsValue(0) >= 3) {
-                SetActorShapeHidden(local_17, 6, 1);
+                SetActorShapeHidden(results_character_part_4, 6, 1);
             }
             if (model_kind == CHARACTER_CAPTAIN_OINKA) {
-                SetShapePrimitiveTexture(local_17, 0, 0, 2);
+                SetShapePrimitiveTexture(results_character_part_4, 0, 0, 2);
             }
         }
         local_3 += 1;

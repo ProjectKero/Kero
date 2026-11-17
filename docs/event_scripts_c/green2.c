@@ -63,58 +63,58 @@
 
 attach_blizzard_monster_effect(arg0) {  // 00001
     var animation_node;
-    var local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3) {
-        SetActorPos(local_3, 0, 1.0f, 0);
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
+        SetActorPos(actor, 0, 1.0f, 0);
         animation_node = AllocAnimationNode(arg0, 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(animation_node, local_3);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 32, BLIZZARD_MONSTER_EFFECT_PARTICLES_1);
-            SetTaskSpeedSpread(local_3, 0, 0.1f);
-            SetTaskSizeSpread(local_3, 0, 0.1f);
-            SetTaskColorSpread(local_3, 0, 0.1f, 0, 0, 0);
-            SetTaskRadius(local_3, 0, 1.0f);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 128, BLIZZARD_MONSTER_EFFECT_PARTICLES_2);
-            SetTaskSpeedSpread(local_3, 1, 0.1f);
-            SetTaskSizeSpread(local_3, 1, 0.1f);
-            SetTaskColorSpread(local_3, 1, 0.1f, 0, 0, 0);
-            SetTaskRadius(local_3, 1, 1.0f);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            SetParticleRotateHook(local_3, 1);
+            SetAnimationTarget(animation_node, actor);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 32, BLIZZARD_MONSTER_EFFECT_PARTICLES_1);
+            SetTaskSpeedSpread(actor, 0, 0.1f);
+            SetTaskSizeSpread(actor, 0, 0.1f);
+            SetTaskColorSpread(actor, 0, 0.1f, 0, 0, 0);
+            SetTaskRadius(actor, 0, 1.0f);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 1, 128, BLIZZARD_MONSTER_EFFECT_PARTICLES_2);
+            SetTaskSpeedSpread(actor, 1, 0.1f);
+            SetTaskSizeSpread(actor, 1, 0.1f);
+            SetTaskColorSpread(actor, 1, 0.1f, 0, 0, 0);
+            SetTaskRadius(actor, 1, 1.0f);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            SetParticleRotateHook(actor, 1);
         }
     }
-    var local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 play_smushy_burst_effect(arg0, arg1) {  // 00114
     var animation_node;
-    var local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_2) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_2);
-            local_2 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
-            SetAnimationTarget(animation_node, local_2);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node, actor);
             SetAnimationPlacePoint(animation_node, 0, 1.2f, 0);
-            SpawnQuadParticleTask(local_2, 0, 40, SMUSHY_BURST_EFFECT_QUAD_PARTICLES, GetActor(632));
-            SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED | PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
-            SetTaskCone(0, local_2, 0, 1.0f);
-            SetTaskParticleSpin(local_2, 0, 60.0f);
+            SpawnQuadParticleTask(actor, 0, 40, SMUSHY_BURST_EFFECT_QUAD_PARTICLES, GetActor(632));
+            SetTaskFlags(actor, 0, PARTICLE_TASK_PAUSED | PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SetTaskCone(0, actor, 0, 1.0f);
+            SetTaskParticleSpin(actor, 0, 60.0f);
             Wait(3);
-            ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            ClearTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(5);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(150);
             ReleaseActor(animation_node);
-            ReleaseActor(local_2);
+            ReleaseActor(actor);
         }
     }
     return;
@@ -122,44 +122,44 @@ play_smushy_burst_effect(arg0, arg1) {  // 00114
 
 orphan_00200(arg0) {
     var animation_node;
-    var local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(animation_node, local_3);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 256, PARTICLES_4);
-            SetTaskSpeedSpread(local_3, 0, 0.05f);
-            SetTaskSizeSpread(local_3, 0, 0.05f);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node, actor);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 256, PARTICLES_4);
+            SetTaskSpeedSpread(actor, 0, 0.05f);
+            SetTaskSizeSpread(actor, 0, 0.05f);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
         }
     }
-    var local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 attach_cloud_effect(arg0) {  // 00292
     var animation_node;
     SpawnPositionedSfxEmitterActor(356, arg0, 0, -10.0f, 0, 30.0f);
-    var local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(animation_node, local_3);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 256, CLOUD_EFFECT_PARTICLES);
-            SetTaskSpeedSpread(local_3, 0, 0.05f);
-            SetTaskSizeSpread(local_3, 0, 0.05f);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node, actor);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 256, CLOUD_EFFECT_PARTICLES);
+            SetTaskSpeedSpread(actor, 0, 0.05f);
+            SetTaskSizeSpread(actor, 0, 0.05f);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
         }
     }
-    var local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
@@ -171,40 +171,40 @@ orphan_00339(arg0, arg1, arg2, arg3) {
 
 attach_timing_gimmick_effect(arg0) {  // 0035F
     var animation_node, animation_node_2;
-    var local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    var local_5 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3 && local_5) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    var actor_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor && actor_2) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         animation_node_2 = AllocAnimationNode(arg0, 9, 0);
         if (!(animation_node && animation_node_2)) {
-            ReleaseActor(local_3);
-            ReleaseActor(local_5);
-            local_3 = 0;
-            local_5 = 0;
+            ReleaseActor(actor);
+            ReleaseActor(actor_2);
+            actor = 0;
+            actor_2 = 0;
         } else {
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            SetAnimationTarget(animation_node, local_3);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node, actor);
             SetAnimationPlacePoint(animation_node, 0, 0.4f, 5.0f);
-            SpawnQuadParticleTask(local_3, 2, 15, TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_1, GetActor(27));
-            SetTaskParticleSpin(local_3, 2, 60.0f);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 3, 10, TIMING_GIMMICK_EFFECT_PARTICLES_2);
-            SetTaskRadius(local_3, 3, 3.0f);
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
-            ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DYNAMIC);
-            SetAnimationTarget(animation_node_2, local_5);
+            SpawnQuadParticleTask(actor, 2, 15, TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_1, GetActor(27));
+            SetTaskParticleSpin(actor, 2, 60.0f);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 3, 10, TIMING_GIMMICK_EFFECT_PARTICLES_2);
+            SetTaskRadius(actor, 3, 3.0f);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
+            ClearActorFlags(actor_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node_2, actor_2);
             SetAnimationPlacePoint(animation_node_2, 0, 0.5f, 5.0f);
-            AllocTaskAndApplySpawnTemplateInline1(local_5, 0, 5, TIMING_GIMMICK_EFFECT_PARTICLES_1);
-            SetTaskRadius(local_5, 0, 1.0f);
-            SetTaskFlags(local_5, 0, PARTICLE_TASK_PAUSED);
-            SpawnQuadParticleTask(local_5, 1, 20, TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_2, GetActor(27));
-            SetTaskRadius(local_5, 1, 1.7f);
-            SetTaskParticleSpin(local_3, 1, 60.0f);
-            SetTaskFlags(local_5, 1, PARTICLE_TASK_CONE_EDGE);
-            SetTaskFlags(local_5, -1, PARTICLE_TASK_PAUSED);
+            AllocTaskAndApplySpawnTemplateInline1(actor_2, 0, 5, TIMING_GIMMICK_EFFECT_PARTICLES_1);
+            SetTaskRadius(actor_2, 0, 1.0f);
+            SetTaskFlags(actor_2, 0, PARTICLE_TASK_PAUSED);
+            SpawnQuadParticleTask(actor_2, 1, 20, TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_2, GetActor(27));
+            SetTaskRadius(actor_2, 1, 1.7f);
+            SetTaskParticleSpin(actor, 1, 60.0f);
+            SetTaskFlags(actor_2, 1, PARTICLE_TASK_CONE_EDGE);
+            SetTaskFlags(actor_2, -1, PARTICLE_TASK_PAUSED);
         }
     }
-    var local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
@@ -244,27 +244,27 @@ stop_timing_gimmick_effect(arg0, arg1) {  // 00568
 
 orphan_005AC(arg0, arg1) {
     var animation_node;
-    var local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_3) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         SetAnimationPlacePoint(animation_node, 0, 0.6f, -1.0f);
         if (!animation_node) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            SetAnimationTarget(animation_node, local_3);
-            SpawnQuadParticleTask(local_3, 0, 25, QUAD_PARTICLES_14, GetActor(638));
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_LOCAL_SPACE);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node, actor);
+            SpawnQuadParticleTask(actor, 0, 25, QUAD_PARTICLES_14, GetActor(638));
+            SetTaskFlags(actor, -1, PARTICLE_TASK_LOCAL_SPACE);
             Wait(30);
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(150);
             ReleaseActor(animation_node);
-            ReleaseActor(local_3);
+            ReleaseActor(actor);
         }
     }
-    var local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
@@ -348,31 +348,31 @@ play_mystery_space_effect(arg0, arg1) {  // 00848
 
 orphan_008A5(arg0, arg1) {
     var animation_node;
-    var local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_2) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_2);
-            local_2 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
-            SetAnimationTarget(animation_node, local_2);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(animation_node, actor);
             SetAnimationPlacePoint(animation_node, 0, 1.2f, 0);
-            AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 1, PARTICLES_25);
-            SetTaskFlags(local_2, 0, PARTICLE_TASK_LOCAL_SPACE);
-            SpawnQuadParticleTask(local_2, 1, 64, QUAD_PARTICLES_23, GetActor(632));
-            SetTaskCone(0, local_2, 1, 1.0f);
-            SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
-            SpawnQuadParticleTask(local_2, 2, 5, QUAD_PARTICLES_24, GetActor(638));
-            SetTaskFlags(local_2, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 1, PARTICLES_25);
+            SetTaskFlags(actor, 0, PARTICLE_TASK_LOCAL_SPACE);
+            SpawnQuadParticleTask(actor, 1, 64, QUAD_PARTICLES_23, GetActor(632));
+            SetTaskCone(0, actor, 1, 1.0f);
+            SetTaskFlags(actor, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SpawnQuadParticleTask(actor, 2, 5, QUAD_PARTICLES_24, GetActor(638));
+            SetTaskFlags(actor, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             Wait(2);
-            SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, 0, PARTICLE_TASK_PAUSED);
             Wait(10);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(120);
             ReleaseActor(animation_node);
-            ReleaseActor(local_2);
+            ReleaseActor(actor);
         }
     }
     return;
@@ -380,47 +380,47 @@ orphan_008A5(arg0, arg1) {
 
 attach_gold_fly_effect(arg0) {  // 009BD
     var animation_node;
-    var local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
-            SetAnimationTarget(animation_node, local_3);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(animation_node, actor);
             SetAnimationPlacePoint(animation_node, 0, 0, 0);
-            SpawnQuadParticleTask(local_3, 0, 3, GOLD_FLY_EFFECT_QUAD_PARTICLES, GetActor(24));
-            SetTaskDrawFlags(local_3, 0, 2);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 15, GOLD_FLY_EFFECT_PARTICLES_1);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 2, 15, GOLD_FLY_EFFECT_PARTICLES_2);
-            SetTaskColorSpread(local_3, 2, 1.0f, 1.0f, 1.0f, 0.54f);
+            SpawnQuadParticleTask(actor, 0, 3, GOLD_FLY_EFFECT_QUAD_PARTICLES, GetActor(24));
+            SetTaskDrawFlags(actor, 0, 2);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 1, 15, GOLD_FLY_EFFECT_PARTICLES_1);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 2, 15, GOLD_FLY_EFFECT_PARTICLES_2);
+            SetTaskColorSpread(actor, 2, 1.0f, 1.0f, 1.0f, 0.54f);
         }
     }
-    var local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 attach_poison_fly_effect(arg0) {  // 00A85
     var animation_node;
-    var local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
-            SetAnimationTarget(animation_node, local_3);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(animation_node, actor);
             SetAnimationPlacePoint(animation_node, 0, 0, 0);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 4, POISON_FLY_EFFECT_PARTICLES);
-            SpawnQuadParticleTask(local_3, 1, 4, POISON_FLY_EFFECT_QUAD_PARTICLES, GetActor(639));
-            SetTaskDrawFlags(local_3, 1, 2);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 4, POISON_FLY_EFFECT_PARTICLES);
+            SpawnQuadParticleTask(actor, 1, 4, POISON_FLY_EFFECT_QUAD_PARTICLES, GetActor(639));
+            SetTaskDrawFlags(actor, 1, 2);
         }
     }
-    var local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
@@ -440,63 +440,63 @@ orphan_00B83(arg0, arg1, arg2, arg3) {
     var animation_node;
     var explosion = InitExplosion(arg0, arg2, EXPLOSION_35, 0, -0.5f, 0);
     LinkAlphaFollower(explosion, arg3);
-    var local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_3) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetAnimationTarget(animation_node, local_3);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetAnimationTarget(animation_node, actor);
             SetAnimationPlacePoint(animation_node, 0.1f, 0.1f, 0.1f);
-            SpawnQuadParticleTask(local_3, 2, 65, QUAD_PARTICLES_33, GetActor(638));
-            SpawnAnimatedQuadParticleTask(local_3, 0, 60, QUAD_PARTICLES_32, GetActor(630));
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
-            SetTaskCone(0, local_3, 0, 5.0f);
-            SetTaskFlags(local_3, 0, PARTICLE_TASK_LOCAL_SPACE);
-            SetTaskCone(0, local_3, 2, 3.0f);
-            SetTaskFlags(local_3, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SpawnQuadParticleTask(actor, 2, 65, QUAD_PARTICLES_33, GetActor(638));
+            SpawnAnimatedQuadParticleTask(actor, 0, 60, QUAD_PARTICLES_32, GetActor(630));
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
+            SetTaskCone(0, actor, 0, 5.0f);
+            SetTaskFlags(actor, 0, PARTICLE_TASK_LOCAL_SPACE);
+            SetTaskCone(0, actor, 2, 3.0f);
+            SetTaskFlags(actor, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             Wait(3);
-            ClearTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            ClearTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             ReleaseActor(animation_node);
             Wait(15);
             Wait(30);
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(90);
-            ReleaseActor(local_3);
+            ReleaseActor(actor);
         }
     }
-    var local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 orphan_00CD2(arg0, arg1) {
     var animation_node;
-    var local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_2) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_2);
-            local_2 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
-            SetAnimationTarget(animation_node, local_2);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(animation_node, actor);
             SetAnimationPlacePoint(animation_node, 0, 0, 0);
-            SpawnQuadParticleTask(local_2, 0, 25, QUAD_PARTICLES_37, GetActor(27));
-            SpawnQuadParticleTask(local_2, 1, 20, QUAD_PARTICLES_38, GetActor(27));
-            SetTaskCone(0, local_2, 1, 1.5f);
-            SetTaskFlags(local_2, 1, PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_LOCAL_SPACE);
-            SetTaskParticleSpin(local_2, 0, 60.0f);
-            SetTaskParticleSpin(local_2, 1, 30.0f);
+            SpawnQuadParticleTask(actor, 0, 25, QUAD_PARTICLES_37, GetActor(27));
+            SpawnQuadParticleTask(actor, 1, 20, QUAD_PARTICLES_38, GetActor(27));
+            SetTaskCone(0, actor, 1, 1.5f);
+            SetTaskFlags(actor, 1, PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_LOCAL_SPACE);
+            SetTaskParticleSpin(actor, 0, 60.0f);
+            SetTaskParticleSpin(actor, 1, 30.0f);
             Wait(10);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(120);
             ReleaseActor(animation_node);
-            ReleaseActor(local_2);
+            ReleaseActor(actor);
         }
     }
     return;
@@ -520,30 +520,30 @@ play_meteor_crater_explosion(arg0, arg1, arg2) {  // 00E48
     var animation_node;
     var explosion = InitExplosion(GetMeteorCraterMeteor(arg0), arg1, METEOR_CRATER_EXPLOSION, 0, 0.5f, 0);
     LinkAlphaFollower(explosion, arg2);
-    var local_2 = AllocActor(ACTOR_TYPE_PARTICLE, GetMeteorCraterMeteor(arg0), 1 | HI);
-    if (local_2) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, GetMeteorCraterMeteor(arg0), 1 | HI);
+    if (actor) {
         animation_node = AllocAnimationNode(GetMeteorCraterMeteor(arg0), 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_2);
-            local_2 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(animation_node, local_2);
+            SetAnimationTarget(animation_node, actor);
             SetAnimationPlacePoint(animation_node, 0, 0, 0);
-            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            BuildParticlePool(local_2, 2, POOL_BUILD_TRAIL, METEOR_CRATER_EXPLOSION_TRAIL_POOL);
-            SpawnQuadParticleTask(local_2, 1, 30, METEOR_CRATER_EXPLOSION_QUAD_PARTICLES, GetActor(638));
-            SetTaskCone(0, local_2, 1, 1.0f);
-            SetTaskParticleSpin(local_2, 1, 60.0f);
-            SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            BuildParticlePool(actor, 2, POOL_BUILD_TRAIL, METEOR_CRATER_EXPLOSION_TRAIL_POOL);
+            SpawnQuadParticleTask(actor, 1, 30, METEOR_CRATER_EXPLOSION_QUAD_PARTICLES, GetActor(638));
+            SetTaskCone(0, actor, 1, 1.0f);
+            SetTaskParticleSpin(actor, 1, 60.0f);
+            SetTaskFlags(actor, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
             Wait(10);
             Wait(30);
-            SetTaskFlags(local_2, 1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, 1, PARTICLE_TASK_PAUSED);
             Wait(30);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(90);
             ReleaseActor(animation_node);
-            ReleaseActor(local_2);
+            ReleaseActor(actor);
         }
     }
     return;
@@ -574,29 +574,29 @@ play_meteor_crater_trail(arg0, arg1) {  // 00F79
 
 play_water_splash_particles(arg0, arg1) {  // 01009
     var animation_node;
-    var local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_2) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_2);
-            local_2 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(animation_node, local_2);
+            SetAnimationTarget(animation_node, actor);
             SetAnimationPlacePoint(animation_node, 0, 0, 0.4f);
-            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 512, WATER_SPLASH_PARTICLES_1);
-            SetTaskRadius(local_2, 0, 0.2f);
-            SetTaskColorSpread(local_2, 0, 0.1f, 0.1f, 0.2f, 0.1f);
-            SetTaskFlags(local_2, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
-            AllocTaskAndApplySpawnTemplateInline1(local_2, 1, 512, WATER_SPLASH_PARTICLES_2);
-            SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
-            SetTaskRadius(local_2, 1, 0.2f);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 512, WATER_SPLASH_PARTICLES_1);
+            SetTaskRadius(actor, 0, 0.2f);
+            SetTaskColorSpread(actor, 0, 0.1f, 0.1f, 0.2f, 0.1f);
+            SetTaskFlags(actor, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 1, 512, WATER_SPLASH_PARTICLES_2);
+            SetTaskFlags(actor, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
+            SetTaskRadius(actor, 1, 0.2f);
             Wait(20);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(60);
             ReleaseActor(animation_node);
-            ReleaseActor(local_2);
+            ReleaseActor(actor);
         }
     }
     return;
@@ -604,25 +604,25 @@ play_water_splash_particles(arg0, arg1) {  // 01009
 
 orphan_01108(arg0, arg1) {
     var local_2, animation_node;
-    var local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_3) {
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
         animation_node = AllocAnimationNode(arg0, 9, 0);
         if (!animation_node) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(animation_node, local_3);
+            SetAnimationTarget(animation_node, actor);
             SetAnimationPlacePoint(animation_node, 0, 0, 0);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SpawnQuadParticleTask(local_3, 0, 8, QUAD_PARTICLES_48, GetActor(638));
-            SetTaskCone(0, local_3, 0, 1.2f);
-            SetTaskFlags(local_3, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SpawnQuadParticleTask(actor, 0, 8, QUAD_PARTICLES_48, GetActor(638));
+            SetTaskCone(0, actor, 0, 1.2f);
+            SetTaskFlags(actor, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             Wait(10);
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(120);
             ReleaseActor(animation_node);
-            ReleaseActor(local_3);
+            ReleaseActor(actor);
         }
     }
     return local_2;
@@ -3426,13 +3426,13 @@ sub_05458() {
 }
 
 event_0(arg0, arg1) {
-    var local_3;
+    var finish_bonus;
     var active_player_stroke_index = ActivePlayerStrokeIndex();
     if (active_player_stroke_index < 9) {
-        local_3 = FinishBonus();
-        AddToScore(local_3);
+        finish_bonus = FinishBonus();
+        AddToScore(finish_bonus);
     } else {
-        local_3 = 0;
+        finish_bonus = 0;
     }
     BeginBlockingEvent();
     sub_02B90(arg0);

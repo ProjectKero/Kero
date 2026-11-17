@@ -1458,6 +1458,8 @@ def name_locals(text):
         calls = set()
         ok = True
         for m in re.finditer(r'^\s*%s (\S*)= (.*);$' % v, body, re.M):
+            if not m.group(1) and m.group(2) == '0':
+                continue  # cleared (a failed allocation, a reset handle)
             cm = re.match(r'^([A-Z]\w*)\(', m.group(2))
             if m.group(1) or not cm or not whole_call(m.group(2)):
                 ok = False
