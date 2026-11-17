@@ -1798,8 +1798,9 @@ static void BlendActor(s32 i, f32 t) {
     blend->blendedPos = actor->pos;
     /* Drawing reads an actor's rows whether or not it is flagged rotated
      * (the flag is for collision), and some turn without it, like the
-     * world carousel; only a particle node keeps something else there. */
-    if (tick->scaled && memcmp(tick->rot, blend->rot, sizeof(Mtx33)) != 0) {
+     * world carousel. A particle node turns too when its tasks are in its
+     * own space, like the lights that circle a hole. */
+    if (memcmp(tick->rot, blend->rot, sizeof(Mtx33)) != 0) {
         Mtx33 rot;
 
         if (BlendRows(rot, tick->rot, blend->rot, t)) {
