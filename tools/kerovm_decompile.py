@@ -458,6 +458,7 @@ COMPARE_ENUMS = {
     'ActiveFrogKind': enum_names('include/game/FrogKind.h', 'FROG_KIND_'),
     'GetFlyKind': enum_names('include/game/Fly.h', 'FLY_KIND_'),
     'PlayerCharacterKind': enum_names('include/game/Character.h', 'CHARACTER_'),
+    'LevelMode': enum_names('include/game/LevelTransitionParams.h', 'LEVEL_MODE_'),
 }
 
 
@@ -1284,7 +1285,7 @@ class Decompiler:
             if names:
                 text = re.sub(r'\b(?:orphan|sub)_([0-9A-F]{5})\b',
                               lambda m: names.get(int(m.group(1), 16), m.group(0)), text)
-            texts.append(text)
+            texts.append(name_locals(text))
         table, res_names = self.resource_names(texts)
         out.write(header)
         out.write(table)
@@ -1417,6 +1418,91 @@ SCRIPT_NAMES = {
     ('award', 'ct_award', 'fr_award', 'ic_award', 'sp_award'): {0x1581: 'scooter_blink_loop'},
 }
 REACTION_ANIM = r'((?:CHARACTER|AWARD)_ANIM_\w+)'
+
+
+# Verbs dropped from a native's name when a local is named after it.
+LOCAL_NAME_VERBS = ('Get', 'Alloc', 'Find', 'Init', 'Spawn', 'Read')
+# Natives whose result is better named for what it holds.
+LOCAL_NAMES = {'ScoreComboEvent': 'Points', 'FindNthChildOfType': 'Child'}
+LOCAL_NAME_WORDS = {'if', 'else', 'while', 'for', 'do', 'switch', 'case', 'return', 'var', 'end', 'break', 'continue'}
+
+
+def whole_call(expr):
+    """True when expr is one call and nothing after it."""
+    depth = 0
+    for i, ch in enumerate(expr):
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth -= 1
+            if depth == 0:
+                return i == len(expr) - 1
+    return False
+
+
+def name_locals(text):
+    """Presentation pass over one rendered function: a local whose every
+    assignment is a plain `local_N = Native(...)` of one native (and that
+    nothing else modifies) is named after that native (`LevelMode()` ->
+    `level_mode`), and a local first set by a statement at the top level of
+    the body is declared there (`var level_mode = LevelMode();`)."""
+    lines = text.split('\n')
+    vk = next((k for k, l in enumerate(lines) if re.match(r'^    var local_\d+(, local_\d+)*;$', l)), None)
+    if vk is None:
+        return text
+    locals_ = lines[vk].strip()[4:-1].split(', ')
+    body = '\n'.join(lines[vk + 1:])
+    taken = set(re.findall(r'\b[A-Za-z_]\w*\b', text))
+    rename = {}
+    for v in locals_:
+        calls = set()
+        ok = True
+        for m in re.finditer(r'^\s*%s (\S*)= (.*);$' % v, body, re.M):
+            cm = re.match(r'^([A-Z]\w*)\(', m.group(2))
+            if m.group(1) or not cm or not whole_call(m.group(2)):
+                ok = False
+                break
+            calls.add(cm.group(1))
+        if not ok or len(calls) != 1 or re.search(r'\b%s (?:\+\+|--)|(?:\+\+|--)%s\b' % (v, v), body):
+            continue
+        call = calls.pop()
+        if call in LOCAL_NAMES:
+            call = LOCAL_NAMES[call]
+        for verb in LOCAL_NAME_VERBS:
+            if call.startswith(verb) and call[len(verb):][:1].isupper():
+                call = call[len(verb):]
+                break
+        base = snake_case(call)
+        name, n = base, 1
+        while name in taken or name in LOCAL_NAME_WORDS:
+            n += 1
+            name = '%s_%d' % (base, n)
+        taken.add(name)
+        rename[v] = name
+    out = lines[:vk + 1] + [re.sub(r'\blocal_\d+\b', lambda m: rename.get(m.group(0), m.group(0)), l)
+                        for l in lines[vk + 1:]]
+    names = [rename.get(v, v) for v in locals_]
+    # declare at the first assignment when that is a top-level statement
+    keep = []
+    first = {}
+    for k in range(vk + 1, len(out)):
+        if re.match(r'^L[0-9A-F]{5}:$', out[k]):
+            break
+        for v in names:
+            if v not in first and re.search(r'\b%s\b' % re.escape(v), out[k]):
+                first[v] = k
+    for v in names:
+        k = first.get(v)
+        m = re.match(r'^    %s = (.*);$' % re.escape(v), out[k]) if k is not None else None
+        if m and not re.search(r'\b%s\b' % re.escape(v), m.group(1)):
+            out[k] = '    var %s = %s;' % (v, m.group(1))
+        else:
+            keep.append(v)
+    if keep:
+        out[vk] = '    var %s;' % ', '.join(keep)
+    else:
+        del out[vk]
+    return '\n'.join(out)
 
 
 def snake_case(name):

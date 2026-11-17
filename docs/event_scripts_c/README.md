@@ -101,7 +101,12 @@ into C-like code:
   script), directly or through a local, prints as the function it starts.
   Those functions are named `cpu_ai_N` (event table entry N) instead of
   `event_N`.
-- `local_N` are frame slots. `g_name` / `g[N]` are the scene's script
+- `local_N` are frame slots. A slot whose every assignment is one call of
+  the same native, and nothing else changes it, is named after that
+  native (`var level_mode = LevelMode();`, with `Get`/`Alloc`/`Find`/
+  `Init`/`Spawn`/`Read` dropped; `LOCAL_NAMES` in the tool for the few
+  named for what they hold, such as `points`). A slot first set by a
+  statement at the top of the body is declared there. `g_name` / `g[N]` are the scene's script
   globals (`KeroVM.globals`, refs of 0x1000 and up); the 16
   the stage AI uses are named (`SCRIPT_GLOBALS` in the tool). Native code
   gives some its own meaning per scene (`enum ScriptGlobal`).

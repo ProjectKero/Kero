@@ -13,9 +13,8 @@
 */
 
 mark_slimy_seen(arg0) {  // 00001
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(0, 1 << arg0);
         if (GetGimmickSeenBits(0) & 1 << 0 && GetGimmickSeenBits(0) & 1 << 1) {
             UnlockBottleCap(29);
@@ -25,9 +24,8 @@ mark_slimy_seen(arg0) {  // 00001
 }
 
 mark_tiny_tee_seen(arg0) {  // 00053
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(1, 1 << arg0);
         if (GetGimmickSeenBits(1) & 1 << 0 && GetGimmickSeenBits(1) & 1 << 1 && GetGimmickSeenBits(1) & 1 << 2) {
             UnlockBottleCap(25);
@@ -37,9 +35,8 @@ mark_tiny_tee_seen(arg0) {  // 00053
 }
 
 mark_salamander_seen(arg0) {  // 000B4
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(2, 1 << arg0);
         if (GetGimmickSeenBits(2) & 1 << 0 && GetGimmickSeenBits(2) & 1 << 1 && GetGimmickSeenBits(2) & 1 << 2 && GetGimmickSeenBits(2) & 1 << 3) {
             UnlockBottleCap(23);
@@ -49,9 +46,8 @@ mark_salamander_seen(arg0) {  // 000B4
 }
 
 mark_black_hole_seen(arg0) {  // 00124
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(3, 1 << arg0);
         if (GetGimmickSeenBits(3) == 15) {
             UnlockBottleCap(27);
@@ -61,9 +57,8 @@ mark_black_hole_seen(arg0) {  // 00124
 }
 
 mark_frog_launcher_seen(arg0) {  // 00164
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(4, 1 << arg0);
         if (GetGimmickSeenBits(4) == 511) {
             UnlockBottleCap(22);
@@ -73,9 +68,8 @@ mark_frog_launcher_seen(arg0) {  // 00164
 }
 
 mark_blizzard_monster_seen(arg0) {  // 001A4
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(5, 1 << arg0);
         if (GetGimmickSeenBits(5) == 7) {
             UnlockBottleCap(24);
@@ -85,9 +79,8 @@ mark_blizzard_monster_seen(arg0) {  // 001A4
 }
 
 mark_chomp_seen(arg0) {  // 001E4
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(6, 1 << arg0);
         if (GetGimmickSeenBits(6) == 255) {
             UnlockBottleCap(26);
@@ -97,9 +90,8 @@ mark_chomp_seen(arg0) {  // 001E4
 }
 
 mark_woolly_seen(arg0) {  // 00224
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(7, 1 << arg0);
         if (GetGimmickSeenBits(7) == 15) {
             UnlockBottleCap(28);
@@ -109,9 +101,8 @@ mark_woolly_seen(arg0) {  // 00224
 }
 
 mark_frozo_seen(arg0) {  // 00264
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(8, 1 << arg0);
         if (GetGimmickSeenBits(8) == 3) {
             UnlockBottleCap(36);
@@ -121,9 +112,8 @@ mark_frozo_seen(arg0) {  // 00264
 }
 
 mark_bomb_seen(arg0) {  // 002A4
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         if (arg0 < 15) {
             SetGimmickSeenBits(9, 1 << arg0);
         } else if (arg0 >= 15) {
@@ -138,9 +128,8 @@ mark_bomb_seen(arg0) {  // 002A4
 }
 
 mark_dino_bird_seen(arg0) {  // 00363
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(10, 1 << arg0);
         if (GetGimmickSeenBits(10) == 3) {
             UnlockBottleCap(21);
@@ -150,9 +139,8 @@ mark_dino_bird_seen(arg0) {  // 00363
 }
 
 mark_flying_whale_seen(arg0) {  // 003A3
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(11, 1 << arg0);
         if (GetGimmickSeenBits(11) == 15) {
             UnlockBottleCap(37);
@@ -162,9 +150,8 @@ mark_flying_whale_seen(arg0) {  // 003A3
 }
 
 mark_smushy_seen(arg0) {  // 003E3
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         if (arg0 < 15) {
             SetGimmickSeenBits(12, 1 << arg0);
         } else if (arg0 == 15) {
@@ -178,9 +165,8 @@ mark_smushy_seen(arg0) {  // 003E3
 }
 
 mark_clod_seen(arg0) {  // 0044F
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(13, 1 << arg0);
         if (GetGimmickSeenBits(13) == 3) {
             UnlockBottleCap(39);
@@ -190,9 +176,8 @@ mark_clod_seen(arg0) {  // 0044F
 }
 
 mark_bubble_ghost_seen(arg0) {  // 0048F
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(14, 1 << arg0);
         if (GetGimmickSeenBits(14) == 127) {
             UnlockBottleCap(31);
@@ -202,9 +187,8 @@ mark_bubble_ghost_seen(arg0) {  // 0048F
 }
 
 mark_bubble_tower_seen(arg0) {  // 004CF
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(15, 1 << arg0);
         if (GetGimmickSeenBits(15) == 15) {
             UnlockBottleCap(34);
@@ -214,9 +198,8 @@ mark_bubble_tower_seen(arg0) {  // 004CF
 }
 
 mark_cloud_seen(arg0) {  // 0050F
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         if (arg0 < 15) {
             SetGimmickSeenBits(16, 1 << arg0);
         } else if (arg0 >= 15) {
@@ -1392,73 +1375,69 @@ results_pappy_bad_reaction(arg0, arg1) {  // 02177
 }
 
 results_pepe_pappy_papoo_very_happy_reaction(arg0, arg1) {  // 021AC
-    var local_2, local_3, local_4;
-    local_2 = GetResultsCharacterPart(arg0, 0);
-    local_3 = GetResultsCharacterPart(arg0, 1);
-    local_4 = GetResultsCharacterPart(arg0, 2);
+    var results_character_part = GetResultsCharacterPart(arg0, 0);
+    var results_character_part_2 = GetResultsCharacterPart(arg0, 1);
+    var results_character_part_3 = GetResultsCharacterPart(arg0, 2);
     PlayUISound(arg1 + 145);
     Wait(1);
-    SetShapePrimitiveTexture(local_2, 3, 0, 8);
-    SetShapePrimitiveTexture(local_3, 3, 0, 8);
-    SetShapePrimitiveTexture(local_4, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 8);
     Wait(50);
-    SetShapePrimitiveTexture(local_2, 3, 0, 7);
-    SetShapePrimitiveTexture(local_3, 3, 0, 7);
-    SetShapePrimitiveTexture(local_4, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 7);
     end_event();
     return;
 }
 
 results_pepe_pappy_papoo_happy_reaction(arg0, arg1) {  // 02247
-    var local_2, local_3, local_4;
-    local_2 = GetResultsCharacterPart(arg0, 0);
-    local_3 = GetResultsCharacterPart(arg0, 1);
-    local_4 = GetResultsCharacterPart(arg0, 2);
+    var results_character_part = GetResultsCharacterPart(arg0, 0);
+    var results_character_part_2 = GetResultsCharacterPart(arg0, 1);
+    var results_character_part_3 = GetResultsCharacterPart(arg0, 2);
     PlayUISound(arg1 + 146);
     Wait(6);
-    SetShapePrimitiveTexture(local_2, 3, 0, 8);
-    SetShapePrimitiveTexture(local_3, 3, 0, 8);
-    SetShapePrimitiveTexture(local_4, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 8);
     Wait(40);
-    SetShapePrimitiveTexture(local_2, 3, 0, 7);
-    SetShapePrimitiveTexture(local_3, 3, 0, 7);
-    SetShapePrimitiveTexture(local_4, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 7);
     end_event();
     return;
 }
 
 results_pepe_pappy_papoo_good_reaction(arg0, arg1) {  // 022E2
-    var local_2, local_3, local_4;
-    local_2 = GetResultsCharacterPart(arg0, 0);
-    local_3 = GetResultsCharacterPart(arg0, 1);
-    local_4 = GetResultsCharacterPart(arg0, 2);
+    var results_character_part = GetResultsCharacterPart(arg0, 0);
+    var results_character_part_2 = GetResultsCharacterPart(arg0, 1);
+    var results_character_part_3 = GetResultsCharacterPart(arg0, 2);
     PlayUISound(arg1 + 147);
     Wait(5);
-    SetShapePrimitiveTexture(local_2, 3, 0, 8);
-    SetShapePrimitiveTexture(local_3, 3, 0, 8);
-    SetShapePrimitiveTexture(local_4, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 8);
     Wait(30);
-    SetShapePrimitiveTexture(local_2, 3, 0, 7);
-    SetShapePrimitiveTexture(local_3, 3, 0, 7);
-    SetShapePrimitiveTexture(local_4, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 7);
     end_event();
     return;
 }
 
 results_pepe_pappy_papoo_bad_reaction(arg0, arg1) {  // 0237D
-    var local_2, local_3, local_4;
-    local_2 = GetResultsCharacterPart(arg0, 0);
-    local_3 = GetResultsCharacterPart(arg0, 1);
-    local_4 = GetResultsCharacterPart(arg0, 2);
+    var results_character_part = GetResultsCharacterPart(arg0, 0);
+    var results_character_part_2 = GetResultsCharacterPart(arg0, 1);
+    var results_character_part_3 = GetResultsCharacterPart(arg0, 2);
     PlayUISound(arg1 + 148);
     Wait(25);
-    SetActorShapeHidden(local_2, 6, 1);
-    SetActorShapeHidden(local_3, 6, 1);
-    SetActorShapeHidden(local_4, 6, 1);
+    SetActorShapeHidden(results_character_part, 6, 1);
+    SetActorShapeHidden(results_character_part_2, 6, 1);
+    SetActorShapeHidden(results_character_part_3, 6, 1);
     Wait(45);
-    SetActorShapeHidden(local_2, 6, 0);
-    SetActorShapeHidden(local_3, 6, 0);
-    SetActorShapeHidden(local_4, 6, 0);
+    SetActorShapeHidden(results_character_part, 6, 0);
+    SetActorShapeHidden(results_character_part_2, 6, 0);
+    SetActorShapeHidden(results_character_part_3, 6, 0);
     end_event();
     return;
 }
@@ -1637,28 +1616,28 @@ sub_027BC(arg0, arg1) {
 }
 
 event_0(arg0, arg1) {
-    var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12, local_13, local_14, local_15;
+    var animation_node, results_character_part_2, local_6, results_character_part_3, local_8, local_9, local_10, results_value, model_kind, model_kind_2, language;
     BeginBlockingEvent();
     if (CheckMusicEnabled()) {
         AmbientSoundChannelIfEnabled(9);
     }
     SetCameraFov(35.0f);
     SetCameraEye(0, 1.2f, -16.5f);
-    local_4 = GetResultsCharacterPart(0, 0);
-    SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_STAND_N);
-    local_3 = 1;
-    local_14 = 0;
+    var results_character_part = GetResultsCharacterPart(0, 0);
+    SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_STAND_N);
+    var local_3 = 1;
+    var local_14 = 0;
     do {
         local_14 = GetResultsCharacterPart(0 + local_3, 0);
         if (local_14 != 0) {
-            local_12 = GetModelKind(local_14);
-            if (local_12 == CHARACTER_PAPPY || local_12 == CHARACTER_PEPE_PAPPY_PAPOO) {
+            model_kind = GetModelKind(local_14);
+            if (model_kind == CHARACTER_PAPPY || model_kind == CHARACTER_PEPE_PAPPY_PAPOO) {
                 SetActorShapeHidden(local_14, 6, 0);
             }
-            if (local_12 == CHARACTER_SLUGGY && GetResultsValue(0) >= 3) {
+            if (model_kind == CHARACTER_SLUGGY && GetResultsValue(0) >= 3) {
                 SetActorShapeHidden(local_14, 6, 1);
             }
-            if (local_12 == CHARACTER_CAPTAIN_OINKA) {
+            if (model_kind == CHARACTER_CAPTAIN_OINKA) {
                 SetShapePrimitiveTexture(local_14, 0, 0, 2);
             }
         }
@@ -1666,13 +1645,13 @@ event_0(arg0, arg1) {
     } while (local_3 < 3);
     local_3 = 0;
     if (GetResultsValue(0) >= 3) {
-        SetActorFlags(local_4, ACTOR_FLAG_HIDDEN);
+        SetActorFlags(results_character_part, ACTOR_FLAG_HIDDEN);
     }
     while (!IsFadeDone()) {
         Wait(1);
     }
     if (GetResultsValue(0) == 1) {
-        local_2 = AllocAnimationNode(local_4, 6, 0);
+        animation_node = AllocAnimationNode(results_character_part, 6, 0);
         PlayUISoundAndShowLocalizedMessage(23, 45, 46, 47, 48, 49);
         Wait(90);
         SetResultsPhase(3);
@@ -1680,11 +1659,11 @@ event_0(arg0, arg1) {
         while (!GetResultsValue(1)) {
             Wait(1);
         }
-        SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
-        SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
+        SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+        SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT);
         PlayUISoundAndShowLocalizedMessage(25, 55, 56, 57, 58, 59);
         Wait(30);
-        sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
+        sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
         Wait(30);
         PlayUISoundAndShowLocalizedMessage(39, 60, 61, 62, 63, 64);
         Wait(60);
@@ -1693,16 +1672,16 @@ event_0(arg0, arg1) {
             Wait(1);
         }
     } else if (GetResultsValue(6) == 4 || GetResultsValue(6) == 5) {
-        local_2 = AllocAnimationNode(local_4, 6, 0);
+        animation_node = AllocAnimationNode(results_character_part, 6, 0);
         PlayUISoundAndShowLocalizedMessage(23, 65, 46, 47, 48, 49);
         Wait(90);
         local_3 = GetResultsValue(3);
         if (local_3 < 0) {
-            SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_DRAW_IN);
-            SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_DRAW);
+            SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_DRAW_IN);
+            SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_DRAW);
             PlayUISoundAndShowLocalizedMessage(32, 66, 67, 68, 69, 70);
             Wait(120);
-            sub_027BC(local_4, AWARD_SLUGGY_ANIM_DRAW_OUT);
+            sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_DRAW_OUT);
         } else {
             PlayUISoundAndShowLocalizedMessage(33, 71, 72, 73, 74, 75);
             Wait(90);
@@ -1713,98 +1692,98 @@ event_0(arg0, arg1) {
             Wait(1);
             AssignResultsPlaceBanners(1);
             if (local_3 == 0) {
-                SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
-                SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
+                SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+                SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT);
             } else {
-                SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
-                SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT);
+                SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
+                SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT);
             }
-            local_7 = GetResultsCharacterPart(local_3 + 1, 0);
+            results_character_part_3 = GetResultsCharacterPart(local_3 + 1, 0);
             local_8 = 0;
-            local_12 = GetModelKind(local_7);
-            switch (local_12) {
+            model_kind = GetModelKind(results_character_part_3);
+            switch (model_kind) {
             case CHARACTER_SCOOTER:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_scooter_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_scooter_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_PICWICK:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_picwick_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_picwick_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_SLUGGY:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
-                StartScript(results_sluggy_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
+                StartScript(results_sluggy_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_PAN_PAN_1:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_pan_pan_1_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_pan_pan_1_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_PAN_PAN_2:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_pan_pan_2_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_pan_pan_2_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_LUNK_1:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_lunk_1_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_lunk_1_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_LUNK_2:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_lunk_2_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_lunk_2_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_TIPPI_1:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_tippi_1_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_tippi_1_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_TIPPI_2:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_tippi_2_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_tippi_2_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_PAPPY:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_pappy_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_pappy_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_PEPE_PAPPY_PAPOO:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
                 StartScript(results_pepe_pappy_papoo_very_happy_reaction, local_3 + 1, local_8);
                 break;
             case CHARACTER_KOSMO_1:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_8 + 126, 100);
                 break;
             case CHARACTER_KOSMO_2:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_8 + 126, 100);
                 break;
             case CHARACTER_SPARKY_WHOOSH_1:
                 PlayUISound(local_8 + 104);
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
                 break;
             case CHARACTER_SPARKY_WHOOSH_2:
                 PlayUISound(local_8 + 104);
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
                 break;
             case CHARACTER_WADDLELOT_1:
                 PlayUISound(local_8 + 116);
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
                 break;
             case CHARACTER_WADDLELOT_2:
                 PlayUISound(local_8 + 116);
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
                 break;
             case CHARACTER_GUMBAH_GOO:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
-                StartScript(results_gumbah_goo_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
+                StartScript(results_gumbah_goo_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_KING_HIPPITY_HOP:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
-                StartScript(results_king_hippity_hop_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
+                StartScript(results_king_hippity_hop_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_CAPTAIN_OINKA:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
-                StartScript(results_captain_oinka_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
+                StartScript(results_captain_oinka_happy_reaction, results_character_part_3, local_8);
                 break;
             }
-            SetModelPendingAnim(local_7, AWARD_ANIM_STAND);
+            SetModelPendingAnim(results_character_part_3, AWARD_ANIM_STAND);
             Wait(30);
             local_10 = GetResultsCharacterPart((local_3 == 0) + 1, 0);
             if (local_3 == 0) {
@@ -1813,8 +1792,8 @@ event_0(arg0, arg1) {
                 local_8 = 0;
             }
             local_8 = 0;
-            local_13 = GetModelKind(local_10);
-            switch (local_13) {
+            model_kind_2 = GetModelKind(local_10);
+            switch (model_kind_2) {
             case CHARACTER_SCOOTER:
                 SwitchAnimAndLoop(local_10, AWARD_ANIM_BAD);
                 StartScript(results_scooter_bad_reaction, local_10, local_8);
@@ -1918,9 +1897,9 @@ event_0(arg0, arg1) {
             }
             Wait(120);
             if (local_3 == 0) {
-                sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
+                sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
             } else {
-                sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
+                sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
             }
         }
         SetAmbientSoundChannelVolume(127, 1000);
@@ -1931,7 +1910,7 @@ event_0(arg0, arg1) {
             Wait(1);
         }
     } else if (GetResultsValue(0) > 1) {
-        local_2 = AllocAnimationNode(local_4, 6, 0);
+        animation_node = AllocAnimationNode(results_character_part, 6, 0);
         PlayUISoundAndShowLocalizedMessage(23, 81, 46, 47, 48, 49);
         Wait(90);
         SetResultsPhase(3);
@@ -1939,19 +1918,19 @@ event_0(arg0, arg1) {
         while (!GetResultsValue(1)) {
             Wait(1);
         }
-        SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
-        SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
+        SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+        SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT);
         PlayUISoundAndShowLocalizedMessage(25, 84, 56, 57, 58, 59);
         Wait(30);
-        sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
+        sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
         Wait(30);
         PlayUISoundAndShowLocalizedMessage(26, 85, 86, 87, 88, 89);
-        local_5 = GetResultsCharacterPart(6, 0);
-        SwitchAnimAndHold(local_5, 0);
-        ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        results_character_part_2 = GetResultsCharacterPart(6, 0);
+        SwitchAnimAndHold(results_character_part_2, 0);
+        ClearActorFlags(results_character_part_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         Wait(15);
         PlayUISound(16);
-        while (!(GetModelFlags(local_5) & MODEL_ANIM_DONE)) {
+        while (!(GetModelFlags(results_character_part_2) & MODEL_ANIM_DONE)) {
             Wait(1);
         }
         local_3 = GetResultsValue(2);
@@ -1959,21 +1938,21 @@ event_0(arg0, arg1) {
         local_3 &= 65535;
         PlayUISoundAndShowLocalizedMessage(27, 90, 91, 92, 93, 94);
         CreateResultsWidget(224, 80, 30, 2);
-        StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
-        SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
-        SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
+        StartTurnAnimationByAxisAngle(animation_node, 0.5f, 1, -45.0f);
+        SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+        SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT);
         SetResultsWidgetText(1, 0, GetScriptResourceEntry(TABLE_1, local_3 + GetLanguage() * 5));
         Wait(60);
-        StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
-        sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
+        StartTurnAnimationByAxisAngle(animation_node, 0.5f, 1, 45.0f);
+        sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
         PlayUISoundAndShowLocalizedMessage(28, 95, 96, 97, 98, 99);
         Wait(60);
         PlayUISoundAndShowLocalizedMessage(29, 100, 101, 102, 103, 104);
-        StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
-        SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
-        SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT);
-        local_15 = GetLanguage();
-        switch (local_15) {
+        StartTurnAnimationByAxisAngle(animation_node, 0.5f, 1, 45.0f);
+        SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
+        SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT);
+        language = GetLanguage();
+        switch (language) {
         case 1:
             SetResultsWidgetText(3, 1, GetScriptResourceEntry(TABLE_31, local_3));
             break;
@@ -1991,57 +1970,57 @@ event_0(arg0, arg1) {
             break;
         }
         Wait(60);
-        StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
-        sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
+        StartTurnAnimationByAxisAngle(animation_node, 0.5f, 1, -45.0f);
+        sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
         PlayUISoundAndShowLocalizedMessage(30, 105, 106, 107, 108, 109);
         Wait(60);
-        SetActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(results_character_part_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         FreeResultsWidget();
         SetResultsPhase(4);
         if (local_6 == 0) {
-            SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
-            SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
+            SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+            SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT);
         } else {
-            SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
-            SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT);
+            SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
+            SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT);
         }
         PlayUISoundAndShowLocalizedMessage(31, 110, 111, 112, 113, 114);
         Wait(10);
-        local_7 = GetResultsCharacterPart(local_6 + 1, 0);
-        SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
-        SetModelPendingAnim(local_7, AWARD_ANIM_STAND);
-        local_12 = GetModelKind(local_7);
+        results_character_part_3 = GetResultsCharacterPart(local_6 + 1, 0);
+        SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
+        SetModelPendingAnim(results_character_part_3, AWARD_ANIM_STAND);
+        model_kind = GetModelKind(results_character_part_3);
         local_8 = 0;
-        switch (local_12) {
+        switch (model_kind) {
         case CHARACTER_SCOOTER:
-            StartScript(results_scooter_happy_reaction, local_7, local_8);
+            StartScript(results_scooter_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_PICWICK:
-            StartScript(results_picwick_happy_reaction, local_7, local_8);
+            StartScript(results_picwick_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(results_sluggy_happy_reaction, local_7, local_8);
+            StartScript(results_sluggy_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(results_pan_pan_1_happy_reaction, local_7, local_8);
+            StartScript(results_pan_pan_1_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(results_pan_pan_2_happy_reaction, local_7, local_8);
+            StartScript(results_pan_pan_2_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(results_lunk_1_happy_reaction, local_7, local_8);
+            StartScript(results_lunk_1_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(results_lunk_2_happy_reaction, local_7, local_8);
+            StartScript(results_lunk_2_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(results_tippi_1_happy_reaction, local_7, local_8);
+            StartScript(results_tippi_1_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(results_tippi_2_happy_reaction, local_7, local_8);
+            StartScript(results_tippi_2_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_PAPPY:
-            StartScript(results_pappy_happy_reaction, local_7, local_8);
+            StartScript(results_pappy_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
             StartScript(results_pepe_pappy_papoo_happy_reaction, local_6 + 1, local_8);
@@ -2065,30 +2044,30 @@ event_0(arg0, arg1) {
             PlayUISound(local_8 + 116);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(results_gumbah_goo_happy_reaction, local_7, local_8);
+            StartScript(results_gumbah_goo_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(results_king_hippity_hop_happy_reaction, local_7, local_8);
+            StartScript(results_king_hippity_hop_happy_reaction, results_character_part_3, local_8);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(results_captain_oinka_happy_reaction, local_7, local_8);
+            StartScript(results_captain_oinka_happy_reaction, results_character_part_3, local_8);
             break;
         }
         Wait(10);
         PlayUISound(62);
         Wait(50);
         if (local_6 == 0) {
-            sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
+            sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
         } else {
-            sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
+            sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
         }
         local_3 = GetResultsValue(3);
         if (local_3 < 0) {
-            SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_DRAW_IN);
-            SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_DRAW);
+            SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_DRAW_IN);
+            SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_DRAW);
             PlayUISoundAndShowLocalizedMessage(32, 66, 67, 68, 69, 70);
             Wait(120);
-            sub_027BC(local_4, AWARD_SLUGGY_ANIM_DRAW_OUT);
+            sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_DRAW_OUT);
         } else {
             PlayUISoundAndShowLocalizedMessage(33, 71, 72, 73, 74, 75);
             Wait(90);
@@ -2099,98 +2078,98 @@ event_0(arg0, arg1) {
             Wait(1);
             AssignResultsPlaceBanners(1);
             if (local_3 == 0) {
-                SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
-                SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT);
+                SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_IN);
+                SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT);
             } else {
-                SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
-                SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT);
+                SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT_IN);
+                SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT);
             }
-            local_7 = GetResultsCharacterPart(g[0], 0);
-            local_12 = GetModelKind(local_7);
+            results_character_part_3 = GetResultsCharacterPart(g[0], 0);
+            model_kind = GetModelKind(results_character_part_3);
             local_8 = 0;
-            switch (local_12) {
+            switch (model_kind) {
             case CHARACTER_SCOOTER:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_scooter_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_scooter_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_PICWICK:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_picwick_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_picwick_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_SLUGGY:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
-                StartScript(results_sluggy_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
+                StartScript(results_sluggy_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_PAN_PAN_1:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_pan_pan_1_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_pan_pan_1_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_PAN_PAN_2:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_pan_pan_2_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_pan_pan_2_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_LUNK_1:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_lunk_1_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_lunk_1_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_LUNK_2:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_lunk_2_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_lunk_2_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_TIPPI_1:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_tippi_1_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_tippi_1_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_TIPPI_2:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_tippi_2_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_tippi_2_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_PAPPY:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
-                StartScript(results_pappy_very_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
+                StartScript(results_pappy_very_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_PEPE_PAPPY_PAPOO:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
                 StartScript(results_pepe_pappy_papoo_very_happy_reaction, local_3 + 1, local_8);
                 break;
             case CHARACTER_KOSMO_1:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_8 + 126, 100);
                 break;
             case CHARACTER_KOSMO_2:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
                 StartSfx(local_8 + 126, 100);
                 break;
             case CHARACTER_SPARKY_WHOOSH_1:
                 PlayUISound(local_8 + 104);
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
                 break;
             case CHARACTER_SPARKY_WHOOSH_2:
                 PlayUISound(local_8 + 104);
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_VERY_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_VERY_HAPPY);
                 break;
             case CHARACTER_WADDLELOT_1:
                 PlayUISound(local_8 + 116);
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
                 break;
             case CHARACTER_WADDLELOT_2:
                 PlayUISound(local_8 + 116);
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
                 break;
             case CHARACTER_GUMBAH_GOO:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
-                StartScript(results_gumbah_goo_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
+                StartScript(results_gumbah_goo_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_KING_HIPPITY_HOP:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
-                StartScript(results_king_hippity_hop_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
+                StartScript(results_king_hippity_hop_happy_reaction, results_character_part_3, local_8);
                 break;
             case CHARACTER_CAPTAIN_OINKA:
-                SwitchAnimAndLoop(local_7, AWARD_ANIM_HAPPY);
-                StartScript(results_captain_oinka_happy_reaction, local_7, local_8);
+                SwitchAnimAndLoop(results_character_part_3, AWARD_ANIM_HAPPY);
+                StartScript(results_captain_oinka_happy_reaction, results_character_part_3, local_8);
                 break;
             }
-            SetModelPendingAnim(local_7, AWARD_ANIM_STAND);
+            SetModelPendingAnim(results_character_part_3, AWARD_ANIM_STAND);
             Wait(30);
             if (GetResultsValue(0) == 2) {
                 local_8 = 0;
@@ -2202,8 +2181,8 @@ event_0(arg0, arg1) {
                 local_8 = 0;
                 local_10 = GetResultsCharacterPart(g_aimHeight, 0);
             }
-            local_13 = GetModelKind(local_10);
-            switch (local_13) {
+            model_kind_2 = GetModelKind(local_10);
+            switch (model_kind_2) {
             case CHARACTER_SCOOTER:
                 SwitchAnimAndLoop(local_10, AWARD_ANIM_BAD);
                 StartScript(results_scooter_bad_reaction, local_10, local_8);
@@ -2307,15 +2286,15 @@ event_0(arg0, arg1) {
             }
             Wait(120);
             if (local_3 == 0) {
-                sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
+                sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_WIN_RIGHT_OUT);
             } else {
-                sub_027BC(local_4, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
+                sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_WIN_LEFT_OUT);
             }
             AssignResultsPlaceBanners(0);
         }
         SetAmbientSoundChannelVolume(127, 1000);
-        local_11 = GetResultsValue(4);
-        if (local_11) {
+        results_value = GetResultsValue(4);
+        if (results_value) {
             PlayUISoundAndShowLocalizedMessage(35, 115, 116, 117, 118, 119);
             Wait(45);
             local_3 = GetResultsValue(3);
@@ -2327,10 +2306,10 @@ event_0(arg0, arg1) {
                 SetResultsPhase(5);
                 local_9 = 1;
             }
-            SwitchAnimAndLoop(local_4, AWARD_SLUGGY_ANIM_DRAW_IN);
-            SetModelPendingAnim(local_4, AWARD_SLUGGY_ANIM_DRAW);
+            SwitchAnimAndLoop(results_character_part, AWARD_SLUGGY_ANIM_DRAW_IN);
+            SetModelPendingAnim(results_character_part, AWARD_SLUGGY_ANIM_DRAW);
             Wait(60);
-            sub_027BC(local_4, AWARD_SLUGGY_ANIM_DRAW_OUT);
+            sub_027BC(results_character_part, AWARD_SLUGGY_ANIM_DRAW_OUT);
             if (local_3 < 0) {
                 PlayUISoundAndShowLocalizedMessage(38, 130, 131, 132, 133, 134);
             } else {
@@ -2341,7 +2320,7 @@ event_0(arg0, arg1) {
             while (!IsFadeDone()) {
                 Wait(1);
             }
-            if (local_11 == 1 && local_9 == 1) {
+            if (results_value == 1 && local_9 == 1) {
                 local_10 = GetModelKind(local_10);
                 GrowFrogs();
                 switch (local_10) {
@@ -2383,31 +2362,31 @@ event_0(arg0, arg1) {
 }
 
 sub_03FA7() {
-    var local_2, local_3, local_4, local_5, local_6;
+    var local_2, results_value;
     if (CheckMusicEnabled()) {
         AmbientSoundChannelIfEnabled(11);
     }
     SetResultsPhase(6);
     PlayStreamTrackAndShowMessage(0, 0);
-    local_5 = GetResultsValue(3);
-    local_3 = GetResultsCharacterPart(local_5 + 1, 0);
-    SetActorPos(local_3, 0, 0, 0);
-    OrActorExtraDataFlagBits(local_3, 0x4000000);
-    local_4 = GetResultsCharacterPart(!local_5 + 1, 0);
-    SetActorPos(local_4, 0, 0, 0);
-    OrActorExtraDataFlagBits(local_4, 0x4000000);
-    SetShapePrimitiveTexture(local_4, 3, 0, 1);
+    var local_5 = GetResultsValue(3);
+    var results_character_part = GetResultsCharacterPart(local_5 + 1, 0);
+    SetActorPos(results_character_part, 0, 0, 0);
+    OrActorExtraDataFlagBits(results_character_part, 0x4000000);
+    var results_character_part_2 = GetResultsCharacterPart(!local_5 + 1, 0);
+    SetActorPos(results_character_part_2, 0, 0, 0);
+    OrActorExtraDataFlagBits(results_character_part_2, 0x4000000);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 1);
     local_5 = GetResultsCharacterPart(5, 0);
     ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetCameraMode(0);
     SetCameraEye(-5.5232f, 0.8905f, -14.014f);
     SetCameraAxisAngle(0, 0, 0, 0);
     SetCameraFov(15.5f);
-    SwitchAnimAndLoop(local_3, ANIM_INDEX_SECOND_SKELETON | 0);
-    SetModelPendingAnim(local_3, ANIM_INDEX_SECOND_SKELETON | 1);
-    StartScript(scooter_blink_loop, local_3, 0);
-    SwitchAnimAndLoop(local_4, ANIM_INDEX_SECOND_SKELETON | 0);
-    SetModelPendingAnim(local_4, ANIM_INDEX_SECOND_SKELETON | 1);
+    SwitchAnimAndLoop(results_character_part, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(results_character_part, ANIM_INDEX_SECOND_SKELETON | 1);
+    StartScript(scooter_blink_loop, results_character_part, 0);
+    SwitchAnimAndLoop(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 1);
     SwitchAnimAndLoop(local_5, 0);
     SetModelPendingAnim(local_5, 1);
     PreloadMusicTrack(62);
@@ -2425,13 +2404,13 @@ L04130:
     Wait(1);
     do {
         Wait(1);
-        local_6 = GetResultsValue(5);
-    } while (local_6 + 2 == 0);
-    if (local_6 == 0) {
+        results_value = GetResultsValue(5);
+    } while (results_value + 2 == 0);
+    if (results_value == 0) {
         if (TrySpendResultsMoney(1800)) {
             AddItemToInventory(12);
-            SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 2);
-            SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 2);
+            SwitchAnimAndHold(results_character_part, ANIM_INDEX_SECOND_SKELETON | 2);
+            SwitchAnimAndHold(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 2);
             SwitchAnimAndHold(local_5, 2);
             PlayUISoundAndShowLocalizedMessage(40, 152, 153, 154, 155, 156);
             Wait(40);
@@ -2443,10 +2422,10 @@ L04130:
             return 1;
         }
         PlayStreamTrackAndShowLocalizedMessage(0, 167, 168, 169, 170, 171);
-    } else if (local_6 == 1) {
+    } else if (results_value == 1) {
         PlayUISoundAndShowLocalizedMessage(41, 172, 173, 174, 175, 176);
-        SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 3);
-        SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 3);
+        SwitchAnimAndHold(results_character_part, ANIM_INDEX_SECOND_SKELETON | 3);
+        SwitchAnimAndHold(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 3);
         SwitchAnimAndHold(local_5, 3);
         Wait(60);
         PlayUISoundAndShowLocalizedMessage(43, 177, 178, 179, 180, 181);
@@ -2463,34 +2442,34 @@ L04130:
 */
 
 sub_0426B() {
-    var local_2, local_3, local_4, local_5, local_6;
+    var local_2, results_value;
     if (CheckMusicEnabled()) {
         AmbientSoundChannelIfEnabled(11);
     }
     SetResultsPhase(6);
     PlayStreamTrackAndShowMessage(0, 0);
-    local_5 = GetResultsValue(3);
+    var local_5 = GetResultsValue(3);
     PreloadMusicTrack(46);
     Wait(10);
     PlayStreamTrackAndShowMessage(46, 0);
     Wait(30);
-    local_3 = GetResultsCharacterPart(local_5 + 1, 0);
-    SetActorPos(local_3, 0, 0, 0);
-    OrActorExtraDataFlagBits(local_3, 0x4000000);
-    local_4 = GetResultsCharacterPart(!local_5 + 1, 0);
-    SetActorPos(local_4, 0, 0, 0);
-    OrActorExtraDataFlagBits(local_4, 0x4000000);
+    var results_character_part = GetResultsCharacterPart(local_5 + 1, 0);
+    SetActorPos(results_character_part, 0, 0, 0);
+    OrActorExtraDataFlagBits(results_character_part, 0x4000000);
+    var results_character_part_2 = GetResultsCharacterPart(!local_5 + 1, 0);
+    SetActorPos(results_character_part_2, 0, 0, 0);
+    OrActorExtraDataFlagBits(results_character_part_2, 0x4000000);
     local_5 = GetResultsCharacterPart(5, 0);
     ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetCameraMode(0);
     SetCameraEye(-5.5232f, 0.8905f, -14.014f);
     SetCameraAxisAngle(0, 0, 0, 0);
     SetCameraFov(15.5f);
-    SwitchAnimAndLoop(local_3, ANIM_INDEX_SECOND_SKELETON | 0);
-    SetModelPendingAnim(local_3, ANIM_INDEX_SECOND_SKELETON | 1);
-    StartScript(scooter_blink_loop, local_3, 0);
-    SwitchAnimAndLoop(local_4, ANIM_INDEX_SECOND_SKELETON | 0);
-    SetModelPendingAnim(local_4, ANIM_INDEX_SECOND_SKELETON | 1);
+    SwitchAnimAndLoop(results_character_part, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(results_character_part, ANIM_INDEX_SECOND_SKELETON | 1);
+    StartScript(scooter_blink_loop, results_character_part, 0);
+    SwitchAnimAndLoop(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 1);
     SwitchAnimAndLoop(local_5, 0);
     SetModelPendingAnim(local_5, 1);
     PreloadMusicTrack(46);
@@ -2504,13 +2483,13 @@ L043E2:
     Wait(1);
     do {
         Wait(1);
-        local_6 = GetResultsValue(5);
-    } while (local_6 + 2 == 0);
-    if (local_6 == 0) {
+        results_value = GetResultsValue(5);
+    } while (results_value + 2 == 0);
+    if (results_value == 0) {
         if (TrySpendResultsMoney(1800)) {
             AddItemToInventory(6);
-            SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 2);
-            SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 2);
+            SwitchAnimAndHold(results_character_part, ANIM_INDEX_SECOND_SKELETON | 2);
+            SwitchAnimAndHold(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 2);
             SwitchAnimAndHold(local_5, 2);
             PlayUISoundAndShowLocalizedMessage(40, 192, 193, 194, 155, 156);
             Wait(90);
@@ -2521,10 +2500,10 @@ L043E2:
             return 1;
         }
         PlayStreamTrackAndShowLocalizedMessage(0, 200, 168, 169, 170, 201);
-    } else if (local_6 == 1) {
+    } else if (results_value == 1) {
         PlayUISoundAndShowLocalizedMessage(41, 172, 202, 174, 203, 176);
-        SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 3);
-        SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 3);
+        SwitchAnimAndHold(results_character_part, ANIM_INDEX_SECOND_SKELETON | 3);
+        SwitchAnimAndHold(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 3);
         SwitchAnimAndHold(local_5, 3);
         Wait(75);
         PlayUISound(55);
@@ -2542,32 +2521,32 @@ L043E2:
 */
 
 sub_04512() {
-    var local_2, local_3, local_4, local_5, local_6;
+    var local_2, results_value;
     if (CheckMusicEnabled()) {
         AmbientSoundChannelIfEnabled(11);
     }
     SetResultsPhase(6);
     PlayStreamTrackAndShowMessage(0, 0);
-    local_5 = GetResultsValue(3);
+    var local_5 = GetResultsValue(3);
     PreloadMusicTrack(61);
     Wait(10);
-    local_3 = GetResultsCharacterPart(local_5 + 1, 0);
-    SetActorPos(local_3, 0, 0, 0);
-    OrActorExtraDataFlagBits(local_3, 0x4000000);
-    local_4 = GetResultsCharacterPart(!local_5 + 1, 0);
-    SetActorPos(local_4, 0, 0, 0);
-    OrActorExtraDataFlagBits(local_4, 0x4000000);
+    var results_character_part = GetResultsCharacterPart(local_5 + 1, 0);
+    SetActorPos(results_character_part, 0, 0, 0);
+    OrActorExtraDataFlagBits(results_character_part, 0x4000000);
+    var results_character_part_2 = GetResultsCharacterPart(!local_5 + 1, 0);
+    SetActorPos(results_character_part_2, 0, 0, 0);
+    OrActorExtraDataFlagBits(results_character_part_2, 0x4000000);
     local_5 = GetResultsCharacterPart(5, 0);
     ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetCameraMode(0);
     SetCameraEye(-5.5232f, 0.8905f, -14.014f);
     SetCameraAxisAngle(0, 0, 0, 0);
     SetCameraFov(15.5f);
-    SwitchAnimAndLoop(local_3, ANIM_INDEX_SECOND_SKELETON | 0);
-    SetModelPendingAnim(local_3, ANIM_INDEX_SECOND_SKELETON | 1);
-    StartScript(scooter_blink_loop, local_3, 0);
-    SwitchAnimAndLoop(local_4, ANIM_INDEX_SECOND_SKELETON | 0);
-    SetModelPendingAnim(local_4, ANIM_INDEX_SECOND_SKELETON | 1);
+    SwitchAnimAndLoop(results_character_part, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(results_character_part, ANIM_INDEX_SECOND_SKELETON | 1);
+    StartScript(scooter_blink_loop, results_character_part, 0);
+    SwitchAnimAndLoop(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 1);
     SwitchAnimAndLoop(local_5, 0);
     SetModelPendingAnim(local_5, 1);
     PreloadMusicTrack(61);
@@ -2581,13 +2560,13 @@ L04678:
     Wait(1);
     do {
         Wait(1);
-        local_6 = GetResultsValue(5);
-    } while (local_6 + 2 == 0);
-    if (local_6 == 0) {
+        results_value = GetResultsValue(5);
+    } while (results_value + 2 == 0);
+    if (results_value == 0) {
         if (TrySpendResultsMoney(1600)) {
             AddItemToInventory(8);
-            SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 2);
-            SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 2);
+            SwitchAnimAndHold(results_character_part, ANIM_INDEX_SECOND_SKELETON | 2);
+            SwitchAnimAndHold(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 2);
             SwitchAnimAndHold(local_5, 2);
             PlayUISoundAndShowLocalizedMessage(40, 218, 219, 220, 155, 156);
             Wait(131);
@@ -2597,10 +2576,10 @@ L04678:
             return 1;
         }
         PlayStreamTrackAndShowLocalizedMessage(0, 226, 168, 169, 170, 227);
-    } else if (local_6 == 1) {
+    } else if (results_value == 1) {
         PlayUISoundAndShowLocalizedMessage(41, 172, 228, 174, 229, 176);
-        SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 3);
-        SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 3);
+        SwitchAnimAndHold(results_character_part, ANIM_INDEX_SECOND_SKELETON | 3);
+        SwitchAnimAndHold(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 3);
         SwitchAnimAndHold(local_5, 3);
         Wait(60);
         PlayUISoundAndShowLocalizedMessage(50, 230, 231, 232, 233, 234);
@@ -2617,31 +2596,31 @@ L04678:
 */
 
 sub_0479A() {
-    var local_2, local_3, local_4, local_5, local_6;
+    var local_2, results_value;
     if (CheckMusicEnabled()) {
         AmbientSoundChannelIfEnabled(11);
     }
     SetResultsPhase(6);
     PlayStreamTrackAndShowMessage(0, 0);
-    local_5 = GetResultsValue(3);
-    local_3 = GetResultsCharacterPart(local_5 + 1, 0);
-    SetActorPos(local_3, 0, 0, 0);
-    OrActorExtraDataFlagBits(local_3, 0x4000000);
-    local_4 = GetResultsCharacterPart(!local_5 + 1, 0);
-    SetActorPos(local_4, 0, 0, 0);
-    OrActorExtraDataFlagBits(local_4, 0x4000000);
-    SetShapePrimitiveTexture(local_4, 2, 0, 1);
+    var local_5 = GetResultsValue(3);
+    var results_character_part = GetResultsCharacterPart(local_5 + 1, 0);
+    SetActorPos(results_character_part, 0, 0, 0);
+    OrActorExtraDataFlagBits(results_character_part, 0x4000000);
+    var results_character_part_2 = GetResultsCharacterPart(!local_5 + 1, 0);
+    SetActorPos(results_character_part_2, 0, 0, 0);
+    OrActorExtraDataFlagBits(results_character_part_2, 0x4000000);
+    SetShapePrimitiveTexture(results_character_part_2, 2, 0, 1);
     local_5 = GetResultsCharacterPart(5, 0);
     ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetCameraMode(0);
     SetCameraEye(-5.5232f, 0.8905f, -14.514f);
     SetCameraAxisAngle(0, 0, 0, 0);
     SetCameraFov(15.5f);
-    SwitchAnimAndLoop(local_3, ANIM_INDEX_SECOND_SKELETON | 0);
-    SetModelPendingAnim(local_3, ANIM_INDEX_SECOND_SKELETON | 1);
-    StartScript(scooter_blink_loop, local_3, 0);
-    SwitchAnimAndLoop(local_4, ANIM_INDEX_SECOND_SKELETON | 0);
-    SetModelPendingAnim(local_4, ANIM_INDEX_SECOND_SKELETON | 1);
+    SwitchAnimAndLoop(results_character_part, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(results_character_part, ANIM_INDEX_SECOND_SKELETON | 1);
+    StartScript(scooter_blink_loop, results_character_part, 0);
+    SwitchAnimAndLoop(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 0);
+    SetModelPendingAnim(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 1);
     SwitchAnimAndLoop(local_5, 0);
     SetModelPendingAnim(local_5, 1);
     PreloadMusicTrack(63);
@@ -2663,13 +2642,13 @@ L04946:
     Wait(1);
     do {
         Wait(1);
-        local_6 = GetResultsValue(5);
-    } while (local_6 + 2 == 0);
-    if (local_6 == 0) {
+        results_value = GetResultsValue(5);
+    } while (results_value + 2 == 0);
+    if (results_value == 0) {
         if (TrySpendResultsMoney(1600)) {
             AddItemToInventory(14);
-            SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 2);
-            SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 2);
+            SwitchAnimAndHold(results_character_part, ANIM_INDEX_SECOND_SKELETON | 2);
+            SwitchAnimAndHold(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 2);
             SwitchAnimAndHold(local_5, 2);
             PlayUISoundAndShowLocalizedMessage(40, 255, 256, 257, 155, 156);
             Wait(82);
@@ -2679,10 +2658,10 @@ L04946:
             return 1;
         }
         PlayStreamTrackAndShowLocalizedMessage(0, 263, 168, 169, 170, 264);
-    } else if (local_6 == 1) {
+    } else if (results_value == 1) {
         PlayUISoundAndShowLocalizedMessage(41, 172, 265, 174, 266, 176);
-        SwitchAnimAndHold(local_3, ANIM_INDEX_SECOND_SKELETON | 3);
-        SwitchAnimAndHold(local_4, ANIM_INDEX_SECOND_SKELETON | 3);
+        SwitchAnimAndHold(results_character_part, ANIM_INDEX_SECOND_SKELETON | 3);
+        SwitchAnimAndHold(results_character_part_2, ANIM_INDEX_SECOND_SKELETON | 3);
         SwitchAnimAndHold(local_5, 3);
         Wait(60);
         PlayUISoundAndShowLocalizedMessage(52, 267, 268, 269, 270, 271);
