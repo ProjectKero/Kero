@@ -25,6 +25,7 @@
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/ShapeSkinning.h"
+#include "game/PortHooks.h"
 #include "doom/z_zone.h"
 #include <dolphin/gx/GXEnum.h>
 
@@ -280,13 +281,13 @@ static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleEmitt
         if (item->header.flags & (PARTICLE_TASK_AT_MIN_Z | PARTICLE_TASK_AT_MAX_Z)) {
             if (item->header.flags & PARTICLE_TASK_AT_MIN_Z) {
                 if (FLT_MAX == boundsMin->z) {
-                    ResolveNodeAabb(node, boundsMin, boundsMax);
+                    PortParticleSortBounds(view, node, boundsMin, boundsMax);
                 }
                 AddDepthSortedDrawNoVertices(view->drawStream, boundsMin->z, node, item);
             }
             if (item->header.flags & PARTICLE_TASK_AT_MAX_Z) {
                 if (-FLT_MAX == boundsMax->z) {
-                    ResolveNodeAabb(node, boundsMin, boundsMax);
+                    PortParticleSortBounds(view, node, boundsMin, boundsMax);
                 }
                 AddDepthSortedDrawNoVertices(view->drawStream, boundsMax->z, node, item);
             }

@@ -9,6 +9,8 @@
 
 struct SceneView;
 struct CourseMeshDecal;
+struct Actor;
+struct Vec;
 struct AnimBone;
 struct ShapeRecord;
 struct PadSlot;
@@ -42,6 +44,16 @@ void PortSetDecalDepthOffset(BOOL on);
  * so on a wide screen a big decal vanishes while most of it is still in
  * view. */
 BOOL PortDecalInView(struct SceneView *view, struct CourseMeshDecal *decal);
+
+/* The box a particle node's task is depth-sorted by when it is drawn at the
+ * near and far sides of its node: the two walls of a light beam (a Mystery
+ * Space's, a frog-in's). The port gives it in view space, like every other
+ * depth-sorted draw. The game uses ResolveNodeAabb, a world-space box, which
+ * also moves a particle node's extents by its position though they are in
+ * world space already; the walls then sort by a world coordinate against
+ * everything else's distance from the camera, and whatever stands inside the
+ * beam can draw over its front wall. */
+void PortParticleSortBounds(struct SceneView *view, struct Actor *node, struct Vec *min, struct Vec *max);
 
 /* The game's frame loop starts. The port draws game states between ticks
  * only from then on. */
