@@ -199,10 +199,9 @@ L003BA:
 }
 
 event_3(arg0, arg1) {
-    var local_2;
     g[0] = 0;
     ClearEventFlag(23);
-    local_2 = Random() % 3;
+    var local_2 = Random() % 3;
     switch (local_2) {
     case 0:
         PlayStreamTrackAndShowLocalizedMessage(22, 10, 11, 12, 13, 14);

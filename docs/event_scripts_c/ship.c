@@ -5,9 +5,8 @@
 */
 
 mark_slimy_seen(arg0) {  // 00001
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(0, 1 << arg0);
         if (GetGimmickSeenBits(0) & 1 << 0 && GetGimmickSeenBits(0) & 1 << 1) {
             UnlockBottleCap(29);
@@ -17,9 +16,8 @@ mark_slimy_seen(arg0) {  // 00001
 }
 
 mark_tiny_tee_seen(arg0) {  // 00053
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(1, 1 << arg0);
         if (GetGimmickSeenBits(1) & 1 << 0 && GetGimmickSeenBits(1) & 1 << 1 && GetGimmickSeenBits(1) & 1 << 2) {
             UnlockBottleCap(25);
@@ -29,9 +27,8 @@ mark_tiny_tee_seen(arg0) {  // 00053
 }
 
 mark_salamander_seen(arg0) {  // 000B4
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(2, 1 << arg0);
         if (GetGimmickSeenBits(2) & 1 << 0 && GetGimmickSeenBits(2) & 1 << 1 && GetGimmickSeenBits(2) & 1 << 2 && GetGimmickSeenBits(2) & 1 << 3) {
             UnlockBottleCap(23);
@@ -41,9 +38,8 @@ mark_salamander_seen(arg0) {  // 000B4
 }
 
 mark_black_hole_seen(arg0) {  // 00124
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(3, 1 << arg0);
         if (GetGimmickSeenBits(3) == 15) {
             UnlockBottleCap(27);
@@ -53,9 +49,8 @@ mark_black_hole_seen(arg0) {  // 00124
 }
 
 mark_frog_launcher_seen(arg0) {  // 00164
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(4, 1 << arg0);
         if (GetGimmickSeenBits(4) == 511) {
             UnlockBottleCap(22);
@@ -65,9 +60,8 @@ mark_frog_launcher_seen(arg0) {  // 00164
 }
 
 mark_blizzard_monster_seen(arg0) {  // 001A4
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(5, 1 << arg0);
         if (GetGimmickSeenBits(5) == 7) {
             UnlockBottleCap(24);
@@ -77,9 +71,8 @@ mark_blizzard_monster_seen(arg0) {  // 001A4
 }
 
 mark_chomp_seen(arg0) {  // 001E4
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(6, 1 << arg0);
         if (GetGimmickSeenBits(6) == 255) {
             UnlockBottleCap(26);
@@ -89,9 +82,8 @@ mark_chomp_seen(arg0) {  // 001E4
 }
 
 mark_woolly_seen(arg0) {  // 00224
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(7, 1 << arg0);
         if (GetGimmickSeenBits(7) == 15) {
             UnlockBottleCap(28);
@@ -101,9 +93,8 @@ mark_woolly_seen(arg0) {  // 00224
 }
 
 mark_frozo_seen(arg0) {  // 00264
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(8, 1 << arg0);
         if (GetGimmickSeenBits(8) == 3) {
             UnlockBottleCap(36);
@@ -113,9 +104,8 @@ mark_frozo_seen(arg0) {  // 00264
 }
 
 mark_bomb_seen(arg0) {  // 002A4
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         if (arg0 < 15) {
             SetGimmickSeenBits(9, 1 << arg0);
         } else if (arg0 >= 15) {
@@ -130,9 +120,8 @@ mark_bomb_seen(arg0) {  // 002A4
 }
 
 mark_dino_bird_seen(arg0) {  // 00363
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(10, 1 << arg0);
         if (GetGimmickSeenBits(10) == 3) {
             UnlockBottleCap(21);
@@ -142,9 +131,8 @@ mark_dino_bird_seen(arg0) {  // 00363
 }
 
 mark_flying_whale_seen(arg0) {  // 003A3
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(11, 1 << arg0);
         if (GetGimmickSeenBits(11) == 15) {
             UnlockBottleCap(37);
@@ -154,9 +142,8 @@ mark_flying_whale_seen(arg0) {  // 003A3
 }
 
 mark_smushy_seen(arg0) {  // 003E3
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         if (arg0 < 15) {
             SetGimmickSeenBits(12, 1 << arg0);
         } else if (arg0 == 15) {
@@ -170,9 +157,8 @@ mark_smushy_seen(arg0) {  // 003E3
 }
 
 mark_clod_seen(arg0) {  // 0044F
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(13, 1 << arg0);
         if (GetGimmickSeenBits(13) == 3) {
             UnlockBottleCap(39);
@@ -182,9 +168,8 @@ mark_clod_seen(arg0) {  // 0044F
 }
 
 mark_bubble_ghost_seen(arg0) {  // 0048F
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(14, 1 << arg0);
         if (GetGimmickSeenBits(14) == 127) {
             UnlockBottleCap(31);
@@ -194,9 +179,8 @@ mark_bubble_ghost_seen(arg0) {  // 0048F
 }
 
 mark_bubble_tower_seen(arg0) {  // 004CF
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(15, 1 << arg0);
         if (GetGimmickSeenBits(15) == 15) {
             UnlockBottleCap(34);
@@ -206,9 +190,8 @@ mark_bubble_tower_seen(arg0) {  // 004CF
 }
 
 mark_cloud_seen(arg0) {  // 0050F
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         if (arg0 < 15) {
             SetGimmickSeenBits(16, 1 << arg0);
         } else if (arg0 >= 15) {
@@ -223,73 +206,68 @@ mark_cloud_seen(arg0) {  // 0050F
 }
 
 sub_005DD() {
-    var local_2, local_3, local_4, local_5;
-    local_2 = AllocAnimationNode(GetActor(500), 8, 0);
-    local_3 = AllocAnimationNode(GetActor(500), 8, 0);
-    local_4 = GetActor(73);
-    local_5 = GetActor(76);
-    SetActorFlags(local_4, ACTOR_FLAG_DYNAMIC);
-    SetActorFlags(local_5, ACTOR_FLAG_DYNAMIC);
-    SetAnimationTarget(local_2, local_4);
-    SetAnimationTarget(local_3, local_5);
-    SetSnapAnimationVertices(local_2, 4, 3, 2);
-    SetSnapAnimationVertices(local_3, 0, 1, 2);
+    var animation_node = AllocAnimationNode(GetActor(500), 8, 0);
+    var animation_node_2 = AllocAnimationNode(GetActor(500), 8, 0);
+    var actor = GetActor(73);
+    var actor_2 = GetActor(76);
+    SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+    SetActorFlags(actor_2, ACTOR_FLAG_DYNAMIC);
+    SetAnimationTarget(animation_node, actor);
+    SetAnimationTarget(animation_node_2, actor_2);
+    SetSnapAnimationVertices(animation_node, 4, 3, 2);
+    SetSnapAnimationVertices(animation_node_2, 0, 1, 2);
     return;
 }
 
 sub_00669() {
-    var local_2, local_3, local_4, local_5;
-    local_2 = AllocAnimationNode(GetActor(501), 8, 0);
-    local_3 = AllocAnimationNode(GetActor(501), 8, 0);
-    local_4 = GetActor(73);
-    local_5 = GetActor(76);
-    SetAnimationTarget(local_2, local_4);
-    SetAnimationTarget(local_3, local_5);
-    SetSnapAnimationVertices(local_2, 4, 3, 2);
-    SetSnapAnimationVertices(local_3, 0, 1, 2);
+    var animation_node = AllocAnimationNode(GetActor(501), 8, 0);
+    var animation_node_2 = AllocAnimationNode(GetActor(501), 8, 0);
+    var actor = GetActor(73);
+    var actor_2 = GetActor(76);
+    SetAnimationTarget(animation_node, actor);
+    SetAnimationTarget(animation_node_2, actor_2);
+    SetSnapAnimationVertices(animation_node, 4, 3, 2);
+    SetSnapAnimationVertices(animation_node_2, 0, 1, 2);
     return;
 }
 
 sub_006DF() {
-    var local_2, local_3;
-    local_2 = AllocAnimationNode(GetActor(502), 8, 0);
-    local_3 = GetActor(74);
-    SetAnimationTarget(local_2, local_3);
-    SetSnapAnimationVertices(local_2, 0, 1, 2);
+    var animation_node = AllocAnimationNode(GetActor(502), 8, 0);
+    var actor = GetActor(74);
+    SetAnimationTarget(animation_node, actor);
+    SetSnapAnimationVertices(animation_node, 0, 1, 2);
     return;
 }
 
 sub_0071C() {
-    var local_2, local_3, local_4, local_5, local_6, local_7;
-    local_2 = AllocAnimationNode(GetActor(400), 8, 0);
-    local_3 = AllocAnimationNode(GetActor(400), 8, 0);
-    local_4 = AllocAnimationNode(GetActor(400), 8, 0);
-    local_5 = GetActor(72);
-    local_6 = GetActor(71);
-    local_7 = GetActor(75);
-    SetAnimationTarget(local_2, local_5);
-    SetAnimationTarget(local_3, local_6);
-    SetAnimationTarget(local_4, local_7);
-    SetSnapAnimationVertices(local_2, 0, 1, 2);
-    SetSnapAnimationVertices(local_3, 0, 1, 2);
-    SetSnapAnimationVertices(local_4, 3, 4, 5);
+    var animation_node = AllocAnimationNode(GetActor(400), 8, 0);
+    var animation_node_2 = AllocAnimationNode(GetActor(400), 8, 0);
+    var animation_node_3 = AllocAnimationNode(GetActor(400), 8, 0);
+    var actor = GetActor(72);
+    var actor_2 = GetActor(71);
+    var actor_3 = GetActor(75);
+    SetAnimationTarget(animation_node, actor);
+    SetAnimationTarget(animation_node_2, actor_2);
+    SetAnimationTarget(animation_node_3, actor_3);
+    SetSnapAnimationVertices(animation_node, 0, 1, 2);
+    SetSnapAnimationVertices(animation_node_2, 0, 1, 2);
+    SetSnapAnimationVertices(animation_node_3, 3, 4, 5);
     return;
 }
 
 event_0(arg0, arg1) {
-    var local_2;
     if (GetGameStateIndex() != 3) {
         end_event();
     }
     sub_0071C();
     sub_006DF();
-    local_2 = GetSaveSlotValue(1);
+    var save_slot_value = GetSaveSlotValue(1);
     SetWorldHubShapeHidden(1, 0, 0);
     SetWorldHubShapeHidden(2, 6, 0);
-    if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(GetUnlockMask() & 1 << 1)) {
+    if (save_slot_value & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(GetUnlockMask() & 1 << 1)) {
         SetActorFlags(GetActor(502), ACTOR_FLAG_DISABLED);
     }
-    if (local_2 & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO) {
+    if (save_slot_value & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO) {
         SetActorFlags(GetActor(500), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         g[36] = GetActor(501);
         sub_00669();
@@ -309,7 +287,7 @@ event_0(arg0, arg1) {
         RequestWorldHubTransitionOut(3, 0);
         Wait(1);
         end_event();
-    } else if (local_2 & 1 << HUB_COURSE_FROSTICLE_WADDLELOT_2 && !(GetUnlockMask() & 1 << 2)) {
+    } else if (save_slot_value & 1 << HUB_COURSE_FROSTICLE_WADDLELOT_2 && !(GetUnlockMask() & 1 << 2)) {
         ApplyUnlockMask(UNLOCK_MASK_MOVIE_21);
         PlayWorldHubMovie(21);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -320,7 +298,7 @@ event_0(arg0, arg1) {
         RequestWorldHubTransitionOut(3, 0);
         Wait(1);
         end_event();
-    } else if (local_2 & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO && !(GetUnlockMask() & 1 << 4)) {
+    } else if (save_slot_value & 1 << HUB_COURSE_HYPNOTRON_GUMBAH_GOO && !(GetUnlockMask() & 1 << 4)) {
         ApplyUnlockMask(UNLOCK_MASK_SECRET_1);
         PlayWorldHubMovie(1);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -335,7 +313,7 @@ event_0(arg0, arg1) {
         SetEventFlag(21);
         LoadStage(7);
         end_event();
-    } else if (local_2 & 1 << HUB_COURSE_RIBBETOPIA_SPARKY_WHOOSH_2 && !(GetUnlockMask() & 1 << 5)) {
+    } else if (save_slot_value & 1 << HUB_COURSE_RIBBETOPIA_SPARKY_WHOOSH_2 && !(GetUnlockMask() & 1 << 5)) {
         ApplyUnlockMask(UNLOCK_MASK_KING);
         PlayWorldHubMovie(19);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -373,9 +351,8 @@ event_0(arg0, arg1) {
 }
 
 event_1(arg0, arg1) {
-    var local_2;
-    local_2 = GetSaveSlotValue(1);
-    if (local_2 & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(GetUnlockMask() & 1 << 1)) {
+    var save_slot_value = GetSaveSlotValue(1);
+    if (save_slot_value & 1 << HUB_COURSE_HYPNOTRON_PAN_PAN_2 && !(GetUnlockMask() & 1 << 1)) {
         ApplyUnlockMask(UNLOCK_MASK_MOVIE_20);
         PlayWorldHubMovie(20);
         while (IsWorldHubMoviePlaying() == 1) {
@@ -447,9 +424,8 @@ event_5(arg0, arg1) {
 }
 
 event_6(arg0, arg1) {
-    var local_3;
     SetSfxVolume(0, 200);
-    local_3 = 0;
+    var local_3 = 0;
     TiltWorldHubPlanet(1, local_3);
     while (GetSelectScreenPhase() != 7 && GetSelectScreenPhase() != 8) {
         Wait(1);

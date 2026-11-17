@@ -62,275 +62,269 @@
 */
 
 attach_blizzard_monster_effect(arg0) {  // 00001
-    var local_2, local_3, local_4;
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3) {
-        SetActorPos(local_3, 0, 1.0f, 0);
-        local_4 = AllocAnimationNode(arg0, 9, 0);
-        if (!local_4) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+    var animation_node;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
+        SetActorPos(actor, 0, 1.0f, 0);
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(local_4, local_3);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 32, BLIZZARD_MONSTER_EFFECT_PARTICLES_1);
-            SetTaskSpeedSpread(local_3, 0, 0.1f);
-            SetTaskSizeSpread(local_3, 0, 0.1f);
-            SetTaskColorSpread(local_3, 0, 0.1f, 0, 0, 0);
-            SetTaskRadius(local_3, 0, 1.0f);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 128, BLIZZARD_MONSTER_EFFECT_PARTICLES_2);
-            SetTaskSpeedSpread(local_3, 1, 0.1f);
-            SetTaskSizeSpread(local_3, 1, 0.1f);
-            SetTaskColorSpread(local_3, 1, 0.1f, 0, 0, 0);
-            SetTaskRadius(local_3, 1, 1.0f);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            SetParticleRotateHook(local_3, 1);
+            SetAnimationTarget(animation_node, actor);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 32, BLIZZARD_MONSTER_EFFECT_PARTICLES_1);
+            SetTaskSpeedSpread(actor, 0, 0.1f);
+            SetTaskSizeSpread(actor, 0, 0.1f);
+            SetTaskColorSpread(actor, 0, 0.1f, 0, 0, 0);
+            SetTaskRadius(actor, 0, 1.0f);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 1, 128, BLIZZARD_MONSTER_EFFECT_PARTICLES_2);
+            SetTaskSpeedSpread(actor, 1, 0.1f);
+            SetTaskSizeSpread(actor, 1, 0.1f);
+            SetTaskColorSpread(actor, 1, 0.1f, 0, 0, 0);
+            SetTaskRadius(actor, 1, 1.0f);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            SetParticleRotateHook(actor, 1);
         }
     }
-    local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 play_smushy_burst_effect(arg0, arg1) {  // 00114
-    var local_2, local_3;
-    local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_2) {
-        local_3 = AllocAnimationNode(arg0, 9, 0);
-        if (!local_3) {
-            ReleaseActor(local_2);
-            local_2 = 0;
+    var animation_node;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
-            SetAnimationTarget(local_3, local_2);
-            SetAnimationPlacePoint(local_3, 0, 1.2f, 0);
-            SpawnQuadParticleTask(local_2, 0, 40, SMUSHY_BURST_EFFECT_QUAD_PARTICLES, GetActor(632));
-            SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED | PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
-            SetTaskCone(0, local_2, 0, 1.0f);
-            SetTaskParticleSpin(local_2, 0, 60.0f);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node, actor);
+            SetAnimationPlacePoint(animation_node, 0, 1.2f, 0);
+            SpawnQuadParticleTask(actor, 0, 40, SMUSHY_BURST_EFFECT_QUAD_PARTICLES, GetActor(632));
+            SetTaskFlags(actor, 0, PARTICLE_TASK_PAUSED | PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SetTaskCone(0, actor, 0, 1.0f);
+            SetTaskParticleSpin(actor, 0, 60.0f);
             Wait(3);
-            ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            ClearTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(5);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(150);
-            ReleaseActor(local_3);
-            ReleaseActor(local_2);
+            ReleaseActor(animation_node);
+            ReleaseActor(actor);
         }
     }
     return;
 }
 
 orphan_00200(arg0) {
-    var local_2, local_3, local_4;
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3) {
-        local_4 = AllocAnimationNode(arg0, 9, 0);
-        if (!local_4) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+    var animation_node;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(local_4, local_3);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 256, PARTICLES_4);
-            SetTaskSpeedSpread(local_3, 0, 0.05f);
-            SetTaskSizeSpread(local_3, 0, 0.05f);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node, actor);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 256, PARTICLES_4);
+            SetTaskSpeedSpread(actor, 0, 0.05f);
+            SetTaskSizeSpread(actor, 0, 0.05f);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
         }
     }
-    local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 attach_cloud_effect(arg0) {  // 00292
-    var local_2, local_3, local_4;
+    var animation_node;
     SpawnPositionedSfxEmitterActor(356, arg0, 0, -10.0f, 0, 30.0f);
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3) {
-        local_4 = AllocAnimationNode(arg0, 9, 0);
-        if (!local_4) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(local_4, local_3);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 256, CLOUD_EFFECT_PARTICLES);
-            SetTaskSpeedSpread(local_3, 0, 0.05f);
-            SetTaskSizeSpread(local_3, 0, 0.05f);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node, actor);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 256, CLOUD_EFFECT_PARTICLES);
+            SetTaskSpeedSpread(actor, 0, 0.05f);
+            SetTaskSizeSpread(actor, 0, 0.05f);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
         }
     }
-    local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 orphan_00339(arg0, arg1, arg2, arg3) {
-    var local_4;
-    local_4 = InitExplosion(arg0, arg1, EXPLOSION_6, 0, -0.1f, 0);
+    var explosion = InitExplosion(arg0, arg1, EXPLOSION_6, 0, -0.1f, 0);
     LinkAlphaFollower(arg1, arg2);
     return;
 }
 
 attach_timing_gimmick_effect(arg0) {  // 0035F
-    var local_2, local_3, local_4, local_5, local_6;
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    local_5 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3 && local_5) {
-        local_4 = AllocAnimationNode(arg0, 9, 0);
-        local_6 = AllocAnimationNode(arg0, 9, 0);
-        if (!(local_4 && local_6)) {
-            ReleaseActor(local_3);
-            ReleaseActor(local_5);
-            local_3 = 0;
-            local_5 = 0;
+    var animation_node, animation_node_2;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    var actor_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor && actor_2) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        animation_node_2 = AllocAnimationNode(arg0, 9, 0);
+        if (!(animation_node && animation_node_2)) {
+            ReleaseActor(actor);
+            ReleaseActor(actor_2);
+            actor = 0;
+            actor_2 = 0;
         } else {
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            SetAnimationTarget(local_4, local_3);
-            SetAnimationPlacePoint(local_4, 0, 0.4f, 5.0f);
-            SpawnQuadParticleTask(local_3, 2, 15, TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_1, GetActor(27));
-            SetTaskParticleSpin(local_3, 2, 60.0f);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 3, 10, TIMING_GIMMICK_EFFECT_PARTICLES_2);
-            SetTaskRadius(local_3, 3, 3.0f);
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
-            ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DYNAMIC);
-            SetAnimationTarget(local_6, local_5);
-            SetAnimationPlacePoint(local_6, 0, 0.5f, 5.0f);
-            AllocTaskAndApplySpawnTemplateInline1(local_5, 0, 5, TIMING_GIMMICK_EFFECT_PARTICLES_1);
-            SetTaskRadius(local_5, 0, 1.0f);
-            SetTaskFlags(local_5, 0, PARTICLE_TASK_PAUSED);
-            SpawnQuadParticleTask(local_5, 1, 20, TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_2, GetActor(27));
-            SetTaskRadius(local_5, 1, 1.7f);
-            SetTaskParticleSpin(local_3, 1, 60.0f);
-            SetTaskFlags(local_5, 1, PARTICLE_TASK_CONE_EDGE);
-            SetTaskFlags(local_5, -1, PARTICLE_TASK_PAUSED);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node, actor);
+            SetAnimationPlacePoint(animation_node, 0, 0.4f, 5.0f);
+            SpawnQuadParticleTask(actor, 2, 15, TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_1, GetActor(27));
+            SetTaskParticleSpin(actor, 2, 60.0f);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 3, 10, TIMING_GIMMICK_EFFECT_PARTICLES_2);
+            SetTaskRadius(actor, 3, 3.0f);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
+            ClearActorFlags(actor_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node_2, actor_2);
+            SetAnimationPlacePoint(animation_node_2, 0, 0.5f, 5.0f);
+            AllocTaskAndApplySpawnTemplateInline1(actor_2, 0, 5, TIMING_GIMMICK_EFFECT_PARTICLES_1);
+            SetTaskRadius(actor_2, 0, 1.0f);
+            SetTaskFlags(actor_2, 0, PARTICLE_TASK_PAUSED);
+            SpawnQuadParticleTask(actor_2, 1, 20, TIMING_GIMMICK_EFFECT_QUAD_PARTICLES_2, GetActor(27));
+            SetTaskRadius(actor_2, 1, 1.7f);
+            SetTaskParticleSpin(actor, 1, 60.0f);
+            SetTaskFlags(actor_2, 1, PARTICLE_TASK_CONE_EDGE);
+            SetTaskFlags(actor_2, -1, PARTICLE_TASK_PAUSED);
         }
     }
-    local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 pulse_timing_gimmick_effect(arg0, arg1) {  // 004ED
-    var local_2;
-    local_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 1);
-    if (local_2) {
-        ClearTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED);
+    var child = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 1);
+    if (child) {
+        ClearTaskFlags(child, 0, PARTICLE_TASK_PAUSED);
         Wait(arg1);
-        SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED);
+        SetTaskFlags(child, 0, PARTICLE_TASK_PAUSED);
     }
     return;
 }
 
 start_timing_gimmick_effect(arg0, arg1) {  // 00524
-    var local_2, local_3;
-    local_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
-    local_3 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 1);
-    if (local_2) {
-        ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+    var child = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
+    var child_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 1);
+    if (child) {
+        ClearTaskFlags(child, -1, PARTICLE_TASK_PAUSED);
     }
-    if (local_3) {
-        ClearTaskFlags(local_3, 1, PARTICLE_TASK_PAUSED);
+    if (child_2) {
+        ClearTaskFlags(child_2, 1, PARTICLE_TASK_PAUSED);
     }
     return;
 }
 
 stop_timing_gimmick_effect(arg0, arg1) {  // 00568
-    var local_2, local_3;
-    local_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
-    local_3 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 1);
-    if (local_2) {
-        SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+    var child = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
+    var child_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 1);
+    if (child) {
+        SetTaskFlags(child, -1, PARTICLE_TASK_PAUSED);
     }
-    if (local_3) {
-        SetTaskFlags(local_3, 1, PARTICLE_TASK_PAUSED);
+    if (child_2) {
+        SetTaskFlags(child_2, 1, PARTICLE_TASK_PAUSED);
     }
     return;
 }
 
 orphan_005AC(arg0, arg1) {
-    var local_2, local_3, local_4;
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_3) {
-        local_4 = AllocAnimationNode(arg0, 9, 0);
-        SetAnimationPlacePoint(local_4, 0, 0.6f, -1.0f);
-        if (!local_4) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+    var animation_node;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        SetAnimationPlacePoint(animation_node, 0, 0.6f, -1.0f);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            SetAnimationTarget(local_4, local_3);
-            SpawnQuadParticleTask(local_3, 0, 25, QUAD_PARTICLES_14, GetActor(638));
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_LOCAL_SPACE);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            SetAnimationTarget(animation_node, actor);
+            SpawnQuadParticleTask(actor, 0, 25, QUAD_PARTICLES_14, GetActor(638));
+            SetTaskFlags(actor, -1, PARTICLE_TASK_LOCAL_SPACE);
             Wait(30);
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(150);
-            ReleaseActor(local_4);
-            ReleaseActor(local_3);
+            ReleaseActor(animation_node);
+            ReleaseActor(actor);
         }
     }
-    local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 attach_clod_effect(arg0) {  // 00670
-    var local_2, local_3;
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3) {
-        ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-        SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-        SpawnQuadParticleTask(local_3, 0, 30, CLOD_EFFECT_QUAD_PARTICLES, GetActor(28));
-        SetTaskCone(0, local_3, 0, 0.7f);
-        SetTaskParticleSpin(local_3, 0, 60.0f);
-        SetTaskFlags(local_3, -1, PARTICLE_TASK_CONE_EDGE);
-        SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
+        ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+        SpawnQuadParticleTask(actor, 0, 30, CLOD_EFFECT_QUAD_PARTICLES, GetActor(28));
+        SetTaskCone(0, actor, 0, 0.7f);
+        SetTaskParticleSpin(actor, 0, 60.0f);
+        SetTaskFlags(actor, -1, PARTICLE_TASK_CONE_EDGE);
+        SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
     }
-    local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 burst_clod_effect(arg0, arg1) {  // 006F7
-    var local_2;
-    local_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
-    SetActorFlags(local_2, ACTOR_FLAG_HIDDEN);
-    ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+    var child = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
+    SetActorFlags(child, ACTOR_FLAG_HIDDEN);
+    ClearTaskFlags(child, -1, PARTICLE_TASK_PAUSED);
     Wait(3);
-    ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
-    SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+    ClearActorFlags(child, ACTOR_FLAG_HIDDEN);
+    SetTaskFlags(child, -1, PARTICLE_TASK_PAUSED);
     return;
 }
 
 init_mystery_space_effect() {  // 0073E
-    var local_2, local_3;
-    local_3 = GetLevelEffectActor(0);
-    if (local_3) {
-        SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-        AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 2, MYSTERY_SPACE_EFFECT_PARTICLES_1);
-        BuildParticlePool(local_3, 1, POOL_BUILD_RIBBON, MYSTERY_SPACE_EFFECT_RIBBON_POOL);
-        AllocTaskAndApplySpawnTemplateInline1(local_3, 2, 2, MYSTERY_SPACE_EFFECT_PARTICLES_2);
-        AllocTaskAndApplySpawnTemplate(local_3, 3, 10, MYSTERY_SPACE_EFFECT_PARTICLES_3, GetActor(27));
-        SetTaskParticleSpin(local_3, 3, 60.0f);
-        SetTaskFlags(local_3, 3, PARTICLE_TASK_JITTER_ALONG_VELOCITY);
-        SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+    var local_2;
+    var level_effect_actor = GetLevelEffectActor(0);
+    if (level_effect_actor) {
+        SetActorFlags(level_effect_actor, ACTOR_FLAG_DYNAMIC);
+        AllocTaskAndApplySpawnTemplateInline1(level_effect_actor, 0, 2, MYSTERY_SPACE_EFFECT_PARTICLES_1);
+        BuildParticlePool(level_effect_actor, 1, POOL_BUILD_RIBBON, MYSTERY_SPACE_EFFECT_RIBBON_POOL);
+        AllocTaskAndApplySpawnTemplateInline1(level_effect_actor, 2, 2, MYSTERY_SPACE_EFFECT_PARTICLES_2);
+        AllocTaskAndApplySpawnTemplate(level_effect_actor, 3, 10, MYSTERY_SPACE_EFFECT_PARTICLES_3, GetActor(27));
+        SetTaskParticleSpin(level_effect_actor, 3, 60.0f);
+        SetTaskFlags(level_effect_actor, 3, PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+        SetTaskFlags(level_effect_actor, -1, PARTICLE_TASK_PAUSED);
     }
     return local_2;
 }
 
 play_mystery_space_beam(arg0, arg1, arg2) {  // 007C5
-    var local_2;
+    var actor;
     if (arg0) {
-        local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-        if (local_2) {
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetActorPosFromExtraData(arg0, local_2, 0);
+        actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+        if (actor) {
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetActorPosFromExtraData(arg0, actor, 0);
             if (arg1 == 1) {
-                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, MYSTERY_SPACE_BEAM_WAVE_POOL_1M);
+                BuildParticlePool(actor, 0, POOL_BUILD_WAVE, MYSTERY_SPACE_BEAM_WAVE_POOL_1M);
             } else {
-                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, MYSTERY_SPACE_BEAM_WAVE_POOL_2M);
+                BuildParticlePool(actor, 0, POOL_BUILD_WAVE, MYSTERY_SPACE_BEAM_WAVE_POOL_2M);
             }
             Wait(60);
             Wait(1);
             Wait(45);
-            ReleaseActor(local_2);
+            ReleaseActor(actor);
         } else {
             Wait(45);
         }
@@ -339,241 +333,238 @@ play_mystery_space_beam(arg0, arg1, arg2) {  // 007C5
 }
 
 play_mystery_space_effect(arg0, arg1) {  // 00848
-    var local_2;
-    local_2 = GetLevelEffectActor(0);
-    if (local_2) {
-        ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+    var level_effect_actor = GetLevelEffectActor(0);
+    if (level_effect_actor) {
+        ClearTaskFlags(level_effect_actor, -1, PARTICLE_TASK_PAUSED);
         Wait(1);
-        SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED);
-        SetTaskFlags(local_2, 2, PARTICLE_TASK_PAUSED);
-        SetTaskFlags(local_2, 3, PARTICLE_TASK_PAUSED);
+        SetTaskFlags(level_effect_actor, 0, PARTICLE_TASK_PAUSED);
+        SetTaskFlags(level_effect_actor, 2, PARTICLE_TASK_PAUSED);
+        SetTaskFlags(level_effect_actor, 3, PARTICLE_TASK_PAUSED);
         Wait(90);
-        SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+        SetTaskFlags(level_effect_actor, -1, PARTICLE_TASK_PAUSED);
     }
     return;
 }
 
 orphan_008A5(arg0, arg1) {
-    var local_2, local_3;
-    local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_2) {
-        local_3 = AllocAnimationNode(arg0, 9, 0);
-        if (!local_3) {
-            ReleaseActor(local_2);
-            local_2 = 0;
+    var animation_node;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
-            SetAnimationTarget(local_3, local_2);
-            SetAnimationPlacePoint(local_3, 0, 1.2f, 0);
-            AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 1, PARTICLES_25);
-            SetTaskFlags(local_2, 0, PARTICLE_TASK_LOCAL_SPACE);
-            SpawnQuadParticleTask(local_2, 1, 64, QUAD_PARTICLES_23, GetActor(632));
-            SetTaskCone(0, local_2, 1, 1.0f);
-            SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
-            SpawnQuadParticleTask(local_2, 2, 5, QUAD_PARTICLES_24, GetActor(638));
-            SetTaskFlags(local_2, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(animation_node, actor);
+            SetAnimationPlacePoint(animation_node, 0, 1.2f, 0);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 1, PARTICLES_25);
+            SetTaskFlags(actor, 0, PARTICLE_TASK_LOCAL_SPACE);
+            SpawnQuadParticleTask(actor, 1, 64, QUAD_PARTICLES_23, GetActor(632));
+            SetTaskCone(0, actor, 1, 1.0f);
+            SetTaskFlags(actor, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SpawnQuadParticleTask(actor, 2, 5, QUAD_PARTICLES_24, GetActor(638));
+            SetTaskFlags(actor, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             Wait(2);
-            SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, 0, PARTICLE_TASK_PAUSED);
             Wait(10);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(120);
-            ReleaseActor(local_3);
-            ReleaseActor(local_2);
+            ReleaseActor(animation_node);
+            ReleaseActor(actor);
         }
     }
     return;
 }
 
 attach_gold_fly_effect(arg0) {  // 009BD
-    var local_2, local_3, local_4;
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3) {
-        local_4 = AllocAnimationNode(arg0, 9, 0);
-        if (!local_4) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+    var animation_node;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
-            SetAnimationTarget(local_4, local_3);
-            SetAnimationPlacePoint(local_4, 0, 0, 0);
-            SpawnQuadParticleTask(local_3, 0, 3, GOLD_FLY_EFFECT_QUAD_PARTICLES, GetActor(24));
-            SetTaskDrawFlags(local_3, 0, 2);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 15, GOLD_FLY_EFFECT_PARTICLES_1);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 2, 15, GOLD_FLY_EFFECT_PARTICLES_2);
-            SetTaskColorSpread(local_3, 2, 1.0f, 1.0f, 1.0f, 0.54f);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(animation_node, actor);
+            SetAnimationPlacePoint(animation_node, 0, 0, 0);
+            SpawnQuadParticleTask(actor, 0, 3, GOLD_FLY_EFFECT_QUAD_PARTICLES, GetActor(24));
+            SetTaskDrawFlags(actor, 0, 2);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 1, 15, GOLD_FLY_EFFECT_PARTICLES_1);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 2, 15, GOLD_FLY_EFFECT_PARTICLES_2);
+            SetTaskColorSpread(actor, 2, 1.0f, 1.0f, 1.0f, 0.54f);
         }
     }
-    local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 attach_poison_fly_effect(arg0) {  // 00A85
-    var local_2, local_3, local_4;
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_3) {
-        local_4 = AllocAnimationNode(arg0, 9, 0);
-        if (!local_4) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+    var animation_node;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
-            SetAnimationTarget(local_4, local_3);
-            SetAnimationPlacePoint(local_4, 0, 0, 0);
-            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 4, POISON_FLY_EFFECT_PARTICLES);
-            SpawnQuadParticleTask(local_3, 1, 4, POISON_FLY_EFFECT_QUAD_PARTICLES, GetActor(639));
-            SetTaskDrawFlags(local_3, 1, 2);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(animation_node, actor);
+            SetAnimationPlacePoint(animation_node, 0, 0, 0);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 4, POISON_FLY_EFFECT_PARTICLES);
+            SpawnQuadParticleTask(actor, 1, 4, POISON_FLY_EFFECT_QUAD_PARTICLES, GetActor(639));
+            SetTaskDrawFlags(actor, 1, 2);
         }
     }
-    local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 make_ufo_front_effect(arg0) {  // 00B29
-    var local_2, local_3;
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_3) {
-        SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-        ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
-        SpawnQuadParticleTask(local_3, 0, 10, UFO_FRONT_EFFECT_QUAD_PARTICLES, GetActor(631));
-        SetTaskDrawFlags(local_3, 0, 2);
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
+        SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+        ClearActorFlags(actor, ACTOR_FLAG_HIDDEN);
+        SpawnQuadParticleTask(actor, 0, 10, UFO_FRONT_EFFECT_QUAD_PARTICLES, GetActor(631));
+        SetTaskDrawFlags(actor, 0, 2);
     }
-    local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 orphan_00B83(arg0, arg1, arg2, arg3) {
-    var local_2, local_3, local_4, local_5;
-    local_5 = InitExplosion(arg0, arg2, EXPLOSION_35, 0, -0.5f, 0);
-    LinkAlphaFollower(local_5, arg3);
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_3) {
-        local_4 = AllocAnimationNode(arg0, 9, 0);
-        if (!local_4) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+    var animation_node;
+    var explosion = InitExplosion(arg0, arg2, EXPLOSION_35, 0, -0.5f, 0);
+    LinkAlphaFollower(explosion, arg3);
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SetAnimationTarget(local_4, local_3);
-            SetAnimationPlacePoint(local_4, 0.1f, 0.1f, 0.1f);
-            SpawnQuadParticleTask(local_3, 2, 65, QUAD_PARTICLES_33, GetActor(638));
-            SpawnAnimatedQuadParticleTask(local_3, 0, 60, QUAD_PARTICLES_32, GetActor(630));
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
-            SetTaskCone(0, local_3, 0, 5.0f);
-            SetTaskFlags(local_3, 0, PARTICLE_TASK_LOCAL_SPACE);
-            SetTaskCone(0, local_3, 2, 3.0f);
-            SetTaskFlags(local_3, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SetAnimationTarget(animation_node, actor);
+            SetAnimationPlacePoint(animation_node, 0.1f, 0.1f, 0.1f);
+            SpawnQuadParticleTask(actor, 2, 65, QUAD_PARTICLES_33, GetActor(638));
+            SpawnAnimatedQuadParticleTask(actor, 0, 60, QUAD_PARTICLES_32, GetActor(630));
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
+            SetTaskCone(0, actor, 0, 5.0f);
+            SetTaskFlags(actor, 0, PARTICLE_TASK_LOCAL_SPACE);
+            SetTaskCone(0, actor, 2, 3.0f);
+            SetTaskFlags(actor, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             Wait(3);
-            ClearTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
-            ReleaseActor(local_4);
+            ClearTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
+            ReleaseActor(animation_node);
             Wait(15);
             Wait(30);
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(90);
-            ReleaseActor(local_3);
+            ReleaseActor(actor);
         }
     }
-    local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 orphan_00CD2(arg0, arg1) {
-    var local_2, local_3;
-    local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
-    if (local_2) {
-        local_3 = AllocAnimationNode(arg0, 9, 0);
-        if (!local_3) {
-            ReleaseActor(local_2);
-            local_2 = 0;
+    var animation_node;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, 1 | HI);
+    if (actor) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
-            SetAnimationTarget(local_3, local_2);
-            SetAnimationPlacePoint(local_3, 0, 0, 0);
-            SpawnQuadParticleTask(local_2, 0, 25, QUAD_PARTICLES_37, GetActor(27));
-            SpawnQuadParticleTask(local_2, 1, 20, QUAD_PARTICLES_38, GetActor(27));
-            SetTaskCone(0, local_2, 1, 1.5f);
-            SetTaskFlags(local_2, 1, PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_LOCAL_SPACE);
-            SetTaskParticleSpin(local_2, 0, 60.0f);
-            SetTaskParticleSpin(local_2, 1, 30.0f);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(animation_node, actor);
+            SetAnimationPlacePoint(animation_node, 0, 0, 0);
+            SpawnQuadParticleTask(actor, 0, 25, QUAD_PARTICLES_37, GetActor(27));
+            SpawnQuadParticleTask(actor, 1, 20, QUAD_PARTICLES_38, GetActor(27));
+            SetTaskCone(0, actor, 1, 1.5f);
+            SetTaskFlags(actor, 1, PARTICLE_TASK_CONE_EDGE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_LOCAL_SPACE);
+            SetTaskParticleSpin(actor, 0, 60.0f);
+            SetTaskParticleSpin(actor, 1, 30.0f);
             Wait(10);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(120);
-            ReleaseActor(local_3);
-            ReleaseActor(local_2);
+            ReleaseActor(animation_node);
+            ReleaseActor(actor);
         }
     }
     return;
 }
 
 attach_launch_pad_effect(arg0) {  // 00DD3
-    var local_2, local_3;
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_3) {
-        AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 3, LAUNCH_PAD_EFFECT_PARTICLES);
-        ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-        SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-        SetTaskParticleSpin(local_3, 0, 60.0f);
-        PlaceActorAtOffset(local_3, arg0, 0, -0.2f, 0);
-        SetTaskFlags(local_3, -1, PARTICLE_TASK_LOCAL_SPACE);
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
+        AllocTaskAndApplySpawnTemplateInline1(actor, 0, 3, LAUNCH_PAD_EFFECT_PARTICLES);
+        ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+        SetTaskParticleSpin(actor, 0, 60.0f);
+        PlaceActorAtOffset(actor, arg0, 0, -0.2f, 0);
+        SetTaskFlags(actor, -1, PARTICLE_TASK_LOCAL_SPACE);
     }
-    local_2 = local_3;
+    var local_2 = actor;
     return local_2;
 }
 
 play_meteor_crater_explosion(arg0, arg1, arg2) {  // 00E48
-    var local_2, local_3, local_4;
-    local_4 = InitExplosion(GetMeteorCraterMeteor(arg0), arg1, METEOR_CRATER_EXPLOSION, 0, 0.5f, 0);
-    LinkAlphaFollower(local_4, arg2);
-    local_2 = AllocActor(ACTOR_TYPE_PARTICLE, GetMeteorCraterMeteor(arg0), 1 | HI);
-    if (local_2) {
-        local_3 = AllocAnimationNode(GetMeteorCraterMeteor(arg0), 9, 0);
-        if (!local_3) {
-            ReleaseActor(local_2);
-            local_2 = 0;
+    var animation_node;
+    var explosion = InitExplosion(GetMeteorCraterMeteor(arg0), arg1, METEOR_CRATER_EXPLOSION, 0, 0.5f, 0);
+    LinkAlphaFollower(explosion, arg2);
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, GetMeteorCraterMeteor(arg0), 1 | HI);
+    if (actor) {
+        animation_node = AllocAnimationNode(GetMeteorCraterMeteor(arg0), 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(local_3, local_2);
-            SetAnimationPlacePoint(local_3, 0, 0, 0);
-            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            BuildParticlePool(local_2, 2, POOL_BUILD_TRAIL, METEOR_CRATER_EXPLOSION_TRAIL_POOL);
-            SpawnQuadParticleTask(local_2, 1, 30, METEOR_CRATER_EXPLOSION_QUAD_PARTICLES, GetActor(638));
-            SetTaskCone(0, local_2, 1, 1.0f);
-            SetTaskParticleSpin(local_2, 1, 60.0f);
-            SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
+            SetAnimationTarget(animation_node, actor);
+            SetAnimationPlacePoint(animation_node, 0, 0, 0);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            BuildParticlePool(actor, 2, POOL_BUILD_TRAIL, METEOR_CRATER_EXPLOSION_TRAIL_POOL);
+            SpawnQuadParticleTask(actor, 1, 30, METEOR_CRATER_EXPLOSION_QUAD_PARTICLES, GetActor(638));
+            SetTaskCone(0, actor, 1, 1.0f);
+            SetTaskParticleSpin(actor, 1, 60.0f);
+            SetTaskFlags(actor, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
             Wait(10);
             Wait(30);
-            SetTaskFlags(local_2, 1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, 1, PARTICLE_TASK_PAUSED);
             Wait(30);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(90);
-            ReleaseActor(local_3);
-            ReleaseActor(local_2);
+            ReleaseActor(animation_node);
+            ReleaseActor(actor);
         }
     }
     return;
 }
 
 play_meteor_crater_trail(arg0, arg1) {  // 00F79
-    var local_2, local_3, local_4;
+    var actor, meteor_crater_meteor, meteor_crater_size;
     if (arg0) {
-        local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-        if (local_2) {
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            local_3 = GetMeteorCraterMeteor(arg0);
-            PlaceActorAtOffset(local_2, local_3, 0, 0.3f, 0);
-            local_4 = GetMeteorCraterSize(arg0);
-            if (local_4 == 1) {
-                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, METEOR_CRATER_TRAIL_WAVE_POOL_1);
+        actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+        if (actor) {
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            meteor_crater_meteor = GetMeteorCraterMeteor(arg0);
+            PlaceActorAtOffset(actor, meteor_crater_meteor, 0, 0.3f, 0);
+            meteor_crater_size = GetMeteorCraterSize(arg0);
+            if (meteor_crater_size == 1) {
+                BuildParticlePool(actor, 0, POOL_BUILD_WAVE, METEOR_CRATER_TRAIL_WAVE_POOL_1);
             } else {
-                BuildParticlePool(local_2, 0, POOL_BUILD_WAVE, METEOR_CRATER_TRAIL_WAVE_POOL_2);
+                BuildParticlePool(actor, 0, POOL_BUILD_WAVE, METEOR_CRATER_TRAIL_WAVE_POOL_2);
             }
             Wait(150);
-            ReleaseActor(local_2);
+            ReleaseActor(actor);
         } else {
             Wait(60);
         }
@@ -582,82 +573,80 @@ play_meteor_crater_trail(arg0, arg1) {  // 00F79
 }
 
 play_water_splash_particles(arg0, arg1) {  // 01009
-    var local_2, local_3;
-    local_2 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_2) {
-        local_3 = AllocAnimationNode(arg0, 9, 0);
-        if (!local_3) {
-            ReleaseActor(local_2);
-            local_2 = 0;
+    var animation_node;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(local_3, local_2);
-            SetAnimationPlacePoint(local_3, 0, 0, 0.4f);
-            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 512, WATER_SPLASH_PARTICLES_1);
-            SetTaskRadius(local_2, 0, 0.2f);
-            SetTaskColorSpread(local_2, 0, 0.1f, 0.1f, 0.2f, 0.1f);
-            SetTaskFlags(local_2, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
-            AllocTaskAndApplySpawnTemplateInline1(local_2, 1, 512, WATER_SPLASH_PARTICLES_2);
-            SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
-            SetTaskRadius(local_2, 1, 0.2f);
+            SetAnimationTarget(animation_node, actor);
+            SetAnimationPlacePoint(animation_node, 0, 0, 0.4f);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 0, 512, WATER_SPLASH_PARTICLES_1);
+            SetTaskRadius(actor, 0, 0.2f);
+            SetTaskColorSpread(actor, 0, 0.1f, 0.1f, 0.2f, 0.1f);
+            SetTaskFlags(actor, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            AllocTaskAndApplySpawnTemplateInline1(actor, 1, 512, WATER_SPLASH_PARTICLES_2);
+            SetTaskFlags(actor, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
+            SetTaskRadius(actor, 1, 0.2f);
             Wait(20);
-            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(60);
-            ReleaseActor(local_3);
-            ReleaseActor(local_2);
+            ReleaseActor(animation_node);
+            ReleaseActor(actor);
         }
     }
     return;
 }
 
 orphan_01108(arg0, arg1) {
-    var local_2, local_3, local_4;
-    local_3 = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
-    if (local_3) {
-        local_4 = AllocAnimationNode(arg0, 9, 0);
-        if (!local_4) {
-            ReleaseActor(local_3);
-            local_3 = 0;
+    var local_2, animation_node;
+    var actor = AllocActor(ACTOR_TYPE_PARTICLE, arg0, -1);
+    if (actor) {
+        animation_node = AllocAnimationNode(arg0, 9, 0);
+        if (!animation_node) {
+            ReleaseActor(actor);
+            actor = 0;
         } else {
-            SetAnimationTarget(local_4, local_3);
-            SetAnimationPlacePoint(local_4, 0, 0, 0);
-            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
-            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            SpawnQuadParticleTask(local_3, 0, 8, QUAD_PARTICLES_48, GetActor(638));
-            SetTaskCone(0, local_3, 0, 1.2f);
-            SetTaskFlags(local_3, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
+            SetAnimationTarget(animation_node, actor);
+            SetAnimationPlacePoint(animation_node, 0, 0, 0);
+            SetActorFlags(actor, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(actor, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+            SpawnQuadParticleTask(actor, 0, 8, QUAD_PARTICLES_48, GetActor(638));
+            SetTaskCone(0, actor, 0, 1.2f);
+            SetTaskFlags(actor, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             Wait(10);
-            SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor, -1, PARTICLE_TASK_PAUSED);
             Wait(120);
-            ReleaseActor(local_4);
-            ReleaseActor(local_3);
+            ReleaseActor(animation_node);
+            ReleaseActor(actor);
         }
     }
     return local_2;
 }
 
 init_random_fly(arg0) {  // 011D4
-    var local_2, local_3;
-    local_2 = GetActor(arg0);
+    var actor = GetActor(arg0);
     InitFly(arg0, FLY_KIND_RANDOM, Random() % 1);
-    local_3 = GetFlyKind(local_2);
-    if (local_3 == FLY_KIND_GOLD) {
-        attach_gold_fly_effect(local_2);
-    } else if (local_3 == FLY_KIND_POISON) {
-        attach_poison_fly_effect(local_2);
+    var fly_kind = GetFlyKind(actor);
+    if (fly_kind == FLY_KIND_GOLD) {
+        attach_gold_fly_effect(actor);
+    } else if (fly_kind == FLY_KIND_POISON) {
+        attach_poison_fly_effect(actor);
     }
     return;
 }
 
 hide_child_effects(arg0) {  // 0121C
-    var local_2, local_3;
-    local_2 = 0;
-    local_3 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, local_2);
-    while (local_3) {
-        SetActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    var local_2 = 0;
+    var child = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, local_2);
+    while (child) {
+        SetActorFlags(child, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         local_2 = local_2 + 1;
-        local_3 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, local_2);
+        child = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, local_2);
     }
     return;
 }
@@ -707,13 +696,12 @@ init_spin_switch_config(arg0, arg1, arg2, arg3, arg4) {  // 0140F
 }
 
 set_chomp_timed_phases(arg0) {  // 01429
-    var local_2;
     ResetTimedEventPhaseLogs();
     AppendTimedEventPhase3(arg0 + 0, 30);
     AppendTimedEventPhase3(arg0 + 1, 30);
     AppendTimedEventPhase3(arg0 + 2, 30);
     AppendTimedEventPhase3(arg0 + 0, 1);
-    local_2 = arg0 + 3 - 1;
+    var local_2 = arg0 + 3 - 1;
     AppendTimedEventPhase0(arg0 + 0, 4);
     AppendTimedEventPhase0(local_2 + 4, 3);
     AppendTimedEventPhase0(local_2 + 2, 3);
@@ -735,13 +723,12 @@ set_chomp_timed_phases(arg0) {  // 01429
 }
 
 set_bubble_ghost_timed_logs(arg0) {  // 0154D
-    var local_2;
     ResetTimedEventLogSet();
     AppendTimedEventLog0(arg0 + 0, 12);
     AppendTimedEventLog0(arg0 + 1, 12);
     AppendTimedEventLog0(arg0 + 2, 12);
     AppendTimedEventLog0(arg0 + 3, 8);
-    local_2 = arg0 + 4 - 1;
+    var local_2 = arg0 + 4 - 1;
     AppendTimedEventLog1(arg0 + 0, 3);
     AppendTimedEventLog1(local_2 + 1, 7);
     AppendTimedEventLog1(local_2 + 1, 4);
@@ -777,12 +764,11 @@ bob_mystery_space(arg0) {  // 0168B
 }
 
 orphan_01699(arg0, arg1) {
-    var local_2;
-    local_2 = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
-    ClearTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+    var child = FindNthChildOfType(arg0, ACTOR_TYPE_PARTICLE, 0);
+    ClearTaskFlags(child, -1, PARTICLE_TASK_PAUSED);
     Wait(arg1);
     ClearActorFlags(GetActor(175), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-    SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+    SetTaskFlags(child, -1, PARTICLE_TASK_PAUSED);
     return;
 }
 
@@ -841,47 +827,43 @@ orphan_017EE() {
 }
 
 orphan_017F2(arg0, arg1, arg2, arg3, arg4) {
-    var local_2, local_3;
-    local_3 = AllocShapeFramesAnimation(arg0);
-    if (local_3) {
-        AppendAnimationFrame(local_3, arg1, 2.0f, 3);
-        AppendAnimationFrame(local_3, arg2, 0.7f, 2);
-        AppendAnimationFrame(local_3, arg3, 0.7f, 2);
-        AppendAnimationFrame(local_3, arg4, 1.2f, 2);
+    var shape_frames_animation = AllocShapeFramesAnimation(arg0);
+    if (shape_frames_animation) {
+        AppendAnimationFrame(shape_frames_animation, arg1, 2.0f, 3);
+        AppendAnimationFrame(shape_frames_animation, arg2, 0.7f, 2);
+        AppendAnimationFrame(shape_frames_animation, arg3, 0.7f, 2);
+        AppendAnimationFrame(shape_frames_animation, arg4, 1.2f, 2);
     }
-    local_2 = local_3;
+    var local_2 = shape_frames_animation;
     return local_2;
 }
 
 orphan_0184C(arg0, arg1, arg2, arg3) {
-    var local_2, local_3;
-    local_3 = AllocShapeFramesAnimation(arg0);
-    if (local_3) {
-        AppendAnimationFrame(local_3, arg1, 1.3f, 3);
-        AppendAnimationFrame(local_3, arg2, 1.3f, 2);
-        AppendAnimationFrame(local_3, arg3, 1.3f, 3);
-        AppendAnimationFrame(local_3, arg2, 1.3f, 2);
+    var shape_frames_animation = AllocShapeFramesAnimation(arg0);
+    if (shape_frames_animation) {
+        AppendAnimationFrame(shape_frames_animation, arg1, 1.3f, 3);
+        AppendAnimationFrame(shape_frames_animation, arg2, 1.3f, 2);
+        AppendAnimationFrame(shape_frames_animation, arg3, 1.3f, 3);
+        AppendAnimationFrame(shape_frames_animation, arg2, 1.3f, 2);
     }
-    local_2 = local_3;
+    var local_2 = shape_frames_animation;
     return local_2;
 }
 
 orphan_018A6(arg0, arg1, arg2, arg3) {
-    var local_2, local_3;
-    local_3 = AllocShapeFramesAnimation(arg0);
-    if (local_3) {
-        AppendAnimationFrame(local_3, arg1, 1.0f, 1);
-        AppendAnimationFrame(local_3, arg2, 1.0f, 1);
-        AppendAnimationFrame(local_3, arg3, 1.0f, 1);
+    var shape_frames_animation = AllocShapeFramesAnimation(arg0);
+    if (shape_frames_animation) {
+        AppendAnimationFrame(shape_frames_animation, arg1, 1.0f, 1);
+        AppendAnimationFrame(shape_frames_animation, arg2, 1.0f, 1);
+        AppendAnimationFrame(shape_frames_animation, arg3, 1.0f, 1);
     }
-    local_2 = local_3;
+    var local_2 = shape_frames_animation;
     return local_2;
 }
 
 mark_slimy_seen(arg0) {  // 018F1
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(0, 1 << arg0);
         if (GetGimmickSeenBits(0) & 1 << 0 && GetGimmickSeenBits(0) & 1 << 1) {
             UnlockBottleCap(29);
@@ -891,9 +873,8 @@ mark_slimy_seen(arg0) {  // 018F1
 }
 
 mark_tiny_tee_seen(arg0) {  // 01943
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(1, 1 << arg0);
         if (GetGimmickSeenBits(1) & 1 << 0 && GetGimmickSeenBits(1) & 1 << 1 && GetGimmickSeenBits(1) & 1 << 2) {
             UnlockBottleCap(25);
@@ -903,9 +884,8 @@ mark_tiny_tee_seen(arg0) {  // 01943
 }
 
 mark_salamander_seen(arg0) {  // 019A4
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(2, 1 << arg0);
         if (GetGimmickSeenBits(2) & 1 << 0 && GetGimmickSeenBits(2) & 1 << 1 && GetGimmickSeenBits(2) & 1 << 2 && GetGimmickSeenBits(2) & 1 << 3) {
             UnlockBottleCap(23);
@@ -915,9 +895,8 @@ mark_salamander_seen(arg0) {  // 019A4
 }
 
 mark_black_hole_seen(arg0) {  // 01A14
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(3, 1 << arg0);
         if (GetGimmickSeenBits(3) == 15) {
             UnlockBottleCap(27);
@@ -927,9 +906,8 @@ mark_black_hole_seen(arg0) {  // 01A14
 }
 
 mark_frog_launcher_seen(arg0) {  // 01A54
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(4, 1 << arg0);
         if (GetGimmickSeenBits(4) == 511) {
             UnlockBottleCap(22);
@@ -939,9 +917,8 @@ mark_frog_launcher_seen(arg0) {  // 01A54
 }
 
 mark_blizzard_monster_seen(arg0) {  // 01A94
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(5, 1 << arg0);
         if (GetGimmickSeenBits(5) == 7) {
             UnlockBottleCap(24);
@@ -951,9 +928,8 @@ mark_blizzard_monster_seen(arg0) {  // 01A94
 }
 
 mark_chomp_seen(arg0) {  // 01AD4
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(6, 1 << arg0);
         if (GetGimmickSeenBits(6) == 255) {
             UnlockBottleCap(26);
@@ -963,9 +939,8 @@ mark_chomp_seen(arg0) {  // 01AD4
 }
 
 mark_woolly_seen(arg0) {  // 01B14
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(7, 1 << arg0);
         if (GetGimmickSeenBits(7) == 15) {
             UnlockBottleCap(28);
@@ -975,9 +950,8 @@ mark_woolly_seen(arg0) {  // 01B14
 }
 
 mark_frozo_seen(arg0) {  // 01B54
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(8, 1 << arg0);
         if (GetGimmickSeenBits(8) == 3) {
             UnlockBottleCap(36);
@@ -987,9 +961,8 @@ mark_frozo_seen(arg0) {  // 01B54
 }
 
 mark_bomb_seen(arg0) {  // 01B94
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         if (arg0 < 15) {
             SetGimmickSeenBits(9, 1 << arg0);
         } else if (arg0 >= 15) {
@@ -1004,9 +977,8 @@ mark_bomb_seen(arg0) {  // 01B94
 }
 
 mark_dino_bird_seen(arg0) {  // 01C53
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(10, 1 << arg0);
         if (GetGimmickSeenBits(10) == 3) {
             UnlockBottleCap(21);
@@ -1016,9 +988,8 @@ mark_dino_bird_seen(arg0) {  // 01C53
 }
 
 mark_flying_whale_seen(arg0) {  // 01C93
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(11, 1 << arg0);
         if (GetGimmickSeenBits(11) == 15) {
             UnlockBottleCap(37);
@@ -1028,9 +999,8 @@ mark_flying_whale_seen(arg0) {  // 01C93
 }
 
 mark_smushy_seen(arg0) {  // 01CD3
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         if (arg0 < 15) {
             SetGimmickSeenBits(12, 1 << arg0);
         } else if (arg0 == 15) {
@@ -1044,9 +1014,8 @@ mark_smushy_seen(arg0) {  // 01CD3
 }
 
 mark_clod_seen(arg0) {  // 01D3F
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(13, 1 << arg0);
         if (GetGimmickSeenBits(13) == 3) {
             UnlockBottleCap(39);
@@ -1056,9 +1025,8 @@ mark_clod_seen(arg0) {  // 01D3F
 }
 
 mark_bubble_ghost_seen(arg0) {  // 01D7F
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(14, 1 << arg0);
         if (GetGimmickSeenBits(14) == 127) {
             UnlockBottleCap(31);
@@ -1068,9 +1036,8 @@ mark_bubble_ghost_seen(arg0) {  // 01D7F
 }
 
 mark_bubble_tower_seen(arg0) {  // 01DBF
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         SetGimmickSeenBits(15, 1 << arg0);
         if (GetGimmickSeenBits(15) == 15) {
             UnlockBottleCap(34);
@@ -1080,9 +1047,8 @@ mark_bubble_tower_seen(arg0) {  // 01DBF
 }
 
 mark_cloud_seen(arg0) {  // 01DFF
-    var local_2;
-    local_2 = LevelMode();
-    if (local_2 == 0 || local_2 == 1) {
+    var level_mode = LevelMode();
+    if (level_mode == LEVEL_MODE_SOLO || level_mode == LEVEL_MODE_CHAMPION) {
         if (arg0 < 15) {
             SetGimmickSeenBits(16, 1 << arg0);
         } else if (arg0 >= 15) {
@@ -1097,49 +1063,49 @@ mark_cloud_seen(arg0) {  // 01DFF
 }
 
 sub_01ECD(arg0) {
-    var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12;
+    var local_2, phase_step, actor_2, animation_node, actor_3, animation_node_2, actor_4, animation_node_3;
     SetActorFlags(arg0, ACTOR_FLAG_DISABLED);
-    local_4 = GetActor(7);
-    local_11 = FindNthChildOfType(local_4, ACTOR_TYPE_PARTICLE, 1);
-    if (local_11) {
-        SetActorFlags(local_11, ACTOR_FLAG_HIDDEN);
+    var actor = GetActor(7);
+    var child = FindNthChildOfType(actor, ACTOR_TYPE_PARTICLE, 1);
+    if (child) {
+        SetActorFlags(child, ACTOR_FLAG_HIDDEN);
     }
     EnterLevelCameraPhase();
     SetMusicStreamVolumeRamp(62, 500);
     PlayUISound(336);
     Wait(10);
-    local_12 = GetActivePlayer();
+    var active_player = GetActivePlayer();
     while (SubState() == 6) {
         Wait(1);
-        local_3 = PhaseStep();
-        switch (local_3) {
+        phase_step = PhaseStep();
+        switch (phase_step) {
         case 2:
             ActivateView(1);
             SetCameraMode(0);
-            SetCameraFollowTarget(local_4, 0);
+            SetCameraFollowTarget(actor, 0);
             PlaceFollowViewEye(0, 5.0f, 4.0f);
             RefreshCameraLookAt();
             StartSceneLightFade(0, 1.0f, 0.2f, 0.01f);
             StartSceneLightFade(1, 1.0f, 0.2f, 0.01f);
             StartSceneLightFade(2, 1.0f, 0.2f, 0.01f);
-            local_5 = AllocActor(ACTOR_TYPE_PARTICLE, local_4, -1);
-            local_6 = AllocAnimationNode(local_4, 11, 0);
-            ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
-            SetAnimationTarget(local_6, local_5);
-            SetAnimationPlacePoint(local_6, 0, 1.0f, 0);
-            SetAnimationPlaceRotation(local_6, 1, 0);
-            BuildParticlePool(local_5, 1, POOL_BUILD_TRAIL, TRAIL_POOL_49);
-            SetTaskFlags(local_5, 1, PARTICLE_TASK_LOCAL_SPACE);
+            actor_2 = AllocActor(ACTOR_TYPE_PARTICLE, actor, -1);
+            animation_node = AllocAnimationNode(actor, 11, 0);
+            ClearActorFlags(actor_2, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(animation_node, actor_2);
+            SetAnimationPlacePoint(animation_node, 0, 1.0f, 0);
+            SetAnimationPlaceRotation(animation_node, 1, 0);
+            BuildParticlePool(actor_2, 1, POOL_BUILD_TRAIL, TRAIL_POOL_49);
+            SetTaskFlags(actor_2, 1, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
-            local_7 = AllocActor(ACTOR_TYPE_PARTICLE, local_4, -1);
-            local_8 = AllocAnimationNode(local_4, 11, 0);
-            ClearActorFlags(local_7, ACTOR_FLAG_HIDDEN);
-            SetAnimationTarget(local_8, local_7);
-            SetAnimationPlacePoint(local_8, 0, -1.3f, 0);
-            SetAnimationPlaceRotation(local_8, 1, 0);
-            BuildParticlePool(local_7, 0, POOL_BUILD_WAVE, WAVE_POOL_51);
-            BuildParticlePool(local_7, 1, POOL_BUILD_WAVE, WAVE_POOL_52);
-            BuildParticlePool(local_7, 2, POOL_BUILD_WAVE, WAVE_POOL_53);
+            actor_3 = AllocActor(ACTOR_TYPE_PARTICLE, actor, -1);
+            animation_node_2 = AllocAnimationNode(actor, 11, 0);
+            ClearActorFlags(actor_3, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(animation_node_2, actor_3);
+            SetAnimationPlacePoint(animation_node_2, 0, -1.3f, 0);
+            SetAnimationPlaceRotation(animation_node_2, 1, 0);
+            BuildParticlePool(actor_3, 0, POOL_BUILD_WAVE, WAVE_POOL_51);
+            BuildParticlePool(actor_3, 1, POOL_BUILD_WAVE, WAVE_POOL_52);
+            BuildParticlePool(actor_3, 2, POOL_BUILD_WAVE, WAVE_POOL_53);
             Wait(5);
             if (ActivePlayerStrokeIndex() == 0) {
                 PlayUISound(371);
@@ -1147,27 +1113,27 @@ sub_01ECD(arg0) {
                 PlayUISound(370);
             }
             Wait(15);
-            SetTaskFlags(local_5, 1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor_2, 1, PARTICLE_TASK_PAUSED);
             Wait(40);
-            local_9 = AllocActor(ACTOR_TYPE_PARTICLE, local_4, -1);
-            local_10 = AllocAnimationNode(local_4, 11, 0);
-            ClearActorFlags(local_9, ACTOR_FLAG_HIDDEN);
-            SetAnimationTarget(local_10, local_9);
-            SetAnimationPlacePoint(local_10, 0, 1.0f, 0);
-            SetAnimationPlaceRotation(local_10, 1, 0);
-            AllocTaskAndApplySpawnTemplateInlineQuantized1(local_9, 1, 150, PACKED_PARTICLES_56, 19);
+            actor_4 = AllocActor(ACTOR_TYPE_PARTICLE, actor, -1);
+            animation_node_3 = AllocAnimationNode(actor, 11, 0);
+            ClearActorFlags(actor_4, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(animation_node_3, actor_4);
+            SetAnimationPlacePoint(animation_node_3, 0, 1.0f, 0);
+            SetAnimationPlaceRotation(animation_node_3, 1, 0);
+            AllocTaskAndApplySpawnTemplateInlineQuantized1(actor_4, 1, 150, PACKED_PARTICLES_56, 19);
             Wait(5);
-            BuildParticlePool(local_9, 0, POOL_BUILD_RIBBON, RIBBON_POOL_54);
-            BuildParticlePool(local_5, 2, POOL_BUILD_RIBBON, RIBBON_POOL_50);
-            SetTaskFlags(local_5, 2, PARTICLE_TASK_LOCAL_SPACE);
+            BuildParticlePool(actor_4, 0, POOL_BUILD_RIBBON, RIBBON_POOL_54);
+            BuildParticlePool(actor_2, 2, POOL_BUILD_RIBBON, RIBBON_POOL_50);
+            SetTaskFlags(actor_2, 2, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
-            AllocTaskAndApplySpawnTemplateInline1(local_5, 3, 2, PARTICLES_55);
+            AllocTaskAndApplySpawnTemplateInline1(actor_2, 3, 2, PARTICLES_55);
             Wait(5);
-            SetTaskFlags(local_5, 3, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor_2, 3, PARTICLE_TASK_PAUSED);
             Wait(15);
-            SetTaskFlags(local_9, 1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor_4, 1, PARTICLE_TASK_PAUSED);
             Wait(10);
-            SetTaskFlags(local_9, -1, PARTICLE_TASK_PAUSED);
+            SetTaskFlags(actor_4, -1, PARTICLE_TASK_PAUSED);
             RestoreSceneLightColor(0);
             RestoreSceneLightColor(1);
             RestoreSceneLightColor(2);
@@ -1188,21 +1154,21 @@ sub_01ECD(arg0) {
             break;
         }
     }
-    ReleaseActor(local_5);
-    ReleaseActor(local_6);
-    ReleaseActor(local_7);
-    ReleaseActor(local_8);
-    ReleaseActor(local_9);
-    ReleaseActor(local_10);
-    ClearActorFlags(local_11, ACTOR_FLAG_HIDDEN);
+    ReleaseActor(actor_2);
+    ReleaseActor(animation_node);
+    ReleaseActor(actor_3);
+    ReleaseActor(animation_node_2);
+    ReleaseActor(actor_4);
+    ReleaseActor(animation_node_3);
+    ClearActorFlags(child, ACTOR_FLAG_HIDDEN);
     ClearActorFlags(arg0, ACTOR_FLAG_DISABLED);
     return;
 }
 
 sub_02284() {
-    var local_2, local_4, local_5, local_6;
-    local_2 = AimZone();
-    if (local_2 > 0) {
+    var local_4, local_5, animation_node;
+    var aim_zone = AimZone();
+    if (aim_zone > 0) {
         local_4 = GetActor(7);
         RelinkActorPoolNode(local_4, 0);
         PlaceActorAtAimTarget(local_4, 0, 1.0f, 0);
@@ -1212,10 +1178,10 @@ sub_02284() {
             SetTaskFlags(local_5, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
             FillBurstPoolFromShape(local_5, 0, GetActor(9));
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
-            local_6 = AllocAnimationNode(local_4, 11, 0);
-            SetAnimationTarget(local_6, local_5);
-            SetAnimationPlacePoint(local_6, 0, 1.0f, 0);
-            SetAnimationPlaceRotation(local_6, 1, 0);
+            animation_node = AllocAnimationNode(local_4, 11, 0);
+            SetAnimationTarget(animation_node, local_5);
+            SetAnimationPlacePoint(animation_node, 0, 1.0f, 0);
+            SetAnimationPlaceRotation(animation_node, 1, 0);
         }
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         local_5 = AllocAnimationNode(local_4, 20, 0);
@@ -1234,444 +1200,403 @@ sub_02284() {
 }
 
 score_fly_eaten(arg0, arg1) {  // 023E0
-    var local_2, local_3;
-    local_2 = ScoreComboEvent(COMBO_SCORE_FLY_EATEN, arg1);
-    local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
-    SetNumberPopupMode(local_3, 1, 3.0f, 0);
-    AddToScore(local_2);
+    var points = ScoreComboEvent(COMBO_SCORE_FLY_EATEN, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, arg0);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_3(arg0, arg1) {  // 0241C
-    var local_2, local_3, local_4;
-    local_4 = ActiveFrog();
-    local_2 = ScoreComboEvent(3, arg1);
-    local_3 = SpawnNumberPopup(0, 2, 0, local_2, local_4);
-    SetNumberPopupMode(local_3, 1, 3.0f, 0);
-    SetActorPos(local_3, 0, 0.5f, 0);
-    AddToScore(local_2);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(3, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 0.5f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_5(arg0) {  // 02475
-    var local_2, local_3, local_4;
-    local_4 = ActiveFrog();
-    local_2 = ScoreComboEvent(5, arg0);
-    local_3 = SpawnNumberPopup(0, 2, 0, local_2, local_4);
-    SetNumberPopupMode(local_3, 1, 3.0f, 0);
-    SetActorPos(local_3, 0, 0.5f, 0);
-    AddToScore(local_2);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(5, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 0.5f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_21(arg0, arg1) {  // 024CE
-    var local_2, local_3;
-    local_2 = ScoreComboEvent(21, arg1);
-    local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
-    SetNumberPopupMode(local_3, 1, 3.0f, 0);
-    SetActorPos(local_3, 0, 1.5f, 0);
-    AddToScore(local_2);
+    var points = ScoreComboEvent(21, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, arg0);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.5f, 0);
+    AddToScore(points);
     return;
 }
 
 score_frog_teleporter(arg0, arg1) {  // 02519
-    var local_2, local_3;
-    local_2 = ScoreComboEvent(COMBO_SCORE_FROG_TELEPORTER, arg1);
-    local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
-    SetNumberPopupMode(local_3, 1, 3.0f, 0);
-    SetActorPos(local_3, 0, 0.5f, 0);
-    AddToScore(local_2);
+    var points = ScoreComboEvent(COMBO_SCORE_FROG_TELEPORTER, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, arg0);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 0.5f, 0);
+    AddToScore(points);
     return;
 }
 
 score_wiggle_escape_1(arg0, arg1) {  // 02564
-    var local_2, local_3;
-    local_2 = ScoreComboEvent(COMBO_SCORE_WIGGLE_ESCAPE, arg1);
-    local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
-    SetNumberPopupMode(local_3, 1, 3.0f, 0);
-    SetActorPos(local_3, 0, 1.0f, 0);
-    AddToScore(local_2);
+    var points = ScoreComboEvent(COMBO_SCORE_WIGGLE_ESCAPE, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, arg0);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_19_1(arg0) {  // 025AF
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(19, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(19, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_18(arg0) {  // 02608
-    var local_2, local_3, local_4;
-    local_4 = ActiveFrog();
-    local_2 = ScoreComboEvent(18, arg0);
-    local_3 = SpawnNumberPopup(0, 2, 0, local_2, local_4);
-    SetNumberPopupMode(local_3, 1, 3.0f, 0);
-    SetActorPos(local_3, 0, 1.0f, 0);
-    AddToScore(local_2);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(18, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_39(arg0) {  // 02661
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(39, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(39, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_wiggle_escape_2(arg0) {  // 026BA
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(COMBO_SCORE_WIGGLE_ESCAPE, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(COMBO_SCORE_WIGGLE_ESCAPE, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_27(arg0) {  // 02713
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(27, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 2.5f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(27, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 2.5f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_6(arg0) {  // 0276C
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(6, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(6, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_19_2(arg0) {  // 027C5
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(19, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(19, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_20(arg0) {  // 0281E
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(20, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(20, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_26(arg0) {  // 02877
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(26, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(26, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_29(arg0) {  // 028D0
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(29, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(29, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_wall_splat(arg0, arg1) {  // 02929
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(COMBO_SCORE_WALL_SPLAT, arg1);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(COMBO_SCORE_WALL_SPLAT, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_44(arg0) {  // 02982
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(44, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(44, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_swim_second(arg0, arg1) {  // 029DB
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(COMBO_SCORE_SWIM_SECOND, arg1);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 2.0f, 0);
-    SetActorPos(local_4, 0, 0.5f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(COMBO_SCORE_SWIM_SECOND, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 2.0f, 0);
+    SetActorPos(number_popup, 0, 0.5f, 0);
+    AddToScore(points);
     return;
 }
 
 score_dino_bird_ride(arg0) {  // 02A34
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(COMBO_SCORE_DINO_BIRD_RIDE, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 1.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(COMBO_SCORE_DINO_BIRD_RIDE, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 1.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_flying_whale_second(arg0) {  // 02A8D
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(COMBO_SCORE_FLYING_WHALE_SECOND, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 1.0f, 0);
-    SetActorPos(local_4, 0, 2.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(COMBO_SCORE_FLYING_WHALE_SECOND, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 1.0f, 0);
+    SetActorPos(number_popup, 0, 2.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_salamander_second(arg0) {  // 02AE6
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(COMBO_SCORE_SALAMANDER_SECOND, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 1.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(COMBO_SCORE_SALAMANDER_SECOND, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 1.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_conveyor_second(arg0) {  // 02B3F
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(COMBO_SCORE_CONVEYOR_SECOND, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 1.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(COMBO_SCORE_CONVEYOR_SECOND, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 1.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_tube_ride_second(arg0) {  // 02B98
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(COMBO_SCORE_TUBE_RIDE_SECOND, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 1.0f, 0);
-    SetActorPos(local_4, 0, 2.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(COMBO_SCORE_TUBE_RIDE_SECOND, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 1.0f, 0);
+    SetActorPos(number_popup, 0, 2.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_ice_conveyor_second(arg0) {  // 02BF1
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(COMBO_SCORE_ICE_CONVEYOR_SECOND, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 1.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(COMBO_SCORE_ICE_CONVEYOR_SECOND, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 1.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_38(arg0) {  // 02C4A
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(38, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(38, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_22(arg0) {  // 02CA3
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(22, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(22, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_45(arg0) {  // 02CFC
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(45, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(45, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_8(arg0) {  // 02D55
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(8, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 1.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(8, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 1.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_30(arg0) {  // 02DAE
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(30, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 1.5f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(30, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 1.5f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_14(arg0) {  // 02E07
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(14, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 2.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(14, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 2.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_34(arg0, arg1) {  // 02E60
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(34, arg1);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, arg0);
-    SetNumberPopupMode(local_4, 1, 2.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, -1.0f);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(34, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, arg0);
+    SetNumberPopupMode(number_popup, 1, 2.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, -1.0f);
+    AddToScore(points);
     return;
 }
 
 score_combo_35(arg0, arg1) {  // 02EBB
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(35, arg1);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, arg0);
-    SetNumberPopupMode(local_4, 1, 2.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, -1.0f);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(35, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, arg0);
+    SetNumberPopupMode(number_popup, 1, 2.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, -1.0f);
+    AddToScore(points);
     return;
 }
 
 score_combo_36_1(arg0, arg1) {  // 02F16
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(36, arg1);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, arg0);
-    SetNumberPopupMode(local_4, 1, 2.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, -1.0f);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(36, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, arg0);
+    SetNumberPopupMode(number_popup, 1, 2.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, -1.0f);
+    AddToScore(points);
     return;
 }
 
 score_combo_36_2(arg0) {  // 02F71
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(36, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 2.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(36, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 2.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_mystery_space(arg0, arg1) {  // 02FCA
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(COMBO_SCORE_MYSTERY_SPACE, arg1);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, arg0);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 0.8f, -0.5f);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(COMBO_SCORE_MYSTERY_SPACE, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, arg0);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 0.8f, -0.5f);
+    AddToScore(points);
     return;
 }
 
 score_shot_lost(arg0, arg1) {  // 03025
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(COMBO_SCORE_SHOT_LOST, arg1);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 1.0f, 0);
-    SetActorPos(local_4, 0, 0.5f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(COMBO_SCORE_SHOT_LOST, arg1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 1.0f, 0);
+    SetActorPos(number_popup, 0, 0.5f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_25_without_popup(arg0) {  // 0307E
-    var local_2;
-    local_2 = ScoreComboEvent(25, arg0);
-    AddToScore(local_2);
+    var points = ScoreComboEvent(25, arg0);
+    AddToScore(points);
     return;
 }
 
 score_combo_23(arg0) {  // 03097
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(23, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(23, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_24_1(arg0) {  // 030F0
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(24, arg0);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(24, arg0);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
 score_combo_24_2() {  // 03149
-    var local_2, local_3, local_4;
-    local_2 = ActiveFrog();
-    local_3 = ScoreComboEvent(24, 1);
-    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
-    SetNumberPopupMode(local_4, 1, 3.0f, 0);
-    SetActorPos(local_4, 0, 1.0f, 0);
-    AddToScore(local_3);
+    var active_frog = ActiveFrog();
+    var points = ScoreComboEvent(24, 1);
+    var number_popup = SpawnNumberPopup(0, 2, 0, points, active_frog);
+    SetNumberPopupMode(number_popup, 1, 3.0f, 0);
+    SetActorPos(number_popup, 0, 1.0f, 0);
+    AddToScore(points);
     return;
 }
 
@@ -1698,9 +1623,8 @@ sub_031A2() {
 }
 
 sub_0326E(arg0) {
-    var local_2;
-    local_2 = RollWeightedTable(arg0);
-    return local_2;
+    var roll_weighted_table = RollWeightedTable(arg0);
+    return roll_weighted_table;
 }
 
 goal_scooter_very_happy_reaction(arg0, arg1) {  // 03283
@@ -2865,73 +2789,69 @@ results_pappy_bad_reaction(arg0, arg1) {  // 04E1D
 }
 
 results_pepe_pappy_papoo_very_happy_reaction(arg0, arg1) {  // 04E52
-    var local_2, local_3, local_4;
-    local_2 = GetResultsCharacterPart(arg0, 0);
-    local_3 = GetResultsCharacterPart(arg0, 1);
-    local_4 = GetResultsCharacterPart(arg0, 2);
+    var results_character_part = GetResultsCharacterPart(arg0, 0);
+    var results_character_part_2 = GetResultsCharacterPart(arg0, 1);
+    var results_character_part_3 = GetResultsCharacterPart(arg0, 2);
     PlayUISound(arg1 + 145);
     Wait(1);
-    SetShapePrimitiveTexture(local_2, 3, 0, 8);
-    SetShapePrimitiveTexture(local_3, 3, 0, 8);
-    SetShapePrimitiveTexture(local_4, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 8);
     Wait(50);
-    SetShapePrimitiveTexture(local_2, 3, 0, 7);
-    SetShapePrimitiveTexture(local_3, 3, 0, 7);
-    SetShapePrimitiveTexture(local_4, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 7);
     end_event();
     return;
 }
 
 results_pepe_pappy_papoo_happy_reaction(arg0, arg1) {  // 04EED
-    var local_2, local_3, local_4;
-    local_2 = GetResultsCharacterPart(arg0, 0);
-    local_3 = GetResultsCharacterPart(arg0, 1);
-    local_4 = GetResultsCharacterPart(arg0, 2);
+    var results_character_part = GetResultsCharacterPart(arg0, 0);
+    var results_character_part_2 = GetResultsCharacterPart(arg0, 1);
+    var results_character_part_3 = GetResultsCharacterPart(arg0, 2);
     PlayUISound(arg1 + 146);
     Wait(6);
-    SetShapePrimitiveTexture(local_2, 3, 0, 8);
-    SetShapePrimitiveTexture(local_3, 3, 0, 8);
-    SetShapePrimitiveTexture(local_4, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 8);
     Wait(40);
-    SetShapePrimitiveTexture(local_2, 3, 0, 7);
-    SetShapePrimitiveTexture(local_3, 3, 0, 7);
-    SetShapePrimitiveTexture(local_4, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 7);
     end_event();
     return;
 }
 
 results_pepe_pappy_papoo_good_reaction(arg0, arg1) {  // 04F88
-    var local_2, local_3, local_4;
-    local_2 = GetResultsCharacterPart(arg0, 0);
-    local_3 = GetResultsCharacterPart(arg0, 1);
-    local_4 = GetResultsCharacterPart(arg0, 2);
+    var results_character_part = GetResultsCharacterPart(arg0, 0);
+    var results_character_part_2 = GetResultsCharacterPart(arg0, 1);
+    var results_character_part_3 = GetResultsCharacterPart(arg0, 2);
     PlayUISound(arg1 + 147);
     Wait(5);
-    SetShapePrimitiveTexture(local_2, 3, 0, 8);
-    SetShapePrimitiveTexture(local_3, 3, 0, 8);
-    SetShapePrimitiveTexture(local_4, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 8);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 8);
     Wait(30);
-    SetShapePrimitiveTexture(local_2, 3, 0, 7);
-    SetShapePrimitiveTexture(local_3, 3, 0, 7);
-    SetShapePrimitiveTexture(local_4, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_2, 3, 0, 7);
+    SetShapePrimitiveTexture(results_character_part_3, 3, 0, 7);
     end_event();
     return;
 }
 
 results_pepe_pappy_papoo_bad_reaction(arg0, arg1) {  // 05023
-    var local_2, local_3, local_4;
-    local_2 = GetResultsCharacterPart(arg0, 0);
-    local_3 = GetResultsCharacterPart(arg0, 1);
-    local_4 = GetResultsCharacterPart(arg0, 2);
+    var results_character_part = GetResultsCharacterPart(arg0, 0);
+    var results_character_part_2 = GetResultsCharacterPart(arg0, 1);
+    var results_character_part_3 = GetResultsCharacterPart(arg0, 2);
     PlayUISound(arg1 + 148);
     Wait(25);
-    SetActorShapeHidden(local_2, 6, 1);
-    SetActorShapeHidden(local_3, 6, 1);
-    SetActorShapeHidden(local_4, 6, 1);
+    SetActorShapeHidden(results_character_part, 6, 1);
+    SetActorShapeHidden(results_character_part_2, 6, 1);
+    SetActorShapeHidden(results_character_part_3, 6, 1);
     Wait(45);
-    SetActorShapeHidden(local_2, 6, 0);
-    SetActorShapeHidden(local_3, 6, 0);
-    SetActorShapeHidden(local_4, 6, 0);
+    SetActorShapeHidden(results_character_part, 6, 0);
+    SetActorShapeHidden(results_character_part_2, 6, 0);
+    SetActorShapeHidden(results_character_part_3, 6, 0);
     end_event();
     return;
 }
@@ -3071,58 +2991,57 @@ results_captain_oinka_bad_reaction(arg0, arg1) {  // 053A3
 }
 
 sub_053F1() {
-    var local_2, local_3, local_4, local_5;
-    local_2 = AimZone();
-    local_3 = ActivePlayerModel();
-    local_4 = ActivePlayerModel2();
-    local_5 = ActivePlayerModel3();
-    switch (local_2) {
+    var aim_zone = AimZone();
+    var active_player_model = ActivePlayerModel();
+    var active_player_model2 = ActivePlayerModel2();
+    var active_player_model3 = ActivePlayerModel3();
+    switch (aim_zone) {
     case 1:
-        SetActorPos(local_3, 11.12f, 2.5f, 5.485f);
-        if (local_4) {
-            SetActorPos(local_4, 11.12f, 2.5f, 5.485f);
+        SetActorPos(active_player_model, 11.12f, 2.5f, 5.485f);
+        if (active_player_model2) {
+            SetActorPos(active_player_model2, 11.12f, 2.5f, 5.485f);
         }
-        if (local_5) {
-            SetActorPos(local_5, 11.12f, 2.5f, 5.485f);
+        if (active_player_model3) {
+            SetActorPos(active_player_model3, 11.12f, 2.5f, 5.485f);
         }
-        SettleYOnGround(local_3);
-        if (local_4) {
-            SettleYOnGround(local_4);
+        SettleYOnGround(active_player_model);
+        if (active_player_model2) {
+            SettleYOnGround(active_player_model2);
         }
-        if (local_5) {
-            SettleYOnGround(local_5);
+        if (active_player_model3) {
+            SettleYOnGround(active_player_model3);
         }
         break;
     case 2:
-        SetActorPos(local_3, 59.42f, 1.0f, 12.21f);
-        if (local_4) {
-            SetActorPos(local_4, 59.42f, 1.0f, 12.21f);
+        SetActorPos(active_player_model, 59.42f, 1.0f, 12.21f);
+        if (active_player_model2) {
+            SetActorPos(active_player_model2, 59.42f, 1.0f, 12.21f);
         }
-        if (local_5) {
-            SetActorPos(local_5, 59.42f, 1.0f, 12.21f);
+        if (active_player_model3) {
+            SetActorPos(active_player_model3, 59.42f, 1.0f, 12.21f);
         }
-        SettleYOnGround(local_3);
-        if (local_4) {
-            SettleYOnGround(local_4);
+        SettleYOnGround(active_player_model);
+        if (active_player_model2) {
+            SettleYOnGround(active_player_model2);
         }
-        if (local_5) {
-            SettleYOnGround(local_5);
+        if (active_player_model3) {
+            SettleYOnGround(active_player_model3);
         }
         break;
     case 3:
-        SetActorPos(local_3, 6.7f, 3.0f, 43.23f);
-        if (local_4) {
-            SetActorPos(local_4, 6.7f, 3.0f, 43.23f);
+        SetActorPos(active_player_model, 6.7f, 3.0f, 43.23f);
+        if (active_player_model2) {
+            SetActorPos(active_player_model2, 6.7f, 3.0f, 43.23f);
         }
-        if (local_5) {
-            SetActorPos(local_5, 6.7f, 3.0f, 43.23f);
+        if (active_player_model3) {
+            SetActorPos(active_player_model3, 6.7f, 3.0f, 43.23f);
         }
-        SettleYOnGround(local_3);
-        if (local_4) {
-            SettleYOnGround(local_4);
+        SettleYOnGround(active_player_model);
+        if (active_player_model2) {
+            SettleYOnGround(active_player_model2);
         }
-        if (local_5) {
-            SettleYOnGround(local_5);
+        if (active_player_model3) {
+            SettleYOnGround(active_player_model3);
         }
         break;
     }
@@ -3130,32 +3049,32 @@ sub_053F1() {
 }
 
 sub_05557() {
-    var local_2, local_3, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12, local_13, local_14, local_15, local_16, local_17, local_18;
+    var player_count, player_score_2, local_17;
     sub_053F1();
-    local_10 = ActivePlayerModel();
-    local_2 = ActivePlayerStrokeIndex();
-    local_3 = AimZone();
-    local_5 = 0;
-    local_6 = 0;
-    local_7 = 0;
-    local_12 = GetActivePlayer();
-    local_10 = ActivePlayerModel();
-    local_14 = ActivePlayerModel2();
-    local_15 = ActivePlayerModel3();
-    local_18 = PlayerCharacterKind(local_12);
-    local_11 = PlayerScore(local_12);
-    local_8 = ActivePlayerStrokeIndex();
-    if (local_8 == 0) {
+    var active_player_model = ActivePlayerModel();
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var aim_zone = AimZone();
+    var local_5 = 0;
+    var local_6 = 0;
+    var local_7 = 0;
+    var active_player = GetActivePlayer();
+    active_player_model = ActivePlayerModel();
+    var active_player_model2 = ActivePlayerModel2();
+    var active_player_model3 = ActivePlayerModel3();
+    var player_character_kind = PlayerCharacterKind(active_player);
+    var player_score = PlayerScore(active_player);
+    var active_player_stroke_index_2 = ActivePlayerStrokeIndex();
+    if (active_player_stroke_index_2 == 0) {
         local_17 = CHARACTER_ANIM_VERY_HAPPY;
     } else {
-        local_13 = PlayerCount();
-        while (local_5 < local_13) {
-            if (local_5 != local_12) {
+        player_count = PlayerCount();
+        while (local_5 < player_count) {
+            if (local_5 != active_player) {
                 if (PlayerFinished(local_5)) {
-                    local_16 = PlayerScore(local_5);
-                    if (local_11 < local_16) {
+                    player_score_2 = PlayerScore(local_5);
+                    if (player_score < player_score_2) {
                         local_6 = 1;
-                    } else if (local_11 == local_16 && local_6 != 1) {
+                    } else if (player_score == player_score_2 && local_6 != 1) {
                         local_6 = 2;
                     }
                 } else {
@@ -3164,12 +3083,12 @@ sub_05557() {
             }
             local_5 += 1;
         }
-        if (local_13 - 1 == local_7) {
+        if (player_count - 1 == local_7) {
             local_17 = CHARACTER_ANIM_GOOD;
         } else if (local_6 == 2) {
             local_17 = CHARACTER_ANIM_GOOD;
         } else if (local_6 == 1) {
-            if (local_18 == CHARACTER_SCOOTER || local_18 == CHARACTER_SPARKY_WHOOSH_1 || local_18 == CHARACTER_SPARKY_WHOOSH_2) {
+            if (player_character_kind == CHARACTER_SCOOTER || player_character_kind == CHARACTER_SPARKY_WHOOSH_1 || player_character_kind == CHARACTER_SPARKY_WHOOSH_2) {
                 local_17 = CHARACTER_ANIM_VERY_BAD;
             } else {
                 local_17 = CHARACTER_ANIM_BAD;
@@ -3178,105 +3097,105 @@ sub_05557() {
             local_17 = CHARACTER_ANIM_HAPPY;
         }
     }
-    ClearActorFlags(local_10, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-    if (local_14) {
-        ClearActorFlags(local_14, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    ClearActorFlags(active_player_model, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    if (active_player_model2) {
+        ClearActorFlags(active_player_model2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
-    if (local_15) {
-        ClearActorFlags(local_15, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    if (active_player_model3) {
+        ClearActorFlags(active_player_model3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
     ActivateView(1);
     SetCameraMode(4);
-    switch (local_3) {
+    switch (aim_zone) {
     case 1:
         SetCameraAxisAngle(0.652f, -0.748f, -0.117f, 0.259f);
         SetCameraEye(10.42f, 3.15f, 2.39f);
-        FaceToward(local_10, 10.42f, 3.15f, 2.39f);
-        if (local_14) {
-            FaceToward(local_14, 10.42f, 3.15f, 2.39f);
+        FaceToward(active_player_model, 10.42f, 3.15f, 2.39f);
+        if (active_player_model2) {
+            FaceToward(active_player_model2, 10.42f, 3.15f, 2.39f);
         }
-        if (local_15) {
-            FaceToward(local_15, 10.42f, 3.15f, 2.39f);
+        if (active_player_model3) {
+            FaceToward(active_player_model3, 10.42f, 3.15f, 2.39f);
         }
         break;
     case 2:
         SetCameraAxisAngle(0.022f, 0.999f, 0.017f, 1.307f);
         SetCameraEye(62.55f, 1.91f, 11.39f);
-        FaceToward(local_10, 62.55f, 1.91f, 11.39f);
-        if (local_14) {
-            FaceToward(local_14, 62.55f, 1.91f, 11.39f);
+        FaceToward(active_player_model, 62.55f, 1.91f, 11.39f);
+        if (active_player_model2) {
+            FaceToward(active_player_model2, 62.55f, 1.91f, 11.39f);
         }
-        if (local_15) {
-            FaceToward(local_15, 62.55f, 1.91f, 11.39f);
+        if (active_player_model3) {
+            FaceToward(active_player_model3, 62.55f, 1.91f, 11.39f);
         }
         break;
     case 3:
         SetCameraAxisAngle(0.034f, 0.997f, -0.067f, 3.718f);
         SetCameraEye(5.08f, 3.77f, 45.47f);
-        FaceToward(local_10, 5.08f, 3.77f, 45.47f);
-        if (local_14) {
-            FaceToward(local_14, 5.08f, 3.77f, 45.47f);
+        FaceToward(active_player_model, 5.08f, 3.77f, 45.47f);
+        if (active_player_model2) {
+            FaceToward(active_player_model2, 5.08f, 3.77f, 45.47f);
         }
-        if (local_15) {
-            FaceToward(local_15, 5.08f, 3.77f, 45.47f);
+        if (active_player_model3) {
+            FaceToward(active_player_model3, 5.08f, 3.77f, 45.47f);
         }
         break;
     }
-    SetActorSubtype(local_10, 7);
-    SwitchAnimAndHold(local_10, local_17);
-    if (local_14) {
-        SetActorSubtype(local_14, 7);
-        SwitchAnimAndHold(local_14, local_17);
+    SetActorSubtype(active_player_model, 7);
+    SwitchAnimAndHold(active_player_model, local_17);
+    if (active_player_model2) {
+        SetActorSubtype(active_player_model2, 7);
+        SwitchAnimAndHold(active_player_model2, local_17);
     }
-    if (local_15) {
-        SetActorSubtype(local_15, 7);
-        SwitchAnimAndHold(local_15, local_17);
+    if (active_player_model3) {
+        SetActorSubtype(active_player_model3, 7);
+        SwitchAnimAndHold(active_player_model3, local_17);
     }
-    if (local_18 == CHARACTER_KING_HIPPITY_HOP) {
-        SetActorShapeHidden(local_10, 5, 0);
-    } else if (local_18 == CHARACTER_CAPTAIN_OINKA) {
-        SetActorShapeHidden(local_10, 6, 0);
+    if (player_character_kind == CHARACTER_KING_HIPPITY_HOP) {
+        SetActorShapeHidden(active_player_model, 5, 0);
+    } else if (player_character_kind == CHARACTER_CAPTAIN_OINKA) {
+        SetActorShapeHidden(active_player_model, 6, 0);
     }
-    local_9 = 0;
+    var local_9 = 0;
     if (local_17 == CHARACTER_ANIM_VERY_HAPPY) {
-        switch (local_18) {
+        switch (player_character_kind) {
         case CHARACTER_SCOOTER:
-            StartScript(goal_scooter_very_happy_reaction, local_10, local_9);
+            StartScript(goal_scooter_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PICWICK:
-            StartScript(goal_picwick_very_happy_reaction, local_10, local_9);
+            StartScript(goal_picwick_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(goal_sluggy_very_happy_reaction, local_10, local_9);
+            StartScript(goal_sluggy_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(goal_pan_pan_1_very_happy_reaction, local_10, local_9);
+            StartScript(goal_pan_pan_1_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(goal_pan_pan_2_very_happy_reaction, local_10, local_9);
+            StartScript(goal_pan_pan_2_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(goal_lunk_1_very_happy_reaction, local_10, local_9);
+            StartScript(goal_lunk_1_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(goal_lunk_2_very_happy_reaction, local_10, local_9);
+            StartScript(goal_lunk_2_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(goal_tippi_1_very_happy_reaction, local_10, local_9);
+            StartScript(goal_tippi_1_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(goal_tippi_2_very_happy_reaction, local_10, local_9);
+            StartScript(goal_tippi_2_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAPPY:
-            StartScript(goal_pappy_very_happy_reaction, local_10, local_9);
+            StartScript(goal_pappy_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(goal_pepe_pappy_papoo_very_happy_reaction, local_10, local_9);
-            if (local_14) {
-                StartScript(goal_pepe_pappy_papoo_very_happy_reaction_models_2_3, local_14, 0);
+            StartScript(goal_pepe_pappy_papoo_very_happy_reaction, active_player_model, local_9);
+            if (active_player_model2) {
+                StartScript(goal_pepe_pappy_papoo_very_happy_reaction_models_2_3, active_player_model2, 0);
             }
-            if (local_15) {
-                StartScript(goal_pepe_pappy_papoo_very_happy_reaction_models_2_3, local_15, 0);
+            if (active_player_model3) {
+                StartScript(goal_pepe_pappy_papoo_very_happy_reaction_models_2_3, active_player_model3, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3298,54 +3217,54 @@ sub_05557() {
             PlayUISound(local_9 + 104);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(goal_gumbah_goo_very_happy_reaction, local_10, local_9);
+            StartScript(goal_gumbah_goo_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(goal_king_hippity_hop_very_happy_reaction, local_10, local_9);
+            StartScript(goal_king_hippity_hop_very_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(goal_captain_oinka_very_happy_reaction, local_10, local_9);
+            StartScript(goal_captain_oinka_very_happy_reaction, active_player_model, local_9);
             break;
         }
     } else if (local_17 == CHARACTER_ANIM_HAPPY) {
-        switch (local_18) {
+        switch (player_character_kind) {
         case CHARACTER_SCOOTER:
-            StartScript(goal_scooter_happy_reaction, local_10, local_9);
+            StartScript(goal_scooter_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PICWICK:
-            StartScript(goal_picwick_happy_reaction, local_10, local_9);
+            StartScript(goal_picwick_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(goal_sluggy_happy_reaction, local_10, local_9);
+            StartScript(goal_sluggy_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(goal_pan_pan_1_happy_reaction, local_10, local_9);
+            StartScript(goal_pan_pan_1_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(goal_pan_pan_2_happy_reaction, local_10, local_9);
+            StartScript(goal_pan_pan_2_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(goal_lunk_1_happy_reaction, local_10, local_9);
+            StartScript(goal_lunk_1_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(goal_lunk_2_happy_reaction, local_10, local_9);
+            StartScript(goal_lunk_2_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(goal_tippi_1_happy_reaction, local_10, local_9);
+            StartScript(goal_tippi_1_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(goal_tippi_2_happy_reaction, local_10, local_9);
+            StartScript(goal_tippi_2_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAPPY:
-            StartScript(goal_pappy_happy_reaction, local_10, local_9);
+            StartScript(goal_pappy_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(goal_pepe_pappy_papoo_happy_reaction, local_10, local_9);
-            if (local_14) {
-                StartScript(goal_pepe_pappy_papoo_happy_reaction_models_2_3, local_14, 0);
+            StartScript(goal_pepe_pappy_papoo_happy_reaction, active_player_model, local_9);
+            if (active_player_model2) {
+                StartScript(goal_pepe_pappy_papoo_happy_reaction_models_2_3, active_player_model2, 0);
             }
-            if (local_15) {
-                StartScript(goal_pepe_pappy_papoo_happy_reaction_models_2_3, local_15, 0);
+            if (active_player_model3) {
+                StartScript(goal_pepe_pappy_papoo_happy_reaction_models_2_3, active_player_model3, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3367,54 +3286,54 @@ sub_05557() {
             PlayUISound(local_9 + 105);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(goal_gumbah_goo_happy_reaction, local_10, local_9);
+            StartScript(goal_gumbah_goo_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(goal_king_hippity_hop_happy_reaction, local_10, local_9);
+            StartScript(goal_king_hippity_hop_happy_reaction, active_player_model, local_9);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(goal_captain_oinka_happy_reaction, local_10, local_9);
+            StartScript(goal_captain_oinka_happy_reaction, active_player_model, local_9);
             break;
         }
     } else if (local_17 == CHARACTER_ANIM_GOOD) {
-        switch (local_18) {
+        switch (player_character_kind) {
         case CHARACTER_SCOOTER:
-            StartScript(goal_scooter_good_reaction, local_10, local_9);
+            StartScript(goal_scooter_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PICWICK:
-            StartScript(goal_picwick_good_reaction, local_10, local_9);
+            StartScript(goal_picwick_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(goal_sluggy_good_reaction, local_10, local_9);
+            StartScript(goal_sluggy_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(goal_pan_pan_1_good_reaction, local_10, local_9);
+            StartScript(goal_pan_pan_1_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(goal_pan_pan_2_good_reaction, local_10, local_9);
+            StartScript(goal_pan_pan_2_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(goal_lunk_1_good_reaction, local_10, local_9);
+            StartScript(goal_lunk_1_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(goal_lunk_2_good_reaction, local_10, local_9);
+            StartScript(goal_lunk_2_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(goal_tippi_1_good_reaction, local_10, local_9);
+            StartScript(goal_tippi_1_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(goal_tippi_2_good_reaction, local_10, local_9);
+            StartScript(goal_tippi_2_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAPPY:
-            StartScript(goal_pappy_good_reaction, local_10, local_9);
+            StartScript(goal_pappy_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(goal_pepe_pappy_papoo_good_reaction, local_10, local_9);
-            if (local_14) {
-                StartScript(goal_pepe_pappy_papoo_good_reaction_models_2_3, local_14, 0);
+            StartScript(goal_pepe_pappy_papoo_good_reaction, active_player_model, local_9);
+            if (active_player_model2) {
+                StartScript(goal_pepe_pappy_papoo_good_reaction_models_2_3, active_player_model2, 0);
             }
-            if (local_15) {
-                StartScript(goal_pepe_pappy_papoo_good_reaction_models_2_3, local_15, 0);
+            if (active_player_model3) {
+                StartScript(goal_pepe_pappy_papoo_good_reaction_models_2_3, active_player_model3, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3436,54 +3355,54 @@ sub_05557() {
             PlayUISound(local_9 + 106);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(goal_gumbah_goo_good_reaction, local_10, local_9);
+            StartScript(goal_gumbah_goo_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(goal_king_hippity_hop_good_reaction, local_10, local_9);
+            StartScript(goal_king_hippity_hop_good_reaction, active_player_model, local_9);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(goal_captain_oinka_good_reaction, local_10, local_9);
+            StartScript(goal_captain_oinka_good_reaction, active_player_model, local_9);
             break;
         }
     } else if (local_17 == CHARACTER_ANIM_BAD) {
-        switch (local_18) {
+        switch (player_character_kind) {
         case CHARACTER_SCOOTER:
-            StartScript(goal_scooter_bad_reaction, local_10, local_9);
+            StartScript(goal_scooter_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PICWICK:
-            StartScript(goal_picwick_bad_reaction, local_10, local_9);
+            StartScript(goal_picwick_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_SLUGGY:
-            StartScript(goal_sluggy_bad_reaction, local_10, local_9);
+            StartScript(goal_sluggy_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAN_PAN_1:
-            StartScript(goal_pan_pan_1_bad_reaction, local_10, local_9);
+            StartScript(goal_pan_pan_1_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAN_PAN_2:
-            StartScript(goal_pan_pan_2_bad_reaction, local_10, local_9);
+            StartScript(goal_pan_pan_2_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_LUNK_1:
-            StartScript(goal_lunk_1_bad_reaction, local_10, local_9);
+            StartScript(goal_lunk_1_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_LUNK_2:
-            StartScript(goal_lunk_2_bad_reaction, local_10, local_9);
+            StartScript(goal_lunk_2_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_TIPPI_1:
-            StartScript(goal_tippi_1_bad_reaction, local_10, local_9);
+            StartScript(goal_tippi_1_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_TIPPI_2:
-            StartScript(goal_tippi_2_bad_reaction, local_10, local_9);
+            StartScript(goal_tippi_2_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PAPPY:
-            StartScript(goal_pappy_bad_reaction, local_10, local_9);
+            StartScript(goal_pappy_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_PEPE_PAPPY_PAPOO:
-            StartScript(goal_pepe_pappy_papoo_bad_reaction, local_10, local_9);
-            if (local_14) {
-                StartScript(goal_pepe_pappy_papoo_bad_reaction_models_2_3, local_14, 0);
+            StartScript(goal_pepe_pappy_papoo_bad_reaction, active_player_model, local_9);
+            if (active_player_model2) {
+                StartScript(goal_pepe_pappy_papoo_bad_reaction_models_2_3, active_player_model2, 0);
             }
-            if (local_15) {
-                StartScript(goal_pepe_pappy_papoo_bad_reaction_models_2_3, local_15, 0);
+            if (active_player_model3) {
+                StartScript(goal_pepe_pappy_papoo_bad_reaction_models_2_3, active_player_model3, 0);
             }
             break;
         case CHARACTER_KOSMO_1:
@@ -3505,19 +3424,19 @@ sub_05557() {
             PlayUISound(local_9 + 107);
             break;
         case CHARACTER_GUMBAH_GOO:
-            StartScript(goal_gumbah_goo_bad_reaction, local_10, local_9);
+            StartScript(goal_gumbah_goo_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_KING_HIPPITY_HOP:
-            StartScript(goal_king_hippity_hop_bad_reaction, local_10, local_9);
+            StartScript(goal_king_hippity_hop_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_CAPTAIN_OINKA:
-            StartScript(goal_captain_oinka_bad_reaction, local_10, local_9);
+            StartScript(goal_captain_oinka_bad_reaction, active_player_model, local_9);
             break;
         }
     } else {
-        switch (local_18) {
+        switch (player_character_kind) {
         case CHARACTER_SCOOTER:
-            StartScript(goal_scooter_very_bad_reaction, local_10, local_9);
+            StartScript(goal_scooter_very_bad_reaction, active_player_model, local_9);
             break;
         case CHARACTER_SPARKY_WHOOSH_1:
             PlayUISound(local_9 + 108);
@@ -3527,30 +3446,30 @@ sub_05557() {
             break;
         }
     }
-    while (!(GetModelFlags(local_10) & MODEL_ANIM_DONE)) {
+    while (!(GetModelFlags(active_player_model) & MODEL_ANIM_DONE)) {
         Wait(1);
     }
     Wait(20);
     RecordPlayerTurn();
     Wait(2);
-    SetActorSubtype(local_10, 1);
-    if (local_14) {
-        SetActorSubtype(local_14, 1);
+    SetActorSubtype(active_player_model, 1);
+    if (active_player_model2) {
+        SetActorSubtype(active_player_model2, 1);
     }
-    if (local_15) {
-        SetActorSubtype(local_15, 1);
+    if (active_player_model3) {
+        SetActorSubtype(active_player_model3, 1);
     }
     return;
 }
 
 event_0(arg0, arg1) {
-    var local_3, local_4;
-    local_4 = ActivePlayerStrokeIndex();
-    if (local_4 < 9) {
-        local_3 = FinishBonus();
-        AddToScore(local_3);
+    var finish_bonus;
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    if (active_player_stroke_index < 9) {
+        finish_bonus = FinishBonus();
+        AddToScore(finish_bonus);
     } else {
-        local_3 = 0;
+        finish_bonus = 0;
     }
     BeginBlockingEvent();
     sub_01ECD(arg0);
@@ -3558,19 +3477,19 @@ event_0(arg0, arg1) {
 }
 
 event_1(arg0, arg1) {
-    var local_2, local_3;
-    local_3 = GetActivePlayer();
+    var active_frog_kind;
+    var active_player = GetActivePlayer();
     switch (arg0) {
     case 0:
         break;
     case 1:
         score_swim_second(0, 0);
-        local_2 = ActiveFrogKind();
-        if (local_2 == FROG_KIND_BINKY) {
+        active_frog_kind = ActiveFrogKind();
+        if (active_frog_kind == FROG_KIND_BINKY) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
-        } else if (local_2 == FROG_KIND_SHAKEY || local_2 == FROG_KIND_ATOM || local_2 == FROG_KIND_FLY_GUY || local_2 == FROG_KIND_SCRAPPY) {
+        } else if (active_frog_kind == FROG_KIND_SHAKEY || active_frog_kind == FROG_KIND_ATOM || active_frog_kind == FROG_KIND_FLY_GUY || active_frog_kind == FROG_KIND_SCRAPPY) {
             SetFrogEnergy(FROG_ENERGY_NORMAL);
-        } else if (local_2 == FROG_KIND_SLUGGER || local_2 == FROG_KIND_LIL_LUNK || local_2 == FROG_KIND_WADSWORTH) {
+        } else if (active_frog_kind == FROG_KIND_SLUGGER || active_frog_kind == FROG_KIND_LIL_LUNK || active_frog_kind == FROG_KIND_WADSWORTH) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         } else {
             SetFrogEnergy(FROG_ENERGY_GOOD);
@@ -3578,7 +3497,7 @@ event_1(arg0, arg1) {
         break;
     case 2:
         score_wall_splat(0, 0);
-        if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD || local_2 != FROG_KIND_FLY_GUY || local_2 != FROG_KIND_SCRAPPY) {
+        if (GetLastUsedItem(active_player) != ITEM_FROG_GUARD || active_frog_kind != FROG_KIND_FLY_GUY || active_frog_kind != FROG_KIND_SCRAPPY) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
@@ -3590,7 +3509,7 @@ event_1(arg0, arg1) {
 }
 
 event_2(arg0, arg1) {
-    var local_2;
+    var is_spider_under_web;
     switch (arg1) {
     case 5:
         break;
@@ -3599,10 +3518,10 @@ event_2(arg0, arg1) {
     case 2:
         break;
     case 3:
-        local_2 = IsSpiderUnderWeb(arg0);
-        if (local_2 == 0) {
+        is_spider_under_web = IsSpiderUnderWeb(arg0);
+        if (is_spider_under_web == 0) {
             score_combo_3(arg0, 0);
-        } else if (local_2 == 1) {
+        } else if (is_spider_under_web == 1) {
             score_combo_3(arg0, 1);
         }
         break;
@@ -3618,12 +3537,12 @@ event_3(arg0, arg1) {
 }
 
 event_4(arg0, arg1) {
-    var local_2;
+    var active_frog;
     switch (arg1) {
     case 0:
         StartSceneView(arg0, 1, 1);
-        local_2 = ActiveFrog();
-        ease_to_duel_view_3(arg0, local_2, 4.0f, 0, 3.0f, 0, 0);
+        active_frog = ActiveFrog();
+        ease_to_duel_view_3(arg0, active_frog, 4.0f, 0, 3.0f, 0, 0);
         SetCameraMode(18);
         break;
     case 1:
@@ -3649,8 +3568,7 @@ event_4(arg0, arg1) {
 }
 
 event_5(arg0, arg1) {
-    var local_2;
-    local_2 = GetFlyKind(arg0);
+    var fly_kind = GetFlyKind(arg0);
     SetCornerShotSpread(2.0f);
     SetCornerShotField4(-1.0f);
     switch (arg1) {
@@ -3660,14 +3578,14 @@ event_5(arg0, arg1) {
         SetCameraMode(18);
         break;
     case 2:
-        if (local_2 == FLY_KIND_NORMAL) {
+        if (fly_kind == FLY_KIND_NORMAL) {
             SetFrogEnergy(FROG_ENERGY_GOOD);
             score_fly_eaten(arg0, 0);
-        } else if (local_2 == FLY_KIND_GOLD) {
+        } else if (fly_kind == FLY_KIND_GOLD) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
             score_fly_eaten(arg0, 1);
             hide_child_effects(arg0);
-        } else if (local_2 == FLY_KIND_POISON) {
+        } else if (fly_kind == FLY_KIND_POISON) {
             SetFrogEnergy(FROG_ENERGY_DIZZY);
             hide_child_effects(arg0);
             score_fly_eaten(arg0, 2);
@@ -3681,8 +3599,8 @@ event_5(arg0, arg1) {
 }
 
 event_6(arg0, arg1) {
-    var local_2, local_4, local_5, local_6, local_7;
-    local_7 = ActiveFrogKind();
+    var local_2, active_player, local_5, local_6;
+    var active_frog_kind = ActiveFrogKind();
     switch (arg1) {
     case 0:
         CopySceneSlotView(1, 0);
@@ -3701,15 +3619,15 @@ event_6(arg0, arg1) {
         RefreshCameraLookAt();
         break;
     case 1:
-        local_4 = GetActivePlayer();
-        if (GetLastUsedItem(local_4) == ITEM_LUCKY_PLAQUE || local_7 == FROG_KIND_SLUGGER) {
+        active_player = GetActivePlayer();
+        if (GetLastUsedItem(active_player) == ITEM_LUCKY_PLAQUE || active_frog_kind == FROG_KIND_SLUGGER) {
             local_6 = Random() % 10 + 1;
             if (local_6 < 4) {
                 local_2 = sub_0326E(2);
             } else {
                 local_2 = sub_0326E(1);
             }
-        } else if (local_7 == FROG_KIND_SEBASTIAN || local_7 == FROG_KIND_POUNCER || local_7 == FROG_KIND_KING_CROAKY) {
+        } else if (active_frog_kind == FROG_KIND_SEBASTIAN || active_frog_kind == FROG_KIND_POUNCER || active_frog_kind == FROG_KIND_KING_CROAKY) {
             local_6 = Random() % 10 + 1;
             if (local_6 < 3) {
                 local_2 = sub_0326E(2);
@@ -3718,7 +3636,7 @@ event_6(arg0, arg1) {
             } else {
                 local_2 = sub_0326E(0);
             }
-        } else if (local_7 == FROG_KIND_SCRAPPY) {
+        } else if (active_frog_kind == FROG_KIND_SCRAPPY) {
             local_6 = Random() % 10 + 1;
             if (local_6 < 5) {
                 local_2 = sub_0326E(1);
@@ -3786,8 +3704,8 @@ event_11(arg0, arg1) {
 }
 
 snake_events(arg0, arg1) {  // 06665
-    var local_2, local_6;
-    local_6 = GetActivePlayer();
+    var stick_wiggle_stage;
+    var active_player = GetActivePlayer();
     PauseSnake(arg0);
     switch (arg1) {
     case 1:
@@ -3807,26 +3725,26 @@ snake_events(arg0, arg1) {  // 06665
         break;
     case 8:
         StopStickWiggle(0);
-        local_2 = GetStickWiggleStage(0);
-        if (GetLastUsedItem(local_6) == ITEM_POWER_STAR) {
+        stick_wiggle_stage = GetStickWiggleStage(0);
+        if (GetLastUsedItem(active_player) == ITEM_POWER_STAR) {
             score_wiggle_escape_1(arg0, 4);
-        } else if (local_2 < 4) {
+        } else if (stick_wiggle_stage < 4) {
             score_wiggle_escape_1(arg0, 4);
-        } else if (local_2 < 7) {
+        } else if (stick_wiggle_stage < 7) {
             score_wiggle_escape_1(arg0, 3);
-        } else if (local_2 < 8) {
+        } else if (stick_wiggle_stage < 8) {
             score_wiggle_escape_1(arg0, 2);
-            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+            if (GetLastUsedItem(active_player) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
-        } else if (local_2 < 9) {
+        } else if (stick_wiggle_stage < 9) {
             score_wiggle_escape_1(arg0, 1);
-            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+            if (GetLastUsedItem(active_player) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_TIRED);
             }
         } else {
             score_wiggle_escape_1(arg0, 0);
-            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+            if (GetLastUsedItem(active_player) != ITEM_FROG_GUARD) {
                 SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
         }
@@ -3848,7 +3766,6 @@ snake_events(arg0, arg1) {  // 06665
 */
 
 event_12(arg0, arg1) {
-    var local_4, local_5;
     if (CheckMusicEnabled()) {
         PlayStreamTrack(2, 1);
     }
@@ -3963,13 +3880,13 @@ event_12(arg0, arg1) {
     SetActorFlags(GetActor(101), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetActorFlags(GetActor(102), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     SetActorFlags(GetActor(103), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-    local_4 = AimZone();
-    local_5 = StartZone();
-    if (local_4 == 1 && local_5 == 2 || local_4 == 2 && local_5 == 1) {
+    var aim_zone = AimZone();
+    var start_zone = StartZone();
+    if (aim_zone == 1 && start_zone == 2 || aim_zone == 2 && start_zone == 1) {
         ClearActorFlags(GetActor(103), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-    } else if (local_4 == 1 && local_5 == 3 || local_4 == 3 && local_5 == 1) {
+    } else if (aim_zone == 1 && start_zone == 3 || aim_zone == 3 && start_zone == 1) {
         ClearActorFlags(GetActor(102), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-    } else if (local_4 == 2 && local_5 == 3 || local_4 == 3 && local_5 == 2) {
+    } else if (aim_zone == 2 && start_zone == 3 || aim_zone == 3 && start_zone == 2) {
         ClearActorFlags(GetActor(101), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
     init_random_fly(135);
@@ -4009,16 +3926,16 @@ event_12(arg0, arg1) {
 }
 
 find_leading_human() {  // 07095
-    var local_2, local_3, local_4;
-    local_3 = PlayerCount();
+    var player_score;
+    var player_count = PlayerCount();
     g_bestHumanPlayer = 1 | HI;
     g_bestHumanScore = 0;
-    local_2 = 0;
-    while (local_2 < local_3) {
+    var local_2 = 0;
+    while (local_2 < player_count) {
         if (!PlayerIsCpu(local_2)) {
-            local_4 = PlayerScore(PlayerCharacterKind(local_2));
-            if (local_4 > g_bestHumanScore) {
-                g_bestHumanScore = local_4;
+            player_score = PlayerScore(PlayerCharacterKind(local_2));
+            if (player_score > g_bestHumanScore) {
+                g_bestHumanScore = player_score;
                 g_bestHumanPlayer = local_2;
             }
         }
@@ -4028,13 +3945,13 @@ find_leading_human() {  // 07095
 }
 
 finish_cpu_aim(arg0) {  // 070FB
-    var local_2, local_3, local_4;
+    var search_table_word, search_table_word_2, search_table_word_3;
     if (arg0 >= 0) {
         SetCpuAimPoint(arg0);
-        local_2 = ReadSearchTableWord(arg0, 0);
-        local_3 = ReadSearchTableWord(arg0, 1);
-        local_4 = ReadSearchTableWord(arg0, 2);
-        AimAt(local_2, local_3, local_4);
+        search_table_word = ReadSearchTableWord(arg0, 0);
+        search_table_word_2 = ReadSearchTableWord(arg0, 1);
+        search_table_word_3 = ReadSearchTableWord(arg0, 2);
+        AimAt(search_table_word, search_table_word_2, search_table_word_3);
         tune_shot_to_aim();
     } else {
         AimAtAimTarget();
@@ -4046,13 +3963,13 @@ finish_cpu_aim(arg0) {  // 070FB
 }
 
 aim_point_actor_usable(arg0) {  // 07166
-    var local_2, local_3;
+    var local_2, actor;
     if (arg0 > 0 && arg0 < 1000) {
-        local_3 = GetActor(arg0);
-        if (GetActorFlags(local_3) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
+        actor = GetActor(arg0);
+        if (GetActorFlags(actor) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
             return 0;
         }
-        if (GetActorType(local_3) != ACTOR_TYPE_ANIM_BLEND) {
+        if (GetActorType(actor) != ACTOR_TYPE_ANIM_BLEND) {
             local_2 = 0;
         }
     } else {
@@ -4062,20 +3979,20 @@ aim_point_actor_usable(arg0) {  // 07166
 }
 
 target_kind_score(arg0) {  // 071B9
-    var local_2, local_3;
+    var local_2, actor;
     if (arg0 == 0) {
         g_targetKind = 0;
         local_2 = 0;
     } else {
         if (arg0 < 1000) {
-            local_3 = GetActor(arg0);
-            if (GetActorFlags(local_3) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
+            actor = GetActor(arg0);
+            if (GetActorFlags(actor) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
                 return 0;
             }
-            if (GetActorType(local_3) != ACTOR_TYPE_ANIM_BLEND) {
+            if (GetActorType(actor) != ACTOR_TYPE_ANIM_BLEND) {
                 return 0;
             }
-            arg0 = GetActorSubtype(local_3);
+            arg0 = GetActorSubtype(actor);
         }
         g_targetKind = arg0;
         if (arg0 == g_likedKind1) {
@@ -4113,24 +4030,24 @@ preferred_distance_score(arg0) {  // 07283
 }
 
 pick_best_aim_point(arg0) {  // 072CD
-    var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12;
-    local_4 = 1 | HI;
-    local_11 = 0;
-    local_5 = ShotRange();
-    local_3 = StartTableSearch(g_aimPointTable, 4, arg0, local_5);
+    var aim_distance_xz, local_7, search_table_word, search_table_word_2, search_table_word_3, local_12;
+    var local_4 = 1 | HI;
+    var local_11 = 0;
+    var shot_range = ShotRange();
+    var local_3 = StartTableSearch(g_aimPointTable, 4, arg0, shot_range);
     if (local_3) {
         do {
             local_3 -= 1;
             if (!(local_3 == CpuAimPoint())) {
-                local_8 = ReadSearchTableWord(local_3, 0);
-                local_9 = ReadSearchTableWord(local_3, 1);
-                local_10 = ReadSearchTableWord(local_3, 2);
-                AimAt(local_8, local_9, local_10);
+                search_table_word = ReadSearchTableWord(local_3, 0);
+                search_table_word_2 = ReadSearchTableWord(local_3, 1);
+                search_table_word_3 = ReadSearchTableWord(local_3, 2);
+                AimAt(search_table_word, search_table_word_2, search_table_word_3);
                 local_7 = ReadSearchTableWord(local_3, 3);
                 if (!(!aim_point_actor_usable(local_7))) {
-                    local_6 = AimDistanceXZ();
-                    if (local_5 >= local_6 && can_reach_aim_point()) {
-                        local_7 = preferred_distance_score(local_6) + target_kind_score(local_7);
+                    aim_distance_xz = AimDistanceXZ();
+                    if (shot_range >= aim_distance_xz && can_reach_aim_point()) {
+                        local_7 = preferred_distance_score(aim_distance_xz) + target_kind_score(local_7);
                         if (local_7 > local_11) {
                             local_11 = local_7;
                             local_4 = local_3;
@@ -4143,84 +4060,84 @@ pick_best_aim_point(arg0) {  // 072CD
         } while (local_3);
     }
     g_targetKind = local_12;
-    local_2 = local_4;
+    var local_2 = local_4;
     return local_2;
 }
 
 pick_farthest_aim_point(arg0) {  // 073C5
-    var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
-    local_4 = 1 | HI;
-    local_5 = 0;
-    local_6 = ShotRange();
-    local_3 = StartTableSearch(g_aimPointTable, 4, arg0, local_6);
+    var aim_distance_xz, search_table_word, search_table_word_2, search_table_word_3;
+    var local_4 = 1 | HI;
+    var local_5 = 0;
+    var shot_range = ShotRange();
+    var local_3 = StartTableSearch(g_aimPointTable, 4, arg0, shot_range);
     if (local_3) {
         do {
             local_3 -= 1;
             if (!(local_3 == CpuAimPoint())) {
-                local_8 = ReadSearchTableWord(local_3, 0);
-                local_9 = ReadSearchTableWord(local_3, 1);
-                local_10 = ReadSearchTableWord(local_3, 2);
-                AimAt(local_8, local_9, local_10);
-                local_7 = AimDistanceXZ();
-                if (local_6 >= local_7 && local_7 > local_5) {
+                search_table_word = ReadSearchTableWord(local_3, 0);
+                search_table_word_2 = ReadSearchTableWord(local_3, 1);
+                search_table_word_3 = ReadSearchTableWord(local_3, 2);
+                AimAt(search_table_word, search_table_word_2, search_table_word_3);
+                aim_distance_xz = AimDistanceXZ();
+                if (shot_range >= aim_distance_xz && aim_distance_xz > local_5) {
                     if (can_reach_aim_point()) {
                         local_4 = local_3;
-                        local_5 = local_7;
+                        local_5 = aim_distance_xz;
                     }
                 }
             }
             local_3 = NextTableSearchHit();
         } while (local_3);
     }
-    local_2 = local_4;
+    var local_2 = local_4;
     return local_2;
 }
 
 pick_nearest_aim_point(arg0) {  // 07487
-    var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
-    local_4 = 1 | HI;
-    local_6 = ShotRange();
-    local_5 = local_6;
-    local_3 = StartTableSearch(g_aimPointTable, 4, arg0, local_6);
+    var aim_distance_xz, search_table_word, search_table_word_2, search_table_word_3;
+    var local_4 = 1 | HI;
+    var shot_range = ShotRange();
+    var local_5 = shot_range;
+    var local_3 = StartTableSearch(g_aimPointTable, 4, arg0, shot_range);
     if (local_3) {
         do {
             local_3 -= 1;
             if (!(local_3 == CpuAimPoint())) {
-                local_8 = ReadSearchTableWord(local_3, 0);
-                local_9 = ReadSearchTableWord(local_3, 1);
-                local_10 = ReadSearchTableWord(local_3, 2);
-                AimAt(local_8, local_9, local_10);
-                local_7 = AimDistanceXZ();
-                if (local_6 >= local_7) {
-                    if (local_7 < local_5) {
+                search_table_word = ReadSearchTableWord(local_3, 0);
+                search_table_word_2 = ReadSearchTableWord(local_3, 1);
+                search_table_word_3 = ReadSearchTableWord(local_3, 2);
+                AimAt(search_table_word, search_table_word_2, search_table_word_3);
+                aim_distance_xz = AimDistanceXZ();
+                if (shot_range >= aim_distance_xz) {
+                    if (aim_distance_xz < local_5) {
                         local_4 = local_3;
-                        local_5 = local_7;
+                        local_5 = aim_distance_xz;
                     }
                 }
             }
             local_3 = NextTableSearchHit();
         } while (local_3);
     }
-    local_2 = local_4;
+    var local_2 = local_4;
     return local_2;
 }
 
 pick_aim_point_nearest_target(arg0) {  // 07544
-    var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
-    local_4 = 1 | HI;
-    local_6 = ShotRange();
-    local_5 = 99999.9f;
-    local_3 = StartTableSearch(g_aimPointTable, 4, arg0, local_6);
+    var local_7, search_table_word, search_table_word_2, search_table_word_3;
+    var local_4 = 1 | HI;
+    var shot_range = ShotRange();
+    var local_5 = 99999.9f;
+    var local_3 = StartTableSearch(g_aimPointTable, 4, arg0, shot_range);
     if (local_3) {
         do {
             local_3 -= 1;
             if (!(local_3 == CpuAimPoint())) {
-                local_8 = ReadSearchTableWord(local_3, 0);
-                local_9 = ReadSearchTableWord(local_3, 1);
-                local_10 = ReadSearchTableWord(local_3, 2);
-                AimAt(local_8, local_9, local_10);
+                search_table_word = ReadSearchTableWord(local_3, 0);
+                search_table_word_2 = ReadSearchTableWord(local_3, 1);
+                search_table_word_3 = ReadSearchTableWord(local_3, 2);
+                AimAt(search_table_word, search_table_word_2, search_table_word_3);
                 local_7 = AimDistanceXZ();
-                if (local_6 >= local_7) {
+                if (shot_range >= local_7) {
                     local_7 = TargetToAimDistanceXZ();
                     if (local_7 < local_5) {
                         local_4 = local_3;
@@ -4231,19 +4148,19 @@ pick_aim_point_nearest_target(arg0) {  // 07544
             local_3 = NextTableSearchHit();
         } while (local_3);
     }
-    local_2 = local_4;
+    var local_2 = local_4;
     return local_2;
 }
 
 try_direct_shot() {  // 07610
-    var local_2, local_3, local_4;
-    local_3 = ShotRange();
-    local_4 = TargetDistanceXZ();
-    if (local_3 > local_4) {
-        if (local_4 * 0.5f > LandingDistanceXZ()) {
+    var local_2;
+    var shot_range = ShotRange();
+    var target_distance_xz = TargetDistanceXZ();
+    if (shot_range > target_distance_xz) {
+        if (target_distance_xz * 0.5f > LandingDistanceXZ()) {
             lower_angle_while_improving();
             g_landingDistance = LandingDistanceXZ();
-            if (local_4 * 0.5f < g_landingDistance) {
+            if (target_distance_xz * 0.5f < g_landingDistance) {
                 if (tune_shot_to_aim()) {
                     return 1;
                 }
@@ -4258,36 +4175,34 @@ try_direct_shot() {  // 07610
 }
 
 can_reach_aim_point() {  // 07696
-    var local_2, local_3, local_4, local_5, local_6;
-    local_5 = ShotAngle();
-    local_6 = ShotSpeed();
+    var shot_angle = ShotAngle();
+    var shot_speed = ShotSpeed();
     g_aimDistance = AimDistanceXZ();
     g_aimDistanceFromFrog = AimDistanceFromFrog();
     g_aimHeight = AimHeight();
-    local_4 = AimDistanceXZ();
-    SetShotSpeedForRange(local_4);
+    var aim_distance_xz = AimDistanceXZ();
+    SetShotSpeedForRange(aim_distance_xz);
     SimulateShot();
     g_aimDistance = AimDistanceXZ();
     g_landingDistance = LandingDistanceXZ();
     g_overshoot = g_landingDistance - g_aimDistance;
-    local_3 = 1;
+    var local_3 = 1;
     if (fabsf(g_overshoot) > 0.2f) {
         lower_angle_for_distance();
         local_3 = refine_shot_speed_quick();
     }
-    SetShotAngle(local_5);
-    SetShotSpeed(local_6);
-    local_2 = local_3;
+    SetShotAngle(shot_angle);
+    SetShotSpeed(shot_speed);
+    var local_2 = local_3;
     return local_2;
 }
 
 tune_shot_to_aim() {  // 07766
-    var local_2;
     g_aimDistance = AimDistanceXZ();
     g_aimDistanceFromFrog = AimDistanceFromFrog();
     g_aimHeight = AimHeight();
-    local_2 = AimDistanceXZ();
-    SetShotSpeedForRange(local_2);
+    var aim_distance_xz = AimDistanceXZ();
+    SetShotSpeedForRange(aim_distance_xz);
     SimulateShot();
     g_aimDistance = AimDistanceXZ();
     g_landingDistance = LandingDistanceXZ();
@@ -4303,15 +4218,15 @@ tune_shot_to_aim() {  // 07766
 }
 
 refine_shot_speed() {  // 077FD
-    var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11;
-    local_10 = g_landingDistance;
-    local_4 = ShotSpeed();
-    local_7 = 0.25f;
-    local_11 = 0;
-    local_6 = 0;
-    local_5 = fabsf(g_landingDistance - g_aimDistance);
-    local_9 = g_landingDistance < g_aimDistance;
-    local_3 = 0;
+    var local_8;
+    var local_10 = g_landingDistance;
+    var shot_speed = ShotSpeed();
+    var local_7 = 0.25f;
+    var local_11 = 0;
+    var local_6 = 0;
+    var local_5 = fabsf(g_landingDistance - g_aimDistance);
+    var local_9 = g_landingDistance < g_aimDistance;
+    var local_3 = 0;
     do {
         local_8 = local_9;
         if (local_8) {
@@ -4340,7 +4255,7 @@ refine_shot_speed() {  // 077FD
             if (local_6 > 2) {
                 return 1;
             }
-            SetShotSpeed(local_4);
+            SetShotSpeed(shot_speed);
             g_landingDistance = local_10;
             return 0;
         }
@@ -4357,22 +4272,22 @@ refine_shot_speed() {  // 077FD
         local_3 += 1;
     } while (local_3 < 60);
     if (local_10 < g_landingDistance) {
-        SetShotSpeed(local_4);
+        SetShotSpeed(shot_speed);
         g_landingDistance = local_10;
     }
-    local_2 = 0;
+    var local_2 = 0;
     return local_2;
 }
 
 refine_shot_speed_quick() {  // 07982
-    var local_2, local_3, local_4, local_6, local_7, local_8, local_9, local_10, local_11;
-    local_10 = g_landingDistance;
-    local_4 = ShotSpeed();
-    local_6 = 0.25f;
-    local_11 = 0;
-    local_9 = 0;
-    local_8 = g_landingDistance < g_aimDistance;
-    local_3 = 0;
+    var local_7;
+    var local_10 = g_landingDistance;
+    var shot_speed = ShotSpeed();
+    var local_6 = 0.25f;
+    var local_11 = 0;
+    var local_9 = 0;
+    var local_8 = g_landingDistance < g_aimDistance;
+    var local_3 = 0;
     do {
         local_7 = local_8;
         if (local_7) {
@@ -4408,25 +4323,24 @@ refine_shot_speed_quick() {  // 07982
         local_3 += 1;
     } while (local_3 < 30);
     if (local_10 < g_landingDistance) {
-        SetShotSpeed(local_4);
+        SetShotSpeed(shot_speed);
         g_landingDistance = local_10;
     }
-    local_2 = 0;
+    var local_2 = 0;
     return local_2;
 }
 
 turn_aim_toward_landing(arg0) {  // 07AAF
-    var local_2;
-    local_2 = LandingToAimAngle();
-    if (fabsf(local_2) >= 0.5f) {
-        TurnAim(local_2);
+    var landing_to_aim_angle = LandingToAimAngle();
+    if (fabsf(landing_to_aim_angle) >= 0.5f) {
+        TurnAim(landing_to_aim_angle);
     }
     return;
 }
 
 lower_angle_for_distance() {  // 07AD7
-    var local_2, local_3, local_4, local_5, local_6, local_7;
-    local_3 = ShotRange();
+    var local_2, local_4, local_5, local_6, local_7;
+    var local_3 = ShotRange();
     if (local_3 > g_landingDistance) {
         if (local_3 * 0.5f > g_landingDistance) {
             local_7 = 0;
@@ -4455,11 +4369,11 @@ lower_angle_for_distance() {  // 07AD7
 }
 
 lower_angle_to_fit() {  // 07B98
-    var local_2, local_3, local_4, local_5;
+    var local_4, local_5;
     g_aimDistance = AimDistanceXZ();
     g_landingDistance = LandingDistanceXZ();
-    local_2 = ShotAngle();
-    local_3 = fabsf(g_landingDistance - g_aimDistance);
+    var local_2 = ShotAngle();
+    var local_3 = fabsf(g_landingDistance - g_aimDistance);
     do {
         local_5 = local_2;
         local_2 = AddShotAngle(-1.0f);
@@ -4472,19 +4386,19 @@ lower_angle_to_fit() {  // 07B98
 }
 
 lower_angle_until_short() {  // 07C28
-    var local_2, local_3, local_4, local_5, local_6;
-    local_4 = ShotAngle();
-    local_6 = local_4;
-    local_3 = 0;
+    var landing_distance_xz, local_5;
+    var local_4 = ShotAngle();
+    var local_6 = local_4;
+    var local_3 = 0;
     for (;;) {
         local_5 = local_4;
         local_4 = AddShotAngle(-1.0f);
         SimulateShot();
-        local_2 = LandingDistanceXZ();
-        if (local_2 >= g_landingDistance) {
+        landing_distance_xz = LandingDistanceXZ();
+        if (landing_distance_xz >= g_landingDistance) {
             break;
         }
-        if (local_2 < g_aimDistance) {
+        if (landing_distance_xz < g_aimDistance) {
             break;
         }
         local_3 += 1;
@@ -4499,11 +4413,11 @@ lower_angle_until_short() {  // 07C28
 }
 
 lower_angle_while_improving() {  // 07C9E
-    var local_2, local_3, local_4, local_5;
+    var local_3, local_5;
     g_aimDistance = AimDistanceXZ();
     g_landingDistance = LandingDistanceXZ();
-    local_2 = g_landingDistance;
-    local_4 = ShotAngle();
+    var local_2 = g_landingDistance;
+    var local_4 = ShotAngle();
     do {
         local_3 = local_2;
         local_5 = local_4;
@@ -4517,7 +4431,6 @@ lower_angle_while_improving() {  // 07C9E
 }
 
 cpu_ai_13(arg0, arg1) {
-    var local_2, local_3;
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
@@ -4528,9 +4441,9 @@ cpu_ai_13(arg0, arg1) {
     g_dislikedKind1 = 1029;
     g_dislikedKind2 = 0;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         if (!try_direct_shot()) {
             local_2 = pick_best_aim_point(10.0f);
@@ -4577,7 +4490,6 @@ cpu_ai_13(arg0, arg1) {
 }
 
 event_14(arg0, arg1) {
-    var local_2, local_3;
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
@@ -4588,9 +4500,9 @@ event_14(arg0, arg1) {
     g_dislikedKind1 = 1007;
     g_dislikedKind2 = 1006;
     g_preferredDistance = 18.0f;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         if (!try_direct_shot()) {
             local_2 = pick_best_aim_point(10.0f);
@@ -4637,7 +4549,6 @@ event_14(arg0, arg1) {
 }
 
 cpu_ai_15(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -4651,9 +4562,9 @@ cpu_ai_15(arg0, arg1) {
     g_preferredDistance = 0;
     find_leading_human();
     g_targetKind = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = 0;
         local_2 = pick_best_aim_point(60.0f);
@@ -4701,7 +4612,6 @@ cpu_ai_15(arg0, arg1) {
 }
 
 cpu_ai_16(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -4713,9 +4623,9 @@ cpu_ai_16(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 1028;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
         local_2 = pick_best_aim_point(90.0f);
@@ -4757,7 +4667,6 @@ cpu_ai_16(arg0, arg1) {
 }
 
 event_17(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -4769,9 +4678,9 @@ event_17(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 1029;
     g_preferredDistance = 20.0f;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         local_2 = pick_best_aim_point(80.0f);
         break;
@@ -4812,7 +4721,6 @@ event_17(arg0, arg1) {
 }
 
 cpu_ai_18(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.96f + RandomFloat() * 0.03f);
     BeginCpuAim();
@@ -4824,9 +4732,9 @@ cpu_ai_18(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 0;
     g_preferredDistance = 20.0f;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = (float)(Random() % 10 + 11);
         local_2 = pick_best_aim_point(50.0f);
@@ -4872,7 +4780,6 @@ cpu_ai_18(arg0, arg1) {
 }
 
 event_19(arg0, arg1) {
-    var local_2, local_3;
     SetCpuPowerTarget(0.75f + RandomFloat() * 0.24f);
     BeginCpuAim();
     Wait(3);
@@ -4884,16 +4791,16 @@ event_19(arg0, arg1) {
     g_dislikedKind2 = 0;
     g_preferredDistance = 12.0f;
     find_leading_human();
-    local_3 = ActivePlayerStrokeIndex();
-    if (local_3 >= 2) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    if (active_player_stroke_index >= 2) {
         if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
             SetCpuAiScript(arg0, cpu_ai_13);
             sub_07D20(arg0, arg1);
             end_event();
         }
     }
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = (float)(Random() % 10 + 4);
         local_2 = pick_best_aim_point(90.0f);
@@ -4933,7 +4840,6 @@ event_19(arg0, arg1) {
 }
 
 cpu_ai_20(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -4945,9 +4851,9 @@ cpu_ai_20(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 1028;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
         local_2 = pick_best_aim_point(90.0f);
@@ -4989,7 +4895,6 @@ cpu_ai_20(arg0, arg1) {
 }
 
 event_21(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.91f + RandomFloat() * 0.08f);
     BeginCpuAim();
@@ -5003,9 +4908,9 @@ event_21(arg0, arg1) {
     g_preferredDistance = 20.0f;
     find_leading_human();
     g_targetKind = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = (float)(Random() % 4 + 16);
         local_2 = pick_best_aim_point(40.0f);
@@ -5054,7 +4959,6 @@ event_21(arg0, arg1) {
 }
 
 cpu_ai_22(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -5066,9 +4970,9 @@ cpu_ai_22(arg0, arg1) {
     g_dislikedKind1 = 1007;
     g_dislikedKind2 = 1002;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         local_2 = pick_best_aim_point(45.0f);
         break;
@@ -5109,7 +5013,6 @@ cpu_ai_22(arg0, arg1) {
 }
 
 cpu_ai_23(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -5123,9 +5026,9 @@ cpu_ai_23(arg0, arg1) {
     g_preferredDistance = 0;
     find_leading_human();
     g_targetKind = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = 0;
         local_2 = pick_best_aim_point(90.0f);
@@ -5171,7 +5074,6 @@ cpu_ai_23(arg0, arg1) {
 }
 
 event_24(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuAccuracy(0);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
@@ -5184,9 +5086,9 @@ event_24(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 1029;
     g_preferredDistance = 20.0f;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         local_2 = pick_best_aim_point(80.0f);
         break;
@@ -5227,7 +5129,6 @@ event_24(arg0, arg1) {
 }
 
 cpu_ai_25(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -5241,9 +5142,9 @@ cpu_ai_25(arg0, arg1) {
     g_preferredDistance = 0;
     find_leading_human();
     g_targetKind = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = 0;
         local_2 = pick_best_aim_point(30.0f);
@@ -5290,7 +5191,6 @@ cpu_ai_25(arg0, arg1) {
 }
 
 event_26(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -5302,9 +5202,9 @@ event_26(arg0, arg1) {
     g_dislikedKind1 = 1006;
     g_dislikedKind2 = 1007;
     g_preferredDistance = 20.0f;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         local_2 = pick_best_aim_point(180.0f);
         break;
@@ -5345,7 +5245,6 @@ event_26(arg0, arg1) {
 }
 
 cpu_ai_27(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -5357,9 +5256,9 @@ cpu_ai_27(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 1028;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = (float)(Random() % 16 + 5);
         local_2 = pick_best_aim_point(90.0f);
@@ -5394,7 +5293,6 @@ cpu_ai_27(arg0, arg1) {
 }
 
 cpu_ai_28(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(0);
     SetCpuPowerTarget(0.9f + RandomFloat() * 0.08f);
     BeginCpuAim();
@@ -5408,9 +5306,9 @@ cpu_ai_28(arg0, arg1) {
     g_preferredDistance = 0;
     find_leading_human();
     g_targetKind = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = 3.0f;
         local_2 = pick_best_aim_point(40.0f);
@@ -5456,7 +5354,6 @@ cpu_ai_28(arg0, arg1) {
 }
 
 event_29(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -5468,9 +5365,9 @@ event_29(arg0, arg1) {
     g_dislikedKind1 = 1007;
     g_dislikedKind2 = 1006;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         local_2 = pick_best_aim_point(180.0f);
         break;
@@ -5511,7 +5408,6 @@ event_29(arg0, arg1) {
 }
 
 cpu_ai_30(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(0);
     SetCpuPowerTarget(0.97f + RandomFloat() * 0.02f);
     BeginCpuAim();
@@ -5525,9 +5421,9 @@ cpu_ai_30(arg0, arg1) {
     g_preferredDistance = 0;
     find_leading_human();
     g_targetKind = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = 0;
         local_2 = pick_best_aim_point(60.0f);
@@ -5569,7 +5465,6 @@ cpu_ai_30(arg0, arg1) {
 }
 
 event_31(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -5581,9 +5476,9 @@ event_31(arg0, arg1) {
     g_dislikedKind1 = 1027;
     g_dislikedKind2 = 1029;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         local_2 = pick_best_aim_point(180.0f);
         break;
@@ -5624,7 +5519,6 @@ event_31(arg0, arg1) {
 }
 
 cpu_ai_32(arg0, arg1) {
-    var local_2, local_3;
     SetCpuAccuracy(100);
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
@@ -5636,9 +5530,9 @@ cpu_ai_32(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 1028;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerStrokeIndex();
-    local_2 = 1 | HI;
-    switch (local_3) {
+    var active_player_stroke_index = ActivePlayerStrokeIndex();
+    var local_2 = 1 | HI;
+    switch (active_player_stroke_index) {
     case 0:
         g_preferredDistance = 18.0f;
         local_2 = pick_best_aim_point(90.0f);
@@ -5679,17 +5573,17 @@ cpu_ai_32(arg0, arg1) {
 }
 
 sub_0991C() {
-    var local_2, local_3, local_4, local_5, local_6, local_7;
-    local_4 = PlayerCount();
-    local_6 = AimZone();
-    local_7 = StartZone();
-    if (local_7 == 1 && local_6 == 2) {
+    var local_2, player_character_kind, local_5;
+    var player_count = PlayerCount();
+    var aim_zone = AimZone();
+    var start_zone = StartZone();
+    if (start_zone == 1 && aim_zone == 2) {
         g_aimPointTable = 70;
         local_2 = 0;
-        while (local_2 < local_4) {
+        while (local_2 < player_count) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerCharacterKind(local_2);
-                switch (local_3) {
+                player_character_kind = PlayerCharacterKind(local_2);
+                switch (player_character_kind) {
                 case CHARACTER_SCOOTER:
                     local_5 = cpu_ai_16;
                     break;
@@ -5755,13 +5649,13 @@ sub_0991C() {
             }
             local_2 += 1;
         }
-    } else if (local_7 == 1 && local_6 == 3) {
+    } else if (start_zone == 1 && aim_zone == 3) {
         g_aimPointTable = 71;
         local_2 = 0;
-        while (local_2 < local_4) {
+        while (local_2 < player_count) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerCharacterKind(local_2);
-                switch (local_3) {
+                player_character_kind = PlayerCharacterKind(local_2);
+                switch (player_character_kind) {
                 case CHARACTER_SCOOTER:
                     local_5 = cpu_ai_22;
                     break;
@@ -5827,13 +5721,13 @@ sub_0991C() {
             }
             local_2 += 1;
         }
-    } else if (local_7 == 2 && local_6 == 1) {
+    } else if (start_zone == 2 && aim_zone == 1) {
         g_aimPointTable = 72;
         local_2 = 0;
-        while (local_2 < local_4) {
+        while (local_2 < player_count) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerCharacterKind(local_2);
-                switch (local_3) {
+                player_character_kind = PlayerCharacterKind(local_2);
+                switch (player_character_kind) {
                 case CHARACTER_SCOOTER:
                     local_5 = cpu_ai_16;
                     break;
@@ -5899,13 +5793,13 @@ sub_0991C() {
             }
             local_2 += 1;
         }
-    } else if (local_7 == 2 && local_6 == 3) {
+    } else if (start_zone == 2 && aim_zone == 3) {
         g_aimPointTable = 73;
         local_2 = 0;
-        while (local_2 < local_4) {
+        while (local_2 < player_count) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerCharacterKind(local_2);
-                switch (local_3) {
+                player_character_kind = PlayerCharacterKind(local_2);
+                switch (player_character_kind) {
                 case CHARACTER_SCOOTER:
                     local_5 = cpu_ai_27;
                     break;
@@ -5971,13 +5865,13 @@ sub_0991C() {
             }
             local_2 += 1;
         }
-    } else if (local_7 == 3 && local_6 == 1) {
+    } else if (start_zone == 3 && aim_zone == 1) {
         g_aimPointTable = 74;
         local_2 = 0;
-        while (local_2 < local_4) {
+        while (local_2 < player_count) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerCharacterKind(local_2);
-                switch (local_3) {
+                player_character_kind = PlayerCharacterKind(local_2);
+                switch (player_character_kind) {
                 case CHARACTER_SCOOTER:
                     local_5 = cpu_ai_16;
                     break;
@@ -6046,10 +5940,10 @@ sub_0991C() {
     } else {
         g_aimPointTable = 75;
         local_2 = 0;
-        while (local_2 < local_4) {
+        while (local_2 < player_count) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerCharacterKind(local_2);
-                switch (local_3) {
+                player_character_kind = PlayerCharacterKind(local_2);
+                switch (player_character_kind) {
                 case CHARACTER_SCOOTER:
                     local_5 = cpu_ai_32;
                     break;
