@@ -73,7 +73,7 @@ void FreeIndexedElementArray(IndexedElementArray *array) {
  */
 void *GetIndexedElement(IndexedElementArray *array, u32 index) {
     if (array->count >= index) {
-        return array->data + array->stride * index;
+        return (u8 *) array->data + array->stride * index;
     }
     return NULL;
 }
@@ -101,7 +101,7 @@ void *PushIndexedElement(IndexedElementArray *array) {
         array->capacity = capacity;
         array->data = data;
     }
-    return array->data + array->stride * array->count++;
+    return (u8 *) array->data + array->stride * array->count++;
 }
 
 /**
@@ -115,7 +115,7 @@ void *AppendIndexedElementArray(IndexedElementArray *array, u32 n) {
     u32 oldCount = array->count;
 
     if (GrowIndexedElementArray(array, oldCount + n)) {
-        return array->data + array->stride * oldCount;
+        return (u8 *) array->data + array->stride * oldCount;
     }
     return NULL;
 }

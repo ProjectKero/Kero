@@ -12,7 +12,7 @@ typedef struct IndexedElementArray {
     u32 count;           /* +0x08 */
     u32 growBy;          /* +0x0C */
     u32 initialCapacity; /* +0x10 */
-    u8 *data;            /* +0x14 */
+    void *data;          /* +0x14: `capacity` elements of `stride` bytes */
 } IndexedElementArray;
 
 s32 SealIndexedElementArray(IndexedElementArray *array, BOOL flush);

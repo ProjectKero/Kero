@@ -130,7 +130,7 @@ static inline Vec *AdvanceTrackCursor(Actor *actor, ModelExtraData *obj, f32 dt,
     track = obj->sweep;
     desc = track->path;
     count = desc->count;
-    nodes = (Vec *) desc->data;
+    nodes = desc->data;
     cursor = track->pathCursor;
     *atEnd = 0;
     if ((s32) cursor >= count) {
@@ -171,7 +171,7 @@ static inline s32 AdvanceTrackCursorAtVia(Actor *actor, ModelExtraData *obj, f32
     track = obj->sweep;
     desc = track->path;
     count = desc->count;
-    nodes = (Vec *) desc->data;
+    nodes = desc->data;
     cursor = track->pathCursor;
     atEnd = 0;
     if ((s32) cursor >= count) {
@@ -207,7 +207,7 @@ static inline s32 AdvanceTrackCursorAt(Actor *actor, ModelExtraData *obj, f32 dt
  * still at the start). */
 static inline void TrackSegmentDirection(ModelExtraData *obj, Vec *out) {
     MotionSweep *track = obj->sweep;
-    Vec *nodes = (Vec *) track->path->data;
+    Vec *nodes = track->path->data;
     u16 cursor = track->pathCursor;
     if (cursor == 0) {
         SubVec(out, &nodes[1], &nodes[0]);
@@ -273,7 +273,7 @@ typedef struct AttachPointSpan {
  * degenerate. */
 static inline BOOL AlignActorToTrackSegment(Actor *actor, ModelExtraData *obj) {
     MotionSweep *track = obj->sweep;
-    Vec *nodes = (Vec *) track->path->data;
+    Vec *nodes = track->path->data;
     AttachPointSpan span;
     Mtx44 rotMtx;
     u16 cursor;
@@ -450,7 +450,7 @@ static void StandUpright(Actor *actor);
 static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
     u16 cursor = track->pathCursor;
     u16 count = track->pathCount;
-    Vec *cand = (Vec *) track->path->data;
+    Vec *cand = track->path->data;
     s32 idx;
     f32 best = FLT_MAX;
 
@@ -1289,7 +1289,7 @@ s32 TryLandingBounce(Actor *actor, ModelExtraData *obj, u16 surface) {
         track->anchor = obj->moveDir;
 
         if (SimulateProjectileLanding(track, &track->landing, 0) != 0) {
-            Vec *path = (Vec *) track->path->data;
+            Vec *path = track->path->data;
             Vec delta;
             f32 dist;
 
@@ -4403,7 +4403,7 @@ static inline void UpdateDescendProbingMovementState(Actor *actor, ModelExtraDat
 static inline void UpdatePathReplayMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     MotionSweep *track = extra->sweep;
     u16 cursor = track->pathCursor;
-    Vec *nodes = (Vec *) track->path->data;
+    Vec *nodes = track->path->data;
 
     if (cursor >= extra->replayPathEnd) {
         actor->pos = extra->replayEndPos;

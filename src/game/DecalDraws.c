@@ -95,7 +95,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
     count = trail->count;
     if (count > 0) {
         s32 texCacheIndex;
-        s32 *cursor = (s32 *) trail->data;
+        s32 *cursor = trail->data;
         Mtx44 mtx;
         f32 step;
         s32 kind;
@@ -149,7 +149,7 @@ void DrawCourseMeshDecal(CourseMeshDecal *decal) {
     count = faces->count;
     if (count != 0) {
         uvScale = 0.5f / decal->radius;
-        words = (s32 *) faces->data;
+        words = faces->data;
         BindTexture(decal->textureId);
         SetDecalVtxFormat();
         PortSetDecalDepthOffset(TRUE);

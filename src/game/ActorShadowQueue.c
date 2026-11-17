@@ -290,7 +290,7 @@ void DrawActorShadow(IndexedElementArray *faces, Actor *node, f32 scale) {
         return;
     }
 
-    cursor = (s32 *) faces->data;
+    cursor = faces->data;
     Mtx44Identity(mtx.m);
     SetChannelMtx(RS_MTX_MODEL, mtx.m);
     ClearVtxDesc(GX_VTXFMT7);
