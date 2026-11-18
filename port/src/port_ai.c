@@ -20,6 +20,13 @@
 static AIDCallback sDmaCallback;
 static uintptr_t sDmaStart;
 static u32 sDmaLength;
+/* A copy of the next DMA block, taken when the callback that set it up
+ * returns. MusyX and the THP player both have a block's samples ready by
+ * then. The game can free the block before it plays: the THP player quits
+ * with the DMA still set to its sound buffer, and the next screen may load
+ * over that memory before the next retrace. */
+static s16 sDmaBlock[0x1000];
+static BOOL sDmaBlockHeld;
 static u64 sDmaBytesDue;
 static BOOL sDmaRunning;
 static u32 sDspRate = AI_SAMPLERATE_32KHZ;
@@ -63,6 +70,7 @@ void AIInitDMA(uintptr_t start_addr, u32 length) {
     }
     sDmaStart = start_addr;
     sDmaLength = length;
+    sDmaBlockHeld = FALSE;
 }
 void AIStartDMA(void) { sDmaRunning = TRUE; }
 void AIStopDMA(void) { sDmaRunning = FALSE; }
@@ -237,10 +245,14 @@ void PortAiRetrace(void) {
     sDmaBytesDue += (u64) (sDspRate == AI_SAMPLERATE_32KHZ ? DSP_RATE : STREAM_RATE) * 4 * RETRACE_DEN;
     while (sDmaBytesDue >= (u64) sDmaLength * RETRACE_NUM) {
         sDmaBytesDue -= (u64) sDmaLength * RETRACE_NUM;
-        QueueFrames(0, OSPhysicalToCached(sDmaStart), (s32) (sDmaLength / 4),
+        QueueFrames(0, sDmaBlockHeld ? sDmaBlock : OSPhysicalToCached(sDmaStart), (s32) (sDmaLength / 4),
                     sDspRate == AI_SAMPLERATE_32KHZ ? DSP_RATE : STREAM_RATE);
         if (sDmaCallback != NULL) {
             sDmaCallback();
+        }
+        if (sDmaLength <= sizeof(sDmaBlock)) {
+            memcpy(sDmaBlock, OSPhysicalToCached(sDmaStart), sDmaLength);
+            sDmaBlockHeld = TRUE;
         }
     }
 }
