@@ -55,6 +55,13 @@ BOOL PortDecalInView(struct SceneView *view, struct CourseMeshDecal *decal);
  * beam can draw over its front wall. */
 void PortParticleSortBounds(struct SceneView *view, struct Actor *node, struct Vec *min, struct Vec *max);
 
+/* Where a callback-drawn node (a number popup) is depth-sorted, in view
+ * space. Its position is relative to its parent, which the game adds when
+ * culling and drawing it but not when sorting it: the game sorts it by the
+ * offset alone, as if it stood near the world's origin, so whatever it
+ * floats in front of (the frog tube around the frog) can draw over it. */
+void PortCallbackNodeViewPos(struct SceneView *view, struct Actor *node, struct Vec *out);
+
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */
 #define KERO_FIRST_BOOT_STAGE BOOT_STAGE_LICENSE_SCREEN_EXIT

@@ -5,6 +5,7 @@
 #include "game/ActorPool.h"
 #include "game/ModelNodeDraw.h"
 #include "game/Mtx44.h"
+#include "game/PsVec.h"
 #include "game/Scene.h"
 
 void PortParticleSortBounds(SceneView *view, Actor *node, Vec *min, Vec *max) {
@@ -45,4 +46,13 @@ void PortParticleSortBounds(SceneView *view, Actor *node, Vec *min, Vec *max) {
             max->z = corner.z;
         }
     }
+}
+
+void PortCallbackNodeViewPos(SceneView *view, Actor *node, Vec *out) {
+    Vec pos = node->pos;
+
+    if (node->parent != NULL) {
+        AddVecInPlace(&pos, &node->parent->pos);
+    }
+    TransformPoint(out, &pos, view->viewMtx);
 }
