@@ -14,6 +14,7 @@
 #define PortSetDecalDepthOffset(on) ((void) 0)
 #define PortDecalInView(view, decal) FALSE
 #define PortParticleSortBounds(view, node, min, max) ResolveNodeAabb(node, min, max)
+#define PortCallbackNodeViewPos(view, node, out) TransformPoint(out, &(node)->pos, (view)->viewMtx)
 #define KERO_FOLLOW_ANGLE_LIMIT(view) DEG_TO_RAD(15.0f)
 #define KERO_FOLLOW_COS_LIMIT(view) COS_15_DEG
 #define PortSwapDemoArchiveSection(index, data) ((void) 0)

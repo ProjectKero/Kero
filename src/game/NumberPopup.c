@@ -25,6 +25,7 @@
 #include "game/BindLevelTexture.h"
 #include "game/AlphaBlend.h"
 #include "game/DepthSortedDrawList.h"
+#include "game/PortHooks.h"
 
 /* A digit glyph's width and half height, in world units. */
 f32 g_numberPopupGlyphWidth[2] = {0.44f, 0.5f};
@@ -471,7 +472,7 @@ void QueueCallbackNodeDraw(SceneView *view, Actor *node) {
         }
     }
     if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
-        TransformPoint(&viewPos, &node->pos, view->viewMtx);
+        PortCallbackNodeViewPos(view, node, &viewPos);
         AddDepthSortedDrawNoVertices(view->drawStream, viewPos.z, node, DrawNumberPopup);
     }
 }
