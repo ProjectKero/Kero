@@ -20,13 +20,6 @@
 static AIDCallback sDmaCallback;
 static uintptr_t sDmaStart;
 static u32 sDmaLength;
-/* A copy of the next DMA block, taken when the callback that set it up
- * returns. MusyX and the THP player both have a block's samples ready by
- * then. The game can free the block before it plays: the THP player quits
- * with the DMA still set to its sound buffer, and the next screen may load
- * over that memory before the next retrace. */
-static s16 sDmaBlock[0x1000];
-static BOOL sDmaBlockHeld;
 static u64 sDmaBytesDue;
 static BOOL sDmaRunning;
 static u32 sDspRate = AI_SAMPLERATE_32KHZ;
@@ -70,7 +63,6 @@ void AIInitDMA(uintptr_t start_addr, u32 length) {
     }
     sDmaStart = start_addr;
     sDmaLength = length;
-    sDmaBlockHeld = FALSE;
 }
 void AIStartDMA(void) { sDmaRunning = TRUE; }
 void AIStopDMA(void) { sDmaRunning = FALSE; }
@@ -229,8 +221,12 @@ static void PlayStream(s32 count) {
     }
 }
 
-/* One retrace's worth of audio. Each DMA block that would start playing is
- * played, then the callback that sets up the block after it runs. */
+/* One retrace's worth of audio. For each DMA block that would start playing,
+ * the callback sets up the block after it, and that block is queued right
+ * away. Its samples are ready by then, and the game may free its memory
+ * before the next retrace: the THP player quits with the DMA still set to
+ * its sound buffer, and the next screen's loads finish at once on the
+ * port. */
 void PortAiRetrace(void) {
     static u64 sStreamFramesDue;
 
@@ -245,14 +241,10 @@ void PortAiRetrace(void) {
     sDmaBytesDue += (u64) (sDspRate == AI_SAMPLERATE_32KHZ ? DSP_RATE : STREAM_RATE) * 4 * RETRACE_DEN;
     while (sDmaBytesDue >= (u64) sDmaLength * RETRACE_NUM) {
         sDmaBytesDue -= (u64) sDmaLength * RETRACE_NUM;
-        QueueFrames(0, sDmaBlockHeld ? sDmaBlock : OSPhysicalToCached(sDmaStart), (s32) (sDmaLength / 4),
-                    sDspRate == AI_SAMPLERATE_32KHZ ? DSP_RATE : STREAM_RATE);
         if (sDmaCallback != NULL) {
             sDmaCallback();
         }
-        if (sDmaLength <= sizeof(sDmaBlock)) {
-            memcpy(sDmaBlock, OSPhysicalToCached(sDmaStart), sDmaLength);
-            sDmaBlockHeld = TRUE;
-        }
+        QueueFrames(0, OSPhysicalToCached(sDmaStart), (s32) (sDmaLength / 4),
+                    sDspRate == AI_SAMPLERATE_32KHZ ? DSP_RATE : STREAM_RATE);
     }
 }
