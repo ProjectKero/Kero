@@ -13,7 +13,7 @@
 #include <string.h>
 
 /* The ADSR tables among the curves are stored little-endian. */
-#ifdef KERO_PORT
+#if defined(KERO_PORT) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
 #define ADSR_U16(v) (v)
 #else
 #define ADSR_U16(v) ((v) >> 8 | (v) << 8)
