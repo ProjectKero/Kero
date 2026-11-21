@@ -7,6 +7,7 @@
 #include <ogc/lwp_watchdog.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <malloc.h>
 #include <string.h>
 #include <unistd.h>
 #include <wiiuse/wpad.h>
@@ -220,13 +221,10 @@ void WiiQueueWakeAll(WiiQueue queue) { LWP_ThreadBroadcast(queue); }
 
 uint64_t WiiTime(void) { return gettime(); }
 
-void *WiiArena1Lo(void) { return SYS_GetArena1Lo(); }
-void *WiiArena1Hi(void) { return SYS_GetArena1Hi(); }
-void WiiSetArena1Lo(void *lo) { SYS_SetArena1Lo(lo); }
-void WiiSetArena1Hi(void *hi) { SYS_SetArena1Hi(hi); }
 void *WiiArena2Lo(void) { return SYS_GetArena2Lo(); }
 void *WiiArena2Hi(void) { return SYS_GetArena2Hi(); }
 void WiiSetArena2Lo(void *lo) { SYS_SetArena2Lo(lo); }
+void WiiSetArena2Hi(void *hi) { SYS_SetArena2Hi(hi); }
 
 /* --- Interrupts -------------------------------------------------------------- */
 
@@ -405,16 +403,39 @@ static void PadFromRemote(s32 chan, PADStatus *pad) {
     }
 }
 
+static PADStatus sLastPads[PAD_CHANMAX];
+static BOOL sRemoteInUse[PAD_CHANMAX];
+
 void WiiPadRead(void *status) {
     PADStatus *pads = status;
+    u32 resetMask = 0;
     s32 chan;
 
     PAD_Read(pads);
     WPAD_ScanPads();
     for (chan = 0; chan < PAD_CHANMAX; chan++) {
-        if (pads[chan].err == PAD_ERR_NO_CONTROLLER) {
+        /* A read between two of the controller's polls has no new data and
+         * comes back zeroed: keep the last state the controller sent, or
+         * the stick reads as centred and held buttons as tapped. */
+        if (pads[chan].err == PAD_ERR_TRANSFER) {
+            if (sLastPads[chan].err == PAD_ERR_NONE) {
+                pads[chan] = sLastPads[chan];
+            }
+        } else {
+            sLastPads[chan] = pads[chan];
+        }
+        sRemoteInUse[chan] = pads[chan].err == PAD_ERR_NO_CONTROLLER;
+        if (sRemoteInUse[chan]) {
+            /* Keep probing the empty port: a GameCube controller that wasn't
+             * ready at boot or was plugged in later only shows up after a
+             * reset, and the game won't ask for one while a Wii Remote is
+             * standing in on that port. */
+            resetMask |= PAD_CHAN0_BIT >> chan;
             PadFromRemote(chan, &pads[chan]);
         }
+    }
+    if (resetMask != 0) {
+        PAD_Reset(resetMask);
     }
 }
 
@@ -422,7 +443,8 @@ void WiiPadReset(uint32_t mask) { PAD_Reset(mask); }
 
 void WiiPadMotor(int32_t chan, uint32_t command) {
     PAD_ControlMotor(chan, command);
-    WPAD_Rumble(chan, command == PAD_MOTOR_RUMBLE);
+    /* The Wii Remote only rumbles while it's the controller on that port. */
+    WPAD_Rumble(chan, command == PAD_MOTOR_RUMBLE && sRemoteInUse[chan]);
 }
 
 int WiiHomePressed(void) { return sHomePressed; }
@@ -670,20 +692,31 @@ int32_t WiiCardCreate(const char *name, uint32_t size, int32_t *fileNo) {
 int32_t WiiCardDelete(const char *name) { return CARD_Delete(0, name); }
 
 /* Reads or writes part of the file `name`, in whole sectors. */
+/* The card's DMA only reaches MEM1, so transfers go through a buffer there. */
 int32_t WiiCardTransfer(const char *name, void *buf, uint32_t length, uint32_t offset, int write) {
     card_file file;
+    u8 *bounce;
     s32 result = CARD_Open(0, name, &file);
 
     if (result < 0) {
         return result;
     }
-    if (write) {
-        DCFlushRange(buf, length);
-        result = CARD_Write(&file, buf, length, offset);
-    } else {
-        result = CARD_Read(&file, buf, length, offset);
-        DCInvalidateRange(buf, length);
+    bounce = memalign(32, length);
+    if (bounce == NULL) {
+        CARD_Close(&file);
+        return CARD_ERROR_INSSPACE;
     }
+    if (write) {
+        memcpy(bounce, buf, length);
+        DCFlushRange(bounce, length);
+        result = CARD_Write(&file, bounce, length, offset);
+    } else {
+        DCInvalidateRange(bounce, length);
+        result = CARD_Read(&file, bounce, length, offset);
+        DCInvalidateRange(bounce, length);
+        memcpy(buf, bounce, length);
+    }
+    free(bounce);
     CARD_Close(&file);
     return result;
 }

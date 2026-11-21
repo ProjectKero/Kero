@@ -36,7 +36,7 @@ THIRD_PARTY := $(ROOT)/port/third_party
 AURORA_THP := $(addprefix $(THIRD_PARTY)/aurora/lib/dolphin/thp/,THPDec.cpp THPAudio.cpp)
 OBJECTS += $(patsubst $(abspath $(ROOT))/%.cpp,$(BUILD)/obj/%.o,$(abspath $(AURORA_THP)))
 
-MACHDEP := -mrvl -mcpu=750 -meabi -mhard-float
+MACHDEP := -mrvl -mcpu=750 -meabi -mhard-float -fno-asynchronous-unwind-tables -fno-unwind-tables
 CFLAGS := $(MACHDEP) -O2 -std=gnu11 -fpermissive -fno-strict-aliasing -fcommon -ffunction-sections -fdata-sections \
           -w -Werror=implicit-function-declaration -DKERO_PORT -DKERO_PORT_WII -DMUSY_TARGET=MUSY_TARGET_DOLPHIN \
           -Iinclude -iquote $(ROOT)/port/include -I$(ROOT)/port/src -idirafter $(ROOT)/include -idirafter $(ROOT)/src/dolphin/gx \
@@ -45,9 +45,10 @@ LDFLAGS := $(MACHDEP) -Wl,--gc-sections -Wl,-Map,$(BUILD)/kero.map -L$(LIBOGC)/l
 LIBS := -ldi -lfat -lwiiuse -lbte -logc -lm
 
 # The port stands between the game and a few SDK calls (port_widescreen.c,
-# src/wii_pad.c): the game's calls to each go to __wrap_<name>, which calls
+# src/wii_misc.c): the game's calls to each go to __wrap_<name>, which calls
 # the SDK's as __real_<name>.
-WRAPPED := GXSetProjection GXSetViewport GXSetViewportJitter GXSetScissor
+WRAPPED := GXSetProjection GXSetViewport GXSetViewportJitter GXSetScissor GXSetCopyClear GXSetDispCopySrc \
+           GXSetDispCopyDst GXCopyDisp GXInit THPVideoDecode
 LDFLAGS += $(foreach name,$(WRAPPED),-Wl,--wrap=$(name))
 
 # wii_sys.c is the one file built against libogc's headers instead of the

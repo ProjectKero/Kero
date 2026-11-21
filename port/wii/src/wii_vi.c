@@ -97,16 +97,8 @@ void PortBeginFrameDraw(void) {
     PortInterpBlend();
 }
 
-/* The frame buffer's size, from the last mode set. */
-static u32 sXfbWidth = 640;
-static u32 sXfbHeight = 480;
-
-/* Hands the VI the next frame to show, with its sides blacked out where
- * port_widescreen.c shows only the middle. */
-static void Present(void *xfb) {
-    WiiBlackenSides(xfb, sXfbWidth, sXfbHeight);
-    WiiVideoSetNextFramebuffer(xfb);
-}
+/* Hands the VI the next frame to show. */
+static void Present(void *xfb) { WiiVideoSetNextFramebuffer(xfb); }
 
 /* Whether a frame between ticks can be drawn now: the game has shown its
  * tick's frame and is about to step the next tick, and the state that drew
@@ -148,8 +140,6 @@ GXRenderModeObj *PortRenderMode(GXRenderModeObj *mode) {
 void VIInit(void) {}
 
 void VIConfigure(const GXRenderModeObj *rm) {
-    sXfbWidth = rm->fbWidth;
-    sXfbHeight = rm->xfbHeight;
     WiiVideoConfigure(rm);
     PortUpdateWidescreen();
 }

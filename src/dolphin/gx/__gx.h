@@ -173,6 +173,15 @@ do { \
 
 // REG MACROS
 
+/* The width of the GPU's main-memory address fields, in 32-byte units:
+ * the Wii's are wider so they reach MEM2. */
+#ifdef KERO_PORT_WII
+#define GX_ADDR_BITS 24
+#else
+#define GX_ADDR_BITS 21
+#endif
+#define GX_ADDR_MASK ((1 << GX_ADDR_BITS) - 1)
+
 #define GET_REG_FIELD(reg, size, shift) ((int)((reg) >> (shift)) & ((1 << (size)) - 1))
 
 // TODO: reconcile reg macro differences

@@ -409,8 +409,8 @@ bool salInitDspCtrl(u8 numVoices, u8 numStudios, u32 defaultStudioDPL2) {
             dspVoice[i].pb->currLo = (u16)DSP_MRAM_ADDR(dspVoice[i].pb);
             dspVoice[i].pb->update.dataHi = (DSP_MRAM_ADDR(dspVoice[i].patchData) >> 16);
             dspVoice[i].pb->update.dataLo = ((u16)DSP_MRAM_ADDR(dspVoice[i].patchData));
-            dspVoice[i].pb->itd.bufferHi = ((u32)itdPtr >> 16);
-            dspVoice[i].pb->itd.bufferLo = ((u16)itdPtr);
+            dspVoice[i].pb->itd.bufferHi = (DSP_MRAM_ADDR((void*)itdPtr) >> 16);
+            dspVoice[i].pb->itd.bufferLo = ((u16)DSP_MRAM_ADDR((void*)itdPtr));
             dspVoice[i].itdBuffer = (void*)itdPtr;
             itdPtr += 0x40;
             dspVoice[i].virtualSampleID = 0xFFFFFFFF;

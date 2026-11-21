@@ -16,6 +16,7 @@
 #include <dolphin/dsp.h>
 #include <dolphin/os.h>
 #include <dolphin/os/OSThread.h>
+#include <malloc.h>
 #include <string.h>
 
 #include "port.h"
@@ -37,42 +38,71 @@ void AIInit(u8 *stack) {
     WiiAudioSetRate32k(TRUE);
 }
 
-AIDCallback AIRegisterDMACallback(AIDCallback callback) {
-    AIDCallback previous = sDmaCallback;
-
-    sDmaCallback = callback;
-    WiiAudioSetDMACallback(callback);
-    return previous;
-}
-
-/* What the AI plays: a copy of each block the DSP made, with the music
- * mixed in. The music never goes into the DSP's own blocks, so a block the
+/* What the AI plays: a copy of each block the game queued, with the music
+ * mixed in. The music never goes into the game's own blocks, so a block the
  * DSP didn't get round to redrawing can't carry it into the next lap. */
 #define OUT_BLOCKS 4
 #define OUT_BLOCK_SIZE 0x280
 
 static s16 sOutBlocks[OUT_BLOCKS][OUT_BLOCK_SIZE / sizeof(s16)] ATTRIBUTE_ALIGN(32);
 static u32 sOutIndex;
+static BOOL sInDmaCallback;
 
-/* The block is queued as the one after the block playing now. The DSP
- * finished it a block ago; the music goes in on top. */
-void AIInitDMA(u32 start_addr, u32 length) {
-    s16 *block = OSPhysicalToCached(start_addr & 0x3FFFFFFF);
+/* Copies the block last queued, mixes the music in and hands it to the AI.
+ * The block is the one after the block playing now, finished by then. */
+static void QueueBlock(void) {
+    s16 *block = OSPhysicalToCached(sDmaStart);
     s16 *out;
 
-    sDmaStart = start_addr;
-    sDmaLength = length;
-    if (sDspRate != AI_SAMPLERATE_32KHZ || length > OUT_BLOCK_SIZE) {
-        WiiAudioInitDMA(start_addr & 0x3FFFFFFF, length);
+    if (sDspRate != AI_SAMPLERATE_32KHZ || sDmaLength > OUT_BLOCK_SIZE) {
+        WiiAudioInitDMA(sDmaStart, sDmaLength);
         return;
     }
     out = sOutBlocks[sOutIndex];
     sOutIndex = (sOutIndex + 1) % OUT_BLOCKS;
-    DCInvalidateRange(block, length);
-    memcpy(out, block, length);
-    MixMusic(out, length / 4);
-    DCFlushRange(out, length);
-    WiiAudioInitDMA(OSCachedToPhysical(out), length);
+    DCInvalidateRange(block, sDmaLength);
+    memcpy(out, block, sDmaLength);
+    MixMusic(out, sDmaLength / 4);
+    DCFlushRange(out, sDmaLength);
+    WiiAudioInitDMA(OSCachedToPhysical(out), sDmaLength);
+}
+
+/* The block queued from inside the game's callback goes to the AI at once:
+ * the callback goes on to run the whole synth, and a block handed over only
+ * after that can miss its slot, so the AI plays the last block again. The
+ * movie player queues a second block, its own, and only fills it once it
+ * has queued it, so a second block is taken once the callback is done. */
+static u32 sQueuedInCallback;
+
+static void DmaCallback(void) {
+    sInDmaCallback = TRUE;
+    sQueuedInCallback = 0;
+    if (sDmaCallback != NULL) {
+        sDmaCallback();
+    }
+    sInDmaCallback = FALSE;
+    if (sQueuedInCallback > 1) {
+        QueueBlock();
+    }
+}
+
+AIDCallback AIRegisterDMACallback(AIDCallback callback) {
+    BOOL enabled = OSDisableInterrupts();
+    AIDCallback previous = sDmaCallback;
+
+    sDmaCallback = callback;
+    WiiAudioSetDMACallback(DmaCallback);
+    OSRestoreInterrupts(enabled);
+    return previous;
+}
+
+/* Takes the address as the AI does: physical, whatever was given. */
+void AIInitDMA(u32 start_addr, u32 length) {
+    sDmaStart = start_addr & 0x3FFFFFFF;
+    sDmaLength = length;
+    if (!sInDmaCallback || sQueuedInCallback++ == 0) {
+        QueueBlock();
+    }
 }
 
 void AIStartDMA(void) { WiiAudioStartDMA(); }
@@ -94,7 +124,8 @@ u32 AIGetDSPSampleRate(void) { return sDspRate; }
  * drive's head away. */
 #define MUSIC_RING_FRAMES 65536
 
-static s16 sMusicRing[MUSIC_RING_FRAMES][2];
+/* In MEM2, as only the CPU touches it; MEM1 is the game's. */
+static s16 (*sMusicRing)[2];
 /* Frames written and read, counted from the start: the ring holds
  * sMusicWritten - sMusicRead of them. */
 static volatile u32 sMusicWritten;
@@ -226,7 +257,11 @@ void WiiMusicStart(u32 discOffset, u32 length) {
     BOOL enabled;
 
     if (!sStarted) {
+        u8 *lo = (u8 *) (((u32) WiiArena2Lo() + 31) & ~31u);
+
         sStarted = TRUE;
+        sMusicRing = (s16 (*)[2]) lo;
+        WiiSetArena2Lo(lo + MUSIC_RING_FRAMES * sizeof(sMusicRing[0]));
         OSInitThreadQueue(&sMusicWaiters);
         OSCreateThread(&sMusicThread, MusicMain, NULL, sMusicStack + sizeof(sMusicStack), sizeof(sMusicStack), 2,
                        OS_THREAD_ATTR_DETACH);
@@ -268,10 +303,7 @@ u32 ARInit(u32 *stack_index_addr, u32 num_entries) {
     (void) stack_index_addr;
     (void) num_entries;
     if (sAram == NULL) {
-        u8 *lo = (u8 *) (((u32) WiiArena2Lo() + 31) & ~31u);
-
-        sAram = lo;
-        WiiSetArena2Lo(lo + ARAM_SIZE);
+        sAram = memalign(32, ARAM_SIZE);
     }
     return AramBase();
 }

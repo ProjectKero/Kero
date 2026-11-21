@@ -414,10 +414,12 @@ OSTick OSGetTick(void) { return (OSTick) WiiTime(); }
 
 /* --- Memory -------------------------------------------------------------- */
 
-void *OSGetArenaLo(void) { return WiiArena1Lo(); }
-void *OSGetArenaHi(void) { return WiiArena1Hi(); }
-void OSSetArenaLo(void *newLo) { WiiSetArena1Lo(newLo); }
-void OSSetArenaHi(void *newHi) { WiiSetArena1Hi(newHi); }
+/* The game's arena is MEM2: the Wii's 64MB, where its heap gets the full
+ * 24MB it asks for. MEM1 is left to the program and libogc. */
+void *OSGetArenaLo(void) { return WiiArena2Lo(); }
+void *OSGetArenaHi(void) { return WiiArena2Hi(); }
+void OSSetArenaLo(void *newLo) { WiiSetArena2Lo(newLo); }
+void OSSetArenaHi(void *newHi) { WiiSetArena2Hi(newHi); }
 
 /* --- Caches ---------------------------------------------------------------- */
 

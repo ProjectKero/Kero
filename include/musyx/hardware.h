@@ -9,10 +9,13 @@ extern "C" {
 #endif
 
 /* The address the DSP is given for main memory at `ptr`: the address itself
- * on the GameCube, and its offset from the start of main memory where a
- * pointer is wider than 32 bits (see PortOffsetFromPtr). */
+ * on the GameCube, its offset from the start of main memory where a pointer
+ * is wider than 32 bits (see PortOffsetFromPtr), and its physical address on
+ * the Wii, whose DSP also reaches MEM2. */
 #ifdef KERO_PORT_64BIT
 #define DSP_MRAM_ADDR(ptr) ((u32)PortOffsetFromPtr(ptr))
+#elif defined(KERO_PORT_WII)
+#define DSP_MRAM_ADDR(ptr) ((u32)(ptr) & 0x3FFFFFFF)
 #else
 #define DSP_MRAM_ADDR(ptr) ((u32)(ptr))
 #endif

@@ -56,13 +56,10 @@ void WiiDefer(void (*fn)(void *), void *arg);
 /* The time base: 60.75MHz on the Wii. */
 uint64_t WiiTime(void);
 
-void *WiiArena1Lo(void);
-void *WiiArena1Hi(void);
-void WiiSetArena1Lo(void *lo);
-void WiiSetArena1Hi(void *hi);
 void *WiiArena2Lo(void);
 void *WiiArena2Hi(void);
 void WiiSetArena2Lo(void *lo);
+void WiiSetArena2Hi(void *hi);
 
 /* --- Interrupts (for the SDK's GX library) -------------------------------- */
 

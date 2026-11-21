@@ -13,6 +13,7 @@
 
 #include "kero_port.h"
 #include "game/PortHooks.h"
+#include "thp/THPPlayer.h"
 #include "port.h"
 #include "wii.h"
 #include "wii_sys.h"
@@ -112,27 +113,85 @@ static f32 sPresentWidth = 1.0f;
 
 void PortPresentWidth(f32 fraction) { sPresentWidth = fraction; }
 
-/* Blacks out the frame buffer outside the middle that PortPresentWidth asked
- * to show. It writes past the CPU's cache, to the memory the GPU copied the
- * frame to. */
-void WiiBlackenSides(void *xfb, u32 width, u32 height) {
-    u32 side = (u32) ((1.0f - sPresentWidth) * 0.5f * (f32) width) & ~1u;
-    volatile u32 *row = (volatile u32 *) OSCachedToUncached(xfb);
-    u32 y;
+/* The GPU blacks out the picture outside the middle that PortPresentWidth
+ * asked to show, as part of the copy to the frame buffer: just before the
+ * game's copy, each side strip of the EFB is copied out with a black clear,
+ * so the game's copy carries black sides. The game's copy settings are kept
+ * here to be put back after. */
+static GXColor sCopyClearColor;
+static u32 sCopyClearZ;
+static u16 sCopySrcLeft;
+static u16 sCopySrcTop;
+static u16 sCopySrcWidth = 640;
+static u16 sCopySrcHeight = 480;
+static u16 sCopyDstWidth = 640;
+static u16 sCopyDstHeight = 480;
 
-    if (sPresentWidth >= 1.0f || side == 0) {
-        return;
-    }
-    for (y = 0; y < height; y++) {
-        u32 x;
+/* Where the side strips are copied to; nothing reads it. */
+#define STRIP_SCRATCH_SIZE (320 * 2 * 640)
+static void *sStripScratch;
 
-        /* Two pixels a word, as Y Cb Y Cr: black. */
-        for (x = 0; x < side / 2; x++) {
-            row[x] = 0x10801080;
-            row[width / 2 - 1 - x] = 0x10801080;
+void __real_GXSetCopyClear(GXColor clear_clr, u32 clear_z);
+void __real_GXSetDispCopySrc(u16 left, u16 top, u16 wd, u16 ht);
+void __real_GXSetDispCopyDst(u16 wd, u16 ht);
+/* The GPU's FIFO lives in MEM1: the processor interface's FIFO write
+ * pointer, as the SDK sets it, only reaches the first 64MB of the address
+ * space, so a FIFO in the game's heap (MEM2) would be written over MEM1. */
+#define GX_FIFO_SIZE 0x40000
+static u8 sGxFifo[GX_FIFO_SIZE] ATTRIBUTE_ALIGN(32);
+
+GXFifoObj *__real_GXInit(void *base, u32 size);
+
+GXFifoObj *__wrap_GXInit(void *base, u32 size) {
+    (void) base;
+    (void) size;
+    return __real_GXInit(sGxFifo, sizeof(sGxFifo));
+}
+
+void __real_GXCopyDisp(void *dest, GXBool clear);
+
+void __wrap_GXSetCopyClear(GXColor clear_clr, u32 clear_z) {
+    sCopyClearColor = clear_clr;
+    sCopyClearZ = clear_z;
+    __real_GXSetCopyClear(clear_clr, clear_z);
+}
+
+void __wrap_GXSetDispCopySrc(u16 left, u16 top, u16 wd, u16 ht) {
+    sCopySrcLeft = left;
+    sCopySrcTop = top;
+    sCopySrcWidth = wd;
+    sCopySrcHeight = ht;
+    __real_GXSetDispCopySrc(left, top, wd, ht);
+}
+
+void __wrap_GXSetDispCopyDst(u16 wd, u16 ht) {
+    sCopyDstWidth = wd;
+    sCopyDstHeight = ht;
+    __real_GXSetDispCopyDst(wd, ht);
+}
+
+void __wrap_GXCopyDisp(void *dest, GXBool clear) {
+    static const GXColor kBlack = {0, 0, 0, 0xFF};
+    u16 side = (u16) ((1.0f - sPresentWidth) * 0.5f * (f32) sCopySrcWidth) & ~1u;
+
+    if (sPresentWidth < 1.0f && side != 0) {
+        if (sStripScratch == NULL) {
+            u8 *lo = (u8 *) (((u32) WiiArena2Lo() + 31) & ~31u);
+
+            sStripScratch = lo;
+            WiiSetArena2Lo(lo + STRIP_SCRATCH_SIZE);
         }
-        row += width / 2;
+        __real_GXSetCopyClear(kBlack, sCopyClearZ);
+        __real_GXSetDispCopyDst((u16) ((side + 15) & ~15u), sCopyDstHeight);
+        __real_GXSetDispCopySrc(sCopySrcLeft, sCopySrcTop, side, sCopySrcHeight);
+        __real_GXCopyDisp(sStripScratch, GX_TRUE);
+        __real_GXSetDispCopySrc((u16) (sCopySrcLeft + sCopySrcWidth - side), sCopySrcTop, side, sCopySrcHeight);
+        __real_GXCopyDisp(sStripScratch, GX_TRUE);
+        __real_GXSetDispCopySrc(sCopySrcLeft, sCopySrcTop, sCopySrcWidth, sCopySrcHeight);
+        __real_GXSetDispCopyDst(sCopyDstWidth, sCopyDstHeight);
+        __real_GXSetCopyClear(sCopyClearColor, sCopyClearZ);
     }
+    __real_GXCopyDisp(dest, clear);
 }
 
 /* The GameCube's depth buffer is the same on every draw, so decals sit
@@ -261,4 +320,20 @@ void PSMTXTranspose(const Mtx src, Mtx xPose) {
         out[i][3] = 0.0f;
     }
     memcpy(xPose, out, sizeof(Mtx));
+}
+
+/* --- Movies ------------------------------------------------------------------ */
+
+/* The decoder writes the frame's textures through the CPU's cache; the GPU
+ * reads memory, so they are stored out before the player draws them. */
+s32 __real_THPVideoDecode(void *file, void *tileY, void *tileU, void *tileV, void *work);
+
+s32 __wrap_THPVideoDecode(void *file, void *tileY, void *tileU, void *tileV, void *work) {
+    s32 result = __real_THPVideoDecode(file, tileY, tileU, tileV, work);
+    u32 lumaSize = g_thpPlayer->videoInfo.xSize * g_thpPlayer->videoInfo.ySize;
+
+    DCStoreRange(tileY, lumaSize);
+    DCStoreRange(tileU, lumaSize / 4);
+    DCStoreRange(tileV, lumaSize / 4);
+    return result;
 }
