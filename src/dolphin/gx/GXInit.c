@@ -77,11 +77,20 @@ static int __GXShutdown(int final);
 
 static OSResetFunctionInfo GXResetFuncInfo = {__GXShutdown, 0x7F, NULL, NULL};
 
+#ifdef __MWERKS__ // clang-format off
 asm BOOL IsWriteGatherBufferEmpty(void) {
     sync
     mfspr r3, WPAR
     andi. r3, r3, 1
 }
+#else // clang-format on
+BOOL IsWriteGatherBufferEmpty(void) {
+    u32 wpar;
+
+    asm volatile("sync\n\tmfspr %0, 921" : "=r"(wpar));
+    return wpar & 1;
+}
+#endif
 
 static void EnableWriteGatherPipe(void) {
     u32 hid2 = PPCMfhid2();

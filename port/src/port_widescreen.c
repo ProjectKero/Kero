@@ -6,7 +6,6 @@
  * same, but show no more than 16:9. On every other screen, all drawing is clipped to the
  * middle and only the middle is presented, so the sides are black. */
 #include <dolphin/gx.h>
-#include <dolphin/gx/GXAurora.h>
 #include <math.h>
 #include <string.h>
 
@@ -15,9 +14,9 @@
 #include "game/SelectScreenState.h"
 #include "game/WorldHubState.h"
 #include "game/TrigPoly.h"
-#include <aurora/aurora.h>
 #include "kero_port.h"
 #include "game/PortHooks.h"
+#include "port.h"
 
 /* Aurora takes the matrix as const void *. */
 void __real_GXSetProjection(const void *mtx, GXProjectionType type);
@@ -38,7 +37,6 @@ static BOOL sFullViewport = TRUE;
 static f32 sWidth = 1.0f;
 static BOOL sWidePlay;
 static BOOL sFullWidth;
-static AuroraViewportPolicy sPolicy = AURORA_VIEWPORT_FIT;
 static f32 sCullWidth;
 static u32 sScissor[4] = {0, 0, 640, 480};
 
@@ -103,21 +101,8 @@ f32 PortFollowAngleLimit(SceneView *view) {
     return limit > 0.0f ? limit : 0.0f;
 }
 
-/* How many times wider than 4:3 a width x height frame is (1 when it is not
- * wider). */
-static f32 WidthOf(u32 width, u32 height) {
-    f32 wide;
-
-    if (height == 0) {
-        return 1.0f;
-    }
-    wide = (width * 3.0f) / (height * 4.0f);
-    return wide > 1.0f ? wide : 1.0f;
-}
-
 f32 PortCullWidth(void) {
-    AuroraWindowSize window = aurora_get_window_size();
-    f32 wide = WidthOf(window.native_fb_width, window.native_fb_height);
+    f32 wide = PortScreenWidth();
 
     return wide > CULL_WIDTH_MIN ? wide : CULL_WIDTH_MIN;
 }
@@ -172,38 +157,20 @@ static void UpdateSideCullPlanes(SceneView *view) {
     view->cameraPlanes[2].normal.z = s;
 }
 
-/* Called once a frame, before any drawing: matches the frame to the window's
+/* Called once a frame, before any drawing: matches the frame to the screen's
  * shape, and decides whether this frame shows the wide play field. A window
  * narrower than 4:3 keeps 4:3 with bars. */
 void PortUpdateWidescreen(void) {
-    AuroraWindowSize window = aurora_get_window_size();
-    AuroraViewportPolicy policy = AURORA_VIEWPORT_FIT;
-    u32 width;
-    u32 height;
-    f32 wide = 1.0f;
     f32 limit;
 
-    if (WidthOf(window.native_fb_width, window.native_fb_height) > 1.0f) {
-        policy = AURORA_VIEWPORT_STRETCH;
-    }
-    if (policy != sPolicy) {
-        sPolicy = policy;
-        AuroraSetViewportPolicy(policy);
-    }
-    /* A new shape takes effect at the next frame; until then, go by the
-     * frame as it is. */
-    if (sPolicy == AURORA_VIEWPORT_STRETCH) {
-        AuroraGetRenderSize(&width, &height);
-        wide = WidthOf(width, height);
-    }
-    sWidth = wide;
+    sWidth = PortFrameWidth();
     if (PortCullWidth() != sCullWidth && g_scene != NULL && g_scene->activeView != NULL) {
         sCullWidth = PortCullWidth();
         UpdateSideCullPlanes(g_scene->activeView);
     }
     limit = WideLimit();
     sWidePlay = limit > 1.0f;
-    AuroraSetPresentWidth(limit < sWidth ? limit / sWidth : 1.0f);
+    PortPresentWidth(limit < sWidth ? limit / sWidth : 1.0f);
     SendProjection();
 }
 

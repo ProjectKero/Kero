@@ -1,0 +1,75 @@
+# Kero for the Wii, built with devkitPPC and libogc. Not part of the
+# matching build: configure.py/ninja never look here.
+#
+#   make            builds port/wii/build/boot.dol
+#   make package    also lays out the Homebrew Channel folder in build/apps/kero
+
+ifeq ($(strip $(DEVKITPRO)),)
+DEVKITPRO := /opt/devkitpro
+endif
+DEVKITPPC ?= $(DEVKITPRO)/devkitPPC
+LIBOGC := $(DEVKITPRO)/libogc
+
+PREFIX := $(DEVKITPPC)/bin/powerpc-eabi-
+CC := $(PREFIX)gcc
+ELF2DOL := $(DEVKITPRO)/tools/bin/elf2dol
+
+ROOT := ../..
+BUILD := build
+
+GAME_SOURCES := $(wildcard $(ROOT)/src/game/*.c) \
+                $(shell find $(ROOT)/src/musyx -name '*.c') \
+                $(wildcard $(ROOT)/src/thp/*.c $(ROOT)/src/zlib/*.c $(ROOT)/src/doom/*.c $(ROOT)/src/perlin/*.c)
+SDK_SOURCES := $(wildcard $(ROOT)/src/dolphin/gx/*.c)
+PORT_SOURCES := $(addprefix $(ROOT)/port/src/,port_interp.c port_widescreen.c port_sort.c port_decal.c port_dtk.c)
+WII_SOURCES := $(wildcard src/*.c)
+
+SOURCES := $(GAME_SOURCES) $(SDK_SOURCES) $(PORT_SOURCES) $(WII_SOURCES)
+OBJECTS := $(patsubst $(abspath $(ROOT))/%.c,$(BUILD)/obj/%.o,$(abspath $(SOURCES)))
+
+MACHDEP := -mrvl -mcpu=750 -meabi -mhard-float
+CFLAGS := $(MACHDEP) -O2 -std=gnu11 -fpermissive -fno-strict-aliasing -ffunction-sections -fdata-sections \
+          -w -Werror=implicit-function-declaration -DKERO_PORT -DKERO_PORT_WII -DMUSY_TARGET=MUSY_TARGET_DOLPHIN \
+          -Iinclude -iquote $(ROOT)/port/include -I$(ROOT)/port/src -idirafter $(ROOT)/include -idirafter $(ROOT)/src/dolphin/gx \
+          -include include/kero_wii.h -MMD -MP
+LDFLAGS := $(MACHDEP) -Wl,--gc-sections -Wl,-Map,$(BUILD)/kero.map -L$(LIBOGC)/lib/wii
+LIBS := -lfat -lwiiuse -lbte -logc -lm
+
+# The port stands between the game and a few SDK calls (port_widescreen.c,
+# src/wii_pad.c): the game's calls to each go to __wrap_<name>, which calls
+# the SDK's as __real_<name>.
+WRAPPED := PADRead GXSetProjection GXSetViewport GXSetViewportJitter GXSetScissor
+LDFLAGS += $(foreach name,$(WRAPPED),-Wl,--wrap=$(name))
+
+# wii_sys.c is the one file built against libogc's headers instead of the
+# game's SDK headers (see src/wii_sys.h).
+SYS_CFLAGS := $(MACHDEP) -O2 -std=gnu11 -Wall -ffunction-sections -fdata-sections -I$(LIBOGC)/include -MMD -MP
+$(BUILD)/obj/port/wii/src/wii_sys.o: src/wii_sys.c
+	@mkdir -p $(dir $@)
+	$(CC) $(SYS_CFLAGS) -c $< -o $@
+
+# The game's main() becomes kero_main(); wii_main.c's main() calls it.
+$(BUILD)/obj/src/game/main.o: CFLAGS += -Dmain=kero_main
+
+all: $(BUILD)/boot.dol
+
+$(BUILD)/boot.dol: $(BUILD)/kero.elf
+	$(ELF2DOL) $< $@
+
+$(BUILD)/kero.elf: $(OBJECTS)
+	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
+
+$(BUILD)/obj/%.o: $(ROOT)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+package: $(BUILD)/boot.dol
+	mkdir -p $(BUILD)/apps/kero
+	cp $(BUILD)/boot.dol meta.xml icon.png $(BUILD)/apps/kero/
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all package clean
+
+-include $(OBJECTS:.o=.d)

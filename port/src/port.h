@@ -41,8 +41,22 @@ void PortAiRetrace(void);
 /* port_widescreen.c: picks this frame's shape. */
 void PortUpdateWidescreen(void);
 
+/* The screen underneath port_widescreen.c, as widths relative to 4:3 (1 for
+ * 4:3 or narrower). PortScreenWidth is the screen's own shape (the window's,
+ * or the TV's). PortFrameWidth sets this frame up to fill the screen and
+ * gives the shape it is drawn at. PortPresentWidth shows only the middle
+ * `fraction` of the frame's width, with black at the sides. */
+f32 PortScreenWidth(void);
+f32 PortFrameWidth(void);
+void PortPresentWidth(f32 fraction);
+
 /* port_dsp.c: runs a DSP interrupt raised while interrupts were off. */
 void PortDspInterrupt(void);
+
+/* port_dtk.c: decodes one 32-byte frame of the disc's streamed music into
+ * 28 (left, right) samples. `hist` is each channel's decoder history, zero
+ * at the start of a stream. */
+void PortDecodeDtkFrame(const u8 *frame, s32 hist[2][2], s16 out[28][2]);
 
 /* port_ai.c: disc audio streaming, fed by port_dvd.c. */
 typedef s32 (*PortStreamReader)(void *file, void *addr, s32 length, s32 offset);

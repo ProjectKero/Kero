@@ -121,49 +121,11 @@ void AISetStreamVolRight(u8 vol) { sStreamVolRight = vol; }
 u8 AIGetStreamVolLeft(void) { return sStreamVolLeft; }
 u8 AIGetStreamVolRight(void) { return sStreamVolRight; }
 
-/* One DTK sample: `bits` is the 4-bit code, `header` the channel's
- * filter (high nibble) and shift (low nibble). The history is kept with
- * six fraction bits. */
-static s16 DecodeDtkSample(s32 bits, u8 header, s32 *hist) {
-    s32 predicted;
-    s32 sample;
-
-    switch (header >> 4) {
-    case 1:
-        predicted = hist[0] * 0x3C;
-        break;
-    case 2:
-        predicted = hist[0] * 0x73 - hist[1] * 0x34;
-        break;
-    case 3:
-        predicted = hist[0] * 0x62 - hist[1] * 0x37;
-        break;
-    default:
-        predicted = 0;
-        break;
-    }
-    predicted = (predicted + 0x20) >> 6;
-    if (predicted > 0x1FFFFF) {
-        predicted = 0x1FFFFF;
-    } else if (predicted < -0x200000) {
-        predicted = -0x200000;
-    }
-    sample = ((((s16) (bits << 12)) >> (header & 0xF)) << 6) + predicted;
-    hist[1] = hist[0];
-    hist[0] = sample;
-    sample >>= 6;
-    if (sample > 0x7FFF) {
-        sample = 0x7FFF;
-    } else if (sample < -0x8000) {
-        sample = -0x8000;
-    }
-    return (s16) sample;
-}
-
 /* Decodes the stream's next 32-byte frame into sStreamFrames. FALSE at the
  * end of a stream that does not loop. */
 static BOOL NextStreamFrame(void) {
     const u8 *frame;
+    s16 decoded[28][2];
     s32 i;
 
     if (sStreamPos >= sStreamEnd) {
@@ -191,12 +153,10 @@ static BOOL NextStreamFrame(void) {
     frame = &sStreamData[sStreamDataPos];
     sStreamDataPos += 32;
     sStreamPos += 32;
+    PortDecodeDtkFrame(frame, sStreamHist, decoded);
     for (i = 0; i < 28; i++) {
-        s16 left = DecodeDtkSample(frame[4 + i] & 0xF, frame[0], sStreamHist[0]);
-        s16 right = DecodeDtkSample(frame[4 + i] >> 4, frame[1], sStreamHist[1]);
-
-        sStreamFrames[i * 2] = (s16) ((right * sStreamVolRight) >> 8);
-        sStreamFrames[i * 2 + 1] = (s16) ((left * sStreamVolLeft) >> 8);
+        sStreamFrames[i * 2] = (s16) ((decoded[i][1] * sStreamVolRight) >> 8);
+        sStreamFrames[i * 2 + 1] = (s16) ((decoded[i][0] * sStreamVolLeft) >> 8);
     }
     sStreamFrameCount = 28;
     sStreamFrameNext = 0;

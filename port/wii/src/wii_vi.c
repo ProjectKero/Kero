@@ -1,0 +1,157 @@
+/* The SDK's VI library for the Wii build, and its 60 frames a second.
+ *
+ * The game ticks 30 times a second: it draws a tick's frame, shows it, and
+ * waits two retraces. Between the two, the Wii build draws one frame more
+ * with port_interp.c (the 120Hz desktop build's in-between frames, at one
+ * per tick): it waits for the tick's frame to come on screen, draws the
+ * game state again with the cameras, actors and animations moved to where
+ * the tick left them, and shows that at the next retrace. The tick's own
+ * frame is drawn halfway from the last tick to this one, so the two frames
+ * are evenly spaced.
+ *
+ * The game still counts retraces to pace itself, so it runs at the same
+ * speed whether or not an in-between frame fits. One is drawn only while the
+ * game keeps up: if the tick's frame was late, or the in-between frame
+ * misses its retrace, that tick shows its one frame, as at 30 frames a
+ * second. */
+#include <dolphin/gx.h>
+#include <dolphin/vi.h>
+
+#include "game/GameState.h"
+#include "game/RenderPipelineState.h"
+#include "game/main.h"
+#include "kero_port.h"
+#include "port.h"
+#include "wii_sys.h"
+#include "wii.h"
+
+/* Whether frames are drawn between ticks (the fps option: 60, the default,
+ * or 30). */
+static BOOL sSubframes = TRUE;
+/* Set once the game's frame loop runs: before it, there are no game states
+ * to draw. */
+static BOOL sFrameLoop;
+/* From when the game shows a tick's frame until it starts the next tick. */
+static BOOL sBetweenTicks;
+static BOOL sInSubframe;
+/* The game state that drew this tick's frame, if any did. */
+static s16 sDrawnState = -1;
+static BOOL sTickDrawn;
+/* How far between the last tick and this one the frame being drawn is, and
+ * where the last frame shown was on the same scale. */
+static f32 sFrameAlpha = 1.0f;
+static f32 sShownAlpha;
+/* The retrace count when the game last asked for the next frame buffer. */
+static u32 sSwapRetrace;
+
+/* The frame buffer in-between frames are drawn to: neither of the game's
+ * two, which hold the tick frame on screen and the next one being drawn.
+ * Big enough for PAL's 640x574. It must be in MEM1, where the VI reads. */
+static u8 sSubframeXfb[640 * 576 * VI_DISPLAY_PIX_SZ] ATTRIBUTE_ALIGN(32);
+
+void WiiInitFrameRate(void) { sSubframes = PortQueryNumber("fps", 60.0) > 30.0; }
+
+void PortStartFrameLoop(void) { sFrameLoop = TRUE; }
+
+BOOL PortTickFrame(void) { return !sInSubframe; }
+
+f32 PortFrameTicks(void) {
+    f32 ticks = sFrameAlpha - sShownAlpha;
+
+    return ticks < 0.0f ? 0.0f : ticks > 1.0f ? 1.0f : ticks;
+}
+
+void PortBeginFrameDraw(void) {
+    if (!sInSubframe) {
+        if (g_gameStateIndex != sDrawnState) {
+            sDrawnState = g_gameStateIndex;
+            PortInterpForget();
+        }
+        if (!sTickDrawn) {
+            sTickDrawn = TRUE;
+            sFrameAlpha = sSubframes ? 0.5f : 1.0f;
+            PortInterpSetAlpha(sFrameAlpha);
+        }
+    }
+    PortInterpBlend();
+}
+
+/* Whether a frame between ticks can be drawn now: the game has shown its
+ * tick's frame and is about to step the next tick, and the state that drew
+ * it is still the one running. */
+static BOOL CanDrawSubframe(void) {
+    return sSubframes && sFrameLoop && sTickDrawn && !g_frameUpdateSuspended && g_gameStateIndex == sDrawnState &&
+           !(g_gameStateFlags & GAME_STATE_FLAG_TRANSITION_PENDING);
+}
+
+/* Draws the game state again as the tick left it, and shows it at the next
+ * retrace if it is ready in time. */
+static void DrawSubframe(u32 retrace) {
+    void *tickXfb = g_renderState.curXfb;
+
+    sInSubframe = TRUE;
+    sFrameAlpha = 1.0f;
+    PortInterpSetAlpha(sFrameAlpha);
+    g_renderState.curXfb = sSubframeXfb;
+    g_gameStates[g_gameStateIndex].update(0);
+    g_renderState.curXfb = tickXfb;
+    PortInterpRestore();
+    sInSubframe = FALSE;
+    if (WiiVideoRetraceCount() == retrace) {
+        WiiVideoSetNextFramebuffer(sSubframeXfb);
+        WiiVideoFlush();
+        sShownAlpha = sFrameAlpha;
+    }
+}
+
+void VIInit(void) {}
+
+void VIConfigure(const GXRenderModeObj *rm) {
+    WiiVideoConfigure(rm);
+    PortUpdateWidescreen();
+}
+
+void VIFlush(void) { WiiVideoFlush(); }
+
+void VISetNextFrameBuffer(void *fb) {
+    PortInterpRestore();
+    sShownAlpha = sFrameAlpha;
+    sSwapRetrace = WiiVideoRetraceCount();
+    WiiVideoSetNextFramebuffer(fb);
+    sBetweenTicks = TRUE;
+    PortUpdateWidescreen();
+}
+
+void VISetBlack(BOOL black) { WiiVideoSetBlack(black); }
+
+void VIWaitForRetrace(void) {
+    WiiVideoWaitVSync();
+    if (sBetweenTicks) {
+        /* The tick's frame is on screen now. It was on time if this is the
+         * retrace right after the game asked for it. */
+        u32 retrace = WiiVideoRetraceCount();
+
+        sBetweenTicks = FALSE;
+        if (retrace == sSwapRetrace + 1 && CanDrawSubframe()) {
+            DrawSubframe(retrace);
+        }
+        /* The game starts its next tick: what this one left is where the
+         * next tick's frames blend from. */
+        sTickDrawn = FALSE;
+        PortInterpRecordTick();
+        sShownAlpha -= 1.0f;
+    }
+}
+
+u32 VIGetRetraceCount(void) { return WiiVideoRetraceCount(); }
+u32 VIGetNextField(void) { return WiiVideoNextField(); }
+u32 VIGetTvFormat(void) { return WiiVideoTvFormat(); }
+
+VIRetraceCallback VISetPostRetraceCallback(VIRetraceCallback cb) {
+    static VIRetraceCallback sPostRetrace;
+    VIRetraceCallback previous = sPostRetrace;
+
+    sPostRetrace = cb;
+    WiiVideoSetRetraceCallback(cb);
+    return previous;
+}

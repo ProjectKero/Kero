@@ -194,6 +194,14 @@ s32 PortOffsetFromPtr(const void *ptr);
 void *PortPtrFromOffset(s32 offset);
 #endif
 
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+/* A big-endian port (the Wii) reads the data files as they are, as the
+ * GameCube does. */
+#define KERO_BYTESWAP(format, ptr) ((void) 0)
+#define KERO_COLOR_BYTES(word) ((u8 *) &(word))
+#define KERO_COLOR_BYTE(i) (i)
+#define KERO_GXCOLOR(r, g, b, a) { r, g, b, a }
+#else
 /* Data files are big-endian and parsed in place: KERO_BYTESWAP(Format, ptr)
  * converts a freshly loaded `Format` buffer to native byte order with
  * PortSwap<Format> (port/src/port_swap.c). A GXColor's fields run a, b, g, r
@@ -202,5 +210,6 @@ void *PortPtrFromOffset(s32 offset);
 #define KERO_COLOR_BYTES(word) ((u8 *) &(u32) { __builtin_bswap32(*(u32 *) &(word)) })
 #define KERO_COLOR_BYTE(i) (3 - (i))
 #define KERO_GXCOLOR(r, g, b, a) { a, b, g, r }
+#endif
 
 #endif
