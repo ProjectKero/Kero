@@ -35,7 +35,7 @@ CFLAGS := $(MACHDEP) -O2 -std=gnu11 -fpermissive -fno-strict-aliasing -fcommon -
           -Iinclude -iquote $(ROOT)/port/include -I$(ROOT)/port/src -idirafter $(ROOT)/include -idirafter $(ROOT)/src/dolphin/gx \
           -include include/kero_wii.h -MMD -MP
 LDFLAGS := $(MACHDEP) -Wl,--gc-sections -Wl,-Map,$(BUILD)/kero.map -L$(LIBOGC)/lib/wii
-LIBS := -lfat -lwiiuse -lbte -logc -lm
+LIBS := -ldi -lfat -lwiiuse -lbte -logc -lm
 
 # The port stands between the game and a few SDK calls (port_widescreen.c,
 # src/wii_pad.c): the game's calls to each go to __wrap_<name>, which calls

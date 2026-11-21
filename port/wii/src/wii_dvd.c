@@ -1,6 +1,6 @@
 /* The SDK's DVD library for the Wii build: files are read out of the
  * player's own disc image, an .iso in the game's folder on the SD card or
- * USB drive.
+ * USB drive, or else from the disc in the drive.
  *
  * Reads made asynchronously are done in order by a reader thread, which
  * calls each one's callback when it is done, as the drive's interrupt does
@@ -30,58 +30,96 @@ typedef struct FstEntry {
 #define FST_IS_FOLDER(entry) (((entry)->typeAndName >> 24) != 0)
 
 static FILE *sDisc;
+static BOOL sFromDrive;
 static OSMutex sDiscMutex;
 static FstEntry *sFst;
 static u32 sFstCount;
 static const char *sNames;
 static DVDDiskID sDiskID ATTRIBUTE_ALIGN(32);
 
-/* Reads `length` bytes at `offset` in the disc image. Returns the count
- * read, or -1. */
+/* Reads `length` bytes at `offset` in the image or on the disc, with no
+ * lock taken. Returns the count read, or -1. */
+static s32 SourceRead(void *addr, s32 length, u32 offset) {
+    if (sFromDrive) {
+        return WiiDriveRead(addr, length, offset);
+    }
+    if (fseek(sDisc, (off_t) offset, SEEK_SET) != 0) {
+        return -1;
+    }
+    return (s32) fread(addr, 1, (size_t) length, sDisc);
+}
+
+/* Reads `length` bytes at `offset` on the disc. Returns the count read, or
+ * -1. */
 static s32 DiscRead(void *addr, s32 length, u32 offset) {
     s32 read;
 
     OSLockMutex(&sDiscMutex);
-    if (fseek(sDisc, (off_t) offset, SEEK_SET) != 0) {
-        OSUnlockMutex(&sDiscMutex);
-        return -1;
-    }
-    read = (s32) fread(addr, 1, (size_t) length, sDisc);
+    read = SourceRead(addr, length, offset);
     OSUnlockMutex(&sDiscMutex);
     /* The drive writes to memory directly, so what it read is never left in
      * the CPU's cache: the GPU and the DSP read these buffers too. */
-    DCFlushRange(addr, (u32) length);
+    if (read > 0) {
+        DCFlushRange(addr, (u32) read);
+    }
     return read;
 }
 
-/* Opens the image at `path` if it is this game's disc. */
-static BOOL TryDisc(const char *path) {
+/* Reads the disc's header and file system table, if it is this game's disc. */
+static BOOL ReadDiscLayout(void) {
     u8 header[0x430];
     u32 fstOffset;
     u32 fstLength;
 
-    sDisc = fopen(path, "rb");
-    if (sDisc == NULL) {
-        return FALSE;
-    }
-    if (fread(header, 1, sizeof(header), sDisc) != sizeof(header) || memcmp(header, "GKRE", 4) != 0) {
-        fclose(sDisc);
-        sDisc = NULL;
+    if (SourceRead(header, sizeof(header), 0) != sizeof(header) || memcmp(header, "GKRE", 4) != 0) {
         return FALSE;
     }
     memcpy(&sDiskID, header, sizeof(sDiskID));
     memcpy(&fstOffset, header + 0x424, sizeof(fstOffset));
     memcpy(&fstLength, header + 0x428, sizeof(fstLength));
+    free(sFst);
     sFst = malloc(fstLength);
-    if (sFst == NULL || fseek(sDisc, (off_t) fstOffset, SEEK_SET) != 0 ||
-        fread(sFst, 1, fstLength, sDisc) != fstLength) {
-        fclose(sDisc);
-        sDisc = NULL;
+    if (sFst == NULL || SourceRead(sFst, (s32) fstLength, fstOffset) != (s32) fstLength) {
         return FALSE;
     }
     sFstCount = sFst[0].length;
     sNames = (const char *) &sFst[sFstCount];
+    return TRUE;
+}
+
+/* Opens the image at `path` if it is this game's disc. */
+static BOOL TryImage(const char *path) {
+    sDisc = fopen(path, "rb");
+    if (sDisc == NULL) {
+        return FALSE;
+    }
+    if (!ReadDiscLayout()) {
+        fclose(sDisc);
+        sDisc = NULL;
+        return FALSE;
+    }
     PortLog("disc: %s", path);
+    return TRUE;
+}
+
+/* Uses the disc in the drive if it is this game's. */
+static BOOL TryDrive(void) {
+    u8 id[32];
+
+    if (!WiiDriveOpen(id)) {
+        PortLog("disc: no disc in the drive");
+        return FALSE;
+    }
+    if (memcmp(id, "GKRE", 4) != 0) {
+        PortLog("disc: the drive's disc is %.6s, not GKRE", (const char *) id);
+        return FALSE;
+    }
+    sFromDrive = TRUE;
+    if (!ReadDiscLayout()) {
+        sFromDrive = FALSE;
+        return FALSE;
+    }
+    PortLog("disc: the drive");
     return TRUE;
 }
 
@@ -104,17 +142,18 @@ void WiiOpenDisc(void) {
 
             if (HasImageExtension(entry->d_name)) {
                 snprintf(path, sizeof(path), "%s/%s", folder, entry->d_name);
-                TryDisc(path);
+                TryImage(path);
             }
         }
         closedir(dir);
     }
-    if (sDisc == NULL) {
+    if (sDisc == NULL && !TryDrive()) {
         char message[512];
 
         snprintf(message, sizeof(message),
-                 "No Ribbit King disc image was found.\n\n"
-                 "Copy your own disc image (USA, GKREB2) as an .iso file into\n%s/",
+                 "No Ribbit King disc was found.\n\n"
+                 "Put your Ribbit King disc (USA) in the drive, or copy\n"
+                 "your own disc image as an .iso file into\n%s/",
                  folder != NULL ? folder : "the apps/kero folder");
         WiiSysFatal(message);
     }

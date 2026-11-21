@@ -74,8 +74,10 @@ u32 AIGetDSPSampleRate(void) { return sDspRate; }
 
 /* --- The music --------------------------------------------------------------- */
 
-/* Decoded music, (left, right) at 48kHz: about a third of a second. */
-#define MUSIC_RING_FRAMES 16384
+/* Decoded music, (left, right) at 48kHz: well over a second, so music
+ * read from the drive keeps playing while the game's own reads move the
+ * drive's head away. */
+#define MUSIC_RING_FRAMES 65536
 
 static s16 sMusicRing[MUSIC_RING_FRAMES][2];
 /* Frames written and read, counted from the start: the ring holds

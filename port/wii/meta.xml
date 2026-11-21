@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+  <name>Ribbit King</name>
+  <coder>Kero</coder>
+  <version>0.1</version>
+  <short_description>Ribbit King, in 16:9 at 60fps</short_description>
+  <long_description>The Kero decompilation of Ribbit King (USA), built for the Wii.
+
+Put your own disc in the drive, or copy your disc image (.iso) into this folder.
+
+Saves go to a GameCube memory card in slot A, or to this folder.
+
+Options go in options.txt in this folder, one name=value per line:
+fps=30 turns off the in-between frames.</long_description>
+  <ahb_access/>
+</app>

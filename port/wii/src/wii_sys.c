@@ -1,12 +1,14 @@
 /* The Wii build's system layer, on libogc: see wii_sys.h. This is the only
  * file that includes libogc's headers. */
 #include <gccore.h>
+#include <di/di.h>
 #include <fat.h>
 #include <math.h>
 #include <ogc/lwp_watchdog.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include <wiiuse/wpad.h>
 
 #include "wii_sys.h"
@@ -527,3 +529,156 @@ void WiiDspAssertInt(void) { DSP_AssertInt(); }
 uint32_t WiiDspDMAStatus(void) { return DSP_GetDMAStatus(); }
 void WiiDspReset(void) { DSP_Reset(); }
 void WiiDspHalt(void) { DSP_Halt(); }
+
+/* --- The disc drive ----------------------------------------------------------
+ * A GameCube disc is read with the drive's own read command, as the
+ * GameCube does: the Wii's drive interface only lets programs read the
+ * start of a disc through IOS. That takes the Homebrew Channel's hardware
+ * access (meta.xml's <ahb_access/>), which leaves the drive's registers
+ * open to us. */
+
+#define DI_REGS ((volatile u32 *) 0xCD806000)
+#define DI_SR 0
+#define DI_CVR 1
+#define DI_CMD0 2
+#define DI_CMD1 3
+#define DI_CMD2 4
+#define DI_MAR 5
+#define DI_LENGTH 6
+#define DI_CR 7
+#define DI_SR_DEINT 0x04
+#define DI_CR_DMA_START 0x3
+#define HW_AHBPROT (*(volatile u32 *) 0xCD800064)
+
+static u8 sDriveBuffer[0x8000] ATTRIBUTE_ALIGN(32);
+
+/* Runs one read command into `buf`; 0 on success. `buf` and `length` must be
+ * 32-byte aligned. Waits by sleeping, so other threads run meanwhile. */
+static int DriveCommand(u32 command, void *buf, u32 length, u32 offset) {
+    u32 waited = 0;
+
+    DCInvalidateRange(buf, length);
+    /* Clear the status, with its interrupts left off: we poll instead. */
+    DI_REGS[DI_SR] = 0x54;
+    DI_REGS[DI_CVR] = 0;
+    DI_REGS[DI_CMD0] = command;
+    DI_REGS[DI_CMD1] = offset >> 2;
+    DI_REGS[DI_CMD2] = length;
+    DI_REGS[DI_MAR] = (u32) MEM_VIRTUAL_TO_PHYSICAL(buf);
+    DI_REGS[DI_LENGTH] = length;
+    DI_REGS[DI_CR] = DI_CR_DMA_START;
+    while (DI_REGS[DI_CR] & 1) {
+        usleep(200);
+        if (++waited > 50000) {
+            return -1;
+        }
+    }
+    return (DI_REGS[DI_SR] & DI_SR_DEINT) ? -1 : 0;
+}
+
+int WiiDriveOpen(void *id32) {
+    u32 waited;
+
+    if (HW_AHBPROT != 0xFFFFFFFF) {
+        return 0;
+    }
+    /* With a disc just put in, let IOS spin the drive up and read it. */
+    if (DriveCommand(0xA8000040, sDriveBuffer, 32, 0) != 0) {
+        DI_Init();
+        DI_Mount();
+        for (waited = 0; (DI_GetStatus() & DVD_INIT) && waited < 1500; waited++) {
+            usleep(10000);
+        }
+        if (DriveCommand(0xA8000040, sDriveBuffer, 32, 0) != 0) {
+            return 0;
+        }
+    }
+    memcpy(id32, sDriveBuffer, 32);
+    return 1;
+}
+
+int32_t WiiDriveRead(void *addr, int32_t length, uint32_t offset) {
+    u8 *out = addr;
+    int32_t done = 0;
+
+    /* Read whole 32-byte blocks into our own buffer and copy out what was
+     * asked for, so any address, length and offset work. */
+    while (done < length) {
+        u32 start = offset & ~31u;
+        u32 skip = offset - start;
+        u32 want = (u32) (length - done);
+        u32 chunk = skip + want > sizeof(sDriveBuffer) ? sizeof(sDriveBuffer) : (skip + want + 31) & ~31u;
+        u32 copy = chunk - skip < want ? chunk - skip : want;
+
+        if (DriveCommand(0xA8000000, sDriveBuffer, chunk, start) != 0) {
+            return done > 0 ? done : -1;
+        }
+        memcpy(out + done, sDriveBuffer + skip, copy);
+        done += (int32_t) copy;
+        offset += copy;
+    }
+    return done;
+}
+
+/* --- The memory card in slot A ---------------------------------------------
+ * Directory entries pass through as the card holds them: 64 bytes, the
+ * layout of the SDK's CARDDir. */
+
+static u8 sCardWorkArea[CARD_WORKAREA_SIZE] ATTRIBUTE_ALIGN(32);
+
+int32_t WiiCardProbe(int32_t *memSize, int32_t *sectorSize) {
+    static int sInited;
+
+    if (!sInited) {
+        sInited = 1;
+        CARD_Init("GKRE", "B2");
+    }
+    return CARD_ProbeEx(0, memSize, sectorSize);
+}
+
+int32_t WiiCardMount(void) { return CARD_Mount(0, sCardWorkArea, NULL); }
+int32_t WiiCardUnmount(void) { return CARD_Unmount(0); }
+int32_t WiiCardFormat(void) { return CARD_Format(0); }
+
+int32_t WiiCardGetEntry(int32_t fileNo, void *entry) { return CARD_GetStatusEx(0, fileNo, entry); }
+int32_t WiiCardSetEntry(int32_t fileNo, void *entry) { return CARD_SetStatusEx(0, fileNo, entry); }
+
+int32_t WiiCardFreeBlocks(uint32_t *blocks) {
+    u16 free;
+    s32 result = CARD_GetFreeBlocks(0, &free);
+
+    *blocks = free;
+    return result;
+}
+
+int32_t WiiCardCreate(const char *name, uint32_t size, int32_t *fileNo) {
+    card_file file;
+    s32 result = CARD_Create(0, name, size, &file);
+
+    if (result >= 0) {
+        *fileNo = file.filenum;
+        CARD_Close(&file);
+    }
+    return result;
+}
+
+int32_t WiiCardDelete(const char *name) { return CARD_Delete(0, name); }
+
+/* Reads or writes part of the file `name`, in whole sectors. */
+int32_t WiiCardTransfer(const char *name, void *buf, uint32_t length, uint32_t offset, int write) {
+    card_file file;
+    s32 result = CARD_Open(0, name, &file);
+
+    if (result < 0) {
+        return result;
+    }
+    if (write) {
+        DCFlushRange(buf, length);
+        result = CARD_Write(&file, buf, length, offset);
+    } else {
+        result = CARD_Read(&file, buf, length, offset);
+        DCInvalidateRange(buf, length);
+    }
+    CARD_Close(&file);
+    return result;
+}

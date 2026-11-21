@@ -150,4 +150,22 @@ uint32_t WiiDspDMAStatus(void);
 void WiiDspReset(void);
 void WiiDspHalt(void);
 
+/* The disc drive: whether a disc can be read, and its first 32 bytes; reads
+ * any part of it, returning the count read or -1. */
+int WiiDriveOpen(void *id32);
+int32_t WiiDriveRead(void *addr, int32_t length, uint32_t offset);
+
+/* The memory card in slot A, through the system's card library. Results
+ * are the SDK's CARD_RESULT codes; entries are 64-byte CARDDirs. */
+int32_t WiiCardProbe(int32_t *memSize, int32_t *sectorSize);
+int32_t WiiCardMount(void);
+int32_t WiiCardUnmount(void);
+int32_t WiiCardFormat(void);
+int32_t WiiCardGetEntry(int32_t fileNo, void *entry);
+int32_t WiiCardSetEntry(int32_t fileNo, void *entry);
+int32_t WiiCardFreeBlocks(uint32_t *blocks);
+int32_t WiiCardCreate(const char *name, uint32_t size, int32_t *fileNo);
+int32_t WiiCardDelete(const char *name);
+int32_t WiiCardTransfer(const char *name, void *buf, uint32_t length, uint32_t offset, int write);
+
 #endif
