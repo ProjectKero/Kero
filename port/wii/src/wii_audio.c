@@ -45,19 +45,34 @@ AIDCallback AIRegisterDMACallback(AIDCallback callback) {
     return previous;
 }
 
+/* What the AI plays: a copy of each block the DSP made, with the music
+ * mixed in. The music never goes into the DSP's own blocks, so a block the
+ * DSP didn't get round to redrawing can't carry it into the next lap. */
+#define OUT_BLOCKS 4
+#define OUT_BLOCK_SIZE 0x280
+
+static s16 sOutBlocks[OUT_BLOCKS][OUT_BLOCK_SIZE / sizeof(s16)] ATTRIBUTE_ALIGN(32);
+static u32 sOutIndex;
+
 /* The block is queued as the one after the block playing now. The DSP
  * finished it a block ago; the music goes in on top. */
 void AIInitDMA(u32 start_addr, u32 length) {
     s16 *block = OSPhysicalToCached(start_addr & 0x3FFFFFFF);
+    s16 *out;
 
     sDmaStart = start_addr;
     sDmaLength = length;
-    if (sDspRate == AI_SAMPLERATE_32KHZ) {
-        DCInvalidateRange(block, length);
-        MixMusic(block, length / 4);
-        DCFlushRange(block, length);
+    if (sDspRate != AI_SAMPLERATE_32KHZ || length > OUT_BLOCK_SIZE) {
+        WiiAudioInitDMA(start_addr & 0x3FFFFFFF, length);
+        return;
     }
-    WiiAudioInitDMA(start_addr & 0x3FFFFFFF, length);
+    out = sOutBlocks[sOutIndex];
+    sOutIndex = (sOutIndex + 1) % OUT_BLOCKS;
+    DCInvalidateRange(block, length);
+    memcpy(out, block, length);
+    MixMusic(out, length / 4);
+    DCFlushRange(out, length);
+    WiiAudioInitDMA(OSCachedToPhysical(out), length);
 }
 
 void AIStartDMA(void) { WiiAudioStartDMA(); }
