@@ -17,18 +17,20 @@ ELF2DOL := $(DEVKITPRO)/tools/bin/elf2dol
 ROOT := ../..
 BUILD := build
 
+.DEFAULT_GOAL := all
+
 GAME_SOURCES := $(wildcard $(ROOT)/src/game/*.c) \
                 $(shell find $(ROOT)/src/musyx -name '*.c') \
-                $(wildcard $(ROOT)/src/thp/*.c $(ROOT)/src/zlib/*.c $(ROOT)/src/doom/*.c $(ROOT)/src/perlin/*.c)
-SDK_SOURCES := $(wildcard $(ROOT)/src/dolphin/gx/*.c)
-PORT_SOURCES := $(addprefix $(ROOT)/port/src/,port_interp.c port_widescreen.c port_sort.c port_decal.c port_dtk.c)
+                $(filter-out %/zutil.c,$(wildcard $(ROOT)/src/thp/*.c $(ROOT)/src/zlib/*.c $(ROOT)/src/doom/*.c $(ROOT)/src/perlin/*.c))
+SDK_SOURCES := $(wildcard $(ROOT)/src/dolphin/gx/*.c) $(ROOT)/src/dolphin/thp/THPAudio.c $(ROOT)/src/dolphin/pad/Padclamp.c
+PORT_SOURCES := $(addprefix $(ROOT)/port/src/,port_interp.c port_widescreen.c port_sort.c port_decal.c port_dtk.c port_misc.c port_64bit.c)
 WII_SOURCES := $(wildcard src/*.c)
 
 SOURCES := $(GAME_SOURCES) $(SDK_SOURCES) $(PORT_SOURCES) $(WII_SOURCES)
 OBJECTS := $(patsubst $(abspath $(ROOT))/%.c,$(BUILD)/obj/%.o,$(abspath $(SOURCES)))
 
 MACHDEP := -mrvl -mcpu=750 -meabi -mhard-float
-CFLAGS := $(MACHDEP) -O2 -std=gnu11 -fpermissive -fno-strict-aliasing -ffunction-sections -fdata-sections \
+CFLAGS := $(MACHDEP) -O2 -std=gnu11 -fpermissive -fno-strict-aliasing -fcommon -ffunction-sections -fdata-sections \
           -w -Werror=implicit-function-declaration -DKERO_PORT -DKERO_PORT_WII -DMUSY_TARGET=MUSY_TARGET_DOLPHIN \
           -Iinclude -iquote $(ROOT)/port/include -I$(ROOT)/port/src -idirafter $(ROOT)/include -idirafter $(ROOT)/src/dolphin/gx \
           -include include/kero_wii.h -MMD -MP
@@ -38,7 +40,7 @@ LIBS := -lfat -lwiiuse -lbte -logc -lm
 # The port stands between the game and a few SDK calls (port_widescreen.c,
 # src/wii_pad.c): the game's calls to each go to __wrap_<name>, which calls
 # the SDK's as __real_<name>.
-WRAPPED := PADRead GXSetProjection GXSetViewport GXSetViewportJitter GXSetScissor
+WRAPPED := GXSetProjection GXSetViewport GXSetViewportJitter GXSetScissor
 LDFLAGS += $(foreach name,$(WRAPPED),-Wl,--wrap=$(name))
 
 # wii_sys.c is the one file built against libogc's headers instead of the

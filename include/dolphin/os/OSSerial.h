@@ -39,35 +39,23 @@
 #define ROUND(n, a) (((u32)(n) + (a)-1) & ~((a)-1))
 
 struct SIControl {
-    long chan;
-    unsigned long poll;
-    unsigned long inputBytes;
+    s32 chan;
+    u32 poll;
+    u32 inputBytes;
     void * input;
-    void (* callback)(long, unsigned long, struct OSContext *);
+    void (* callback)(s32, u32, struct OSContext *);
 };
 
 struct SIPacket {
-    long chan;
+    s32 chan;
     void * output;
-    unsigned long outputBytes;
+    u32 outputBytes;
     void * input;
-    unsigned long inputBytes;
-    void (* callback)(long, unsigned long, struct OSContext *);
-    long long time;
+    u32 inputBytes;
+    void (* callback)(s32, u32, struct OSContext *);
+    OSTime time;
 };
 
-int SIBusy();
-void SIInit();
-unsigned long SISync();
-unsigned long SIGetStatus();
-void SISetCommand(long chan, unsigned long command);
-unsigned long SIGetCommand(long chan);
-void SITransferCommands();
-unsigned long SISetXY(unsigned long x, unsigned long y);
-unsigned long SIEnablePolling(unsigned long poll);
-unsigned long SIDisablePolling(unsigned long poll);
-int SIGetResponse(long chan, void * data);
-int SITransfer(long chan, void * output, unsigned long outputBytes, void * input, unsigned long inputBytes, 
-                void (* callback)(long, unsigned long, struct OSContext *), long long time);
+#include <dolphin/si.h>
 
 #endif // _DOLPHIN_OSSERIAL_H

@@ -72,8 +72,6 @@ s32 THPVideoDecode(void* file, void* tileY, void* tileU, void* tileV,
                    void* work);
 u32 THPAudioDecode(s16* audioBuffer, u8* audioFrame, s32 flag);
 
-s32 __THPAudioGetNewSample(THPAudioDecodeInfo*);
-void __THPAudioInitialize(THPAudioDecodeInfo*, u8*);
 
 void __THPSetupBuffers(void);
 u8 __THPReadFrameHeader(void);

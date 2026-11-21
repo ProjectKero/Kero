@@ -155,7 +155,11 @@ f32 PortFollowAngleLimit(struct SceneView *view);
 
 /* Converts a demo archive section to native byte order once it is
  * inflated (nothing for a NULL section). */
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#define PortSwapDemoArchiveSection(index, data) ((void) 0)
+#else
 void PortSwapDemoArchiveSection(int index, void *data);
+#endif
 
 /* A bone's child list. The skeleton data holds `count` 32-bit bone indices,
  * which the game turns into AnimBone pointers in place; where a pointer is

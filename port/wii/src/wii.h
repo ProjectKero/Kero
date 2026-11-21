@@ -20,4 +20,7 @@ void WiiMusicCancel(void);
 /* wii_dvd.c: reads part of the disc image for the music stream. */
 s32 WiiReadMusic(void *addr, s32 length, u32 discOffset);
 
+/* wii_misc.c */
+void WiiBlackenSides(void *xfb, u32 width, u32 height);
+
 #endif
