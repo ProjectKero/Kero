@@ -15,6 +15,7 @@
  * misses its retrace, that tick shows its one frame, as at 30 frames a
  * second. */
 #include <dolphin/gx.h>
+#include <dolphin/os.h>
 #include <dolphin/vi.h>
 
 #include "game/GameState.h"
@@ -56,6 +57,17 @@ static u32 sStatsStart;
 static u32 sTicksShown;
 static u32 sSubframesShown;
 static u32 sSubframesLate;
+/* Where the time went, in timer ticks: the game's ticks (update and draw),
+ * the in-between draws, and the part of both spent waiting for the GPU to
+ * finish once everything was sent. */
+static OSTime sTickStart;
+static OSTime sTickWaits;
+static OSTime sTickTime;
+static OSTime sTickMax;
+static OSTime sSubframeTime;
+static OSTime sSubframeMax;
+static OSTime sGpuWait;
+static u32 sTicksTimed;
 
 void WiiInitFrameRate(void) {
     sSubframes = PortQueryNumber("fps", 60.0) > 30.0;
@@ -68,8 +80,19 @@ static void LogFrameStats(u32 retrace) {
     }
     PortLog("frames: %u ticks + %u between (%u late) in %u retraces", (unsigned) sTicksShown,
             (unsigned) sSubframesShown, (unsigned) sSubframesLate, (unsigned) (retrace - sStatsStart));
+    if (sTicksTimed != 0) {
+        u32 drawn = sSubframesShown + sSubframesLate;
+
+        PortLog("time: tick %u us (max %u), between %u us (max %u), GPU wait %u us a frame",
+                (unsigned) OSTicksToMicroseconds(sTickTime / sTicksTimed), (unsigned) OSTicksToMicroseconds(sTickMax),
+                (unsigned) (drawn != 0 ? OSTicksToMicroseconds(sSubframeTime / drawn) : 0),
+                (unsigned) OSTicksToMicroseconds(sSubframeMax),
+                (unsigned) OSTicksToMicroseconds(sGpuWait / (sTicksTimed + drawn)));
+    }
     sStatsStart = retrace;
     sTicksShown = sSubframesShown = sSubframesLate = 0;
+    sTickTime = sTickMax = sSubframeTime = sSubframeMax = sGpuWait = 0;
+    sTicksTimed = 0;
 }
 
 void PortStartFrameLoop(void) { sFrameLoop = TRUE; }
@@ -112,6 +135,8 @@ static BOOL CanDrawSubframe(void) {
  * retrace if it is ready in time. */
 static void DrawSubframe(u32 retrace) {
     void *tickXfb = g_renderState.curXfb;
+    OSTime start = OSGetTime();
+    OSTime spent;
 
     sInSubframe = TRUE;
     sFrameAlpha = 1.0f;
@@ -121,6 +146,9 @@ static void DrawSubframe(u32 retrace) {
     g_renderState.curXfb = tickXfb;
     PortInterpRestore();
     sInSubframe = FALSE;
+    spent = OSGetTime() - start;
+    sSubframeTime += spent;
+    sSubframeMax = spent > sSubframeMax ? spent : sSubframeMax;
     if (WiiVideoRetraceCount() == retrace) {
         Present(sSubframeXfb);
         WiiVideoFlush();
@@ -147,6 +175,14 @@ void VIConfigure(const GXRenderModeObj *rm) {
 void VIFlush(void) { WiiVideoFlush(); }
 
 void VISetNextFrameBuffer(void *fb) {
+    if (sTickStart != 0) {
+        OSTime spent = OSGetTime() - sTickStart - sTickWaits;
+
+        sTickTime += spent;
+        sTickMax = spent > sTickMax ? spent : sTickMax;
+        sTicksTimed++;
+        sTickStart = 0;
+    }
     PortInterpRestore();
     sShownAlpha = sFrameAlpha;
     sSwapRetrace = WiiVideoRetraceCount();
@@ -160,7 +196,13 @@ void VISetNextFrameBuffer(void *fb) {
 void VISetBlack(BOOL black) { WiiVideoSetBlack(black); }
 
 void VIWaitForRetrace(void) {
+    OSTime start = OSGetTime();
+
     WiiVideoWaitVSync();
+    /* A retrace the game waits for in the middle of a tick isn't work. */
+    if (sTickStart != 0) {
+        sTickWaits += OSGetTime() - start;
+    }
     if (sBetweenTicks) {
         /* The tick's frame is on screen now. It was on time if this is the
          * retrace right after the game asked for it. */
@@ -175,7 +217,19 @@ void VIWaitForRetrace(void) {
         sTickDrawn = FALSE;
         PortInterpRecordTick();
         sShownAlpha -= 1.0f;
+        sTickStart = OSGetTime();
+        sTickWaits = 0;
     }
+}
+
+/* Counts the time the CPU waits on the GPU at the end of a frame. */
+void __real_GXDrawDone(void);
+
+void __wrap_GXDrawDone(void) {
+    OSTime start = OSGetTime();
+
+    __real_GXDrawDone();
+    sGpuWait += OSGetTime() - start;
 }
 
 u32 VIGetRetraceCount(void) { return WiiVideoRetraceCount(); }

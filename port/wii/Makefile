@@ -48,7 +48,7 @@ LIBS := -ldi -lfat -lwiiuse -lbte -logc -lm
 # src/wii_misc.c): the game's calls to each go to __wrap_<name>, which calls
 # the SDK's as __real_<name>.
 WRAPPED := GXSetProjection GXSetViewport GXSetViewportJitter GXSetScissor GXSetCopyClear GXSetDispCopySrc \
-           GXSetDispCopyDst GXCopyDisp GXInit THPVideoDecode
+           GXSetDispCopyDst GXCopyDisp GXInit GXDrawDone THPVideoDecode
 LDFLAGS += $(foreach name,$(WRAPPED),-Wl,--wrap=$(name))
 
 # wii_sys.c is the one file built against libogc's headers instead of the
