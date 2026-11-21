@@ -49,7 +49,28 @@ static u32 sSwapRetrace;
  * Big enough for PAL's 640x574. It must be in MEM1, where the VI reads. */
 static u8 sSubframeXfb[640 * 576 * VI_DISPLAY_PIX_SZ] ATTRIBUTE_ALIGN(32);
 
-void WiiInitFrameRate(void) { sSubframes = PortQueryNumber("fps", 60.0) > 30.0; }
+/* With the fpslog option, how many frames were shown each few seconds:
+ * the ticks' own and the in-between ones, and in-between ones dropped. */
+static u32 sStatsEvery;
+static u32 sStatsStart;
+static u32 sTicksShown;
+static u32 sSubframesShown;
+static u32 sSubframesLate;
+
+void WiiInitFrameRate(void) {
+    sSubframes = PortQueryNumber("fps", 60.0) > 30.0;
+    sStatsEvery = (u32) (PortQueryNumber("fpslog", 0.0) * 60.0);
+}
+
+static void LogFrameStats(u32 retrace) {
+    if (sStatsEvery == 0 || retrace - sStatsStart < sStatsEvery) {
+        return;
+    }
+    PortLog("frames: %u ticks + %u between (%u late) in %u retraces", (unsigned) sTicksShown,
+            (unsigned) sSubframesShown, (unsigned) sSubframesLate, (unsigned) (retrace - sStatsStart));
+    sStatsStart = retrace;
+    sTicksShown = sSubframesShown = sSubframesLate = 0;
+}
 
 void PortStartFrameLoop(void) { sFrameLoop = TRUE; }
 
@@ -112,6 +133,9 @@ static void DrawSubframe(u32 retrace) {
         Present(sSubframeXfb);
         WiiVideoFlush();
         sShownAlpha = sFrameAlpha;
+        sSubframesShown++;
+    } else {
+        sSubframesLate++;
     }
 }
 
@@ -137,6 +161,8 @@ void VISetNextFrameBuffer(void *fb) {
     sShownAlpha = sFrameAlpha;
     sSwapRetrace = WiiVideoRetraceCount();
     Present(fb);
+    sTicksShown++;
+    LogFrameStats(sSwapRetrace);
     sBetweenTicks = TRUE;
     PortUpdateWidescreen();
 }
