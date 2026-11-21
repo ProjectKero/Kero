@@ -113,10 +113,11 @@ static f32 sPresentWidth = 1.0f;
 void PortPresentWidth(f32 fraction) { sPresentWidth = fraction; }
 
 /* Blacks out the frame buffer outside the middle that PortPresentWidth asked
- * to show. */
+ * to show. It writes past the CPU's cache, to the memory the GPU copied the
+ * frame to. */
 void WiiBlackenSides(void *xfb, u32 width, u32 height) {
     u32 side = (u32) ((1.0f - sPresentWidth) * 0.5f * (f32) width) & ~1u;
-    u32 *row = xfb;
+    volatile u32 *row = (volatile u32 *) OSCachedToUncached(xfb);
     u32 y;
 
     if (sPresentWidth >= 1.0f || side == 0) {
@@ -132,7 +133,6 @@ void WiiBlackenSides(void *xfb, u32 width, u32 height) {
         }
         row += width / 2;
     }
-    DCStoreRange(xfb, width * height * VI_DISPLAY_PIX_SZ);
 }
 
 /* The GameCube's depth buffer is the same on every draw, so decals sit

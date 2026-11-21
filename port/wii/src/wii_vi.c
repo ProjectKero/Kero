@@ -76,6 +76,17 @@ void PortBeginFrameDraw(void) {
     PortInterpBlend();
 }
 
+/* The frame buffer's size, from the last mode set. */
+static u32 sXfbWidth = 640;
+static u32 sXfbHeight = 480;
+
+/* Hands the VI the next frame to show, with its sides blacked out where
+ * port_widescreen.c shows only the middle. */
+static void Present(void *xfb) {
+    WiiBlackenSides(xfb, sXfbWidth, sXfbHeight);
+    WiiVideoSetNextFramebuffer(xfb);
+}
+
 /* Whether a frame between ticks can be drawn now: the game has shown its
  * tick's frame and is about to step the next tick, and the state that drew
  * it is still the one running. */
@@ -98,15 +109,23 @@ static void DrawSubframe(u32 retrace) {
     PortInterpRestore();
     sInSubframe = FALSE;
     if (WiiVideoRetraceCount() == retrace) {
-        WiiVideoSetNextFramebuffer(sSubframeXfb);
+        Present(sSubframeXfb);
         WiiVideoFlush();
         sShownAlpha = sFrameAlpha;
     }
 }
 
+/* With progressive scan on, the game's interlaced NTSC mode becomes the
+ * progressive one: the same frame, sent whole every retrace. */
+GXRenderModeObj *PortRenderMode(GXRenderModeObj *mode) {
+    return WiiVideoProgressive() && mode->viTVmode == VI_TVMODE_NTSC_INT ? &GXNtsc480Prog : mode;
+}
+
 void VIInit(void) {}
 
 void VIConfigure(const GXRenderModeObj *rm) {
+    sXfbWidth = rm->fbWidth;
+    sXfbHeight = rm->xfbHeight;
     WiiVideoConfigure(rm);
     PortUpdateWidescreen();
 }
@@ -117,7 +136,7 @@ void VISetNextFrameBuffer(void *fb) {
     PortInterpRestore();
     sShownAlpha = sFrameAlpha;
     sSwapRetrace = WiiVideoRetraceCount();
-    WiiVideoSetNextFramebuffer(fb);
+    Present(fb);
     sBetweenTicks = TRUE;
     PortUpdateWidescreen();
 }

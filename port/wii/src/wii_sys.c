@@ -115,6 +115,7 @@ void WiiSysInit(const char *argv0) {
     *(volatile u32 *) 0x800000F8 = TB_BUS_CLOCK;
     *(volatile u32 *) 0x800000FC = TB_CORE_CLOCK;
 
+    CONF_Init();
     VIDEO_Init();
     VIDEO_SetPostRetraceCallback(OnRetrace);
     PAD_Init();
@@ -304,6 +305,10 @@ uint32_t WiiVideoRetraceCount(void) { return sRetraceCount; }
 uint32_t WiiVideoNextField(void) { return VIDEO_GetNextField(); }
 uint32_t WiiVideoTvFormat(void) { return VIDEO_GetCurrentTvMode(); }
 int WiiVideoWidescreen(void) { return CONF_GetAspectRatio() == CONF_ASPECT_16_9; }
+
+/* Progressive scan, when the console is set to it and a component cable
+ * is plugged in, as the system menu requires. */
+int WiiVideoProgressive(void) { return CONF_GetProgressiveScan() > 0 && VIDEO_HaveComponentCable(); }
 void WiiVideoSetRetraceCallback(void (*callback)(uint32_t)) { sRetraceCallback = callback; }
 
 /* --- Controllers ---------------------------------------------------------- */

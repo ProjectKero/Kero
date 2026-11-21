@@ -43,6 +43,7 @@
 #define KERO_FRAME_FLAG(flags, bit) ((void) 0)
 #define PortSkipIntroMovie(pad, intro) FALSE
 #define KERO_PAST_END(original, safe) (original)
+#define KERO_RENDER_MODE(mode) (mode)
 #endif
 
 #endif

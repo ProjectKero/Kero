@@ -61,3 +61,6 @@ void PortSetDecalDepthOffset(BOOL on) {
         GX2SetPolygonOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     }
 }
+
+/* Aurora draws the frame at the window's own size, whatever the mode. */
+GXRenderModeObj *PortRenderMode(GXRenderModeObj *mode) { return mode; }

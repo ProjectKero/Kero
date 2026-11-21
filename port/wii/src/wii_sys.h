@@ -88,6 +88,7 @@ uint32_t WiiVideoNextField(void);
 uint32_t WiiVideoTvFormat(void);
 /* Whether the console is set to 16:9. */
 int WiiVideoWidescreen(void);
+int WiiVideoProgressive(void);
 /* Called on the interrupt thread after each retrace. */
 void WiiVideoSetRetraceCallback(void (*callback)(uint32_t retraceCount));
 

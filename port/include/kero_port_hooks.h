@@ -146,6 +146,11 @@ void PortInterpFrameFlag(u16 *flags, u16 bit);
  * memory out differently, so it uses `safe` instead of `original`. */
 #define KERO_PAST_END(original, safe) (safe)
 
+/* The video mode the game sets up for the TV format it found: the platform
+ * may pick another, such as a progressive one. */
+#define KERO_RENDER_MODE(mode) PortRenderMode(mode)
+struct _GXRenderModeObj *PortRenderMode(struct _GXRenderModeObj *mode);
+
 /* How far, in radians, the hub camera may turn from straight ahead to
  * follow the player: less on a wide screen, so the view's edge stops where
  * it did on 4:3, before the room's walls run out. */

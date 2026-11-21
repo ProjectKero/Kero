@@ -404,7 +404,7 @@ void RenderEngine_init(void) {
     FreeFrameBuffers();
 
     rm = &g_renderState.renderMode;
-    GXAdjustForOverscan(srcMode, rm, 0, 0);
+    GXAdjustForOverscan(KERO_RENDER_MODE(srcMode), rm, 0, 0);
     g_renderState.xfbCount = 2;
     mode = RenderModeOf(rs);
 
