@@ -249,21 +249,6 @@ f32 C_VECSquareDistance(const Vec *a, const Vec *b) {
     return C_VECSquareMag(&diff);
 }
 
-/* --- Movies ------------------------------------------------------------------
- * The THP decoder is paired-single assembly; until it has a C version, the
- * movies are skipped. */
-
-BOOL THPInit(void) { return FALSE; }
-
-s32 THPVideoDecode(void *file, void *tileY, void *tileU, void *tileV, void *work) {
-    (void) file;
-    (void) tileY;
-    (void) tileU;
-    (void) tileV;
-    (void) work;
-    return 1;
-}
-
 void PSMTXTranspose(const Mtx src, Mtx xPose) {
     Mtx out;
     s32 i;

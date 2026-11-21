@@ -1,6 +1,9 @@
 #include <dolphin/thp.h>
 #include <dolphin/os.h>
 #include <dolphin/base/PPCArch.h>
+#ifndef __MWERKS__
+#include <string.h>
+#endif
 
 static THPHuffmanTab* Ydchuff __attribute__((aligned(32)));
 static THPHuffmanTab* Udchuff __attribute__((aligned(32)));
@@ -17,6 +20,9 @@ static u32 Gwid __attribute__((aligned(32)));
 static f32* Gq __attribute__((aligned(32)));
 static u8* __THPLCWork512[3];
 static u8* __THPLCWork640[3];
+#ifndef __MWERKS__
+static u8 __THPLCWorkArea[0x4200] __attribute__((aligned(32)));
+#endif
 static u32 __THPOldGQR5;
 static u32 __THPOldGQR6;
 static u8* __THPWorkArea;
@@ -38,6 +44,12 @@ static const f64 __THPAANScaleFactor[8] = {
 
 #define ROUNDUP(a, b) ((((s32)(a)) + ((s32)(b) - 1L)) / ((s32)(b)))
 
+static void __THPSetupBuffers(void);
+static void __THPHuffGenerateSizeTable(void);
+static void __THPHuffGenerateCodeTable(void);
+static void __THPHuffGenerateDecoderTables(u8 tabIndex);
+static void __THPRestartDefinition(void);
+static inline void __THPGQRRestore(void);
 void __THPInverseDCTY8(register THPCoeff*, register u32);
 
 s32 THPVideoDecode(void* file, void* tileY, void* tileU, void* tileV,
@@ -415,6 +427,7 @@ static void __THPRestartDefinition(void)
 	__THPInfo->currMCU = __THPInfo->nMCU;
 }
 
+#ifdef __MWERKS__ // clang-format off
 static inline void __THPGQRSetup(void)
 {
 	register u32 tmp1, tmp2;
@@ -448,6 +461,11 @@ static inline void __THPGQRRestore(void)
         mtspr   GQR6, tmp2;
 	}
 }
+#else
+static inline void __THPGQRSetup(void) {}
+
+static inline void __THPGQRRestore(void) {}
+#endif // clang-format on
 
 void __THPPrepBitStream(void)
 {
@@ -543,6 +561,7 @@ void __THPDecompressYUV(void* tileY, void* tileU, void* tileV)
 	__THPGQRRestore();
 }
 
+#ifdef __MWERKS__ // clang-format off
 inline void __THPInverseDCTNoYPos(register THPCoeff* in, register u32 xPos)
 {
 	register f32 *q, *ws;
@@ -1151,6 +1170,89 @@ inline void __THPInverseDCTY8(register THPCoeff* in, register u32 xPos)
 		}
 	}
 }
+#else
+/* The SDK's floating-point AAN inverse DCT. The quantization tables hold
+ * the AAN scale factors, and the output is biased by 128. */
+static void __THPInverseDCT(const THPCoeff* in, u32 xPos, u32 yPos)
+{
+	const f32 c4     = 1.414213562F;
+	const f32 c2     = 1.847759065F;
+	const f32 c2c6s  = 1.082392200F;
+	const f32 c2c6a  = 2.613125930F;
+	f32* ws          = __THPIDCTWorkspace;
+	u32 row;
+	u32 col;
+
+	for (row = 0; row < 8; row++) {
+		const THPCoeff* r = &in[row * 8];
+		const f32* q      = &Gq[row * 8];
+		f32* o            = &ws[row * 8];
+		f32 x0 = r[0] * q[0], x1 = r[1] * q[1], x2 = r[2] * q[2], x3 = r[3] * q[3];
+		f32 x4 = r[4] * q[4], x5 = r[5] * q[5], x6 = r[6] * q[6], x7 = r[7] * q[7];
+		f32 t10 = x0 + x4, t11 = x0 - x4, t13 = x2 + x6;
+		f32 t12 = (x2 - x6) * c4 - t13;
+		f32 t0 = t10 + t13, t3 = t10 - t13, t1 = t11 + t12, t2 = t11 - t12;
+		f32 z13 = x5 + x3, z10 = x5 - x3, z11 = x1 + x7, z12 = x1 - x7;
+		f32 t7 = z11 + z13;
+		f32 z5 = (z10 + z12) * c2;
+		f32 t6 = z5 - z10 * c2c6a - t7;
+		f32 t5 = (z11 - z13) * c4 - t6;
+		f32 t4 = z5 - z12 * c2c6s - t5;
+
+		o[0] = t0 + t7;
+		o[7] = t0 - t7;
+		o[1] = t1 + t6;
+		o[6] = t1 - t6;
+		o[2] = t2 + t5;
+		o[5] = t2 - t5;
+		o[3] = t3 + t4;
+		o[4] = t3 - t4;
+	}
+
+	for (col = 0; col < 8; col++) {
+		f32 out[8];
+		f32 x0 = ws[col], x1 = ws[8 + col], x2 = ws[16 + col], x3 = ws[24 + col];
+		f32 x4 = ws[32 + col], x5 = ws[40 + col], x6 = ws[48 + col], x7 = ws[56 + col];
+		f32 t10 = x0 + x4 + 1024.0F, t11 = x0 - x4 + 1024.0F, t13 = x2 + x6;
+		f32 t12 = (x2 - x6) * c4 - t13;
+		f32 t0 = t10 + t13, t3 = t10 - t13, t1 = t11 + t12, t2 = t11 - t12;
+		f32 z13 = x5 + x3, z10 = x5 - x3, z11 = x1 + x7, z12 = x1 - x7;
+		f32 t7 = z11 + z13;
+		f32 z5 = (z10 + z12) * c2;
+		f32 t6 = z5 - z10 * c2c6a - t7;
+		f32 t5 = (z11 - z13) * c4 - t6;
+		f32 t4 = z5 - z12 * c2c6s - t5;
+
+		out[0] = t0 + t7;
+		out[7] = t0 - t7;
+		out[1] = t1 + t6;
+		out[6] = t1 - t6;
+		out[2] = t2 + t5;
+		out[5] = t2 - t5;
+		out[3] = t3 + t4;
+		out[4] = t3 - t4;
+		for (row = 0; row < 8; row++) {
+			/* Into an 8x4-texel I8 texture tile row Gwid texels wide. */
+			u32 x     = xPos + col;
+			u32 y     = yPos + row;
+			f32 value = out[row] * 0.125F;
+
+			Gbase[(y >> 2) * Gwid * 4 + (x >> 3) * 32 + (y & 3) * 8 + (x & 7)]
+			    = value <= 0.0F ? 0 : value >= 255.0F ? 255 : (THPSample)value;
+		}
+	}
+}
+
+inline void __THPInverseDCTNoYPos(THPCoeff* in, u32 xPos)
+{
+	__THPInverseDCT(in, xPos, 0);
+}
+
+inline void __THPInverseDCTY8(THPCoeff* in, u32 xPos)
+{
+	__THPInverseDCT(in, xPos, 8);
+}
+#endif // clang-format on
 
 void __THPDecompressiMCURow512x448(void)
 {
@@ -1214,6 +1316,7 @@ void __THPDecompressiMCURow512x448(void)
 	__THPInfo->dLC[2] += 0x800;
 }
 
+#ifdef __MWERKS__ // clang-format off
 inline s32 __THPHuffDecodeTab(register THPFileInfo* info,
                               register THPHuffmanTab* h)
 {
@@ -1450,6 +1553,63 @@ _FailedCheckNoBits1:
 	info->cnt = (u32)tmp;
 	return (h->Vij[(s32)(code + h->valPtr[cnt])]);
 }
+#else
+/* The bit reader, as the paired-single code keeps it: currByte is the
+ * stream word at c, and cnt is the 1-based number of the next bit in it (33
+ * once every bit is used). */
+static inline u32 __THPPeekBits(THPFileInfo* info, u32 n)
+{
+	u32 cnt = info->cnt;
+	u32 cb  = info->currByte;
+
+	if (cnt == 33) {
+		return ((u32*)info->c)[1] >> (32 - n);
+	}
+	if (cnt - 1 + n <= 32) {
+		return (cb << (cnt - 1)) >> (32 - n);
+	}
+	return ((cb << (cnt - 1)) | (((u32*)info->c)[1] >> (33 - cnt))) >> (32 - n);
+}
+
+static inline void __THPSkipBits(THPFileInfo* info, u32 n)
+{
+	info->cnt += n;
+	if (info->cnt > 33) {
+		info->c += 4;
+		info->currByte = *(u32*)info->c;
+		info->cnt -= 32;
+	}
+}
+
+static inline u32 __THPGetBits(THPFileInfo* info, u32 n)
+{
+	u32 bits = __THPPeekBits(info, n);
+
+	__THPSkipBits(info, n);
+	return bits;
+}
+
+inline s32 __THPHuffDecodeTab(THPFileInfo* info, THPHuffmanTab* h)
+{
+	u32 peek = __THPPeekBits(info, 5);
+	s32 code;
+	s32 length;
+
+	/* Codes of up to 5 bits come straight from the quick table. */
+	if (h->quick[peek] != 0xFF) {
+		__THPSkipBits(info, h->increment[peek]);
+		return h->quick[peek];
+	}
+	__THPSkipBits(info, 5);
+	code   = (s32)peek;
+	length = 5;
+	while (length < 16 && code > h->maxCode[length]) {
+		code = (code << 1) | (s32)__THPGetBits(info, 1);
+		length++;
+	}
+	return h->Vij[code + h->valPtr[length]];
+}
+#endif // clang-format on
 
 void __THPDecompressiMCURow640x480(void)
 {
@@ -1587,6 +1747,7 @@ void __THPDecompressiMCURowNxN(void)
 	__THPInfo->dLC[2] += ((sizeof(u8) * 64) * (x / 16));
 }
 
+#ifdef __MWERKS__ // clang-format off
 void __THPHuffDecodeDCTCompY(register THPFileInfo* info, THPCoeff* block)
 {
 	{
@@ -2202,12 +2363,73 @@ void __THPHuffDecodeDCTCompV(register THPFileInfo* info, THPCoeff* block)
 		}
 	}
 }
+#else
+/* Reads a coefficient's `ssss` extra bits as the signed value they code. */
+static inline s32 __THPReceiveExtend(THPFileInfo* info, s32 ssss)
+{
+	s32 v = (s32)__THPGetBits(info, (u32)ssss);
+
+	if (v < (1 << (ssss - 1))) {
+		v += (s32)(0xFFFFFFFF << ssss) + 1;
+	}
+	return v;
+}
+
+/* Decodes one block's coefficients, in natural order. */
+static void __THPHuffDecodeDCTComp(THPFileInfo* info, THPCoeff* block, THPComponent* comp,
+                                   THPHuffmanTab* dc, THPHuffmanTab* ac)
+{
+	s32 t;
+	s32 k;
+
+	memset(block, 0, 64 * sizeof(THPCoeff));
+	t = __THPHuffDecodeTab(info, dc);
+	comp->predDC = (THPCoeff)(comp->predDC + (t ? __THPReceiveExtend(info, t) : 0));
+	block[0] = comp->predDC;
+
+	for (k = 1; k < 64; k++) {
+		s32 ssss = __THPHuffDecodeTab(info, ac);
+		s32 rrrr = ssss >> 4;
+
+		ssss &= 15;
+		if (ssss) {
+			k += rrrr;
+			block[__THPJpegNaturalOrder[k]] = (THPCoeff)__THPReceiveExtend(info, ssss);
+		} else {
+			if (rrrr != 15) {
+				break;
+			}
+			k += 15;
+		}
+	}
+}
+
+void __THPHuffDecodeDCTCompY(THPFileInfo* info, THPCoeff* block)
+{
+	__THPHuffDecodeDCTComp(info, block, &info->components[0], Ydchuff, Yachuff);
+}
+
+void __THPHuffDecodeDCTCompU(THPFileInfo* info, THPCoeff* block)
+{
+	__THPHuffDecodeDCTComp(info, block, &info->components[1], Udchuff, Uachuff);
+}
+
+void __THPHuffDecodeDCTCompV(THPFileInfo* info, THPCoeff* block)
+{
+	__THPHuffDecodeDCTComp(info, block, &info->components[2], Vdchuff, Vachuff);
+}
+#endif // clang-format on
 
 BOOL THPInit(void)
 {
 	u8* base;
 	OSRegisterVersion(__THPVersion);
+#ifdef __MWERKS__
 	base = (u8*)(0xE000 << 16); // lc base
+#else
+	/* Without the locked cache, the rows are decoded into memory. */
+	base = __THPLCWorkArea;
+#endif
 
 	__THPLCWork512[0] = base;
 	base += 0x2000;
@@ -2216,7 +2438,11 @@ BOOL THPInit(void)
 	__THPLCWork512[2] = base;
 	base += 0x200;
 
+#ifdef __MWERKS__
 	base              = (u8*)(0xE000 << 16); // lc base
+#else
+	base              = __THPLCWorkArea;
+#endif
 	__THPLCWork640[0] = base;
 	base += 0x2800;
 	__THPLCWork640[1] = base;

@@ -22,7 +22,7 @@ BUILD := build
 GAME_SOURCES := $(wildcard $(ROOT)/src/game/*.c) \
                 $(shell find $(ROOT)/src/musyx -name '*.c') \
                 $(filter-out %/zutil.c,$(wildcard $(ROOT)/src/thp/*.c $(ROOT)/src/zlib/*.c $(ROOT)/src/doom/*.c $(ROOT)/src/perlin/*.c))
-SDK_SOURCES := $(wildcard $(ROOT)/src/dolphin/gx/*.c) $(ROOT)/src/dolphin/thp/THPAudio.c $(ROOT)/src/dolphin/pad/Padclamp.c
+SDK_SOURCES := $(wildcard $(ROOT)/src/dolphin/gx/*.c) $(ROOT)/src/dolphin/thp/THPAudio.c $(ROOT)/src/dolphin/thp/THPDec.c $(ROOT)/src/dolphin/pad/Padclamp.c
 PORT_SOURCES := $(addprefix $(ROOT)/port/src/,port_interp.c port_widescreen.c port_sort.c port_decal.c port_dtk.c port_misc.c port_64bit.c)
 WII_SOURCES := $(wildcard src/*.c)
 

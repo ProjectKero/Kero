@@ -453,9 +453,20 @@ void ICInvalidateRange(void *addr, u32 nBytes) {
     asm volatile("sync\n\tisync" ::: "memory");
 }
 
-/* The locked cache, which only the SDK's own fast copies use. */
+/* The locked cache. The Wii build leaves it off: the THP decoder works in
+ * memory instead, so its stores are plain copies. */
 void LCEnable(void) {}
 void LCDisable(void) {}
+
+u32 LCStoreData(void *destAddr, void *srcAddr, u32 nBytes) {
+    memcpy(destAddr, srcAddr, nBytes);
+    DCStoreRange(destAddr, nBytes);
+    return 0;
+}
+
+void LCQueueWait(u32 len) { (void) len; }
+
+void DCZeroRange(void *addr, u32 nBytes) { memset(addr, 0, nBytes); }
 
 void PPCSync(void) { asm volatile("sync" ::: "memory"); }
 
@@ -479,7 +490,23 @@ u32 PPCMfwpar(void) {
 
 /* --- The rest ------------------------------------------------------------- */
 
-void OSInit(void) {}
+/* Links the thread that runs main, so GX can suspend it when the FIFO
+ * fills. */
+void OSInit(void) {
+    ThreadLink *link = &sThreads[0];
+
+    if (link->os == &sMainThread) {
+        return;
+    }
+    memset(link, 0, sizeof(*link));
+    link->os = &sMainThread;
+    link->thread = WiiThreadSelf();
+    link->priority = 16;
+    link->started = TRUE;
+    sMainThread.state = OS_THREAD_STATE_RUNNING;
+    sMainThread.priority = 16;
+    sMainThread.base = 16;
+}
 void OSRegisterVersion(const char *id) { (void) id; }
 void OSRegisterResetFunction(OSResetFunctionInfo *info) { (void) info; }
 

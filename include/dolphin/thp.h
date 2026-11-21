@@ -73,18 +73,12 @@ s32 THPVideoDecode(void* file, void* tileY, void* tileU, void* tileV,
 u32 THPAudioDecode(s16* audioBuffer, u8* audioFrame, s32 flag);
 
 
-void __THPSetupBuffers(void);
 u8 __THPReadFrameHeader(void);
 u8 __THPReadScaneHeader(void);
 u8 __THPReadQuantizationTable(void);
 u8 __THPReadHuffmanTableSpecification(void);
-void __THPHuffGenerateSizeTable(void);
-void __THPHuffGenerateCodeTable(void);
-void __THPHuffGenerateDecoderTables(u8 tabIndex);
-void __THPRestartDefinition(void);
 void __THPPrepBitStream(void);
 static void __THPDecompressYUV(void*, void*, void*);
-void __THPGQRRestore(void);
 void __THPDecompressiMCURow512x448(void);
 void __THPDecompressiMCURow640x480(void);
 void __THPDecompressiMCURowNxN(void);
