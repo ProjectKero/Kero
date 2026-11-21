@@ -300,7 +300,14 @@ void WiiVideoFlush(void) { VIDEO_Flush(); }
 void WiiVideoSetBlack(int black) { VIDEO_SetBlack(black != 0); }
 void WiiVideoWaitVSync(void) { VIDEO_WaitVSync(); }
 uint32_t WiiVideoRetraceCount(void) { return sRetraceCount; }
-uint32_t WiiVideoNextField(void) { return VIDEO_GetNextField(); }
+/* Only an interlaced picture has real fields. libogc works the field out
+ * from where the beam is, which in a progressive frame says "odd" for its
+ * whole second half, so the game would wait a retrace at random. Without
+ * fields, odd retraces stand in for odd fields, which keeps the game's
+ * frames two retraces apart. */
+uint32_t WiiVideoNextField(void) {
+    return (sMode.viTVMode & 3) == VI_INTERLACE ? VIDEO_GetNextField() : sRetraceCount & 1;
+}
 uint32_t WiiVideoTvFormat(void) { return VIDEO_GetCurrentTvMode(); }
 int WiiVideoWidescreen(void) { return CONF_GetAspectRatio() == CONF_ASPECT_16_9; }
 

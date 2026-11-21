@@ -3,11 +3,12 @@
  * The game ticks 30 times a second: it draws a tick's frame, shows it, and
  * waits two retraces. Between the two, the Wii build draws one frame more
  * with port_interp.c (the 120Hz desktop build's in-between frames, at one
- * per tick): it waits for the tick's frame to come on screen, draws the
+ * per tick): while the tick's frame waits for its retrace, it draws the
  * game state again with the cameras, actors and animations moved to where
- * the tick left them, and shows that at the next retrace. The tick's own
- * frame is drawn halfway from the last tick to this one, so the two frames
- * are evenly spaced.
+ * the tick left them, and shows that at the retrace after. The CPU goes on
+ * to the next tick while the GPU finishes that frame. The tick's own frame
+ * is drawn halfway from the last tick to this one, so the two frames are
+ * evenly spaced.
  *
  * The game still counts retraces to pace itself, so it runs at the same
  * speed whether or not an in-between frame fits. One is drawn only while the
@@ -45,10 +46,25 @@ static f32 sShownAlpha;
 /* The retrace count when the game last asked for the next frame buffer. */
 static u32 sSwapRetrace;
 
-/* The frame buffer in-between frames are drawn to: neither of the game's
+/* The frame buffers in-between frames are drawn to: neither of the game's
  * two, which hold the tick frame on screen and the next one being drawn.
- * Big enough for PAL's 640x574. It must be in MEM1, where the VI reads. */
-static u8 sSubframeXfb[640 * 576 * VI_DISPLAY_PIX_SZ] ATTRIBUTE_ALIGN(32);
+ * There are two, since the next in-between frame is drawn while the last
+ * one may still be on screen. Big enough for PAL's 640x574. They must be in
+ * MEM1, where the VI reads. */
+static u8 sSubframeXfbs[2][640 * 576 * VI_DISPLAY_PIX_SZ] ATTRIBUTE_ALIGN(32);
+static u32 sSubframeXfbIndex;
+
+/* Where the last in-between frame is. The CPU doesn't wait for the GPU to
+ * finish one: it goes on to the next tick while the GPU draws, and the frame
+ * is shown when the GPU is done. */
+typedef enum SubframeState {
+    SUBFRAME_NONE,  /* none pending */
+    SUBFRAME_GPU,   /* sent to the GPU, the tick's frame not on screen yet */
+    SUBFRAME_READY, /* drawn, the tick's frame not on screen yet */
+    SUBFRAME_SHOW,  /* the tick's frame on screen; shown once the GPU is done */
+} SubframeState;
+static volatile SubframeState sSubframeState;
+static void WaitForSubframe(void);
 
 /* With the fpslog option, how many frames were shown each few seconds:
  * the ticks' own and the in-between ones, and in-between ones dropped. */
@@ -74,10 +90,44 @@ void WiiInitFrameRate(void) {
     sStatsEvery = (u32) (PortQueryNumber("fpslog", 0.0) * 60.0);
 }
 
+/* The GPU's own counters, as of the last log: clocks, clocks the raster
+ * side was busy, clocks the transform unit waited for input (the CPU
+ * hadn't sent enough) and for the raster side, and pixels drawn. */
+static BOOL sGpuCounting;
+static u32 sGpuClocks, sGpuRasBusy, sGpuXfWaitIn, sGpuXfWaitOut, sGpuPixels;
+
+static u32 Percent(u32 part, u32 whole) { return whole != 0 ? (u32) ((f32) part * 100.0f / (f32) whole) : 0; }
+
+static void LogGpuStats(u32 frames) {
+    u32 xfWaitIn, xfWaitOut, rasBusy, clocks;
+    u32 topIn, topOut, botIn, botOut, clearIn, copyClocks;
+
+    if (!sGpuCounting) {
+        sGpuCounting = TRUE;
+        GXInitXfRasMetric();
+        GXClearPixMetric();
+    }
+    GXReadXfRasMetric(&xfWaitIn, &xfWaitOut, &rasBusy, &clocks);
+    GXReadPixMetric(&topIn, &topOut, &botIn, &botOut, &clearIn, &copyClocks);
+    if (frames != 0 && sGpuClocks != 0) {
+        PortLog("gpu: raster busy %u%%, vertex unit starved %u%%, waiting on raster %u%%, %u pixels a frame",
+                (unsigned) Percent(rasBusy - sGpuRasBusy, clocks - sGpuClocks),
+                (unsigned) Percent(xfWaitIn - sGpuXfWaitIn, clocks - sGpuClocks),
+                (unsigned) Percent(xfWaitOut - sGpuXfWaitOut, clocks - sGpuClocks),
+                (unsigned) ((topIn + botIn - sGpuPixels) / frames));
+    }
+    sGpuClocks = clocks;
+    sGpuRasBusy = rasBusy;
+    sGpuXfWaitIn = xfWaitIn;
+    sGpuXfWaitOut = xfWaitOut;
+    sGpuPixels = topIn + botIn;
+}
+
 static void LogFrameStats(u32 retrace) {
     if (sStatsEvery == 0 || retrace - sStatsStart < sStatsEvery) {
         return;
     }
+    LogGpuStats(sTicksShown + sSubframesShown + sSubframesLate);
     PortLog("frames: %u ticks + %u between (%u late) in %u retraces", (unsigned) sTicksShown,
             (unsigned) sSubframesShown, (unsigned) sSubframesLate, (unsigned) (retrace - sStatsStart));
     if (sTicksTimed != 0) {
@@ -106,6 +156,7 @@ f32 PortFrameTicks(void) {
 }
 
 void PortBeginFrameDraw(void) {
+    WaitForSubframe();
     if (!sInSubframe) {
         if (g_gameStateIndex != sDrawnState) {
             sDrawnState = g_gameStateIndex;
@@ -131,31 +182,75 @@ static BOOL CanDrawSubframe(void) {
            !(g_gameStateFlags & GAME_STATE_FLAG_TRANSITION_PENDING);
 }
 
-/* Draws the game state again as the tick left it, and shows it at the next
- * retrace if it is ready in time. */
-static void DrawSubframe(u32 retrace) {
+/* Draws the game state again as the tick left it, into its own frame
+ * buffer. It is drawn while the tick's frame waits for its retrace, so it
+ * has that wait as well as the retrace after it to be ready in. */
+static void DrawSubframe(void) {
     void *tickXfb = g_renderState.curXfb;
     OSTime start = OSGetTime();
     OSTime spent;
 
+    sSubframeXfbIndex ^= 1;
     sInSubframe = TRUE;
     sFrameAlpha = 1.0f;
     PortInterpSetAlpha(sFrameAlpha);
-    g_renderState.curXfb = sSubframeXfb;
+    g_renderState.curXfb = sSubframeXfbs[sSubframeXfbIndex];
     g_gameStates[g_gameStateIndex].update(0);
     g_renderState.curXfb = tickXfb;
     PortInterpRestore();
     sInSubframe = FALSE;
+    /* Its steps (fades, spins) were taken whether or not it is shown in
+     * time. */
+    sShownAlpha = sFrameAlpha;
     spent = OSGetTime() - start;
     sSubframeTime += spent;
     sSubframeMax = spent > sSubframeMax ? spent : sSubframeMax;
-    if (WiiVideoRetraceCount() == retrace) {
-        Present(sSubframeXfb);
+}
+
+/* Shows the in-between frame at the retrace after the tick's, if that one
+ * hasn't come yet. Runs with interrupts off, or in the GPU's interrupt. */
+static void ShowSubframe(void) {
+    if (WiiVideoRetraceCount() == sSwapRetrace + 1) {
+        Present(sSubframeXfbs[sSubframeXfbIndex]);
         WiiVideoFlush();
-        sShownAlpha = sFrameAlpha;
         sSubframesShown++;
     } else {
         sSubframesLate++;
+    }
+    sSubframeState = SUBFRAME_NONE;
+}
+
+/* The GPU finished everything sent before the last GXDrawDone. */
+static void GpuDone(void) {
+    if (sSubframeState == SUBFRAME_GPU) {
+        sSubframeState = SUBFRAME_READY;
+    } else if (sSubframeState == SUBFRAME_SHOW) {
+        ShowSubframe();
+    }
+}
+
+/* The tick's frame is on screen: the in-between frame goes up now if it is
+ * drawn, or when the GPU finishes it. */
+static void SubframeAfterTick(void) {
+    BOOL enabled = OSDisableInterrupts();
+
+    if (sSubframeState == SUBFRAME_READY) {
+        ShowSubframe();
+    } else if (sSubframeState == SUBFRAME_GPU) {
+        sSubframeState = SUBFRAME_SHOW;
+    }
+    OSRestoreInterrupts(enabled);
+}
+
+/* Waits for the GPU to finish the in-between frame, before the CPU writes
+ * anything the GPU may still read for it: the next frame's vertices, or
+ * the frame buffers. */
+static void WaitForSubframe(void) {
+    if (sSubframeState == SUBFRAME_GPU || sSubframeState == SUBFRAME_SHOW) {
+        OSTime start = OSGetTime();
+
+        GXWaitDrawDone();
+        sGpuWait += OSGetTime() - start;
     }
 }
 
@@ -175,6 +270,7 @@ void VIConfigure(const GXRenderModeObj *rm) {
 void VIFlush(void) { WiiVideoFlush(); }
 
 void VISetNextFrameBuffer(void *fb) {
+    WaitForSubframe();
     if (sTickStart != 0) {
         OSTime spent = OSGetTime() - sTickStart - sTickWaits;
 
@@ -197,20 +293,25 @@ void VISetBlack(BOOL black) { WiiVideoSetBlack(black); }
 
 void VIWaitForRetrace(void) {
     OSTime start = OSGetTime();
+    BOOL subframe = FALSE;
 
-    WiiVideoWaitVSync();
+    if (sBetweenTicks && WiiVideoRetraceCount() == sSwapRetrace && CanDrawSubframe()) {
+        DrawSubframe();
+        subframe = TRUE;
+    }
+    /* The retrace the game is waiting for may have come while the in-between
+     * frame was drawn. */
+    if (!subframe || WiiVideoRetraceCount() == sSwapRetrace) {
+        WiiVideoWaitVSync();
+    }
     /* A retrace the game waits for in the middle of a tick isn't work. */
     if (sTickStart != 0) {
         sTickWaits += OSGetTime() - start;
     }
     if (sBetweenTicks) {
-        /* The tick's frame is on screen now. It was on time if this is the
-         * retrace right after the game asked for it. */
-        u32 retrace = WiiVideoRetraceCount();
-
         sBetweenTicks = FALSE;
-        if (retrace == sSwapRetrace + 1 && CanDrawSubframe()) {
-            DrawSubframe(retrace);
+        if (subframe) {
+            SubframeAfterTick();
         }
         /* The game starts its next tick: what this one left is where the
          * next tick's frames blend from. */
@@ -222,12 +323,20 @@ void VIWaitForRetrace(void) {
     }
 }
 
-/* Counts the time the CPU waits on the GPU at the end of a frame. */
+/* Counts the time the CPU waits on the GPU at the end of a frame. An
+ * in-between frame isn't waited for here: GpuDone shows it. */
 void __real_GXDrawDone(void);
 
 void __wrap_GXDrawDone(void) {
-    OSTime start = OSGetTime();
+    OSTime start;
 
+    if (sInSubframe) {
+        GXSetDrawDoneCallback(GpuDone);
+        sSubframeState = SUBFRAME_GPU;
+        GXSetDrawDone();
+        return;
+    }
+    start = OSGetTime();
     __real_GXDrawDone();
     sGpuWait += OSGetTime() - start;
 }
