@@ -1,8 +1,8 @@
 /* The SDK's memory card library for the Wii build. A GameCube memory card
  * in slot A is used when there is one. Otherwise slot A is a card kept as
  * files in the game's folder on the SD card or USB drive: one .gci file per
- * save, the format GameCube save tools and the desktop build use, so saves
- * copy between them as they are.
+ * save, the format GameCube save tools use, so saves copy between a real
+ * card and the folder as they are.
  *
  * Only slot A is used: the game saves to no other. */
 #include <dirent.h>
