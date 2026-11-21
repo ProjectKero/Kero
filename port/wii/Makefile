@@ -12,6 +12,7 @@ LIBOGC := $(DEVKITPRO)/libogc
 
 PREFIX := $(DEVKITPPC)/bin/powerpc-eabi-
 CC := $(PREFIX)gcc
+CXX := $(PREFIX)g++
 ELF2DOL := $(DEVKITPRO)/tools/bin/elf2dol
 
 ROOT := ../..
@@ -22,12 +23,18 @@ BUILD := build
 GAME_SOURCES := $(wildcard $(ROOT)/src/game/*.c) \
                 $(shell find $(ROOT)/src/musyx -name '*.c') \
                 $(filter-out %/zutil.c,$(wildcard $(ROOT)/src/thp/*.c $(ROOT)/src/zlib/*.c $(ROOT)/src/doom/*.c $(ROOT)/src/perlin/*.c))
-SDK_SOURCES := $(wildcard $(ROOT)/src/dolphin/gx/*.c) $(ROOT)/src/dolphin/thp/THPAudio.c $(ROOT)/src/dolphin/thp/THPDec.c $(ROOT)/src/dolphin/pad/Padclamp.c
+SDK_SOURCES := $(wildcard $(ROOT)/src/dolphin/gx/*.c) $(ROOT)/src/dolphin/pad/Padclamp.c
 PORT_SOURCES := $(addprefix $(ROOT)/port/src/,port_interp.c port_widescreen.c port_sort.c port_decal.c port_dtk.c port_misc.c port_64bit.c)
 WII_SOURCES := $(wildcard src/*.c)
 
 SOURCES := $(GAME_SOURCES) $(SDK_SOURCES) $(PORT_SOURCES) $(WII_SOURCES)
 OBJECTS := $(patsubst $(abspath $(ROOT))/%.c,$(BUILD)/obj/%.o,$(abspath $(SOURCES)))
+
+# Movies use Aurora's THP decoder, as the desktop build does. Aurora and fmt
+# come from port/tools/setup_libs.py, in port/third_party.
+THIRD_PARTY := $(ROOT)/port/third_party
+AURORA_THP := $(addprefix $(THIRD_PARTY)/aurora/lib/dolphin/thp/,THPDec.cpp THPAudio.cpp)
+OBJECTS += $(patsubst $(abspath $(ROOT))/%.cpp,$(BUILD)/obj/%.o,$(abspath $(AURORA_THP)))
 
 MACHDEP := -mrvl -mcpu=750 -meabi -mhard-float
 CFLAGS := $(MACHDEP) -O2 -std=gnu11 -fpermissive -fno-strict-aliasing -fcommon -ffunction-sections -fdata-sections \
@@ -64,6 +71,14 @@ $(BUILD)/kero.elf: $(OBJECTS)
 $(BUILD)/obj/%.o: $(ROOT)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/obj/port/third_party/aurora/%.o: $(THIRD_PARTY)/aurora/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(MACHDEP) -O2 -std=c++20 -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections -DTARGET_PC \
+		-DFMT_HEADER_ONLY -I$(THIRD_PARTY)/aurora/include -I$(THIRD_PARTY)/fmt/include -MMD -MP -c $< -o $@
+
+$(THIRD_PARTY)/aurora/%.cpp:
+	@echo "Aurora is missing: run python3 port/tools/setup_libs.py first" && false
 
 package: $(BUILD)/boot.dol
 	mkdir -p $(BUILD)/apps/kero

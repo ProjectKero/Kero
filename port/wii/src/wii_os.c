@@ -453,20 +453,9 @@ void ICInvalidateRange(void *addr, u32 nBytes) {
     asm volatile("sync\n\tisync" ::: "memory");
 }
 
-/* The locked cache. The Wii build leaves it off: the THP decoder works in
- * memory instead, so its stores are plain copies. */
+/* The locked cache, which only the SDK's own fast copies use. */
 void LCEnable(void) {}
 void LCDisable(void) {}
-
-u32 LCStoreData(void *destAddr, void *srcAddr, u32 nBytes) {
-    memcpy(destAddr, srcAddr, nBytes);
-    DCStoreRange(destAddr, nBytes);
-    return 0;
-}
-
-void LCQueueWait(u32 len) { (void) len; }
-
-void DCZeroRange(void *addr, u32 nBytes) { memset(addr, 0, nBytes); }
 
 void PPCSync(void) { asm volatile("sync" ::: "memory"); }
 
