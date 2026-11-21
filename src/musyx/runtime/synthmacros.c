@@ -13,7 +13,7 @@
 #include <string.h>
 
 /* The ADSR tables among the curves are stored little-endian. */
-#if defined(KERO_PORT) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
 #define ADSR_U16(v) (v)
 #else
 #define ADSR_U16(v) ((v) >> 8 | (v) << 8)
@@ -148,7 +148,7 @@ static u32 mcmdWait(SYNTH_VOICE* svoice, MSTEP* cstep) {
 }
 
 static u32 mcmdWaitMs(SYNTH_VOICE* svoice, MSTEP* cstep) {
-#ifdef KERO_PORT
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
   cstep->para[1] = (cstep->para[1] & ~0xFF00) | 0x100; /* byte 6 of the step as stored on the console */
 #else
   *((u8*)cstep->para + 6) = 1;
