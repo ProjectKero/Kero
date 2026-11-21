@@ -39,6 +39,11 @@ static BOOL sWidePlay;
 static BOOL sFullWidth;
 static f32 sCullWidth;
 static u32 sScissor[4] = {0, 0, 640, 480};
+static f32 sHeightScale = 1.0f;
+/* The game's last viewport, as it asked for it. */
+static f32 sViewport[6] = {0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f};
+static u32 sViewportField;
+static BOOL sViewportJitter;
 
 /* A course is on screen, as opposed to a menu or the title card and loading
  * screen shown before a hole. */
@@ -110,13 +115,21 @@ f32 PortCullWidth(void) {
 /* Clips to the 4:3 middle, where the game's own scissor would be on 4:3, or
  * to the game's scissor as it is. */
 static void SendScissor(BOOL narrow) {
+    u32 top = sScissor[1];
+    u32 ht = sScissor[3];
     u32 wd;
 
+    if (sHeightScale != 1.0f) {
+        u32 bottom = (u32) ((top + ht) * sHeightScale + 0.5f);
+
+        top = (u32) (top * sHeightScale + 0.5f);
+        ht = bottom - top;
+    }
     if (narrow) {
         wd = (u32) (sScissor[2] / sWidth);
-        __real_GXSetScissor(sScissor[0] + (sScissor[2] - wd) / 2, sScissor[1], wd, sScissor[3]);
+        __real_GXSetScissor(sScissor[0] + (sScissor[2] - wd) / 2, top, wd, ht);
     } else {
-        __real_GXSetScissor(sScissor[0], sScissor[1], sScissor[2], sScissor[3]);
+        __real_GXSetScissor(sScissor[0], top, sScissor[2], ht);
     }
 }
 
@@ -201,14 +214,50 @@ static void NoteViewport(f32 left, f32 wd) {
     }
 }
 
+static void SendViewport(void) {
+    f32 top = sViewport[1] * sHeightScale;
+    f32 ht = sViewport[3] * sHeightScale;
+
+    if (sViewportJitter) {
+        __real_GXSetViewportJitter(sViewport[0], top, sViewport[2], ht, sViewport[4], sViewport[5], sViewportField);
+    } else {
+        __real_GXSetViewport(sViewport[0], top, sViewport[2], ht, sViewport[4], sViewport[5]);
+    }
+}
+
+static void KeepViewport(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz) {
+    sViewport[0] = left;
+    sViewport[1] = top;
+    sViewport[2] = wd;
+    sViewport[3] = ht;
+    sViewport[4] = nearz;
+    sViewport[5] = farz;
+}
+
 void __wrap_GXSetViewport(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz) {
-    __real_GXSetViewport(left, top, wd, ht, nearz, farz);
+    KeepViewport(left, top, wd, ht, nearz, farz);
+    sViewportJitter = FALSE;
+    SendViewport();
     NoteViewport(left, wd);
 }
 
 void __wrap_GXSetViewportJitter(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz, u32 field) {
-    __real_GXSetViewportJitter(left, top, wd, ht, nearz, farz, field);
+    KeepViewport(left, top, wd, ht, nearz, farz);
+    sViewportJitter = TRUE;
+    sViewportField = field;
+    SendViewport();
     NoteViewport(left, wd);
+}
+
+void PortSetRenderHeightScale(f32 scale) {
+    if (scale != sHeightScale) {
+        sHeightScale = scale;
+        SendViewport();
+        SendProjection();
+        if (!sHaveProjection) {
+            SendScissor(FALSE);
+        }
+    }
 }
 
 void __wrap_GXSetScissor(u32 left, u32 top, u32 wd, u32 ht) {

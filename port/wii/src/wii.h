@@ -4,8 +4,13 @@
 
 #include <dolphin/types.h>
 
-/* wii_vi.c: reads the fps option. */
+/* wii_vi.c: reads the fps and resolution options. */
 void WiiInitFrameRate(void);
+
+/* wii_misc.c: draws frames into the top `scale` of the EFB's height, and
+ * stretches them back out in the copy to the frame buffer. Called between
+ * frames. */
+void WiiSetRenderHeightScale(f32 scale);
 
 /* wii_dvd.c: finds the player's disc image in the app's folder and opens it.
  * Shows an error and exits if there is none. */

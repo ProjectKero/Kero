@@ -85,15 +85,86 @@ static OSTime sSubframeMax;
 static OSTime sGpuWait;
 static u32 sTicksTimed;
 
+/* Frames shown so far, ticks' and in-between ones. */
+static u32 sFramesShown;
+
+/* The drawing resolution (WiiSetRenderHeightScale): lowered while the GPU
+ * can't keep up because of the pixels it draws, and raised again once it
+ * can. The resscale option fixes it instead (dynres=0 keeps it at 1). */
+#define RES_SCALE_MIN 0.7f
+#define RES_SCALE_STEP 0.05f
+/* Retraces between looks at whether to change it. */
+#define RES_WINDOW 30
+static BOOL sDynamicRes;
+static f32 sResScale = 1.0f;
+static u32 sResStart;
+static u32 sResShown;
+static u32 sResClocks;
+static u32 sResRasBusy;
+
 void WiiInitFrameRate(void) {
     sSubframes = PortQueryNumber("fps", 60.0) > 30.0;
     sStatsEvery = (u32) (PortQueryNumber("fpslog", 0.0) * 60.0);
+    sResScale = (f32) PortQueryNumber("resscale", 1.0);
+    sResScale = sResScale < RES_SCALE_MIN ? RES_SCALE_MIN : sResScale > 1.0f ? 1.0f : sResScale;
+    sDynamicRes = sSubframes && sResScale == 1.0f && PortQueryNumber("dynres", 1.0) != 0.0;
+}
+
+/* Reads the GPU's clock counter and how many of those clocks its raster
+ * side (rasterizing, texturing, blending: the per-pixel work) was busy. */
+static BOOL sGpuCountersOn;
+
+static void ReadGpuCounters(u32 *clocks, u32 *rasBusy) {
+    u32 xfWaitIn, xfWaitOut;
+
+    if (!sGpuCountersOn) {
+        sGpuCountersOn = TRUE;
+        GXInitXfRasMetric();
+        GXClearPixMetric();
+    }
+    GXReadXfRasMetric(&xfWaitIn, &xfWaitOut, rasBusy, clocks);
+}
+
+/* Called between frames. Lowers the resolution a step when frames are
+ * missing their retraces while the raster side is busy nearly all the
+ * time, and raises it a step when frames keep up and a step bigger would
+ * still leave it room. If the GPU is waiting on anything else, a smaller
+ * picture wouldn't help, so it is left alone. */
+static void UpdateResScale(u32 retrace) {
+    u32 clocks, rasBusy;
+    f32 shown, busy;
+
+    if (!sDynamicRes) {
+        if (sResScale != 1.0f) {
+            WiiSetRenderHeightScale(sResScale);
+        }
+        return;
+    }
+    if (retrace - sResStart < RES_WINDOW) {
+        return;
+    }
+    ReadGpuCounters(&clocks, &rasBusy);
+    if (sResClocks != 0 && clocks != sResClocks) {
+        shown = (f32) (sFramesShown - sResShown) / (f32) (retrace - sResStart);
+        busy = (f32) (rasBusy - sResRasBusy) / (f32) (clocks - sResClocks);
+        if (shown < 0.97f && busy > 0.9f && sResScale > RES_SCALE_MIN) {
+            sResScale -= RES_SCALE_STEP;
+        } else if (shown > 0.99f && sResScale < 1.0f &&
+                   busy * (sResScale + RES_SCALE_STEP) / sResScale < 0.85f) {
+            sResScale += RES_SCALE_STEP;
+        }
+        sResScale = sResScale < RES_SCALE_MIN ? RES_SCALE_MIN : sResScale > 1.0f ? 1.0f : sResScale;
+        WiiSetRenderHeightScale(sResScale);
+    }
+    sResStart = retrace;
+    sResShown = sFramesShown;
+    sResClocks = clocks;
+    sResRasBusy = rasBusy;
 }
 
 /* The GPU's own counters, as of the last log: clocks, clocks the raster
  * side was busy, clocks the transform unit waited for input (the CPU
  * hadn't sent enough) and for the raster side, and pixels drawn. */
-static BOOL sGpuCounting;
 static u32 sGpuClocks, sGpuRasBusy, sGpuXfWaitIn, sGpuXfWaitOut, sGpuPixels;
 
 static u32 Percent(u32 part, u32 whole) { return whole != 0 ? (u32) ((f32) part * 100.0f / (f32) whole) : 0; }
@@ -102,19 +173,16 @@ static void LogGpuStats(u32 frames) {
     u32 xfWaitIn, xfWaitOut, rasBusy, clocks;
     u32 topIn, topOut, botIn, botOut, clearIn, copyClocks;
 
-    if (!sGpuCounting) {
-        sGpuCounting = TRUE;
-        GXInitXfRasMetric();
-        GXClearPixMetric();
-    }
+    ReadGpuCounters(&clocks, &rasBusy);
     GXReadXfRasMetric(&xfWaitIn, &xfWaitOut, &rasBusy, &clocks);
     GXReadPixMetric(&topIn, &topOut, &botIn, &botOut, &clearIn, &copyClocks);
     if (frames != 0 && sGpuClocks != 0) {
-        PortLog("gpu: raster busy %u%%, vertex unit starved %u%%, waiting on raster %u%%, %u pixels a frame",
+        PortLog("gpu: raster busy %u%%, vertex unit starved %u%%, waiting on raster %u%%, %u pixels a frame, "
+                "drawn at %u%% height",
                 (unsigned) Percent(rasBusy - sGpuRasBusy, clocks - sGpuClocks),
                 (unsigned) Percent(xfWaitIn - sGpuXfWaitIn, clocks - sGpuClocks),
                 (unsigned) Percent(xfWaitOut - sGpuXfWaitOut, clocks - sGpuClocks),
-                (unsigned) ((topIn + botIn - sGpuPixels) / frames));
+                (unsigned) ((topIn + botIn - sGpuPixels) / frames), (unsigned) (sResScale * 100.0f + 0.5f));
     }
     sGpuClocks = clocks;
     sGpuRasBusy = rasBusy;
@@ -214,6 +282,7 @@ static void ShowSubframe(void) {
         Present(sSubframeXfbs[sSubframeXfbIndex]);
         WiiVideoFlush();
         sSubframesShown++;
+        sFramesShown++;
     } else {
         sSubframesLate++;
     }
@@ -284,7 +353,9 @@ void VISetNextFrameBuffer(void *fb) {
     sSwapRetrace = WiiVideoRetraceCount();
     Present(fb);
     sTicksShown++;
+    sFramesShown++;
     LogFrameStats(sSwapRetrace);
+    UpdateResScale(sSwapRetrace);
     sBetweenTicks = TRUE;
     PortUpdateWidescreen();
 }
