@@ -69,10 +69,14 @@ static void QueueBlock(void) {
 
 /* The block queued from inside the game's callback goes to the AI at once:
  * the callback goes on to run the whole synth, and a block handed over only
- * after that can miss its slot, so the AI plays the last block again. The
- * movie player queues a second block, its own, and only fills it once it
- * has queued it, so a second block is taken once the callback is done. */
+ * after that can miss its slot, so the AI plays the last block again.
+ * While a movie plays, its player's callback runs the game's, then queues a
+ * block of its own with the game's sound mixed into it, and only fills it
+ * after queueing it. Only that last block is the real one, so while
+ * callbacks queue two, the block goes to the AI once the callback is done,
+ * as the last block written to the registers would on the GameCube. */
 static u32 sQueuedInCallback;
+static BOOL sTwoPerCallback;
 
 static void DmaCallback(void) {
     sInDmaCallback = TRUE;
@@ -81,9 +85,10 @@ static void DmaCallback(void) {
         sDmaCallback();
     }
     sInDmaCallback = FALSE;
-    if (sQueuedInCallback > 1) {
+    if (sQueuedInCallback > 1 || (sTwoPerCallback && sQueuedInCallback == 1)) {
         QueueBlock();
     }
+    sTwoPerCallback = sQueuedInCallback > 1;
 }
 
 AIDCallback AIRegisterDMACallback(AIDCallback callback) {
@@ -100,7 +105,7 @@ AIDCallback AIRegisterDMACallback(AIDCallback callback) {
 void AIInitDMA(u32 start_addr, u32 length) {
     sDmaStart = start_addr & 0x3FFFFFFF;
     sDmaLength = length;
-    if (!sInDmaCallback || sQueuedInCallback++ == 0) {
+    if (!sInDmaCallback || (sQueuedInCallback++ == 0 && !sTwoPerCallback)) {
         QueueBlock();
     }
 }

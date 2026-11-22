@@ -1580,6 +1580,16 @@ static BOOL BlendFrameFlag(s32 index, f32 t) {
 
 static void RestoreFrameFlag(s32 index) { (void) index; }
 
+/* A frame drawn at the tick itself (the Wii's in-between frame, or any
+ * frame at a whole tick) isn't blended, but still draws again. */
+static void ClearFrameFlags(void) {
+    s32 i;
+
+    for (i = 0; i < sFrameFlagCount; i++) {
+        BlendFrameFlag(i, 1.0f);
+    }
+}
+
 static void ResetFrameFlags(void) { sFrameFlagCount = 0; }
 
 /* Each kind of tick mark: blend returns whether it blended the record.
@@ -1913,6 +1923,9 @@ void PortInterpBlend(void) {
     f32 t = sAlpha;
     s32 i;
 
+    if (!sBlended && !PortTickFrame() && sHaveTick && scene != NULL && scene == sTickScene && scene->actorPool == sPool) {
+        ClearFrameFlags();
+    }
     if (sBlended || !sHaveTick || t >= 1.0f || scene == NULL || scene != sTickScene ||
         scene->actorPool != sPool) {
         return;

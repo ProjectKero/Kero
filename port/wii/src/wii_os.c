@@ -172,6 +172,10 @@ OSThread *OSGetCurrentThread(void) {
 static void *ThreadEntry(void *arg) {
     ThreadLink *link = arg;
 
+    /* A thread of higher priority starts running inside WiiThreadCreate,
+     * before that has stored its handle: store it here first, so that
+     * OSGetCurrentThread knows it from its first line on. */
+    link->thread = WiiThreadSelf();
     link->result = link->func(link->param);
     link->terminated = TRUE;
     link->os->state = OS_THREAD_STATE_MORIBUND;
