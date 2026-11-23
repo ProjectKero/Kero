@@ -219,6 +219,29 @@ WiiQueue WiiQueueCreate(void) {
 void WiiQueueSleep(WiiQueue queue) { LWP_ThreadSleep(queue); }
 void WiiQueueWakeAll(WiiQueue queue) { LWP_ThreadBroadcast(queue); }
 
+/* Each thread has its own quantization registers (GQRs), as on the
+ * GameCube: the game sets them once per thread (OSInitFastCast) and its
+ * paired-single loads and stores depend on them. libogc keeps them in the
+ * thread's context, but when a thread gives up the CPU itself (sleeping,
+ * waiting on a queue) it saves everything except the GQRs, and then restores
+ * the stale ones when the thread resumes. So the GQRs are saved here first,
+ * on the way into libogc's own save. */
+__asm__(".section .text.__wrap___PPCContextPrepareToJump,\"ax\",@progbits\n"
+        "\t.globl __wrap___PPCContextPrepareToJump\n"
+        "\t.type __wrap___PPCContextPrepareToJump,@function\n"
+        "__wrap___PPCContextPrepareToJump:\n"
+        "\tmfsprg 5,2\n"
+        "\tmfspr 6,913\n\tstw 6,420(5)\n"
+        "\tmfspr 6,914\n\tstw 6,424(5)\n"
+        "\tmfspr 6,915\n\tstw 6,428(5)\n"
+        "\tmfspr 6,916\n\tstw 6,432(5)\n"
+        "\tmfspr 6,917\n\tstw 6,436(5)\n"
+        "\tmfspr 6,918\n\tstw 6,440(5)\n"
+        "\tmfspr 6,919\n\tstw 6,444(5)\n"
+        "\tb __real___PPCContextPrepareToJump\n"
+        "\t.size __wrap___PPCContextPrepareToJump,.-__wrap___PPCContextPrepareToJump\n"
+        "\t.previous\n");
+
 /* --- Time and memory ------------------------------------------------------- */
 
 uint64_t WiiTime(void) { return gettime(); }

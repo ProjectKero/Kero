@@ -12,8 +12,12 @@ version stays. GCC moves floats between registers with instructions that keep
 only the first half of a pair, so the rules are:
 
   - every variable that holds a pair must live inside a single asm block;
-  - a block may not return from the function itself (blr and friends);
-  - a block may not address globals through the small-data base (sym(r0));
+  - a block may return from the function itself (blr and friends) only when
+    nothing but the return follows it; it then jumps to its own end;
+  - globals the asm reaches through the small-data base (sym(r0)) are passed
+    in by address;
+  - blocks separated only by simple declarations and assignments of
+    addresses become one statement, so pairs can pass between them;
   - a float from C code has its first half copied into its second before
     pair math (GCC's fmr copies only the first half).
 
@@ -127,8 +131,11 @@ def split_operands(text):
 class Block:
     """One CodeWarrior asm block being turned into one GCC asm statement."""
 
-    def __init__(self, body, context, label_prefix):
+    def __init__(self, body, context, label_prefix, may_return=False):
         self.context = context
+        self.may_return = may_return
+        self.returns = False
+        self.addrs = {}       # global -> operand name
         self.vars = {}        # name -> [is_float, written, read_first]
         self.consts = {}      # C expression -> operand name
         self.clobbers = {'memory', 'cc'}
@@ -148,6 +155,8 @@ class Block:
                 self.labels.add(m.group(1))
         for s in stmts:
             self.translate(s.rstrip('\\').strip())
+        if self.returns:
+            self.lines.append(self.label('return') + ':')
 
     def var(self, name):
         if name not in self.vars:
@@ -181,13 +190,13 @@ class Block:
             return m.group(1)
         m = HARD_GPR.match(op)
         if m:
-            if m.group(1) == '0':
-                raise Unsafe('r0 operand')
             self.clobbers.add('r' + m.group(1))
             return m.group(1)
         m = re.match(r'^(.*)\((\w+)\)$', op)
         if m:
             offset, base = m.group(1).strip(), m.group(2)
+            if base == 'r0' and IDENT.match(offset) and declared_type(offset, self.context) is None:
+                return '0(%s)' % self.addr(offset)
             if base == 'r0' or HARD_GPR.match(base):
                 raise Unsafe('absolute or hard-register address %s' % op)
             return self.offset(offset) + '(' + self.operand(base, mnemonic, False) + ')'
@@ -210,6 +219,12 @@ class Block:
                     self.splat.add(op)
             return '%%[v_%s]' % op
         raise Unsafe('operand %s' % op)
+
+    def addr(self, name):
+        """A global's address, passed in as an operand."""
+        if name not in self.addrs:
+            self.addrs[name] = 'a%d' % len(self.addrs)
+        return '%%[%s]' % self.addrs[name]
 
     def offset(self, expr):
         if expr == '':
@@ -235,16 +250,30 @@ class Block:
         mnemonic = parts[0]
         if mnemonic in ('nofralloc', 'fralloc', 'frfree', 'entry', 'opword'):
             raise Unsafe('directive %s' % mnemonic)
-        if RETURN.match(mnemonic):
-            raise Unsafe('returns from inside the block (%s)' % mnemonic)
         ops = split_operands(parts[1]) if len(parts) > 1 else []
+        if RETURN.match(mnemonic):
+            if not self.may_return:
+                raise Unsafe('returns from inside the block (%s)' % mnemonic)
+            # Nothing but the return follows the block: jump to its end.
+            self.returns = True
+            self.branches = True
+            cond = re.match(r'^b(\w*)lr([+-]?)$', mnemonic)
+            out = [self.operand(o, mnemonic, False) for o in ops]
+            self.lines.append('b%s%s %s' % (cond.group(1), cond.group(2), ','.join(out + [self.label('return')])))
+            return
+        if MEMORY.match(mnemonic) and len(ops) == 2 and IDENT.match(ops[1]):
+            self.named_memory(mnemonic, ops)
+            return
         if MEMORY.match(mnemonic) and (len(ops) < 2 or '(' not in ops[1]):
             raise Unsafe('memory operand %s' % stmt)
         if mnemonic == 'la':
-            mnemonic = 'addi'
             m = re.match(r'^(.*)\((\w+)\)$', ops[1])
             if not m:
                 raise Unsafe('la operand %s' % ops[1])
+            if m.group(2) == 'r0' and IDENT.match(m.group(1)) and declared_type(m.group(1), self.context) is None:
+                self.lines.append('mr %s,%s' % (self.operand(ops[0], 'mr', True), self.addr(m.group(1))))
+                return
+            mnemonic = 'addi'
             ops = [ops[0], m.group(2), m.group(1) or '0']
         if mnemonic in ('mtctr', 'bdnz', 'bdz') or mnemonic.startswith('bdnz') or mnemonic.startswith('bdz'):
             self.clobbers.add('ctr')
@@ -257,6 +286,31 @@ class Block:
             for i in list(range(1, len(ops))) + [0]:
                 out[i] = self.operand(ops[i], mnemonic, i == 0 and not NO_DEST.match(mnemonic))
         self.lines.append('%s %s' % (mnemonic, ','.join(out)) if out else mnemonic)
+
+    def named_memory(self, mnemonic, ops):
+        """`lfs f0, name`: a C variable, or a global by its address."""
+        reg, name = ops
+        if declared_type(name, self.context) is None:
+            self.lines.append('%s %s,0(%s)' % (mnemonic, self.operand(reg, mnemonic, not mnemonic.startswith('st')),
+                                               self.addr(name)))
+            return
+        store = mnemonic.startswith('st')
+        if mnemonic in ('lfs', 'lfd', 'stfs', 'stfd'):
+            move = 'fmr'
+        elif mnemonic in ('lwz', 'stw'):
+            move = 'mr'
+        else:
+            raise Unsafe('memory operand %s %s' % (mnemonic, name))
+        if store:
+            src = self.operand(reg, move, False)
+            self.lines.append('%s %s,%s' % (move, self.operand(name, move, True), src))
+        elif mnemonic == 'lfs':
+            # lfs fills both halves of the pair.
+            src = self.operand(name, 'fmr', False)
+            self.lines.append('ps_merge00 %s,%s,%s' % (self.operand(reg, 'lfs', True), src, src))
+        else:
+            src = self.operand(name, move, False)
+            self.lines.append('%s %s,%s' % (move, self.operand(reg, move, True), src))
 
     def emit(self, indent):
         outputs = []
@@ -281,6 +335,8 @@ class Block:
                 inputs.append('[v_%s] "%s" (%s)' % (name, kind, name))
         for expr, name in self.consts.items():
             inputs.append('[%s] "n" (%s)' % (name, expr))
+        for sym, name in self.addrs.items():
+            inputs.append('[%s] "b" (&%s)' % (name, sym))
         text = '\\n\\t'.join(self.lines)
         clobbers = ', '.join('"%s"' % c for c in sorted(self.clobbers))
         return ('%s__asm__ __volatile__("%s"\n%s    : %s\n%s    : %s\n%s    : %s);' %
@@ -299,31 +355,150 @@ def translate_side(side, full_text, side_pos, prefix):
     m = re.search(r'^asm\s+([\w\s*]*?)\b(\w+)\s*\(([^)]*)\)\s*\{', side, re.M)
     if m:
         return translate_function(side, m), [None]
+    found = []
+    for m in re.finditer(r'\basm\s*\{', side):
+        if found and m.start() < found[-1][2]:
+            continue
+        found.append((m.start(), m.end(), find_block_end(side, m.end() - 1)))
+    groups = merge_groups(side, found, full_text, side_pos)
     blocks = []
     pos = 0
     out = ''
     index = 0
-    for m in re.finditer(r'\basm\s*\{', side):
-        if m.start() < pos:
-            continue
-        end = find_block_end(side, m.end() - 1)
-        context = function_context(full_text, side_pos + m.start())
-        indent = re.match(r'[ \t]*', side[side.rfind('\n', 0, m.start()) + 1:]).group(0)
-        block = Block(side[m.end():end - 1], context, '%s_%d' % (prefix, index))
+    for group in groups:
+        start, body_start, end = group['start'], group['body_start'], group['end']
+        context = function_context(full_text, side_pos + start) + group['hoisted'] + group['types']
+        indent = re.match(r'[ \t]*', side[side.rfind('\n', 0, start) + 1:]).group(0)
+        may_return = only_return_follows(side, end, full_text, side_pos)
+        block = Block(group['body'], context, '%s_%d' % (prefix, index), may_return)
+        block.in_loop = in_loop(function_context(full_text, side_pos + start))
         blocks.append(block)
-        line_start = side.rfind('\n', 0, m.start()) + 1
+        line_start = side.rfind('\n', 0, start) + 1
         emitted = block.emit(indent)
-        if side[:m.start()].rstrip().endswith('\\') or '#define' in side[line_start:m.start()]:
+        if group['hoisted']:
+            emitted = indent + group['hoisted'].strip().replace('\n', '\n' + indent) + '\n' + emitted
+        if side[:start].rstrip().endswith('\\') or '#define' in side[line_start:start]:
             # Inside a macro: keep the lines joined.
             emitted = emitted.replace('\n', ' \\\n')
-            if '#define' in side[line_start:m.start()]:
-                line_start = m.start()
+            if '#define' in side[line_start:start]:
+                line_start = start
                 emitted = emitted.lstrip()
-        out += side[pos:line_start] + emitted
+        out += side[pos:line_start] + emitted + group['rest']
         pos = end
         index += 1
     out += side[pos:]
     return out, blocks
+
+
+HOISTABLE_DECL = re.compile(r'^(?:register\s+)?(?:const\s+)?[A-Za-z_]\w*\s*(?:const\s*)?\**\s*(?:const\s+)?([A-Za-z_]\w*)\s*(?:=\s*(&?\s*[A-Za-z_]\w*))?$')
+ASSIGN_ADDR = re.compile(r'^([A-Za-z_]\w*)\s*=\s*(&?\s*[A-Za-z_]\w*)$')
+
+
+def merge_groups(side, found, full_text, side_pos):
+    """Groups asm blocks that only simple C separates (declarations and
+    assignments of addresses or globals) into one statement each, so a pair
+    can pass from one to the next. The C moves ahead of the statement; an
+    assignment to a register the asm uses becomes a copy inside it."""
+    groups = []
+    for start, body_start, end in found:
+        body = side[body_start:end - 1]
+        if groups and '\\' not in body and '#' not in body:
+            g = groups[-1]
+            merged = merge_between(side[g['end']:start], g, body, function_context(full_text, side_pos + start))
+            if merged:
+                g.update(merged)
+                g['end'] = end
+                continue
+        groups.append({'start': start, 'body_start': body_start, 'end': end, 'body': body,
+                       'hoisted': '', 'rest': '', 'temps': 0, 'types': ''})
+    return groups
+
+
+def merge_between(between, g, body, context):
+    code = strip_comments(between)
+    if '#' in code or '\\' in code or '\\' in g['body']:
+        return None
+    labels = lambda t: set(re.findall(r'^\s*([A-Za-z_]\w*)\s*:', strip_comments(t), re.M))
+    if labels(g['body']) & labels(body):
+        return None
+    earlier = strip_comments(g['body'])
+    hoisted = g['hoisted']
+    moves = []
+    temps = g['temps']
+    types = g['types']
+    def changes(expr):
+        # The value could differ ahead of the earlier asm: a variable that
+        # asm names, or one whose address is taken (asm may store to it).
+        ident = expr.lstrip('&').strip()
+        return re.search(r'\b%s\b' % ident, earlier) or (
+            not expr.startswith('&') and re.search(r'&\s*%s\b' % ident, strip_comments(context)))
+    for stmt in code.split(';'):
+        stmt = stmt.replace('{', ' ').replace('}', ' ').strip()
+        if not stmt:
+            continue
+        decl = HOISTABLE_DECL.match(stmt)
+        assign = ASSIGN_ADDR.match(stmt)
+        if assign:
+            name, expr = assign.groups()
+            if changes(expr):
+                return None
+            temp = '__psasm_t%d' % temps
+            temps += 1
+            hoisted += '__typeof__(%s) %s = %s;\n' % (name, temp, expr)
+            decl_type = declared_type(name, context)
+            if decl_type is None:
+                return None
+            is_float = decl_type[0] in FLOAT_TYPES and not decl_type[1]
+            moves.append('%s %s, %s' % ('fmr' if is_float else 'mr', name, temp))
+            # For the asm's view of the temporary's type.
+            types += '\n%s %s%s;' % ('f32' if is_float else 'void', '' if is_float else '*', temp)
+        elif decl and not re.match(r'^(return|goto|if|for|while|do|switch)\b', stmt):
+            name, expr = decl.groups()
+            if re.search(r'\b%s\b' % name, earlier):
+                return None
+            if expr and changes(expr):
+                return None
+            hoisted += stmt + ';\n'
+        else:
+            return None
+    # Braces stay, in order, so the scopes still close.
+    rest = g['rest'] + ''.join(c for c in code if c in '{}')
+    return {'body': g['body'] + '\n' + '\n'.join(moves) + '\n' + body, 'hoisted': hoisted, 'rest': rest,
+            'temps': temps, 'types': types}
+
+
+def in_loop(context):
+    """Whether the end of `context` (a function up to some point) is inside a
+    loop body."""
+    code = re.sub(r'^\s*#.*$', '', strip_comments(context), flags=re.M)
+    code = re.sub(r'\basm\s*\{[^}]*\}', '', code)
+    stack = []
+    for m in re.finditer(r'[{}]', code):
+        if m.group(0) == '{':
+            before = code[:m.start()].rstrip()
+            loop = before.endswith('do') or re.search(r'\b(for|while)\s*\(', before[-200:]) is not None and before.endswith(')') \
+                and re.search(r'\b(for|while)\s*\((?:[^()]|\([^()]*\))*\)$', before) is not None
+            stack.append(loop)
+        elif stack:
+            stack.pop()
+    return any(stack)
+
+
+def only_return_follows(side, end, full_text, side_pos):
+    """Whether the function does nothing after `side[end:]` but return a
+    variable, so a block may jump to its end in place of returning."""
+    tail = side[end:]
+    after = full_text[side_pos + len(side):]
+    m = re.search(r'^\s*#\s*endif.*$', after, re.M)
+    if not m:
+        return False
+    after = after[m.end():]
+    close = re.search(r'^\}', after, re.M)
+    if not close:
+        return False
+    rest = strip_comments(tail + after[:close.start()])
+    rest = re.sub(r'^\s*#.*$', '', rest, flags=re.M)
+    return re.match(r'^[\s{}]*(return\s+[A-Za-z_]\w*\s*;)?[\s{}]*$', rest) is not None
 
 
 def translate_function(side, m):
@@ -386,7 +561,11 @@ def check_pairs(blocks, new_side):
                 written_by.setdefault(name, set()).add(i)
     for i, b in enumerate(blocks):
         for name, (is_float, written, read_first) in b.vars.items():
-            if is_float and read_first and name in written_by:
+            if not (is_float and read_first and name in written_by):
+                continue
+            # A block may read a value from C and then make it a pair, unless
+            # a loop brings the pair back around to the read.
+            if written_by[name] != {i} or getattr(b, 'in_loop', True):
                 raise Unsafe('pair %s carried between blocks' % name)
     # A pair read by C code outside the blocks (other than as a returned or
     # scalar value) is also unsafe; returning ps0 is what the C side expects.

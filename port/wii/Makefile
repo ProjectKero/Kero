@@ -75,6 +75,8 @@ $(OBJECTS): | $(PS_GEN_HEADERS)
 WRAPPED := GXSetProjection GXSetViewport GXSetViewportJitter GXSetScissor GXSetCopyClear GXSetDispCopySrc \
            GXSetDispCopyDst GXCopyDisp GXInit GXDrawDone THPVideoDecode sqrtf
 LDFLAGS += $(foreach name,$(WRAPPED),-Wl,--wrap=$(name))
+# libogc's thread switch, so each thread keeps its own GQRs (src/wii_sys.c).
+LDFLAGS += -Wl,--wrap=__PPCContextPrepareToJump
 
 # wii_sys.c is the one file built against libogc's headers instead of the
 # game's SDK headers (see src/wii_sys.h).
