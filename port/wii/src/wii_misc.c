@@ -252,7 +252,9 @@ void __wrap_GXCopyDisp(void *dest, GXBool clear) {
 void PortSetDecalDepthOffset(BOOL on) { (void) on; }
 
 /* --- Matrix library -----------------------------------------------------------
- * The SDK's matrix library, in C (the GameCube's is paired-single assembly). */
+ * The SDK's matrix library, in C (the GameCube's is paired-single assembly).
+ * Concat, Inverse and Transpose, which the game calls every frame, use libogc's
+ * paired-single versions instead (wii_sys.c). */
 
 void PSMTXIdentity(Mtx m) {
     memset(m, 0, sizeof(Mtx));
@@ -260,46 +262,6 @@ void PSMTXIdentity(Mtx m) {
 }
 
 void PSMTXCopy(const Mtx src, Mtx dst) { memmove(dst, src, sizeof(Mtx)); }
-
-void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab) {
-    Mtx out;
-    s32 i;
-
-    for (i = 0; i < 3; i++) {
-        out[i][0] = a[i][0] * b[0][0] + a[i][1] * b[1][0] + a[i][2] * b[2][0];
-        out[i][1] = a[i][0] * b[0][1] + a[i][1] * b[1][1] + a[i][2] * b[2][1];
-        out[i][2] = a[i][0] * b[0][2] + a[i][1] * b[1][2] + a[i][2] * b[2][2];
-        out[i][3] = a[i][0] * b[0][3] + a[i][1] * b[1][3] + a[i][2] * b[2][3] + a[i][3];
-    }
-    memcpy(ab, out, sizeof(Mtx));
-}
-
-u32 PSMTXInverse(const Mtx src, Mtx inv) {
-    Mtx out;
-    f32 det = src[0][0] * src[1][1] * src[2][2] + src[0][1] * src[1][2] * src[2][0] +
-              src[0][2] * src[1][0] * src[2][1] - src[2][0] * src[1][1] * src[0][2] -
-              src[1][0] * src[0][1] * src[2][2] - src[0][0] * src[2][1] * src[1][2];
-    s32 i;
-
-    if (det == 0.0f) {
-        return 0;
-    }
-    det = 1.0f / det;
-    out[0][0] = (src[1][1] * src[2][2] - src[2][1] * src[1][2]) * det;
-    out[0][1] = -(src[0][1] * src[2][2] - src[2][1] * src[0][2]) * det;
-    out[0][2] = (src[0][1] * src[1][2] - src[1][1] * src[0][2]) * det;
-    out[1][0] = -(src[1][0] * src[2][2] - src[2][0] * src[1][2]) * det;
-    out[1][1] = (src[0][0] * src[2][2] - src[2][0] * src[0][2]) * det;
-    out[1][2] = -(src[0][0] * src[1][2] - src[1][0] * src[0][2]) * det;
-    out[2][0] = (src[1][0] * src[2][1] - src[2][0] * src[1][1]) * det;
-    out[2][1] = -(src[0][0] * src[2][1] - src[2][0] * src[0][1]) * det;
-    out[2][2] = (src[0][0] * src[1][1] - src[1][0] * src[0][1]) * det;
-    for (i = 0; i < 3; i++) {
-        out[i][3] = -(out[i][0] * src[0][3] + out[i][1] * src[1][3] + out[i][2] * src[2][3]);
-    }
-    memcpy(inv, out, sizeof(Mtx));
-    return 1;
-}
 
 void PSMTXMultVec(const Mtx m, const Vec *src, Vec *dst) {
     Vec out;
@@ -359,20 +321,6 @@ f32 C_VECSquareDistance(const Vec *a, const Vec *b) {
 
     C_VECSubtract(a, b, &diff);
     return C_VECSquareMag(&diff);
-}
-
-void PSMTXTranspose(const Mtx src, Mtx xPose) {
-    Mtx out;
-    s32 i;
-    s32 j;
-
-    for (i = 0; i < 3; i++) {
-        for (j = 0; j < 3; j++) {
-            out[i][j] = src[j][i];
-        }
-        out[i][3] = 0.0f;
-    }
-    memcpy(xPose, out, sizeof(Mtx));
 }
 
 /* --- Movies ------------------------------------------------------------------ */

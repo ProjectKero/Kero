@@ -226,6 +226,14 @@ void *WiiArena2Hi(void) { return SYS_GetArena2Hi(); }
 void WiiSetArena2Lo(void *lo) { SYS_SetArena2Lo(lo); }
 void WiiSetArena2Hi(void *hi) { SYS_SetArena2Hi(hi); }
 
+/* --- Matrices -------------------------------------------------------------- */
+
+/* The SDK matrix calls the game makes every frame, through libogc's
+ * paired-single versions (the same as the GameCube SDK's). */
+void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab) { ps_guMtxConcat(a, b, ab); }
+u32 PSMTXInverse(const Mtx src, Mtx inv) { return ps_guMtxInverse(src, inv); }
+void PSMTXTranspose(const Mtx src, Mtx xPose) { ps_guMtxTranspose(src, xPose); }
+
 /* --- Interrupts -------------------------------------------------------------- */
 
 /* libogc's number for each of the SDK's interrupts (__OS_INTERRUPT_*). */

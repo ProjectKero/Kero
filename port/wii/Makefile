@@ -44,6 +44,31 @@ CFLAGS := $(MACHDEP) -O2 -std=gnu11 -fpermissive -fno-strict-aliasing -fcommon -
 LDFLAGS := $(MACHDEP) -Wl,--gc-sections -Wl,-Map,$(BUILD)/kero.map -L$(LIBOGC)/lib/wii
 LIBS := -ldi -lfat -lwiiuse -lbte -logc -lm
 
+# The game's paired-single asm (CodeWarrior syntax) is rewritten for GCC by
+# tools/psasm.py: each game file or header with asm blocks compiles from a
+# rewritten copy in build/psasm. tools/psasm.py says which blocks keep the
+# C versions and why (build/psasm/**/*.txt).
+PS_DIR := $(BUILD)/psasm
+PS_SOURCES := $(shell grep -l -E '\basm\b' $(ROOT)/src/game/*.c)
+PS_HEADERS := $(shell grep -l -E '\basm\b' $(ROOT)/include/game/*.h $(ROOT)/include/dolphin/os/OSFastCast.h)
+PS_GEN_HEADERS := $(patsubst $(ROOT)/include/%,$(PS_DIR)/include/%,$(PS_HEADERS))
+PS_OBJECTS := $(patsubst $(ROOT)/src/game/%.c,$(BUILD)/obj/src/game/%.o,$(PS_SOURCES))
+CFLAGS += -I$(PS_DIR)/include
+
+$(PS_DIR)/include/%.h: $(ROOT)/include/%.h tools/psasm.py
+	@mkdir -p $(dir $@)
+	python3 tools/psasm.py $< $@ --report $@.txt
+
+$(PS_DIR)/src/game/%.c: $(ROOT)/src/game/%.c tools/psasm.py
+	@mkdir -p $(dir $@)
+	python3 tools/psasm.py $< $@ --report $@.txt
+
+$(PS_OBJECTS): $(BUILD)/obj/src/game/%.o: $(PS_DIR)/src/game/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -iquote $(ROOT)/src/game -c $< -o $@
+
+$(OBJECTS): | $(PS_GEN_HEADERS)
+
 # The port stands between the game and a few SDK calls (port_widescreen.c,
 # src/wii_misc.c): the game's calls to each go to __wrap_<name>, which calls
 # the SDK's as __real_<name>.
@@ -53,7 +78,7 @@ LDFLAGS += $(foreach name,$(WRAPPED),-Wl,--wrap=$(name))
 
 # wii_sys.c is the one file built against libogc's headers instead of the
 # game's SDK headers (see src/wii_sys.h).
-SYS_CFLAGS := $(MACHDEP) -O2 -std=gnu11 -Wall -ffunction-sections -fdata-sections -I$(LIBOGC)/include -MMD -MP
+SYS_CFLAGS := $(MACHDEP) -DGEKKO -O2 -std=gnu11 -Wall -ffunction-sections -fdata-sections -I$(LIBOGC)/include -MMD -MP
 $(BUILD)/obj/port/wii/src/wii_sys.o: src/wii_sys.c
 	@mkdir -p $(dir $@)
 	$(CC) $(SYS_CFLAGS) -c $< -o $@
