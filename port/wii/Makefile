@@ -71,9 +71,9 @@ $(OBJECTS): | $(PS_GEN_HEADERS)
 
 # The port stands between the game and a few SDK calls (port_widescreen.c,
 # src/wii_misc.c): the game's calls to each go to __wrap_<name>, which calls
-# the SDK's as __real_<name>.
+# the SDK's as __real_<name>. sqrtf is replaced outright (src/wii_misc.c).
 WRAPPED := GXSetProjection GXSetViewport GXSetViewportJitter GXSetScissor GXSetCopyClear GXSetDispCopySrc \
-           GXSetDispCopyDst GXCopyDisp GXInit GXDrawDone THPVideoDecode
+           GXSetDispCopyDst GXCopyDisp GXInit GXDrawDone THPVideoDecode sqrtf
 LDFLAGS += $(foreach name,$(WRAPPED),-Wl,--wrap=$(name))
 
 # wii_sys.c is the one file built against libogc's headers instead of the

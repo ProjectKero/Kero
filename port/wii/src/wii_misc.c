@@ -251,6 +251,24 @@ void __wrap_GXCopyDisp(void *dest, GXBool clear) {
  * exactly on their surfaces without help. */
 void PortSetDecalDepthOffset(BOOL on) { (void) on; }
 
+/* --- Square roots ---------------------------------------------------------------
+ * The GameCube's sqrtf (MSL's, include/math.h): the CPU's reciprocal square
+ * root estimate refined three times. newlib's works it out bit by bit, which
+ * is far slower on this CPU and rounds differently. Every sqrtf call,
+ * __builtin_sqrtf's included, comes here (--wrap in the Makefile). */
+f32 __wrap_sqrtf(f32 x) {
+    f64 guess;
+
+    if (!(x > 0.0f)) {
+        return x;
+    }
+    __asm__("frsqrte %0,%1" : "=f"(guess) : "f"((f64) x));
+    guess = 0.5 * guess * (3.0 - guess * guess * x);
+    guess = 0.5 * guess * (3.0 - guess * guess * x);
+    guess = 0.5 * guess * (3.0 - guess * guess * x);
+    return (f32) (x * guess);
+}
+
 /* --- Matrix library -----------------------------------------------------------
  * The SDK's matrix library, in C (the GameCube's is paired-single assembly).
  * Concat, Inverse and Transpose, which the game calls every frame, use libogc's
