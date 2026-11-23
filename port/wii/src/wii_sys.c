@@ -144,7 +144,9 @@ void WiiSysLog(const char *line) {
     printf("%s\n", line);
     if (sLogFile != NULL) {
         fprintf(sLogFile, "%s\n", line);
+        /* All the way to the card, so the log survives a crash or a power-off. */
         fflush(sLogFile);
+        fsync(fileno(sLogFile));
     }
 }
 
