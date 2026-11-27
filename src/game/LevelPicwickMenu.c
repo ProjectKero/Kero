@@ -28,6 +28,7 @@
 #include "game/LevelPicwickMenuState.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AlphaBlend.h"
+#include "game/PortHooks.h"
 #include "game/SfxIds.h"
 #include "game/DrawItemList.h"
 #include "game/ItemId.h"
@@ -1128,7 +1129,9 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
     SetTexturedBlendState();
     EnableAlphaBlend();
     SetColoredTexturedQuadState(1);
+    PortDrawFullWidth(TRUE);
     DrawColoredQuad(&g_picwickMenuRect, 1, (u8) (s32) (255.0f * (0.5f * screen->fades[0].current)) | 0x6400);
+    PortDrawFullWidth(FALSE);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
