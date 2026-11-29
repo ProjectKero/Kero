@@ -71,11 +71,19 @@ $(PS_OBJECTS): $(BUILD)/obj/src/game/%.o: $(PS_DIR)/src/game/%.c
 
 $(OBJECTS): | $(PS_GEN_HEADERS)
 
-# The port stands between the game and a few SDK calls (port_widescreen.c,
+# The port stands between the game and a few SDK calls and game functions (port_widescreen.c,
 # src/wii_misc.c): the game's calls to each go to __wrap_<name>, which calls
 # the SDK's as __real_<name>. sqrtf is replaced outright (src/wii_misc.c).
 WRAPPED := GXSetProjection GXSetViewport GXSetViewportJitter GXSetScissor GXSetCopyClear GXSetDispCopySrc \
            GXSetDispCopyDst GXCopyDisp GXInit GXDrawDone THPVideoDecode sqrtf
+# Cheaper visibility tests (src/wii_cull.c).
+WRAPPED += SetGqr6AndCullCourseMesh ComputePointPlaneOutcode ClassifyAabbCorners
+# The paired-single skinning loop (src/wii_skin.c).
+WRAPPED += SkinShapePrimitive
+# The music reverb's hand-scheduled loop (src/wii_reverb.c).
+WRAPPED += ReverbSTDCallback
+# The course's geometry as display lists (src/wii_course_dl.c).
+WRAPPED += DrawCourseMeshNodeSlot FreeCourseMesh
 LDFLAGS += $(foreach name,$(WRAPPED),-Wl,--wrap=$(name))
 # libogc's thread switch, so each thread keeps its own GQRs (src/wii_sys.c).
 LDFLAGS += -Wl,--wrap=__PPCContextPrepareToJump
