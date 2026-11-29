@@ -26,6 +26,21 @@ X11/Wayland and sound development packages. Given the player's disc image
 remembers it; otherwise the game asks for it on its first run. `kero <image>`
 uses another one.
 
+## Building for the Wii
+
+    port/build-wii.sh [SD card or folder]      (macOS, Linux)
+    portuild-wii.bat [SD card or folder]     (Windows)
+
+Like the desktop script, this checks what it needs, fetches the libraries and
+builds. It needs git, Python 3.9+ and [devkitPro](https://devkitpro.org) with
+its Wii libraries (the installer's "Wii Development" group, or
+`pacman -S wii-dev`); it says how to install whatever is missing. The
+Homebrew Channel folder ends up in `port/dist/wii/apps/kero`. Given the SD
+card's drive (or any folder), it also installs there, in `apps/kero`,
+replacing only `boot.dol`, `meta.xml` and `icon.png`: your disc image
+(`.iso`), saves and `options.txt` stay. The game reads the disc image from
+that folder, or the disc in the drive.
+
 ## Playing
 
 A gamepad works as the GameCube controller. On the keyboard: arrows are the

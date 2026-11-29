@@ -16,6 +16,8 @@ CXX := $(PREFIX)g++
 ELF2DOL := $(DEVKITPRO)/tools/bin/elf2dol
 
 ROOT := ../..
+# build-wii.bat/.sh pass the Python they found; elsewhere python3 will do.
+PYTHON ?= python3
 BUILD := build
 
 .DEFAULT_GOAL := all
@@ -57,11 +59,11 @@ CFLAGS += -I$(PS_DIR)/include
 
 $(PS_DIR)/include/%.h: $(ROOT)/include/%.h tools/psasm.py
 	@mkdir -p $(dir $@)
-	python3 tools/psasm.py $< $@ --report $@.txt
+	"$(PYTHON)" tools/psasm.py $< $@ --report $@.txt
 
 $(PS_DIR)/src/game/%.c: $(ROOT)/src/game/%.c tools/psasm.py
 	@mkdir -p $(dir $@)
-	python3 tools/psasm.py $< $@ --report $@.txt
+	"$(PYTHON)" tools/psasm.py $< $@ --report $@.txt
 
 $(PS_OBJECTS): $(BUILD)/obj/src/game/%.o: $(PS_DIR)/src/game/%.c
 	@mkdir -p $(dir $@)
@@ -106,7 +108,7 @@ $(BUILD)/obj/port/third_party/aurora/%.o: $(THIRD_PARTY)/aurora/%.cpp
 		-DFMT_HEADER_ONLY -I$(THIRD_PARTY)/aurora/include -I$(THIRD_PARTY)/fmt/include -MMD -MP -c $< -o $@
 
 $(THIRD_PARTY)/aurora/%.cpp:
-	@echo "Aurora is missing: run python3 port/tools/setup_libs.py first" && false
+	@echo "Aurora is missing: run port/build-wii.sh or port/build-wii.bat first" && false
 
 package: $(BUILD)/boot.dol
 	mkdir -p $(BUILD)/apps/kero
