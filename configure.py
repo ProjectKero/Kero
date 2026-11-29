@@ -164,15 +164,7 @@ if not config.non_matching:
 # Tool versions
 config.binutils_tag = "2.42-2"
 config.compilers_tag = "20251118"
-config.dtk_tag = "v1.8.3"  # fallback release; superseded below while our gap-split fix is unreleased
-# Pin dtk to our own fix ahead of its release: the stock v1.8.3 gap-split
-# heuristic can over-claim data that merely sits in a gap next to one
-# referencing unit (see kero_dtk_gap_split_fix_pending memory) - this commit
-# tightens it to require the range actually look like a jump table. PR open
-# upstream (github.com/encounter/decomp-toolkit); once it lands in a tagged
-# release, delete these two lines and bump dtk_tag instead.
-config.dtk_git_repo = "https://github.com/ProjectKero/decomp-toolkit.git"
-config.dtk_git_rev = "12e735b90be64f18b6bca611e28f62c1912147c6"
+config.dtk_tag = "v1.9.1"
 config.objdiff_tag = "v3.6.1"
 config.sjiswrap_tag = "v1.2.2"
 config.wibo_tag = "1.0.3"
