@@ -136,6 +136,10 @@ void PortInterpTweenAttach(struct Actor *rider, struct Actor *host, u16 point);
  * for this tick; it is cleared again before each frame until the next. */
 #define KERO_FRAME_FLAG(flags, bit) PortInterpFrameFlag(flags, bit)
 void PortInterpFrameFlag(u16 *flags, u16 bit);
+/* A rotation matrix about to be turned for this tick (a Bottle Cap the
+ * player turns in the gallery): the turn blends between ticks. */
+#define KERO_TWEEN_ROTATION(mtx) PortInterpTweenRotation(mtx)
+void PortInterpTweenRotation(f32 (*mtx)[4]);
 
 /* The stage RunBootSequence starts at. The port leaves out the "Licensed by
  * Nintendo" screen, which only GameCube licensees had to show. */

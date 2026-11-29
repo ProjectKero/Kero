@@ -693,6 +693,7 @@ typedef enum TickMarkKindId {
     TICK_MARK_GRASS,
     TICK_MARK_ATTACH,
     TICK_MARK_FRAME_FLAG,
+    TICK_MARK_ROTATION,
     TICK_MARK_KIND_COUNT
 } TickMarkKindId;
 
@@ -1582,6 +1583,85 @@ static void RestoreFrameFlag(s32 index) { (void) index; }
 
 static void ResetFrameFlags(void) { sFrameFlagCount = 0; }
 
+/* A rotation the game turns a little each tick (a Bottle Cap the player
+ * turns in the gallery). The frames before the next tick blend the turn. */
+#define MAX_ROTATIONS 4
+
+typedef struct RotationTick {
+    Mtx44Ptr mtx;
+    Mtx33 from;
+    Mtx33 live;
+    Mtx33 blended;
+} RotationTick;
+
+static RotationTick sRotations[MAX_ROTATIONS];
+static s32 sRotationCount;
+
+static void Mtx44ToRows(Mtx33 out, Mtx44 m) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        out[i][0] = m[i][0];
+        out[i][1] = m[i][1];
+        out[i][2] = m[i][2];
+    }
+}
+
+static void RowsToMtx44(Mtx44 out, Mtx33 m) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        out[i][0] = m[i][0];
+        out[i][1] = m[i][1];
+        out[i][2] = m[i][2];
+    }
+}
+
+void PortInterpTweenRotation(Mtx44Ptr mtx) {
+    RotationTick *tick;
+    s32 i;
+
+    if (!PortTickFrame()) {
+        return;
+    }
+    for (i = 0; i < sRotationCount; i++) {
+        if (sRotations[i].mtx == mtx) {
+            return;
+        }
+    }
+    if (sRotationCount == MAX_ROTATIONS) {
+        return;
+    }
+    tick = &sRotations[sRotationCount];
+    tick->mtx = mtx;
+    Mtx44ToRows(tick->from, mtx);
+    AddTickMark(TICK_MARK_ROTATION, sRotationCount, mtx, NULL, NULL);
+    sRotationCount++;
+}
+
+static BOOL BlendRotation(s32 index, f32 t) {
+    RotationTick *tick = &sRotations[index];
+
+    Mtx44ToRows(tick->live, tick->mtx);
+    if (!BlendRows(tick->blended, tick->from, tick->live, t)) {
+        return FALSE;
+    }
+    RowsToMtx44(tick->mtx, tick->blended);
+    return TRUE;
+}
+
+static void RestoreRotation(s32 index) {
+    RotationTick *tick = &sRotations[index];
+    Mtx33 shown;
+
+    Mtx44ToRows(shown, tick->mtx);
+    if (memcmp(shown, tick->blended, sizeof(Mtx33)) == 0) {
+        RowsToMtx44(tick->mtx, tick->live);
+    }
+}
+
+static void ResetRotations(void) { sRotationCount = 0; }
+
 /* Each kind of tick mark: blend returns whether it blended the record.
  * Blend and restore may only touch game memory their record passed to
  * AddTickMark (see there); anything reached that wasn't passed is not
@@ -1602,6 +1682,7 @@ static const TickMarkKind kTickMarks[TICK_MARK_KIND_COUNT] = {
     [TICK_MARK_GRASS] = {BlendGrass, RestoreGrass, ResetGrass},
     [TICK_MARK_ATTACH] = {BlendAttach, RestoreAttach, ResetAttached},
     [TICK_MARK_FRAME_FLAG] = {BlendFrameFlag, RestoreFrameFlag, ResetFrameFlags},
+    [TICK_MARK_ROTATION] = {BlendRotation, RestoreRotation, ResetRotations},
 };
 
 static void BlendTickMarks(f32 t) {
