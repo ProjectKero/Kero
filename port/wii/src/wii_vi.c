@@ -11,10 +11,10 @@
  * evenly spaced.
  *
  * The game still counts retraces to pace itself, so it runs at the same
- * speed whether or not an in-between frame fits. One is drawn only while the
- * game keeps up: if the tick's frame was late, or the in-between frame
- * misses its retrace, that tick shows its one frame, as at 30 frames a
- * second. */
+ * speed whether or not an in-between frame fits. But a tick whose
+ * in-between frame misses its retrace shows its own frame for two retraces,
+ * and the picture stutters. Keeping every frame inside its retrace is the
+ * dynamic resolution's job (UpdateResScale). */
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
@@ -88,19 +88,93 @@ static u32 sTicksTimed;
 /* Frames shown so far, ticks' and in-between ones. */
 static u32 sFramesShown;
 
-/* The drawing resolution (WiiSetRenderHeightScale): lowered while the GPU
- * can't keep up because of the pixels it draws, and raised again once it
- * can. The resscale option fixes it instead (dynres=0 keeps it at 1). */
-#define RES_SCALE_MIN 0.7f
-#define RES_SCALE_STEP 0.05f
-/* Retraces between looks at whether to change it. */
-#define RES_WINDOW 30
+/* With the fpslog option, how evenly the picture moves: where in game time
+ * each frame handed to the VI shows the game, in half ticks (a tick's own
+ * frame is drawn halfway to it, an in-between frame at it), and the retrace
+ * it was handed over before. Each retrace shows the last one handed over
+ * before it, so between retraces the picture should move half a tick. */
+#define PACE_FRAMES 512
+static struct {
+    u32 retrace;
+    s32 position;
+} sPaceFrames[PACE_FRAMES];
+static u32 sPaceCount;
+/* Ticks started so far. */
+static s32 sTickCount;
+
+static void RecordPace(s32 position) {
+    sPaceFrames[sPaceCount % PACE_FRAMES].retrace = WiiVideoRetraceCount();
+    sPaceFrames[sPaceCount % PACE_FRAMES].position = position;
+    sPaceCount++;
+}
+
+/* Where the frame being drawn shows the game, on the same scale. */
+static s32 PacePosition(void) { return (sTickCount - 1) * 2 + (s32) (sFrameAlpha * 2.0f + 0.5f); }
+/* The last in-between frame's, and the width scale it was drawn at. */
+static s32 sSubframePosition;
+static f32 sSubframeScale = 1.0f;
+
+/* Logs, for the retraces since `from`, how far the picture moved at each:
+ * half a tick is even motion; none or a whole tick or more is judder. */
+static void LogPace(u32 from, u32 to) {
+    u32 steps[4] = {0, 0, 0, 0}; /* none, half a tick, a tick, more or backwards */
+    u32 i = sPaceCount > PACE_FRAMES ? sPaceCount - PACE_FRAMES : 0;
+    s32 shown = 0;
+    BOOL known = FALSE;
+    u32 r;
+
+    for (r = from; r != to; r++) {
+        s32 position;
+
+        /* The last frame handed over before retrace r is the one it shows. */
+        while (i + 1 < sPaceCount && (s32) (sPaceFrames[(i + 1) % PACE_FRAMES].retrace - r) < 0) {
+            i++;
+        }
+        if (i >= sPaceCount || (s32) (sPaceFrames[i % PACE_FRAMES].retrace - r) >= 0) {
+            continue;
+        }
+        position = sPaceFrames[i % PACE_FRAMES].position;
+        if (known) {
+            s32 step = position - shown;
+            steps[step >= 0 && step <= 2 ? step : 3]++;
+        }
+        shown = position;
+        known = TRUE;
+    }
+    PortLog("pace: in %u retraces, moved half a tick %u, none %u, a whole tick %u, other %u", (unsigned) (to - from),
+            (unsigned) steps[1], (unsigned) steps[0], (unsigned) steps[2], (unsigned) steps[3]);
+}
+
+/* The drawing resolution (WiiSetRenderWidthScale), as a share of the
+ * width; the VI stretches a narrower frame back out to the screen's width.
+ * It follows what the GPU's raster side (the per-pixel work, which a
+ * narrower frame cuts) costs a frame, as the GPU's own counters measure it,
+ * against what a retrace gives: each frame should leave RES_HEADROOM of a
+ * retrace spare. It goes down at once when the frames of the last
+ * RES_HISTORY would not fit, and up only when there has been room for a
+ * while, and a block at a time. A frame that misses its retrace anyway
+ * drops it a step more. The resscale option fixes it instead (dynres=0
+ * keeps it at 1). */
+#define RES_SCALE_MIN 0.6f
+#define RES_HEADROOM 0.15f
+#define RES_HISTORY 4
+/* Ticks with room for more before going up. */
+#define RES_UP_TICKS 15
 static BOOL sDynamicRes;
 static f32 sResScale = 1.0f;
-static u32 sResStart;
-static u32 sResShown;
-static u32 sResClocks;
-static u32 sResRasBusy;
+/* Raster-busy clocks of the last frames the GPU finished, each as if drawn
+ * at full width. */
+static f32 sFrameCosts[RES_HISTORY];
+static u32 sFrameCostCount;
+static u32 sResRoomTicks;
+static BOOL sFrameLate;
+/* The counters when the GPU finished the last frame, and the retrace count
+ * then: to work out its clocks a retrace. */
+static u32 sLastRasBusy;
+static u32 sLastClocks;
+static u32 sClockRetrace;
+static u32 sClockStart;
+static f32 sClocksPerRetrace;
 
 void WiiInitFrameRate(void) {
     sSubframes = PortQueryNumber("fps", 60.0) > 30.0;
@@ -125,41 +199,95 @@ static void ReadGpuCounters(u32 *clocks, u32 *rasBusy) {
     GXReadXfRasMetric(&xfWaitIn, &xfWaitOut, rasBusy, clocks);
 }
 
-/* Called between frames. Lowers the resolution a step when frames are
- * missing their retraces while the raster side is busy nearly all the
- * time, and raises it a step when frames keep up and a step bigger would
- * still leave it room. If the GPU is waiting on anything else, a smaller
- * picture wouldn't help, so it is left alone. */
-static void UpdateResScale(u32 retrace) {
-    u32 clocks, rasBusy;
-    f32 shown, busy;
+/* The GPU finished a frame drawn at `scale`: notes what its raster side
+ * cost, as if at full width. */
+static void NoteFrameCost(f32 scale) {
+    u32 xfWaitIn, xfWaitOut, rasBusy, clocks;
+    u32 retrace = WiiVideoRetraceCount();
 
+    if (!sGpuCountersOn) {
+        return;
+    }
+    GXReadXfRasMetric(&xfWaitIn, &xfWaitOut, &rasBusy, &clocks);
+    /* Busy can't exceed the clocks that passed; skip a pair of reads
+     * that says otherwise (the counters were reset in between). */
+    if (sLastClocks != 0 && rasBusy - sLastRasBusy <= clocks - sLastClocks) {
+        sFrameCosts[sFrameCostCount % RES_HISTORY] = (f32) (rasBusy - sLastRasBusy) / scale;
+        sFrameCostCount++;
+    }
+    sLastRasBusy = rasBusy;
+    sLastClocks = clocks;
+    if (sClockStart == 0) {
+        sClockStart = clocks;
+        sClockRetrace = retrace;
+    } else if (retrace - sClockRetrace >= 120) {
+        sClocksPerRetrace = (f32) (clocks - sClockStart) / (f32) (retrace - sClockRetrace);
+        sClockStart = clocks;
+        sClockRetrace = retrace;
+    }
+}
+
+/* A frame missed its retrace. */
+static void FrameLate(void) { sFrameLate = TRUE; }
+
+/* The width scale a share of the width rounds down to: whole 16-pixel
+ * blocks of the 640 the frame buffers are. */
+#define RES_BLOCK (16.0f / 640.0f)
+static f32 FloorBlocks(f32 scale) { return (f32) (s32) (scale / RES_BLOCK + 0.001f) * RES_BLOCK; }
+
+/* Called as each tick starts, so a tick's frame and its in-between one are
+ * the same width. */
+static void UpdateResScale(void) {
+    f32 worst = 0.0f;
+    f32 target, want, scale = sResScale;
+    BOOL late = sFrameLate;
+    u32 i;
+
+    sFrameLate = FALSE;
     if (!sDynamicRes) {
         if (sResScale != 1.0f) {
-            WiiSetRenderHeightScale(sResScale);
+            WiiSetRenderWidthScale(sResScale);
         }
         return;
     }
-    if (retrace - sResStart < RES_WINDOW) {
+    if (!sGpuCountersOn) {
+        sGpuCountersOn = TRUE;
+        GXInitXfRasMetric();
+        GXClearPixMetric();
         return;
     }
-    ReadGpuCounters(&clocks, &rasBusy);
-    if (sResClocks != 0 && clocks != sResClocks) {
-        shown = (f32) (sFramesShown - sResShown) / (f32) (retrace - sResStart);
-        busy = (f32) (rasBusy - sResRasBusy) / (f32) (clocks - sResClocks);
-        if (shown < 0.97f && busy > 0.9f && sResScale > RES_SCALE_MIN) {
-            sResScale -= RES_SCALE_STEP;
-        } else if (shown > 0.99f && sResScale < 1.0f &&
-                   busy * (sResScale + RES_SCALE_STEP) / sResScale < 0.85f) {
-            sResScale += RES_SCALE_STEP;
-        }
-        sResScale = sResScale < RES_SCALE_MIN ? RES_SCALE_MIN : sResScale > 1.0f ? 1.0f : sResScale;
-        WiiSetRenderHeightScale(sResScale);
+    if (sClocksPerRetrace == 0.0f || sFrameCostCount < RES_HISTORY) {
+        return;
     }
-    sResStart = retrace;
-    sResShown = sFramesShown;
-    sResClocks = clocks;
-    sResRasBusy = rasBusy;
+    for (i = 0; i < RES_HISTORY; i++) {
+        worst = sFrameCosts[i] > worst ? sFrameCosts[i] : worst;
+    }
+    if (worst == 0.0f) {
+        return; /* no counters (an emulator) */
+    }
+    target = sClocksPerRetrace * (1.0f - RES_HEADROOM);
+    want = target / worst;
+    /* Late with the raster side the likely cause: a step under that. */
+    if (late && sFrameCosts[(sFrameCostCount - 1) % RES_HISTORY] * sResScale > target * 0.75f) {
+        want = want < sResScale - RES_BLOCK ? want : sResScale - RES_BLOCK;
+    }
+    want = want < RES_SCALE_MIN ? RES_SCALE_MIN : want > 1.0f ? 1.0f : want;
+    if (want < sResScale) {
+        scale = FloorBlocks(want);
+        scale = scale < RES_SCALE_MIN ? RES_SCALE_MIN : scale;
+        sResRoomTicks = 0;
+    } else if (want >= sResScale + RES_BLOCK) {
+        if (++sResRoomTicks >= RES_UP_TICKS) {
+            scale = FloorBlocks(sResScale + RES_BLOCK);
+            sResRoomTicks = 0;
+        }
+    } else {
+        sResRoomTicks = 0;
+    }
+    if (scale != sResScale) {
+        sResScale = scale;
+        WiiSetRenderWidthScale(sResScale);
+    }
 }
 
 /* The GPU's own counters, as of the last log: clocks, clocks the raster
@@ -178,7 +306,7 @@ static void LogGpuStats(u32 frames) {
     GXReadPixMetric(&topIn, &topOut, &botIn, &botOut, &clearIn, &copyClocks);
     if (frames != 0 && sGpuClocks != 0) {
         PortLog("gpu: raster busy %u%%, vertex unit starved %u%%, waiting on raster %u%%, %u pixels a frame, "
-                "drawn at %u%% height",
+                "drawn at %u%% width",
                 (unsigned) Percent(rasBusy - sGpuRasBusy, clocks - sGpuClocks),
                 (unsigned) Percent(xfWaitIn - sGpuXfWaitIn, clocks - sGpuClocks),
                 (unsigned) Percent(xfWaitOut - sGpuXfWaitOut, clocks - sGpuClocks),
@@ -196,6 +324,7 @@ static void LogFrameStats(u32 retrace) {
         return;
     }
     LogGpuStats(sTicksShown + sSubframesShown + sSubframesLate);
+    LogPace(sStatsStart, retrace);
     PortLog("frames: %u ticks + %u between (%u late) in %u retraces", (unsigned) sTicksShown,
             (unsigned) sSubframesShown, (unsigned) sSubframesLate, (unsigned) (retrace - sStatsStart));
     if (sTicksTimed != 0) {
@@ -263,6 +392,8 @@ static void DrawSubframe(void) {
     sFrameAlpha = 1.0f;
     PortInterpSetAlpha(sFrameAlpha);
     g_renderState.curXfb = sSubframeXfbs[sSubframeXfbIndex];
+    sSubframePosition = PacePosition();
+    sSubframeScale = sResScale;
     g_gameStates[g_gameStateIndex].update(0);
     g_renderState.curXfb = tickXfb;
     PortInterpRestore();
@@ -280,17 +411,20 @@ static void DrawSubframe(void) {
 static void ShowSubframe(void) {
     if (WiiVideoRetraceCount() == sSwapRetrace + 1) {
         Present(sSubframeXfbs[sSubframeXfbIndex]);
+        RecordPace(sSubframePosition);
         WiiVideoFlush();
         sSubframesShown++;
         sFramesShown++;
     } else {
         sSubframesLate++;
+        FrameLate();
     }
     sSubframeState = SUBFRAME_NONE;
 }
 
 /* The GPU finished everything sent before the last GXDrawDone. */
 static void GpuDone(void) {
+    NoteFrameCost(sSubframeScale);
     if (sSubframeState == SUBFRAME_GPU) {
         sSubframeState = SUBFRAME_READY;
     } else if (sSubframeState == SUBFRAME_SHOW) {
@@ -350,12 +484,18 @@ void VISetNextFrameBuffer(void *fb) {
     }
     PortInterpRestore();
     sShownAlpha = sFrameAlpha;
+    /* A tick's frame comes two retraces after the last one: later, and the
+     * picture has stood still for a retrace. */
+    if (sTicksShown + sSubframesShown != 0 && WiiVideoRetraceCount() - sSwapRetrace > 2) {
+        FrameLate();
+    }
     sSwapRetrace = WiiVideoRetraceCount();
+    WiiVideoSetFrameWidth(WiiRenderFrameWidth());
     Present(fb);
+    RecordPace(PacePosition());
     sTicksShown++;
     sFramesShown++;
     LogFrameStats(sSwapRetrace);
-    UpdateResScale(sSwapRetrace);
     sBetweenTicks = TRUE;
     PortUpdateWidescreen();
 }
@@ -388,7 +528,11 @@ void VIWaitForRetrace(void) {
          * next tick's frames blend from. */
         sTickDrawn = FALSE;
         PortInterpRecordTick();
+        sTickCount++;
         sShownAlpha -= 1.0f;
+        /* A new resolution starts with a tick, so a tick's frame and its
+         * in-between one are the same width. */
+        UpdateResScale();
         sTickStart = OSGetTime();
         sTickWaits = 0;
     }
@@ -410,6 +554,12 @@ void __wrap_GXDrawDone(void) {
     start = OSGetTime();
     __real_GXDrawDone();
     sGpuWait += OSGetTime() - start;
+    {
+        BOOL enabled = OSDisableInterrupts();
+
+        NoteFrameCost(sResScale);
+        OSRestoreInterrupts(enabled);
+    }
 }
 
 u32 VIGetRetraceCount(void) { return WiiVideoRetraceCount(); }

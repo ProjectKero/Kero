@@ -171,9 +171,10 @@ void __wrap_GXSetDispCopyDst(u16 wd, u16 ht) {
     __real_GXSetDispCopyDst(wd, ht);
 }
 
-/* With the drawing resolution lowered (WiiSetRenderHeightScale), the frame
- * is drawn into the top of the EFB and the copy stretches it back out. */
-static f32 sHeightScale = 1.0f;
+/* With the drawing resolution lowered (WiiSetRenderWidthScale), the frame
+ * is drawn into the left of the EFB and copied to a frame buffer that much
+ * narrower, which the VI stretches back out to the screen's width. */
+static f32 sWidthScale = 1.0f;
 
 static void *StripScratch(void) {
     if (sStripScratch == NULL) {
@@ -185,49 +186,44 @@ static void *StripScratch(void) {
     return sStripScratch;
 }
 
-/* The bottom row of the EFB a frame is drawn to, at `scale`. */
-static u16 ScaledRow(u16 row, f32 scale) { return (u16) (row * scale + 0.5f) & ~1u; }
+/* A width drawn at `scale`, in whole 16-pixel blocks (frame buffer lines are
+ * made of them). */
+static u16 ScaledWidth(u16 width, f32 scale) { return (u16) (width * scale + 8.0f) & ~15u; }
 
-/* Called between frames. */
-void WiiSetRenderHeightScale(f32 scale) {
-    if (scale > sHeightScale) {
-        /* The rows a bigger frame takes over were last cleared before the
-         * frames shrank: clear them now, with a copy to the scratch. */
-        u16 from = ScaledRow(sCopySrcTop + sCopySrcHeight, sHeightScale);
-        u16 to = ScaledRow(sCopySrcTop + sCopySrcHeight, scale);
+u16 WiiRenderFrameWidth(void) { return ScaledWidth(sCopyDstWidth, sWidthScale); }
+
+/* Called between ticks. */
+void WiiSetRenderWidthScale(f32 scale) {
+    /* Whole blocks, so the drawing fills the frame buffer exactly. */
+    scale = (f32) ScaledWidth(sCopyDstWidth, scale) / (f32) sCopyDstWidth;
+    if (scale > sWidthScale) {
+        /* The columns a wider frame takes over were last cleared before the
+         * frames narrowed: clear them now, with a copy to the scratch. */
+        u16 from = ScaledWidth(sCopySrcWidth, sWidthScale);
+        u16 to = ScaledWidth(sCopySrcWidth, scale);
 
         StripScratch();
-        while (from < to) {
-            u16 rows = to - from;
-
-            if (rows * sCopySrcWidth * 2 > STRIP_SCRATCH_SIZE) {
-                rows = (u16) (STRIP_SCRATCH_SIZE / (sCopySrcWidth * 2)) & ~1u;
-            }
-            __real_GXSetDispCopySrc(sCopySrcLeft, from, sCopySrcWidth, rows);
-            __real_GXSetDispCopyDst(sCopySrcWidth, rows);
-            GXSetDispCopyYScale(1.0f);
-            __real_GXCopyDisp(sStripScratch, GX_TRUE);
-            from += rows;
-        }
+        __real_GXSetDispCopySrc((u16) (sCopySrcLeft + from), sCopySrcTop, (u16) (to - from), sCopySrcHeight);
+        __real_GXSetDispCopyDst((u16) (to - from), sCopySrcHeight);
+        GXSetDispCopyYScale(1.0f);
+        __real_GXCopyDisp(sStripScratch, GX_TRUE);
         __real_GXSetDispCopySrc(sCopySrcLeft, sCopySrcTop, sCopySrcWidth, sCopySrcHeight);
         __real_GXSetDispCopyDst(sCopyDstWidth, sCopyDstHeight);
     }
-    sHeightScale = scale;
-    PortSetRenderHeightScale(scale);
+    sWidthScale = scale;
+    PortSetRenderWidthScale(scale);
 }
 
 void __wrap_GXCopyDisp(void *dest, GXBool clear) {
     static const GXColor kBlack = {0, 0, 0, 0xFF};
-    u16 side = (u16) ((1.0f - sPresentWidth) * 0.5f * (f32) sCopySrcWidth) & ~1u;
+    u16 width = ScaledWidth(sCopySrcWidth, sWidthScale);
+    u16 side = (u16) ((1.0f - sPresentWidth) * 0.5f * (f32) width) & ~1u;
     u16 top = sCopySrcTop;
     u16 height = sCopySrcHeight;
-    u16 xfbHeight = g_renderState.renderMode.xfbHeight;
 
-    if (sHeightScale != 1.0f) {
-        top = ScaledRow(sCopySrcTop, sHeightScale);
-        height = ScaledRow(sCopySrcTop + sCopySrcHeight, sHeightScale) - top;
-        GXSetDispCopyYScale(GXGetYScaleFactor(height, xfbHeight));
-        __real_GXSetDispCopySrc(sCopySrcLeft, top, sCopySrcWidth, height);
+    if (width != sCopySrcWidth) {
+        __real_GXSetDispCopySrc(sCopySrcLeft, top, width, height);
+        __real_GXSetDispCopyDst(ScaledWidth(sCopyDstWidth, sWidthScale), sCopyDstHeight);
     }
     if (sPresentWidth < 1.0f && side != 0) {
         StripScratch();
@@ -235,15 +231,16 @@ void __wrap_GXCopyDisp(void *dest, GXBool clear) {
         __real_GXSetDispCopyDst((u16) ((side + 15) & ~15u), sCopyDstHeight);
         __real_GXSetDispCopySrc(sCopySrcLeft, top, side, height);
         __real_GXCopyDisp(sStripScratch, GX_TRUE);
-        __real_GXSetDispCopySrc((u16) (sCopySrcLeft + sCopySrcWidth - side), top, side, height);
+        __real_GXSetDispCopySrc((u16) (sCopySrcLeft + width - side), top, side, height);
         __real_GXCopyDisp(sStripScratch, GX_TRUE);
-        __real_GXSetDispCopySrc(sCopySrcLeft, top, sCopySrcWidth, height);
-        __real_GXSetDispCopyDst(sCopyDstWidth, sCopyDstHeight);
+        __real_GXSetDispCopySrc(sCopySrcLeft, top, width, height);
+        __real_GXSetDispCopyDst(ScaledWidth(sCopyDstWidth, sWidthScale), sCopyDstHeight);
         __real_GXSetCopyClear(sCopyClearColor, sCopyClearZ);
     }
     __real_GXCopyDisp(dest, clear);
-    if (sHeightScale != 1.0f) {
+    if (width != sCopySrcWidth) {
         __real_GXSetDispCopySrc(sCopySrcLeft, sCopySrcTop, sCopySrcWidth, sCopySrcHeight);
+        __real_GXSetDispCopyDst(sCopyDstWidth, sCopyDstHeight);
     }
 }
 

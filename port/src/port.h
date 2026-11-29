@@ -40,10 +40,10 @@ void PortAiRetrace(void);
 
 /* port_widescreen.c: picks this frame's shape. */
 void PortUpdateWidescreen(void);
-/* Draws every frame into the top `scale` of the frame's height, for a copy
- * that stretches it back out (1, the default, draws the whole height). Set
+/* Draws every full-screen frame into the left `scale` of the frame's width,
+ * to be stretched back out (1, the default, draws the whole width). Set
  * between frames. */
-void PortSetRenderHeightScale(f32 scale);
+void PortSetRenderWidthScale(f32 scale);
 
 /* The screen underneath port_widescreen.c, as widths relative to 4:3 (1 for
  * 4:3 or narrower). PortScreenWidth is the screen's own shape (the window's,

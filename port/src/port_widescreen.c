@@ -39,7 +39,7 @@ static BOOL sWidePlay;
 static BOOL sFullWidth;
 static f32 sCullWidth;
 static u32 sScissor[4] = {0, 0, 640, 480};
-static f32 sHeightScale = 1.0f;
+static f32 sWidthScale = 1.0f;
 /* The game's last viewport, as it asked for it. */
 static f32 sViewport[6] = {0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f};
 static u32 sViewportField;
@@ -115,22 +115,20 @@ f32 PortCullWidth(void) {
 /* Clips to the 4:3 middle, where the game's own scissor would be on 4:3, or
  * to the game's scissor as it is. */
 static void SendScissor(BOOL narrow) {
-    u32 top = sScissor[1];
-    u32 ht = sScissor[3];
-    u32 wd;
+    u32 left = sScissor[0];
+    u32 wd = sScissor[2];
 
-    if (sHeightScale != 1.0f) {
-        u32 bottom = (u32) ((top + ht) * sHeightScale + 0.5f);
-
-        top = (u32) (top * sHeightScale + 0.5f);
-        ht = bottom - top;
-    }
     if (narrow) {
         wd = (u32) (sScissor[2] / sWidth);
-        __real_GXSetScissor(sScissor[0] + (sScissor[2] - wd) / 2, top, wd, ht);
-    } else {
-        __real_GXSetScissor(sScissor[0], top, sScissor[2], ht);
+        left += (sScissor[2] - wd) / 2;
     }
+    if (sWidthScale != 1.0f && sFullViewport) {
+        u32 right = (u32) ((left + wd) * sWidthScale + 0.5f);
+
+        left = (u32) (left * sWidthScale + 0.5f);
+        wd = right - left;
+    }
+    __real_GXSetScissor(left, sScissor[1], wd, sScissor[3]);
 }
 
 static void SendProjection(void) {
@@ -205,23 +203,27 @@ void __wrap_GXSetProjection(const Mtx44 mtx, GXProjectionType type) {
 
 /* Only draws to the whole screen widen; a smaller viewport is a render to
  * texture, which keeps its own shape. */
-static void NoteViewport(f32 left, f32 wd) {
+static BOOL NoteViewport(f32 left, f32 wd) {
     BOOL full = left == 0.0f && wd >= 640.0f;
 
     if (full != sFullViewport) {
         sFullViewport = full;
-        SendProjection();
+        return TRUE;
     }
+    return FALSE;
 }
 
+/* A lowered drawing resolution narrows only full-screen draws: a smaller
+ * viewport draws a texture, at its own size. */
 static void SendViewport(void) {
-    f32 top = sViewport[1] * sHeightScale;
-    f32 ht = sViewport[3] * sHeightScale;
+    f32 scale = sFullViewport ? sWidthScale : 1.0f;
+    f32 left = sViewport[0] * scale;
+    f32 wd = sViewport[2] * scale;
 
     if (sViewportJitter) {
-        __real_GXSetViewportJitter(sViewport[0], top, sViewport[2], ht, sViewport[4], sViewport[5], sViewportField);
+        __real_GXSetViewportJitter(left, sViewport[1], wd, sViewport[3], sViewport[4], sViewport[5], sViewportField);
     } else {
-        __real_GXSetViewport(sViewport[0], top, sViewport[2], ht, sViewport[4], sViewport[5]);
+        __real_GXSetViewport(left, sViewport[1], wd, sViewport[3], sViewport[4], sViewport[5]);
     }
 }
 
@@ -235,23 +237,31 @@ static void KeepViewport(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz)
 }
 
 void __wrap_GXSetViewport(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz) {
+    BOOL changed = NoteViewport(left, wd);
+
     KeepViewport(left, top, wd, ht, nearz, farz);
     sViewportJitter = FALSE;
     SendViewport();
-    NoteViewport(left, wd);
+    if (changed) {
+        SendProjection();
+    }
 }
 
 void __wrap_GXSetViewportJitter(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz, u32 field) {
+    BOOL changed = NoteViewport(left, wd);
+
     KeepViewport(left, top, wd, ht, nearz, farz);
     sViewportJitter = TRUE;
     sViewportField = field;
     SendViewport();
-    NoteViewport(left, wd);
+    if (changed) {
+        SendProjection();
+    }
 }
 
-void PortSetRenderHeightScale(f32 scale) {
-    if (scale != sHeightScale) {
-        sHeightScale = scale;
+void PortSetRenderWidthScale(f32 scale) {
+    if (scale != sWidthScale) {
+        sWidthScale = scale;
         SendViewport();
         SendProjection();
         if (!sHaveProjection) {

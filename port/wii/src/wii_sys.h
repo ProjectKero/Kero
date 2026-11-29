@@ -76,6 +76,7 @@ void WiiMaskIrqs(uint32_t mask);
  * setting is applied to it. */
 void WiiVideoConfigure(const void *mode);
 void WiiVideoSetNextFramebuffer(void *xfb);
+void WiiVideoSetFrameWidth(uint32_t width);
 void WiiVideoFlush(void);
 void WiiVideoSetBlack(int black);
 void WiiVideoWaitVSync(void);

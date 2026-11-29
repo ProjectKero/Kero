@@ -13,7 +13,7 @@ Saves go to a GameCube memory card in slot A, or to this folder.
 Options go in options.txt in this folder, one name=value per line:
 fps=30 turns off the in-between frames.
 dynres=0 keeps the full resolution even when the GPU falls behind.
-resscale=0.8 draws at 80% height (70 to 100%).
+resscale=0.8 draws at 80% width (60 to 100%).
 fpslog=5 writes frame timing to kero.log every 5 seconds.</long_description>
   <ahb_access/>
 </app>

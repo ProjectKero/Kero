@@ -328,6 +328,14 @@ void WiiVideoConfigure(const void *mode) {
     VIDEO_Configure(&sMode);
 }
 
+/* Frame buffers narrower than the mode's are stretched out by the VI. */
+void WiiVideoSetFrameWidth(uint32_t width) {
+    if (width != 0 && width != sMode.fbWidth) {
+        sMode.fbWidth = (u16) width;
+        VIDEO_Configure(&sMode);
+    }
+}
+
 void WiiVideoSetNextFramebuffer(void *xfb) { VIDEO_SetNextFramebuffer(xfb); }
 void WiiVideoFlush(void) { VIDEO_Flush(); }
 void WiiVideoSetBlack(int black) { VIDEO_SetBlack(black != 0); }
