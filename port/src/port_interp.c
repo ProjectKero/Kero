@@ -21,6 +21,7 @@
 #include "game/WavePool.h"
 #include "game/Trampoline.h"
 #include "game/AnimationNodeState.h"
+#include "game/AnimSkeleton.h"
 #include "game/CameraMatrices.h"
 #include "game/Mtx44.h"
 #include "game/AnimBlendState.h"
@@ -1846,11 +1847,15 @@ void PortInterpSetAlpha(f32 alpha) { sAlpha = alpha; }
 
 /* The animation time `t` of the way from the last tick's to this one's, or
  * FALSE when the animation changed or ran backwards. A looping animation
- * that wrapped is blended across the wrap. */
-static BOOL BlendAnimTime(u32 *out, const ActorTick *tick, const ModelExtraData *model, f32 t) {
+ * that went past its end and started over (each stroke of the salamander's
+ * swim) is blended across the restart; `wrapped` says so. */
+static BOOL BlendAnimTime(u32 *out, BOOL *wrapped, const ActorTick *tick, const ModelExtraData *model, f32 t) {
     u32 from = tick->animTime;
     u32 to = model->animTime;
+    u32 duration = (u32) model->animDuration;
+    u32 step;
 
+    *wrapped = FALSE;
     if (tick->animIndex != model->animIndex) {
         return FALSE;
     }
@@ -1858,7 +1863,21 @@ static BOOL BlendAnimTime(u32 *out, const ActorTick *tick, const ModelExtraData 
         *out = from + (u32) ((f32) (to - from) * t);
         return TRUE;
     }
-    return FALSE;
+    /* Only a loop that ran past its end by the tick's own step started
+     * over; anything else is the game restarting it, which snaps. */
+    if (from > duration || (model->flags & MODEL_ANIM_HOLD) || model->animSpeed <= 0.0f) {
+        return FALSE;
+    }
+    step = duration - from + to;
+    if (step > (u32) (s32) (1000.0f * (model->animSpeed * sTickScene->frameDt))) {
+        return FALSE;
+    }
+    *out = from + (u32) ((f32) step * t);
+    if (*out > duration) {
+        *out -= duration;
+    }
+    *wrapped = TRUE;
+    return TRUE;
 }
 
 static void BlendActor(s32 i, f32 t) {
@@ -1900,12 +1919,20 @@ static void BlendActor(s32 i, f32 t) {
     blend->blendedAnimTime = 0;
     if (model != NULL && tick->animated) {
         u32 time;
+        BOOL wrapped;
 
         blend->animTime = model->animTime;
         blend->rootPos = model->rootPos;
-        if (BlendAnimTime(&time, tick, model, t)) {
+        if (BlendAnimTime(&time, &wrapped, tick, model, t)) {
             model->animTime = time;
-            LerpVec(&model->rootPos, &tick->rootPos, &blend->rootPos, t);
+            if (wrapped) {
+                /* The root jumps back at the restart, so it is read at the
+                 * blended time instead. */
+                EvaluateAnimChannel(model->skeleton, model->animIndex & ANIM_INDEX_MASK, time);
+                model->rootPos = *(Vec *) model->skeleton->root->mtx[3];
+            } else {
+                LerpVec(&model->rootPos, &tick->rootPos, &blend->rootPos, t);
+            }
         }
         blend->blendedAnimTime = model->animTime;
     }
