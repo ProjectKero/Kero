@@ -1846,9 +1846,9 @@ void PortInterpForget(void) {
 void PortInterpSetAlpha(f32 alpha) { sAlpha = alpha; }
 
 /* The animation time `t` of the way from the last tick's to this one's, or
- * FALSE when the animation changed or ran backwards. A looping animation
- * that went past its end and started over (each stroke of the salamander's
- * swim) is blended across the restart; `wrapped` says so. */
+ * FALSE when the animation changed or ran backwards. An animation that went
+ * past its end and started over (each stroke of the salamander's swim) is
+ * blended across the restart; `wrapped` says so. */
 static BOOL BlendAnimTime(u32 *out, BOOL *wrapped, const ActorTick *tick, const ModelExtraData *model, f32 t) {
     u32 from = tick->animTime;
     u32 to = model->animTime;
@@ -1863,9 +1863,11 @@ static BOOL BlendAnimTime(u32 *out, BOOL *wrapped, const ActorTick *tick, const 
         *out = from + (u32) ((f32) (to - from) * t);
         return TRUE;
     }
-    /* Only a loop that ran past its end by the tick's own step started
-     * over; anything else is the game restarting it, which snaps. */
-    if (from > duration || (model->flags & MODEL_ANIM_HOLD) || model->animSpeed <= 0.0f) {
+    /* Only an animation that ran past its end by the tick's own step
+     * started over, by looping or by the game playing it again once it
+     * held at its end (each round of the snake's shake); anything else is
+     * the game restarting it, which snaps. */
+    if (from > duration || model->animSpeed <= 0.0f) {
         return FALSE;
     }
     step = duration - from + to;
