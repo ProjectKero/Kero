@@ -22,7 +22,7 @@
  * emitAccum and, for each free slot it starts, places the particle at a
  * random point of the way the emitter moved since the last tick and lets
  * `preset` fill in the rest. Each tick below runs it with its own preset. */
-static inline s32 TickPresetEmitter(ParticleEmitter *task, f32 dt, void (*preset)(void **, TaskParticle *)) {
+static inline s32 TickPresetEmitter(ParticleEmitter *task, f32 dt, void (*preset)(Actor **, TaskParticle *)) {
     s32 spawn;
     s32 i;
     f32 owed;
@@ -54,7 +54,7 @@ static inline s32 TickPresetEmitter(ParticleEmitter *task, f32 dt, void (*preset
         p->prevPos = task->pos;
         p->pos = task->pos;
         if (preset != NULL) {
-            preset((void **) &task->header.bounds, p);
+            preset(&task->header.bounds, p);
         }
         spawn--;
         task->liveCount++;
@@ -218,7 +218,7 @@ void ReleaseLevelEffectActors(LevelData *level, Scene *scene) {
  * words below) and a random heading scaled by 2.0f: +0x28 is
  * twice the cosine and +0x30 twice the sine of a random angle, +0x2C zero.
  */
-void InitSmushySmokePreset(void **owner, TaskParticle *record) {
+void InitSmushySmokePreset(Actor **bounds, TaskParticle *record) {
     f32 cosine;
     f32 sine;
 
@@ -278,9 +278,9 @@ s32 TickSmushySmokePreset(void *task, f32 dt) {
  * words below) and a random heading: +0x28 is the cosine and +0x30 the sine
  * of a random angle, +0x2C zero.
  *
- * `owner` is not read; the record is the second argument.
+ * `bounds` is not read; the record is the second argument.
  */
-void InitSmushyFlashPreset(void **owner, TaskParticle *record) {
+void InitSmushyFlashPreset(Actor **bounds, TaskParticle *record) {
     f32 cosine;
     f32 sine;
 
@@ -343,13 +343,13 @@ s32 TickSmushyFlashPreset(void *task, f32 dt) {
  * The owner's effect then adds the record (AddPerpendicularXZ, then SetSplashParticleFade
  * with scale 0.5).
  */
-void InitInwardHalfScatterPreset(void **owner, TaskParticle *record) {
+void InitInwardHalfScatterPreset(Actor **bounds, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
     f32 spinA;
     f32 spinB;
-    void **effect;
+    Actor *emitter;
 
     record->lifetime = 2.0f;
     record->size = 0.008f;
@@ -368,9 +368,9 @@ void InitInwardHalfScatterPreset(void **owner, TaskParticle *record) {
     record->velocity.x = 0.3f * -cosine;
     record->velocity.y = 0.0f;
     record->velocity.z = 0.3f * -sine;
-    effect = *owner;
-    AddPerpendicularXZ(*effect, &record->pos, &record->velocity);
-    SetSplashParticleFade(*effect, record, 0.5f);
+    emitter = *bounds;
+    AddPerpendicularXZ(emitter->parent, &record->pos, &record->velocity);
+    SetSplashParticleFade(emitter->parent, record, 0.5f);
 }
 
 /**
@@ -405,13 +405,13 @@ s32 TickInwardHalfScatterPreset(void *task, f32 dt) {
  * owner's effect then adds the record (AddPerpendicularXZ with the position and
  * velocity, SetSplashParticleFade with scale 0.5).
  */
-void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
+void InitOutwardScatterPreset(Actor **bounds, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
     f32 spinA;
     f32 spinB;
-    void **effect;
+    Actor *emitter;
 
     record->lifetime = 2.0f;
     record->size = 0.01f;
@@ -430,9 +430,9 @@ void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
     record->velocity.x = 0.4f * cosine;
     record->velocity.y = 0.0f;
     record->velocity.z = 0.4f * sine;
-    effect = *owner;
-    AddPerpendicularXZ(*effect, &record->pos, &record->velocity);
-    SetSplashParticleFade(*effect, record, 0.5f);
+    emitter = *bounds;
+    AddPerpendicularXZ(emitter->parent, &record->pos, &record->velocity);
+    SetSplashParticleFade(emitter->parent, record, 0.5f);
 }
 
 /**
@@ -469,13 +469,13 @@ s32 TickOutwardScatterPreset(void *task, f32 dt) {
  * effect then adds the record (AddPerpendicularXZ with the position and velocity,
  * SetSplashParticleFade with scale 1).
  */
-void InitInwardScatterPreset(void **owner, TaskParticle *record) {
+void InitInwardScatterPreset(Actor **bounds, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
     f32 spinA;
     f32 spinB;
-    void **effect;
+    Actor *emitter;
     f32 spinScale = 1.0f;
 
     record->lifetime = 1.0f;
@@ -495,9 +495,9 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
     record->velocity.x = 0.3f * -cosine;
     record->velocity.y = 0.0f;
     record->velocity.z = 0.3f * -sine;
-    effect = *owner;
-    AddPerpendicularXZ(*effect, &record->pos, &record->velocity);
-    SetSplashParticleFade(*effect, record, 1.0f);
+    emitter = *bounds;
+    AddPerpendicularXZ(emitter->parent, &record->pos, &record->velocity);
+    SetSplashParticleFade(emitter->parent, record, 1.0f);
 }
 
 /**
@@ -542,7 +542,7 @@ s32 TickInwardScatterPreset(void *task, f32 dt) {
  * the owner's actor to the level's player (level data +0x294), turned by a
  * random small angle and scaled by a random amount.
  */
-void InitPlayerChasePreset(void **owner, TaskParticle *record) {
+void InitPlayerChasePreset(Actor **bounds, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 speed;
@@ -567,8 +567,8 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
     record->color[3] = 1.0f;
     record->colorStep[3] = 0.0f;
     player = g_levelData->player;
-    target = *owner;
-    target = *(Actor **) target;
+    target = *bounds;
+    target = target->parent;
     spin = 1.3f * (MTRandomFloat() - 0.5f);
     reach = 0.3f + 2.2f * MTRandomFloat();
     record->gravityScale = spin;
@@ -634,12 +634,12 @@ s32 TickPlayerChasePreset(void *task, f32 dt) {
  * SetDirtClodDustColor with scale 1). A second copy of InitUnusedDirtClodDustPreset,
  * for another effect's preset table.
  */
-void InitDirtClodDustPreset(void **owner, TaskParticle *record) {
+void InitDirtClodDustPreset(Actor **bounds, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
     f32 spin;
-    void *effect;
+    Actor *emitter;
 
     record->lifetime = 1.0f;
     record->size = 0.15f;
@@ -657,9 +657,9 @@ void InitDirtClodDustPreset(void **owner, TaskParticle *record) {
     record->velocity.x = 0.8f * cosine;
     record->velocity.y = 0.0f;
     record->velocity.z = 0.8f * sine;
-    effect = *owner;
-    AddPerpendicularXZ3C(*(void **) effect, &record->pos, &record->velocity);
-    SetDirtClodDustColor(*(void **) effect, record, 1.0f);
+    emitter = *bounds;
+    AddPerpendicularXZ3C(emitter->parent, &record->pos, &record->velocity);
+    SetDirtClodDustColor(emitter->parent, record, 1.0f);
 }
 
 /**
@@ -708,12 +708,12 @@ s32 TickDirtClodDustPreset(void *task, f32 dt) {
  *
  * Identical to InitDirtClodDustPreset; the game keeps the copies as separate functions.
  */
-void InitUnusedDirtClodDustPreset(void **owner, TaskParticle *record) {
+void InitUnusedDirtClodDustPreset(Actor **bounds, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
     f32 spin;
-    void *effect;
+    Actor *emitter;
 
     record->lifetime = 1.0f;
     record->size = 0.15f;
@@ -731,9 +731,9 @@ void InitUnusedDirtClodDustPreset(void **owner, TaskParticle *record) {
     record->velocity.x = 0.8f * cosine;
     record->velocity.y = 0.0f;
     record->velocity.z = 0.8f * sine;
-    effect = *owner;
-    AddPerpendicularXZ3C(*(void **) effect, &record->pos, &record->velocity);
-    SetDirtClodDustColor(*(void **) effect, record, 1.0f);
+    emitter = *bounds;
+    AddPerpendicularXZ3C(emitter->parent, &record->pos, &record->velocity);
+    SetDirtClodDustColor(emitter->parent, record, 1.0f);
 }
 
 /**

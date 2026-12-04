@@ -386,7 +386,7 @@ Actor *SpawnCloudLightning(Actor *owner, s32 *handles) {
  * `item`, returns FALSE; fog is switched off while it draws.
  */
 void DrawLightningBolt(Actor *node, void *item) {
-    Actor *parent = *(Actor **) node;
+    Actor *parent = node->parent;
     ShapeEffectBody *body = &((ShapeEffectExtraData *) node->extraData)->body;
     AlignedMtx44 mtx;
     s32 fog;

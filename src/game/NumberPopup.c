@@ -313,7 +313,7 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
  * textures, the plus/minus one's when `signFlags` has bit 0.
  */
 void DrawNumberPopup(SceneView *view, Actor *node) {
-    Actor *parent = *(Actor **) node;
+    Actor *parent = node->parent;
     FadeSequenceExtraData *popup = node->extraData;
     AlignedMtx44 mtx;
     Vec in[12][4];

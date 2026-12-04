@@ -3529,14 +3529,14 @@ void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
         obj->moveVelocity.y = 0.0f;
         obj->moveVelocity.z = 0.0f;
 
-        if (*(s8 *) g_levelData == 3) {
+        if ((s8) g_levelData->subState == LEVEL_PHASE_STRIKE) {
             StartWallSplatCamera(actor, obj);
         }
     }
 
     if (obj->flags & MODEL_ANIM_DONE) {
 
-        if (*(s8 *) g_levelData == 3) {
+        if ((s8) g_levelData->subState == LEVEL_PHASE_STRIKE) {
             SceneView *src = g_scene->activeView;
             SceneView *dst = ActivateSceneView(g_scene, LEVEL_VIEW_AIM);
 

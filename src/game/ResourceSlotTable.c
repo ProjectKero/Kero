@@ -148,7 +148,7 @@ static inline void SetSlotAlpha(DrawItemList *slot, s8 alpha) {
 s32 LoadTextureCacheEntryWithAlpha(TextureCacheEntry *entry, void *image, s32 unused, s32 bind, s32 bindFlags, s8 wrapS, s8 wrapT, f32 alpha) {
     DrawItemList *slot;
 
-    *(void **) entry = image;
+    entry->image = image;
     LoadTextureCacheEntry(entry, bind, bindFlags);
     slot = GetTextureCacheSlot(g_renderState.texBindingCache, entry->boundIndex);
     if (slot != NULL && slot->items != NULL) {

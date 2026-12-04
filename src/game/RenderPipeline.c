@@ -510,9 +510,9 @@ void GetViewportRect(ViewportRect *dst) {
  */
 void SetCopyClearParams(u32 clearMode, s32 color, f32 depth) {
     u32 scaled = (16777215.0f * depth);
-    if (g_renderState.clearMode != clearMode || g_renderState.clearColor != color || g_renderState.clearZValue != scaled) {
+    if (g_renderState.clearMode != clearMode || g_renderState.clearColor.packed != color || g_renderState.clearZValue != scaled) {
         g_renderState.clearMode = (clearMode | CLEAR_PARAM_DIRTY);
-        g_renderState.clearColor = color;
+        g_renderState.clearColor.packed = color;
         g_renderState.clearZValue = scaled;
     }
 }
@@ -625,7 +625,7 @@ void FinishFrameCopy(void) {
 
     if (g_renderState.clearMode & CLEAR_PARAM_DIRTY) {
         g_renderState.clearMode &= ~CLEAR_PARAM_DIRTY;
-        GXSetCopyClear(*(GXColor*)&g_renderState.clearColor, g_renderState.clearZValue);
+        GXSetCopyClear(g_renderState.clearColor.rgba, g_renderState.clearZValue);
     }
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (g_renderState.clearMode >> 1) & 1);

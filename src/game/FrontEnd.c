@@ -416,7 +416,7 @@ static inline void DrawLanguageSelectBackground(FrontEndState *item) {
  * pad repeat, and setting g_frameTimeNeedsReset.
  */
 void InitFrontEndState(void) {
-    void *state;
+    FrontEndState *state;
 
     memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
     ResetScene(g_scene);
@@ -430,7 +430,7 @@ void InitFrontEndState(void) {
 
     StartFadeInFromBlack();
 
-    *(u8 *) state = FRONT_END_PHASE_ENTRY;
+    state->phase = FRONT_END_PHASE_ENTRY;
     g_frontEndState = state;
     ConfigurePadRepeatState(1, 0xF, 0xA, 5);
     g_frameTimeNeedsReset = 1;

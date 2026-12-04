@@ -145,9 +145,12 @@ TexturedRect g_gashaponPrizeRects[20] = {
 
 TexturedRect g_gashaponDimRect = { 152, 294, 488, 366, 0, 0, 10752, 9216 };
 
-/* True once the machine animation has finished (the top bit of the first word
- * of the machine extra data). */
-#define GASHAPON_ANIM_DONE(state) (*(u32 *) (state)->machine->extraData & MODEL_ANIM_DONE)
+/* True once the machine animation has finished. */
+static inline u32 IsGashaponAnimDone(GashaponState *state) {
+    ModelExtraData *model = state->machine->extraData;
+
+    return model->flags & MODEL_ANIM_DONE;
+}
 
 /* The rare prizes (the smallest group), rolled again until one that can be given comes up:
  * the two key items (18 and 19) only while not already owned and not
@@ -602,10 +605,10 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             PadSlot *pad = state->pads[0];
 
             if (pad->prevSubstickX >= -PAD_STICK_THRESHOLD && pad->prevSubstickX <= PAD_STICK_THRESHOLD && pad->prevSubstickY >= -PAD_STICK_THRESHOLD && pad->prevSubstickY <= PAD_STICK_THRESHOLD) {
-                if (GASHAPON_ANIM_DONE(state)) {
+                if (IsGashaponAnimDone(state)) {
                     state->phase = GASHAPON_PHASE_IDLE;
                 }
-            } else if (GASHAPON_ANIM_DONE(state)) {
+            } else if (IsGashaponAnimDone(state)) {
                 SwitchAnimChannel(state->machine, GASHAPON_ANIM_SHAKE);
                 PlayUISound(SFX_GASHAPON_TILT);
             }
@@ -620,7 +623,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             }
             break;
         case GASHAPON_PHASE_PAY:
-            if (GASHAPON_ANIM_DONE(state)) {
+            if (IsGashaponAnimDone(state)) {
                 g_currentSaveSlot->money -= 0x7D0;
                 state->timer = 0.16666667f;
                 state->phase = GASHAPON_PHASE_TURN;
@@ -630,7 +633,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
         case GASHAPON_PHASE_TURN:
             if (state->timer > 0.0f) {
                 state->timer -= 0.033333335f;
-            } else if (GASHAPON_ANIM_DONE(state)) {
+            } else if (IsGashaponAnimDone(state)) {
                 SwitchAnimChannel(state->machine, GASHAPON_ANIM_AC);
                 state->timer = 0.16666667f;
                 state->phase = GASHAPON_PHASE_DROP;
@@ -776,7 +779,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
         case GASHAPON_PHASE_LEAVE:
             break;
         default:
-            if (GASHAPON_ANIM_DONE(state)) {
+            if (IsGashaponAnimDone(state)) {
                 state->phase = GASHAPON_PHASE_IDLE;
             }
             break;

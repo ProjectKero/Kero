@@ -43,16 +43,16 @@
 #include "game/ModelAnim.h"
 
 /* Sets the alpha of a colour, writing the whole packed colour back. */
-static inline void SetGlowAlpha(GXColor *color, s32 alpha) {
-    *(u32 *) color = (color->r << 24) | ((u8) color->g << 16) | (color->b << 8) | (u8) alpha;
+static inline void SetGlowAlpha(PackedColor *color, s32 alpha) {
+    color->packed = (color->rgba.r << 24) | ((u8) color->rgba.g << 16) | (color->rgba.b << 8) | (u8) alpha;
 }
 
 /* Sets the alpha of a colour to `fraction` of `maxAlpha`. */
-static inline void FadeGlowAlpha(GXColor *color, u8 maxAlpha, f32 fraction) {
+static inline void FadeGlowAlpha(PackedColor *color, u8 maxAlpha, f32 fraction) {
     s32 alpha = maxAlpha * fraction;
-    u32 rgb = (color->r << 24) | ((u8) color->g << 16) | (color->b << 8);
+    u32 rgb = (color->rgba.r << 24) | ((u8) color->rgba.g << 16) | (color->rgba.b << 8);
 
-    *(u32 *) color = rgb | (u8) alpha;
+    color->packed = rgb | (u8) alpha;
 }
 
 /**
@@ -675,11 +675,11 @@ BOOL ApplyUfoBeamColor(Actor *actor, void *item) {
     u8 kind = sub->drawCount;
 
     if (kind == 0 || kind == 1) {
-        list->tevColor0.rgba = sub->colorA;
+        list->tevColor0 = sub->colorA;
         SetDrawItemList(NULL);
         SetDrawItemList(list);
     } else {
-        list->tevColor0.rgba = sub->colorB;
+        list->tevColor0 = sub->colorB;
         SetDrawItemList(NULL);
         SetDrawItemList(list);
     }

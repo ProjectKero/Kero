@@ -225,9 +225,9 @@ void TickTargetWeb(Scene *scene, Actor *actor) {
     }
 
     if (attached != NULL && (sub->sides & TARGET_WEB_HIT_OUTER)) {
-        attached->pos.x = sub->holderPos.x + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);
-        attached->pos.y = sub->holderPos.y + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);
-        attached->pos.z = sub->holderPos.z + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);
+        attached->pos.x = sub->holderPos.x + 0.2f * SampleJitteredSquareWave(scene->elapsedTime, 0.0f, 0.0f, 1.0f);
+        attached->pos.y = sub->holderPos.y + 0.2f * SampleJitteredSquareWave(scene->elapsedTime, 0.0f, 0.0f, 1.0f);
+        attached->pos.z = sub->holderPos.z + 0.2f * SampleJitteredSquareWave(scene->elapsedTime, 0.0f, 0.0f, 1.0f);
     }
 }
 

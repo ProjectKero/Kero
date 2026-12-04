@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/TexBindingCache.h"
+#include "game/DrawItemList.h"
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXStruct.h>
 
@@ -232,7 +233,7 @@ typedef struct RenderState {
     void *xfbList[4];
     void *curXfb; /* the active XFB address - VISetNextFrameBuffer's/GXCopyDisp's own arg, cycled from xfbList[] */
     struct BoxDims *texCopyBox; /* NULL = full-screen GXCopyDisp path; non-NULL = a BoxDims* for the partial GXCopyTex path, both in FinishFrameCopy */
-    u32 clearColor; /* packed GXColor, read via *(GXColor*)&sp8 by FinishFrameCopy's GXSetCopyClear call */
+    PackedColor clearColor; /* the copy clear colour FinishFrameCopy hands GXSetCopyClear */
     u32 clearZValue; /* GXSetCopyClear's 2nd arg */
     u8 xfbCount; /* number of xfbList[] entries in use */
     u8 xfbIndex; /* current index into xfbList[], wraps at xfbCount (SwapFrameBuffer) */

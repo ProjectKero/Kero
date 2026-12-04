@@ -220,7 +220,7 @@ void InitEndingState(void) {
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 
-    SetAmbientSoundChannel(0, *(u8 *) blob != 0 ? 2 : 0xd);
+    SetAmbientSoundChannel(0, blob->variant != 0 ? 2 : 0xd);
 }
 
 /**

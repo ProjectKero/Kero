@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/AnimBlendState.h"
 #include <dolphin/gx/GXStruct.h>
+#include "game/DrawItemList.h"
 
 /* The UFO's tractor beam (ACTOR_CODE_UFO_BEAM, InitUfo's optional third part): a
  * spinning coloured cone under the UFO that fades in, holds and fades out. */
@@ -27,8 +28,8 @@ typedef struct UfoBeamExtraData {
         struct {
             u8 pad2C[3];
             u8 maxAlpha;    /* 0x2F: the alpha at full strength */
-            GXColor colorA; /* 0x30 */
-            GXColor colorB; /* 0x34 */
+            PackedColor colorA; /* 0x30 */
+            PackedColor colorB; /* 0x34 */
         };
     };
     f32 timer;      /* 0x38: seconds in the current state */

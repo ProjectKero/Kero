@@ -149,7 +149,7 @@ s32 IsDirtClodDustDone(Actor *node, AnimationFollow *follow) {
  * Colours a dust particle dirt brown (0.61, 0.32, 0.11), with no colour
  * change over its life. `owner` and `scale` are not read.
  */
-void SetDirtClodDustColor(void *owner, TaskParticle *particle, f32 scale) {
+void SetDirtClodDustColor(Actor *owner, TaskParticle *particle, f32 scale) {
 
     particle->color[0] = 0.61f;
     particle->colorStep[0] = 0.0f;
@@ -232,9 +232,10 @@ static inline s32 SetBillboardBlendState(ParticleEmitter *task, DirtClodExtraDat
  * Draw callback of a ParticleEmitter whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,
  * turned by its `roll` angle when that is not 0, with the whole texture on
- * each. The texture is the one in the extra data of the node's owner (two
- * pointers up). Fog and lighting are off and the blend is the usual source
- * alpha one while it draws; Z is written when the task is PARTICLE_TASK_Z_WRITE.
+ * each. The texture is the one in the extra data of the node's grandparent
+ * (the actor that owns the emitter). Fog and lighting are off and the blend
+ * is the usual source alpha one while it draws; Z is written when the task
+ * is PARTICLE_TASK_Z_WRITE.
  */
 void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
     ParticleEmitter *emitter = item;
@@ -247,7 +248,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
     s32 i;
     TaskParticle *p;
 
-    owner = **(Actor ***) node;
+    owner = node->parent->parent;
 
     if (emitter->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);

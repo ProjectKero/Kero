@@ -881,10 +881,10 @@ void OpGetActorAnimIndex(KeroFiber *dest, s32 *stack) {
  */
 void OpGetModelFlags(KeroFiber *dest, s32 *stack) {
     Actor *actor = KERO_TO_POINTER(Actor, stack[-1]);
-    void *extraData = actor->extraData;
+    ModelExtraData *extraData = actor->extraData;
 
     if (extraData != NULL) {
-        dest->result = *(s32 *) extraData;
+        dest->result = extraData->flags;
     } else {
         dest->result = 0;
     }
@@ -897,12 +897,12 @@ void OpGetModelFlags(KeroFiber *dest, s32 *stack) {
  * Sets bits stack[-1] in the first word of actor stack[-2]'s extraData, if it has one.
  */
 void OpOrActorExtraDataFlagBits(KeroFiber *record, s32 *stack) {
-    void *inner = (KERO_TO_POINTER(Actor, stack[-2]))->extraData;
+    ModelExtraData *inner = (KERO_TO_POINTER(Actor, stack[-2]))->extraData;
 
     if (inner != NULL) {
         s32 mask = stack[-1];
 
-        *(u32 *) inner = *(u32 *) inner | mask;
+        inner->flags = inner->flags | mask;
     }
 }
 
@@ -913,12 +913,12 @@ void OpOrActorExtraDataFlagBits(KeroFiber *record, s32 *stack) {
  * Clears bits stack[-1] in the first word of actor stack[-2]'s extraData, if it has one.
  */
 void OpAndcActorExtraDataFlagBits(KeroFiber *record, s32 *stack) {
-    void *inner = (KERO_TO_POINTER(Actor, stack[-2]))->extraData;
+    ModelExtraData *inner = (KERO_TO_POINTER(Actor, stack[-2]))->extraData;
 
     if (inner != NULL) {
         s32 mask = stack[-1];
 
-        *(u32 *) inner = *(u32 *) inner & ~mask;
+        inner->flags = inner->flags & ~mask;
     }
 }
 
@@ -1108,9 +1108,9 @@ void OpSetFovAnimation(KeroFiber *record, s32 *stack) {
  * Moves node stack[-2] under parent stack[-1], unlinking it first if it is linked.
  */
 void OpRelinkActorPoolNode(KeroFiber *owner, s32 *stack) {
-    void *node = KERO_TO_POINTER(void, stack[-2]);
+    Actor *node = KERO_TO_POINTER(Actor, stack[-2]);
 
-    if (*(void **) node != NULL) {
+    if (node->parent != NULL) {
         UnpoolActor(node);
     }
     PoolActor(KERO_TO_POINTER(Actor, stack[-1]), node);
