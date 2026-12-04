@@ -1,20 +1,50 @@
 /* Cheaper visibility tests for the Wii's CPU, each giving the game's own
  * answers.
  *
- * A cheaper search for the course faces under a blob shadow, a decal or a
- * trail:
- * SetGqr6AndCullCourseMesh walks the course mesh's octree, testing each
- * child's box against the clip planes by all eight of its corners, and
- * skips a child only when every corner is outside one of the first four
- * planes. Every shadow does this every frame, which costs the Wii's CPU a
- * lot. But for a box only one corner decides it: the one furthest along
- * the plane's normal. So this walks the tree in the same order with that
- * one corner, and hands each leaf to the game's own AppendVisibleMeshFaces:
- * the same faces, in the same order. */
+ * The game tests a box against the view (or a shadow's clip planes) by
+ * all eight of its corners against every plane. But against one plane
+ * only two corners matter: the one furthest in front of it and the one
+ * furthest behind. If the front one is behind the plane, so is the whole
+ * box; if the back one is in front, so is the whole box. These tests pick
+ * those two corners and do the game's own sum on them.
+ *
+ * - SetGqr6AndCullCourseMesh (blob shadows, decals, trails) walks the
+ *   course mesh's octree in the same order and hands each leaf to the
+ *   game's own AppendVisibleMeshFaces: the same faces, in the same order.
+ * - CollectCourseMeshLeavesInFrustum does the same for the course's view
+ *   test each frame.
+ * - ClassifyAabbCorners and ClassifyNodeWorldAabbCorners, for the boxes
+ *   of models, items and effects. */
+#include <math.h>
+
 #include "game/CourseMeshCollision.h"
 #include "game/CourseMeshNode.h"
 #include "game/ActorPool.h"
+#include "game/CollectLeafNodesRecursive.h"
+#include "game/CourseMesh.h"
+#include "game/Scene.h"
 #include "game/SceneCamera.h"
+
+/* A course mesh node's corners furthest in front of a plane and furthest
+ * behind it. The box is square to the axes, so the front corner takes the
+ * max side on each axis the plane's normal points along and the back
+ * corner the min side; with the game's own sum (PlaneDot) these give the
+ * same answers as testing all eight corners. */
+static inline void FrontAndBackCorners(const CourseMeshNode *node, const Plane *pl, Vec *front, Vec *back) {
+    BOOL px = pl->normal.x >= 0.0f, py = pl->normal.y >= 0.0f, pz = pl->normal.z >= 0.0f;
+
+    front->x = px ? node->max.x : node->min.x;
+    front->y = py ? node->max.y : node->min.y;
+    front->z = pz ? node->max.z : node->min.z;
+    back->x = px ? node->min.x : node->max.x;
+    back->y = py ? node->min.y : node->max.y;
+    back->z = pz ? node->min.z : node->max.z;
+}
+
+static inline f32 PlaneDot(const Plane *pl, const Vec *point) {
+    /* The same sum, in the same order, as ComputePointPlaneOutcode. */
+    return (pl->normal.z * point->z + pl->normal.x * point->x) + (pl->d + pl->normal.y * point->y);
+}
 
 /* Whether the box is wholly outside one of the first four planes (each
  * plane's inside is where its dot product is 0 or more). */
@@ -25,13 +55,10 @@ static BOOL BoxOutside(const CourseMeshNode *node, s32 planeCount, const Plane *
         planeCount = 4;
     }
     for (p = 0; p < planeCount; p++) {
-        const Plane *pl = &planes[p];
-        f32 x = pl->normal.x >= 0.0f ? node->max.x : node->min.x;
-        f32 y = pl->normal.y >= 0.0f ? node->max.y : node->min.y;
-        f32 z = pl->normal.z >= 0.0f ? node->max.z : node->min.z;
+        Vec front, back;
 
-        /* The same sum, in the same order, as ComputePointPlaneOutcode. */
-        if ((pl->normal.z * z + pl->normal.x * x) + (pl->d + pl->normal.y * y) < 0.0f) {
+        FrontAndBackCorners(node, &planes[p], &front, &back);
+        if (PlaneDot(&planes[p], &front) < 0.0f) {
             return TRUE;
         }
     }
@@ -85,6 +112,7 @@ static inline s32 Outcode6(const f32 *point, const Plane *planes) {
 }
 
 s32 __real_ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes);
+s32 __real_ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes);
 
 s32 __wrap_ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
     if (planeCount == 6) {
@@ -93,27 +121,101 @@ s32 __wrap_ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
     return __real_ComputePointPlaneOutcode(point, planeCount, planes);
 }
 
-/* ClassifyAabbCorners (1 when every corner is inside every plane, -1 when
- * all are behind one plane, else 0), stopping as soon as the answer can
- * only be 0: some corner is outside, and no plane has every corner behind
- * it. */
+/* The corner of a box furthest along each axis's positive side, by which
+ * sides it takes: bit 2 for x, bit 1 for y, bit 0 for z. The corners are
+ * in BuildAabbCorners' order. */
+static const u8 sCornerBySide[8] = {7, 4, 3, 0, 6, 5, 2, 1};
+
+/* ClassifyAabbCorners: 1 when every corner is inside every plane, -1 when
+ * all are behind one plane, else 0.
+ *
+ * Every caller hands it the eight corners of a box (BuildAabbCorners'
+ * order) moved by a matrix or an offset, so its edges are three
+ * directions. Against each plane, the corner furthest in front of it and
+ * the one furthest behind it settle the answer, and the edges' directions
+ * say which corners those are. So this tests two corners per plane
+ * instead of all eight. */
 s32 __wrap_ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes) {
-    s32 allOutside = 0x3F;
-    s32 anyOutside = 0;
-    s32 i;
+    f32 ax = corners[1].x - corners[0].x, ay = corners[1].y - corners[0].y, az = corners[1].z - corners[0].z;
+    f32 bx = corners[0].x - corners[4].x, by = corners[0].y - corners[4].y, bz = corners[0].z - corners[4].z;
+    f32 cx = corners[1].x - corners[2].x, cy = corners[1].y - corners[2].y, cz = corners[1].z - corners[2].z;
+    s32 result = 1;
+    s32 p;
+    /* An empty box (min above max at the float limits) has edges too long
+     * to work with; the game's test handles those. */
+    f32 span = fabsf(ax) + fabsf(ay) + fabsf(az) + fabsf(bx) + fabsf(by) + fabsf(bz) + fabsf(cx) + fabsf(cy) + fabsf(cz);
 
-    for (i = 0; i < 8; i++) {
-        s32 code = planeCount == 6 ? Outcode6(&corners[i].x, planes)
-                                   : __real_ComputePointPlaneOutcode(&corners[i].x, planeCount, planes);
+    if (planeCount != 6 || !(span < 1e30f)) {
+        return __real_ClassifyAabbCorners(corners, planeCount, planes);
+    }
+    for (p = 0; p < 6; p++) {
+        const Plane *pl = &planes[p];
+        u32 side = (pl->normal.x * ax + pl->normal.y * ay + pl->normal.z * az >= 0.0f ? 4 : 0) |
+                   (pl->normal.x * bx + pl->normal.y * by + pl->normal.z * bz >= 0.0f ? 2 : 0) |
+                   (pl->normal.x * cx + pl->normal.y * cy + pl->normal.z * cz >= 0.0f ? 1 : 0);
 
-        allOutside &= code;
-        anyOutside |= code;
-        if (anyOutside != 0 && allOutside == 0) {
-            return 0;
+        if (PlaneDot(pl, &corners[sCornerBySide[side]]) < 0.0f) {
+            return -1;
+        }
+        if (result == 1 && PlaneDot(pl, &corners[sCornerBySide[side ^ 7]]) < 0.0f) {
+            result = 0;
         }
     }
-    if (anyOutside == 0) {
-        return 1;
+    return result;
+}
+
+/* ClassifyNodeWorldAabbCorners, with the box test above. */
+s32 __wrap_ClassifyNodeWorldAabbCorners(SceneView *view, Actor *node, s32 planeCount, Plane *planes) {
+    Vec corners[8];
+
+    BuildNodeWorldAabbCorners(corners, node, view->modelMtx.m);
+    return __wrap_ClassifyAabbCorners(corners, planeCount, planes);
+}
+
+/* A course mesh node's box against the view's six planes, as the game's
+ * corner test answers it: 1 when inside them all, -1 when wholly behind
+ * one, else 0. */
+static s32 ClassifyNodeBox(const CourseMeshNode *node, const Plane *planes) {
+    s32 result = 1;
+    s32 p;
+
+    for (p = 0; p < 6; p++) {
+        Vec front, back;
+
+        FrontAndBackCorners(node, &planes[p], &front, &back);
+        if (PlaneDot(&planes[p], &front) < 0.0f) {
+            return -1;
+        }
+        if (PlaneDot(&planes[p], &back) < 0.0f) {
+            result = 0;
+        }
     }
-    return allOutside != 0 ? -1 : 0;
+    return result;
+}
+
+/* The game's CollectCourseMeshLeavesInFrustum (made weak in the game's
+ * build, see the Makefile), with the test above in place of its eight
+ * corners: the same leaves, in the same order. */
+u64 CollectCourseMeshLeavesInFrustum(SceneView *view, CourseMeshNode *node, CourseMeshNode **listHead) {
+    u64 mask = 0;
+    s32 i;
+
+    switch (ClassifyNodeBox(node, view->planes)) {
+    case 1:
+        return CollectLeafNodesRecursive(node, listHead);
+    case 0:
+        if (COURSE_MESH_IS_RENDER_LEAF(node)) {
+            node->next = *listHead;
+            *listHead = node;
+            return node->slotMask;
+        }
+        for (i = 0; i < 8; i++) {
+            if (node->children[i].node != NULL) {
+                mask |= CollectCourseMeshLeavesInFrustum(view, node->children[i].node, listHead);
+            }
+        }
+        return mask;
+    default:
+        return 0;
+    }
 }

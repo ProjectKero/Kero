@@ -13,6 +13,7 @@ LIBOGC := $(DEVKITPRO)/libogc
 PREFIX := $(DEVKITPPC)/bin/powerpc-eabi-
 CC := $(PREFIX)gcc
 CXX := $(PREFIX)g++
+OBJCOPY := $(PREFIX)objcopy
 ELF2DOL := $(DEVKITPRO)/tools/bin/elf2dol
 
 ROOT := ../..
@@ -39,7 +40,10 @@ AURORA_THP := $(addprefix $(THIRD_PARTY)/aurora/lib/dolphin/thp/,THPDec.cpp THPA
 OBJECTS += $(patsubst $(abspath $(ROOT))/%.cpp,$(BUILD)/obj/%.o,$(abspath $(AURORA_THP)))
 
 MACHDEP := -mrvl -mcpu=750 -meabi -mhard-float -fno-asynchronous-unwind-tables -fno-unwind-tables
-CFLAGS := $(MACHDEP) -O2 -std=gnu11 -fpermissive -fno-strict-aliasing -fcommon -ffunction-sections -fdata-sections \
+# Copies of up to 128 bytes (the render state's matrices, the 60fps blend's
+# saved state) are written out inline instead of calling memcpy, which the
+# game and the 60fps blend do hundreds of times a frame.
+CFLAGS := $(MACHDEP) -O2 -mblock-move-inline-limit=128 -std=gnu11 -fpermissive -fno-strict-aliasing -fcommon -ffunction-sections -fdata-sections \
           -w -Werror=implicit-function-declaration -DKERO_PORT -DKERO_PORT_WII -DMUSY_TARGET=MUSY_TARGET_DOLPHIN \
           -Iinclude -iquote $(ROOT)/port/include -I$(ROOT)/port/src -idirafter $(ROOT)/include -idirafter $(ROOT)/src/dolphin/gx \
           -include include/kero_wii.h -MMD -MP
@@ -68,8 +72,10 @@ $(PS_DIR)/src/game/%.c: $(ROOT)/src/game/%.c tools/psasm.py
 $(PS_OBJECTS): $(BUILD)/obj/src/game/%.o: $(PS_DIR)/src/game/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -iquote $(ROOT)/src/game -c $< -o $@
+	$(REPLACE_IN_GAME)
 
-$(OBJECTS): | $(PS_GEN_HEADERS)
+# A change here (REPLACED above all) rebuilds the objects.
+$(OBJECTS): Makefile | $(PS_GEN_HEADERS)
 
 # The port stands between the game and a few SDK calls and game functions (port_widescreen.c,
 # src/wii_misc.c): the game's calls to each go to __wrap_<name>, which calls
@@ -77,7 +83,7 @@ $(OBJECTS): | $(PS_GEN_HEADERS)
 WRAPPED := GXSetProjection GXSetViewport GXSetViewportJitter GXSetScissor GXSetCopyClear GXSetDispCopySrc \
            GXSetDispCopyDst GXCopyDisp GXInit GXDrawDone THPVideoDecode sqrtf
 # Cheaper visibility tests (src/wii_cull.c).
-WRAPPED += SetGqr6AndCullCourseMesh ComputePointPlaneOutcode ClassifyAabbCorners
+WRAPPED += SetGqr6AndCullCourseMesh ComputePointPlaneOutcode ClassifyAabbCorners ClassifyNodeWorldAabbCorners
 # The paired-single skinning loop (src/wii_skin.c).
 WRAPPED += SkinShapePrimitive
 # The music reverb's hand-scheduled loop (src/wii_reverb.c).
@@ -85,6 +91,12 @@ WRAPPED += ReverbSTDCallback
 # The course's geometry as display lists (src/wii_course_dl.c).
 WRAPPED += DrawCourseMeshNodeSlot FreeCourseMesh
 LDFLAGS += $(foreach name,$(WRAPPED),-Wl,--wrap=$(name))
+# Game functions the port replaces outright, which --wrap can't do for
+# calls from inside the function's own file: the game's copy is made weak,
+# so the port's is the one every call reaches.
+# The course mesh's view test (src/wii_cull.c).
+REPLACED := CollectCourseMeshLeavesInFrustum
+REPLACE_IN_GAME = $(if $(filter $(BUILD)/obj/src/%,$@),$(OBJCOPY) $(addprefix --weaken-symbol=,$(REPLACED)) $@)
 # libogc's thread switch, so each thread keeps its own GQRs (src/wii_sys.c).
 LDFLAGS += -Wl,--wrap=__PPCContextPrepareToJump
 
@@ -109,6 +121,7 @@ $(BUILD)/kero.elf: $(OBJECTS)
 $(BUILD)/obj/%.o: $(ROOT)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
+	$(REPLACE_IN_GAME)
 
 $(BUILD)/obj/port/third_party/aurora/%.o: $(THIRD_PARTY)/aurora/%.cpp
 	@mkdir -p $(dir $@)
