@@ -820,6 +820,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             s32 row;
 
             slot = &gallery->slots[gallery->selected];
+            KERO_TWEEN_ROTATION(slot->spin);
             SinCosPoly(&sinA, &cosA, 0.003125f * pad->prevSubstickX);
             for (row = 0; row < 3; row++) {
                 a = slot->spin[row][0];
@@ -836,6 +837,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             s32 row;
 
             slot = &gallery->slots[gallery->selected];
+            KERO_TWEEN_ROTATION(slot->spin);
             SinCosPoly(&sinA, &cosA, 0.003125f * pad->prevSubstickY);
             for (row = 0; row < 3; row++) {
                 a = slot->spin[row][1];
@@ -846,6 +848,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
         }
         if (pad->prevStickY != 0) {
             slot = &gallery->slots[gallery->selected];
+            KERO_TWEEN(&slot->scale);
             slot->scale += 0.005f * pad->prevStickY;
             if (slot->scale > 2.8f) {
                 slot->scale = 2.8f;

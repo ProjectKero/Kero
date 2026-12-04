@@ -21,6 +21,7 @@
 #include "game/WavePool.h"
 #include "game/Trampoline.h"
 #include "game/AnimationNodeState.h"
+#include "game/AnimSkeleton.h"
 #include "game/CameraMatrices.h"
 #include "game/Mtx44.h"
 #include "game/AnimBlendState.h"
@@ -693,6 +694,7 @@ typedef enum TickMarkKindId {
     TICK_MARK_GRASS,
     TICK_MARK_ATTACH,
     TICK_MARK_FRAME_FLAG,
+    TICK_MARK_ROTATION,
     TICK_MARK_KIND_COUNT
 } TickMarkKindId;
 
@@ -1592,6 +1594,85 @@ static void ClearFrameFlags(void) {
 
 static void ResetFrameFlags(void) { sFrameFlagCount = 0; }
 
+/* A rotation the game turns a little each tick (a Bottle Cap the player
+ * turns in the gallery). The frames before the next tick blend the turn. */
+#define MAX_ROTATIONS 4
+
+typedef struct RotationTick {
+    Mtx44Ptr mtx;
+    Mtx33 from;
+    Mtx33 live;
+    Mtx33 blended;
+} RotationTick;
+
+static RotationTick sRotations[MAX_ROTATIONS];
+static s32 sRotationCount;
+
+static void Mtx44ToRows(Mtx33 out, Mtx44 m) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        out[i][0] = m[i][0];
+        out[i][1] = m[i][1];
+        out[i][2] = m[i][2];
+    }
+}
+
+static void RowsToMtx44(Mtx44 out, Mtx33 m) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        out[i][0] = m[i][0];
+        out[i][1] = m[i][1];
+        out[i][2] = m[i][2];
+    }
+}
+
+void PortInterpTweenRotation(Mtx44Ptr mtx) {
+    RotationTick *tick;
+    s32 i;
+
+    if (!PortTickFrame()) {
+        return;
+    }
+    for (i = 0; i < sRotationCount; i++) {
+        if (sRotations[i].mtx == mtx) {
+            return;
+        }
+    }
+    if (sRotationCount == MAX_ROTATIONS) {
+        return;
+    }
+    tick = &sRotations[sRotationCount];
+    tick->mtx = mtx;
+    Mtx44ToRows(tick->from, mtx);
+    AddTickMark(TICK_MARK_ROTATION, sRotationCount, mtx, NULL, NULL);
+    sRotationCount++;
+}
+
+static BOOL BlendRotation(s32 index, f32 t) {
+    RotationTick *tick = &sRotations[index];
+
+    Mtx44ToRows(tick->live, tick->mtx);
+    if (!BlendRows(tick->blended, tick->from, tick->live, t)) {
+        return FALSE;
+    }
+    RowsToMtx44(tick->mtx, tick->blended);
+    return TRUE;
+}
+
+static void RestoreRotation(s32 index) {
+    RotationTick *tick = &sRotations[index];
+    Mtx33 shown;
+
+    Mtx44ToRows(shown, tick->mtx);
+    if (memcmp(shown, tick->blended, sizeof(Mtx33)) == 0) {
+        RowsToMtx44(tick->mtx, tick->live);
+    }
+}
+
+static void ResetRotations(void) { sRotationCount = 0; }
+
 /* Each kind of tick mark: blend returns whether it blended the record.
  * Blend and restore may only touch game memory their record passed to
  * AddTickMark (see there); anything reached that wasn't passed is not
@@ -1612,6 +1693,7 @@ static const TickMarkKind kTickMarks[TICK_MARK_KIND_COUNT] = {
     [TICK_MARK_GRASS] = {BlendGrass, RestoreGrass, ResetGrass},
     [TICK_MARK_ATTACH] = {BlendAttach, RestoreAttach, ResetAttached},
     [TICK_MARK_FRAME_FLAG] = {BlendFrameFlag, RestoreFrameFlag, ResetFrameFlags},
+    [TICK_MARK_ROTATION] = {BlendRotation, RestoreRotation, ResetRotations},
 };
 
 static void BlendTickMarks(f32 t) {
@@ -1774,12 +1856,16 @@ void PortInterpForget(void) {
 void PortInterpSetAlpha(f32 alpha) { sAlpha = alpha; }
 
 /* The animation time `t` of the way from the last tick's to this one's, or
- * FALSE when the animation changed or ran backwards. A looping animation
- * that wrapped is blended across the wrap. */
-static BOOL BlendAnimTime(u32 *out, const ActorTick *tick, const ModelExtraData *model, f32 t) {
+ * FALSE when the animation changed or ran backwards. An animation that went
+ * past its end and started over (each stroke of the salamander's swim) is
+ * blended across the restart; `wrapped` says so. */
+static BOOL BlendAnimTime(u32 *out, BOOL *wrapped, const ActorTick *tick, const ModelExtraData *model, f32 t) {
     u32 from = tick->animTime;
     u32 to = model->animTime;
+    u32 duration = (u32) model->animDuration;
+    u32 step;
 
+    *wrapped = FALSE;
     if (tick->animIndex != model->animIndex) {
         return FALSE;
     }
@@ -1787,7 +1873,23 @@ static BOOL BlendAnimTime(u32 *out, const ActorTick *tick, const ModelExtraData 
         *out = from + (u32) ((f32) (to - from) * t);
         return TRUE;
     }
-    return FALSE;
+    /* Only an animation that ran past its end by the tick's own step
+     * started over, by looping or by the game playing it again once it
+     * held at its end (each round of the snake's shake); anything else is
+     * the game restarting it, which snaps. */
+    if (from > duration || model->animSpeed <= 0.0f) {
+        return FALSE;
+    }
+    step = duration - from + to;
+    if (step > (u32) (s32) (1000.0f * (model->animSpeed * sTickScene->frameDt))) {
+        return FALSE;
+    }
+    *out = from + (u32) ((f32) step * t);
+    if (*out > duration) {
+        *out -= duration;
+    }
+    *wrapped = TRUE;
+    return TRUE;
 }
 
 static void BlendActor(s32 i, f32 t) {
@@ -1829,12 +1931,20 @@ static void BlendActor(s32 i, f32 t) {
     blend->blendedAnimTime = 0;
     if (model != NULL && tick->animated) {
         u32 time;
+        BOOL wrapped;
 
         blend->animTime = model->animTime;
         blend->rootPos = model->rootPos;
-        if (BlendAnimTime(&time, tick, model, t)) {
+        if (BlendAnimTime(&time, &wrapped, tick, model, t)) {
             model->animTime = time;
-            LerpVec(&model->rootPos, &tick->rootPos, &blend->rootPos, t);
+            if (wrapped) {
+                /* The root jumps back at the restart, so it is read at the
+                 * blended time instead. */
+                EvaluateAnimChannel(model->skeleton, model->animIndex & ANIM_INDEX_MASK, time);
+                model->rootPos = *(Vec *) model->skeleton->root->mtx[3];
+            } else {
+                LerpVec(&model->rootPos, &tick->rootPos, &blend->rootPos, t);
+            }
         }
         blend->blendedAnimTime = model->animTime;
     }
