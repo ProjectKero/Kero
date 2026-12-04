@@ -90,6 +90,9 @@ WRAPPED += SkinShapePrimitive
 WRAPPED += ReverbSTDCallback
 # The course's geometry as display lists (src/wii_course_dl.c).
 WRAPPED += DrawCourseMeshNodeSlot FreeCourseMesh
+# Models' triangles and quads as display lists (src/wii_model_dl.c), which
+# hear from the zone when a block goes.
+WRAPPED += PortInterpZoneFree Z_Realloc
 LDFLAGS += $(foreach name,$(WRAPPED),-Wl,--wrap=$(name))
 # Game functions the port replaces outright, which --wrap can't do for
 # calls from inside the function's own file: the game's copy is made weak,

@@ -26,4 +26,14 @@ void WiiMusicCancel(void);
 /* wii_dvd.c: reads part of the disc image for the music stream. */
 s32 WiiReadMusic(void *addr, s32 length, u32 discOffset);
 
+/* wii_course_dl.c: has the GPU run a display list (32-byte aligned,
+ * `size` bytes, flushed from the CPU's cache) where the game would have
+ * sent the same primitive itself, sending pending state first as GXBegin
+ * does. */
+void WiiCallDisplayList(const void *list, u32 size);
+
+/* wii_model_dl.c: puts display lists in place of the game's model streams.
+ * Called once, before the game starts. */
+void WiiInitModelLists(void);
+
 #endif

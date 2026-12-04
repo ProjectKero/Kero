@@ -6,6 +6,7 @@
  * is loaded, so the first time a piece of the course is drawn its commands
  * are recorded as a display list, and from then on the GPU reads that
  * instead. The vertex arrays are still set each time, as the game does. */
+#include <malloc.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -17,6 +18,7 @@
 #include "game/CourseMesh.h"
 #include "game/CourseMeshNode.h"
 #include "game/DrawCourseMeshNodeSlot.h"
+#include "wii.h"
 
 #define BUCKETS 4096
 
@@ -130,7 +132,7 @@ static CourseList *Find(CourseMeshNode *node, s32 slot, s32 texGenCount, BOOL ha
     return Build(node, slot, texGenCount, hasColor);
 }
 
-static void CallList(const CourseList *list) {
+void WiiCallDisplayList(const void *list, u32 size) {
     if (__GXData->dirtyState != 0) {
         __GXSetDirtyState();
     }
@@ -138,8 +140,8 @@ static void CallList(const CourseList *list) {
         __GXSendFlushPrim();
     }
     GX_WRITE_U8(GX_CMD_CALL_DL);
-    GX_WRITE_U32(OSCachedToPhysical(list->data));
-    GX_WRITE_U32(list->size);
+    GX_WRITE_U32(OSCachedToPhysical(list));
+    GX_WRITE_U32(size);
 }
 
 void __wrap_DrawCourseMeshNodeSlot(CourseMeshNode *node, s32 slot, s32 texGenCount, BOOL hasColor) {
@@ -163,7 +165,7 @@ void __wrap_DrawCourseMeshNodeSlot(CourseMeshNode *node, s32 slot, s32 texGenCou
     for (i = 0; i < texGenCount; i++) {
         GXSetArray(GX_VA_TEX0 + i, &node->vertices->texCoords[i], sizeof(CourseMeshVertex));
     }
-    CallList(list);
+    WiiCallDisplayList(list->data, list->size);
 }
 
 /* A course going away takes its display lists with it, once the GPU is

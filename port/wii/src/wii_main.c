@@ -15,6 +15,7 @@ int main(int argc, char **argv) {
     WiiOpenDisc();
     PortInitOptions();
     WiiInitFrameRate();
+    WiiInitModelLists();
     kero_main();
     return 0;
 }
