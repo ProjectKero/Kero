@@ -87,6 +87,12 @@ static ActorPool *sPool;
 static s32 sCapacity;
 static ActorTick *sTicks;
 static ActorBlend *sBlends;
+/* The slots that held an actor at the tick, and the ones the blended frame
+ * changed, so neither pass walks the pool's empty slots. */
+static s32 *sLiveSlots;
+static s32 sLiveCount;
+static s32 *sActiveSlots;
+static s32 sActiveCount;
 static SceneCamera sCameraTicks[SCENE_SLOT_COUNT];
 static SceneCamera sCameraLive[SCENE_SLOT_COUNT];
 static BOOL sCameraBlended[SCENE_SLOT_COUNT];
@@ -209,6 +215,27 @@ static ModelExtraData *AnimatedModel(Actor *actor) {
     return actor->extraData;
 }
 
+/* Whether two sets of rows hold the same bits (as memcmp would say, without
+ * the call). */
+static inline BOOL SameRows(Mtx33 a, Mtx33 b) {
+    s32 r;
+    s32 c;
+
+    for (r = 0; r < 3; r++) {
+        for (c = 0; c < 3; c++) {
+            u32 x;
+            u32 y;
+
+            memcpy(&x, &a[r][c], sizeof(x));
+            memcpy(&y, &b[r][c], sizeof(y));
+            if (x != y) {
+                return FALSE;
+            }
+        }
+    }
+    return TRUE;
+}
+
 /* Sizes the per-slot records for the scene's actor pool. */
 static BOOL UsePool(ActorPool *pool) {
     if (pool != sPool) {
@@ -219,6 +246,8 @@ static BOOL UsePool(ActorPool *pool) {
             sTicks = realloc(sTicks, (size_t) sCapacity * sizeof(*sTicks));
             sBlends = realloc(sBlends, (size_t) sCapacity * sizeof(*sBlends));
             memset(sBlends, 0, (size_t) sCapacity * sizeof(*sBlends));
+            sLiveSlots = realloc(sLiveSlots, (size_t) sCapacity * sizeof(*sLiveSlots));
+            sActiveSlots = realloc(sActiveSlots, (size_t) sCapacity * sizeof(*sActiveSlots));
         }
     }
     return pool != NULL;
@@ -245,6 +274,9 @@ typedef struct ValueTick {
 static ValueTick *sValues;
 static s32 sValueCount;
 static s32 sValueCapacity;
+/* The values the blended frame wrote, in the order it wrote them. */
+static s32 *sActiveValues;
+static s32 sActiveValueCount;
 
 static void RecordValue(void *task, f32 *value, const f32 *guard, BOOL countsDown) {
     ValueTick *tick;
@@ -252,6 +284,7 @@ static void RecordValue(void *task, f32 *value, const f32 *guard, BOOL countsDow
     if (sValueCount == sValueCapacity) {
         sValueCapacity = sValueCapacity != 0 ? sValueCapacity * 2 : 256;
         sValues = realloc(sValues, (size_t) sValueCapacity * sizeof(*sValues));
+        sActiveValues = realloc(sActiveValues, (size_t) sValueCapacity * sizeof(*sActiveValues));
     }
     tick = &sValues[sValueCount++];
     tick->task = task;
@@ -428,21 +461,33 @@ static BOOL TaskAlive(void *task) {
 static void BlendValues(f32 t) {
     void *checked = NULL;
     BOOL alive = FALSE;
+    /* A particle's values are recorded together and share its age as their
+     * guard, so the last guard's answer is kept. */
+    const f32 *lastGuard = NULL;
+    BOOL lastCountsDown = FALSE;
+    BOOL moved = FALSE;
     s32 i;
 
+    sActiveValueCount = 0;
     for (i = 0; i < sValueCount; i++) {
         ValueTick *tick = &sValues[i];
-        f32 guard;
 
         if (tick->task != checked) {
             checked = tick->task;
             alive = TaskAlive(checked);
+            lastGuard = NULL;
         }
         if (!alive) {
             continue;
         }
-        guard = *tick->guard;
-        if (tick->countsDown ? !(guard < tick->guardFrom) : !(guard > tick->guardFrom)) {
+        if (tick->guard != lastGuard || tick->countsDown != lastCountsDown) {
+            f32 guard = *tick->guard;
+
+            lastGuard = tick->guard;
+            lastCountsDown = tick->countsDown;
+            moved = tick->countsDown ? guard < tick->guardFrom : guard > tick->guardFrom;
+        }
+        if (!moved) {
             continue;
         }
         tick->live = *tick->value;
@@ -459,28 +504,28 @@ static void BlendValues(f32 t) {
             tick->blended = tick->from + (tick->live - tick->from) * t;
         }
         tick->active = TRUE;
+        sActiveValues[sActiveValueCount++] = i;
     }
     /* Written once every guard has been read. */
-    for (i = 0; i < sValueCount; i++) {
-        if (sValues[i].active) {
-            *sValues[i].value = sValues[i].blended;
-        }
+    for (i = 0; i < sActiveValueCount; i++) {
+        ValueTick *tick = &sValues[sActiveValues[i]];
+
+        *tick->value = tick->blended;
     }
 }
 
 static void RestoreValues(void) {
     s32 i;
 
-    for (i = sValueCount - 1; i >= 0; i--) {
-        ValueTick *tick = &sValues[i];
+    for (i = sActiveValueCount - 1; i >= 0; i--) {
+        ValueTick *tick = &sValues[sActiveValues[i]];
 
-        if (tick->active) {
-            tick->active = FALSE;
-            if (*tick->value == tick->blended) {
-                *tick->value = tick->live;
-            }
+        tick->active = FALSE;
+        if (*tick->value == tick->blended) {
+            *tick->value = tick->live;
         }
     }
+    sActiveValueCount = 0;
 }
 
 /* Particles. The emitters (ParticleEmitter) and quad emitters
@@ -1807,12 +1852,18 @@ void PortInterpRecordTick(void) {
         sHaveTick = FALSE;
         return;
     }
+    sLiveCount = 0;
     for (i = 0; i < sPool->highWater; i++) {
         Actor *actor = &sPool->slots[i];
         ActorTick *tick = &sTicks[i];
-        ModelExtraData *model = AnimatedModel(actor);
+        ModelExtraData *model;
 
         tick->type = actor->type;
+        if (actor->type == ACTOR_TYPE_NONE) {
+            continue;
+        }
+        sLiveSlots[sLiveCount++] = i;
+        model = AnimatedModel(actor);
         tick->pos = actor->pos;
         memcpy(tick->rot, actor->rotMtx, sizeof(Mtx33));
         /* A particle node keeps its tasks where other actors keep a scale. */
@@ -1882,18 +1933,53 @@ static BOOL BlendAnimTime(u32 *out, BOOL *wrapped, const ActorTick *tick, const 
     return TRUE;
 }
 
+/* Whether a held actor's position comes from its holder (an ATTACH mark):
+ * it is blended even when it didn't move over the tick. */
+static BOOL HeldRider(const Actor *actor) {
+    s32 i;
+
+    for (i = 0; i < sAttachedCount; i++) {
+        if (sAttached[i].rider == actor) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+/* Whether the actor ended the tick as it began it, so blending would only
+ * write back what is already there. */
+static BOOL ActorUnchanged(Actor *actor, ActorTick *tick) {
+    ModelExtraData *model;
+
+    if (actor->pos.x != tick->pos.x || actor->pos.y != tick->pos.y || actor->pos.z != tick->pos.z ||
+        !SameRows(tick->rot, actor->rotMtx)) {
+        return FALSE;
+    }
+    if (tick->scaled && (actor->flags & ACTOR_FLAG_SCALED) &&
+        (actor->scale.x != tick->scale.x || actor->scale.y != tick->scale.y || actor->scale.z != tick->scale.z)) {
+        return FALSE;
+    }
+    model = AnimatedModel(actor);
+    if (model != NULL && tick->animated &&
+        (model->animTime != tick->animTime || model->rootPos.x != tick->rootPos.x ||
+         model->rootPos.y != tick->rootPos.y || model->rootPos.z != tick->rootPos.z)) {
+        return FALSE;
+    }
+    return !HeldRider(actor);
+}
+
 static void BlendActor(s32 i, f32 t) {
     Actor *actor = &sPool->slots[i];
     ActorTick *tick = &sTicks[i];
     ActorBlend *blend = &sBlends[i];
     ModelExtraData *model;
 
-    blend->active = FALSE;
-    if (actor->type == ACTOR_TYPE_NONE || actor->type != tick->type ||
-        SquareDistVec(&actor->pos, &tick->pos) > JUMP_DISTANCE * JUMP_DISTANCE) {
+    if (actor->type != tick->type || SquareDistVec(&actor->pos, &tick->pos) > JUMP_DISTANCE * JUMP_DISTANCE ||
+        ActorUnchanged(actor, tick)) {
         return;
     }
     blend->active = TRUE;
+    sActiveSlots[sActiveCount++] = i;
     blend->pos = actor->pos;
     memcpy(blend->rot, actor->rotMtx, sizeof(Mtx33));
     LerpVec(&actor->pos, &tick->pos, &blend->pos, t);
@@ -1902,7 +1988,7 @@ static void BlendActor(s32 i, f32 t) {
      * (the flag is for collision), and some turn without it, like the
      * world carousel. A particle node turns too when its tasks are in its
      * own space, like the lights that circle a hole. */
-    if (memcmp(tick->rot, blend->rot, sizeof(Mtx33)) != 0) {
+    if (!SameRows(tick->rot, blend->rot)) {
         Mtx33 rot;
 
         if (BlendRows(rot, tick->rot, blend->rot, t)) {
@@ -2028,8 +2114,9 @@ void PortInterpBlend(void) {
         return;
     }
     sBlended = TRUE;
-    for (i = 0; i < sPool->highWater; i++) {
-        BlendActor(i, t);
+    sActiveCount = 0;
+    for (i = 0; i < sLiveCount; i++) {
+        BlendActor(sLiveSlots[i], t);
     }
     for (i = 0; i < SCENE_SLOT_COUNT; i++) {
         SceneCamera *camera = &scene->views[i].camera;
@@ -2059,14 +2146,11 @@ void PortInterpRestore(void) {
         return;
     }
     sBlended = FALSE;
-    for (i = 0; i < sPool->highWater; i++) {
-        Actor *actor = &sPool->slots[i];
-        ActorBlend *blend = &sBlends[i];
+    for (i = 0; i < sActiveCount; i++) {
+        Actor *actor = &sPool->slots[sActiveSlots[i]];
+        ActorBlend *blend = &sBlends[sActiveSlots[i]];
         ModelExtraData *model;
 
-        if (!blend->active) {
-            continue;
-        }
         blend->active = FALSE;
         /* Drawing code that moved, turned or scaled the actor itself (the
          * planet select's planets grow and spin as they are drawn) keeps
@@ -2075,7 +2159,7 @@ void PortInterpRestore(void) {
             actor->pos.z == blend->blendedPos.z) {
             actor->pos = blend->pos;
         }
-        if (memcmp(actor->rotMtx, blend->blendedRot, sizeof(Mtx33)) == 0) {
+        if (SameRows(actor->rotMtx, blend->blendedRot)) {
             memcpy(actor->rotMtx, blend->rot, sizeof(Mtx33));
         }
         if (blend->scaled && actor->scale.x == blend->blendedScale.x && actor->scale.y == blend->blendedScale.y &&
