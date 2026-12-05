@@ -155,6 +155,20 @@ void PortInterpTweenRotation(f32 (*mtx)[4]);
 #define KERO_RENDER_MODE(mode) PortRenderMode(mode)
 struct _GXRenderModeObj *PortRenderMode(struct _GXRenderModeObj *mode);
 
+/* FlushChannelState sends a vertex format's whole layout to the GPU each
+ * time the game redescribes it, which it does before most draws, though the
+ * layout is usually the one the GPU already has. On the Wii,
+ * PortVtxFormatLoaded says when it is (and the sending can be skipped), and
+ * PortVtxFormatSent notes what was just sent. */
+struct VtxDescRecord;
+#ifdef KERO_PORT_WII
+BOOL PortVtxFormatLoaded(s32 fmt, const struct VtxDescRecord *rec);
+void PortVtxFormatSent(s32 fmt, const struct VtxDescRecord *rec);
+#else
+#define PortVtxFormatLoaded(fmt, rec) FALSE
+#define PortVtxFormatSent(fmt, rec) ((void) 0)
+#endif
+
 /* How far, in radians, the hub camera may turn from straight ahead to
  * follow the player: less on a wide screen, so the view's edge stops where
  * it did on 4:3, before the room's walls run out. */

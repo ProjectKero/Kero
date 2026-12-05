@@ -3092,6 +3092,13 @@ void FlushChannelState(void) {
 
         for (i = 0; slotMask != 0 && i < 8; i++, rec++) {
             if ((slotMask & 1) && rec->dirtyMask != 0) {
+#ifdef KERO_PORT
+                if (PortVtxFormatLoaded(i, rec)) {
+                    rec->dirtyMask = 0;
+                    slotMask >>= 1;
+                    continue;
+                }
+#endif
                 GXClearVtxDesc();
                 attrMask = rec->enableMask;
                 attr = rec->attrs;
@@ -3104,6 +3111,9 @@ void FlushChannelState(void) {
                     }
                     attrMask >>= 1;
                 }
+#ifdef KERO_PORT
+                PortVtxFormatSent(i, rec);
+#endif
                 rec->dirtyMask = 0;
             }
             slotMask >>= 1;
