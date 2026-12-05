@@ -610,6 +610,13 @@ typedef struct _SND_CHORUS_SRCINFO {
   u32 target;
 } _SND_CHORUS_SRCINFO;
 
+#ifdef KERO_PORT_WII
+/* The chorus's resampling loops for pitches below 1 and from 1 to 2, with
+ * its filter table (port/wii/src/wii_chorus.c). */
+void WiiChorusSrc1(_SND_CHORUS_SRCINFO* src, const float* taps);
+void WiiChorusSrc2(_SND_CHORUS_SRCINFO* src, const float* taps);
+#endif
+
 #define _SND_CHORUS_NUM_BLOCKS 3
 
 typedef struct _SND_CHORUS_WORK {

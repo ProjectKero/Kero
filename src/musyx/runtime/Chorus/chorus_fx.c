@@ -290,6 +290,10 @@ lbl_803B6E10:
   blr
 }
 /* clang-format on */
+#elif defined(KERO_PORT_WII)
+/* The Wii build runs the asm above, written for GCC's assembler
+ * (port/wii/src/wii_chorus.c), with this file's filter table. */
+static void do_src1(_SND_CHORUS_SRCINFO* src) { WiiChorusSrc1(src, rsmpTab12khz); }
 #else
 static s32 FloatToSample(f32 value) {
   if (value >= 2147483647.f) {
@@ -591,6 +595,8 @@ lbl_803B6FF4:
 #undef destPtr
 #undef smpBasePtr
 }
+#elif defined(KERO_PORT_WII)
+static void do_src2(_SND_CHORUS_SRCINFO* src) { WiiChorusSrc2(src, rsmpTab12khz); }
 #else
 /* As do_src1, for a pitch between 1 and 2: the source advances by one
  * sample each output sample, and by two when the fraction carries over. */
