@@ -1,13 +1,33 @@
 Kero
 ====
 
-A matching decompilation of **Ribbit King** for the Nintendo GameCube (`GKREB2`, USA).
-
-Every unit is decompiled to C and compiles to the same bytes as the retail game: building this repository
-reproduces the retail `main.dol` exactly (SHA-1 `9bdc05764f003341005834b5bce8444f5b0e144f`, checked against
-`config/GKREB2/build.sha1`). `port/` builds the game as a desktop program for Windows, macOS and Linux; see `port/README.md`.
+A byte-matching decompilation of **Ribbit King** for the Nintendo GameCube (`GKREB2`, USA). 
 
 This repository does **not** contain any game assets. You need your own copy of the game.
+
+Ribbit King has been my favorite party game ever since its release. It’s a game of skill, not just chance, but it also features enough randomness that a new player who has never tried the game before can stand a chance against a pro. It’s cute and inviting, with lots of variety. The game has dozens of glitches, but almost all of them are _funny_ and improve the experience.
+
+`port/` builds the game as a desktop program for Windows, macOS and Linux, leveraging the incredible Aurora translation layer; see `port/README.md`.
+
+The `120hz` branch is an enhanced version with widescreen support and an unlocked framerate, as well as fixes for some visual errors like transparent objects drawing out of order. Gameplay is unchanged—the core simulation is still running at 30hz, and glitches were intentionally left as-is.
+
+The `wii` branch is an experimental Wii version of the game, also supporting widescreen and running at 60fps. This runs well on real hardware, but reaching a steady framerate required lots of additional optimization work, above and beyond what was done in the shipping game. This requires the Homebrew Channel.
+
+
+
+Development
+--------
+
+I was unable to find symbols or debug maps. The game only shipped on two platforms, and both were stripped and had no sign of assertions. All symbol names are derived from scratch, based on what the code does.
+
+To my surprise, a significant chunk of the game is dedicated to implementing a small stack machine. Like the rest of the game, the VM code is also completely stripped of symbols or debug information. I put together a tool which can decompile the VM code as well into a simple C-like representation, but not a full script compiler. The value-add of the scripting language does not seem very high to me; it’s mostly used for map initialization and simple state machines.
+
+I am extremely grateful to the developers of decomp-toolkit and m2c, as this gave me a starting point and a framework to extend. Once things were set up properly, the vast majority of the actual decompilation work was done by Claude Code, often in unattended overnight runs. My job became keeping agents on the rails, reviewing their work for flaws, guarding against fake-matches, and giving the agents new levers to use in hill-climbing. 
+
+Even with AI assistance, it’s not easy to reach 100% match if you insist on reasonable code; it was much easier to reach a “provably equivalent” state with only minor register swaps remaining. When I was almost ready to throw in the towel, a community member pointed me towards a disassembled version of CodeWarrior which was instrumental in resolving several close calls. The last few matches were unlocked by looking for the equivalent code in the PS2 version of the game and using that for inspiration, since it was the same input C but run through a completely different compiler.
+
+The decomp has some room for improvement. For instance, the Japan and Europe builds would certainly be easy followups, and the bonus video disc is likely to use the exact same game-menu state machine, loaders, and video playback code. PRs accepted if anyone in the community wants to chip in.
+
 
 Building
 --------
@@ -26,9 +46,6 @@ rm -f build/GKREB2/main.elf build/GKREB2/main.dol build/GKREB2/ok
 ninja build/GKREB2/ok
 ```
 
-On Windows on ARM the compilers run under x86 emulation and must be set to the accurate (strict) floating-point
-emulation mode, or their output is not byte-identical. This applies to every `mwcceppc.exe` under
-`build/compilers/` and to the linker `mwldeppc.exe`, and has to be set again whenever a compiler is re-downloaded.
 
 How the build fits together
 ---------------------------
@@ -39,43 +56,20 @@ How the build fits together
   `rm build/GKREB2/config.json` so the next `ninja` re-splits.
 - The split produces `build/GKREB2/obj/<path>.o`: the retail code and data for each file, cut out of the DOL.
   `ninja all_source` compiles every `src/<path>.c` to `build/GKREB2/src/<path>.o`.
-- `configure.py` marks each file `Matching` or `NonMatching`. The linker uses our object for Matching files and
-  the retail object for NonMatching ones, so an edit to a NonMatching file can never change the DOL. Every file is
-  Matching today, so any change to compiled code must still produce identical bytes.
-- `ninja build/GKREB2/report.json` records per-function match percentages, for use with
-  [objdiff](https://github.com/encounter/objdiff).
-- `python tools/elfutil.py diff build/GKREB2/obj/<unit>.o build/GKREB2/src/<unit>.o <Func> --full` shows where one
-  function differs from retail.
 - `python tools/compare_objects.py --baseline tools/compare_objects.baseline.txt` compares every object with its
   retail split, symbol by symbol. Use it when `ok` fails on a new machine: differing functions in compiled units
   mean the compiler differs; data symbols or assembled units point at the assembler or linker.
-- `build_test.bat` / `python tools/build_test.py` builds a bootable disc folder for Dolphin in `build/test/`.
+- `python tools/build_test.py` builds a bootable disc folder for Dolphin in `build/test/`.
 
-### Adding a new source file
-
-A new `src/<path>.c` only builds when both of these exist:
-
-1. A claim in `config/GKREB2/splits.txt` giving the file's address ranges, in address order among the other
-   claims.
-2. An `Object(Matching, "<path>.c"),` line in `configure.py`, in the same library block and in the same order as
-   its neighbors in `splits.txt`.
-
-`python configure.py` prints `Missing configuration for <path>.c` when the second one is missing; that file is
-then never compiled or linked. Run `rm build/GKREB2/config.json` afterwards and force the `ok` check.
-
-### Notes on the code
-
-- Close every `GXBegin(...)` with `GXEnd();`. It compiles to nothing in the release build, so it never shows up in
-  the disassembly, but the desktop port's GX layer (Aurora) relies on it to finish each draw.
 
 Documentation
 -------------
 
-The game:
+The documentation is AI-generated and so will occasionally make absurd claims; I have read through it but have not attempted to untangle every last bit of weirdness.
 
 - [Game state flow](docs/game_states.md)
 - [The frogs](docs/frogs.md), [actor codes](docs/actor_codes.md), [bottle caps](docs/bottle_caps.md),
-  [Gashapon prize odds](docs/gashapon.md) (generated by the `tools/build_*` scripts named in each file)
+  [Gashapon prize odds](docs/gashapon.md) (generated by the `tools/build_*` scripts named in each file). We also now have conclusive proof that shaking the Gumbah-goo machine does nothing.
 - Event scripts: [disassembled](docs/event_scripts/README.md) (`tools/kerovm_sim.py`) and
   [decompiled to C-like code](docs/event_scripts_c/README.md) (`tools/kerovm_decompile.py`). The menu and tutorial
   `.db` files are not dumped there; run the tools on them from `orig/GKREB2/files/`.
@@ -127,9 +121,3 @@ adjusted it to the versions this game shipped with. Thanks to everyone who worke
 - **[Ken Perlin's reference noise](https://mrl.cs.nyu.edu/~perlin/doc/oscar.html)** (Ken Perlin): the game's noise
   functions are Perlin's `noise1`, `noise2` and `noise3`, so `src/perlin/noise.c` follows his C code and names.
 
-References
-----------
-
-- [decomp-toolkit](https://github.com/encounter/decomp-toolkit), [objdiff](https://github.com/encounter/objdiff),
-  [decomp.me](https://decomp.me), [wibo](https://github.com/decompals/wibo)
-- [Discord: GC/Wii Decompilation](https://discord.gg/hKx3FJJgrV)
