@@ -29,7 +29,7 @@ uses another one.
 ## Building for the Wii
 
     port/build-wii.sh [SD card or folder]      (macOS, Linux)
-    portuild-wii.bat [SD card or folder]     (Windows)
+    port\build-wii.bat [SD card or folder]     (Windows)
 
 Like the desktop script, this checks what it needs, fetches the libraries and
 builds. It needs git, Python 3.9+ and [devkitPro](https://devkitpro.org) with
