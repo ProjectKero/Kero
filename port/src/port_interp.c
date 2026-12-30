@@ -1519,14 +1519,26 @@ static void ResetGrass(void) { sGrassCount = 0; }
 
 /* An actor held at another's attach point (a frog in the Snake's mouth or on
  * a Salamander's back): each tick puts it where that point is on the
- * holder's pose. The frames before the next tick put it where the point is
- * on the holder's blended pose, so the two move together. */
+ * holder's pose. The holder usually moves its animation on after that, so on
+ * each tick's frame the rider sits a tick's motion behind the point. The
+ * frames before the next tick follow the point on the holder's blended pose,
+ * offset by that lag (blended from the tick's start to its end), so the rider
+ * moves with the holder and still lands where each tick's frame puts it. */
 #define MAX_ATTACHED 4
 
 typedef struct AttachTick {
     Actor *rider;
     Actor *host;
     u16 point;
+    /* Set once the offsets below are worked out, on the first frame after
+     * the tick. */
+    BOOL haveOffsets;
+    /* Where the game put the rider. Once it is thrown, the game still puts
+     * it at the point each tick but then moves it on along its flight. */
+    Vec placed;
+    /* How far the rider sat from the point at the tick's start and end. */
+    Vec fromOffset;
+    Vec toOffset;
 } AttachTick;
 
 static AttachTick sAttached[MAX_ATTACHED];
@@ -1551,6 +1563,8 @@ void PortInterpTweenAttach(Actor *rider, Actor *host, u16 point) {
     tick->rider = rider;
     tick->host = host;
     tick->point = point;
+    tick->haveOffsets = FALSE;
+    tick->placed = rider->pos;
     AddTickMark(TICK_MARK_ATTACH, sAttachedCount, rider, host, NULL);
     sAttachedCount++;
 }
@@ -1565,16 +1579,110 @@ static ActorBlend *AttachedRiderBlend(const AttachTick *tick) {
     return &sBlends[slot];
 }
 
+/* The parts of a holder that place its attach points. */
+typedef struct HolderPose {
+    Vec pos;
+    Mtx33 rot;
+    Vec scale;
+    u32 animTime;
+    Vec rootPos;
+} HolderPose;
+
+static void ReadHolderPose(HolderPose *pose, Actor *host, const ModelExtraData *model) {
+    pose->pos = host->pos;
+    memcpy(pose->rot, host->rotMtx, sizeof(Mtx33));
+    pose->scale = host->scale;
+    pose->animTime = model->animTime;
+    pose->rootPos = model->rootPos;
+}
+
+static void WriteHolderPose(Actor *host, ModelExtraData *model, const HolderPose *pose) {
+    host->pos = pose->pos;
+    memcpy(host->rotMtx, pose->rot, sizeof(Mtx33));
+    host->scale = pose->scale;
+    model->animTime = pose->animTime;
+    model->rootPos = pose->rootPos;
+}
+
+static BOOL AttachPointAt(AttachTick *tick, ModelExtraData *model, const HolderPose *pose, Vec *out) {
+    u16 point = tick->point;
+
+    WriteHolderPose(tick->host, model, pose);
+    return GetAttachPointPositions(tick->host, 1, &point, out, FALSE) != 0;
+}
+
+/* Works out how far the rider sat from the point at the tick's start and
+ * end, posing the holder as it was then. Leaves the holder as it found it. */
+static BOOL AttachOffsets(AttachTick *tick, ModelExtraData *model, ActorBlend *riderBlend) {
+    Actor *host = tick->host;
+    s32 hostSlot = host - sPool->slots;
+    s32 riderSlot = tick->rider - sPool->slots;
+    const ActorTick *hostTick;
+    const ActorBlend *hostBlend;
+    HolderPose blended;
+    HolderPose start;
+    HolderPose end;
+    Vec from;
+    Vec to;
+    BOOL ok;
+
+    if (hostSlot < 0 || hostSlot >= sPool->highWater) {
+        return FALSE;
+    }
+    hostTick = &sTicks[hostSlot];
+    if (hostTick->type != host->type || !hostTick->animated || hostTick->animIndex != model->animIndex) {
+        return FALSE;
+    }
+    ReadHolderPose(&blended, host, model);
+    start = blended;
+    start.pos = hostTick->pos;
+    memcpy(start.rot, hostTick->rot, sizeof(Mtx33));
+    if (hostTick->scaled) {
+        start.scale = hostTick->scale;
+    }
+    start.animTime = hostTick->animTime;
+    start.rootPos = hostTick->rootPos;
+    end = blended;
+    hostBlend = &sBlends[hostSlot];
+    if (hostBlend->active) {
+        end.pos = hostBlend->pos;
+        memcpy(end.rot, hostBlend->rot, sizeof(Mtx33));
+        if (hostBlend->scaled) {
+            end.scale = hostBlend->scale;
+        }
+        end.animTime = hostBlend->animTime;
+        end.rootPos = hostBlend->rootPos;
+    }
+    ok = AttachPointAt(tick, model, &start, &from) && AttachPointAt(tick, model, &end, &to);
+    WriteHolderPose(host, model, &blended);
+    if (!ok) {
+        return FALSE;
+    }
+    SubVec(&tick->fromOffset, &from, &sTicks[riderSlot].pos);
+    SubVec(&tick->toOffset, &to, &riderBlend->pos);
+    tick->haveOffsets = TRUE;
+    return TRUE;
+}
+
 static BOOL BlendAttach(s32 index, f32 t) {
     AttachTick *tick = &sAttached[index];
     ActorBlend *blend = AttachedRiderBlend(tick);
+    ModelExtraData *model;
     u16 point = tick->point;
+    Vec offset;
     Vec pos;
 
-    if (blend == NULL || tick->host->type == ACTOR_TYPE_NONE || AnimatedModel(tick->host) == NULL ||
+    if (blend == NULL || tick->host->type == ACTOR_TYPE_NONE || blend->pos.x != tick->placed.x ||
+        blend->pos.y != tick->placed.y || blend->pos.z != tick->placed.z) {
+        return FALSE;
+    }
+    model = AnimatedModel(tick->host);
+    if (model == NULL || (!tick->haveOffsets && !AttachOffsets(tick, model, blend)) ||
         !GetAttachPointPositions(tick->host, 1, &point, &pos, FALSE)) {
         return FALSE;
     }
+    LerpVec(&offset, &tick->fromOffset, &tick->toOffset, t);
+    SubVec(&pos, &pos, &offset);
     /* The actor restore puts the live position back. */
     tick->rider->pos = pos;
     blend->blendedPos = pos;
